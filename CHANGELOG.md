@@ -3,6 +3,63 @@
 All notable changes to this project are documented here. This project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+A finance page, a design pass over the room, light and remote cards, a visual
+editor for every card, and a clean-up of the codebase.
+
+### Added
+
+- **Finance cards** — `fibbers-finance-overview` (KPIs + plan switch),
+  `fibbers-savings-goal` (a goal with two milestones, "Vandaag mogelijk", the month
+  each is reached; names from config; `variant: tile`),
+  `fibbers-savings-forecast` (every plan to August next year),
+  `fibbers-budget` (bars with a pace marker, today's room, the last 7 days, a
+  per-category sheet), `fibbers-groceries` (month / week, one-shop agreement,
+  streak), `fibbers-savings-account` (days without a withdrawal, in/out per
+  month), `fibbers-agreements` (caps, counters, the 48-hour waiting list, rules,
+  tasks) and `fibbers-expense` (keypad sheet with undo). `fibbers-finance` lays
+  them all out as one page. The pay period runs payday to payday. All figures
+  come from entities; `packages/finance.yaml` creates the helpers, sensors,
+  scripts and automations, and [docs/finance.md](docs/finance.md) describes the
+  sensor contract for a bank import.
+- **Room** — a 44px power key for the whole room, the average brightness as a
+  bar along the bottom edge, and an optional climate chip
+  (`temperature_entity`, `humidity_entity`).
+- **Light group** — a 44px master bar with the icon and level inside it, a tick
+  per lamp at its own level and the spread on the right; hold the bar for the
+  lamps.
+- **Remote** — a now-playing strip (artwork, title, episode, time, progress; tap
+  for more-info), a neutral 60px power key, loose transport keys with a larger
+  play/pause, and source tiles (picture, icon or letter) ending in "Alle N".
+- **Light detail** — the brightness bar is filled in the lamp's colour, the
+  header icon glows in it, a legend under the wheel, and shared favourites
+  (`favourites_entity`, else `input_text.fibbers_light_favourites`, else this
+  browser) replace the fixed swatches. In a room: a "Hele kamer" bar, named
+  markers on the wheel (linked lamps share one), a lamp list, a bar for the
+  selected lamp, "Alles deze kleur" and "Bewaar als scène"; two columns from
+  700px.
+- **Visual editors** for sheet, alert, chips, scene, entities, sysmon, scheduler,
+  alarm, remote and light-detail — every card can now be set up from the GUI.
+
+### Changed
+
+- Offline rooms and light groups no longer fade out (contrast dropped below
+  3:1); they say so with a badge or red text instead.
+- Touch targets in the remote are at least 44px with a mouse too (were 38px).
+- Cards don't change the URL, open sheets or start navigation while shown in
+  Home Assistant's dashboard editor; the nav and sheet previews follow the HA
+  theme.
+- The remote reads a device's integration from `hass.entities` instead of a
+  WebSocket call per device, and cards charting the same entity share one
+  history query.
+
+### Removed
+
+- Dead exports, duplicated helpers (time formatting, "N ago", friendly names,
+  rail-swipe maths), boilerplate JSDoc, and unused dependencies (`lit` in
+  Storybook, `typescript-eslint`).
+
 ## [2.2.0] — 2026-10-11
 
 The power button wakes the Apple TV the way the iOS remote does, and the touchpad

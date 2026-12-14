@@ -14,12 +14,10 @@
  * ================================================================== */
 import type { ReactiveController, ReactiveControllerHost } from "lit";
 
+import { RAIL_RUBBER, railTarget } from "@shared/slide-math";
 import { capturePointer } from "@shared/util";
 
 const SLOP = 6; // px before a press becomes a drag (below: it's a tap)
-const FLICK_V = 0.4; // px/ms — a throw faster than this advances one tab
-const FLICK_STALE_MS = 120; // ignore the throw if the finger paused before lifting
-const RUBBER = 0.25; // drag ratio past the first / last tab (lower = firmer edge)
 const SETTLE_MS = 180; // pill settle-to-target slide; then the static style takes over
 
 /** One tab's pill geometry, relative to the rail's padding box. */
@@ -184,18 +182,13 @@ export class RailSwipe implements ReactiveController {
     this.moved = false;
     if (!wasMoved) return; // stationary tap — the button's own @click selects
     this.swallow = true; // a real drag: eat the trailing synthetic click
-    let target = this._nearest(this.baseX + (e.clientX - this.downX));
-    // A decisive flick advances at least one tab in the throw direction — but only
-    // if the finger was still moving at release (a pause leaves vx stale).
-    if (
-      e.timeStamp - this.lastT < FLICK_STALE_MS &&
-      Math.abs(this.vx) > FLICK_V
-    ) {
-      target =
-        this.vx > 0
-          ? Math.min(this.geo.length - 1, Math.max(target, this.startIdx + 1))
-          : Math.max(0, Math.min(target, this.startIdx - 1));
-    }
+    const target = railTarget(
+      this._nearest(this.baseX + (e.clientX - this.downX)),
+      this.startIdx,
+      this.geo.length,
+      this.vx,
+      e.timeStamp - this.lastT,
+    );
     this._settle(target);
     if (target !== this.host.index()) this.host.slideSelect(target);
   };
@@ -226,8 +219,8 @@ export class RailSwipe implements ReactiveController {
   private _railX(x: number): number {
     const minX = this.geo[0].x;
     const maxX = this.geo[this.geo.length - 1].x;
-    if (x < minX) return minX - (minX - x) * RUBBER;
-    if (x > maxX) return maxX + (x - maxX) * RUBBER;
+    if (x < minX) return minX - (minX - x) * RAIL_RUBBER;
+    if (x > maxX) return maxX + (x - maxX) * RAIL_RUBBER;
     return x;
   }
 

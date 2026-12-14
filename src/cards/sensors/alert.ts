@@ -3,21 +3,62 @@
  * low batteries, updates, stale backups). Green tick when everything's clear.
  * ================================================================== */
 import { LitElement, html, css, type TemplateResult } from "lit";
+import { formEditor } from "@core/editor";
 import { customElement, property, state } from "lit/decorators.js";
 
 import { t } from "@shared/i18n";
 import { twSheet } from "@shared/tw";
 import { ThemeController } from "@shared/theme-host";
 import { activateOnKey } from "@shared/ui";
-import { moreInfo, isUnavail } from "@shared/util";
+import { friendlyName, moreInfo, isUnavail } from "@shared/util";
 import { pressable } from "@shared/variants";
 import type {
   HomeAssistant,
   HassEntity,
   LovelaceCard,
   LovelaceCardConfig,
+  LovelaceCardEditor,
 } from "@/types/home-assistant";
 import "@shared/icon";
+
+const EDITOR_SCHEMA = [
+  {
+    name: "checks",
+    selector: {
+      object: {
+        multiple: true,
+        label_field: "type",
+        fields: {
+          type: {
+            label: "Check",
+            required: true,
+            selector: {
+              select: {
+                options: [
+                  "unavailable_lights",
+                  "low_battery",
+                  "updates",
+                  "backup_age",
+                ],
+              },
+            },
+          },
+          exclude: {
+            label: "Exclude",
+            selector: { entity: { multiple: true } },
+          },
+          exclude_pattern: { label: "Exclude pattern", selector: { text: {} } },
+          below: {
+            label: "Below (%)",
+            selector: { number: { min: 0, max: 100 } },
+          },
+          entity: { label: "Entity", selector: { entity: {} } },
+          max_hours: { label: "Max hours", selector: { number: { min: 1 } } },
+        },
+      },
+    },
+  },
+];
 
 /** A single check in a `fibbers-alert` config; `_excludeRe` is the compiled `exclude_pattern`. */
 export interface AlertCheck {
@@ -42,14 +83,9 @@ interface Finding {
   entity: string;
 }
 
-/** Display name for a state — friendly_name, falling back to the entity_id. */
-const friendly = (s: HassEntity): string =>
-  (s.attributes && s.attributes.friendly_name) || s.entity_id;
-
 /**
  * Precompile a check's `exclude_pattern` once (case-insensitive) and validate it
  * in setConfig, so a bad pattern is a clear config error, not a per-render throw.
- * @param check
  */
 function compileCheck(check: AlertCheck): AlertCheck {
   if (!check || !check.exclude_pattern) return check;
@@ -64,7 +100,7 @@ function compileCheck(check: AlertCheck): AlertCheck {
 
 /** True when a compiled exclude regex hits the state — matches id AND friendly name, since the pattern is written from what's on screen. */
 const excludedBy = (re: RegExp | undefined, s: HassEntity): boolean =>
-  !!re && (re.test(s.entity_id) || re.test(friendly(s)));
+  !!re && (re.test(s.entity_id) || re.test(friendlyName(s)));
 
 /** Run one check against all states, returning `{label, detail, entity}` findings (empty when clear). */
 function runCheck(
@@ -89,7 +125,7 @@ function runCheck(
       if (offline.length)
         out.push({
           label: t(hl, "alert.lights_offline", { count: offline.length }),
-          detail: offline.map(friendly).join(", "),
+          detail: offline.map((st) => friendlyName(st)).join(", "),
           entity: offline[0].entity_id,
         });
       break;
@@ -108,7 +144,7 @@ function runCheck(
         .forEach((s) =>
           out.push({
             label: t(hl, "alert.low_battery"),
-            detail: `${friendly(s)} (${s.state}%)`,
+            detail: `${friendlyName(s)} (${s.state}%)`,
             entity: s.entity_id,
           }),
         );
@@ -172,6 +208,10 @@ export class FibbersAlert extends LitElement implements LovelaceCard {
       }
     `,
   ];
+
+  static getConfigElement(): LovelaceCardEditor {
+    return formEditor(EDITOR_SCHEMA);
+  }
 
   /** Seed config for the card picker — offline-lights and updates checks. */
   static getStubConfig(): AlertConfig {
@@ -260,12 +300,10 @@ export class FibbersAlert extends LitElement implements LovelaceCard {
     </div>`;
   }
 
-  /** Masonry height in rows. */
   getCardSize(): number {
     return 2;
   }
 
-  /** Current sections-view sizing — full width, auto height. */
   getGridOptions(): { columns: string; rows: string } {
     return { columns: "full", rows: "auto" };
   }

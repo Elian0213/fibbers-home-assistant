@@ -12,14 +12,6 @@
 import { hsToRgb, rgbToKelvin, rgbToLab, deltaE76 } from "@shared/color";
 import { clamp } from "@shared/util";
 
-// Quick swatches: three whites (kelvin) then a spread of hues (hue, saturation).
-export const WHITES = [
-  { key: "warm", k: 2700, css: "#ffb96b" },
-  { key: "neutral", k: 4000, css: "#ffe6c2" },
-  { key: "cool", k: 6500, css: "#dce8ff" },
-];
-export const HUES = [0, 30, 60, 120, 200, 260, 300];
-
 // A fixed display range for the warm track so every lamp's dot sits on one scale.
 export const STRIP_LO = 2000;
 export const STRIP_HI = 6535;
@@ -36,7 +28,7 @@ export const SNAP_PX = 18;
 // Auto-group tolerances: two colour lamps within GROUP_DE (ΔE76 in Lab) read as the
 // same colour; two warm lamps within GROUP_K kelvin. A few JND, so sensor rounding
 // doesn't split identical lamps but distinct colours stay apart. (Tunable.)
-export const GROUP_DE = 6;
+const GROUP_DE = 6;
 export const GROUP_K = 180;
 
 /** Do two hue/sat colours read as the same? (ΔE76 in Lab within GROUP_DE.) */
@@ -112,4 +104,32 @@ export function colourAt(e: PointerEvent, R: number): [number, number] {
  */
 export function hueToKelvin(hue: number, sat: number): number {
   return clamp(Math.round(rgbToKelvin(hsToRgb(hue, sat))), STRIP_LO, STRIP_HI);
+}
+
+/**
+ * The i18n key (`light_detail.c_*`) naming a lamp colour: a white by kelvin, else a
+ * hue bucket; a barely saturated colour reads as white.
+ */
+export function colourNameKey(
+  c: { k: number } | { h: number; s: number },
+): string {
+  if ("k" in c) {
+    if (c.k < 3200) return "c_warm_white";
+    if (c.k < 4800) return "c_neutral_white";
+    return "c_cool_white";
+  }
+  if (c.s < 15) return "c_white";
+  const h = ((c.h % 360) + 360) % 360;
+  const buckets: [number, string][] = [
+    [15, "c_red"],
+    [45, "c_orange"],
+    [70, "c_yellow"],
+    [160, "c_green"],
+    [200, "c_cyan"],
+    [255, "c_blue"],
+    [290, "c_purple"],
+    [345, "c_pink"],
+    [360, "c_red"],
+  ];
+  return buckets.find(([end]) => h < end)![1];
 }

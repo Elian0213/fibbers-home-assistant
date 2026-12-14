@@ -3,12 +3,14 @@
  * No config, no state: read one lamp's state/attributes/derived colour. The
  * element's active-lamp shorthands are thin wrappers that pass `config.entity`.
  * ================================================================== */
+import { hsToRgb, readableFill } from "@shared/color";
 import { clamp, isUnavail } from "@shared/util";
 import type { HomeAssistant, HassEntity } from "@/types/home-assistant";
 
 import { STRIP_LO, STRIP_HI } from "./light-detail-math";
+import type { Favourite } from "./light-favourites";
 
-export const COLOR_MODES = ["hs", "rgb", "rgbw", "rgbww", "xy"];
+const COLOR_MODES = ["hs", "rgb", "rgbw", "rgbww", "xy"];
 
 /** The lamp's state object, or undefined when hass/entity is missing. */
 export function lampState(
@@ -110,4 +112,37 @@ export function swatchColor(
   if (Array.isArray(hs))
     return `hsl(${Math.round(hs[0])} ${Math.round(clamp(hs[1], 20, 90))}% 55%)`;
   return "#ffe6c2";
+}
+
+/**
+ * What the lamp is showing as a favourite-shaped value: a white ({ k }) when it
+ * runs in colour-temperature mode (or can't do colour), else its hue/sat.
+ */
+export function lampColour(
+  hass: HomeAssistant | undefined,
+  id: string,
+): Favourite | null {
+  const k = lampKelvin(hass, id);
+  const mode = lampAttr(hass, id, "color_mode");
+  if (k != null && (mode === "color_temp" || !lampHasColor(hass, id)))
+    return { k };
+  const hs = lampAttr(hass, id, "hs_color");
+  if (Array.isArray(hs)) return { h: Math.round(hs[0]), s: Math.round(hs[1]) };
+  return k != null ? { k } : null;
+}
+
+/** A fill colour + text colour for a bar painted in the lamp's colour. */
+export function lampFill(
+  hass: HomeAssistant | undefined,
+  id: string,
+): { fill: string; ink: string } {
+  const raw = lampAttr(hass, id, "rgb_color");
+  let rgb: [number, number, number] = [255, 230, 194]; // warm white
+  if (Array.isArray(raw)) rgb = [raw[0], raw[1], raw[2]];
+  else {
+    const c = lampColour(hass, id);
+    if (c && "h" in c) rgb = hsToRgb(c.h, c.s);
+  }
+  const { fill, ink } = readableFill(rgb);
+  return { fill: `rgb(${fill.map(Math.round).join(",")})`, ink };
 }

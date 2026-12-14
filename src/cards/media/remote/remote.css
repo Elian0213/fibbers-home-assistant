@@ -19,20 +19,14 @@
     --rc-hit: 48px;
   }
 }
-/* Shrink only on a device with no coarse pointer at all — a real mouse-only desktop.
-   38px is still well above WCAG 2.5.8 AA (24px); never go below that. */
-@media (any-pointer: fine) and (not (any-pointer: coarse)) {
-  .card {
-    --rc-hit: 38px;
-  }
-}
 /* Runtime correction: last input wins. Handles hybrids, and an iPad whose Magic
-   Keyboard was just attached — which flips the media queries mid-session. */
+   Keyboard was just attached — which flips the media queries mid-session. A mouse
+   still gets 44px, never less. */
 .card[data-input="touch"] {
   --rc-hit: 48px;
 }
 .card[data-input="mouse"] {
-  --rc-hit: 38px;
+  --rc-hit: 44px;
 }
 .layout {
   display: grid;
@@ -279,22 +273,95 @@
   font-size: 11px;
   color: var(--color-muted);
 }
-.power {
-  width: var(--fib-hit);
-  height: var(--fib-hit);
+/* now playing: the strip (tap → more-info) and the power key beside it */
+.nprow {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  min-width: 0;
+}
+.np,
+.np-fill {
+  flex: 1;
+  min-width: 0;
+}
+.np {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 60px;
+  padding: 8px 10px 10px 8px;
+  border: 1px solid var(--color-line);
+  border-radius: 14px;
+  background: var(--color-card2);
+  color: var(--color-ink);
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+}
+.np-art {
+  width: 44px;
+  height: 44px;
   flex: none;
-  border-radius: 12px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: var(--color-card);
+  color: var(--color-muted);
+}
+.np-art.img {
+  background-size: cover;
+  background-position: center;
+}
+.np-txt {
+  display: grid;
+  min-width: 0;
+  line-height: 1.3;
+}
+.np-txt b,
+.np-sub {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.np-txt b {
+  font-size: 13px;
+  font-weight: 600;
+}
+.np-sub,
+.np-time {
+  font-size: 11px;
+  color: var(--color-muted);
+}
+.np-time {
+  font-variant-numeric: tabular-nums;
+}
+.np-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background: var(--color-track);
+}
+.np-bar span {
+  display: block;
+  height: 100%;
+  background: var(--color-accent);
+}
+.power {
+  width: 60px;
+  height: 60px;
+  flex: none;
+  align-self: center;
+  border-radius: 14px;
   cursor: pointer;
   border: 1px solid var(--color-line);
   background: var(--color-card2);
-  color: var(--color-muted);
+  color: var(--color-red);
   display: grid;
   place-items: center;
-}
-.power.on {
-  border-color: var(--color-redline);
-  background: var(--color-redbg);
-  color: var(--color-red);
 }
 .power.flash {
   opacity: 0.4;
@@ -459,37 +526,41 @@
   align-items: center;
   gap: 8px;
 }
-/* transport: one segmented strip, equal cells, hairline dividers */
-.strip {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: 1fr;
-  border: 1px solid var(--color-line);
-  border-radius: 14px;
-  overflow: hidden;
-  background: var(--color-card2);
+/* transport: three loose keys, play/pause larger and filled */
+.transport {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
 }
-.strip button {
-  border: 0;
-  border-left: 1px solid var(--color-line);
-  background: transparent;
+.transport button {
+  width: var(--fib-hit);
+  height: var(--fib-hit);
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  background: var(--color-card2);
   color: var(--color-ink2);
   cursor: pointer;
-  min-height: var(--fib-hit);
   display: grid;
   place-items: center;
 }
-.strip button:first-child {
-  border-left: 0;
+.transport button.pp {
+  width: 56px;
+  height: 56px;
+  border-color: transparent;
+  background: var(--color-accent);
+  color: var(--color-bg);
 }
-.strip button:active {
+.transport button:active {
   background: var(--color-accentbg);
   color: var(--color-accent);
 }
-.strip button.pp {
-  color: var(--color-accent);
+.transport button.pp:active {
+  filter: brightness(0.9);
+  background: var(--color-accent);
+  color: var(--color-bg);
 }
-.strip button.flash {
+.transport button.flash {
   opacity: 0.4;
 }
 
@@ -608,7 +679,7 @@
   place-items: center;
 }
 .key fib-icon,
-.strip fib-icon,
+.transport fib-icon,
 .steps fib-icon {
   --mdc-icon-size: 22px;
   width: 22px;
@@ -689,7 +760,7 @@
 @media (hover: hover) {
   .rail button:hover:not([aria-selected="true"]),
   .navrow button:hover,
-  .strip button:hover,
+  .transport button:not(.pp):hover,
   .steps button:hover,
   .pad button:hover,
   .key:hover,
@@ -701,6 +772,60 @@
   /* Distinct from .hub:active (#1e3627) so press feedback still reads. */
   .wheel .hub:hover {
     fill: #1b2f21;
+  }
+}
+
+/* sources: 52px tiles, five to a row, the name underneath */
+.srcgrid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 72px));
+  justify-content: start;
+  gap: 10px 8px;
+}
+.src {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-ink2);
+  cursor: pointer;
+}
+.src-face {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  border: 1px solid var(--color-line);
+  background: var(--color-card2);
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--color-ink2);
+}
+.src-face.img {
+  background-size: cover;
+  background-position: center;
+}
+.src.on .src-face {
+  border: 2px solid var(--color-accent);
+}
+.src-nm {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 10.5px;
+}
+.src.on .src-nm {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+@media (hover: hover) {
+  .src:hover .src-face {
+    background: var(--color-hover);
   }
 }
 

@@ -13,8 +13,10 @@ import globals from "globals";
 
 const jsdocRules = {
   // Require a JSDoc block on the public surface — exported functions/classes and
-  // public (non-`_`) methods incl. the HA card-contract statics. Private `_`
-  // helpers and inline arrows stay documented by their `//` WHY-comments.
+  // public (non-`_`) methods. The HA card contract (render, setConfig, getCardSize,
+  // getGridOptions, getStubConfig, getConfigElement) and the Lit lifecycle are
+  // documented upstream, so they're exempt; private `_` helpers keep their `//`
+  // WHY-comments.
   "jsdoc/require-jsdoc": [
     "error",
     {
@@ -29,7 +31,7 @@ const jsdocRules = {
         "ExportNamedDeclaration > FunctionDeclaration",
         "ExportNamedDeclaration > VariableDeclaration > VariableDeclarator > ArrowFunctionExpression",
         "ExportNamedDeclaration > ClassDeclaration",
-        "MethodDefinition[key.name!=/^_/]",
+        "MethodDefinition[key.name!=/^(_|render$|setConfig$|getCardSize$|getGridOptions$|getStubConfig$|getConfigElement$|body$|connectedCallback$|disconnectedCallback$|updated$|firstUpdated$|willUpdate$)/]",
       ],
       checkConstructors: false,
     },

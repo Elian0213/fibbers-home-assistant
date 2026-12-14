@@ -16,6 +16,7 @@ import {
   colourAt,
   hueToKelvin,
   sameColour,
+  colourNameKey,
 } from "./light-detail-math";
 
 describe("hueDiff", () => {
@@ -115,5 +116,25 @@ describe("sameColour (auto-group predicate)", () => {
   test("zero-saturation lamps are the same white regardless of hue", () => {
     // Lab-based: white is white — a hue that carries no chroma can't split them.
     expect(sameColour([0, 0], [180, 0])).toBe(true);
+  });
+});
+
+describe("colourNameKey", () => {
+  test("names whites by kelvin", () => {
+    expect(colourNameKey({ k: 2700 })).toBe("c_warm_white");
+    expect(colourNameKey({ k: 4000 })).toBe("c_neutral_white");
+    expect(colourNameKey({ k: 6500 })).toBe("c_cool_white");
+  });
+  test("names colours by hue, wrapping red across 0°", () => {
+    expect(colourNameKey({ h: 5, s: 90 })).toBe("c_red");
+    expect(colourNameKey({ h: 350, s: 90 })).toBe("c_red");
+    expect(colourNameKey({ h: 30, s: 90 })).toBe("c_orange");
+    expect(colourNameKey({ h: 120, s: 90 })).toBe("c_green");
+    expect(colourNameKey({ h: 220, s: 90 })).toBe("c_blue");
+    expect(colourNameKey({ h: 280, s: 90 })).toBe("c_purple");
+    expect(colourNameKey({ h: 320, s: 90 })).toBe("c_pink");
+  });
+  test("a washed-out colour is white", () => {
+    expect(colourNameKey({ h: 120, s: 5 })).toBe("c_white");
   });
 });

@@ -10,7 +10,7 @@ export default {
 // A phone-width "Huis" view: a scrollable column of cards under the pinned nav bar.
 const GREETING = {
   type: "custom:fibbers-greeting",
-  name_from: "person.elian",
+  name_from: "person.sam",
   lights: "light.all_color_lights",
   sensors: ["sensor.hue_motion_sensor_1_temperature"],
 };

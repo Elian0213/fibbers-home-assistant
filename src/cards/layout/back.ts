@@ -4,6 +4,8 @@
 import { LitElement, html, css, type TemplateResult } from "lit";
 import { customElement, state } from "lit/decorators.js";
 
+import { formEditor } from "@core/editor";
+import { inEditor } from "@core/in-editor";
 import { nav, previous, goBack, startNav, stopNav } from "@core/nav-stack";
 import { t } from "@shared/i18n";
 import { reflectTheme } from "@shared/theme-host";
@@ -45,6 +47,8 @@ export class FibbersBack extends LitElement implements LovelaceCard {
 
   private _onRoute?: () => void;
 
+  private _tracking = false;
+
   static styles = [
     twSheet,
     css`
@@ -54,18 +58,12 @@ export class FibbersBack extends LitElement implements LovelaceCard {
     `,
   ];
 
-  /** Starter config for the card picker. */
   static getStubConfig(): BackConfig {
     return { type: "custom:fibbers-back", fallback: "/lovelace/0" };
   }
 
-  /** Build the shared form editor bound to this card's schema. */
   static getConfigElement(): LovelaceCardEditor {
-    const el = document.createElement(
-      "fibbers-form-editor",
-    ) as LovelaceCardEditor & { schema?: unknown };
-    el.schema = EDITOR_SCHEMA;
-    return el;
+    return formEditor(EDITOR_SCHEMA);
   }
 
   /** Store config and recompute the label. */
@@ -83,7 +81,10 @@ export class FibbersBack extends LitElement implements LovelaceCard {
   connectedCallback(): void {
     super.connectedCallback();
     reflectTheme(this, nav.hassRef); // paint the theme before HA's first hass push
-    startNav(); // a back card needs the stack maintained even without a nav bar
+    // A back card needs the stack maintained even without a nav bar — but not
+    // from inside the dashboard editor's preview.
+    this._tracking = !inEditor(this);
+    if (this._tracking) startNav();
     this._onRoute = () => this._compute();
     nav.listeners.add(this._onRoute);
     this._compute();
@@ -93,7 +94,8 @@ export class FibbersBack extends LitElement implements LovelaceCard {
   disconnectedCallback(): void {
     super.disconnectedCallback();
     if (this._onRoute) nav.listeners.delete(this._onRoute);
-    stopNav();
+    if (this._tracking) stopNav();
+    this._tracking = false;
   }
 
   private _compute(): void {
@@ -126,12 +128,10 @@ export class FibbersBack extends LitElement implements LovelaceCard {
     </button>`;
   }
 
-  /** One masonry row. */
   getCardSize(): number {
     return 1;
   }
 
-  /** Span the full grid width; height follows content. */
   getGridOptions(): { columns: string; rows: string } {
     return { columns: "full", rows: "auto" };
   }

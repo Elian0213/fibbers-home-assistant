@@ -3,6 +3,7 @@
  * big time (tap → more-info), enable toggle, fade window, weekday chips.
  * ================================================================== */
 import { LitElement, html, css, type TemplateResult } from "lit";
+import { formEditor } from "@core/editor";
 import { customElement, property, state } from "lit/decorators.js";
 
 import { t } from "@shared/i18n";
@@ -18,8 +19,22 @@ import type {
   HassEntity,
   LovelaceCard,
   LovelaceCardConfig,
+  LovelaceCardEditor,
 } from "@/types/home-assistant";
 import "@shared/icon";
+
+const EDITOR_SCHEMA = [
+  { name: "name", selector: { text: {} } },
+  {
+    name: "time",
+    required: true,
+    selector: { entity: { domain: "input_datetime" } },
+  },
+  { name: "enable", selector: { entity: { domain: "input_boolean" } } },
+  { name: "duration", selector: { entity: { domain: "input_number" } } },
+  // A list of day labels or { entity, name } toggles.
+  { name: "days", selector: { object: {} } },
+];
 
 /** A weekday chip: a bare label, or an entity-backed toggle. */
 export type SchedulerDay = string | { entity: string; name: string };
@@ -53,6 +68,10 @@ export class FibbersScheduler extends LitElement implements LovelaceCard {
       }
     `,
   ];
+
+  static getConfigElement(): LovelaceCardEditor {
+    return formEditor(EDITOR_SCHEMA);
+  }
 
   /** Seed config — a time (input_datetime) and enable (input_boolean) pulled from the dashboard, or placeholders. */
   static getStubConfig(
@@ -200,7 +219,6 @@ export class FibbersScheduler extends LitElement implements LovelaceCard {
     return 2;
   }
 
-  /** Grid layout: full width, auto height. */
   getGridOptions(): { columns: string; rows: string } {
     return { columns: "full", rows: "auto" };
   }

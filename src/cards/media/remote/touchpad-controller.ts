@@ -13,6 +13,7 @@
  * kills the gesture); `lostpointercapture` is filtered by target; one pointerId owns
  * the gesture (a second finger is ignored, which doubles as palm rejection).
  * ================================================================== */
+import { fmtTime } from "@shared/time";
 import type { ReactiveController, ReactiveControllerHost } from "lit";
 
 import { capturePointer, clamp } from "@shared/util";
@@ -27,7 +28,6 @@ import {
   momentumSchedule,
   scrubStep,
   normCoord,
-  fmtTime,
   HOLD_MS,
   TAP_PX,
   V_EPS,

@@ -25,7 +25,7 @@ const preview = {
         order: [
           "Introduction",
           "Getting Started",
-          ["Installation", "Usage", "Theming"],
+          ["Installation", "Usage", "Theming", "Editors"],
           "Cards",
           [
             "Shell & Navigation",
@@ -54,9 +54,10 @@ const preview = {
             ["Media", "Remote", "Climate"],
             "Inputs & Controls",
             ["Number", "Select", "Toggle", "Datetime", "Scheduler", "Alarm"],
+            "Finance",
           ],
           "Pages",
-          ["Dashboard", "Gallery"],
+          ["Dashboard", "Gallery", "Finance"],
         ],
       },
     },
@@ -89,6 +90,20 @@ const preview = {
         items: [
           { value: "en", title: "English" },
           { value: "nl", title: "Nederlands" },
+        ],
+        dynamicTitle: true,
+      },
+    },
+    // Card width: a phone column, or a desktop panel so container-query layouts
+    // (the room colour picker's two columns, the finance page grid) show.
+    frame: {
+      description: "Card width",
+      toolbar: {
+        title: "Frame",
+        icon: "mobile",
+        items: [
+          { value: "phone", title: "Phone (360px)", icon: "mobile" },
+          { value: "desktop", title: "Desktop (1100px)", icon: "browser" },
         ],
         dynamicTitle: true,
       },
@@ -132,8 +147,11 @@ const preview = {
       if (bodyRendered) {
         wrap.style.cssText = `width:100%;min-height:100dvh;background:${bg};color:${ink};${font}`;
       } else {
+        const width =
+          ctx.parameters.frameWidth ||
+          (ctx.globals.frame === "desktop" ? "1100px" : "360px");
         wrap.style.cssText =
-          `width:360px;margin:0 auto;background:${bg};color:${ink};` +
+          `width:${width};max-width:100%;margin:0 auto;background:${bg};color:${ink};` +
           `border:1px solid ${line};border-radius:22px;padding:14px;` +
           `box-shadow:${glow};${font}`;
       }
@@ -146,6 +164,7 @@ const preview = {
   initialGlobals: {
     theme: "dark",
     language: "en",
+    frame: "phone",
   },
 };
 

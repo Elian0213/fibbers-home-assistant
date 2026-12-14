@@ -1,0 +1,518 @@
+# Fibbers finance — the helpers, sensors, scripts and automations the finance
+# cards read and call. Drop this file in your Home Assistant `packages/` folder
+# (homeassistant: packages: !include_dir_named packages) and restart.
+#
+# Every number below is a placeholder. Set your real income, budgets and goals
+# in the helpers' UI after the restart; they never belong in a dashboard or in
+# this file.
+#
+# What you still provide yourself (see docs/finance.md for the exact shape):
+#   sensor.bank_<categorie>_periode   bank import: amount this pay period, with a
+#                                     `transactions: [{date, amount, shop}]` attribute
+#   sensor.spaarrekening              bank import: `last_withdrawal`, `months`,
+#                                     `today_in`, `today_out`
+#   sensor.bank_extra_inkomen         bank import: income that isn't salary
+#   notify.telefoon_1 / telefoon_2    your two phones (Companion app)
+
+# ---------------------------------------------------------------------------
+# Plan, income, savings and goals
+# ---------------------------------------------------------------------------
+input_select:
+  financieel_plan:
+    name: Financieel plan
+    options: ["Zoals nu", "Realistisch", "Minimaal"]
+    icon: mdi:scale-balance
+
+input_datetime:
+  salarisdag:
+    name: Salarisdag
+    has_date: true
+    has_time: false
+
+input_number:
+  inkomen_plan: &money
+    name: Inkomen per maand
+    min: 0
+    max: 20000
+    step: 10
+    mode: box
+    unit_of_measurement: "€"
+  spaargeld:
+    <<: *money
+    name: Spaargeld
+    max: 1000000
+    step: 0.01
+  spaardoel_1:
+    <<: *money
+    name: Spaardoel · mijlpaal 1
+    max: 1000000
+  spaardoel_2:
+    <<: *money
+    name: Spaardoel · mijlpaal 2
+    max: 1000000
+  spaardoel_3:
+    <<: *money
+    name: Spaardoel · einddoel
+    max: 1000000
+  extra_inkomen:
+    <<: *money
+    name: Extra inkomen (wacht op antwoord)
+  uitgaven_vandaag:
+    <<: *money
+    name: Flexibel uitgegeven vandaag
+    step: 0.01
+
+  # Budgets: one per category per plan (budget_<categorie>_<plan>).
+  budget_wonen_zoals_nu: { <<: *money, name: Wonen · zoals nu }
+  budget_wonen_realistisch: { <<: *money, name: Wonen · realistisch }
+  budget_wonen_minimaal: { <<: *money, name: Wonen · minimaal }
+  budget_vaste_lasten_zoals_nu: { <<: *money, name: Vaste lasten · zoals nu }
+  budget_vaste_lasten_realistisch: { <<: *money, name: Vaste lasten · realistisch }
+  budget_vaste_lasten_minimaal: { <<: *money, name: Vaste lasten · minimaal }
+  budget_boodschappen_zoals_nu: { <<: *money, name: Boodschappen · zoals nu }
+  budget_boodschappen_realistisch: { <<: *money, name: Boodschappen · realistisch }
+  budget_boodschappen_minimaal: { <<: *money, name: Boodschappen · minimaal }
+  budget_eten_buiten_zoals_nu: { <<: *money, name: Eten buiten · zoals nu }
+  budget_eten_buiten_realistisch: { <<: *money, name: Eten buiten · realistisch }
+  budget_eten_buiten_minimaal: { <<: *money, name: Eten buiten · minimaal }
+  budget_kleding_zoals_nu: { <<: *money, name: Kleding · zoals nu }
+  budget_kleding_realistisch: { <<: *money, name: Kleding · realistisch }
+  budget_kleding_minimaal: { <<: *money, name: Kleding · minimaal }
+  budget_winkelen_zoals_nu: { <<: *money, name: Winkelen · zoals nu }
+  budget_winkelen_realistisch: { <<: *money, name: Winkelen · realistisch }
+  budget_winkelen_minimaal: { <<: *money, name: Winkelen · minimaal }
+  budget_uitjes_zoals_nu: { <<: *money, name: Uitjes · zoals nu }
+  budget_uitjes_realistisch: { <<: *money, name: Uitjes · realistisch }
+  budget_uitjes_minimaal: { <<: *money, name: Uitjes · minimaal }
+  budget_vervoer_zoals_nu: { <<: *money, name: Vervoer · zoals nu }
+  budget_vervoer_realistisch: { <<: *money, name: Vervoer · realistisch }
+  budget_vervoer_minimaal: { <<: *money, name: Vervoer · minimaal }
+  budget_eenmalig_zoals_nu: { <<: *money, name: Eenmalig · zoals nu }
+  budget_eenmalig_realistisch: { <<: *money, name: Eenmalig · realistisch }
+  budget_eenmalig_minimaal: { <<: *money, name: Eenmalig · minimaal }
+  budget_overig_zoals_nu: { <<: *money, name: Overig · zoals nu }
+  budget_overig_realistisch: { <<: *money, name: Overig · realistisch }
+  budget_overig_minimaal: { <<: *money, name: Overig · minimaal }
+
+  # Manual entries per flexible category this pay period (the expense card).
+  handmatig_boodschappen: { <<: *money, name: Handmatig · boodschappen, step: 0.01 }
+  handmatig_eten_buiten: { <<: *money, name: Handmatig · eten buiten, step: 0.01 }
+  handmatig_kleding: { <<: *money, name: Handmatig · kleding, step: 0.01 }
+  handmatig_winkelen: { <<: *money, name: Handmatig · winkelen, step: 0.01 }
+  handmatig_uitjes: { <<: *money, name: Handmatig · uitjes, step: 0.01 }
+  handmatig_vervoer: { <<: *money, name: Handmatig · vervoer, step: 0.01 }
+  handmatig_eenmalig: { <<: *money, name: Handmatig · eenmalig, step: 0.01 }
+  handmatig_overig: { <<: *money, name: Handmatig · overig, step: 0.01 }
+
+input_boolean:
+  salaris_verdeeld:
+    name: Salaris van deze periode verdeeld
+  vraag_extra_inkomen:
+    name: Vraag of extra inkomen naar de spaarpot gaat
+  mijlpaal_gevierd:
+    name: Eerste mijlpaal gevierd
+  # An example one-off task for the agreements card; make your own like it.
+  afspraak_taak:
+    name: Afspraak · taak gedaan
+
+input_text:
+  # The 48-hour waiting list: JSON [{"name": "...", "added": "<iso>"}].
+  wachtlijst:
+    name: Wachtlijst aankopen
+    max: 255
+  # Manual entries not yet matched to the bank: JSON [[date, categorie, bedrag]].
+  financien_handmatig_log:
+    name: Handmatige uitgaven (nog niet bij de bank)
+    max: 255
+  # Lamp-colour favourites shared by every light-detail card.
+  fibbers_light_favourites:
+    name: Lampkleur-favorieten
+    max: 255
+
+counter:
+  # Example counters for the agreements card (reset monthly / weekly below).
+  afspraak_per_maand:
+    name: Afspraak · keer deze maand
+  afspraak_per_week:
+    name: Afspraak · keer deze week
+
+# ---------------------------------------------------------------------------
+# Spending per category this pay period = bank import + manual entries.
+# ---------------------------------------------------------------------------
+template:
+  - sensor:
+      - &spend
+        name: Uitgaven boodschappen periode
+        unique_id: fibbers_uitgaven_boodschappen_periode
+        unit_of_measurement: "€"
+        state: >
+          {{ (states('sensor.bank_boodschappen_periode') | float(0)
+              + states('input_number.handmatig_boodschappen') | float(0)) | round(2) }}
+        attributes:
+          transactions: "{{ state_attr('sensor.bank_boodschappen_periode', 'transactions') or [] }}"
+      - <<: *spend
+        name: Uitgaven eten buiten periode
+        unique_id: fibbers_uitgaven_eten_buiten_periode
+        state: >
+          {{ (states('sensor.bank_eten_buiten_periode') | float(0)
+              + states('input_number.handmatig_eten_buiten') | float(0)) | round(2) }}
+        attributes:
+          transactions: "{{ state_attr('sensor.bank_eten_buiten_periode', 'transactions') or [] }}"
+      - <<: *spend
+        name: Uitgaven kleding periode
+        unique_id: fibbers_uitgaven_kleding_periode
+        state: >
+          {{ (states('sensor.bank_kleding_periode') | float(0)
+              + states('input_number.handmatig_kleding') | float(0)) | round(2) }}
+        attributes:
+          transactions: "{{ state_attr('sensor.bank_kleding_periode', 'transactions') or [] }}"
+      - <<: *spend
+        name: Uitgaven winkelen periode
+        unique_id: fibbers_uitgaven_winkelen_periode
+        state: >
+          {{ (states('sensor.bank_winkelen_periode') | float(0)
+              + states('input_number.handmatig_winkelen') | float(0)) | round(2) }}
+        attributes:
+          transactions: "{{ state_attr('sensor.bank_winkelen_periode', 'transactions') or [] }}"
+      - <<: *spend
+        name: Uitgaven uitjes periode
+        unique_id: fibbers_uitgaven_uitjes_periode
+        state: >
+          {{ (states('sensor.bank_uitjes_periode') | float(0)
+              + states('input_number.handmatig_uitjes') | float(0)) | round(2) }}
+        attributes:
+          transactions: "{{ state_attr('sensor.bank_uitjes_periode', 'transactions') or [] }}"
+      - <<: *spend
+        name: Uitgaven vervoer periode
+        unique_id: fibbers_uitgaven_vervoer_periode
+        state: >
+          {{ (states('sensor.bank_vervoer_periode') | float(0)
+              + states('input_number.handmatig_vervoer') | float(0)) | round(2) }}
+        attributes:
+          transactions: "{{ state_attr('sensor.bank_vervoer_periode', 'transactions') or [] }}"
+      - <<: *spend
+        name: Uitgaven eenmalig periode
+        unique_id: fibbers_uitgaven_eenmalig_periode
+        state: >
+          {{ (states('sensor.bank_eenmalig_periode') | float(0)
+              + states('input_number.handmatig_eenmalig') | float(0)) | round(2) }}
+        attributes:
+          transactions: "{{ state_attr('sensor.bank_eenmalig_periode', 'transactions') or [] }}"
+      - <<: *spend
+        name: Uitgaven overig periode
+        unique_id: fibbers_uitgaven_overig_periode
+        state: >
+          {{ (states('sensor.bank_overig_periode') | float(0)
+              + states('input_number.handmatig_overig') | float(0)) | round(2) }}
+        attributes:
+          transactions: "{{ state_attr('sensor.bank_overig_periode', 'transactions') or [] }}"
+      # Fixed costs come from the bank only.
+      - <<: *spend
+        name: Uitgaven wonen periode
+        unique_id: fibbers_uitgaven_wonen_periode
+        state: "{{ states('sensor.bank_wonen_periode') | float(0) }}"
+        attributes:
+          transactions: "{{ state_attr('sensor.bank_wonen_periode', 'transactions') or [] }}"
+      - <<: *spend
+        name: Uitgaven vaste lasten periode
+        unique_id: fibbers_uitgaven_vaste_lasten_periode
+        state: "{{ states('sensor.bank_vaste_lasten_periode') | float(0) }}"
+        attributes:
+          transactions: "{{ state_attr('sensor.bank_vaste_lasten_periode', 'transactions') or [] }}"
+
+      # "Vandaag mogelijk", the same sum the cards make (src/cards/money/period.ts):
+      # (flexible budget − flexible spend before today) / days until payday,
+      # minus today's flexible spend, never below 0.
+      - name: Financien vandaag mogelijk
+        unique_id: fibbers_financien_vandaag_mogelijk
+        unit_of_measurement: "€"
+        state: >
+          {% set cats = ['boodschappen','eten_buiten','kleding','winkelen',
+                         'uitjes','vervoer','eenmalig','overig'] %}
+          {% set plan = states('input_select.financieel_plan') | lower | replace(' ', '_') %}
+          {% set ns = namespace(budget=0, spent=0) %}
+          {% for c in cats %}
+            {% set ns.budget = ns.budget + states('input_number.budget_' ~ c ~ '_' ~ plan) | float(0) %}
+            {% set ns.spent = ns.spent + states('sensor.uitgaven_' ~ c ~ '_periode') | float(0) %}
+          {% endfor %}
+          {% set payday = (state_attr('input_datetime.salarisdag', 'day') or 25) | int %}
+          {% set t = today_at() %}
+          {% set this_month = t.replace(day=[payday, 28] | min) %}
+          {% set next = this_month if this_month > t else
+               (t.replace(day=1) + timedelta(days=32)).replace(day=[payday, 28] | min) %}
+          {% set days_left = [((next - t).days), 1] | max %}
+          {% set today = states('input_number.uitgaven_vandaag') | float(0) %}
+          {{ [((ns.budget - (ns.spent - today)) / days_left) - today, 0] | max | round(2) }}
+
+# ---------------------------------------------------------------------------
+# Scripts the cards call
+# ---------------------------------------------------------------------------
+script:
+  # fibbers-expense: book (or with a negative amount, undo) a manual expense.
+  financien_uitgave:
+    alias: Financiën · uitgave boeken
+    mode: queued
+    fields:
+      bedrag: { description: Bedrag in euro, example: 12.5 }
+      categorie: { description: Categorie, example: boodschappen }
+    sequence:
+      - variables:
+          helper: "input_number.handmatig_{{ categorie }}"
+          log: "{{ states('input_text.financien_handmatig_log') | from_json(default=[]) }}"
+      - action: input_number.set_value
+        target: { entity_id: "{{ helper }}" }
+        data:
+          value: "{{ [states(helper) | float(0) + bedrag | float(0), 0] | max }}"
+      - action: input_number.set_value
+        target: { entity_id: input_number.uitgaven_vandaag }
+        data:
+          value: "{{ [states('input_number.uitgaven_vandaag') | float(0) + bedrag | float(0), 0] | max }}"
+      # Remember it until the bank import shows the same amount on the same day
+      # (an undo removes the matching entry again). Only the last few fit.
+      - action: input_text.set_value
+        target: { entity_id: input_text.financien_handmatig_log }
+        data:
+          value: >
+            {% set entry = [now().date() | string, categorie, bedrag | float(0) | abs] %}
+            {% if bedrag | float(0) > 0 %}
+              {{ (log + [entry])[-6:] | to_json }}
+            {% else %}
+              {{ log | reject('equalto', entry) | list | to_json }}
+            {% endif %}
+
+  # Savings goal card, payday prompt: "Alles naar de pot".
+  financien_salaris_verdelen:
+    alias: Financiën · salaris verdelen
+    fields:
+      naar_pot: { description: Alles wat het plan overhoudt naar het spaargeld }
+    sequence:
+      - if: "{{ naar_pot | bool(false) }}"
+        then:
+          - action: input_number.set_value
+            target: { entity_id: input_number.spaargeld }
+            data:
+              value: >
+                {% set cats = ['wonen','vaste_lasten','boodschappen','eten_buiten','kleding',
+                               'winkelen','uitjes','vervoer','eenmalig','overig'] %}
+                {% set plan = states('input_select.financieel_plan') | lower | replace(' ', '_') %}
+                {% set ns = namespace(total=0) %}
+                {% for c in cats %}
+                  {% set ns.total = ns.total + states('input_number.budget_' ~ c ~ '_' ~ plan) | float(0) %}
+                {% endfor %}
+                {{ states('input_number.spaargeld') | float(0)
+                   + [states('input_number.inkomen_plan') | float(0) - ns.total, 0] | max }}
+      - action: input_boolean.turn_on
+        target: { entity_id: input_boolean.salaris_verdeeld }
+
+  # Savings goal card, extra income question.
+  financien_extra_inkomen:
+    alias: Financiën · extra inkomen
+    fields:
+      naar_spaarpot: { description: Het extra inkomen naar het spaargeld }
+    sequence:
+      - if: "{{ naar_spaarpot | bool(false) }}"
+        then:
+          - action: input_number.set_value
+            target: { entity_id: input_number.spaargeld }
+            data:
+              value: >
+                {{ states('input_number.spaargeld') | float(0)
+                   + states('input_number.extra_inkomen') | float(0) }}
+      - action: input_boolean.turn_off
+        target: { entity_id: input_boolean.vraag_extra_inkomen }
+
+# ---------------------------------------------------------------------------
+# Moments
+# ---------------------------------------------------------------------------
+automation:
+  # 00:00 — what could still be spent yesterday goes to the savings as a
+  # virtual deposit, then today's counter starts at zero.
+  - id: fibbers_financien_virtuele_storting
+    alias: Financiën · vandaag mogelijk naar de spaarpot
+    triggers:
+      - trigger: time
+        at: "23:59:30"
+    actions:
+      - action: input_number.set_value
+        target: { entity_id: input_number.spaargeld }
+        data:
+          value: >
+            {{ states('input_number.spaargeld') | float(0)
+               + states('sensor.financien_vandaag_mogelijk') | float(0) }}
+      - delay: "00:00:40"
+      - action: input_number.set_value
+        target: { entity_id: input_number.uitgaven_vandaag }
+        data: { value: 0 }
+
+  # Payday — a new period: manual entries and monthly counters start again, and
+  # the card asks where the salary goes.
+  - id: fibbers_financien_salarisdag
+    alias: Financiën · nieuwe periode
+    triggers:
+      - trigger: time
+        at: "00:01:00"
+    conditions:
+      - condition: template
+        value_template: >
+          {{ now().day == (state_attr('input_datetime.salarisdag', 'day') or 25) | int
+             or (now().day == ((now().replace(day=1) + timedelta(days=32)).replace(day=1) - timedelta(days=1)).day
+                 and (state_attr('input_datetime.salarisdag', 'day') or 25) | int > now().day) }}
+    actions:
+      - action: input_number.set_value
+        target:
+          entity_id:
+            - input_number.handmatig_boodschappen
+            - input_number.handmatig_eten_buiten
+            - input_number.handmatig_kleding
+            - input_number.handmatig_winkelen
+            - input_number.handmatig_uitjes
+            - input_number.handmatig_vervoer
+            - input_number.handmatig_eenmalig
+            - input_number.handmatig_overig
+        data: { value: 0 }
+      - action: counter.reset
+        target: { entity_id: counter.afspraak_per_maand }
+      - action: input_boolean.turn_off
+        target: { entity_id: input_boolean.salaris_verdeeld }
+
+  - id: fibbers_financien_week_reset
+    alias: Financiën · nieuwe week
+    triggers:
+      - trigger: time
+        at: "00:00:30"
+    conditions:
+      - condition: time
+        weekday: mon
+    actions:
+      - action: counter.reset
+        target: { entity_id: counter.afspraak_per_week }
+
+  # A withdrawal from the savings account: tell both phones at the end of the
+  # day, unless the money went back the same day (net out of zero or less).
+  - id: fibbers_financien_opname
+    alias: Financiën · opname van de spaarrekening
+    triggers:
+      - trigger: time
+        at: "23:55:00"
+    conditions:
+      - condition: template
+        value_template: >
+          {{ (state_attr('sensor.spaarrekening', 'today_out') | float(0))
+             - (state_attr('sensor.spaarrekening', 'today_in') | float(0)) > 0 }}
+    actions:
+      - variables:
+          netto: >
+            {{ ((state_attr('sensor.spaarrekening', 'today_out') | float(0))
+                - (state_attr('sensor.spaarrekening', 'today_in') | float(0))) | round(2) }}
+      - action: notify.telefoon_1
+        data: &opname
+          title: Spaarrekening
+          message: "Er ging vandaag € {{ netto }} van de spaarrekening af."
+      - action: notify.telefoon_2
+        data: *opname
+
+  # Income that isn't salary: ask once whether it goes to the savings.
+  - id: fibbers_financien_extra_inkomen
+    alias: Financiën · extra inkomen binnen
+    triggers:
+      - trigger: state
+        entity_id: sensor.bank_extra_inkomen
+    conditions:
+      - condition: template
+        value_template: >
+          {{ trigger.to_state.state | float(0) > trigger.from_state.state | float(0) }}
+    actions:
+      - action: input_number.set_value
+        target: { entity_id: input_number.extra_inkomen }
+        data:
+          value: >
+            {{ trigger.to_state.state | float(0) - trigger.from_state.state | float(0) }}
+      - action: input_boolean.turn_on
+        target: { entity_id: input_boolean.vraag_extra_inkomen }
+
+  # The bank import found a manual expense (same day, same amount): drop the
+  # manual copy so it isn't counted twice.
+  - id: fibbers_financien_ontdubbelen
+    alias: Financiën · handmatige uitgave gevonden bij de bank
+    mode: queued
+    triggers:
+      - trigger: state
+        entity_id:
+          - sensor.bank_boodschappen_periode
+          - sensor.bank_eten_buiten_periode
+          - sensor.bank_kleding_periode
+          - sensor.bank_winkelen_periode
+          - sensor.bank_uitjes_periode
+          - sensor.bank_vervoer_periode
+          - sensor.bank_eenmalig_periode
+          - sensor.bank_overig_periode
+        attribute: transactions
+    variables:
+      categorie: "{{ trigger.entity_id | replace('sensor.bank_', '') | replace('_periode', '') }}"
+      bank: "{{ state_attr(trigger.entity_id, 'transactions') or [] }}"
+      log: "{{ states('input_text.financien_handmatig_log') | from_json(default=[]) }}"
+      gevonden: >
+        {% set ns = namespace(out=[]) %}
+        {% for e in log if e[1] == categorie %}
+          {% if bank | selectattr('date', 'search', '^' ~ e[0]) | selectattr('amount', 'eq', e[2]) | list | count %}
+            {% set ns.out = ns.out + [e] %}
+          {% endif %}
+        {% endfor %}
+        {{ ns.out }}
+    conditions:
+      - condition: template
+        value_template: "{{ gevonden | count > 0 }}"
+    actions:
+      - action: input_number.set_value
+        target: { entity_id: "input_number.handmatig_{{ categorie }}" }
+        data:
+          value: >
+            {{ [states('input_number.handmatig_' ~ categorie) | float(0)
+                - gevonden | map(attribute=2) | sum, 0] | max }}
+      - action: input_text.set_value
+        target: { entity_id: input_text.financien_handmatig_log }
+        data:
+          value: "{{ log | reject('in', gevonden) | list | to_json }}"
+
+  # Sunday evening: one line per phone on how the week went.
+  - id: fibbers_financien_zondag
+    alias: Financiën · zondagavond-terugblik
+    triggers:
+      - trigger: time
+        at: "20:00:00"
+    conditions:
+      - condition: time
+        weekday: sun
+    actions:
+      - variables:
+          bericht: >
+            Boodschappen deze periode € {{ states('sensor.uitgaven_boodschappen_periode') | float(0) | round(0) }}.
+            Vandaag nog mogelijk € {{ states('sensor.financien_vandaag_mogelijk') | float(0) | round(0) }};
+            spaargeld € {{ states('input_number.spaargeld') | float(0) | round(0) }}.
+      - action: notify.telefoon_1
+        data: &recap
+          title: Weekoverzicht
+          message: "{{ bericht }}"
+      - action: notify.telefoon_2
+        data: *recap
+
+  # Milestone: savings pass the first goal — tell both phones once; the card shows
+  # its banner until it is acknowledged there.
+  - id: fibbers_financien_mijlpaal
+    alias: Financiën · eerste mijlpaal
+    triggers:
+      - trigger: template
+        value_template: >
+          {{ states('input_number.spaargeld') | float(0)
+             >= states('input_number.spaardoel_1') | float(0) > 0 }}
+    conditions:
+      - condition: state
+        entity_id: input_boolean.mijlpaal_gevierd
+        state: "off"
+    actions:
+      - action: notify.telefoon_1
+        data: &mijlpaal
+          title: Mijlpaal
+          message: Het spaargeld haalt de eerste mijlpaal!
+      - action: notify.telefoon_2
+        data: *mijlpaal

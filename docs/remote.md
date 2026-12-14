@@ -67,7 +67,7 @@ device takes:
 | `device`        | enum             | `appletv` \| `philips` \| `androidtv` \| `generic` — override the platform guess.                                                                                                                         |
 | `commands`      | map              | per-key command overrides, merged over the device family.                                                                                                                                                 |
 | `dpad`          | enum             | `swipe` \| `buttons` \| `both` \| `grid` — d-pad interaction/shape.                                                                                                                                       |
-| `sources`       | `"auto"` \| list | source chips (needs `media_player`). `auto` uses the player's `source_list`.                                                                                                                              |
+| `sources`       | `"auto"` \| list | source tiles (needs `media_player`). `auto` uses the player's `source_list`; list items may be `{ name, source, icon, picture }` — a tile shows the picture, else the icon, else the first letter. |
 | `favourites`    | list             | the subset shown collapsed before "All N".                                                                                                                                                                |
 | `name`, `icon`  | string           | device label / icon.                                                                                                                                                                                      |
 | `remember`      | bool             | persist the selected device (default `true`).                                                                                                                                                             |
@@ -96,7 +96,7 @@ Chromecast — and the sound actually leaves a TV, a soundbar or an AVR:
   device: appletv
   entity: remote.living_room
   media_player: media_player.living_room
-  volume_entity: media_player.43pus7608_12 # sound leaves the Philips, not the Apple TV
+  volume_entity: media_player.tv # sound leaves the Philips, not the Apple TV
 ```
 
 Everything else on the card — now-playing, transport, sources — stays on
@@ -129,8 +129,8 @@ follows its Apple TV over HDMI-CEC:
 ```yaml
 - name: Philips TV
   device: philips
-  entity: remote.43pus7608_12_afstandsbediening
-  media_player: media_player.43pus7608_12
+  entity: remote.tv
+  media_player: media_player.tv
   power_on: media_player.living_room # wake the Apple TV; the TV follows via HDMI-CEC
 - name: Apple TV
   device: appletv

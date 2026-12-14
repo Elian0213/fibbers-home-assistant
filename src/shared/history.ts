@@ -9,6 +9,31 @@ import { fetchHistory } from "@shared/util";
 import type { HomeAssistant } from "@/types/home-assistant";
 
 const MAX_BACKOFF_MS = 8000;
+const SHARE_MS = 30e3;
+
+// Cards charting the same entity over the same window (a graph and a sysmon tile,
+// or one card on two dashboards) share one recorder query instead of each firing
+// their own.
+const recent = new Map<string, { at: number; req: Promise<number[]> }>();
+
+function sharedHistory(
+  hass: HomeAssistant,
+  entityId: string,
+  hours: number,
+): Promise<number[]> {
+  const key = `${entityId}|${hours}`;
+  const now = Date.now();
+  const hit = recent.get(key);
+  if (hit && now - hit.at < SHARE_MS) return hit.req;
+  const req = fetchHistory(hass, entityId, hours);
+  recent.set(key, { at: now, req });
+  // An empty or failed query isn't reused, so the cold-miss retry stays fast.
+  const forget = (): void => {
+    if (recent.get(key)?.req === req) recent.delete(key);
+  };
+  req.then((nums) => nums.length || forget(), forget);
+  return req;
+}
 
 /**
  * One entity's numeric history over the last `hours`. Call `fetch` on every hass
@@ -78,7 +103,7 @@ export class HistoryController {
     this.gen += 1;
     const { gen } = this;
     try {
-      const nums = await fetchHistory(hass, entityId, hours);
+      const nums = await sharedHistory(hass, entityId, hours);
       if (gen !== this.gen) return; // a newer config/fetch superseded this one
       if (nums.length) {
         this.series = nums;

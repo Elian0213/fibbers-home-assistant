@@ -5,6 +5,7 @@
 import { LitElement, html, css, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 
+import { formEditor } from "@core/editor";
 import { cardShell, iconBoxTpl, unavailNotice } from "@shared/shells";
 import { twSheet } from "@shared/tw";
 import { ThemeController } from "@shared/theme-host";
@@ -76,15 +77,8 @@ export class FibbersToggle extends LitElement implements LovelaceCard {
     };
   }
 
-  /** Build the shared form editor bound to this card's schema. */
   static getConfigElement(): LovelaceCardEditor {
-    const el = document.createElement(
-      "fibbers-form-editor",
-    ) as LovelaceCardEditor & {
-      schema?: unknown;
-    };
-    el.schema = EDITOR_SCHEMA;
-    return el;
+    return formEditor(EDITOR_SCHEMA);
   }
 
   /** Validate + store the config; throws when `entity` is missing (any domain is accepted). */
@@ -150,12 +144,10 @@ export class FibbersToggle extends LitElement implements LovelaceCard {
     );
   }
 
-  /** One masonry row tall. */
   getCardSize(): number {
     return 1;
   }
 
-  /** Grid layout: full width, auto height. */
   getGridOptions(): { columns: string; rows: string } {
     return { columns: "full", rows: "auto" };
   }

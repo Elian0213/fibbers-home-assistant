@@ -23,7 +23,6 @@ const num = (s: unknown): number => parseFloat(String(s).replace(",", "."));
 /**
  * Precompile each filter's `entity_id` regex once (in setConfig), validating it
  * there so a bad pattern is a clear config error instead of a per-render throw.
- * @param filters
  * @param label — used in the error message so the editor names the offending list.
  */
 export function compileFilters(

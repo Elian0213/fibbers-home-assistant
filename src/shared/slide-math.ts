@@ -8,7 +8,7 @@
 /** Axis lock: 'x' only inside a 30° cone of horizontal, so a diagonal thumb scroll
  *  keeps scrolling the dashboard. null = still inside the slop, undecided. */
 export const SLOP = 10; // px — matches Embla's dragThreshold
-export const TAN_LIMIT = 1.732; // tan(60°): |dx| must be ≥ 1.732·|dy|
+const TAN_LIMIT = 1.732; // tan(60°): |dx| must be ≥ 1.732·|dy|
 
 /**
  * The locked axis for a drag delta: 'x' inside a 30° cone of horizontal, 'y'
@@ -55,7 +55,7 @@ export function atEdge(sel: number, count: number, dx: number): boolean {
 
 /** The index to land on. Commit on half a page of travel OR a flick. */
 export const FLICK_V = 0.35; // px/ms
-export const FLICK_MIN = 24; // px — a flick still needs real travel
+const FLICK_MIN = 24; // px — a flick still needs real travel
 
 /**
  * The index a released drag should land on: the current one unless the drag crossed
@@ -78,4 +78,27 @@ export function commitTarget(
   if (!far && !flick) return sel;
   const next = sel + (dx < 0 ? 1 : -1); // drag left → next page
   return next < 0 || next >= count ? sel : next; // never wrap
+}
+
+// Tab-rail swipe (the nav bar and the remote's device rail share one feel).
+export const RAIL_FLICK_V = 0.4; // px/ms — a throw faster than this advances one tab
+export const RAIL_FLICK_STALE_MS = 120; // ignore the throw if the finger paused before lifting
+export const RAIL_RUBBER = 0.25; // drag ratio past the first / last tab (lower = firmer edge)
+
+/**
+ * The tab a released rail drag settles on: the nearest one, or at least one step
+ * in the throw direction when the finger was still moving fast at release.
+ */
+export function railTarget(
+  nearest: number,
+  startIdx: number,
+  count: number,
+  vx: number,
+  sinceMoveMs: number,
+): number {
+  if (sinceMoveMs >= RAIL_FLICK_STALE_MS || Math.abs(vx) <= RAIL_FLICK_V)
+    return nearest;
+  return vx > 0
+    ? Math.min(count - 1, Math.max(nearest, startIdx + 1))
+    : Math.max(0, Math.min(nearest, startIdx - 1));
 }

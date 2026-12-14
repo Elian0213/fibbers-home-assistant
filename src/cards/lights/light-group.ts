@@ -1,21 +1,24 @@
 /* ================================================================== *
  * fibbers-light-group — a master light control, heavier than a row: card
- * surface, room icon, a power toggle, and a taller master slider driving
- * `brightness_pct` on the group (or an `entities` list). Tapping anywhere else
- * on the tile opens the multi-lamp light-detail sheet for the members.
+ * surface, room icon, a power toggle, and a 44px master bar driving
+ * `brightness_pct` on the group (or an `entities` list), with a tick per lit lamp
+ * at its own level. Tapping the tile or holding the bar opens the multi-lamp
+ * light-detail sheet for the members.
  * ================================================================== */
 import { LitElement, html, css, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
-import { styleMap } from "lit/directives/style-map.js";
 
+import { formEditor } from "@core/editor";
 import { setLightBrightness } from "@shared/actions";
 import { t } from "@shared/i18n";
 import { twSheet } from "@shared/tw";
 import { ThemeController } from "@shared/theme-host";
 import {
-  stepFromKey,
-  setupSlider,
+  fatSlider,
+  longPress,
   pillSwitch,
+  setupSlider,
+  stepFromKey,
   type SliderController,
 } from "@shared/ui";
 import {
@@ -39,6 +42,10 @@ const isLight = (id: unknown): id is string =>
 
 const EDITOR_SCHEMA = [
   { name: "entity", selector: { entity: { domain: "light" } } },
+  {
+    name: "entities",
+    selector: { entity: { domain: "light", multiple: true } },
+  },
   { name: "name", selector: { text: {} } },
   { name: "icon", selector: { icon: {} } },
 ];
@@ -49,6 +56,8 @@ interface GroupState {
   total: number;
   off: number;
   pct: number;
+  /** Brightness of each lit member that reports one. */
+  levels: number[];
   mixed: boolean;
   allOff: boolean;
 }
@@ -80,6 +89,12 @@ export class FibbersLightGroup extends LitElement implements LovelaceCard {
 
   private _loggedGhosts = false;
 
+  // Holding the bar still opens the lamp sheet instead of setting a level.
+  private _hold = longPress(() => {
+    this._slider?.drag.abort();
+    this._moreInfo();
+  });
+
   static styles = [
     twSheet,
     css`
@@ -89,7 +104,6 @@ export class FibbersLightGroup extends LitElement implements LovelaceCard {
     `,
   ];
 
-  /** HA calls this to seed a fresh card — pick a real light so the default isn't empty. */
   static getStubConfig(
     _hass: HomeAssistant,
     entities: string[],
@@ -104,15 +118,8 @@ export class FibbersLightGroup extends LitElement implements LovelaceCard {
     };
   }
 
-  /** The visual editor: hand HA a shared form-editor driven by this card's schema. */
   static getConfigElement(): LovelaceCardEditor {
-    const el = document.createElement(
-      "fibbers-form-editor",
-    ) as LovelaceCardEditor & {
-      schema?: unknown;
-    };
-    el.schema = EDITOR_SCHEMA;
-    return el;
+    return formEditor(EDITOR_SCHEMA);
   }
 
   /** Validate + store the config; throws on a missing group/entities so the editor surfaces it. */
@@ -147,6 +154,7 @@ export class FibbersLightGroup extends LitElement implements LovelaceCard {
   /** Drop the trailing debounced commit on unmount so a stale value never fires. */
   disconnectedCallback(): void {
     super.disconnectedCallback();
+    this._hold.up();
     if (this._slider) this._slider.dispose();
   }
 
@@ -174,14 +182,19 @@ export class FibbersLightGroup extends LitElement implements LovelaceCard {
     const { hass } = this;
     const members = this._members();
     if (!hass || !members.length)
-      return { on: 0, total: 0, off: 0, pct: 0, mixed: false, allOff: true };
+      return {
+        on: 0,
+        total: 0,
+        off: 0,
+        pct: 0,
+        levels: [],
+        mixed: false,
+        allOff: true,
+      };
     let on = 0;
     let avail = 0;
     let off = 0;
-    let sum = 0;
-    let withBrightness = 0;
-    let bmin = Infinity;
-    let bmax = -Infinity;
+    const levels: number[] = [];
     members.forEach((id) => {
       const st = hass.states[id];
       if (isUnavail(st)) {
@@ -194,24 +207,19 @@ export class FibbersLightGroup extends LitElement implements LovelaceCard {
         // Only members that actually report a brightness feed the average — an
         // on/off member with no `brightness` used to inject a phantom 100% and
         // drag the master slider up.
-        if (st.attributes.brightness != null) {
-          const pct = brightnessPct(st);
-          sum += pct;
-          withBrightness += 1;
-          bmin = Math.min(bmin, pct);
-          bmax = Math.max(bmax, pct);
-        }
+        if (st.attributes.brightness != null) levels.push(brightnessPct(st));
       }
     });
-    let pct: number;
-    if (withBrightness) pct = Math.round(sum / withBrightness);
-    else pct = on ? 100 : 0;
+    let pct = on ? 100 : 0;
+    if (levels.length)
+      pct = Math.round(levels.reduce((a, b) => a + b, 0) / levels.length);
     return {
       on,
       total: members.length,
       off,
       pct,
-      mixed: withBrightness > 1 && bmax - bmin > 2,
+      levels,
+      mixed: Math.max(...levels) - Math.min(...levels) > 2,
       allOff: avail === 0,
     };
   }
@@ -323,77 +331,25 @@ export class FibbersLightGroup extends LitElement implements LovelaceCard {
     </div>`;
   }
 
-  private _renderMasterSlider(
-    name: string,
-    s: GroupState,
-    pct: number,
-  ): TemplateResult {
-    const { drag } = this._slider!;
-    // touch-none, not pan-y: a slightly-vertical touch drag must stay a drag —
-    // with pan-y the browser claims it for scrolling and cancels the gesture.
-    return html`<div
-      class="${cx(
-        "group relative mt-2 flex h-[var(--fib-hit)] cursor-pointer touch-none items-center",
-        s.allOff && "pointer-events-none opacity-50",
-      )}"
-      role="slider"
-      tabindex=${s.allOff ? -1 : 0}
-      aria-label=${name}
-      aria-valuemin="0"
-      aria-valuemax="100"
-      aria-valuenow=${pct}
-      aria-valuetext=${`${pct}%`}
-      aria-disabled=${s.allOff ? "true" : "false"}
-      @pointerdown=${drag.down}
-      @pointermove=${drag.move}
-      @pointerup=${drag.up}
-      @pointercancel=${drag.cancel}
-      @lostpointercapture=${drag.lost}
-      @keydown=${this._onKey}
-    >
-      <div
-        class="pointer-events-none relative h-2.5 w-full rounded-full bg-track"
-      >
-        ${s.allOff ? "" : this._renderTrackFill(pct, s.mixed)}
-      </div>
+  private _renderMasterSlider(name: string, s: GroupState): TemplateResult {
+    const slider = this._slider!;
+    const lo = Math.min(...s.levels);
+    const hi = Math.max(...s.levels);
+    return html`<div class="relative mt-2.5">
+      ${fatSlider({
+        pct: this._displayPct(s),
+        label: name,
+        icon: "solar:sun-bold-duotone",
+        drag: slider.drag,
+        onKey: (e) => this._onKey(e),
+        ticks: s.levels.length > 1 ? s.levels : undefined,
+        aside: s.mixed ? `${lo}–${hi}%` : undefined,
+        disabled: s.allOff,
+        onDown: (e) => this._hold.down(e),
+        onMove: (e) => this._hold.move(e),
+        onUp: () => this._hold.up(),
+      })}
     </div>`;
-  }
-
-  private _renderTrackFill(pct: number, mixed: boolean): TemplateResult {
-    return html`<div
-        class="absolute bottom-0 left-0 top-0 rounded-full bg-accent"
-        style=${styleMap({
-          width: `${pct}%`,
-          backgroundImage: mixed
-            ? "repeating-linear-gradient(45deg,transparent 0,transparent 4px,rgba(0,0,0,.18) 4px,rgba(0,0,0,.18) 8px)"
-            : undefined,
-        })}
-      ></div>
-      <div
-        class="${cx(
-          `pointer-events-none absolute bottom-full z-10 mb-2 -translate-x-1/2
-           whitespace-nowrap rounded-md border border-line bg-card2 px-2 py-1
-           text-[11px] font-semibold tabular-nums text-ink
-           shadow-[0_2px_10px_rgba(0,0,0,.5)] transition-[opacity,transform]
-           duration-100 group-focus-visible:scale-100
-           group-focus-visible:opacity-100`,
-          this._slider!.dragging
-            ? "scale-100 opacity-100"
-            : "scale-90 opacity-0",
-        )}"
-        style="left:${pct}%"
-      >
-        ${pct}%
-      </div>
-      <div
-        class="${cx(
-          `absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full
-           bg-accent shadow-[0_1px_4px_rgba(0,0,0,.5)]
-           transition-[width,height] duration-100`,
-          this._slider!.dragging ? "h-[22px] w-[22px]" : "h-[18px] w-[18px]",
-        )}"
-        style="left:${pct}%"
-      ></div>`;
   }
 
   /** Draw the tile: a tap-through underlay (→ the multi-lamp detail sheet) under
@@ -407,7 +363,6 @@ export class FibbersLightGroup extends LitElement implements LovelaceCard {
     const hl = this.hass;
     const s = this._state();
     const lit = s.on > 0;
-    const pct = this._displayPct(s);
     const name = cfg.name || t(hl, "light_group.default_name");
     const icon = cfg.icon || "solar:lightbulb-bold-duotone";
 
@@ -415,7 +370,6 @@ export class FibbersLightGroup extends LitElement implements LovelaceCard {
       class="${cx(
         "relative rounded-[15px] border p-[13px]",
         lit ? "fib-lit" : "border-line bg-card",
-        s.allOff && "opacity-[.66]",
       )}"
     >
       <button
@@ -426,16 +380,14 @@ export class FibbersLightGroup extends LitElement implements LovelaceCard {
         @click=${() => this._moreInfo()}
       ></button>
       ${this._renderHeader(hl, s, name, icon, lit)}
-      ${this._renderMasterSlider(name, s, pct)}
+      ${this._renderMasterSlider(name, s)}
     </div>`;
   }
 
-  /** Masonry height hint (header + slider ≈ 2 rows). */
   getCardSize(): number {
     return 2;
   }
 
-  /** Grid-view sizing: full-width, auto height. */
   getGridOptions(): { columns: string; rows: string } {
     return { columns: "full", rows: "auto" };
   }

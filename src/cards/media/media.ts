@@ -3,9 +3,11 @@
  * transport, volume, source chips, optional speaker `group:` (join/unjoin) and
  * `favourites:` (play_media). `compact: true` is the tight now-playing row.
  * ================================================================== */
+import { entityPosition, fmtTime, type Position } from "@shared/time";
 import { LitElement, html, css, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 
+import { formEditor } from "@core/editor";
 import { t } from "@shared/i18n";
 import { cardShell, sectionLabel } from "@shared/shells";
 import { twSheet } from "@shared/tw";
@@ -34,13 +36,6 @@ import type {
   LovelaceCardEditor,
 } from "@/types/home-assistant";
 import "@shared/icon";
-
-const fmtTime = (s: number): string => {
-  if (!Number.isFinite(s) || s < 0) return "0:00";
-  const m = Math.floor(s / 60);
-  const sec = Math.floor(s % 60);
-  return `${m}:${String(sec).padStart(2, "0")}`;
-};
 
 const VIDEO_TYPES = ["tvshow", "movie", "video", "channel", "episode"];
 const VIDEO_APPS =
@@ -99,12 +94,6 @@ const EDITOR_SCHEMA = [
   { name: "name", selector: { text: {} } },
   { name: "compact", selector: { boolean: {} } },
 ];
-
-/** Current playback position (seconds) and duration, drift-corrected. */
-interface Position {
-  pos: number;
-  dur: number;
-}
 
 /**
  * fibbers-media — a media_player card: drift-corrected seek bar, transport, volume,
@@ -171,15 +160,8 @@ export class FibbersMedia extends LitElement implements LovelaceCard {
     };
   }
 
-  /** Visual editor element, wired to EDITOR_SCHEMA. */
   static getConfigElement(): LovelaceCardEditor {
-    const el = document.createElement(
-      "fibbers-form-editor",
-    ) as LovelaceCardEditor & {
-      schema?: unknown;
-    };
-    el.schema = EDITOR_SCHEMA;
-    return el;
+    return formEditor(EDITOR_SCHEMA);
   }
 
   /** Validate + store the config; throws on a bad entity/sources/group so the editor surfaces it. */
@@ -341,22 +323,13 @@ export class FibbersMedia extends LitElement implements LovelaceCard {
   // taken at media_position_updated_at, so while playing we add the elapsed wall
   // time rather than letting the bar sit still between state pushes.
   private _pos(): Position | null {
-    const a = (this._st() && this._st()!.attributes) || {};
-    const base = Number(a.media_position);
-    if (!Number.isFinite(base)) return null;
-    const dur = Number(a.media_duration) || 0;
-    let pos = base;
-    if (this._playing() && a.media_position_updated_at) {
-      const upd = Date.parse(a.media_position_updated_at);
-      if (!Number.isNaN(upd)) pos = base + (Date.now() - upd) / 1000;
-    }
-    return { pos: Math.max(0, dur ? Math.min(dur, pos) : pos), dur };
+    return entityPosition(this._st());
   }
 
   // Fallback tile icon (when there's no artwork): video for TV apps/content, else
   // a music note — so a TV playing Netflix doesn't show a music note.
   private _contentIcon(): string {
-    const a = (this._st() && this._st()!.attributes) || {};
+    const a = this._st()?.attributes ?? {};
     if (
       VIDEO_TYPES.includes(a.media_content_type) ||
       VIDEO_APPS.test(a.app_name || "")
@@ -369,7 +342,7 @@ export class FibbersMedia extends LitElement implements LovelaceCard {
   private _allSources(): ChipItem[] {
     const cfg = this.config;
     if (!cfg.sources) return [];
-    const a = (this._st() && this._st()!.attributes) || {};
+    const a = this._st()?.attributes ?? {};
     return cfg.sources === "auto"
       ? ((a.source_list || []) as string[]).map((s) => ({ name: s, source: s }))
       : cfg.sources.map((s) =>
@@ -527,7 +500,7 @@ export class FibbersMedia extends LitElement implements LovelaceCard {
 
   // Artwork thumbnail — the entity_picture as a cover, else a content-type icon.
   private _renderArt(compact: boolean): TemplateResult {
-    const a = (this._st() && this._st()!.attributes) || {};
+    const a = this._st()?.attributes ?? {};
     const art = a.entity_picture; // media_image_url is a Python property, never a state attr
     return html`<div
       class=${cx(
@@ -801,7 +774,6 @@ export class FibbersMedia extends LitElement implements LovelaceCard {
     return 3;
   }
 
-  /** Grid-view sizing: full-width, auto height. */
   getGridOptions(): { columns: string; rows: string } {
     return { columns: "full", rows: "auto" };
   }

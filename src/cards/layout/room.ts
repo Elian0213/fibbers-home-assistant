@@ -1,14 +1,26 @@
 /* ================================================================== *
  * fibbers-room — room tile that computes its own light state (off / N of M on /
- * offline; green glow when lit). Tap → sheet, hold → more-info.
+ * offline; green glow when lit). Tap → sheet, hold → more-info, the corner key
+ * switches the whole room. Optional climate chip from a temperature/humidity
+ * sensor pair, and a thin bar along the bottom edge for the average brightness.
  * ================================================================== */
-import { LitElement, html, css, type TemplateResult } from "lit";
+import { LitElement, html, css, nothing, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 
-import { t } from "@shared/i18n";
+import { formEditor } from "@core/editor";
+import { inEditor } from "@core/in-editor";
+import { langOf, t } from "@shared/i18n";
 import { twSheet } from "@shared/tw";
 import { ThemeController } from "@shared/theme-host";
-import { moreInfo, isUnavail, pickEntity } from "@shared/util";
+import { clockTime } from "@shared/time";
+import { longPress } from "@shared/ui";
+import {
+  brightnessPct,
+  fmtNum,
+  isUnavail,
+  moreInfo,
+  pickEntity,
+} from "@shared/util";
 import { cx, pressable } from "@shared/variants";
 import type {
   HomeAssistant,
@@ -46,6 +58,14 @@ const EDITOR_SCHEMA = [
   },
   { name: "area", selector: { area: {} } },
   { name: "sheet", selector: { text: {} } },
+  {
+    name: "temperature_entity",
+    selector: { entity: { domain: "sensor", device_class: "temperature" } },
+  },
+  {
+    name: "humidity_entity",
+    selector: { entity: { domain: "sensor", device_class: "humidity" } },
+  },
 ];
 
 /** The computed light-state summary shown on the tile. */
@@ -53,6 +73,10 @@ interface RoomState {
   label: string;
   lit: boolean;
   offline: boolean;
+  /** Average brightness of the lit lamps; 0 when none are on. */
+  pct: number;
+  /** Epoch ms the last lamp dropped off, when the whole room is offline. */
+  since?: number;
 }
 
 /** YAML/editor config accepted by `fibbers-room`. */
@@ -62,6 +86,8 @@ export interface RoomConfig extends LovelaceCardConfig {
   entities?: string[];
   area?: string;
   sheet?: string;
+  temperature_entity?: string;
+  humidity_entity?: string;
 }
 
 /**
@@ -76,9 +102,7 @@ export class FibbersRoom extends LitElement implements LovelaceCard {
 
   @state() private config!: RoomConfig;
 
-  private _timer?: ReturnType<typeof setTimeout>;
-
-  private _held = false;
+  private _hold = longPress(() => this._moreInfo());
 
   static styles = [
     twSheet,
@@ -89,7 +113,6 @@ export class FibbersRoom extends LitElement implements LovelaceCard {
     `,
   ];
 
-  /** Starter config for the picker; seeds one light from the dashboard's entities. */
   static getStubConfig(
     _hass: HomeAssistant,
     entities: string[],
@@ -105,18 +128,10 @@ export class FibbersRoom extends LitElement implements LovelaceCard {
     };
   }
 
-  /** Return the shared form editor, wired to this card's schema. */
   static getConfigElement(): LovelaceCardEditor {
-    const el = document.createElement(
-      "fibbers-form-editor",
-    ) as LovelaceCardEditor & {
-      schema?: unknown;
-    };
-    el.schema = EDITOR_SCHEMA;
-    return el;
+    return formEditor(EDITOR_SCHEMA);
   }
 
-  /** Require a `name` and either explicit `entities` or an `area`; store the config. */
   setConfig(config: RoomConfig): void {
     if (!config || !config.name) {
       throw new Error("fibbers-room: `name` is required");
@@ -133,8 +148,6 @@ export class FibbersRoom extends LitElement implements LovelaceCard {
   private _entities(): string[] {
     const c = this.config;
     if (Array.isArray(c.entities)) return c.entities;
-    // HA's entity/device registries aren't on custom-card-helpers' HomeAssistant
-    // type; read them through a widened view (mirrors body-layer's cast).
     const hass = this.hass as unknown as HassRegistries | undefined;
     if (!c.area || !hass || !hass.entities) return [];
     const devices = hass.devices || {};
@@ -150,53 +163,67 @@ export class FibbersRoom extends LitElement implements LovelaceCard {
     return this._entities().filter(isLight);
   }
 
-  /** Cancel any pending long-press so it can't fire more-info after unmount. */
   disconnectedCallback(): void {
     super.disconnectedCallback();
-    clearTimeout(this._timer); // don't let a pending long-press fire after unmount
+    this._hold.up(); // a pending long-press must not open more-info after unmount
   }
 
   private _state(): RoomState {
     const { hass } = this;
-    const hl = hass;
     const lights = this._lights();
     if (!hass || !lights.length)
-      return { label: "—", lit: false, offline: false };
+      return { label: "—", lit: false, offline: false, pct: 0 };
     let on = 0;
     let avail = 0;
+    let sum = 0;
+    let since = 0;
     lights.forEach((id) => {
       const st = hass.states[id];
-      if (isUnavail(st)) return;
+      if (isUnavail(st)) {
+        if (st) since = Math.max(since, Date.parse(st.last_changed) || 0);
+        return;
+      }
       avail++;
-      if (st.state === "on") on++;
+      if (st.state === "on") {
+        on++;
+        sum += brightnessPct(st);
+      }
     });
     if (avail === 0)
-      return { label: t(hl, "room.offline"), lit: false, offline: true };
+      return {
+        label: t(hass, "room.offline"),
+        lit: false,
+        offline: true,
+        pct: 0,
+        since: since || undefined,
+      };
     if (on === 0)
-      return { label: t(hl, "room.off"), lit: false, offline: false };
+      return { label: t(hass, "room.off"), lit: false, offline: false, pct: 0 };
     return {
-      label: t(hl, "room.state_count", { on, total: lights.length }),
+      label: t(hass, "room.state_count", { on, total: lights.length }),
       lit: true,
       offline: false,
+      pct: Math.round(sum / on),
     };
   }
 
-  private _down(): void {
-    this._held = false;
-    // 500ms hold = long-press → more-info (vs a tap, which opens the sheet)
-    this._timer = setTimeout(() => {
-      this._held = true;
-      this._moreInfo();
-    }, 500);
-  }
-
-  private _up(): void {
-    clearTimeout(this._timer);
-  }
-
   private _click(): void {
-    if (this._held) return;
+    if (this._hold.fired || inEditor(this)) return;
     if (this.config.sheet) window.location.hash = this.config.sheet;
+  }
+
+  // Any lamp on → all off; all off → all on. Offline lamps are left out so the
+  // call doesn't fail on them.
+  private _togglePower(s: RoomState): void {
+    const { hass } = this;
+    if (!hass) return;
+    const lights = this._lights().filter((id) => !isUnavail(hass.states[id]));
+    if (!lights.length) return;
+    Promise.resolve(
+      hass.callService("light", s.lit ? "turn_off" : "turn_on", {
+        entity_id: lights,
+      }),
+    ).catch(() => {});
   }
 
   private _moreInfo(): void {
@@ -213,43 +240,133 @@ export class FibbersRoom extends LitElement implements LovelaceCard {
     moreInfo(this, id, { siblings: lights, groupName: this.config.name });
   }
 
-  /** The tile — icon, name, and computed light-state subline; glows when lit. */
-  render(): TemplateResult {
-    if (!this.config) return html``;
-    const s = this._state();
-    return html`<button
-      type="button"
-      class="${cx(
-        "block w-full rounded-[15px] border px-[13px] pb-3 pt-[13px] text-left transition-colors active:translate-y-[0.5px]",
-        pressable({ hover: "bright" }),
-        s.lit ? "fib-lit" : "border-line bg-card",
-        s.offline && "opacity-[.66]",
-      )}"
-      @pointerdown=${this._down}
-      @pointerup=${this._up}
-      @pointercancel=${this._up}
-      @pointerleave=${this._up}
-      @click=${this._click}
-    >
-      <fib-icon
-        class="${cx(
-          "block h-[19px] w-[19px] [--mdc-icon-size:19px]",
-          s.lit ? "text-accent" : "text-muted",
-        )}"
-        icon=${this.config.icon || "solar:home-angle-bold-duotone"}
-      ></fib-icon>
-      <div class="mt-2 text-[13px] font-semibold tracking-tight text-ink">
-        ${this.config.name}
-      </div>
-      <div
-        class="${cx("mt-0.5 text-[11px]", s.offline ? "text-red" : "text-muted")}"
-      >
-        ${s.label}
-      </div>
-    </button>`;
+  // "Offline · sinds 14:20" — or the date, when the room dropped off before today.
+  private _offlineLabel(since: number | undefined): string {
+    const hl = this.hass;
+    if (!since) return t(hl, "room.offline");
+    const d = new Date(since);
+    const lang = langOf(hl);
+    const when =
+      new Date().toDateString() === d.toDateString()
+        ? clockTime(d, lang)
+        : d.toLocaleDateString(lang, { day: "numeric", month: "short" });
+    return t(hl, "room.offline_since", { time: when });
   }
 
-  /** One masonry row. */
+  // "21,4° · 54%" from the optional sensor pair; "" when neither reads a number.
+  private _climate(): string {
+    const { hass, config } = this;
+    if (!hass) return "";
+    const num = (id?: string): number =>
+      id ? Number(hass.states[id]?.state) : NaN;
+    const temp = num(config.temperature_entity);
+    const hum = num(config.humidity_entity);
+    const parts: string[] = [];
+    if (Number.isFinite(temp)) parts.push(`${fmtNum(hass, temp, 1)}°`);
+    if (Number.isFinite(hum)) parts.push(`${fmtNum(hass, Math.round(hum))}%`);
+    return parts.join(" · ");
+  }
+
+  private _renderStatus(s: RoomState): TemplateResult {
+    if (!s.offline)
+      return html`<div class="mt-0.5 truncate text-[11px] text-muted">
+        ${s.label}
+      </div>`;
+    return html`<div
+      class="mt-1 inline-flex max-w-full items-center gap-1 rounded-full bg-redbg px-1.5 py-0.5 text-[11px] font-medium text-redtx"
+    >
+      <fib-icon
+        class="h-3 w-3 flex-none [--mdc-icon-size:12px]"
+        icon="solar:wi-fi-router-minimalistic-bold-duotone"
+      ></fib-icon>
+      <span class="truncate">${this._offlineLabel(s.since)}</span>
+    </div>`;
+  }
+
+  // Two sibling buttons over one tile (never nested): the tile itself → sheet,
+  // the 44px corner key → whole-room power.
+  render(): TemplateResult {
+    if (!this.config) return html``;
+    const hl = this.hass;
+    const s = this._state();
+    const climate = this._climate();
+    const { name } = this.config;
+    return html`<div
+      class="${cx(
+        "relative overflow-hidden rounded-[15px] border transition-colors",
+        s.lit ? "fib-lit" : "border-line bg-card",
+      )}"
+    >
+      <button
+        type="button"
+        class="${cx(
+          "block w-full px-[13px] pb-3.5 pt-[13px] text-left active:translate-y-[0.5px]",
+          pressable({ hover: "bright" }),
+        )}"
+        @pointerdown=${(e: PointerEvent) => this._hold.down(e)}
+        @pointermove=${(e: PointerEvent) => this._hold.move(e)}
+        @pointerup=${() => this._hold.up()}
+        @pointercancel=${() => this._hold.up()}
+        @pointerleave=${() => this._hold.up()}
+        @click=${this._click}
+      >
+        <fib-icon
+          class="${cx(
+            "block h-[19px] w-[19px] [--mdc-icon-size:19px]",
+            s.lit ? "text-accent" : "text-muted",
+          )}"
+          icon=${this.config.icon || "solar:home-angle-bold-duotone"}
+        ></fib-icon>
+        <div
+          class="mt-2 truncate pr-8 text-[13px] font-semibold tracking-tight text-ink"
+        >
+          ${name}
+        </div>
+        ${this._renderStatus(s)}
+        ${
+          climate
+            ? html`<div class="mt-1 text-[11px] tabular-nums text-ink2">
+                ${climate}
+              </div>`
+            : nothing
+        }
+      </button>
+      <button
+        type="button"
+        class="${cx(
+          "absolute right-0 top-0 flex h-11 w-11 items-center justify-center rounded-[15px] disabled:cursor-default disabled:opacity-40",
+          pressable({ hover: "tint" }),
+          s.lit ? "text-accent" : "text-muted",
+        )}"
+        aria-label=${t(hl, s.lit ? "room.power_off" : "room.power_on", {
+          name,
+        })}
+        aria-pressed=${s.lit ? "true" : "false"}
+        ?disabled=${s.offline}
+        @click=${() => this._togglePower(s)}
+      >
+        <fib-icon
+          class="h-[18px] w-[18px] [--mdc-icon-size:18px]"
+          icon="solar:power-bold-duotone"
+        ></fib-icon>
+      </button>
+      ${
+        s.lit
+          ? html`<div
+              class="pointer-events-none absolute inset-x-0 bottom-0 h-1 bg-track"
+              role="meter"
+              aria-label=${t(hl, "room.brightness")}
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow=${s.pct}
+            >
+              <div class="h-full bg-accent" style="width:${s.pct}%"></div>
+            </div>`
+          : nothing
+      }
+    </div>`;
+  }
+
   getCardSize(): number {
     return 1;
   }

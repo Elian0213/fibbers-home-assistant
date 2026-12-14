@@ -10,7 +10,6 @@ import { customElement, property, state } from "lit/decorators.js";
 
 import { closeSheet } from "@core/body-sheet";
 import { t } from "@shared/i18n";
-import { radioLogo } from "@shared/radio-logo";
 import { twSheet } from "@shared/tw";
 import { ThemeController } from "@shared/theme-host";
 import {
@@ -40,6 +39,7 @@ import {
   type AlarmConfig,
 } from "@cards/inputs/alarm-config";
 import { hhmm, stepTime } from "@shared/time";
+import { radioLogo } from "./radio-logo";
 import "@shared/icon";
 
 /**

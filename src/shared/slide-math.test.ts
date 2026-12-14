@@ -3,6 +3,7 @@
 import { describe, expect, test } from "bun:test";
 
 import {
+  railTarget,
   lockAxis,
   emaVelocity,
   resist,
@@ -94,5 +95,22 @@ describe("commitTarget", () => {
 
   test("clamps at the first index (never wraps back)", () => {
     expect(commitTarget(0, 3, 200, 300, 0)).toBe(0);
+  });
+});
+
+describe("railTarget", () => {
+  test("a slow release settles on the nearest tab", () => {
+    expect(railTarget(2, 2, 5, 0.1, 10)).toBe(2);
+  });
+  test("a live flick advances at least one tab in the throw direction", () => {
+    expect(railTarget(2, 2, 5, 0.6, 10)).toBe(3);
+    expect(railTarget(2, 2, 5, -0.6, 10)).toBe(1);
+  });
+  test("a flick never leaves the rail", () => {
+    expect(railTarget(4, 4, 5, 0.9, 10)).toBe(4);
+    expect(railTarget(0, 0, 5, -0.9, 10)).toBe(0);
+  });
+  test("a stale flick (finger paused) is ignored", () => {
+    expect(railTarget(2, 2, 5, 0.9, 200)).toBe(2);
   });
 });

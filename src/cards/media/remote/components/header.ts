@@ -1,13 +1,13 @@
 /* ================================================================== *
  * fibbers-remote — the device switcher (segmented tablist) and the card header
- * (badge · name/now-playing · power). Pure view functions over a RemoteHost.
+ * (badge · name · state chip). Pure view functions over a RemoteHost.
  * ================================================================== */
 import { html, nothing, type TemplateResult } from "lit";
 import { ref } from "lit/directives/ref.js";
 
 import { t } from "@shared/i18n";
 
-import { isDeviceOn, deviceIcon, nowPlaying } from "../device";
+import { isDeviceOn, deviceIcon } from "../device";
 import type { RemoteHost } from "../host";
 
 // The short state chip label: playing/paused/idle when the player reports it, else
@@ -79,57 +79,32 @@ export function renderSwitcher(
   </div>`;
 }
 
-/** The card header: device badge (cover art when playing), name, a state chip +
- *  now-playing line, and (for a remote) power. */
+/** The card header: device badge, name and a state chip. */
 export function renderHeader(host: RemoteHost, hl: unknown): TemplateResult {
   const d = host.dev();
   const mp = host.mp();
   const on = isDeviceOn(host.hass, d);
-  const np = nowPlaying(mp);
-  const cover = np.active && np.art;
   // A state chip only reads when the device actually has a state to show.
   const hasState = !!(mp || d.entity);
-  let chipState = on ? "on" : "off";
-  if (mp) chipState = mp.state;
-  const chip = hasState
-    ? html`<span class="chip ${np.playing ? "live" : ""}"
-        >${stateText(hl, chipState, on)}</span
-      >`
-    : "";
+  const chipState = mp ? mp.state : null;
   return html`<div class="head">
-    <div
-      class="badge ${on ? "" : "off"} ${cover ? "art" : ""}"
-      style=${cover ? `background-image:url("${np.art}")` : nothing}
-    >
-      ${
-        cover
-          ? nothing
-          : html`<fib-icon
-              class="h-[21px] w-[21px] [--mdc-icon-size:21px]"
-              icon=${deviceIcon(d, host.kindOf(d))}
-            ></fib-icon>`
-      }
+    <div class="badge ${on ? "" : "off"}">
+      <fib-icon
+        class="h-[21px] w-[21px] [--mdc-icon-size:21px]"
+        icon=${deviceIcon(d, host.kindOf(d))}
+      ></fib-icon>
     </div>
     <div class="who">
       <b>${d.name || t(hl, "remote.default_name")}</b>
-      <span class="sub">
-        ${chip}${np.title ? html`<span class="tt">${np.title}</span>` : ""}
-      </span>
+      ${
+        hasState
+          ? html`<span class="sub"
+              ><span class="chip ${chipState === "playing" ? "live" : ""}"
+                >${stateText(hl, chipState, on)}</span
+              ></span
+            >`
+          : nothing
+      }
     </div>
-    ${
-      d.entity
-        ? html`<button
-            type="button"
-            class="power ${on ? "on" : ""} ${host.flash === "power" ? "flash" : ""}"
-            aria-label="Power"
-            @click=${() => host.power()}
-          >
-            <fib-icon
-              class="h-5 w-5 [--mdc-icon-size:22px]"
-              icon="solar:power-bold-duotone"
-            ></fib-icon>
-          </button>`
-        : ""
-    }
   </div>`;
 }

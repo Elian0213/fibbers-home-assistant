@@ -4,6 +4,7 @@
 import { LitElement, html, css, type TemplateResult } from "lit";
 import { customElement, state } from "lit/decorators.js";
 
+import { formEditor } from "@core/editor";
 import { reflectTheme } from "@shared/theme-host";
 import { twSheet } from "@shared/tw";
 import type {
@@ -34,20 +35,12 @@ export class FibbersSection extends LitElement implements LovelaceCard {
     `,
   ];
 
-  /** Starter config for the card picker. */
   static getStubConfig(): SectionConfig {
     return { type: "custom:fibbers-section", label: "Section" };
   }
 
-  /** Return the shared form editor, wired to this card's schema. */
   static getConfigElement(): LovelaceCardEditor {
-    const el = document.createElement(
-      "fibbers-form-editor",
-    ) as LovelaceCardEditor & {
-      schema?: unknown;
-    };
-    el.schema = EDITOR_SCHEMA;
-    return el;
+    return formEditor(EDITOR_SCHEMA);
   }
 
   /** Require a `label` and store the config. */
@@ -63,7 +56,6 @@ export class FibbersSection extends LitElement implements LovelaceCard {
     reflectTheme(this, hass);
   }
 
-  /** The uppercase mono label. */
   render(): TemplateResult {
     if (!this.config) return html``;
     return html`<div
@@ -73,12 +65,10 @@ export class FibbersSection extends LitElement implements LovelaceCard {
     </div>`;
   }
 
-  /** One masonry row. */
   getCardSize(): number {
     return 1;
   }
 
-  /** Span the full grid width; height follows content. */
   getGridOptions(): { columns: string; rows: string } {
     return { columns: "full", rows: "auto" };
   }

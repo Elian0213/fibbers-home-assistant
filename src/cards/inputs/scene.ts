@@ -3,6 +3,7 @@
  * `favourites: N` shows the first N and collapses the rest behind a drawer.
  * ================================================================== */
 import { LitElement, html, css, type TemplateResult } from "lit";
+import { formEditor } from "@core/editor";
 import { customElement, property, state } from "lit/decorators.js";
 
 import { t } from "@shared/i18n";
@@ -14,8 +15,31 @@ import type {
   HassEntity,
   LovelaceCard,
   LovelaceCardConfig,
+  LovelaceCardEditor,
 } from "@/types/home-assistant";
 import "@shared/icon";
+
+const EDITOR_SCHEMA = [
+  {
+    name: "scenes",
+    selector: {
+      object: {
+        multiple: true,
+        label_field: "name",
+        fields: {
+          scene: {
+            label: "Scene",
+            required: true,
+            selector: { entity: { domain: "scene" } },
+          },
+          name: { label: "Name", selector: { text: {} } },
+          icon: { label: "Icon", selector: { icon: {} } },
+        },
+      },
+    },
+  },
+  { name: "favourites", selector: { number: { min: 1, max: 24 } } },
+];
 
 const activatedAt = (st: HassEntity | null | undefined): number => {
   if (!st) return 0;
@@ -60,6 +84,10 @@ export class FibbersScene extends LitElement implements LovelaceCard {
       }
     `,
   ];
+
+  static getConfigElement(): LovelaceCardEditor {
+    return formEditor(EDITOR_SCHEMA);
+  }
 
   /** Seed config with one example scene — this card takes a list, not a single entity. */
   static getStubConfig(): ScenesConfig {
@@ -191,12 +219,10 @@ export class FibbersScene extends LitElement implements LovelaceCard {
     </button>`;
   }
 
-  /** One masonry row tall. */
   getCardSize(): number {
     return 1;
   }
 
-  /** Grid layout: full width, auto height. */
   getGridOptions(): { columns: string; rows: string } {
     return { columns: "full", rows: "auto" };
   }

@@ -44,7 +44,6 @@ export const here = (): string => norm(window.location.pathname);
  * First open-shadow descendant with this localName, searched breadth-across the
  * whole tree. HA reshuffles its ancestor chain between releases, so we never
  * hard-code the path.
- * @param localName
  */
 export function deepFind(localName: string): Element | null {
   const stack: Element[] = [document.documentElement];
@@ -67,8 +66,6 @@ export function deepFind(localName: string): Element | null {
  * ancestor — so a bubbling event from there stops at <body> and never reaches
  * HA's listener. Target <home-assistant> directly, falling back to the host for
  * the normal in-view case.
- * @param host
- * @param entityId
  * @param extra — merged into the event detail (e.g. `{ siblings,
  *   groupName }` so a room/group modal can switch between its lamps in place)
  */
@@ -91,8 +88,6 @@ export function moreInfo(
 /**
  * Locale-aware number formatting: separators follow the user's HA language, not
  * the author's. `d` fixes the decimals; a non-finite value passes through as-is.
- * @param hass
- * @param n
  * @param d — fixed decimal places
  */
 export const fmtNum = (
@@ -115,9 +110,6 @@ export const fmtNum = (
  * Pick a real entity id of `domain` for a card's getStubConfig — HA passes the
  * user's curated `entities` then a broader `entitiesFallback`. Ends on a neutral
  * placeholder so a stub is never hard-coded to one person's house.
- * @param domain
- * @param entities
- * @param entitiesFallback
  * @param fallback — neutral placeholder
  */
 export function pickEntity(
@@ -152,7 +144,6 @@ export const brightnessPct = (st: HassEntity | null | undefined): number => {
 /**
  * Clamp to [lo,hi]. NaN (a bad/absent state, `Number("")`) collapses to `lo`
  * rather than propagating NaN into a `width:NaN%` or `value=NaN`.
- * @param n @param lo @param hi
  */
 export const clamp = (n: number, lo: number, hi: number): number =>
   Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : lo;
@@ -162,7 +153,6 @@ export const clamp = (n: number, lo: number, hi: number): number =>
  * value-quantiser for range sliders (brightness is 0-100/step 1; a wake-volume
  * helper is min 5 / max 60 / step 5). `toFixed(4)` trims binary-float dust
  * (0.30000000000000004) before clamping.
- * @param n @param min @param max @param step
  */
 export const snapToStep = (
   n: number,
@@ -179,7 +169,6 @@ export const snapToStep = (
  * A CSS `url("…")` value safe to interpolate into an inline style. encodeURI
  * escapes the `"` (and control chars) that could otherwise break out of the
  * quotes, so a signed entity_picture URL with odd characters can't inject CSS.
- * @param url
  */
 export const cssUrl = (url: string): string =>
   `url("${encodeURI(String(url))}")`;
@@ -187,7 +176,6 @@ export const cssUrl = (url: string): string =>
 /**
  * HA's own localised state text (motion → "Vrij", timestamp → "2 dagen geleden",
  * enum → translated). Falls back to the raw state if the helper is missing/throws.
- * @param hass
  * @param st — a hass state object
  */
 export function fmtState(
@@ -213,8 +201,6 @@ export interface Debounced<A extends unknown[]> {
 /**
  * Trailing debounce — the last call within `ms` wins, so dragging a slider doesn't
  * fire a service call per pointermove. The returned fn carries a `.cancel()`.
- * @param fn
- * @param ms
  */
 export function debounce<A extends unknown[]>(
   fn: (...args: A) => void,
@@ -265,8 +251,6 @@ export function debounce<A extends unknown[]>(
 /**
  * Pointer clientX → 0-100% along a track element. Shared by every drag slider so
  * callers map the % onto their own value range.
- * @param clientX
- * @param track
  */
 export function pctFromX(clientX: number, track: Element): number {
   const r = track.getBoundingClientRect();
@@ -278,8 +262,6 @@ export function pctFromX(clientX: number, track: Element): number {
  * (uncaught) `NotFoundError` when the pointer is already gone — a tap released
  * between dispatch and handler — so every drag guards the call here rather than
  * letting the throw reach HA's global error handler and half-init the gesture.
- * @param el
- * @param pointerId
  */
 export function capturePointer(
   el: Element | null | undefined,
@@ -296,9 +278,6 @@ export function capturePointer(
  * One entity's recent history as an array of finite numbers (newest last), over
  * HA's websocket. Returns [] when history is unavailable. Shared by the graph and
  * sysmon sparklines.
- * @param hass
- * @param entityId
- * @param hours
  */
 export async function fetchHistory(
   hass: HomeAssistant | null | undefined,
@@ -326,7 +305,6 @@ export async function fetchHistory(
 /**
  * Client-side navigate, then fire `location-changed` so HA's router repaints
  * without a full reload. A `#`-path just sets the hash (drives the modal sheet).
- * @param path
  * @param opts — `{ replace }` swaps history state instead of pushing
  */
 export function navigate(
@@ -344,3 +322,9 @@ export function navigate(
     new CustomEvent("location-changed", { detail: { replace } }),
   );
 }
+
+/** An entity's friendly_name, falling back to its entity id. */
+export const friendlyName = (
+  st: HassEntity | undefined,
+  id = st?.entity_id ?? "",
+): string => st?.attributes.friendly_name || id;

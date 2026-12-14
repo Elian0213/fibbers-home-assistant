@@ -2,47 +2,78 @@
   display: block;
   container-type: inline-size;
 }
-/* Wide container (desktop, widened modal) → two columns: wheel | controls. */
+
+/* Room mode. Narrow (phone, < 700px): one column — wheel (280px, centred), the
+   selected lamp's bar, the lamp list, the actions. Wide: wheel | the rest. */
+.room-layout {
+  display: grid;
+  gap: 16px;
+}
+.room-wheel,
+.single-wheel {
+  width: 100%;
+  max-width: 280px;
+  justify-self: center;
+  margin-inline: auto;
+}
+.room-side {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
 @container (min-width: 700px) {
   .room-layout {
     grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
     align-items: start;
   }
-  .lamp-tiles {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, 104px);
-    overflow: visible;
-  }
-  /* No horizontal scroll in the wide grid — drop the drag affordances. */
-  .lamp-scroll {
-    cursor: default;
-    -webkit-mask-image: none;
-    mask-image: none;
+  .room-wheel {
+    max-width: 300px;
   }
 }
-/* The horizontal lamp strip is drag-scrollable by mouse (dragScroll, src/shared/ui.ts)
-   and pans natively by touch. No scrollbar; a grab cursor + a soft edge fade signal
-   there's more and that it's draggable. */
-.lamp-scroll {
-  scrollbar-width: none;
-  cursor: grab;
-  -webkit-mask-image: linear-gradient(
-    to right,
-    transparent,
-    #000 14px,
-    #000 calc(100% - 14px),
-    transparent
-  );
-  mask-image: linear-gradient(
-    to right,
-    transparent,
-    #000 14px,
-    #000 calc(100% - 14px),
-    transparent
-  );
+
+/* More than four lamps: the list scrolls and the actions stay pinned under it. */
+.lamp-list {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
 }
-.lamp-scroll::-webkit-scrollbar {
-  display: none;
+.lamp-list.is-scroll {
+  max-height: 228px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.room-actions {
+  position: sticky;
+  bottom: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding-top: 4px;
+  background: var(--color-card);
+}
+
+/* A marker's name tag: under the marker, never wider than a third of the wheel. */
+.fib-tag {
+  position: absolute;
+  top: calc(100% + 3px);
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--color-card2);
+  border: 1px solid var(--color-line);
+  color: var(--color-ink);
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 16px;
+}
+.fib-tag.is-active {
+  border-color: var(--color-accent);
 }
 
 /* --- Colour wheel (donut): outer colour ring + warm-white centre -------------- *
@@ -139,10 +170,6 @@
   pointer-events: none;
   animation: fibNodePulse 2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
-/* The group count badge pops in when a merge creates it. */
-.fib-badge {
-  animation: fibPopIn 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-}
 @keyframes fibNodePulse {
   0% {
     transform: scale(0.85);
@@ -155,13 +182,5 @@
   100% {
     transform: scale(0.85);
     opacity: 0;
-  }
-}
-@keyframes fibPopIn {
-  0% {
-    transform: scale(0);
-  }
-  100% {
-    transform: scale(1);
   }
 }

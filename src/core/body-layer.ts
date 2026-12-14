@@ -8,6 +8,7 @@ import { render, html, nothing, type LitElement } from "lit";
 import { reflectTheme } from "@shared/theme-host";
 import { T } from "@shared/tokens";
 import { twSheet } from "@shared/tw";
+import { RAIL_RUBBER, railTarget } from "@shared/slide-math";
 import { norm, here, navigate, deepFind, capturePointer } from "@shared/util";
 
 import {
@@ -144,7 +145,7 @@ function syncViewReserve(): void {
  * Re-measure the bar's rendered height and re-reserve view space when it changes.
  * The 0.5px threshold avoids thrashing the reserve on sub-pixel layout jitter.
  */
-export function measureBar(): void {
+function measureBar(): void {
   if (!bar.host) return;
   const div = bar.host.shadowRoot!.querySelector(".bar");
   const h = div ? div.getBoundingClientRect().height : 0;
@@ -278,9 +279,6 @@ const press = (e: Event, on: boolean): void => {
  * ------------------------------------------------------------------ */
 let dragging = false; // a horizontal tab-swipe is live — syncIndicator stands off
 let indReady = false; // first placement snaps; later route changes animate
-const FLICK_V = 0.4; // px/ms — a throw faster than this advances one tab
-const FLICK_STALE_MS = 120; // ignore the throw if the finger paused before lifting
-const RUBBER = 0.25; // drag ratio past the first / last tab (lower = firmer edge)
 const SQUISH_MAX = 0.08; // max horizontal stretch (scaleX − 1) toward a fast drag
 
 /** Geometry of a tab's content pill (relative to the .bar padding box). */
@@ -481,8 +479,8 @@ function wireSwipe(barDiv: HTMLElement, tabsDiv: HTMLElement): void {
     let x = baseX + dx;
     const minX = geo[0].x;
     const maxX = geo[geo.length - 1].x;
-    if (x < minX) x = minX - (minX - x) * RUBBER;
-    else if (x > maxX) x = maxX + (x - maxX) * RUBBER;
+    if (x < minX) x = minX - (minX - x) * RAIL_RUBBER;
+    else if (x > maxX) x = maxX + (x - maxX) * RAIL_RUBBER;
     if (indEl) {
       const g = interp(x);
       // squish: stretch a touch in the direction of a fast drag; on release
@@ -508,16 +506,13 @@ function wireSwipe(barDiv: HTMLElement, tabsDiv: HTMLElement): void {
     buttonList(tabsDiv).forEach((b) => b.removeAttribute("data-pressed"));
     if (!wasMoved) return; // a stationary tap — let the button's @click navigate
     swallow = true; // a real drag: eat the trailing synthetic click
-    let target = nearest(baseX + (e.clientX - downX));
-    // A decisive flick advances at least one tab in the throw direction, even if
-    // the finger never crossed the next tab's midpoint — but only if the finger
-    // was still moving at release (a pause leaves vx stale).
-    if (e.timeStamp - lastT < FLICK_STALE_MS && Math.abs(vx) > FLICK_V) {
-      target =
-        vx > 0
-          ? Math.min(geo.length - 1, Math.max(target, startIdx + 1))
-          : Math.max(0, Math.min(target, startIdx - 1));
-    }
+    const target = railTarget(
+      nearest(baseX + (e.clientX - downX)),
+      startIdx,
+      geo.length,
+      vx,
+      e.timeStamp - lastT,
+    );
     const g = tabGeoAt(buttonList(tabsDiv), target);
     if (indEl && g) placeInd(indEl, g, true); // settle with the CSS transition
     // no paintActive here: a real move re-navigates (renderBar repaints), and a

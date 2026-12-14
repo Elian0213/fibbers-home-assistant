@@ -85,7 +85,7 @@ export class SliderHold implements ReactiveController {
     this._timer = null;
   }
 
-  /** Hold `value` on screen and start the release timer. @param value */
+  /** Hold `value` on screen and start the release timer. */
   hold(value: number): void {
     this._pending = value;
     if (this._timer != null) clearTimeout(this._timer);
@@ -100,7 +100,6 @@ export class SliderHold implements ReactiveController {
    * The value to display: drag value while dragging → held value until the entity
    * lands (or vanishes) → the entity value. Never compares for equality —
    * `tolerance` absorbs brightness_pct↔0-255 rounding and seek drift.
-   * @param entityValue
    * @param opts — `{ dragging, dragValue, gone }`
    * @returns the value to render
    */
@@ -733,8 +732,6 @@ export function sliderTrack({
  * Roving-focus keyboard nav for a chip row: arrows move focus between chips,
  * Escape runs `onClose` (shuts a drawer). composedPath() finds the focused chip
  * across the shadow boundary.
- * @param e
- * @param onClose
  */
 function chipKeyNav(e: KeyboardEvent, onClose?: (() => void) | null): void {
   if (e.key === "Escape") {
@@ -763,6 +760,8 @@ export interface ChipItem {
   name: string;
   source?: string;
   icon?: string;
+  /** Image URL — used by the remote's source tiles. */
+  picture?: string;
 }
 
 /** Options for {@link overflowChips}. */
@@ -891,4 +890,150 @@ export function pillSwitch({
              ${on ? "left-[18px]" : "left-0.5"}"
     ></span>
   </button>`;
+}
+
+/** Pointer hooks returned by {@link longPress}; `fired` is true once the hold ran. */
+export interface LongPress {
+  down(e: PointerEvent): void;
+  move(e: PointerEvent): void;
+  up(): void;
+  readonly fired: boolean;
+}
+
+/**
+ * A press held still for `ms` runs `onHold`. Moving past `slop` px or lifting
+ * first cancels it. Check `fired` in the click handler to swallow the click that
+ * follows a long-press. Call `up()` from disconnectedCallback too.
+ */
+export function longPress(onHold: () => void, ms = 500, slop = 8): LongPress {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let x = 0;
+  let y = 0;
+  let fired = false;
+  const stop = (): void => {
+    clearTimeout(timer);
+    timer = undefined;
+  };
+  return {
+    down(e) {
+      stop();
+      fired = false;
+      x = e.clientX;
+      y = e.clientY;
+      timer = setTimeout(() => {
+        timer = undefined;
+        fired = true;
+        onHold();
+      }, ms);
+    },
+    move(e) {
+      if (timer && Math.hypot(e.clientX - x, e.clientY - y) > slop) stop();
+    },
+    up: stop,
+    get fired() {
+      return fired;
+    },
+  };
+}
+
+/** Options for {@link fatSlider}. */
+export interface FatSliderOptions {
+  pct: number;
+  label: string;
+  drag: SliderDragHandlers;
+  onKey: (e: KeyboardEvent) => void;
+  icon?: string;
+  /** Shown inside the bar; defaults to `pct%`. */
+  valueText?: string;
+  /** Right-hand label, e.g. the "20–80%" spread of a group. */
+  aside?: string;
+  /** Extra markers along the bar (0–100), e.g. one per lamp at its own level. */
+  ticks?: number[];
+  /** Fill colour; defaults to the accent. */
+  fill?: string;
+  /** Text colour on the fill; defaults to the page background, which contrasts with the accent in both themes. */
+  fillInk?: string;
+  disabled?: boolean;
+  /** Extra pointer hooks run alongside the drag, e.g. a {@link longPress}. */
+  onDown?: (e: PointerEvent) => void;
+  onMove?: (e: PointerEvent) => void;
+  onUp?: () => void;
+}
+
+/**
+ * A 44px brightness bar: the whole bar is the hit target, with the icon and value
+ * printed inside it. Labels and ticks are drawn twice — once on the track, once
+ * clipped to the fill in `fillInk` — so they stay readable wherever the fill ends.
+ */
+export function fatSlider(o: FatSliderOptions): TemplateResult {
+  const pct = Math.max(0, Math.min(100, o.pct));
+  const text = o.valueText ?? `${Math.round(pct)}%`;
+  const labels = (tone: string): TemplateResult =>
+    html`<div
+      class="pointer-events-none absolute inset-0 flex items-center gap-2 px-3.5 text-[13px] font-semibold tabular-nums ${tone}"
+    >
+      ${
+        o.icon
+          ? html`<fib-icon
+              class="h-[18px] w-[18px] [--mdc-icon-size:18px]"
+              icon=${o.icon}
+            ></fib-icon>`
+          : nothing
+      }
+      <span>${text}</span>
+      ${
+        o.aside
+          ? html`<span class="ml-auto text-[11px] font-medium opacity-80"
+              >${o.aside}</span
+            >`
+          : nothing
+      }
+      ${(o.ticks || []).map(
+        (v) =>
+          html`<span
+            class="absolute bottom-1 h-2 w-0.5 -translate-x-1/2 rounded-full bg-current opacity-60"
+            style="left:${Math.max(1, Math.min(99, v))}%"
+          ></span>`,
+      )}
+    </div>`;
+  return html`<div
+    class="relative h-11 w-full cursor-pointer touch-none select-none overflow-hidden rounded-[12px] bg-track
+           ${o.disabled ? "pointer-events-none opacity-50" : ""}"
+    role="slider"
+    tabindex=${o.disabled ? -1 : 0}
+    aria-label=${o.label}
+    aria-valuemin="0"
+    aria-valuemax="100"
+    aria-valuenow=${Math.round(pct)}
+    aria-valuetext=${text}
+    aria-disabled=${o.disabled ? "true" : "false"}
+    @pointerdown=${(e: PointerEvent) => {
+      o.drag.down(e);
+      o.onDown?.(e);
+    }}
+    @pointermove=${(e: PointerEvent) => {
+      o.drag.move(e);
+      o.onMove?.(e);
+    }}
+    @pointerup=${(e: PointerEvent) => {
+      o.drag.up(e);
+      o.onUp?.();
+    }}
+    @pointercancel=${(e: PointerEvent) => {
+      o.drag.cancel(e);
+      o.onUp?.();
+    }}
+    @lostpointercapture=${o.drag.lost}
+    @keydown=${o.onKey}
+  >
+    ${labels("text-ink")}
+    <div
+      class="pointer-events-none absolute inset-0"
+      style="background:${o.fill || "var(--color-accent)"};clip-path:inset(0 ${
+        100 - pct
+      }% 0 0)"
+    >
+      <div style="color:${o.fillInk || "var(--color-bg)"}">${labels("")}</div>
+    </div>
+  </div>`;
 }

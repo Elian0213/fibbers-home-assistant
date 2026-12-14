@@ -1,18 +1,24 @@
 /* ================================================================== *
  * fibbers-greeting — time-of-day header + a lights/presence/sensor subline
- * ("4 of 7 lights on · 2 offline · Elian home · 19.2 °C").
+ * ("4 of 7 lights on · 2 offline · Sam home · 19.2 °C").
  * A light group is expanded to its members; offline lights counted separately.
  * ================================================================== */
 import { LitElement, html, css, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 
+import { formEditor } from "@core/editor";
 import { t } from "@shared/i18n";
 import { twSheet } from "@shared/tw";
 import { ThemeController } from "@shared/theme-host";
-import { fmtNum, fmtState, isUnavail, pickEntity } from "@shared/util";
+import {
+  fmtNum,
+  fmtState,
+  friendlyName,
+  isUnavail,
+  pickEntity,
+} from "@shared/util";
 import type {
   HomeAssistant,
-  HassEntity,
   LovelaceCard,
   LovelaceCardConfig,
   LovelaceCardEditor,
@@ -32,9 +38,6 @@ const PERIODS: Period[] = [
   { until: 23, key: "evening", icon: "solar:moon-bold-duotone" },
   { until: 24, key: "night", icon: "solar:moon-stars-bold-duotone" },
 ];
-
-const friendly = (st: HassEntity | undefined, id: string): string =>
-  (st && st.attributes && (st.attributes.friendly_name as string)) || id;
 
 // Join names as "A", "A and B", "A, B and C" (the conjunction is localised).
 function joinNames(names: string[], and: string): string {
@@ -62,7 +65,7 @@ const EDITOR_SCHEMA = [
 
 /**
  * fibbers-greeting — time-of-day header plus a lights/presence/sensor subline
- * ("4 of 7 lights on · 2 offline · Elian home · 19.2 °C"). Light groups expand to
+ * ("4 of 7 lights on · 2 offline · Sam home · 19.2 °C"). Light groups expand to
  * members; offline lights are counted separately.
  */
 @customElement("fibbers-greeting")
@@ -94,13 +97,8 @@ export class FibbersGreeting extends LitElement implements LovelaceCard {
     };
   }
 
-  /** Build the shared form editor bound to this card's schema. */
   static getConfigElement(): LovelaceCardEditor {
-    const el = document.createElement(
-      "fibbers-form-editor",
-    ) as LovelaceCardEditor & { schema?: unknown };
-    el.schema = EDITOR_SCHEMA;
-    return el;
+    return formEditor(EDITOR_SCHEMA);
   }
 
   /** Store the config (all fields optional beyond its presence). */
@@ -156,7 +154,7 @@ export class FibbersGreeting extends LitElement implements LovelaceCard {
     const home = this._people()
       .map((id) => hass.states[id])
       .filter((st) => st && st.state === "home")
-      .map((st, i, arr) => friendly(st, arr[i].entity_id));
+      .map((st) => friendlyName(st));
     parts.push(
       home.length
         ? t(hl, "greeting.someone_home", {
@@ -206,12 +204,10 @@ export class FibbersGreeting extends LitElement implements LovelaceCard {
     </div>`;
   }
 
-  /** One masonry row. */
   getCardSize(): number {
     return 1;
   }
 
-  /** Span the full grid width; height follows content. */
   getGridOptions(): { columns: string; rows: string } {
     return { columns: "full", rows: "auto" };
   }

@@ -1,36 +1,40 @@
 /* ================================================================== *
  * light-detail-views — the presentational fragments (template functions) of the
- * light-detail card: brightness/temp slider row, quick swatches, the colour/warm
- * wheel disc, lamp tiles, single-light header, and the room top bar. Each is a
- * pure function returning a TemplateResult, taking a narrow `LightDetailHost` the
- * element implements — mirrors how sliderTrack/pillSwitch take an options object.
+ * light-detail card: the brightness bars, the temperature row, favourites, the
+ * colour/warm wheel with its name tags and legend, the lamp list, the room
+ * actions, the single-light header and the room header. Each is a pure function
+ * over a narrow `LightDetailHost` the element implements.
  * ================================================================== */
-import { html, type TemplateResult } from "lit";
-import { ref } from "lit/directives/ref.js";
+import { html, nothing, type TemplateResult } from "lit";
 
 import { closeSheet } from "@core/body-sheet";
 import { t } from "@shared/i18n";
 import {
-  sliderTrack,
-  pillSwitch,
   activateOnKey,
-  dragScroll,
+  fatSlider,
+  longPress,
+  pillSwitch,
+  sliderTrack,
+  stepFromKey,
   type SliderController,
 } from "@shared/ui";
+import { friendlyName } from "@shared/util";
 import { cx, pressable } from "@shared/variants";
 import type { HomeAssistant } from "@/types/home-assistant";
 import "@shared/icon";
 
-import { WHITES, HUES } from "./light-detail-math";
 import {
   lampState,
   lampOn,
   lampUnavail,
-  lampAttr,
   lampHasTemp,
   lampHasColor,
+  lampColour,
+  lampFill,
   swatchColor,
 } from "./light-detail-lamps";
+import { colourNameKey } from "./light-detail-math";
+import { sameFavourite, type Favourite } from "./light-favourites";
 import type { WheelController } from "./light-detail-wheel";
 import type { LightDetailConfig } from "./light-detail";
 
@@ -54,11 +58,48 @@ export interface LightDetailHost {
   allUnavail(): boolean;
   /** Toggle a lamp (or the active one). */
   toggle(id?: string): void;
-  /** Apply one service call to every lamp (or the active one). */
-  applyAll(data: Record<string, unknown>): void;
+  /** The saved favourites, in order. */
+  favourites(): Favourite[];
+  /** Apply a favourite to the selected lamp (and its linked lamps). */
+  applyFavourite(f: Favourite): void;
+  /** Save the selected lamp's current colour as a favourite. */
+  saveFavourite(): void;
+  /** Forget the favourite at `index`. */
+  removeFavourite(index: number): void;
+  /** Copy the selected lamp's colour to every lamp in the room. */
+  colourAll(): void;
+  /** Snapshot the room into a new scene. */
+  saveScene(): void;
 }
 
-/** A labelled slider row (brightness / temperature / group). */
+const name = (host: LightDetailHost, id: string): string =>
+  friendlyName(lampState(host.hass, id), id);
+
+/** "Bank + Gitaar" for a set of lamps. */
+export const joinNames = (host: LightDetailHost, ids: string[]): string =>
+  ids.map((id) => name(host, id)).join(" + ");
+
+/** "Oranje", "Warm wit", "Uit" — what a lamp is showing, in words. */
+export function colourName(
+  host: LightDetailHost,
+  hl: unknown,
+  id: string,
+): string {
+  if (lampUnavail(host.hass, id)) return t(hl, "light_detail.offline");
+  if (!lampOn(host.hass, id)) return t(hl, "light_detail.off");
+  const c = lampColour(host.hass, id);
+  return t(hl, c ? `light_detail.${colourNameKey(c)}` : "light_detail.on");
+}
+
+function favCss(f: Favourite): string {
+  if ("h" in f) return `hsl(${f.h} ${f.s}% 55%)`;
+  // Kelvin → the same warm…cool ramp the wheel centre paints.
+  if (f.k < 3200) return "#ffb96b";
+  if (f.k < 4800) return "#ffe6c2";
+  return "#dce8ff";
+}
+
+/** A labelled slider row — kept for the temperature-only lamp's kelvin slider. */
 export function sliderRow(
   host: LightDetailHost,
   key: string,
@@ -99,66 +140,155 @@ export function sliderRow(
   </div>`;
 }
 
-/** Quick swatches: whites (kelvin) then a spread of hues, applied to all lamps. */
-export function swatches(host: LightDetailHost, hl: unknown): TemplateResult {
-  const btn = (bg: string, aria: string, onClick: () => void): TemplateResult =>
-    html`<button
-      type="button"
-      aria-label=${aria}
-      class="fib-hit h-8 w-8 flex-none rounded-full border border-[rgba(255,255,255,.15)]
-           shadow-[0_1px_3px_rgba(0,0,0,.4)] transition-transform active:scale-90 ${pressable({ hover: "bright" })}"
-      style="background:${bg}"
-      @click=${onClick}
-    ></button>`;
-  const anyTemp = host.lamps().some((id) => lampHasTemp(host.hass, id));
-  const anyColour = host.lamps().some((id) => lampHasColor(host.hass, id));
-  return html`<div class="fib-scroll flex gap-2 overflow-x-auto pb-1">
-    ${
-      anyTemp
-        ? WHITES.map((w) =>
-            btn(w.css, `${t(hl, `light_detail.${w.key}`)} (${w.k}K)`, () =>
-              host.applyAll({ color_temp_kelvin: w.k }),
-            ),
-          )
-        : ""
-    }
-    ${
-      anyColour
-        ? HUES.map((h) =>
-            btn(
-              `hsl(${h} 90% 55%)`,
-              `${t(hl, "light_detail.colour")} ${h}°`,
-              () => host.applyAll({ hs_color: [h, 90] }),
-            ),
-          )
-        : ""
-    }
+/**
+ * A 44px brightness bar with a caption above it. With `colourOf` the fill takes
+ * that lamp's colour (darkened when needed so the printed value stays readable).
+ */
+export function brightnessBar(
+  host: LightDetailHost,
+  key: "bri" | "grp",
+  label: string,
+  opts: { colourOf?: string; disabled?: boolean } = {},
+): TemplateResult {
+  const s = host.slider(key);
+  const pct = host.pct(key);
+  const disabled = opts.disabled ?? host.unavail();
+  const tint =
+    opts.colourOf && lampOn(host.hass, opts.colourOf)
+      ? lampFill(host.hass, opts.colourOf)
+      : null;
+  return html`<div class="grid gap-1.5">
+    <div class="truncate text-[11px] font-medium text-muted">${label}</div>
+    ${fatSlider({
+      pct,
+      label,
+      icon: "solar:sun-bold-duotone",
+      drag: s.drag,
+      disabled,
+      fill: tint?.fill,
+      fillInk: tint?.ink,
+      onKey: (e) => {
+        const next = stepFromKey(e.key, {
+          value: pct,
+          min: 0,
+          max: 100,
+          step: 5,
+        });
+        if (next == null) return;
+        e.preventDefault();
+        if (next !== pct) s.input(next);
+      },
+    })}
   </div>`;
 }
 
-// A small count badge for a grouped lamp (tile corner). 0/1 → nothing.
-function groupBadge(
+// One long-press per card for the favourites row, created once so a re-render
+// mid-hold (every hass push) can't orphan its timer. `index` is the pressed one.
+const favHolds = new WeakMap<
+  LightDetailHost,
+  { lp: ReturnType<typeof longPress>; index: number }
+>();
+
+function favHold(host: LightDetailHost): {
+  lp: ReturnType<typeof longPress>;
+  index: number;
+} {
+  let h = favHolds.get(host);
+  if (!h) {
+    const entry = {
+      lp: longPress(() => host.removeFavourite(entry.index)),
+      index: -1,
+    };
+    h = entry;
+    favHolds.set(host, h);
+  }
+  return h;
+}
+
+/**
+ * The saved colours as round buttons: tap applies, hold removes, the active one
+ * is ringed, "+" saves the selected lamp's current colour (whites too).
+ */
+export function favouritesRow(
   host: LightDetailHost,
-  id: string,
-): TemplateResult | string {
-  const n = host.wheel.groupCount(id);
-  if (n < 2) return "";
-  return html`<span
-    class="absolute -right-1 -top-1 flex h-3.5 min-w-[14px] items-center justify-center
-           rounded-full bg-accent px-0.5 text-[9px] font-bold leading-none text-[#0c1510]"
-    >${n}</span
-  >`;
+  hl: unknown,
+): TemplateResult {
+  const id = host.config.entity;
+  const canColour = lampHasColor(host.hass, id);
+  const canTemp = lampHasTemp(host.hass, id);
+  const current = lampOn(host.hass, id) ? lampColour(host.hass, id) : null;
+  const usable = host
+    .favourites()
+    .map((f, i) => ({ f, i }))
+    .filter(({ f }) => ("k" in f ? canTemp || canColour : canColour));
+  const hold = favHold(host);
+  const label = (f: Favourite): string =>
+    "k" in f
+      ? `${t(hl, `light_detail.${colourNameKey(f)}`)} · ${f.k} K`
+      : t(hl, `light_detail.${colourNameKey(f)}`);
+  return html`<div class="grid gap-1.5">
+    <div class="text-[11px] font-medium text-muted">
+      ${t(hl, "light_detail.favourites")}
+    </div>
+    <div class="-mx-1 flex flex-wrap gap-1">
+      ${usable.map(({ f, i }) => {
+        const on = !!current && sameFavourite(current, f);
+        return html`<button
+          type="button"
+          class="flex h-11 w-11 flex-none items-center justify-center rounded-full ${pressable(
+            { hover: "none" },
+          )}"
+          aria-label=${label(f)}
+          aria-pressed=${on ? "true" : "false"}
+          @pointerdown=${(e: PointerEvent) => {
+            hold.index = i;
+            hold.lp.down(e);
+          }}
+          @pointermove=${(e: PointerEvent) => hold.lp.move(e)}
+          @pointerup=${() => hold.lp.up()}
+          @pointercancel=${() => hold.lp.up()}
+          @click=${() => !hold.lp.fired && host.applyFavourite(f)}
+        >
+          <span
+            class="${cx(
+              "block h-8 w-8 rounded-full border border-[rgba(0,0,0,.25)] shadow-[0_1px_3px_rgba(0,0,0,.35)] transition-transform active:scale-90",
+              on && "ring-2 ring-accent ring-offset-2 ring-offset-card",
+            )}"
+            style="background:${favCss(f)}"
+          ></span>
+        </button>`;
+      })}
+      <button
+        type="button"
+        class="flex h-11 w-11 flex-none items-center justify-center rounded-full disabled:opacity-40"
+        aria-label=${t(hl, "light_detail.save_favourite")}
+        ?disabled=${!current}
+        @click=${() => host.saveFavourite()}
+      >
+        <span
+          class="flex h-8 w-8 items-center justify-center rounded-full border border-dashed border-muted text-ink2"
+        >
+          <fib-icon
+            class="h-4 w-4 [--mdc-icon-size:16px]"
+            icon="solar:add-circle-bold-duotone"
+          ></fib-icon>
+        </span>
+      </button>
+    </div>
+  </div>`;
 }
 
 /**
  * One wheel: colour lamps by hue/saturation, warm-only lamps by kelvin radius,
- * warm-white centre; each on lamp is a draggable icon marker.
+ * warm-white centre; each on lamp (or linked set) is a draggable marker. In a room
+ * every marker carries a name tag. A one-line legend sits underneath.
  */
 export function wheelDisc(host: LightDetailHost, hl: unknown): TemplateResult {
   const { wheel } = host;
   const lamps = wheel.wheelLamps();
   const disabled = !lamps.length;
   const active = host.config.entity;
+  const room = host.lamps().length > 1;
   let activeText = "";
   if (wheel.isWarm(active)) {
     activeText = `${Math.round(wheel.dispK(active) || 0)} K`;
@@ -172,9 +302,11 @@ export function wheelDisc(host: LightDetailHost, hl: unknown): TemplateResult {
   // around a warm-white centre (`.fib-wheel-center`); both are decorative and
   // pointer-transparent so the container keeps every touch handler unchanged.
   // eslint-disable-next-line lit-a11y/role-has-required-aria-attrs
-  return html`<div
-    class="fib-wheel relative mx-auto aspect-square w-full max-w-[280px] touch-none
-           select-none rounded-full ${disabled ? "pointer-events-none opacity-40" : "cursor-pointer"}"
+  const disc = html`<div
+    class="fib-wheel relative mx-auto aspect-square w-full touch-none
+             select-none rounded-full ${
+               disabled ? "pointer-events-none opacity-40" : "cursor-pointer"
+             }"
     role="slider"
     tabindex=${disabled ? -1 : 0}
     aria-label=${t(hl, "light_detail.colour")}
@@ -196,133 +328,160 @@ export function wheelDisc(host: LightDetailHost, hl: unknown): TemplateResult {
       const p = wheel.unitXY(u);
       const isActive = u.members.includes(active);
       const icon =
-        (lampAttr(host.hass, u.rep, "icon") as string) ||
+        (lampState(host.hass, u.rep)?.attributes.icon as string) ||
         "solar:lightbulb-bold-duotone";
-      const count = u.members.length;
       return html`<div
         class="fib-node pointer-events-none absolute flex items-center justify-center
-               rounded-full border shadow-[0_2px_6px_rgba(0,0,0,.55)]
-               ${isActive ? "fib-node--active h-9 w-9 border-2 border-accent" : "h-8 w-8 border-[rgba(0,0,0,.35)]"}
-               ${wheel.isDragging(u.rep) ? "fib-node--dragging" : ""}"
-        style="left:${p.x}%;top:${p.y}%;background:${swatchColor(host.hass, u.rep)}"
+                 rounded-full border shadow-[0_2px_6px_rgba(0,0,0,.55)]
+                 ${
+                   isActive
+                     ? "fib-node--active h-9 w-9 border-2 border-accent"
+                     : "h-8 w-8 border-[rgba(0,0,0,.35)]"
+                 }
+                 ${wheel.isDragging(u.rep) ? "fib-node--dragging" : ""}"
+        style="left:${p.x}%;top:${p.y}%;background:${swatchColor(
+          host.hass,
+          u.rep,
+        )}"
       >
         <fib-icon
           class="h-4 w-4 [--mdc-icon-size:16px] text-white
-                 drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)]"
+                   drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)]"
           icon=${icon}
         ></fib-icon>
         ${
-          count > 1
+          room
             ? html`<span
-                class="fib-badge absolute -right-1.5 -top-1.5 flex h-4 min-w-[16px] items-center
-                       justify-center rounded-full bg-accent px-0.5 text-[9px] font-bold
-                       leading-none text-[#0c1510] shadow-[0_1px_2px_rgba(0,0,0,.6)]"
-                >${count}</span
+                class="fib-tag ${isActive ? "is-active" : ""}"
+                aria-hidden="true"
+                >${joinNames(host, u.members)}</span
               >`
-            : ""
+            : nothing
+        }
+      </div>`;
+    })}
+  </div>`;
+  return html`<div class="grid gap-2">
+    ${disc}
+    <p class="text-center text-[11px] text-muted">
+      ${t(hl, "light_detail.wheel_legend")}
+    </p>
+  </div>`;
+}
+
+/**
+ * The lamps as a vertical list: colour dot (hollow when off), name, "<kleur> ·
+ * 62%", and a switch. Selecting a row focuses that lamp on the wheel (and its
+ * linked lamps); tapping the selected row again peels it out to edit alone.
+ */
+export function lampList(host: LightDetailHost, hl: unknown): TemplateResult {
+  const active = host.config.entity;
+  const linked = new Set(host.wheel.membersOf(active));
+  const lamps = host.lamps();
+  return html`<div
+    class="lamp-list ${lamps.length > 4 ? "is-scroll fib-scroll" : ""}"
+    role="list"
+  >
+    ${lamps.map((id) => {
+      const on = lampOn(host.hass, id);
+      const unavail = lampUnavail(host.hass, id);
+      const nm = name(host, id);
+      const isActive = id === active;
+      const st = lampState(host.hass, id);
+      const pct =
+        on && st?.attributes.brightness != null
+          ? ` · ${Math.round((Number(st.attributes.brightness) / 255) * 100)}%`
+          : "";
+      let tone = "border-transparent";
+      if (isActive) tone = "border-accent bg-accentbg";
+      else if (linked.has(id)) tone = "border-accentline";
+      // Button-underlay: the select button fills the row behind pointer-events-none
+      // content; the switch re-enables its own pointer events on top.
+      return html`<div
+        class="relative flex min-h-[52px] items-center gap-3 rounded-[12px] border px-3 transition-colors ${tone}"
+        role="listitem"
+      >
+        <button
+          type="button"
+          class="absolute inset-0 cursor-pointer rounded-[12px] ${pressable({
+            hover: "tint",
+          })}"
+          aria-pressed=${isActive ? "true" : "false"}
+          aria-label=${nm}
+          @click=${() => host.wheel.focusOrSolo(id)}
+          @keydown=${activateOnKey(() => host.wheel.focusOrSolo(id))}
+        ></button>
+        <span
+          class="${cx(
+            "pointer-events-none relative h-4 w-4 flex-none rounded-full",
+            on ? "shadow-[0_0_0_1px_rgba(0,0,0,.25)]" : "border-2 border-muted",
+          )}"
+          style=${on ? `background:${swatchColor(host.hass, id)}` : nothing}
+        ></span>
+        <span class="pointer-events-none relative min-w-0 flex-1">
+          <span
+            class="block truncate text-[13px] ${
+              isActive ? "font-semibold text-ink" : "text-ink"
+            }"
+            >${nm}</span
+          >
+          <span class="block truncate text-[11px] text-muted"
+            >${colourName(host, hl, id)}${pct}</span
+          >
+        </span>
+        ${
+          unavail
+            ? nothing
+            : html`<span class="relative flex items-center"
+                >${pillSwitch({
+                  on,
+                  label: nm,
+                  onClick: () => host.toggle(id),
+                })}</span
+              >`
         }
       </div>`;
     })}
   </div>`;
 }
 
-/**
- * Equal square tiles in a horizontal scroll: each shows the lamp's real colour, an
- * instant on/off toggle, and its name; tapping a tile focuses that lamp for the
- * colour/warm picker (active = accent border).
- */
-export function lampTiles(host: LightDetailHost, hl: unknown): TemplateResult {
-  const active = host.config.entity;
-  // The whole colour-cluster of the focused lamp floats to the front and is
-  // highlighted (the focused lamp strongest); the element FLIP-animates the move.
-  const front = new Set(host.wheel.membersOf(active));
-  return html`<div
-    class="lamp-tiles lamp-scroll flex gap-2 overflow-x-auto pb-1"
-    ${ref((el) => el && dragScroll(el as HTMLElement))}
-  >
-    ${host.lamps().map((id) => {
-      const on = lampOn(host.hass, id);
-      const unavail = lampUnavail(host.hass, id);
-      const nm = (lampAttr(host.hass, id, "friendly_name") as string) || id;
-      const isActive = id === active;
-      const inFront = front.has(id);
-      // Border/bg tone: focused lamp strongest, its colour-cluster ringed, rest plain.
-      let tone = "border-line bg-card2";
-      if (isActive) tone = "border-accent bg-accentbg";
-      else if (inFront) tone = "border-accentline bg-accentbg";
-      const icon =
-        (lampAttr(host.hass, id, "icon") as string) ||
-        "solar:lightbulb-bold-duotone";
-      // Button-underlay: a full-size transparent select button sits behind the
-      // (pointer-events-none) content, and the toggle re-enables its own pointer
-      // events on top — so there are no nested interactive elements.
-      // Tiles hold a stable order; the focused colour-group is ringed in place (the
-      // focused lamp strongest), which fades in via the tile's transition-colors.
-      return html`<div
-        class="relative flex h-[100px] w-[104px] flex-none flex-col items-center
-               justify-between rounded-[14px] border p-2.5 text-center transition-colors
-               ${tone} ${unavail ? "opacity-50" : ""}"
-      >
-        <button
-          type="button"
-          class="absolute inset-0 cursor-pointer rounded-[14px] transition-colors
-                 hover:bg-white/[.04]"
-          aria-pressed=${isActive ? "true" : "false"}
-          aria-label=${nm}
-          @click=${() => host.wheel.focusOrSolo(id)}
-          @keydown=${activateOnKey(() => host.wheel.focusOrSolo(id))}
-        ></button>
-        <div
-          class="pointer-events-none relative flex h-full w-full flex-col items-center justify-between"
-        >
-          <span
-            class="relative flex h-8 w-8 flex-none items-center justify-center rounded-full
-                   border border-[rgba(0,0,0,.3)] shadow-[0_1px_3px_rgba(0,0,0,.4)] transition-colors"
-            style="background:${swatchColor(host.hass, id)}"
-          >
-            <fib-icon
-              class="h-4 w-4 [--mdc-icon-size:16px] text-white
-                     drop-shadow-[0_1px_1px_rgba(0,0,0,0.8)]"
-              icon=${icon}
-            ></fib-icon>
-            ${groupBadge(host, id)}
-          </span>
-          <div class="min-w-0 w-full">
-            <div
-              class="truncate text-[11px] ${isActive ? "font-medium text-ink" : "text-ink2"}"
-            >
-              ${nm}
-            </div>
-            <div
-              class="truncate text-[9px] uppercase tracking-[0.06em] text-muted"
-            >
-              ${
-                lampHasColor(host.hass, id)
-                  ? t(hl, "light_detail.colour")
-                  : t(hl, "light_detail.white")
-              }
-            </div>
-          </div>
-          ${
-            unavail
-              ? html`<span class="text-[9px] uppercase text-muted"
-                  >${t(hl, "light_detail.offline")}</span
-                >`
-              : html`<span class="pointer-events-auto"
-                  >${pillSwitch({
-                    on,
-                    label: nm,
-                    onClick: () => host.toggle(id),
-                  })}</span
-                >`
-          }
-        </div>
-      </div>`;
-    })}
+/** "Alles deze kleur" and "Bewaar als scène" as a full-width pair of 44px buttons. */
+export function roomActions(
+  host: LightDetailHost,
+  hl: unknown,
+): TemplateResult {
+  const btn = (label: string, icon: string, onClick: () => void) =>
+    html`<button
+      type="button"
+      class="flex h-11 min-w-0 items-center justify-center gap-1.5 rounded-[12px] border border-line bg-card2 px-2 text-[12.5px] font-medium text-ink ${pressable(
+        { hover: "bright" },
+      )}"
+      @click=${onClick}
+    >
+      <fib-icon
+        class="h-4 w-4 flex-none [--mdc-icon-size:16px]"
+        icon=${icon}
+      ></fib-icon>
+      <span class="truncate">${label}</span>
+    </button>`;
+  const on = lampOn(host.hass, host.config.entity);
+  return html`<div class="room-actions">
+    ${
+      on
+        ? btn(
+            t(hl, "light_detail.colour_all"),
+            "solar:palette-2-bold-duotone",
+            () => host.colourAll(),
+          )
+        : html`<span></span>`
+    }
+    ${btn(t(hl, "light_detail.save_scene"), "solar:bookmark-bold-duotone", () =>
+      host.saveScene(),
+    )}
   </div>`;
 }
 
-/** Single-light header — icon, name, on/off subtitle, power pill. */
+/** Single-light header — icon glowing in the lamp's colour, name, state, power. */
 export function renderHeader(
   host: LightDetailHost,
   hl: unknown,
@@ -331,20 +490,26 @@ export function renderHeader(
   const cfg = host.config;
   const st = lampState(host.hass, cfg.entity);
   const unavail = host.unavail();
-  const title = cfg.name || (st && st.attributes.friendly_name) || cfg.entity;
+  const title = cfg.name || friendlyName(st, cfg.entity);
   const icon =
     cfg.icon || (st && st.attributes.icon) || "solar:lightbulb-bold-duotone";
   let subtitle: string;
   if (unavail) subtitle = t(hl, "light_detail.offline");
-  else if (on) subtitle = t(hl, "light_detail.on");
+  else if (on) subtitle = colourName(host, hl, cfg.entity);
   else subtitle = t(hl, "light_detail.off");
+  const glow = on ? swatchColor(host.hass, cfg.entity) : null;
 
   return html`<div class="flex items-center gap-3">
     <div
       class="${cx(
-        "flex h-9 w-9 flex-none items-center justify-center rounded-xl",
-        on ? "bg-accentbg text-accent" : "bg-card2 text-muted",
+        "flex h-9 w-9 flex-none items-center justify-center rounded-xl transition-shadow",
+        !glow && "bg-card2 text-muted",
       )}"
+      style=${
+        glow
+          ? `color:${glow};background:color-mix(in srgb, ${glow} 18%, transparent);box-shadow:0 0 18px color-mix(in srgb, ${glow} 55%, transparent)`
+          : nothing
+      }
     >
       <fib-icon
         class="h-[20px] w-[20px] [--mdc-icon-size:20px]"
@@ -363,36 +528,33 @@ export function renderHeader(
   </div>`;
 }
 
-/**
- * Room top bar — back on the left, the whole-room brightness beside it, and a
- * hairline under both.
- */
+/** Room header — back on the left, the room's name and how many lamps are on. */
 export function renderRoomBar(
   host: LightDetailHost,
   hl: unknown,
 ): TemplateResult {
   const cfg = host.config;
   const title = cfg.groupName || cfg.title || t(hl, "light_detail.lights");
-  return html`<div class="grid gap-3.5">
-    <div class="flex items-center gap-3">
-      <button
-        type="button"
-        class="flex h-9 w-9 flex-none items-center justify-center rounded-lg
-               bg-card2 text-ink2 transition-colors ${pressable({ hover: "text" })}"
-        aria-label=${t(hl, "back.back")}
-        @click=${() => closeSheet()}
-      >
-        <fib-icon
-          class="h-[18px] w-[18px] [--mdc-icon-size:18px]"
-          icon="solar:alt-arrow-left-bold-duotone"
-        ></fib-icon>
-      </button>
-      <div class="min-w-0 flex-1">
-        ${sliderRow(host, "grp", title, `${host.pct("grp")}%`, {
-          disabled: host.allUnavail(),
-        })}
+  const lamps = host.lamps();
+  const on = lamps.filter((id) => lampOn(host.hass, id)).length;
+  return html`<div class="flex items-center gap-3">
+    <button
+      type="button"
+      class="flex h-11 w-11 flex-none items-center justify-center rounded-[12px]
+             bg-card2 text-ink2 transition-colors ${pressable({ hover: "text" })}"
+      aria-label=${t(hl, "back.back")}
+      @click=${() => closeSheet()}
+    >
+      <fib-icon
+        class="h-[18px] w-[18px] [--mdc-icon-size:18px]"
+        icon="solar:alt-arrow-left-bold-duotone"
+      ></fib-icon>
+    </button>
+    <div class="min-w-0 flex-1">
+      <div class="truncate text-[14px] font-semibold text-ink">${title}</div>
+      <div class="text-[11px] text-muted">
+        ${t(hl, "light_detail.n_on", { on, total: lamps.length })}
       </div>
     </div>
-    <div class="border-t border-line"></div>
   </div>`;
 }

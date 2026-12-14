@@ -116,7 +116,11 @@ function pad(host: RemoteHost, has: (k: string) => boolean): TemplateResult {
           ></fib-icon>
         </button>`
       : html`<span class="blank"></span>`;
-  return html`<div class="pad" role="group" aria-label="D-pad">
+  return html`<div
+    class="pad"
+    role="group"
+    aria-label=${t(host.hass, "remote.dpad")}
+  >
     <span class="blank"></span>${cell("up", "Up")}<span class="blank"></span>
     ${cell("left", "Left")}
     ${
@@ -138,6 +142,12 @@ function pad(host: RemoteHost, has: (k: string) => boolean): TemplateResult {
   </div>`;
 }
 
+const DIRECTIONS = ["up", "down", "left", "right", "ok"];
+
+/** True when the primary zone is the now-playing hero (a player with no d-pad). */
+export const showsHero = (host: RemoteHost): boolean =>
+  !DIRECTIONS.some((k) => !!host.cmd(k)) && !!host.mp();
+
 /** The primary zone: nothing / a now-playing hero for a device with no directional
  *  commands, else the touchpad, wheel or grid. The hero fills a speaker's primary
  *  zone so every remote in a swipe deck stands the same height. */
@@ -148,8 +158,7 @@ export function renderDpad(
   const has = (k: string): boolean => !!host.cmd(k);
   // No directional commands (a speaker, or generic with none): a media_player device
   // gets the now-playing hero; a bare remote with nothing to drive gets nothing.
-  if (!["up", "down", "left", "right", "ok"].some(has))
-    return host.mp() ? renderHero(host, hl) : "";
+  if (!DIRECTIONS.some(has)) return host.mp() ? renderHero(host, hl) : "";
   // Apple TV defaults to the touchpad; every other platform keeps buttons. An
   // explicit `dpad:` always wins.
   const mode =

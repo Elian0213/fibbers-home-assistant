@@ -12,6 +12,7 @@ import {
 } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 
+import { formEditor } from "@core/editor";
 import { t, langOf } from "@shared/i18n";
 import { cardShell, unavailNotice } from "@shared/shells";
 import { twSheet } from "@shared/tw";
@@ -20,6 +21,7 @@ import { pickEntity } from "@shared/util";
 import { pressable, sectionLabelCls } from "@shared/variants";
 
 import { openModal } from "@core/body-sheet";
+import { inEditor } from "@core/in-editor";
 import type {
   HomeAssistant,
   HassEntity,
@@ -102,15 +104,8 @@ export class FibbersWeather extends LitElement implements LovelaceCard {
     };
   }
 
-  /** Visual editor element, wired to EDITOR_SCHEMA. */
   static getConfigElement(): LovelaceCardEditor {
-    const el = document.createElement(
-      "fibbers-form-editor",
-    ) as LovelaceCardEditor & {
-      schema?: unknown;
-    };
-    el.schema = EDITOR_SCHEMA;
-    return el;
+    return formEditor(EDITOR_SCHEMA);
   }
 
   /** Validate + store the config and clear any prior forecast; throws when the `weather.*` `entity` is missing so the editor surfaces it. */
@@ -180,7 +175,7 @@ export class FibbersWeather extends LitElement implements LovelaceCard {
 
   /** Open the rich weather detail sheet (hourly + multi-day + current metrics). */
   private _open(): void {
-    if (!this.hass) return;
+    if (!this.hass || inEditor(this)) return;
     const cfg = this.config;
     const st = this.hass.states[cfg.entity];
     const name =
@@ -284,12 +279,10 @@ export class FibbersWeather extends LitElement implements LovelaceCard {
     );
   }
 
-  /** Masonry height in rows. */
   getCardSize(): number {
     return 2;
   }
 
-  /** Current sections-view sizing — full width, auto height. */
   getGridOptions(): { columns: string; rows: string } {
     return { columns: "full", rows: "auto" };
   }

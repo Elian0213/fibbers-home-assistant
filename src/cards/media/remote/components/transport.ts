@@ -49,11 +49,12 @@ export function renderNav(
   </div>`;
 }
 
-// One segmented strip for media transport only (previous · play/pause · next).
+// Three loose keys for media transport (previous · play/pause · next), play/pause
+// larger and filled.
 // Each cell is gated on the capability that would actually run it: the media_player
 // feature bit if the call will route there, else the remote command. Play/pause
 // takes PLAY or PAUSE. Navigation (back/home/menu) lives in renderNav, not here.
-/** The media transport strip (previous · play/pause · next). */
+/** The media transport keys (previous · play/pause · next). */
 export function renderTransport(host: RemoteHost): TemplateResult | string {
   const mp = host.mp();
   const playIcon =
@@ -84,15 +85,22 @@ export function renderTransport(host: RemoteHost): TemplateResult | string {
   };
   const cells = [
     tp(
-      "Previous",
+      t(host.hass, "remote.previous"),
       "solar:skip-previous-bold-duotone",
       "previous",
       "media_previous_track",
       mp && mpSupports(mp, MF_PREV),
     ),
-    tp("Play / pause", playIcon, "play", "media_play_pause", canPlayMp, "pp"),
     tp(
-      "Next",
+      t(host.hass, "remote.play_pause"),
+      playIcon,
+      "play",
+      "media_play_pause",
+      canPlayMp,
+      "pp",
+    ),
+    tp(
+      t(host.hass, "remote.next"),
       "solar:skip-next-bold-duotone",
       "next",
       "media_next_track",
@@ -100,5 +108,5 @@ export function renderTransport(host: RemoteHost): TemplateResult | string {
     ),
   ].filter((c) => c !== nothing);
   if (!cells.length) return "";
-  return html`<div class="strip">${cells}</div>`;
+  return html`<div class="transport">${cells}</div>`;
 }

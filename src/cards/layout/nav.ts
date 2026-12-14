@@ -12,6 +12,7 @@ import {
   renderBar,
   type NavConfig,
 } from "@core/body-layer";
+import { formEditor } from "@core/editor";
 import { reflectSheetTheme, updateOpenModalHass } from "@core/body-sheet";
 import { nav } from "@core/nav-stack";
 import type {
@@ -97,15 +98,8 @@ export class FibbersNav extends LitElement implements LovelaceCard {
     };
   }
 
-  /** Return the shared form editor, wired to this card's schema. */
   static getConfigElement(): LovelaceCardEditor {
-    const el = document.createElement(
-      "fibbers-form-editor",
-    ) as LovelaceCardEditor & {
-      schema?: unknown;
-    };
-    el.schema = EDITOR_SCHEMA;
-    return el;
+    return formEditor(EDITOR_SCHEMA);
   }
 
   /** Validate config, stash it, and (re)attach the bar when already live and not previewing. */
@@ -226,11 +220,12 @@ export class FibbersNav extends LitElement implements LovelaceCard {
   render(): TemplateResult {
     if (!this.preview) return html``;
     // Inert inline mock for the card picker — a static bar, no body portal, no
-    // singleton. Literal colours (the real bar's palette) so this otherwise
-    // UI-less controller needn't pull in Tailwind.
+    // singleton. HA's own theme variables, so it follows the editor's light/dark
+    // mode without pulling Tailwind into this otherwise UI-less controller.
     const tabs = (this.config && this.config.tabs) || [];
     return html`<div
-      style="display:flex;gap:2px;background:#1d2426;border:1px solid #262f31;
+      style="display:flex;gap:2px;background:var(--card-background-color);
+             border:1px solid var(--divider-color);
              border-radius:12px;padding:7px 6px"
     >
       ${tabs.map(
@@ -238,7 +233,9 @@ export class FibbersNav extends LitElement implements LovelaceCard {
           html`<div
             style="flex:1;display:flex;flex-direction:column;align-items:center;
                  gap:3px;font:500 10px system-ui;color:${
-                   i === 0 ? "#74b98a" : "#8b999c"
+                   i === 0
+                     ? "var(--primary-color)"
+                     : "var(--secondary-text-color)"
                  }"
           >
             <fib-icon
