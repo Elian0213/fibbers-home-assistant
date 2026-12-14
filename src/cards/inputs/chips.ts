@@ -3,6 +3,7 @@
  * `active_when: {entity, state}` blue tint.
  * ================================================================== */
 import { LitElement, html, css, type TemplateResult } from "lit";
+import { formEditor } from "@core/editor";
 import { customElement, property, state } from "lit/decorators.js";
 
 import { runAction, type ActionConfig } from "@shared/actions";
@@ -13,8 +14,28 @@ import type {
   HomeAssistant,
   LovelaceCard,
   LovelaceCardConfig,
+  LovelaceCardEditor,
 } from "@/types/home-assistant";
 import "@shared/icon";
+
+const EDITOR_SCHEMA = [
+  {
+    name: "chips",
+    selector: {
+      object: {
+        multiple: true,
+        label_field: "name",
+        fields: {
+          name: { label: "Name", selector: { text: {} } },
+          icon: { label: "Icon", selector: { icon: {} } },
+          entity: { label: "Entity", selector: { entity: {} } },
+          tap_action: { label: "Tap action", selector: { ui_action: {} } },
+          active_when: { label: "Active when", selector: { object: {} } },
+        },
+      },
+    },
+  },
+];
 
 /** A single chip in a `fibbers-chips` row. */
 export interface ChipConfig {
@@ -51,6 +72,10 @@ export class FibbersChips extends LitElement implements LovelaceCard {
       }
     `,
   ];
+
+  static getConfigElement(): LovelaceCardEditor {
+    return formEditor(EDITOR_SCHEMA);
+  }
 
   /** Seed config with one example chip — this card takes an action list, not a single entity. */
   static getStubConfig(): ChipsConfig {
@@ -123,12 +148,10 @@ export class FibbersChips extends LitElement implements LovelaceCard {
     </div>`;
   }
 
-  /** One masonry row tall. */
   getCardSize(): number {
     return 1;
   }
 
-  /** Grid layout: full width, auto height. */
   getGridOptions(): { columns: string; rows: string } {
     return { columns: "full", rows: "auto" };
   }

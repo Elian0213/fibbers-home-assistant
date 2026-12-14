@@ -9,6 +9,7 @@ import {
   type TemplateResult,
   type PropertyValues,
 } from "lit";
+import { formEditor } from "@core/editor";
 import { customElement, property, state } from "lit/decorators.js";
 
 import { cardShell, sectionLabel } from "@shared/shells";
@@ -20,8 +21,34 @@ import type {
   HomeAssistant,
   LovelaceCard,
   LovelaceCardConfig,
+  LovelaceCardEditor,
 } from "@/types/home-assistant";
 import "@shared/icon";
+
+const EDITOR_SCHEMA = [
+  { name: "title", selector: { text: {} } },
+  {
+    name: "metrics",
+    selector: {
+      object: {
+        multiple: true,
+        label_field: "label",
+        fields: {
+          entity: { label: "Entity", required: true, selector: { entity: {} } },
+          label: { label: "Label", selector: { text: {} } },
+          unit: { label: "Unit", selector: { text: {} } },
+          icon: { label: "Icon", selector: { icon: {} } },
+          decimals: {
+            label: "Decimals",
+            selector: { number: { min: 0, max: 4 } },
+          },
+        },
+      },
+    },
+  },
+  { name: "graph", selector: { entity: { domain: "sensor" } } },
+  { name: "graph_hours", selector: { number: { min: 1, max: 168 } } },
+];
 
 /** A single telemetry metric in a `fibbers-sysmon` config. */
 export interface SysmonMetric {
@@ -64,6 +91,10 @@ export class FibbersSysmon extends LitElement implements LovelaceCard {
       }
     `,
   ];
+
+  static getConfigElement(): LovelaceCardEditor {
+    return formEditor(EDITOR_SCHEMA);
+  }
 
   /** Seed config for the card picker — two example metrics. */
   static getStubConfig(): SysmonConfig {
@@ -165,12 +196,10 @@ export class FibbersSysmon extends LitElement implements LovelaceCard {
     );
   }
 
-  /** Masonry height in rows. */
   getCardSize(): number {
     return 3;
   }
 
-  /** Current sections-view sizing — full width, auto height. */
   getGridOptions(): { columns: string; rows: string } {
     return { columns: "full", rows: "auto" };
   }

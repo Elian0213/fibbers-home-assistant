@@ -10,6 +10,7 @@ import {
   setLightBrightness,
   type ActionConfig,
 } from "@shared/actions";
+import { formEditor } from "@core/editor";
 import { t } from "@shared/i18n";
 import { twSheet } from "@shared/tw";
 import { ThemeController } from "@shared/theme-host";
@@ -90,15 +91,8 @@ export class FibbersLightRow extends LitElement implements LovelaceCard {
     };
   }
 
-  /** The visual editor: hand HA a shared form-editor driven by this card's schema. */
   static getConfigElement(): LovelaceCardEditor {
-    const el = document.createElement(
-      "fibbers-form-editor",
-    ) as LovelaceCardEditor & {
-      schema?: unknown;
-    };
-    el.schema = EDITOR_SCHEMA;
-    return el;
+    return formEditor(EDITOR_SCHEMA);
   }
 
   /** Validate + store the config; throws on a missing entity / malformed action so the editor surfaces it. */
@@ -346,12 +340,10 @@ export class FibbersLightRow extends LitElement implements LovelaceCard {
     `;
   }
 
-  /** Masonry height hint — a single-line row. */
   getCardSize(): number {
     return 1;
   }
 
-  /** Grid-view sizing: full-width, auto height. */
   getGridOptions(): { columns: string; rows: string } {
     return { columns: "full", rows: "auto" };
   }

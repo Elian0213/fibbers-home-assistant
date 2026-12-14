@@ -9,27 +9,63 @@ import {
   type TemplateResult,
   type PropertyValues,
 } from "lit";
+import { formEditor } from "@core/editor";
 import { customElement, property, state } from "lit/decorators.js";
 
-import { t, langOf } from "@shared/i18n";
+import { langOf } from "@shared/i18n";
 import { cardShell, iconBoxTpl, sectionLabel } from "@shared/shells";
 import { twSheet } from "@shared/tw";
 import { ThemeController } from "@shared/theme-host";
+import { agoText } from "@shared/time";
 import { activateOnKey } from "@shared/ui";
-import { moreInfo, fmtState } from "@shared/util";
+import { friendlyName, moreInfo, fmtState } from "@shared/util";
 import type {
   HomeAssistant,
   HassEntity,
   LovelaceCard,
   LovelaceCardConfig,
+  LovelaceCardEditor,
 } from "@/types/home-assistant";
 import { compileFilters, matches, type EntityFilter } from "./entities-filter";
 import "@shared/icon";
 
-// Pure filter logic lives in entities-filter.ts (DOM-free, unit-tested);
-// re-exported here so existing importers keep their entry point.
-export { compileFilters, matches };
-export type { EntityFilter };
+const FILTER_FIELDS = {
+  domain: { label: "Domain", selector: { text: {} } },
+  entity_id: { label: "Entity id (regex)", selector: { text: {} } },
+  state: { label: "State", selector: { text: {} } },
+  state_not: { label: "State is not", selector: { text: {} } },
+  below: { label: "Below", selector: { number: { mode: "box" } } },
+  above: { label: "Above", selector: { number: { mode: "box" } } },
+  stale_hours: { label: "Unchanged for (h)", selector: { number: { min: 1 } } },
+  attributes: { label: "Attributes", selector: { object: {} } },
+};
+
+const EDITOR_SCHEMA = [
+  { name: "title", selector: { text: {} } },
+  { name: "icon", selector: { icon: {} } },
+  { name: "empty", selector: { text: {} } },
+  {
+    name: "sort",
+    selector: {
+      select: {
+        options: [
+          { value: "name", label: "Name" },
+          { value: "last_changed", label: "Last changed" },
+        ],
+      },
+    },
+  },
+  { name: "secondary", selector: { text: {} } },
+  { name: "max", selector: { number: { min: 1, max: 100 } } },
+  {
+    name: "filters",
+    selector: { object: { multiple: true, fields: FILTER_FIELDS } },
+  },
+  {
+    name: "exclude",
+    selector: { object: { multiple: true, fields: FILTER_FIELDS } },
+  },
+];
 
 /** YAML/editor config accepted by `fibbers-entities`. */
 export interface EntitiesConfig extends LovelaceCardConfig {
@@ -53,16 +89,10 @@ const DOMAIN_ICON: Record<string, string> = {
   media_player: "solar:speaker-bold-duotone",
 };
 
-/** Relative "N minutes/hours/days ago" for a timestamp, localised via `t(hl, …)`; "" on a non-timestamp. */
-function ago(iso: string, hl: HomeAssistant | string | undefined): string {
+const ago = (iso: string, hl: HomeAssistant | undefined): string => {
   const parsed = Date.parse(iso);
-  if (Number.isNaN(parsed)) return "";
-  const mins = Math.max(0, Math.round((Date.now() - parsed) / 6e4));
-  if (mins < 60) return t(hl, "common.minutes_ago", { n: mins });
-  const hrs = Math.round(mins / 60);
-  if (hrs < 24) return t(hl, "common.hours_ago", { n: hrs });
-  return t(hl, "common.days_ago", { n: Math.round(hrs / 24) });
-}
+  return Number.isNaN(parsed) ? "" : agoText(parsed, hl);
+};
 
 /**
  * fibbers-entities — the auto-entities replacement: a list filled from `filters`
@@ -94,6 +124,10 @@ export class FibbersEntities extends LitElement implements LovelaceCard {
       }
     `,
   ];
+
+  static getConfigElement(): LovelaceCardEditor {
+    return formEditor(EDITOR_SCHEMA);
+  }
 
   /** Seed config for the card picker — an "unavailable lights" example filter. */
   static getStubConfig(): EntitiesConfig {
@@ -148,7 +182,7 @@ export class FibbersEntities extends LitElement implements LovelaceCard {
   }
 
   private _name(st: HassEntity): string {
-    return (st.attributes && st.attributes.friendly_name) || st.entity_id;
+    return friendlyName(st);
   }
 
   private _icon(st: HassEntity): string {
@@ -266,12 +300,10 @@ export class FibbersEntities extends LitElement implements LovelaceCard {
     );
   }
 
-  /** Masonry height in rows. */
   getCardSize(): number {
     return 2;
   }
 
-  /** Current sections-view sizing — full width, auto height. */
   getGridOptions(): { columns: string; rows: string } {
     return { columns: "full", rows: "auto" };
   }

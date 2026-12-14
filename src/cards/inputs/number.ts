@@ -5,6 +5,7 @@
 import { LitElement, html, css, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 
+import { formEditor } from "@core/editor";
 import { t } from "@shared/i18n";
 import { cardShell, iconBoxTpl } from "@shared/shells";
 import { twSheet } from "@shared/tw";
@@ -93,15 +94,8 @@ export class FibbersNumber extends LitElement implements LovelaceCard {
     };
   }
 
-  /** Build the shared form editor bound to this card's schema. */
   static getConfigElement(): LovelaceCardEditor {
-    const el = document.createElement(
-      "fibbers-form-editor",
-    ) as LovelaceCardEditor & {
-      schema?: unknown;
-    };
-    el.schema = EDITOR_SCHEMA;
-    return el;
+    return formEditor(EDITOR_SCHEMA);
   }
 
   /** Validate + store the config; throws when the entity isn't an input_number/number. */
@@ -146,7 +140,7 @@ export class FibbersNumber extends LitElement implements LovelaceCard {
   }
 
   private _bounds(): { min: number; max: number; step: number } {
-    const a = (this._st() && this._st()!.attributes) || {};
+    const a = this._st()?.attributes ?? {};
     const min = Number(a.min != null ? a.min : 0);
     const max = Number(a.max != null ? a.max : 100);
     const raw = Number(this.config.step != null ? this.config.step : a.step);
@@ -162,7 +156,7 @@ export class FibbersNumber extends LitElement implements LovelaceCard {
   }
 
   private _value(): number {
-    const n = Number(this._st() && this._st()!.state);
+    const n = Number(this._st()?.state);
     const { min, max, step } = this._bounds();
     const entityVal = Number.isFinite(n) ? n : min;
     // Step-relative tolerance: a fixed 0.5 clears the hold on the first update for
@@ -315,12 +309,10 @@ export class FibbersNumber extends LitElement implements LovelaceCard {
     </button>`;
   }
 
-  /** One masonry row tall. */
   getCardSize(): number {
     return 1;
   }
 
-  /** Grid layout: full width, auto height. */
   getGridOptions(): { columns: string; rows: string } {
     return { columns: "full", rows: "auto" };
   }

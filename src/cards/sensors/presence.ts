@@ -5,6 +5,7 @@
 import { LitElement, html, css, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 
+import { formEditor } from "@core/editor";
 import { t } from "@shared/i18n";
 import { cardShell } from "@shared/shells";
 import { twSheet } from "@shared/tw";
@@ -60,13 +61,8 @@ export class FibbersPresence extends LitElement implements LovelaceCard {
     return { type: "custom:fibbers-presence" };
   }
 
-  /** Build the shared form editor bound to this card's schema. */
   static getConfigElement(): LovelaceCardEditor {
-    const el = document.createElement(
-      "fibbers-form-editor",
-    ) as LovelaceCardEditor & { schema?: unknown };
-    el.schema = EDITOR_SCHEMA;
-    return el;
+    return formEditor(EDITOR_SCHEMA);
   }
 
   /** Store the config; throws when `people` is present but not a list so the editor surfaces it. */
@@ -177,12 +173,10 @@ export class FibbersPresence extends LitElement implements LovelaceCard {
     );
   }
 
-  /** Masonry height in rows. */
   getCardSize(): number {
     return 1;
   }
 
-  /** Current sections-view sizing — full width, auto height. */
   getGridOptions(): { columns: string; rows: string } {
     return { columns: "full", rows: "auto" };
   }

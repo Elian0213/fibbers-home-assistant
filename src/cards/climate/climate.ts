@@ -5,6 +5,7 @@
 import { LitElement, html, css, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 
+import { formEditor } from "@core/editor";
 import { t } from "@shared/i18n";
 import { cardShell, sectionLabel, unavailNotice } from "@shared/shells";
 import { twSheet } from "@shared/tw";
@@ -87,13 +88,8 @@ export class FibbersClimate extends LitElement implements LovelaceCard {
     };
   }
 
-  /** Build the shared form editor bound to this card's schema. */
   static getConfigElement(): LovelaceCardEditor {
-    const el = document.createElement(
-      "fibbers-form-editor",
-    ) as LovelaceCardEditor & { schema?: unknown };
-    el.schema = EDITOR_SCHEMA;
-    return el;
+    return formEditor(EDITOR_SCHEMA);
   }
 
   /** Validate + store the config; throws when `entity` isn't given (a climate.*). */
@@ -262,12 +258,10 @@ export class FibbersClimate extends LitElement implements LovelaceCard {
     </div>`;
   }
 
-  /** Masonry card-size (row) estimate. */
   getCardSize(): number {
     return 3;
   }
 
-  /** Sections-view grid hint — full width, auto rows. */
   getGridOptions(): { columns: string; rows: string } {
     return { columns: "full", rows: "auto" };
   }

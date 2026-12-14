@@ -3,6 +3,7 @@
  * layer (core/body-sheet.ts), which opens on hash `#<id>`.
  * ================================================================== */
 import { LitElement, html, css, type TemplateResult } from "lit";
+import { formEditor } from "@core/editor";
 import { customElement, property, state } from "lit/decorators.js";
 
 import {
@@ -15,8 +16,18 @@ import type {
   HomeAssistant,
   LovelaceCard,
   LovelaceCardConfig,
+  LovelaceCardEditor,
 } from "@/types/home-assistant";
 import "@shared/icon";
+
+const EDITOR_SCHEMA = [
+  { name: "id", required: true, selector: { text: {} } },
+  { name: "title", selector: { text: {} } },
+  { name: "subtitle", selector: { text: {} } },
+  { name: "icon", selector: { icon: {} } },
+  // Nested cards have no form; edit them as YAML here or in the sheet's own view.
+  { name: "cards", selector: { object: {} } },
+];
 
 /** YAML/editor config accepted by `fibbers-sheet`. */
 export interface SheetCardConfig extends LovelaceCardConfig {
@@ -54,6 +65,10 @@ export class FibbersSheet extends LitElement implements LovelaceCard {
       }
     `,
   ];
+
+  static getConfigElement(): LovelaceCardEditor {
+    return formEditor(EDITOR_SCHEMA);
+  }
 
   /** Minimal room-sheet starter config for the card picker. */
   static getStubConfig(): SheetCardConfig {
@@ -129,21 +144,23 @@ export class FibbersSheet extends LitElement implements LovelaceCard {
     // picker gets an inert inline mock of what it defines.
     const c = this._config || ({} as SheetCardConfig);
     return html`<div
-      style="display:flex;align-items:center;gap:10px;background:#1d2426;
-             border:1px solid #262f31;border-radius:14px;padding:13px"
+      style="display:flex;align-items:center;gap:10px;
+             background:var(--card-background-color);
+             border:1px solid var(--divider-color);border-radius:14px;padding:13px"
     >
       <div
         style="display:flex;width:36px;height:36px;align-items:center;
-               justify-content:center;border-radius:10px;background:#173524"
+               justify-content:center;border-radius:10px;
+               background:var(--secondary-background-color)"
       >
         <fib-icon
-          style="--mdc-icon-size:19px;color:#74b98a"
+          style="--mdc-icon-size:19px;color:var(--primary-color)"
           icon=${c.icon || "solar:widget-bold-duotone"}
         ></fib-icon>
       </div>
-      <div style="font:600 13px system-ui;color:#e7ecea">
+      <div style="font:600 13px system-ui;color:var(--primary-text-color)">
         ${c.title || c.id || "Sheet"}
-        <div style="font:500 11px system-ui;color:#8b999c">
+        <div style="font:500 11px system-ui;color:var(--secondary-text-color)">
           opens on #${c.id || "id"}
         </div>
       </div>

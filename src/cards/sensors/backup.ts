@@ -5,10 +5,11 @@
 import { LitElement, html, css, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 
+import { formEditor } from "@core/editor";
 import { t, langOf } from "@shared/i18n";
 import { twSheet } from "@shared/tw";
 import { ThemeController } from "@shared/theme-host";
-import { clockTime } from "@shared/time";
+import { agoText, clockTime } from "@shared/time";
 import { isUnavail } from "@shared/util";
 import type {
   HomeAssistant,
@@ -44,14 +45,7 @@ function ago(
   // A non-timestamp state (a broken sensor) counts as infinitely stale so the
   // card warns, rather than hours:0 masquerading as a fresh backup.
   if (Number.isNaN(time)) return { text: String(iso), hours: Infinity };
-  const hours = (Date.now() - time) / 3.6e6;
-  const mins = Math.round(hours * 60);
-  let text;
-  if (mins < 60) text = t(hl, "common.minutes_ago", { n: mins });
-  else if (hours < 24)
-    text = t(hl, "common.hours_ago", { n: Math.round(hours) });
-  else text = t(hl, "common.days_ago", { n: Math.round(hours / 24) });
-  return { text, hours };
+  return { text: agoText(time, hl), hours: (Date.now() - time) / 3.6e6 };
 }
 /** Localised HH:MM for a timestamp; echoes the raw string when it isn't one. */
 const clock = (iso: string, lang: string): string =>
@@ -83,13 +77,8 @@ export class FibbersBackup extends LitElement implements LovelaceCard {
     return { type: "custom:fibbers-backup", entity: "sensor.backup_last" };
   }
 
-  /** Build the shared form editor bound to this card's schema. */
   static getConfigElement(): LovelaceCardEditor {
-    const el = document.createElement(
-      "fibbers-form-editor",
-    ) as LovelaceCardEditor & { schema?: unknown };
-    el.schema = EDITOR_SCHEMA;
-    return el;
+    return formEditor(EDITOR_SCHEMA);
   }
 
   /** Validate + store the config; throws when the last-backup `entity` is missing so the editor surfaces it. */
@@ -166,12 +155,10 @@ export class FibbersBackup extends LitElement implements LovelaceCard {
     </div>`;
   }
 
-  /** Masonry height in rows. */
   getCardSize(): number {
     return 1;
   }
 
-  /** Current sections-view sizing — half-width, auto height, min 3 columns. */
   getGridOptions(): { columns: number; rows: string; min_columns: number } {
     return { columns: 6, rows: "auto", min_columns: 3 };
   }

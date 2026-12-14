@@ -6,17 +6,15 @@
  * validation, theming and translations for free, and round-trips config-changed
  * so saving with no edits leaves the YAML byte-identical.
  *
- * A card wires it up in getConfigElement():
- *   static getConfigElement() {
- *     const el = document.createElement("fibbers-form-editor");
- *     el.schema = SCHEMA;          // [{ name, selector }, ...]
- *     el.labels = { name: "…" };   // optional name -> label overrides
- *     return el;
- *   }
+ * A card wires it up with `static getConfigElement() { return formEditor(SCHEMA); }`.
  * ================================================================== */
 import { LitElement, html, type TemplateResult } from "lit";
 
-import type { HomeAssistant, LovelaceCardConfig } from "@/types/home-assistant";
+import type {
+  HomeAssistant,
+  LovelaceCardConfig,
+  LovelaceCardEditor,
+} from "@/types/home-assistant";
 
 /** One ha-form row — a field name paired with its HA selector descriptor. */
 export interface FormSchemaRow {
@@ -31,7 +29,7 @@ export interface FormSchemaRow {
  * saving with no edits round-trips the YAML byte-identical. A card sets `.schema`
  * (and optional `.labels`) in its static getConfigElement().
  */
-export class FibbersFormEditor extends LitElement {
+class FibbersFormEditor extends LitElement {
   static properties = {
     hass: { attribute: false },
     schema: { attribute: false },
@@ -87,3 +85,18 @@ export class FibbersFormEditor extends LitElement {
 
 if (!customElements.get("fibbers-form-editor"))
   customElements.define("fibbers-form-editor", FibbersFormEditor);
+
+/**
+ * The editor element a card returns from `getConfigElement()`.
+ * @param schema ha-form rows (`{ name, selector }`, or `{ type: "expandable", schema }`)
+ * @param labels optional field-name → label overrides
+ */
+export function formEditor(
+  schema: FormSchemaRow[] | readonly object[],
+  labels?: Record<string, string>,
+): LovelaceCardEditor {
+  const el = document.createElement("fibbers-form-editor") as FibbersFormEditor;
+  el.schema = schema as FormSchemaRow[];
+  if (labels) el.labels = labels;
+  return el;
+}

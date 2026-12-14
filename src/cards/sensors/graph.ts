@@ -11,6 +11,7 @@ import {
 } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 
+import { formEditor } from "@core/editor";
 import { t } from "@shared/i18n";
 import { cardShell } from "@shared/shells";
 import { twSheet } from "@shared/tw";
@@ -112,15 +113,8 @@ export class FibbersGraph extends LitElement implements LovelaceCard {
     };
   }
 
-  /** Visual editor element, wired to EDITOR_SCHEMA. */
   static getConfigElement(): LovelaceCardEditor {
-    const el = document.createElement(
-      "fibbers-form-editor",
-    ) as LovelaceCardEditor & {
-      schema?: unknown;
-    };
-    el.schema = EDITOR_SCHEMA;
-    return el;
+    return formEditor(EDITOR_SCHEMA);
   }
 
   /** Validate + store the config, resetting fetch bookkeeping; throws on a missing source or bad `color` so the editor surfaces it. */
@@ -247,12 +241,10 @@ export class FibbersGraph extends LitElement implements LovelaceCard {
     );
   }
 
-  /** Masonry height in rows. */
   getCardSize(): number {
     return 2;
   }
 
-  /** Current sections-view sizing — half-width, auto height, min 3 columns. */
   getGridOptions(): { columns: number; rows: string; min_columns: number } {
     return { columns: 6, rows: "auto", min_columns: 3 };
   }

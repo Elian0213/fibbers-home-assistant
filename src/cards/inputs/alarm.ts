@@ -6,11 +6,12 @@
  * tab; reads/writes only the existing input_* helpers.
  * ================================================================== */
 import { LitElement, html, css, type TemplateResult } from "lit";
+import { formEditor } from "@core/editor";
 import { customElement, property, state } from "lit/decorators.js";
 
 import { openModal } from "@core/body-sheet";
+import { inEditor } from "@core/in-editor";
 import { t, langOf } from "@shared/i18n";
-import { dayModeToWeekdays, nextAlarm } from "@shared/next-occurrence";
 import { twSheet } from "@shared/tw";
 import { ThemeController } from "@shared/theme-host";
 import { pillSwitch } from "@shared/ui";
@@ -20,14 +21,64 @@ import type {
   HomeAssistant,
   HassEntity,
   LovelaceCard,
+  LovelaceCardEditor,
 } from "@/types/home-assistant";
 import {
   assertAlarmConfig,
   type AlarmConfig,
 } from "@cards/inputs/alarm-config";
 import { hhmm, weekdayShort } from "@shared/time";
+import { dayModeToWeekdays, nextAlarm } from "./next-occurrence";
 import "@cards/inputs/alarm-sheet"; // registers <fibbers-alarm-sheet> for the modal
 import "@shared/icon";
+
+const EDITOR_SCHEMA = [
+  { name: "name", selector: { text: {} } },
+  { name: "icon", selector: { icon: {} } },
+  {
+    name: "time",
+    required: true,
+    selector: { entity: { domain: "input_datetime" } },
+  },
+  { name: "enable", selector: { entity: { domain: "input_boolean" } } },
+  { name: "days", selector: { entity: { domain: "input_select" } } },
+  {
+    type: "expandable",
+    name: "",
+    title: "Wake light",
+    schema: [
+      {
+        name: "lights",
+        selector: { entity: { domain: "light", multiple: true } },
+      },
+      { name: "lights_label", selector: { label: {} } },
+      {
+        name: "light_start",
+        selector: { entity: { domain: "input_datetime" } },
+      },
+      { name: "duration", selector: { entity: { domain: "input_number" } } },
+      { name: "brightness", selector: { entity: { domain: "input_number" } } },
+    ],
+  },
+  {
+    type: "expandable",
+    name: "",
+    title: "Wake radio",
+    schema: [
+      {
+        name: "radio_enable",
+        selector: { entity: { domain: "input_boolean" } },
+      },
+      { name: "station", selector: { entity: { domain: "input_select" } } },
+      { name: "volume", selector: { entity: { domain: "input_number" } } },
+    ],
+  },
+  {
+    name: "status",
+    selector: { entity: { domain: ["input_text", "sensor"] } },
+  },
+  { name: "config_path", selector: { text: {} } },
+];
 
 /** The HA entity registry, narrowed to the labels we read for `lights_label`. */
 interface HassWithEntities {
@@ -54,6 +105,10 @@ export class FibbersAlarm extends LitElement implements LovelaceCard {
       }
     `,
   ];
+
+  static getConfigElement(): LovelaceCardEditor {
+    return formEditor(EDITOR_SCHEMA);
+  }
 
   /** Seed config — an input_datetime time + input_boolean enable, or placeholders. */
   static getStubConfig(
@@ -127,7 +182,7 @@ export class FibbersAlarm extends LitElement implements LovelaceCard {
   }
 
   private _open(): void {
-    if (!this.hass) return;
+    if (!this.hass || inEditor(this)) return;
     const cfg = this.config;
     openModal({
       title: cfg.name || t(this.hass, "alarm.title"),
@@ -358,7 +413,6 @@ export class FibbersAlarm extends LitElement implements LovelaceCard {
     return 4;
   }
 
-  /** Grid layout: min 6 columns, auto height. */
   getGridOptions(): { columns: number; rows: string } {
     return { columns: 6, rows: "auto" };
   }
