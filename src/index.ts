@@ -26,6 +26,14 @@ import { FibbersLightDetail } from "./cards/lights/light-detail";
 import { FibbersLightGroup } from "./cards/lights/light-group";
 import { FibbersLightRow } from "./cards/lights/light-row";
 import { FibbersMedia } from "./cards/media/media";
+import { FibbersAgreements } from "./cards/money/agreements";
+import { FibbersBudget } from "./cards/money/budget";
+import { FibbersExpense } from "./cards/money/expense";
+import { FibbersGroceries } from "./cards/money/groceries";
+import { FibbersFinanceOverview } from "./cards/money/overview";
+import { FibbersSavingsAccount } from "./cards/money/savings-account";
+import { FibbersSavingsForecast } from "./cards/money/savings-forecast";
+import { FibbersSavingsGoal } from "./cards/money/savings-goal";
 import { FibbersRemote } from "./cards/media/remote";
 import { FibbersAlert } from "./cards/sensors/alert";
 import { FibbersBackup } from "./cards/sensors/backup";
@@ -37,6 +45,7 @@ import { FibbersSysmon } from "./cards/sensors/sysmon";
 import { FibbersWeather } from "./cards/sensors/weather";
 import { bar } from "./core/body-layer";
 import { injectGlobalCss } from "./core/global-css";
+import { FibbersFinance } from "./pages/finance";
 import { nav, goBack, previous } from "./core/nav-stack";
 import { T } from "./shared/tokens";
 import { navigate } from "./shared/util";
@@ -89,7 +98,7 @@ const CARDS: CardEntry[] = [
     "fibbers-light-group",
     FibbersLightGroup,
     "Fibbers Light Group",
-    "Master light control — group slider with expandable member rows.",
+    "Master light control — power toggle and one brightness bar for the whole group; hold the bar for the lamps.",
   ],
   [
     "fibbers-light-row",
@@ -223,6 +232,60 @@ const CARDS: CardEntry[] = [
     FibbersGreeting,
     "Fibbers Greeting",
     "Time-of-day header with a lights / presence / sensor subline.",
+  ],
+  [
+    "fibbers-finance",
+    FibbersFinance,
+    "Fibbers Finance",
+    "The whole finance page in one card: overview, savings goal, forecast, budget, groceries, savings account, agreements.",
+  ],
+  [
+    "fibbers-finance-overview",
+    FibbersFinanceOverview,
+    "Fibbers Finance Overview",
+    "Income, spent, left over and savings, with the plan switch that re-budgets the page.",
+  ],
+  [
+    "fibbers-savings-goal",
+    FibbersSavingsGoal,
+    "Fibbers Savings Goal",
+    "A savings goal with two milestones, what can still go in today, and when each is reached.",
+  ],
+  [
+    "fibbers-savings-forecast",
+    FibbersSavingsForecast,
+    "Fibbers Savings Forecast",
+    "Savings to August next year under every plan, with the goals and one line of interpretation.",
+  ],
+  [
+    "fibbers-budget",
+    FibbersBudget,
+    "Fibbers Budget",
+    "A bar per category against its budget and pace, today's room to spend and the last seven days.",
+  ],
+  [
+    "fibbers-groceries",
+    FibbersGroceries,
+    "Fibbers Groceries",
+    "Groceries per month against the schedule, or per week with the one-shop agreement and a streak.",
+  ],
+  [
+    "fibbers-savings-account",
+    FibbersSavingsAccount,
+    "Fibbers Savings Account",
+    "Days without a withdrawal, money in and out per month.",
+  ],
+  [
+    "fibbers-agreements",
+    FibbersAgreements,
+    "Fibbers Agreements",
+    "Money agreements with their status: caps, counters, a 48-hour waiting list, rules and tasks.",
+  ],
+  [
+    "fibbers-expense",
+    FibbersExpense,
+    "Fibbers Expense",
+    "Log an expense by hand: keypad, category, save — with undo.",
   ],
 ];
 
