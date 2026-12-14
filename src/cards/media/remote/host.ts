@@ -44,6 +44,7 @@ export interface RemoteHost {
   // actions
   send(key: string): Promise<void>;
   power(): Promise<void> | void;
+  openMoreInfo(entityId: string): void;
   mpDo(service: string, data?: Record<string, unknown>): void;
   select(i: number): void;
   hold(fn: () => void): void;

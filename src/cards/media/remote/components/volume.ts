@@ -13,7 +13,7 @@ import { GONE_STATES, MF_VOLUME_MUTE, MF_VOLUME_STEP } from "../const";
 import type { RemoteHost } from "../host";
 
 // The scrub strip for a device with no `volume_level`. The two ends are real
-// buttons (Volume down / up): tap steps once, press-and-hold repeats via the shared
+// buttons (volume down / up): tap steps once, press-and-hold repeats via the shared
 // `hold`, and keyboard activation (Enter/Space) is native — so a held key can't
 // outrun the throttle. The middle groove is a decorative, aria-hidden drag surface
 // driven by the `scrub` bundle. No absolute position is ever shown: the device
@@ -41,7 +41,7 @@ function volScrub(host: RemoteHost, hl: unknown): TemplateResult {
     role="group"
     aria-label=${t(hl, "remote.volume")}
   >
-    ${edge(-1, "Volume down", "solar:volume-small-bold-duotone")}
+    ${edge(-1, t(hl, "remote.volume_down"), "solar:volume-small-bold-duotone")}
     <div
       class="groove"
       aria-hidden="true"
@@ -54,7 +54,7 @@ function volScrub(host: RemoteHost, hl: unknown): TemplateResult {
     >
       <span class="grip"></span>
     </div>
-    ${edge(1, "Volume up", "solar:volume-loud-bold-duotone")}
+    ${edge(1, t(hl, "remote.volume_up"), "solar:volume-loud-bold-duotone")}
   </div>`;
 }
 
@@ -161,7 +161,7 @@ export function renderChannelRow(host: RemoteHost): TemplateResult | string {
   return html`<div class="steps">
     <button
       type="button"
-      aria-label="Channel down"
+      aria-label=${t(host.hass, "remote.channel_down")}
       @pointerdown=${() => host.hold(() => host.send("channel_down"))}
       @pointerup=${() => host.release()}
       @pointercancel=${() => host.release()}
@@ -174,7 +174,7 @@ export function renderChannelRow(host: RemoteHost): TemplateResult | string {
     <span class="lab">CH</span>
     <button
       type="button"
-      aria-label="Channel up"
+      aria-label=${t(host.hass, "remote.channel_up")}
       @pointerdown=${() => host.hold(() => host.send("channel_up"))}
       @pointerup=${() => host.release()}
       @pointercancel=${() => host.release()}

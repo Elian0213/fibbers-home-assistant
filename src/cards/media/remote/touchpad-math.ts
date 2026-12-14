@@ -224,40 +224,6 @@ export function normCoord(client: number, start: number, size: number): number {
   return clamp(Math.round(((client - start) / size) * 1000), 0, 1000);
 }
 
-/** A live playback position + duration, or null when the media isn't seekable. */
-export interface Position {
-  pos: number;
-  dur: number;
-}
-
-/**
- * The live position of playing media: `media_position` plus the wall-clock elapsed
- * since `media_position_updated_at` while playing (HA only samples on state change),
- * clamped to the duration. Returns null when position/duration are unusable.
- */
-export function livePosition(
-  pos: number,
-  updatedAt: number,
-  playing: boolean,
-  now: number,
-  dur: number,
-): Position | null {
-  if (!Number.isFinite(pos) || !Number.isFinite(dur) || dur <= 0) return null;
-  let p = pos;
-  if (playing && Number.isFinite(updatedAt)) p = pos + (now - updatedAt) / 1000;
-  return { pos: clamp(p, 0, dur), dur };
-}
-
-/** Format seconds as `m:ss`, or `h:mm:ss` past an hour, for the scrub overlay. */
-export function fmtTime(s: number): string {
-  const sec = Math.max(0, Math.floor(s));
-  const h = Math.floor(sec / 3600);
-  const m = Math.floor((sec % 3600) / 60);
-  const ss = sec % 60;
-  const pad = (n: number): string => String(n).padStart(2, "0");
-  return h > 0 ? `${h}:${pad(m)}:${pad(ss)}` : `${m}:${pad(ss)}`;
-}
-
 /**
  * Fill a raw `touchpad:` options object with defaults; `sensitivity` clamps to
  * [0.25, 4]. Config validation (config.ts) already rejects out-of-range sensitivity,

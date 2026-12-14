@@ -5,7 +5,13 @@
  * ================================================================== */
 import { html, nothing, type TemplateResult } from "lit";
 
-import { overflowChips, pillSwitch, sliderTrack } from "@shared/ui";
+import { t } from "@shared/i18n";
+import {
+  overflowChips,
+  pillSwitch,
+  sliderTrack,
+  type ChipItem,
+} from "@shared/ui";
 import { isUnavail, fmtNum } from "@shared/util";
 import type { HassEntity } from "@/types/home-assistant";
 
@@ -15,9 +21,46 @@ import { controlKind, type RemoteControl } from "../config";
 import { MF_SELECT_SOURCE } from "../const";
 import type { RemoteHost } from "../host";
 
-// Source chips — gated on SELECT_SOURCE so a player that lists sources it can't
-// actually switch doesn't render dead controls.
-/** The source chip row; nothing unless the player advertises SELECT_SOURCE with sources. */
+const SOURCE_TILES = 9; // 2 rows of 5 with the "Alle N" tile
+
+function sourceTile(
+  item: ChipItem,
+  active: boolean,
+  onClick: () => void,
+): TemplateResult {
+  let face: TemplateResult;
+  if (item.picture)
+    face = html`<span
+      class="src-face img"
+      aria-hidden="true"
+      style=${`background-image:url("${item.picture}")`}
+    ></span>`;
+  else if (item.icon)
+    face = html`<span class="src-face" aria-hidden="true"
+      ><fib-icon
+        class="h-6 w-6 [--mdc-icon-size:24px]"
+        icon=${item.icon}
+      ></fib-icon
+    ></span>`;
+  else
+    face = html`<span class="src-face letter" aria-hidden="true"
+      >${(item.name || "?").trim().charAt(0).toUpperCase()}</span
+    >`;
+  return html`<button
+    type="button"
+    class="src ${active ? "on" : ""}"
+    aria-pressed=${active ? "true" : "false"}
+    title=${item.name}
+    @click=${onClick}
+  >
+    ${face}<span class="src-nm">${item.name}</span>
+  </button>`;
+}
+
+// Source tiles — gated on SELECT_SOURCE so a player that lists sources it can't
+// actually switch doesn't render dead controls. Collapsed: the favourites (or the
+// first nine) plus an "Alle N" tile that opens the rest.
+/** The source tile grid; nothing unless the player advertises SELECT_SOURCE with sources. */
 export function renderSources(
   host: RemoteHost,
   hl: unknown,
@@ -26,15 +69,53 @@ export function renderSources(
   if (!mp || !mpSupports(mp, MF_SELECT_SOURCE)) return "";
   const all = allSources(host.dev(), mp);
   if (!all.length) return "";
-  return overflowChips({
-    hl,
-    all,
-    collapsed: favSources(host.dev().favourites, all),
-    activeValue: mp.attributes.source,
-    open: host.srcOpen,
-    onToggle: () => host.toggleSrc(),
-    onSelect: (s) => host.mpDo("select_source", { source: s.source || s.name }),
-  });
+  const current = mp.attributes.source;
+  const short = (favSources(host.dev().favourites, all) || all).slice(
+    0,
+    SOURCE_TILES,
+  );
+  const open = host.srcOpen;
+  const shown = open ? all : short;
+  const more = all.length > short.length;
+  return html`<div
+    class="srcgrid"
+    role="group"
+    aria-label=${t(hl, "remote.sources")}
+  >
+    ${shown.map((s) =>
+      sourceTile(s, (s.source || s.name) === current, () =>
+        host.mpDo("select_source", { source: s.source || s.name }),
+      ),
+    )}
+    ${
+      more
+        ? html`<button
+            type="button"
+            class="src"
+            aria-expanded=${open ? "true" : "false"}
+            @click=${() => host.toggleSrc()}
+          >
+            <span class="src-face letter" aria-hidden="true"
+              ><fib-icon
+                class="h-5 w-5 [--mdc-icon-size:20px]"
+                icon=${
+                  open
+                    ? "solar:alt-arrow-up-bold-duotone"
+                    : "solar:widget-bold-duotone"
+                }
+              ></fib-icon
+            ></span>
+            <span class="src-nm"
+              >${
+                open
+                  ? t(hl, "remote.fewer")
+                  : t(hl, "common.show_all", { n: all.length })
+              }</span
+            >
+          </button>`
+        : nothing
+    }
+  </div>`;
 }
 
 // A select/input_select as a chip row (picture-style presets etc.), collapsing to

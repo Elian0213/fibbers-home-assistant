@@ -16,6 +16,7 @@
  * One card holds several `devices:` behind a segmented tablist; a legacy top-level
  * `entity:`/`media_player:` normalises to a single-device, switcher-less card.
  * ================================================================== */
+import { entityPosition } from "@shared/time";
 import {
   LitElement,
   html,
@@ -24,6 +25,7 @@ import {
   type TemplateResult,
   type PropertyValues,
 } from "lit";
+import { formEditor } from "@core/editor";
 import { customElement, property, state } from "lit/decorators.js";
 import { ref } from "lit/directives/ref.js";
 
@@ -36,6 +38,7 @@ import {
   isUnavail,
   store,
   capturePointer,
+  moreInfo,
 } from "@shared/util";
 import { runAction, setLightBrightness } from "@shared/actions";
 import { card, cx } from "@shared/variants";
@@ -44,6 +47,7 @@ import type {
   HomeAssistant,
   HassEntity,
   LovelaceCard,
+  LovelaceCardEditor,
 } from "@/types/home-assistant";
 // Real component CSS (SVG donut sectors, container queries, hover chains) — genuinely
 // CSS-shaped styling utilities can't express. Vite inlines it; one-file bundle unchanged.
@@ -60,7 +64,7 @@ import {
   volumeDelegated,
 } from "./device";
 import { ctlBounds, ctlRawValue, ctlSnap, ctlValFromX } from "./ctl-math";
-import { livePosition, resolveTouchpadOptions } from "./touchpad-math";
+import { resolveTouchpadOptions } from "./touchpad-math";
 import { TouchpadController, type PlaybackInfo } from "./touchpad-controller";
 import { RailSwipe } from "./rail-swipe";
 
@@ -74,11 +78,54 @@ import {
 } from "./config";
 import type { RemoteHost } from "./host";
 import { renderSwitcher, renderHeader } from "./components/header";
-import { renderDpad } from "./components/dpad";
+import { renderDpad, showsHero } from "./components/dpad";
+import { renderNowPlaying } from "./components/now-playing";
 import { renderNav, renderTransport } from "./components/transport";
 import { renderVolRow, renderChannelRow } from "./components/volume";
 import { renderSources, renderControls } from "./components/panel";
 import { makePeekHost } from "./peek-host";
+
+const EDITOR_SCHEMA = [
+  { name: "entity", selector: { entity: { domain: "remote" } } },
+  { name: "media_player", selector: { entity: { domain: "media_player" } } },
+  { name: "volume_entity", selector: { entity: { domain: "media_player" } } },
+  { name: "name", selector: { text: {} } },
+  { name: "icon", selector: { icon: {} } },
+  {
+    name: "device",
+    selector: {
+      select: { options: ["appletv", "philips", "androidtv", "generic"] },
+    },
+  },
+  {
+    name: "dpad",
+    selector: {
+      select: { options: ["touchpad", "buttons", "swipe", "both", "grid"] },
+    },
+  },
+  {
+    type: "expandable",
+    name: "",
+    title: "More devices, sources and controls (YAML)",
+    schema: [
+      { name: "devices", selector: { object: {} } },
+      { name: "sources", selector: { object: {} } },
+      { name: "favourites", selector: { object: {} } },
+      { name: "controls", selector: { object: {} } },
+      { name: "commands", selector: { object: {} } },
+      { name: "touchpad", selector: { object: {} } },
+      { name: "power_on", selector: { object: {} } },
+      { name: "power_off", selector: { object: {} } },
+    ],
+  },
+  { name: "remember", selector: { boolean: {} } },
+  {
+    name: "auto_select",
+    selector: { select: { options: ["playing"], custom_value: true } },
+  },
+  { name: "keyboard", selector: { boolean: {} } },
+  { name: "haptics", selector: { boolean: {} } },
+];
 
 // Config shapes live in ./config alongside the pure validator; re-export so the
 // module's public type surface is unchanged after the split.
@@ -153,11 +200,17 @@ export class FibbersRemote
 
   private _repeat: ReturnType<typeof setInterval> | null = null;
 
+  private _clock?: ReturnType<typeof setInterval>;
+
   private _flashTimer?: ReturnType<typeof setTimeout>;
 
   private _onHidden?: () => void;
 
   static styles = [twSheet, unsafeCSS(remoteCss)];
+
+  static getConfigElement(): LovelaceCardEditor {
+    return formEditor(EDITOR_SCHEMA);
+  }
 
   /** HA calls this to seed a fresh card — pick a real remote so the default isn't empty. */
   static getStubConfig(
@@ -345,6 +398,8 @@ export class FibbersRemote
     this.release(); // a held button must not keep firing after unmount
     clearTimeout(this._flashTimer);
     clearTimeout(this._scrubLockT);
+    clearInterval(this._clock);
+    this._clock = undefined;
     if (this._vol) this._vol.dispose();
     if (this._ctlSliders)
       for (const s of this._ctlSliders.values()) s.dispose();
@@ -381,6 +436,19 @@ export class FibbersRemote
       if (i >= 0) this.select(i);
     }
     this._reserveDeckHeight();
+    // The strip's "12:40 / 43:45" advances once a second while something plays.
+    const playing = this.mp()?.state === "playing";
+    if (playing && !this._clock)
+      this._clock = setInterval(() => this.requestUpdate(), 1000);
+    else if (!playing && this._clock) {
+      clearInterval(this._clock);
+      this._clock = undefined;
+    }
+  }
+
+  /** Open HA's more-info for an entity (the now-playing strip's tap). */
+  openMoreInfo(entityId: string): void {
+    moreInfo(this, entityId);
   }
 
   // Keep every device panel the same height so paging never shrinks the card. Only
@@ -407,8 +475,21 @@ export class FibbersRemote
     const d = this.dev();
     if (!d || !d.entity) return;
     const id = d.entity;
-    if (this._tried.has(id) || !this.hass || !this.hass.callWS) return;
+    if (this._tried.has(id) || !this.hass) return;
     this._tried.add(id);
+    // hass.entities (the registry display entries) already carries the platform;
+    // only ask the WS registry when an older frontend doesn't expose it.
+    const known = (
+      this.hass as unknown as {
+        entities?: Record<string, { platform?: string }>;
+      }
+    ).entities?.[id]?.platform;
+    if (known) {
+      this._platform.set(id, known);
+      this.requestUpdate();
+      return;
+    }
+    if (!this.hass.callWS) return;
     try {
       const reg = await this.hass.callWS<{ platform?: string }>({
         type: "config/entity_registry/get",
@@ -637,18 +718,7 @@ export class FibbersRemote
     const mp = this.mp();
     if (!mp) return null;
     const a = mp.attributes;
-    const updated = a.media_position_updated_at
-      ? Date.parse(a.media_position_updated_at)
-      : NaN;
-    const lp = mpSupports(mp, MF_SEEK)
-      ? livePosition(
-          Number(a.media_position),
-          updated,
-          mp.state === "playing",
-          Date.now(),
-          Number(a.media_duration),
-        )
-      : null;
+    const lp = mpSupports(mp, MF_SEEK) ? entityPosition(mp) : null;
     // The foreground app's bundle id — the only reliable "is an app open?" signal for
     // Netflix-class apps, which report `idle` (no timeline) even while paused. "" on
     // the tvOS home screen; the scrub gate uses it to pick native touch over nav.
@@ -1079,7 +1149,8 @@ export class FibbersRemote
   // peek host for the neighbour that slides in during a swipe.
   private _panel(host: RemoteHost): TemplateResult {
     const hl = this.hass;
-    return html`${renderHeader(host, hl)} ${renderDpad(host, hl)}
+    return html`${renderHeader(host, hl)}
+    ${renderNowPlaying(host, hl, showsHero(host))} ${renderDpad(host, hl)}
     ${renderNav(host, hl)} ${renderTransport(host)} ${renderVolRow(host, hl)}
     ${renderChannelRow(host)}`;
   }

@@ -118,6 +118,7 @@ export function makePeekHost(real: RemoteHost, index: number): RemoteHost {
     // actions — inert (the neighbour is a preview, never interactive mid-slide)
     send: () => Promise.resolve(),
     power: noop,
+    openMoreInfo: noop,
     mpDo: noop,
     volDo: noop,
     select: noop,
