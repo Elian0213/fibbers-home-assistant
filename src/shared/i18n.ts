@@ -30,7 +30,6 @@ function catalog(lang: string): Catalog {
  * Resolve a language tag from a hass object — its `locale.language` (the Home
  * Assistant account language), falling back to legacy `hass.language` — or a bare
  * language string.
- * @param hl
  * @returns language tag, or "en"
  */
 export function langOf(hl: unknown): string {

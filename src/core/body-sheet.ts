@@ -458,7 +458,7 @@ async function renderContent(card: SheetCard): Promise<void> {
  * unknown or already open.
  * @param id — the sheet's hash id
  */
-export function openSheet(id: string): void {
+function openSheet(id: string): void {
   const card = layer.sheets.get(id);
   if (!card || layer.openId === id) return;
   // Switching from another sheet: close it first rather than stacking #b over #a.

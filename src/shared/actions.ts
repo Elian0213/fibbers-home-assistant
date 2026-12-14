@@ -11,7 +11,6 @@ import type { HomeAssistant } from "@/types/home-assistant";
  * `turn_on` with `brightness_pct`. Every brightness committer routes through
  * here so the off-at-zero rule lives in one place. Always resolves to a promise
  * (a missing hass/target is a resolved no-op) so callers can chain `.catch`.
- * @param hass
  * @param entityId — one light id or a list of member ids
  * @param pct — 0-100
  */
@@ -50,9 +49,7 @@ export interface ActionConfig {
  * call-service). Absent or unknown actions are a no-op. `fallbackEntity` fills the
  * target for toggle/more-info when the action omits its own entity.
  * @param action — an HA action config
- * @param hass
  * @param host — element the more-info dialog dispatches from
- * @param fallbackEntity
  */
 export function runAction(
   action: ActionConfig | null | undefined,

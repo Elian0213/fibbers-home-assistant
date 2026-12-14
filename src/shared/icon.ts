@@ -74,7 +74,6 @@ function loadFull(): Promise<IconMap | null> {
  * Build the inline `<svg>` string for a Solar icon `name` from the core or
  * lazily-fetched full map, painting with currentColor so the duotone tint tracks.
  * Returns null when the name isn't in either map — the caller decides the fallback.
- * @param name
  * @returns svg markup, or null
  */
 function iconSvg(name: string): string | null {

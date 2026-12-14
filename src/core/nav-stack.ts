@@ -8,7 +8,7 @@ import type { HomeAssistant } from "@/types/home-assistant";
 const NAV_KEY = "fibbers:navstack";
 
 /** The shared, mutable nav state consumed across the core modules. */
-export interface NavState {
+interface NavState {
   /** Tab (root) paths — navigating to one resets the back stack. */
   tabs: Set<string>;
   /** The persisted history stack (most recent last). */
@@ -43,14 +43,14 @@ export const registerTabs = (paths: string[]): void => {
  * @param path — the normalised-or-raw path to test
  * @returns whether `path` is a registered tab root
  */
-export const isTab = (path: string): boolean => nav.tabs.has(norm(path));
+const isTab = (path: string): boolean => nav.tabs.has(norm(path));
 
 /**
  * Fold the current route into the stack — reset at a tab, pop on back-navigation,
  * else push — then persist (capped) and fire listeners. Wired to HA's route
  * events; a throwing listener can't stop the rest.
  */
-export function onRouteChange(): void {
+function onRouteChange(): void {
   const path = here();
   const s = nav.stack;
 
