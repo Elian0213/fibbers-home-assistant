@@ -2,7 +2,16 @@
  * assertions pin relative warmth ordering and a sane white point, not exact CCTs. */
 import { describe, expect, test } from "bun:test";
 
-import { hsToRgb, rgbToKelvin, rgbToLab, deltaE76 } from "./color";
+import {
+  contrast,
+  deltaE76,
+  hsToRgb,
+  inkOn,
+  readableFill,
+  luminance,
+  rgbToKelvin,
+  rgbToLab,
+} from "./color";
 
 describe("hsToRgb", () => {
   test("full-saturation primaries land exactly", () => {
@@ -87,5 +96,30 @@ describe("rgbToLab / deltaE76", () => {
     const other = rgbToLab([60, 200, 90]); // clearly different colour
     expect(deltaE76(base, nudged)).toBeLessThan(4);
     expect(deltaE76(base, other)).toBeGreaterThan(20);
+  });
+});
+
+describe("inkOn", () => {
+  test("picks dark text on light colours and white on dark ones", () => {
+    expect(inkOn([255, 230, 194])).toBe("#111516");
+    expect(inkOn([20, 40, 160])).toBe("#ffffff");
+  });
+});
+
+describe("readableFill", () => {
+  test("every hue and white ends up at 4.5:1 or better", () => {
+    const samples: [number, number, number][] = [
+      [255, 230, 194],
+      [220, 232, 255],
+    ];
+    for (let h = 0; h < 360; h += 5) samples.push(hsToRgb(h, 90));
+    samples.forEach((rgb) => {
+      const { fill, ink } = readableFill(rgb);
+      const inkL = ink === "#ffffff" ? 1 : luminance([17, 21, 22]);
+      expect(contrast(luminance(fill), inkL)).toBeGreaterThanOrEqual(4.5);
+    });
+  });
+  test("leaves a colour alone when it already reads", () => {
+    expect(readableFill([255, 230, 194]).fill).toEqual([255, 230, 194]);
   });
 });

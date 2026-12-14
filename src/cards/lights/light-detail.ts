@@ -1,32 +1,34 @@
 /* ================================================================== *
  * fibbers-light-detail — the full light control used by the more-info modal.
- * Single light: brightness, a warm→cool temperature slider, a colour wheel and
- * quick swatches. Opened from a room/group (siblings): a Philips-Hue-style room
- * picker — one warm-centred wheel carrying a draggable icon marker per lamp
- * (colour lamps by hue/saturation, warm-only lamps by kelvin radius; drag a marker
- * onto another to snap them together), brightness + swatches, and the lamps as
- * tiles below.
+ * Single light: a brightness bar in the lamp's colour, the colour wheel (or a
+ * warm→cool slider) and saved favourites. Opened from a room/group (siblings): a
+ * whole-room bar, one warm-centred wheel with a named marker per lamp (colour lamps
+ * by hue/saturation, warm-only lamps by kelvin; drag a marker onto another to link
+ * them), a bar for the selected lamp, the lamps as a list, and two actions —
+ * colour every lamp like the selected one, or save the room as a scene.
  *
  * This file is the thin element: HA/card wiring, the brightness/temp/group value
- * sliders (shared setupSlider pipeline), and render glue. The colour/warm wheel +
- * grouping state machine lives in the WheelController (light-detail-wheel.ts); the
- * presentational fragments in light-detail-views.ts; the pure geometry + lamp
- * accessors in light-detail-math.ts / light-detail-lamps.ts.
+ * sliders (shared setupSlider pipeline), favourites storage and render glue. The
+ * colour/warm wheel + grouping state machine lives in the WheelController
+ * (light-detail-wheel.ts); the presentational fragments in light-detail-views.ts;
+ * the pure geometry + lamp accessors in light-detail-math.ts / light-detail-lamps.ts.
  * ================================================================== */
 import { LitElement, html, unsafeCSS, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 
+import { formEditor } from "@core/editor";
+import { showToast } from "@core/toast";
 import { t } from "@shared/i18n";
 import { cardShell } from "@shared/shells";
 import { twSheet } from "@shared/tw";
 import { ThemeController } from "@shared/theme-host";
 import { setupSlider, type SliderController } from "@shared/ui";
 import { pctFromX, brightnessPct, clamp, pickEntity } from "@shared/util";
-import { cx } from "@shared/variants";
 import type {
   HomeAssistant,
   LovelaceCard,
   LovelaceCardConfig,
+  LovelaceCardEditor,
 } from "@/types/home-assistant";
 // Wheel/scrollbar/container-query CSS — real CSS, co-located; Vite inlines it.
 import lightDetailCss from "./light-detail.css?inline";
@@ -40,16 +42,46 @@ import {
   lampKRange,
   lampHasColor,
   lampHasTemp,
+  lampColour,
 } from "./light-detail-lamps";
 import {
+  brightnessBar,
+  favouritesRow,
+  joinNames,
+  lampList,
   renderHeader,
   renderRoomBar,
+  roomActions,
   sliderRow,
-  swatches,
   wheelDisc,
-  lampTiles,
   type LightDetailHost,
 } from "./light-detail-views";
+import {
+  DEFAULT_ENTITY,
+  DEFAULT_FAVOURITES,
+  addFavourite,
+  loadLocal,
+  parseFavourites,
+  removeFavourite,
+  saveLocal,
+  serializeFavourites,
+  type Favourite,
+} from "./light-favourites";
+
+const EDITOR_SCHEMA = [
+  { name: "entity", required: true, selector: { entity: { domain: "light" } } },
+  { name: "name", selector: { text: {} } },
+  { name: "icon", selector: { icon: {} } },
+  {
+    name: "siblings",
+    selector: { entity: { domain: "light", multiple: true } },
+  },
+  { name: "groupName", selector: { text: {} } },
+  {
+    name: "favourites_entity",
+    selector: { entity: { domain: "input_text" } },
+  },
+];
 
 /** YAML/editor config accepted by `fibbers-light-detail`. */
 export interface LightDetailConfig extends LovelaceCardConfig {
@@ -59,11 +91,16 @@ export interface LightDetailConfig extends LovelaceCardConfig {
   title?: string;
   groupName?: string;
   siblings?: string[];
+  /** input_text holding the shared favourites; defaults to input_text.fibbers_light_favourites when it exists. */
+  favourites_entity?: string;
+  /** Starting favourites, e.g. `[[2700], [30, 90]]` (kelvin, or hue + saturation). */
+  favourites?: unknown;
 }
 
 /**
- * fibbers-light-detail — a full light control (brightness, temperature, a colour
- * wheel, swatches) and, when opened for a room/group, a multi-lamp room picker.
+ * fibbers-light-detail — a full light control (brightness, colour wheel or
+ * temperature, favourites) and, when opened for a room/group, a multi-lamp room
+ * picker.
  */
 @customElement("fibbers-light-detail")
 export class FibbersLightDetail
@@ -78,12 +115,14 @@ export class FibbersLightDetail
 
   private _sl: Record<string, SliderController> = {};
 
+  // Favourites when no input_text holds them (this browser only).
+  @state() private _localFavs: Favourite[] | null = loadLocal();
+
   /** The colour/warm wheel + ephemeral grouping engine (a ReactiveController). */
   readonly wheel = new WheelController(this);
 
   static styles = [twSheet, unsafeCSS(lightDetailCss)];
 
-  /** Seed config for the picker — a light entity from the dashboard. */
   static getStubConfig(
     _hass: HomeAssistant,
     entities: string[],
@@ -95,7 +134,13 @@ export class FibbersLightDetail
     };
   }
 
-  /** Validate + build the brightness/temperature/group slider controllers. */
+  static getConfigElement(): LovelaceCardEditor {
+    return formEditor(EDITOR_SCHEMA, {
+      siblings: "Room lamps",
+      groupName: "Room name",
+    });
+  }
+
   setConfig(config: LightDetailConfig): void {
     if (!config || !config.entity || !config.entity.startsWith("light.")) {
       throw new Error("fibbers-light-detail: `entity` must be a light.*");
@@ -157,7 +202,6 @@ export class FibbersLightDetail
     });
   }
 
-  /** Cancel pending slider writes on unmount (the wheel cleans up its own). */
   disconnectedCallback(): void {
     super.disconnectedCallback();
     Object.values(this._sl || {}).forEach((s) => s.dispose());
@@ -174,7 +218,7 @@ export class FibbersLightDetail
     return live.length ? live : [this.config.entity];
   }
 
-  /** The focused lamp — brightness/temp sliders + swatches + keyboard drive it. */
+  /** The focused lamp — brightness/temp sliders + favourites + keyboard drive it. */
   get active(): string {
     return this.config.entity;
   }
@@ -222,7 +266,7 @@ export class FibbersLightDetail
     ).catch(() => {});
   }
 
-  /** Swatch / "all" helper — apply one service call to every lamp (or the active one). */
+  /** Apply one service call to every lamp (or the active one). */
   applyAll(data: Record<string, unknown>): void {
     if (this._room()) this.lamps().forEach((id) => this.call(data, id));
     else this.call(data);
@@ -238,7 +282,7 @@ export class FibbersLightDetail
     this.hass.callService("light", "toggle", { entity_id: target });
   }
 
-  /** Make a lamp the active one (brightness/temp sliders + swatches + keyboard). */
+  /** Make a lamp the active one (brightness/temp sliders + favourites + keyboard). */
   selectActive(id: string): void {
     if (id && id !== this.config.entity) {
       Object.values(this._sl || {}).forEach((s) => s.hold.clear());
@@ -247,51 +291,139 @@ export class FibbersLightDetail
     this.requestUpdate();
   }
 
+  // --- favourites ---------------------------------------------------------------
+
+  private _favEntity(): string | null {
+    const id = this.config.favourites_entity || DEFAULT_ENTITY;
+    return this.hass?.states[id] ? id : null;
+  }
+
+  /** The shared favourites: the input_text, else this browser's, else the defaults. */
+  favourites(): Favourite[] {
+    const ent = this._favEntity();
+    const stored = ent
+      ? parseFavourites(this.hass!.states[ent].state)
+      : this._localFavs;
+    return (
+      stored || parseFavourites(this.config.favourites) || DEFAULT_FAVOURITES
+    );
+  }
+
+  private _storeFavourites(list: Favourite[]): void {
+    const ent = this._favEntity();
+    if (ent && this.hass) {
+      Promise.resolve(
+        this.hass.callService("input_text", "set_value", {
+          entity_id: ent,
+          value: serializeFavourites(list),
+        }),
+      ).catch(() => {});
+    } else {
+      saveLocal(list);
+      this._localFavs = list;
+    }
+  }
+
+  /** Apply a favourite to the selected lamp and the lamps linked to it. */
+  applyFavourite(f: Favourite): void {
+    const ids = this.wheel.membersOf(this.config.entity);
+    this.call(
+      "k" in f ? { color_temp_kelvin: f.k } : { hs_color: [f.h, f.s] },
+      ids,
+    );
+  }
+
+  /** Save what the selected lamp shows now; a near-duplicate is ignored. */
+  saveFavourite(): void {
+    const c = lampColour(this.hass, this.config.entity);
+    if (c) this._storeFavourites(addFavourite(this.favourites(), c));
+  }
+
+  /** Forget a favourite, with an undo. */
+  removeFavourite(index: number): void {
+    const before = this.favourites();
+    this._storeFavourites(removeFavourite(before, index));
+    showToast({
+      hass: this.hass,
+      message: t(this.hass, "light_detail.favourite_removed"),
+      action: {
+        label: t(this.hass, "common.undo"),
+        run: () => this._storeFavourites(before),
+      },
+    });
+  }
+
+  // --- room actions -------------------------------------------------------------
+
+  /** Copy the selected lamp's colour to every lamp in the room. */
+  colourAll(): void {
+    const id = this.config.entity;
+    if (this.wheel.isWarm(id))
+      this.applyAll({ color_temp_kelvin: Math.round(this.wheel.dispK(id)) });
+    else this.applyAll({ hs_color: this.wheel.dispHs(id).map(Math.round) });
+  }
+
+  /** Snapshot the room's lamps into a new scene named after the room. */
+  saveScene(): void {
+    if (!this.hass) return;
+    const room = this.config.groupName || t(this.hass, "light_detail.lights");
+    const slug = room
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[^a-z0-9]+/g, "_")
+      .replace(/^_|_$/g, "");
+    const stamp = new Date()
+      .toISOString()
+      .slice(0, 16)
+      .replace(/[^0-9]/g, "");
+    Promise.resolve(
+      this.hass.callService("scene", "create", {
+        scene_id: `fibbers_${slug}_${stamp}`,
+        snapshot_entities: this.lamps(),
+      }),
+    )
+      .then(() =>
+        showToast({
+          hass: this.hass,
+          message: t(this.hass, "light_detail.scene_saved", { room }),
+        }),
+      )
+      .catch(() => {});
+  }
+
   // --- brightness / temperature / group sliders (value mapping) -----------------
+
+  // Average brightness of the lit lamps among `ids`; lamps without a brightness
+  // (on/off only) don't feed it — they'd inject a phantom 100%.
+  private _avg(ids: string[]): number {
+    let sum = 0;
+    let withBrightness = 0;
+    let on = 0;
+    ids.forEach((id) => {
+      if (!lampOn(this.hass, id)) return;
+      on += 1;
+      if (lampAttr(this.hass, id, "brightness") != null) {
+        sum += brightnessPct(lampState(this.hass, id));
+        withBrightness += 1;
+      }
+    });
+    if (withBrightness) return Math.round(sum / withBrightness);
+    return on ? 100 : 0;
+  }
 
   /** The displayed 0–100 value for a slider key (bri/temp/grp), holds applied. */
   pct(key: string): number {
     const s = this._sl[key];
     const active = this.config.entity;
     let raw = 0;
-    if (key === "bri") {
-      // Average brightness of the focused colour-group (mirrors the room slider);
-      // only on lamps that report a brightness feed it, else 100/0.
-      let sum = 0;
-      let withBrightness = 0;
-      let on = 0;
-      this.wheel.membersOf(active).forEach((id) => {
-        if (!lampOn(this.hass, id)) return;
-        on += 1;
-        if (lampAttr(this.hass, id, "brightness") != null) {
-          sum += brightnessPct(lampState(this.hass, id));
-          withBrightness += 1;
-        }
-      });
-      if (withBrightness) raw = Math.round(sum / withBrightness);
-      else raw = on ? 100 : 0;
-    } else if (key === "temp") {
+    if (key === "bri") raw = this._avg(this.wheel.membersOf(active));
+    else if (key === "grp") raw = this._avg(this.lamps());
+    else if (key === "temp") {
       const [lo, hi] = this._kRange();
       const k = Number(lampAttr(this.hass, active, "color_temp_kelvin"));
       raw = Number.isFinite(k)
         ? clamp(((k - lo) / (hi - lo)) * 100, 0, 100)
         : 50;
-    } else if (key === "grp") {
-      // Room average — only lamps that report a brightness feed it; an on/off lamp
-      // would inject a phantom 100% and drag the slider up (mirrors light-group).
-      let sum = 0;
-      let withBrightness = 0;
-      let on = 0;
-      this.lamps().forEach((id) => {
-        if (!lampOn(this.hass, id)) return;
-        on += 1;
-        if (lampAttr(this.hass, id, "brightness") != null) {
-          sum += brightnessPct(lampState(this.hass, id));
-          withBrightness += 1;
-        }
-      });
-      if (withBrightness) raw = Math.round(sum / withBrightness);
-      else raw = on ? 100 : 0;
     }
     // Only unavailable = gone; an off lamp still holds its dragged value so
     // dragging it on doesn't snap 60→0→60 during the turn-on round trip.
@@ -302,32 +434,45 @@ export class FibbersLightDetail
 
   // --- layouts ------------------------------------------------------------------
 
-  private _roomPicker(hl: unknown): TemplateResult {
-    // The brightness slider drives the focused colour-group — label it accordingly.
+  // Header, whole-room bar, then wheel | (selected-lamp bar, lamp list, actions) —
+  // two columns from 700px, one column below (see light-detail.css).
+  private _roomLayout(hl: unknown): TemplateResult {
     const ids = this.wheel.membersOf(this.config.entity);
-    const bri = t(hl, "light_detail.brightness");
-    const label =
-      ids.length > 1
-        ? `${bri} · ${t(hl, "light_detail.n_lamps", { n: ids.length })}`
-        : `${bri} · ${(lampAttr(this.hass, this.config.entity, "friendly_name") as string) || ""}`;
     return html`
-      <div class="room-layout grid gap-4">
-        <div class="min-w-0">${wheelDisc(this, hl)}</div>
-        <div class="grid min-w-0 gap-4">
-          ${sliderRow(this, "bri", label, `${this.pct("bri")}%`)}
-          ${lampTiles(this, hl)}
+      ${renderRoomBar(this, hl)}
+      ${brightnessBar(this, "grp", t(hl, "light_detail.whole_room"), {
+        disabled: this.allUnavail(),
+      })}
+      <div class="room-layout">
+        <div class="room-wheel">${wheelDisc(this, hl)}</div>
+        <div class="room-side">
+          ${brightnessBar(
+            this,
+            "bri",
+            t(hl, "light_detail.lamp_brightness", {
+              name: joinNames(this, ids),
+            }),
+            { colourOf: this.config.entity },
+          )}
+          ${lampList(this, hl)} ${roomActions(this, hl)}
         </div>
       </div>
     `;
   }
 
-  private _singleControls(hl: unknown): TemplateResult {
+  private _single(hl: unknown): TemplateResult {
+    const cfg = this.config;
+    const head = renderHeader(this, hl, lampOn(this.hass, cfg.entity));
+    if (this.unavail()) return head;
     const [lo, hi] = this._kRange();
     const curK = Math.round(lo + (this.pct("temp") / 100) * (hi - lo));
-    const hasColor = lampHasColor(this.hass, this.config.entity);
-    const hasTemp = lampHasTemp(this.hass, this.config.entity);
+    const hasColor = lampHasColor(this.hass, cfg.entity);
+    const hasTemp = lampHasTemp(this.hass, cfg.entity);
     let colourOrTemp: TemplateResult | string = "";
-    if (hasColor) colourOrTemp = wheelDisc(this, hl);
+    if (hasColor)
+      colourOrTemp = html`<div class="single-wheel">
+        ${wheelDisc(this, hl)}
+      </div>`;
     else if (hasTemp)
       colourOrTemp = sliderRow(
         this,
@@ -340,38 +485,27 @@ export class FibbersLightDetail
         },
       );
     return html`
-      ${sliderRow(this, "bri", t(hl, "light_detail.brightness"), `${this.pct("bri")}%`)}
-      ${colourOrTemp} ${hasTemp || hasColor ? swatches(this, hl) : ""}
+      ${head}
+      ${brightnessBar(this, "bri", t(hl, "light_detail.brightness"), {
+        colourOf: cfg.entity,
+      })}
+      ${colourOrTemp} ${hasTemp || hasColor ? favouritesRow(this, hl) : ""}
     `;
   }
 
-  /** Room: back + group slider then the picker. Single: header + controls. */
   render(): TemplateResult {
-    const cfg = this.config;
-    if (!cfg) return html``;
+    if (!this.config) return html``;
     const hl = this.hass;
-    const unavail = this.unavail();
-    const room = this._room();
-    let body: TemplateResult | string;
-    if (room) body = this._roomPicker(hl);
-    else if (unavail) body = "";
-    else body = this._singleControls(hl);
-
-    const head = room
-      ? renderRoomBar(this, hl)
-      : renderHeader(this, hl, lampOn(this.hass, cfg.entity));
-    return cardShell(html`${head} ${body}`, {
+    return cardShell(this._room() ? this._roomLayout(hl) : this._single(hl), {
       pad: "lg",
-      cls: cx("grid gap-4", !room && unavail && "opacity-60"),
+      cls: "grid gap-4",
     });
   }
 
-  /** Masonry height — header + picker + swatches + lamp list. */
   getCardSize(): number {
     return 5;
   }
 
-  /** Grid view: auto. */
   getGridOptions(): { columns: string; rows: string } {
     return { columns: "full", rows: "auto" };
   }
