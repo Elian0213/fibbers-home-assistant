@@ -91,14 +91,14 @@ sections:
           - { name: Lights, icon: solar:lightbulb-bolt-bold-duotone, path: /lovelace/1 }
 ```
 
-Nineteen cards (`nav`, `back`, `room`, `light-group`, `light-row`, `stat`, `graph`, `media`,
-`weather`, `toggle`, `master`, `number`, `select`, `datetime`, `section`, `climate`, `backup`,
-`presence`, `greeting`) also open a visual editor in the picker. The rest are YAML-only — several are
-list-shaped (alert checks, chip rows, entity filters) where a form can't help.
+Every card opens a visual editor in the picker. List-shaped options (alert checks, chip rows, entity
+filters, agreements) are edited as a list of small forms; the few deeply nested ones (a sheet's cards,
+the remote's per-device `commands`) are a YAML field inside the same editor. The list forms need Home Assistant
+2025.7 or later; on older versions those fields show as YAML and keep working.
 
 ## The cards
 
-25+ cards on one design-token set, so they match out of the box. Screenshots and per-card YAML are in
+35+ cards on one design-token set, so they match out of the box. Screenshots and per-card YAML are in
 the **[live demo](https://elian0213.github.io/fibbers-home-assistant/)**; a static overview is in
 **[docs/GALLERY.md](docs/GALLERY.md)**.
 
@@ -107,6 +107,8 @@ the **[live demo](https://elian0213.github.io/fibbers-home-assistant/)**; a stat
 - **Status & data** — `alert`, `stat`, `graph`, `entities`, `presence`, `backup`, `weather`, `sysmon`
 - **Devices** — `media`, `climate`, `remote`, `scheduler`, `alarm`
 - **Inputs** — `number`, `select`, `toggle`, `master`, `datetime`
+- **Finance** — `finance` (the whole page), `finance-overview`, `savings-goal`, `savings-forecast`,
+  `budget`, `groceries`, `savings-account`, `agreements`, `expense` — see [docs/finance.md](docs/finance.md)
 
 A complete "Huis" view built only from Fibbers is on the
 [Usage](https://elian0213.github.io/fibbers-home-assistant/?path=/docs/getting-started-usage--docs)

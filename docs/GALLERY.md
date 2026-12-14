@@ -95,3 +95,27 @@ Helpers for `input_number` / `input_select` / `input_boolean` / `input_datetime`
 <td></td>
 </tr>
 </table>
+
+## Finance
+
+A household budget page: the plan, what is left per day until payday, a savings goal and when it
+reaches its goals, the agreements, and a keypad for cash expenses. `fibbers-finance` puts them all on
+one page; setup and the sensor contract are in [finance.md](finance.md).
+
+<table>
+<tr>
+<td width="33%" align="center"><img src="images/cards/finance-overview.png" width="240" alt="fibbers-finance-overview"><br><code>fibbers-finance-overview</code><br><sub>KPIs + plan switch</sub></td>
+<td width="33%" align="center"><img src="images/cards/savings-goal.png" width="240" alt="fibbers-savings-goal"><br><code>fibbers-savings-goal</code><br><sub>savings goal</sub></td>
+<td width="33%" align="center"><img src="images/cards/savings-forecast.png" width="240" alt="fibbers-savings-forecast"><br><code>fibbers-savings-forecast</code><br><sub>every plan ahead</sub></td>
+</tr>
+<tr>
+<td width="33%" align="center"><img src="images/cards/budget.png" width="240" alt="fibbers-budget"><br><code>fibbers-budget</code><br><sub>budget with pace</sub></td>
+<td width="33%" align="center"><img src="images/cards/groceries.png" width="240" alt="fibbers-groceries"><br><code>fibbers-groceries</code><br><sub>month / week</sub></td>
+<td width="33%" align="center"><img src="images/cards/savings-account.png" width="240" alt="fibbers-savings-account"><br><code>fibbers-savings-account</code><br><sub>days untouched</sub></td>
+</tr>
+<tr>
+<td width="33%" align="center"><img src="images/cards/agreements.png" width="240" alt="fibbers-agreements"><br><code>fibbers-agreements</code><br><sub>agreements</sub></td>
+<td width="33%" align="center"><img src="images/cards/expense.png" width="240" alt="fibbers-expense"><br><code>fibbers-expense</code><br><sub>keypad sheet</sub></td>
+<td></td>
+</tr>
+</table>
