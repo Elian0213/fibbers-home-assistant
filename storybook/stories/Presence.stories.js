@@ -19,11 +19,11 @@ export const NiemandThuis = story(
   { hass: HASS },
 );
 
-/** One of two home — Elian's tile tints green and the summary counts them. */
+/** One of two home — Sam's tile tints green and the summary counts them. */
 export const IemandThuis = story(
   {
     type: "custom:fibbers-presence",
-    people: ["person.elian", "person.chelsea"],
+    people: ["person.sam", "person.alex"],
   },
   { hass: HASS_HOME },
 );
@@ -32,7 +32,7 @@ export const IemandThuis = story(
 export const EnkelePersoon = story(
   {
     type: "custom:fibbers-presence",
-    people: ["person.chelsea"],
+    people: ["person.alex"],
   },
   { hass: HASS },
 );
@@ -42,7 +42,7 @@ export const ZonderTitel = story(
   {
     type: "custom:fibbers-presence",
     title: false,
-    people: ["person.elian", "person.chelsea"],
+    people: ["person.sam", "person.alex"],
   },
   { hass: HASS_HOME },
 );

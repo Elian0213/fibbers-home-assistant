@@ -21,6 +21,5 @@ export default defineConfig({
       headless: true,
       instances: [{ browser: "chromium" }],
     },
-    setupFiles: [join(dir, ".storybook/vitest.setup.js")],
   },
 });

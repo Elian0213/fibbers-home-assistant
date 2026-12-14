@@ -7,26 +7,27 @@ export default {
     docs: {
       description: {
         component:
-          "Full single-light control — brightness, colour temperature and colour.",
+          "Full light control — brightness in the lamp's colour, the colour wheel, favourites; for a room, the whole-room picker.",
       },
     },
   },
 };
 
-/** A single colour light: brightness, a draggable colour wheel (hue = angle,
- * saturation = radius) and quick swatches. */
+/** A single colour light: the header icon glows in the lamp's colour, the 44px
+ * brightness bar is filled with it, the wheel (ring = colour, centre = warm↔cool
+ * white) has a one-line legend, and the favourites are shared between lamps —
+ * the current one is ringed, "+" saves the current colour, holding one removes it. */
 export const Colour = story({
   type: "custom:fibbers-light-detail",
   entity: "light.tv_led_strip",
 });
 
-/** Opened from a room/group: a Philips-Hue-style picker. One circle carries a
- * draggable, icon-labelled marker per lamp — colour lamps on the hue/saturation wheel,
- * tunable-white lamps on a warm↔cool track across the centre. Drag one marker onto
- * another to group them (one marker + a count badge that moves as one); tap a lamp in
- * the tiles to pop it back out. The lamps sit below as tiles (colour + icon, instant
- * on/off, tap to focus); the focused lamp is ringed in the theme accent. On a wide
- * screen the modal widens into a two-column layout (wheel left, controls + tiles right). */
+/** Opened from a room/group: "Hele kamer" drives every lamp; the wheel carries a
+ * named marker per lamp (linked lamps share one, "Bank + Gitaar"); the bar under it
+ * drives the selected lamp and its linked ones; the list selects a lamp (and rings
+ * its marker); "Alles deze kleur" copies the selected colour, "Bewaar als scène"
+ * snapshots the room. Switch the toolbar's Frame to Desktop for the two-column
+ * layout. */
 export const Room = story({
   type: "custom:fibbers-light-detail",
   entity: "light.tv_led_strip",
@@ -52,8 +53,8 @@ export const RoomOffLamp = story({
   ],
 });
 
-/** A colour-temperature-only light — brightness + a warmth slider + white swatches,
- * no hue/saturation. */
+/** A colour-temperature-only light — brightness, a warmth slider and the white
+ * favourites; no hue/saturation. */
 export const TemperatureOnly = story({
   type: "custom:fibbers-light-detail",
   entity: "light.leeslamp",
@@ -65,8 +66,48 @@ export const Brightness = story({
   entity: "light.kitchen",
 });
 
-/** Unavailable — the controls collapse to a dimmed header, not an empty row. */
+/** Unavailable — the controls collapse to the header, which says "Offline". */
 export const Offline = story({
   type: "custom:fibbers-light-detail",
   entity: "light.hue_go_1",
 });
+
+/** Two lamps showing the same colour are linked: one marker, one tag ("Spot 1 +
+ * Spot 2 + Spot 3"), and the selected-lamp bar drives all of them. */
+export const RoomLinked = story({
+  type: "custom:fibbers-light-detail",
+  entity: "light.spot_1",
+  groupName: "Keuken",
+  siblings: ["light.spot_1", "light.spot_2", "light.spot_3", "light.kitchen_lsc_led_strip"],
+});
+
+/** More than four lamps: the list scrolls and the two actions stay pinned under it. */
+export const RoomManyLamps = story({
+  type: "custom:fibbers-light-detail",
+  entity: "light.tv_led_strip",
+  groupName: "Woonkamer",
+  siblings: [
+    "light.tv_led_strip",
+    "light.kitchen_lsc_led_strip",
+    "light.kitchen",
+    "light.woonkamer_computer",
+    "light.leeslamp",
+    "light.stekker_lamp",
+  ],
+});
+
+/** The same room at desktop width — wheel (max 300px) left, controls right. */
+export const RoomWide = story(
+  {
+    type: "custom:fibbers-light-detail",
+    entity: "light.tv_led_strip",
+    groupName: "Woonkamer",
+    siblings: [
+      "light.tv_led_strip",
+      "light.kitchen_lsc_led_strip",
+      "light.kitchen",
+      "light.woonkamer_computer",
+    ],
+  },
+  { parameters: { frameWidth: "900px" } },
+);

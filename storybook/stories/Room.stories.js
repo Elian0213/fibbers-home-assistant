@@ -13,13 +13,17 @@ export default {
   },
 };
 
-/** 2 of 3 lights on — the tile glows green and reads "2 of 3 on". Tap opens its sheet. */
+/** 2 of 3 lights on — the tile glows, reads "2 of 3 on", shows the average
+ * brightness along the bottom edge and the climate chip from two sensors. Tap opens
+ * its sheet, hold opens the lamps, the corner key switches the whole room. */
 export const Lit = story({
   type: "custom:fibbers-room",
   name: "Woonkamer",
   icon: "solar:sofa-2-bold-duotone",
   entities: ["light.tv_led_strip", "light.kitchen", "light.woonkamer_computer"],
   sheet: "woonkamer",
+  temperature_entity: "sensor.hue_motion_sensor_1_temperature",
+  humidity_entity: "sensor.woonkamer_luchtvochtigheid",
 });
 
 /** All configured lights on — reads "2 of 2 on", fully lit glow. */
@@ -43,7 +47,8 @@ export const Off = story(
   { hass: HASS_ALL_CLEAR },
 );
 
-/** Every light unavailable — the tile dims and the state text turns red ("Offline"). */
+/** Every light unavailable — full-contrast tile with an offline badge saying since
+ * when; the power key is disabled. */
 export const Offline = story(
   {
     type: "custom:fibbers-room",
