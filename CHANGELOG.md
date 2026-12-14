@@ -3,7 +3,7 @@
 All notable changes to this project are documented here. This project adheres to
 [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [2.3.0] — 2026-12-14
 
 A finance page, a design pass over the room, light and remote cards, a visual
 editor for every card, and a clean-up of the codebase.
