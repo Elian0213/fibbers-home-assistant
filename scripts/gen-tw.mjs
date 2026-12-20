@@ -9,7 +9,7 @@ import { join } from "node:path";
 
 const dir = mkdtempSync(join(tmpdir(), "fibtw-"));
 const out = join(dir, "tw.css");
-execSync(`bunx @tailwindcss/cli -i styles/tailwind.css -o "${out}" --minify`, {
+execSync(`bunx tailwindcss -i styles/tailwind.css -o "${out}" --minify`, {
   stdio: "inherit",
 });
 
