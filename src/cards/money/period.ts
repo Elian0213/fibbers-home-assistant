@@ -45,6 +45,46 @@ export function payPeriod(now: Date, payday = 25): PayPeriod {
   return { start, end, days, day, daysLeft: days - day + 1 };
 }
 
+/** Just the part of hass {@link bridgePeriod} reads. */
+interface StatesOnly {
+  states: Record<
+    string,
+    { state: string; attributes: Record<string, unknown> } | undefined
+  >;
+}
+
+/** "2026-12-18" (or a full ISO timestamp) → that local midnight; null when unparseable. */
+export function parseDay(s: unknown): Date | null {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s ?? ""));
+  if (!m) return null;
+  const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+
+/**
+ * The pay period from fibbers-bridge's `sensor.<prefix>_next_payday` (state = next
+ * payday, `period_start` attribute = this period's payday), or null without it.
+ * Today's position is counted from `now`, clamped into the period, so a sensor
+ * that hasn't rolled over yet still gives a sane day.
+ */
+export function bridgePeriod(
+  hass: StatesOnly | undefined,
+  prefix = "bank",
+  now = new Date(),
+): PayPeriod | null {
+  const st = hass?.states[`sensor.${prefix}_next_payday`];
+  if (!st) return null;
+  const start = parseDay(st.attributes.period_start);
+  const end = parseDay(st.state);
+  if (!start || !end || end <= start) return null;
+  const days = daysBetween(start, end);
+  const day = Math.min(
+    days,
+    Math.max(1, daysBetween(start, atMidnight(now)) + 1),
+  );
+  return { start, end, days, day, daysLeft: days - day + 1 };
+}
+
 /** What may still be spent per day: the flexible budget left over the days left. */
 export const dayBudget = (
   flexBudget: number,

@@ -105,3 +105,27 @@ test("dailyTotals buckets per day, oldest first", () => {
   );
   expect(t.map((x) => x.total)).toEqual([3, 0, 10]);
 });
+
+describe("readFinance with fibbers-bridge", () => {
+  test("the bridge's pay period wins over the payday helper", () => {
+    const h = hassWith({
+      "input_datetime.salarisdag": ["2026-01-25", { has_date: true, day: 25 }],
+      "sensor.bank_next_payday": ["2026-03-24", { period_start: "2026-02-24" }],
+    });
+    const m = readFinance(h, cfg, NOW);
+    expect(m.period.start).toEqual(new Date(2026, 1, 24));
+    expect(m.period.days).toBe(28);
+    expect(m.period.day).toBe(15);
+  });
+
+  test("a custom sensor prefix", () => {
+    const h = hassWith({
+      "sensor.mybank_next_payday": [
+        "2026-03-24",
+        { period_start: "2026-02-24" },
+      ],
+    });
+    expect(readFinance(h, cfg, NOW).period.day).toBe(14); // the payday-25 fallback
+    expect(readFinance(h, { ...cfg, bank: "mybank" }, NOW).period.day).toBe(15);
+  });
+});
