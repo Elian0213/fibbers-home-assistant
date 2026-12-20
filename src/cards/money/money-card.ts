@@ -70,15 +70,19 @@ const STATUS_TONE: Record<BudgetStatus, { fill: string; text: string }> = {
   over: { fill: "bg-red", text: "text-redtx bg-redbg" },
 };
 
-/** A small status pill ("Op schema", "Krap", "Over budget"). */
-export const statusChip = (hl: unknown, status: BudgetStatus): TemplateResult =>
+/** A small pill in a status tone: green on track, amber tight, red over. */
+export const toneChip = (status: BudgetStatus, text: string): TemplateResult =>
   html`<span
     class="${cx(
       "inline-flex flex-none items-center rounded-full px-2 py-0.5 text-[11px] font-semibold",
       STATUS_TONE[status].text,
     )}"
-    >${t(hl, `finance.status.${status}`)}</span
+    >${text}</span
   >`;
+
+/** A small status pill ("Op schema", "Krap", "Over budget"). */
+export const statusChip = (hl: unknown, status: BudgetStatus): TemplateResult =>
+  toneChip(status, t(hl, `finance.status.${status}`));
 
 /**
  * A budget bar: fill at `spent / budget`, a thin pace marker at the schedule

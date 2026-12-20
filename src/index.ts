@@ -34,6 +34,7 @@ import { FibbersBudget } from "./cards/money/budget";
 import { FibbersDayBudget } from "./cards/money/day-budget";
 import { FibbersExpense } from "./cards/money/expense";
 import { FibbersGroceries } from "./cards/money/groceries";
+import { FibbersMoneyHealth } from "./cards/money/money-health";
 import { FibbersFinanceOverview } from "./cards/money/overview";
 import { FibbersSavingsAccount } from "./cards/money/savings-account";
 import { FibbersSavingsForecast } from "./cards/money/savings-forecast";
@@ -304,6 +305,12 @@ const CARDS: CardEntry[] = [
     FibbersDayBudget,
     "Fibbers Day Budget",
     "What is left to spend today, tomorrow and the week from tomorrow, with the coming and the last week per day (needs fibbers-bridge 0.11).",
+  ],
+  [
+    "fibbers-money-health",
+    FibbersMoneyHealth,
+    "Fibbers Money Health",
+    "How the household is doing: a verdict, the signals behind it and numbered advice (needs fibbers-bridge 0.11).",
   ],
   [
     "fibbers-wallet",

@@ -500,6 +500,34 @@
         "until_period_end_one": "{per_day} for 1 day, until the period ends on {date}.",
         "no_income_known": "No income is known yet, so what is left is spread over the period."
       }
+    },
+    "health": {
+      "title": "How are we doing?",
+      "better": "What could be better",
+      "verdict": {
+        "good": "Good",
+        "almost": "Almost good",
+        "attention": "Watch out"
+      },
+      "signal": {
+        "last_week_under": "Last week {amount} under budget",
+        "last_week_over": "Last week {amount} over budget, on {days} days",
+        "last_week_over_one": "Last week {amount} over budget, on 1 day",
+        "today_over": "Today {amount} over budget",
+        "savings_on_track": "Savings are on track for the goal",
+        "savings_behind": "Savings are {shortfall} behind the goal",
+        "fixed_costs_covered": "Fixed costs are covered ({amount})",
+        "fixed_costs_open": "{count} fixed costs still to pay ({amount})",
+        "fixed_costs_open_one": "1 fixed cost still to pay ({amount})",
+        "income_late": "{person}'s income is {days} days late",
+        "income_late_one": "{person}'s income is 1 day late"
+      },
+      "advice": {
+        "max_per_day": "Spend at most {amount} a day until {date}",
+        "save_on_payday": "Put {amount} into savings on payday, {date}",
+        "stop_savings_withdrawals": "Take nothing more out of savings ({amount} out so far)",
+        "cover_fixed_costs": "Keep {amount} aside for the fixed costs still to come"
+      }
     }
   }
 }
