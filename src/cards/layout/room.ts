@@ -17,6 +17,7 @@ import { longPress } from "@shared/ui";
 import {
   brightnessPct,
   fmtNum,
+  isLight,
   isUnavail,
   moreInfo,
   pickEntity,
@@ -29,10 +30,6 @@ import type {
   LovelaceCardEditor,
 } from "@/types/home-assistant";
 import "@shared/icon";
-
-// True for `light.*` entity ids — string guard so a stray non-string can't throw.
-const isLight = (id: unknown): id is string =>
-  typeof id === "string" && id.startsWith("light.");
 
 // HA's entity/device registries aren't on custom-card-helpers' HomeAssistant type;
 // read them through a widened view (mirrors body-layer's dockedSidebar cast).

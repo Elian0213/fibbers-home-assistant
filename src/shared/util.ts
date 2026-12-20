@@ -125,6 +125,10 @@ export function pickEntity(
   return inDomain(entities) || inDomain(entitiesFallback) || fallback;
 }
 
+/** True for a `light.*` entity id; a non-string is false. */
+export const isLight = (id: unknown): id is string =>
+  typeof id === "string" && id.startsWith("light.");
+
 /** True when a state object is missing or reads unavailable/unknown — the "no data" guard. */
 export const isUnavail = (st: HassEntity | null | undefined): boolean =>
   !st || st.state === "unavailable" || st.state === "unknown";
