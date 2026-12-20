@@ -75,8 +75,7 @@ sections:
         checks:
           - type: unavailable_lights
           - type: updates
-  - type: grid
-    cards:
+      # takes no room in the grid: the bar is pinned to the bottom of the screen
       - type: custom:fibbers-nav
         theme: fibbers # optional: also tint HA's own header, sidebar and dialogs
         hide_ha_tabs: true
