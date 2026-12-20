@@ -56,10 +56,7 @@ export const FinanceWithBank = {
     const wrap = document.createElement("div");
     wrap.style.cssText = `max-width:1240px;margin:0 auto;padding:16px;background:${bg};min-height:100dvh;box-sizing:border-box`;
     wrap.appendChild(
-      renderCard(
-        { type: "custom:fibbers-finance", accounts_path: "#rekeningen" },
-        HASS_FINANCE_BRIDGE,
-      ),
+      renderCard({ type: "custom:fibbers-finance" }, HASS_FINANCE_BRIDGE),
     );
     return wrap;
   },

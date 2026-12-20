@@ -41,7 +41,6 @@ import { FibbersSavingsForecast } from "./cards/money/savings-forecast";
 import { FibbersSavingsGoal } from "./cards/money/savings-goal";
 import { FibbersSavingsHistory } from "./cards/money/savings-history";
 import { FibbersSavingsTarget } from "./cards/money/savings-target";
-import { FibbersWallet } from "./cards/money/wallet";
 import { FibbersRemote } from "./cards/media/remote";
 import { FibbersAlert } from "./cards/sensors/alert";
 import { FibbersBackup } from "./cards/sensors/backup";
@@ -312,12 +311,6 @@ const CARDS: CardEntry[] = [
     FibbersMoneyHealth,
     "Fibbers Money Health",
     "How the household is doing: a verdict, the signals behind it and numbered advice (needs fibbers-bridge 0.11).",
-  ],
-  [
-    "fibbers-wallet",
-    FibbersWallet,
-    "Fibbers Wallet",
-    "What is left to spend today and this week from Fibbers Bridge, the next payday, and this week's spending per day against the daily budget.",
   ],
   [
     "fibbers-savings-target",

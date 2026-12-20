@@ -14,8 +14,8 @@
 #   sensor.bank_extra_inkomen         bank import: income that isn't salary
 #   notify.telefoon_1 / telefoon_2    your two phones (Companion app)
 #
-# fibbers-bridge 0.10+ also provides sensor.bank_next_payday and
-# sensor.bank_wallet_today; when they exist the period follows the booked
+# fibbers-bridge 0.11+ also provides sensor.bank_next_payday and
+# sensor.household_day_budget; when they exist the period follows the booked
 # salary and input_datetime.salarisdag is only the bridge's payday override.
 
 # ---------------------------------------------------------------------------
@@ -227,13 +227,13 @@ template:
       # "Vandaag mogelijk", the same sum the cards make (src/cards/money/period.ts):
       # (flexible budget − flexible spend before today) / days until payday,
       # minus today's flexible spend, never below 0. With fibbers-bridge its
-      # wallet (salary-based period, savings goal) is used instead.
+      # day budget (what is left today, household-wide) is used instead.
       - name: Financien vandaag mogelijk
         unique_id: fibbers_financien_vandaag_mogelijk
         unit_of_measurement: "€"
         state: >
-          {% if states('sensor.bank_wallet_today') | is_number %}
-          {{ [states('sensor.bank_wallet_today') | float, 0] | max | round(2) }}
+          {% if states('sensor.household_day_budget') | is_number %}
+          {{ [states('sensor.household_day_budget') | float, 0] | max | round(2) }}
           {% else %}
           {% set cats = ['boodschappen','eten_buiten','kleding','winkelen',
                          'uitjes','vervoer','eenmalig','overig'] %}

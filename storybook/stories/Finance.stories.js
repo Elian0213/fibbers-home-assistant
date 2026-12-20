@@ -133,15 +133,10 @@ export const ExpenseSheet = story({ type: "custom:fibbers-expense-sheet" });
 // Made-up bank: pay period 18 Dec – 25 Jan, goal €20.000 on 25 May.
 const bank = (config) => story(config, { hass: HASS_FINANCE_BRIDGE });
 
-/** Left to spend today and this week, the next payday, and this week per day
- * against the daily budget. */
-export const Wallet = bank({
-  type: "custom:fibbers-wallet",
-  accounts_path: "#rekeningen",
-});
-
 /** Without fibbers-bridge a bank card says so instead of loading forever. */
-export const WalletWithoutBridge = story({ type: "custom:fibbers-wallet" });
+export const PeriodsWithoutBridge = story({
+  type: "custom:fibbers-bank-periods",
+});
 
 /** Balance against the goal, needed per payday, where the current pace ends, and
  * what-if daily amounts; the chart shows from 560px. */
