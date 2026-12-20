@@ -5,6 +5,7 @@
  * ================================================================== */
 import { langOf, t } from "@shared/i18n";
 
+import type { BankPeriodInfo } from "./bank-api";
 import { isoDay } from "./model";
 
 /** "YYYY-MM-DD" → a local Date at noon. */
@@ -23,6 +24,10 @@ export const addDays = (iso: string, n: number): string => {
 /** Whole days from `a` to `b` (b − a). */
 export const daysBetween = (a: string, b: string): number =>
   Math.round((parseDay(b).getTime() - parseDay(a).getTime()) / 86400e3);
+
+/** Today as the bridge counts it: the period's start plus `day - 1`. */
+export const bridgeToday = (p: Pick<BankPeriodInfo, "start" | "day">): string =>
+  addDays(p.start, p.day - 1);
 
 /** The first day of the month `n` months after the month of `iso`. */
 export const monthStart = (iso: string, n = 0): string => {

@@ -44,17 +44,17 @@ describe("cacheKey", () => {
 
 describe("change detection", () => {
   const states = {
-    "sensor.bank_wallet_today": { state: "42.5" },
+    "sensor.household_day_budget": { state: "42.5" },
     "sensor.bank_next_payday": { state: "2027-01-25" },
   };
-  const ids = ["sensor.bank_wallet_today", "sensor.bank_next_payday"];
+  const ids = ["sensor.household_day_budget", "sensor.bank_next_payday"];
 
   test("the signature follows the watched states", () => {
     const sig = watchSignature(states, ids);
     expect(sig).toBe("42.5|2027-01-25");
     expect(
       watchSignature(
-        { ...states, "sensor.bank_wallet_today": { state: "30" } },
+        { ...states, "sensor.household_day_budget": { state: "30" } },
         ids,
       ),
     ).not.toBe(sig);

@@ -38,7 +38,6 @@ import { FibbersSavingsAccount } from "./cards/money/savings-account";
 import { FibbersSavingsForecast } from "./cards/money/savings-forecast";
 import { FibbersSavingsGoal } from "./cards/money/savings-goal";
 import { FibbersSavingsTarget } from "./cards/money/savings-target";
-import { FibbersWallet } from "./cards/money/wallet";
 import { FibbersRemote } from "./cards/media/remote";
 import { FibbersAlert } from "./cards/sensors/alert";
 import { FibbersBackup } from "./cards/sensors/backup";
@@ -297,12 +296,6 @@ const CARDS: CardEntry[] = [
     FibbersExpense,
     "Fibbers Expense",
     "Log an expense by hand: keypad, category, save — with undo.",
-  ],
-  [
-    "fibbers-wallet",
-    FibbersWallet,
-    "Fibbers Wallet",
-    "What is left to spend today and this week from Fibbers Bridge, the next payday, and this week's spending per day against the daily budget.",
   ],
   [
     "fibbers-savings-target",

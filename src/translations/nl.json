@@ -342,25 +342,6 @@
       "pace": "Huidig tempo",
       "average": "Gemiddelde"
     },
-    "wallet": {
-      "title": "Portemonnee",
-      "today": "Vandaag nog te besteden",
-      "spent_of": "{spent} uitgegeven van {budget} dagbudget",
-      "week": "Deze week",
-      "of_week_budget": "over van {budget} weekbudget",
-      "tomorrow": "Dagbudget vanaf morgen",
-      "next_week": "Weekbudget volgende week",
-      "payday": "Volgend salaris",
-      "in_days": "{count} dagen",
-      "in_days_one": "1 dag",
-      "late": "laat",
-      "accounts": "Rekeningen",
-      "chart": "Per dag deze week",
-      "budget_line": "dagbudget {budget}",
-      "outside": "Grijze dagen vallen buiten deze salarisperiode.",
-      "outside_short": "buiten deze periode",
-      "no_budget": "Nog geen budget. Stel een spaardoel of plan in bij Fibbers Bridge."
-    },
     "goal": {
       "title": "Spaardoel",
       "progress": "{pct}% · nog {count} salarissen",

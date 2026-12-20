@@ -5,9 +5,9 @@
  * feeds every card (entity overrides, categories, agreements), so a page is
  * `type: custom:fibbers-finance` and nothing else.
  *
- * With fibbers-bridge's bank API the page switches to the bank layout: wallet,
- * savings target and accounts on the left, breakdowns on the right (from
- * 1000px), the period table across both.
+ * With fibbers-bridge's bank API the page switches to the bank layout: the
+ * expense button and accounts on the left, the savings target and breakdowns
+ * on the right (from 1000px), the period table across both.
  * ================================================================== */
 import { LitElement, css, html, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
@@ -34,7 +34,6 @@ import "../cards/money/savings-account";
 import "../cards/money/savings-forecast";
 import "../cards/money/savings-goal";
 import "../cards/money/savings-target";
-import "../cards/money/wallet";
 import { hasBankApi } from "../cards/money/bank-api";
 import { QUERY_KEYS } from "../cards/money/bank-breakdown-query";
 import type { AgreementsConfig } from "../cards/money/agreements";
@@ -71,7 +70,6 @@ const LAYOUT: Slot[] = [
 
 // With the bank API: the summary left, the detail right, history across.
 const BANK_LAYOUT: Slot[] = [
-  { tag: "fibbers-wallet", side: "a" },
   { tag: "fibbers-expense", side: "a" },
   {
     tag: "fibbers-accounts",

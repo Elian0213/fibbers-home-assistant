@@ -18,7 +18,7 @@ import type { LovelaceCardEditor } from "@/types/home-assistant";
 
 import { BankQuery, type BankBudgetRequest } from "./bank-api";
 import { BankCard, type BankCardConfig } from "./bank-card";
-import { longDate } from "./bank-format";
+import { bridgeToday, longDate } from "./bank-format";
 import { bankNotice, queryNotice } from "./bank-views";
 import { heading, MoneyCard } from "./money-card";
 import { goalChart, pickWhatIf, whatIfFor } from "./savings-target-math";
@@ -28,7 +28,6 @@ import {
   goalRows,
   whatIfSection,
 } from "./savings-target-views";
-import { bridgeToday } from "./wallet-math";
 import { whatIfChoices } from "./whatif";
 
 export interface SavingsTargetConfig extends BankCardConfig {
@@ -157,7 +156,7 @@ export class FibbersSavingsTarget extends BankCard<SavingsTargetConfig> {
     const title = c.title || t(hl, "finance.goal.title");
     const notice = queryNotice(hl, this._budget);
     const g = this._budget.value?.goal;
-    if (notice || !this._budget.value?.mode || !g)
+    if (notice || !g)
       return html`${heading(icon, title)}
       ${notice ?? bankNotice(t(hl, "finance.goal.no_goal"))}`;
     return html`${heading(icon, `${title} · ${longDate(hl, g.goal_date)}`)}

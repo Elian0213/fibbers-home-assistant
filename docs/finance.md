@@ -56,8 +56,8 @@ day, and the page gets the bank cards.
    connect the bank as described in the bridge's README.
 3. **Configure** the entry: the payday rule (day, weekend/holiday shift, December
    rule), category rules, the savings account and, on the *Savings goal* page, a
-   goal amount and date (or plan budgets). Without a goal or plan the wallet and
-   savings-target cards say so.
+   goal amount and date (or plan budgets). Without a goal or plan the
+   savings-target card says so.
 4. Keep `packages/finance.yaml`: the classic cards still read its helpers, and with
    the bridge present its payday automation follows `sensor.bank_next_payday`.
 
@@ -71,30 +71,19 @@ there (`fibbers_bridge.bank_query` exists); without it, nothing changes.
 
 | Column | Cards |
 | --- | --- |
-| Left | `fibbers-wallet`, `fibbers-expense`, `fibbers-accounts` (last 8 transactions; on a phone at the bottom) |
+| Left | `fibbers-expense`, `fibbers-accounts` (last 8 transactions; on a phone at the bottom) |
 | Right | `fibbers-savings-target` (full), `fibbers-bank-breakdown` × 3: this period per category against the usual split, groceries per store last period, uncategorised payees |
 | Across | `fibbers-bank-periods` (6 periods), `fibbers-savings-forecast`, `fibbers-agreements` (with `rows`) |
 
 Two columns from a card width of 1000px, one below. The page config still feeds
-every card; `accounts_path` links the wallet to a view with the accounts.
+every card.
 
 ### Bank cards
 
 Every bank card takes `bank` (sensor prefix, default `bank`) and `entry_id` (the
 bridge entry; default the first bank). Each card asks the bridge for its own data,
-caches it for 30 s per query and refetches when `sensor.<bank>_wallet_today` or
-`sensor.<bank>_next_payday` changes, i.e. after a bank sync.
-
-**`fibbers-wallet`**: left to spend today and this week, the daily budget from
-tomorrow, next week's budget, the next payday, and this week per day against the
-daily budget.
-
-| Key | Default | |
-| --- | --- | --- |
-| `title` / `icon` | "Portemonnee" / wallet | |
-| `accounts_path` | none | view path for the "Rekeningen" row; hidden without it |
-| `hide_chart` | `false` | hide the Mon–Sun bars |
-| `fixed_categories` | `[wonen, vaste_lasten]` | left out of the day bars |
+caches it for 30 s per query and refetches when `sensor.<bank>_next_payday`
+changes, i.e. after a bank sync.
 
 **`fibbers-savings-target`**: savings balance against the goal, needed per payday,
 where the current pace ends, and a what-if row of daily amounts. From a card width
@@ -186,7 +175,7 @@ data:
 response_variable: weeks
 ```
 
-`bank_budget` (period, wallets, goal, `per_day` what-ifs), `bank_periods`
+`bank_budget` (period, goal, `per_day` what-ifs), `bank_periods`
 (`count`), `bank_transactions` (`limit`, `account`, `start_date`, `end_date`) and
 `bank_accounts` complete the set; `src/cards/money/bank-api.ts` has the types.
 

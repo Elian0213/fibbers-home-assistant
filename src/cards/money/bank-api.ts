@@ -2,7 +2,7 @@
  * bank-api — a typed client for fibbers-bridge's bank websocket commands
  * (`fibbers_bridge/bank_*`, admin only) and a Lit controller that runs one of
  * them for a card: cached by command + params, deduped while in flight, and
- * refetched when the bridge's wallet / payday sensors change (a bank sync).
+ * refetched when the bridge's day-budget / payday sensors change (a bank sync).
  *
  *   private _week = new BankQuery(this, () => [
  *     "bank_query",
@@ -76,7 +76,6 @@ export interface BankQueryResult {
 export interface BankBudgetRequest extends WithEntry {
   goal_amount?: number;
   goal_date?: string;
-  plan?: string;
   /** What-if daily budgets to project. */
   per_day?: number[];
 }
@@ -90,23 +89,6 @@ export interface BankPeriodInfo {
   late: boolean;
   override: boolean;
   from_salary: boolean;
-}
-
-export interface WalletToday {
-  wallet: number;
-  daily_budget: number;
-  spent_today: number;
-  daily_budget_tomorrow: number;
-  days_left: number;
-}
-
-export interface WalletWeek {
-  wallet: number;
-  week_budget: number;
-  spent_week: number;
-  week_start: string;
-  week_end: string;
-  next_week_budget: number | null;
 }
 
 export interface BankGoal {
@@ -136,9 +118,6 @@ export interface WhatIf {
 
 export interface BankBudgetResult {
   period: BankPeriodInfo;
-  mode: "goal" | "plan" | null;
-  wallet_today: WalletToday | null;
-  wallet_week: WalletWeek | null;
   goal: BankGoal | null;
   what_if: WhatIf[];
 }
@@ -267,7 +246,7 @@ export async function bankCall<C extends BankCommand>(
 /** Totals of transactions, filtered and grouped (`fibbers_bridge/bank_query`). */
 export const bankQuery = (h: HomeAssistant, p: BankQueryRequest = {}) =>
   bankCall(h, "bank_query", p);
-/** Pay period, wallets, goal and what-if projections. */
+/** Pay period, goal and what-if projections. */
 export const bankBudget = (h: HomeAssistant, p: BankBudgetRequest = {}) =>
   bankCall(h, "bank_budget", p);
 /** The last N salary periods, oldest first. */
@@ -402,7 +381,10 @@ export interface BankQueryOptions {
   ttl?: number;
 }
 
-const DEFAULT_WATCH = ["sensor.bank_wallet_today", "sensor.bank_next_payday"];
+const DEFAULT_WATCH = [
+  "sensor.household_day_budget",
+  "sensor.bank_next_payday",
+];
 
 const DEFAULT_TTL = 30e3;
 

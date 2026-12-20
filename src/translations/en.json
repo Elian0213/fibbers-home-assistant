@@ -342,25 +342,6 @@
       "pace": "Current pace",
       "average": "Average"
     },
-    "wallet": {
-      "title": "Wallet",
-      "today": "Left to spend today",
-      "spent_of": "{spent} spent of {budget} daily budget",
-      "week": "This week",
-      "of_week_budget": "left of {budget} weekly budget",
-      "tomorrow": "Daily budget from tomorrow",
-      "next_week": "Budget next week",
-      "payday": "Next payday",
-      "in_days": "{count} days",
-      "in_days_one": "1 day",
-      "late": "late",
-      "accounts": "Accounts",
-      "chart": "Per day this week",
-      "budget_line": "daily budget {budget}",
-      "outside": "Grey days fall outside this pay period.",
-      "outside_short": "outside this period",
-      "no_budget": "No budget yet. Set a savings goal or plan in Fibbers Bridge."
-    },
     "goal": {
       "title": "Savings goal",
       "progress": "{pct}% · {count} paydays to go",
