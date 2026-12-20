@@ -1,9 +1,11 @@
 /* ================================================================== *
  * fibbers-nav — thin controller for the singleton bar (core/body-layer.ts). No UI of
- * its own; the bar reserves its own bottom space on the view (core/view-reserve.ts).
+ * its own; the bar reserves its own bottom space on the view (core/view-reserve.ts)
+ * and the card hides its own grid cell (invisible-card.ts), so it can share a
+ * section with other cards.
  * ================================================================== */
-import { LitElement, html, css, type TemplateResult } from "lit";
-import { customElement, property, state } from "lit/decorators.js";
+import { html, type TemplateResult } from "lit";
+import { customElement, state } from "lit/decorators.js";
 
 import {
   attach,
@@ -23,6 +25,8 @@ import type {
   LovelaceCardEditor,
 } from "@/types/home-assistant";
 import "@shared/icon";
+
+import { InvisibleCard, mockFrame } from "./invisible-card";
 
 const EDITOR_SCHEMA = [
   {
@@ -61,23 +65,11 @@ export interface NavCardConfig extends LovelaceCardConfig, NavConfig {}
  * no UI of its own, it just attaches/detaches the body-portal bar.
  */
 @customElement("fibbers-nav")
-export class FibbersNav extends LitElement implements LovelaceCard {
-  @property({ type: Boolean, reflect: true }) preview = false;
-
+export class FibbersNav extends InvisibleCard implements LovelaceCard {
   @state() private config!: NavCardConfig;
-
-  private _cell: HTMLElement | null = null;
 
   // The badge entities' state objects as of the last bar render (see `set hass`).
   private _badgeStates: (HassEntity | undefined)[] = [];
-
-  static styles = [
-    css`
-      :host {
-        display: block;
-      }
-    `,
-  ];
 
   /** Two-tab starter config for the card picker. */
   static getStubConfig(): NavCardConfig {
@@ -191,44 +183,24 @@ export class FibbersNav extends LitElement implements LovelaceCard {
     }
   }
 
-  /** Collapse the empty <hui-card> wrapper (bar lives in document.body) and attach the bar. */
+  /** Attach the singleton bar (never from the card picker). */
   connectedCallback(): void {
     super.connectedCallback();
-    // Card picker sets `preview` — never spawn the real body-portal bar.
-    if (this.preview) return;
-    // Bar renders into document.body, so this grid cell is empty — collapse the
-    // <hui-card> wrapper so it doesn't reserve a 56px row.
-    const cell = (this.getRootNode() as ShadowRoot).host as HTMLElement | null;
-    if (cell) {
-      this._cell = cell;
-      cell.style.display = "none";
-    }
-    if (this.config) attach(this, this.config);
+    if (!this.preview && this.config) attach(this, this.config);
   }
 
-  /** Restore the collapsed wrapper and detach the singleton bar. */
+  /** Detach the singleton bar. */
   disconnectedCallback(): void {
     super.disconnectedCallback();
-    if (this._cell) {
-      this._cell.style.display = "";
-      this._cell = null;
-    }
     if (!this.preview) detach(this);
   }
 
-  /** Nothing in normal use (bar is a body portal); an inert mock bar in the picker. */
-  render(): TemplateResult {
-    if (!this.preview) return html``;
-    // Inert inline mock for the card picker — a static bar, no body portal, no
-    // singleton. HA's own theme variables, so it follows the editor's light/dark
-    // mode without pulling Tailwind into this otherwise UI-less controller.
+  /** A static bar with the configured tabs, the first one lit. */
+  protected previewMock(): TemplateResult {
     const tabs = (this.config && this.config.tabs) || [];
-    return html`<div
-      style="display:flex;gap:2px;background:var(--card-background-color);
-             border:1px solid var(--divider-color);
-             border-radius:12px;padding:7px 6px"
-    >
-      ${tabs.map(
+    return mockFrame(
+      "display:flex;gap:2px;padding:7px 6px",
+      tabs.map(
         (tab, i) =>
           html`<div
             style="flex:1;display:flex;flex-direction:column;align-items:center;
@@ -244,22 +216,7 @@ export class FibbersNav extends LitElement implements LovelaceCard {
             ></fib-icon>
             <span>${tab.name || ""}</span>
           </div>`,
-      )}
-    </div>`;
-  }
-
-  /** One masonry row — the collapsed wrapper takes no visible space. */
-  getCardSize(): number {
-    return 1;
-  }
-
-  /** Pin to a 1×1 minimum so the invisible controller never stretches the grid. */
-  getGridOptions(): {
-    columns: number;
-    rows: number;
-    min_columns: number;
-    min_rows: number;
-  } {
-    return { columns: 1, rows: 1, min_columns: 1, min_rows: 1 };
+      ),
+    );
   }
 }

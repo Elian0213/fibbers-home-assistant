@@ -122,7 +122,7 @@ sections:
           sheet: slaapkamer,
           entities: [light.hue_go_1, light.hue_lightstrip_plus_1],
         }
-      # the sheet a room opens:
+      # the sheet a room opens (it takes no room in the grid):
       - type: custom:fibbers-sheet
         id: woonkamer
         title: Woonkamer
@@ -131,7 +131,7 @@ sections:
           - { type: custom:fibbers-section, label: Verlichting }
           - { type: custom:fibbers-light-row, entity: light.tv_led_strip }
           - { type: custom:fibbers-light-row, entity: light.kitchen }
-      # the bottom bar — repeat on every view with the same tabs:
+      # the bottom bar, in any section — repeat on every view with the same tabs:
       - type: custom:fibbers-nav
         hide_ha_tabs: true
         tabs:
