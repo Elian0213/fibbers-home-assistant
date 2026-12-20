@@ -31,6 +31,7 @@ import { FibbersAgreements } from "./cards/money/agreements";
 import { FibbersBankBreakdown } from "./cards/money/bank-breakdown";
 import { FibbersBankPeriods } from "./cards/money/bank-periods";
 import { FibbersBudget } from "./cards/money/budget";
+import { FibbersDayBudget } from "./cards/money/day-budget";
 import { FibbersExpense } from "./cards/money/expense";
 import { FibbersGroceries } from "./cards/money/groceries";
 import { FibbersFinanceOverview } from "./cards/money/overview";
@@ -297,6 +298,12 @@ const CARDS: CardEntry[] = [
     FibbersExpense,
     "Fibbers Expense",
     "Log an expense by hand: keypad, category, save — with undo.",
+  ],
+  [
+    "fibbers-day-budget",
+    FibbersDayBudget,
+    "Fibbers Day Budget",
+    "What is left to spend today, tomorrow and the week from tomorrow, with the coming and the last week per day (needs fibbers-bridge 0.11).",
   ],
   [
     "fibbers-wallet",

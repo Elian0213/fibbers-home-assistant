@@ -905,13 +905,43 @@ export interface SegmentedOptions<V extends string = string> {
   onSelect: (value: V) => void;
   /** The group's accessible name. */
   label?: string;
+  /**
+   * The id of the panel the options switch. Makes the control a tablist: tabs
+   * with `aria-selected`, ids `<panel>-<value>` for the panel's
+   * `aria-labelledby`, and arrow / Home / End keys.
+   */
+  panel?: string;
+}
+
+// Arrow / Home / End move the selection along a tablist, focus following.
+function tabKey<V extends string>(
+  e: KeyboardEvent,
+  options: SegmentedOption<V>[],
+  value: V | undefined,
+  onSelect: (value: V) => void,
+): void {
+  const i = options.findIndex((o) => o.value === value);
+  const n = options.length;
+  const next = (
+    {
+      ArrowLeft: (i - 1 + n) % n,
+      ArrowRight: (i + 1) % n,
+      Home: 0,
+      End: n - 1,
+    } as Record<string, number>
+  )[e.key];
+  if (next == null) return;
+  e.preventDefault();
+  const track = e.currentTarget as HTMLElement;
+  (track.children[next] as HTMLElement | undefined)?.focus();
+  onSelect(options[next].value);
 }
 
 /**
  * The segmented control: equal-width real buttons in a `role="group"` track, the
- * selected one raised and `aria-pressed`. 44px targets. Presentational — the
- * caller owns the selection and any service call.
- * @param opts — `{ options, value, onSelect, label }`
+ * selected one raised and `aria-pressed`; with `panel`, a tablist instead. 44px
+ * targets. Presentational — the caller owns the selection and any service call.
+ * @param opts — `{ options, value, onSelect, label, panel }`
  * @returns lit-html template
  */
 export function segmented<V extends string>({
@@ -919,29 +949,40 @@ export function segmented<V extends string>({
   value,
   onSelect,
   label,
+  panel,
 }: SegmentedOptions<V>): TemplateResult {
   return html`<div
     class="grid gap-1 rounded-[12px] bg-card2 p-1"
     style="grid-template-columns:repeat(${options.length},minmax(0,1fr))"
-    role="group"
+    role=${panel ? "tablist" : "group"}
     aria-label=${label || nothing}
+    @keydown=${
+      panel
+        ? (e: KeyboardEvent) => tabKey(e, options, value, onSelect)
+        : nothing
+    }
   >
-    ${options.map(
-      (o) =>
-        html`<button
-          type="button"
-          class="${cx(
-            "h-11 min-w-0 truncate rounded-[9px] px-2 text-[13px] font-medium transition-colors",
-            o.value === value
-              ? "bg-card text-ink shadow-[0_1px_3px_rgba(0,0,0,.25)]"
-              : cx("text-ink2", pressable({ hover: "text" })),
-          )}"
-          aria-pressed=${o.value === value ? "true" : "false"}
-          @click=${() => onSelect(o.value)}
-        >
-          ${o.label}
-        </button>`,
-    )}
+    ${options.map((o) => {
+      const on = o.value === value;
+      return html`<button
+        type="button"
+        class="${cx(
+          "h-11 min-w-0 truncate rounded-[9px] px-2 text-[13px] font-medium transition-colors",
+          on
+            ? "bg-card text-ink shadow-[0_1px_3px_rgba(0,0,0,.25)]"
+            : cx("text-ink2", pressable({ hover: "text" })),
+        )}"
+        role=${panel ? "tab" : nothing}
+        id=${panel ? `${panel}-${o.value}` : nothing}
+        aria-controls=${panel || nothing}
+        aria-selected=${panel ? String(on) : nothing}
+        aria-pressed=${panel ? nothing : String(on)}
+        tabindex=${panel && !on ? -1 : nothing}
+        @click=${() => onSelect(o.value)}
+      >
+        ${o.label}
+      </button>`;
+    })}
   </div>`;
 }
 

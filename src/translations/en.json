@@ -470,5 +470,36 @@
       "today": "Today",
       "yesterday": "Yesterday"
     }
+  },
+  "money": {
+    "missing": "{entity} wasn't found. It comes with Fibbers Bridge 0.11.",
+    "day_budget": {
+      "title": "Day budget",
+      "today": "Left today",
+      "spent_over": "{spent} spent · {over} over",
+      "tomorrow": "Tomorrow",
+      "week": "Week from tomorrow",
+      "per_day": "View per day",
+      "views": "Days to show",
+      "coming": "Coming week",
+      "last": "Last week",
+      "spent_of": "{spent} of {budget}",
+      "over_day": "over budget",
+      "last_summary": "{spent} of {budget} · {count} days over",
+      "last_summary_one": "{spent} of {budget} · 1 day over",
+      "note": {
+        "normal": "Normal day",
+        "tight": "Tight",
+        "income_expected": "{person}'s income expected",
+        "holiday": "{name}"
+      },
+      "explanation": {
+        "until_income": "{per_day} a day for {days} days, until {person}'s income on {date}.",
+        "until_income_one": "{per_day} for 1 day, until {person}'s income on {date}.",
+        "until_period_end": "{per_day} a day for {days} days, until the period ends on {date}.",
+        "until_period_end_one": "{per_day} for 1 day, until the period ends on {date}.",
+        "no_income_known": "No income is known yet, so what is left is spread over the period."
+      }
+    }
   }
 }

@@ -470,5 +470,36 @@
       "today": "Vandaag",
       "yesterday": "Gisteren"
     }
+  },
+  "money": {
+    "missing": "{entity} is niet gevonden. Die komt met Fibbers Bridge 0.11.",
+    "day_budget": {
+      "title": "Dagbudget",
+      "today": "Vandaag nog",
+      "spent_over": "{spent} uitgegeven · {over} erover",
+      "tomorrow": "Morgen",
+      "week": "Week vanaf morgen",
+      "per_day": "Bekijk per dag",
+      "views": "Welke dagen",
+      "coming": "Komende week",
+      "last": "Vorige week",
+      "spent_of": "{spent} van {budget}",
+      "over_day": "boven budget",
+      "last_summary": "{spent} van {budget} · {count} dagen erboven",
+      "last_summary_one": "{spent} van {budget} · 1 dag erboven",
+      "note": {
+        "normal": "Gewone dag",
+        "tight": "Krap",
+        "income_expected": "Inkomen {person} verwacht",
+        "holiday": "{name}"
+      },
+      "explanation": {
+        "until_income": "{per_day} per dag, {days} dagen lang, tot het inkomen van {person} op {date}.",
+        "until_income_one": "{per_day} voor 1 dag, tot het inkomen van {person} op {date}.",
+        "until_period_end": "{per_day} per dag, {days} dagen lang, tot de periode eindigt op {date}.",
+        "until_period_end_one": "{per_day} voor 1 dag, tot de periode eindigt op {date}.",
+        "no_income_known": "Nog geen inkomen bekend, dus wat er over is wordt over de periode verdeeld."
+      }
+    }
   }
 }
