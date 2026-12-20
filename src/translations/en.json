@@ -528,6 +528,22 @@
         "stop_savings_withdrawals": "Take nothing more out of savings ({amount} out so far)",
         "cover_fixed_costs": "Keep {amount} aside for the fixed costs still to come"
       }
+    },
+    "savings": {
+      "pace": "At this pace {amount}",
+      "short": "{amount} short",
+      "history": "Savings per month",
+      "views": "Show",
+      "net_per_month": "Net per month",
+      "in_out": "In and out",
+      "up": "Saved",
+      "down": "Taken out",
+      "month": "Month",
+      "in": "In",
+      "out": "Out",
+      "net": "Net",
+      "balance": "Balance",
+      "empty": "No months yet."
     }
   }
 }

@@ -4,31 +4,40 @@
  * per payday, where the current pace ends and the difference. A what-if
  * control asks the bridge what other daily amounts would lead to (all of
  * them in one call, `per_day`), and wide cards add a needed-vs-pace chart.
- * `variant: compact` keeps just the numbers.
+ *
+ * `variant: compact` is the dashboard tile: it reads the bridge's
+ * `sensor.household_savings` instead (balance, goal and date, a bar, and
+ * where the current pace ends with what is short), and runs `tap_action`,
+ * e.g. to a view with the full card.
  *
  * The element is wiring only; templates in savings-target-views.ts, maths
  * in savings-target-math.ts.
  * ================================================================== */
-import { css, html, type TemplateResult } from "lit";
+import { css, html, type PropertyValues, type TemplateResult } from "lit";
 import { customElement, state } from "lit/decorators.js";
 
 import { formEditor } from "@core/editor";
+import { runAction, type ActionConfig } from "@shared/actions";
+import { hassChanged } from "@shared/hass-gate";
 import { t } from "@shared/i18n";
+import { cardShell } from "@shared/shells";
+import { isUnavail } from "@shared/util";
 import type { LovelaceCardEditor } from "@/types/home-assistant";
 
 import { BankQuery, type BankBudgetRequest } from "./bank-api";
 import { BankCard, type BankCardConfig } from "./bank-card";
-import { longDate } from "./bank-format";
+import { bridgeToday, longDate } from "./bank-format";
 import { bankNotice, queryNotice } from "./bank-views";
 import { heading, MoneyCard } from "./money-card";
 import { goalChart, pickWhatIf, whatIfFor } from "./savings-target-math";
+import { readSavings } from "./savings-model";
 import {
   goalChartView,
   goalHero,
   goalRows,
+  savingsTile,
   whatIfSection,
 } from "./savings-target-views";
-import { bridgeToday } from "./wallet-math";
 import { whatIfChoices } from "./whatif";
 
 export interface SavingsTargetConfig extends BankCardConfig {
@@ -38,7 +47,13 @@ export interface SavingsTargetConfig extends BankCardConfig {
   /** Override the bridge's goal amount (euros) and date ("YYYY-MM-DD"). */
   goal_amount?: number;
   goal_date?: string;
+  /** Compact: the savings sensor, default `sensor.household_savings`. */
+  entity?: string;
+  /** Compact: what a tap does, e.g. navigate to a savings view. */
+  tap_action?: ActionConfig;
 }
+
+const SAVINGS_ENTITY = "sensor.household_savings";
 
 const SCHEMA = [
   {
@@ -59,6 +74,8 @@ const SCHEMA = [
     selector: { number: { min: 0, step: 50, mode: "box" } },
   },
   { name: "goal_date", selector: { date: {} } },
+  { name: "entity", selector: { entity: { domain: "sensor" } } },
+  { name: "tap_action", selector: { ui_action: {} } },
   {
     type: "expandable",
     name: "",
@@ -103,7 +120,7 @@ export class FibbersSavingsTarget extends BankCard<SavingsTargetConfig> {
   // along (a second call with `per_day`); the goal numbers stay meanwhile.
   private _budget = new BankQuery(
     this,
-    () => ["bank_budget", this._request()],
+    () => (this._compact() ? null : ["bank_budget", this._request()]),
     this.bankOpts(),
   );
 
@@ -111,15 +128,24 @@ export class FibbersSavingsTarget extends BankCard<SavingsTargetConfig> {
     return this.config?.variant === "compact";
   }
 
+  private _entity(): string {
+    return this.config?.entity || SAVINGS_ENTITY;
+  }
+
+  /** The compact tile re-renders only for its sensor; the full card on every hass. */
+  protected shouldUpdate(changed: PropertyValues): boolean {
+    return (
+      !this._compact() || hassChanged(changed, this.hass, [this._entity()])
+    );
+  }
+
   private _request(): BankBudgetRequest {
     const c = this.config;
     const req: BankBudgetRequest = { ...this.entry() };
     if (c?.goal_amount != null) req.goal_amount = Number(c.goal_amount);
     if (c?.goal_date) req.goal_date = c.goal_date;
-    if (!this._compact()) {
-      const choices = whatIfChoices(this._budget?.value?.goal ?? null);
-      if (choices.length) req.per_day = choices.map((ch) => ch.value);
-    }
+    const choices = whatIfChoices(this._budget?.value?.goal ?? null);
+    if (choices.length) req.per_day = choices.map((ch) => ch.value);
     return req;
   }
 
@@ -130,7 +156,7 @@ export class FibbersSavingsTarget extends BankCard<SavingsTargetConfig> {
   private _extras(): TemplateResult {
     const b = this._budget.value;
     const g = b?.goal;
-    if (!b || !g || this._compact()) return html``;
+    if (!b || !g) return html``;
     const hl = this.hass;
     const choices = whatIfChoices(g);
     const selected = pickWhatIf(choices, this._picked);
@@ -149,24 +175,47 @@ export class FibbersSavingsTarget extends BankCard<SavingsTargetConfig> {
     }`;
   }
 
+  // The compact tile from the savings sensor; a notice while it is missing.
+  private _tile(icon: string, title: string): TemplateResult {
+    const hl = this.hass;
+    const id = this._entity();
+    const st = hl?.states[id];
+    const s = st ? readSavings(st.state, st.attributes) : null;
+    let body: TemplateResult;
+    if (!st) body = bankNotice(t(hl, "money.missing", { entity: id }));
+    else if (isUnavail(st)) body = bankNotice(t(hl, "common.not_available"));
+    else if (!s?.goal) body = bankNotice(t(hl, "finance.goal.no_goal"));
+    else body = savingsTile(hl, s);
+    return html`${heading(icon, title)} ${body}`;
+  }
+
   /** Heading, then the goal numbers, or a notice while there is no goal. */
   protected content(): TemplateResult {
     const hl = this.hass;
     const c = this.config;
     const icon = c.icon || "solar:target-bold-duotone";
     const title = c.title || t(hl, "finance.goal.title");
+    if (this._compact()) return this._tile(icon, title);
     const notice = queryNotice(hl, this._budget);
     const g = this._budget.value?.goal;
-    if (notice || !this._budget.value?.mode || !g)
+    if (notice || !g)
       return html`${heading(icon, title)}
       ${notice ?? bankNotice(t(hl, "finance.goal.no_goal"))}`;
     return html`${heading(icon, `${title} · ${longDate(hl, g.goal_date)}`)}
     ${goalHero(hl, g)} ${goalRows(hl, g)} ${this._extras()}`;
   }
 
-  getGridOptions(): { columns: string | number; rows: string } {
-    return this.config?.variant === "compact"
-      ? { columns: 6, rows: "auto" }
-      : { columns: "full", rows: "auto" };
+  private _tap = (): void => {
+    runAction(this.config.tap_action, this.hass, this, this._entity());
+  };
+
+  render(): TemplateResult {
+    if (!this.config || !this.hass) return html``;
+    const tap = this._compact() && this.config.tap_action;
+    return cardShell(this.content(), {
+      pad: "lg",
+      cls: "grid gap-3.5",
+      ...(tap && tap.action !== "none" ? { onTap: this._tap } : {}),
+    });
   }
 }

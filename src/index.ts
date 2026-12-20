@@ -39,6 +39,7 @@ import { FibbersFinanceOverview } from "./cards/money/overview";
 import { FibbersSavingsAccount } from "./cards/money/savings-account";
 import { FibbersSavingsForecast } from "./cards/money/savings-forecast";
 import { FibbersSavingsGoal } from "./cards/money/savings-goal";
+import { FibbersSavingsHistory } from "./cards/money/savings-history";
 import { FibbersSavingsTarget } from "./cards/money/savings-target";
 import { FibbersWallet } from "./cards/money/wallet";
 import { FibbersRemote } from "./cards/media/remote";
@@ -322,7 +323,13 @@ const CARDS: CardEntry[] = [
     "fibbers-savings-target",
     FibbersSavingsTarget,
     "Fibbers Savings Target",
-    "The savings goal from Fibbers Bridge: needed per payday, where the current pace ends, what-if daily budgets and a needed-vs-pace chart.",
+    "The savings goal from Fibbers Bridge: needed per payday, where the current pace ends, what-if daily budgets and a needed-vs-pace chart; or, compact, a tile with the pace and what is short.",
+  ],
+  [
+    "fibbers-savings-history",
+    FibbersSavingsHistory,
+    "Fibbers Savings History",
+    "The savings account per month: net, or money in and out, as bars (needs fibbers-bridge 0.11).",
   ],
   [
     "fibbers-bank-breakdown",

@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 
 import {
   addDays,
+  bridgeToday,
   dayHeading,
   dayLabel,
   daysBetween,
@@ -34,5 +35,10 @@ describe("bank-format", () => {
   test("account keys show their last four digits", () => {
     expect(maskAccount("checking_1234")).toBe("···1234");
     expect(maskAccount("cash")).toBe("cash");
+  });
+
+  test("the bridge's today: period start plus day - 1, across a month end", () => {
+    expect(bridgeToday({ start: "2026-11-25", day: 1 })).toBe("2026-11-25");
+    expect(bridgeToday({ start: "2026-11-25", day: 8 })).toBe("2026-12-02");
   });
 });

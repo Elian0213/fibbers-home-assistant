@@ -5,10 +5,6 @@
 import type { BankPeriodInfo, BankQueryRow, WalletWeek } from "./bank-api";
 import { addDays } from "./bank-format";
 
-/** Today as the bridge counts it: the period's start plus `day - 1`. */
-export const bridgeToday = (p: Pick<BankPeriodInfo, "start" | "day">): string =>
-  addDays(p.start, p.day - 1);
-
 /** The range of this week's day query: Monday through today (never past Sunday). */
 export function weekRange(
   week: Pick<WalletWeek, "week_start" | "week_end">,

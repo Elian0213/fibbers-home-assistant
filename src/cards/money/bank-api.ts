@@ -76,7 +76,6 @@ export interface BankQueryResult {
 export interface BankBudgetRequest extends WithEntry {
   goal_amount?: number;
   goal_date?: string;
-  plan?: string;
   /** What-if daily budgets to project. */
   per_day?: number[];
 }
@@ -136,7 +135,6 @@ export interface WhatIf {
 
 export interface BankBudgetResult {
   period: BankPeriodInfo;
-  mode: "goal" | "plan" | null;
   wallet_today: WalletToday | null;
   wallet_week: WalletWeek | null;
   goal: BankGoal | null;

@@ -1,8 +1,9 @@
 /* ================================================================== *
  * savings-target-views — the presentational fragments of
  * fibbers-savings-target: balance against the goal, the needed / pace /
- * difference rows, the what-if control with its projection, and the
- * needed-vs-pace line chart. Pure functions of their inputs.
+ * difference rows, the what-if control with its projection, the
+ * needed-vs-pace line chart, and the compact tile from the savings sensor.
+ * Pure functions of their inputs.
  * ================================================================== */
 import { html, nothing, svg, type TemplateResult } from "lit";
 
@@ -21,6 +22,7 @@ import {
   thinBar,
 } from "./bank-views";
 import { fmtEuro } from "./model";
+import type { Savings } from "./savings-model";
 import { linePath, type GoalChart } from "./savings-target-math";
 import type { WhatIfChoice } from "./whatif";
 
@@ -47,6 +49,50 @@ export function goalHero(hl: Hl, g: BankGoal): TemplateResult {
     </div>
     ${thinBar(g.progress_pct / 100, label)}
     <div class="text-[12px] tabular-nums text-muted">${label}</div>
+  </div>`;
+}
+
+/**
+ * The compact tile: the balance, "of € 20.000 · 25 May 2027", a bar, and
+ * where the current pace ends, amber with what is short when it falls short.
+ */
+export function savingsTile(hl: Hl, s: Savings): TemplateResult {
+  const goal = s.goal ?? 0;
+  const ofGoal = t(hl, "finance.of_goal", { goal: fmtEuro(hl, goal) });
+  const pace =
+    s.projected != null
+      ? t(hl, "money.savings.pace", { amount: fmtEuro(hl, s.projected) })
+      : "";
+  const short =
+    s.shortfall > 0
+      ? t(hl, "money.savings.short", { amount: fmtEuro(hl, s.shortfall) })
+      : "";
+  return html`<div class="grid gap-2">
+    <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+      <span
+        class="${cx(
+          "text-[28px] font-semibold leading-none tabular-nums text-ink",
+          amountCls(s.balance),
+        )}"
+        >${fmtEuro(hl, s.balance)}</span
+      >
+      <span class="text-[13px] tabular-nums text-muted"
+        >${s.goalDate ? `${ofGoal} · ${longDate(hl, s.goalDate)}` : ofGoal}</span
+      >
+    </div>
+    ${thinBar(s.progressPct / 100, ofGoal)}
+    ${
+      pace || short
+        ? html`<div
+            class="${cx(
+              "text-[12px] tabular-nums",
+              short ? "text-amber" : "text-muted",
+            )}"
+          >
+            ${[pace, short].filter(Boolean).join(" · ")}
+          </div>`
+        : nothing
+    }
   </div>`;
 }
 

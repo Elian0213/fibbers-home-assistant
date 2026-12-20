@@ -528,6 +528,22 @@
         "stop_savings_withdrawals": "Haal niets meer van de spaarrekening ({amount} eraf tot nu toe)",
         "cover_fixed_costs": "Houd {amount} apart voor de vaste lasten die nog komen"
       }
+    },
+    "savings": {
+      "pace": "Op dit tempo {amount}",
+      "short": "{amount} te kort",
+      "history": "Spaargeld per maand",
+      "views": "Weergave",
+      "net_per_month": "Netto per maand",
+      "in_out": "Erin en eruit",
+      "up": "Gespaard",
+      "down": "Opgenomen",
+      "month": "Maand",
+      "in": "Erin",
+      "out": "Eruit",
+      "net": "Netto",
+      "balance": "Saldo",
+      "empty": "Nog geen maanden."
     }
   }
 }

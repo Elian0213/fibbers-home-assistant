@@ -21,7 +21,8 @@ import { BankCard, type BankCardConfig } from "./bank-card";
 import { bankNotice, queryNotice } from "./bank-views";
 import { heading } from "./money-card";
 import { FIXED_CATEGORIES } from "./model";
-import { bridgeToday, weekBars, weekRange } from "./wallet-math";
+import { bridgeToday } from "./bank-format";
+import { weekBars, weekRange } from "./wallet-math";
 import { walletHero, walletRows, weekChart } from "./wallet-views";
 
 export interface WalletConfig extends BankCardConfig {
@@ -120,8 +121,7 @@ export class FibbersWallet extends BankCard<WalletConfig> {
     const notice = queryNotice(hl, this._budget);
     if (notice) return notice;
     const b = this._budget.value!;
-    if (!b.mode || !b.wallet_today)
-      return bankNotice(t(hl, "finance.wallet.no_budget"));
+    if (!b.wallet_today) return bankNotice(t(hl, "finance.wallet.no_budget"));
     return html`${walletHero(hl, b.wallet_today)}
     ${walletRows(hl, {
       today: b.wallet_today,

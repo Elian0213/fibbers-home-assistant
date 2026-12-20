@@ -1,19 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import {
-  barTop,
-  bridgeToday,
-  spentFraction,
-  weekBars,
-  weekRange,
-} from "./wallet-math";
-
-describe("bridgeToday", () => {
-  test("period start plus day - 1, across a month end", () => {
-    expect(bridgeToday({ start: "2026-11-25", day: 1 })).toBe("2026-11-25");
-    expect(bridgeToday({ start: "2026-11-25", day: 8 })).toBe("2026-12-02");
-  });
-});
+import { barTop, spentFraction, weekBars, weekRange } from "./wallet-math";
 
 describe("weekRange", () => {
   const week = { week_start: "2026-12-14", week_end: "2026-12-20" };
