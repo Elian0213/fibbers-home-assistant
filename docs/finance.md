@@ -43,10 +43,13 @@ overrides, so they can live on different views.
 
 ## With fibbers-bridge (bank mode)
 
-[fibbers-bridge](https://github.com/Elian0213/fibbers-bridge) 0.10+ reads your bank
+[fibbers-bridge](https://github.com/Elian0213/fibbers-bridge) 0.11+ reads your bank
 (PSD2, read-only) and provides the `sensor.bank_*` sensors above plus a query API.
-With it the pay period starts on the day the salary is booked instead of a fixed
-day, and the page gets the bank cards.
+It treats every linked bank as one household (transfers between your own accounts
+are not spending) and works out three household sensors the cards read:
+`sensor.household_day_budget`, `sensor.household_money_health` and
+`sensor.household_savings`. With it the pay period starts on the day the salary is
+booked instead of a fixed day, and the page gets the bank cards.
 
 ### Setup in Home Assistant
 
@@ -55,11 +58,15 @@ day, and the page gets the bank cards.
 2. **Settings → Devices & services → Add integration → Fibbers Bridge → Bank**:
    connect the bank as described in the bridge's README.
 3. **Configure** the entry: the payday rule (day, weekend/holiday shift, December
-   rule), category rules, the savings account and, on the *Savings goal* page, a
-   goal amount and date (or plan budgets). Without a goal or plan the wallet and
-   savings-target cards say so.
+   rule), category rules, the savings account and, in the household options, the
+   account roles, income rules and a goal amount and date. Without a goal the
+   savings cards say so.
 4. Keep `packages/finance.yaml`: the classic cards still read its helpers, and with
-   the bridge present its payday automation follows `sensor.bank_next_payday`.
+   the bridge present its payday automation follows `sensor.bank_next_payday` and
+   "vandaag mogelijk" follows `sensor.household_day_budget`. The bridge no longer
+   provides `sensor.spaarrekening`; point the savings-account card at
+   `sensor.household_savings` (`account_entity`), whose `months` have the same
+   `in` / `out`.
 
 The bank API is admin only. For a non-admin user the bank cards show the bridge's
 error instead of numbers.
@@ -71,40 +78,71 @@ there (`fibbers_bridge.bank_query` exists); without it, nothing changes.
 
 | Column | Cards |
 | --- | --- |
-| Left | `fibbers-wallet`, `fibbers-expense`, `fibbers-accounts` (last 8 transactions; on a phone at the bottom) |
+| Left | `fibbers-day-budget`, `fibbers-money-health`, `fibbers-expense`, `fibbers-accounts` (last 8 transactions; on a phone at the bottom) |
 | Right | `fibbers-savings-target` (full), `fibbers-bank-breakdown` × 3: this period per category against the usual split, groceries per store last period, uncategorised payees |
 | Across | `fibbers-bank-periods` (6 periods), `fibbers-savings-forecast`, `fibbers-agreements` (with `rows`) |
 
 Two columns from a card width of 1000px, one below. The page config still feeds
-every card; `accounts_path` links the wallet to a view with the accounts.
+every card.
+
+### A phone view
+
+[`examples/finance-view.yaml`](../examples/finance-view.yaml) is a sections view
+built from the cards below instead of the page: the day budget, money health and
+the compact savings tile, then income, fixed costs and accounts each folded into a
+`fibbers-collapse`. On a desktop it has two columns with the day budget across
+both. No sensor carries a list of fixed costs, so the example lists one sensor per
+fixed cost through placeholder ids; replace them, and the example balance sensors,
+with your own.
+
+### Household cards
+
+These read the household sensors' attributes; there are no websocket calls, and a
+card re-renders only when its own sensor changes. Each takes `entity` to read
+another sensor. Without bridge 0.11 the card names the sensor it is missing.
+
+**`fibbers-day-budget`** (`sensor.household_day_budget`): what is left today, with
+what was spent and how far over in amber when today went over; tomorrow's budget
+with why (a normal day, tight, income expected, a holiday); the week from
+tomorrow. "View per day" opens the coming week (one line on how the budget is
+worked out, then each day with its budget) or the last one (each day against its
+budget, the days over in amber, and "€ 400 of € 350 · 3 days over"). Once the card
+is wide the three figures sit side by side and the days are seven columns.
+
+**`fibbers-money-health`** (`sensor.household_money_health`): "How are we doing?"
+with a verdict pill (good in green, almost good in amber, watch out in red), the
+signals behind it as ✓ / ! rows, and up to three pieces of advice under "What could
+be better". `title` and `icon` change the heading.
+
+**`fibbers-savings-history`** (`sensor.household_savings`): the twelve months of
+`months` as bars, net per month or money in and out, with the balance in the
+heading. The figures are also in a table for screen readers.
+
+The bridge sends each sentence as a key with params; the cards translate the key
+(`money.day_budget.*`, `money.health.*` in `src/translations`), format amounts and
+dates for the reader, and show an unknown key as itself.
 
 ### Bank cards
 
 Every bank card takes `bank` (sensor prefix, default `bank`) and `entry_id` (the
 bridge entry; default the first bank). Each card asks the bridge for its own data,
-caches it for 30 s per query and refetches when `sensor.<bank>_wallet_today` or
+caches it for 30 s per query and refetches when `sensor.household_day_budget` or
 `sensor.<bank>_next_payday` changes, i.e. after a bank sync.
-
-**`fibbers-wallet`**: left to spend today and this week, the daily budget from
-tomorrow, next week's budget, the next payday, and this week per day against the
-daily budget.
-
-| Key | Default | |
-| --- | --- | --- |
-| `title` / `icon` | "Portemonnee" / wallet | |
-| `accounts_path` | none | view path for the "Rekeningen" row; hidden without it |
-| `hide_chart` | `false` | hide the Mon–Sun bars |
-| `fixed_categories` | `[wonen, vaste_lasten]` | left out of the day bars |
 
 **`fibbers-savings-target`**: savings balance against the goal, needed per payday,
 where the current pace ends, and a what-if row of daily amounts. From a card width
-of 560px also a needed-vs-pace chart.
+of 560px also a needed-vs-pace chart. `variant: compact` is the dashboard tile
+instead: it reads `sensor.household_savings` (no websocket call) and shows the
+balance, "of € 20.000 · 25 May 2027", a bar, and "At this pace € 18.000 · € 2.000
+short", amber when it falls short.
 
 | Key | Default | |
 | --- | --- | --- |
-| `variant` | `full` | `compact`: just the numbers, half width |
+| `variant` | `full` | `compact`: the tile from the savings sensor |
 | `title` / `icon` | "Spaardoel" / target | |
-| `goal_amount` / `goal_date` | the bridge's | try another goal without changing the bridge |
+| `goal_amount` / `goal_date` | the bridge's | full only: try another goal without changing the bridge |
+| `entity` | `sensor.household_savings` | compact only |
+| `tap_action` | none | compact only: e.g. navigate to a view with the full card |
 
 **`fibbers-bank-breakdown`**: any `bank_query` as a list, bars or a table.
 
@@ -186,7 +224,7 @@ data:
 response_variable: weeks
 ```
 
-`bank_budget` (period, wallets, goal, `per_day` what-ifs), `bank_periods`
+`bank_budget` (period, goal, `per_day` what-ifs), `bank_periods`
 (`count`), `bank_transactions` (`limit`, `account`, `start_date`, `end_date`) and
 `bank_accounts` complete the set; `src/cards/money/bank-api.ts` has the types.
 

@@ -1,0 +1,88 @@
+# A finance view for the phone: what can we spend, how are we doing, what
+# should we do better. Paste it as a new view (Edit dashboard → ⋮ → Raw
+# configuration editor, under `views:`).
+#
+# Needs Fibbers 2.5 and Fibbers Bridge 0.11, which provides
+# sensor.household_day_budget, sensor.household_money_health,
+# sensor.household_savings and sensor.bank_next_payday. The account balance ids
+# below are examples: replace them with your own.
+#
+# Phone: one column, in this order: day budget, money health, savings, then
+# Inkomen, Vaste lasten and Rekeningen folded away. Desktop: two columns with
+# the day budget across both.
+title: Geld
+path: geld
+icon: mdi:wallet
+type: sections
+max_columns: 2
+sections:
+  # Across both columns on a wide screen.
+  - type: grid
+    column_span: 2
+    cards:
+      - type: custom:fibbers-day-budget
+
+  - type: grid
+    cards:
+      - type: custom:fibbers-money-health
+      - type: custom:fibbers-savings-target
+        variant: compact
+        # A view with the full savings card and the history chart, e.g.
+        # custom:fibbers-savings-target and custom:fibbers-savings-history.
+        tap_action:
+          action: navigate
+          navigation_path: /dashboard-thuis/sparen
+
+  - type: grid
+    cards:
+      - type: custom:fibbers-collapse
+        id: geld-inkomen
+        title: Inkomen
+        icon: solar:wallet-money-bold-duotone
+        summary_entity: sensor.bank_next_payday
+        cards:
+          - type: custom:fibbers-stat
+            entity: sensor.bank_next_payday
+            name: Volgend salaris
+            icon: solar:calendar-bold-duotone
+          # Every income the day budget counts on, from its `incomes`
+          # attribute; person names come from the bridge's options.
+          - type: markdown
+            content: >-
+              {% for i in state_attr('sensor.household_day_budget', 'incomes') or [] %}
+              **{{ i.person }}**: € {{ (i.amount or 0) | round(0) | int }}
+              op {{ as_timestamp(i.next_date) | timestamp_custom('%-d %B', true) }}{{ ' · te laat' if i.late }}
+              {% else %}Nog geen inkomen bekend.{% endfor %}
+
+      # Detected and manual fixed costs, from the `fixed_costs` attribute.
+      - type: custom:fibbers-collapse
+        id: geld-vaste-lasten
+        title: Vaste lasten
+        icon: solar:document-text-bold-duotone
+        cards:
+          - type: markdown
+            content: >-
+              {% for c in state_attr('sensor.household_day_budget', 'fixed_costs') or [] %}
+              {{ '✓' if c.status == 'paid' else '○' }} **{{ c.name }}** · {{ c.owner or 'Gezamenlijk' }}
+              · de {{ c.day }}e · € {{ c.amount | round(0) | int }}
+              {% else %}Nog geen vaste lasten gevonden.{% endfor %}
+
+      # Example balance sensors: use the balance sensors of your accounts.
+      - type: custom:fibbers-collapse
+        id: geld-rekeningen
+        title: Rekeningen
+        icon: solar:card-bold-duotone
+        summary_entity: sensor.example_joint_account
+        cards:
+          - type: custom:fibbers-stat
+            entity: sensor.example_joint_account
+            name: Gezamenlijk
+            icon: solar:wallet-money-bold-duotone
+          - type: custom:fibbers-stat
+            entity: sensor.example_person_a_account
+            name: Persoon A
+            icon: solar:user-bold-duotone
+          - type: custom:fibbers-stat
+            entity: sensor.example_person_b_account
+            name: Persoon B
+            icon: solar:user-bold-duotone

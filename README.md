@@ -98,13 +98,13 @@ All tags start with `custom:fibbers-`.
 
 | Group | Cards |
 | --- | --- |
-| Shell and navigation | `nav`, `back`, `sheet`, `section`, `greeting` |
+| Shell and navigation | `nav`, `back`, `sheet`, `collapse`, `section`, `greeting` |
 | Rooms, lights and scenes | `room`, `light-group`, `light-row`, `light-detail`, `scene`, `chips`, `master` |
 | Status and data | `alert`, `stat`, `graph`, `entities`, `presence`, `backup`, `weather`, `sysmon` |
 | Devices | `media`, `climate`, `remote` ([docs/remote.md](docs/remote.md)), `scheduler`, `alarm` |
 | Inputs | `number`, `select`, `toggle`, `datetime` |
 | Finance | `finance` (the whole page), `finance-overview`, `savings-goal`, `savings-forecast`, `budget`, `groceries`, `savings-account`, `agreements`, `expense` |
-| Finance, with Fibbers Bridge | `wallet`, `savings-target`, `bank-breakdown`, `bank-periods`, `accounts` |
+| Finance, with Fibbers Bridge | `day-budget`, `money-health`, `savings-target`, `savings-history`, `bank-breakdown`, `bank-periods`, `accounts` |
 
 ## Finance
 
@@ -115,15 +115,24 @@ a savings goal, the agreements you made, and a way to log a cash expense. Setup 
 - **Without Fibbers Bridge** the figures come from helpers and sensors that the
   [`packages/finance.yaml`](packages/finance.yaml) package creates; you feed it the spending per
   category. The pay period runs from a fixed day of the month.
-- **With [Fibbers Bridge](https://github.com/Elian0213/fibbers-bridge)** and its bank import set up,
-  the page switches to the bank layout. The pay period follows the day the salary was booked, and
-  five more cards query the bank data directly (the queries need an admin user):
-  - `fibbers-wallet`: left to spend today and this week, the next payday, spending per day.
-  - `fibbers-savings-target`: the savings goal, needed per payday, where the current pace ends.
-  - `fibbers-bank-breakdown`: spending grouped by period, category, shop or day, as a list, bars
-    or table.
-  - `fibbers-bank-periods`: income, fixed, variable and saved per salary period.
-  - `fibbers-accounts`: balances per account and the latest transactions.
+- **With [Fibbers Bridge](https://github.com/Elian0213/fibbers-bridge) 0.11** the bridge works out
+  the household's day budget, how it is doing and its savings from every linked bank, and the
+  cards read those sensors:
+  - `fibbers-day-budget`: what is left today (amber when today went over), tomorrow, the week from
+    tomorrow, and the coming or last week per day.
+  - `fibbers-money-health`: "how are we doing?" as a verdict, the signals behind it and numbered
+    advice.
+  - `fibbers-savings-target` with `variant: compact`: balance against the goal, where the current
+    pace ends and what is short; tap through to the full card with what-ifs and a chart.
+  - `fibbers-savings-history`: the savings account per month, net or in and out.
+
+  Three more query the bank data directly (an admin user is needed): `fibbers-bank-breakdown`
+  (spending by period, category, shop or day), `fibbers-bank-periods` (income, fixed, variable and
+  saved per salary period) and `fibbers-accounts` (balances and the latest transactions).
+
+[`examples/finance-view.yaml`](examples/finance-view.yaml) is a ready-made phone view: the day
+budget, money health and savings first, income, fixed costs and accounts folded away in
+`fibbers-collapse` cards; two columns on a desktop.
 
 ## Fibbers Bridge (optional)
 
@@ -131,7 +140,7 @@ a savings goal, the agreements you made, and a way to log a cash expense. Setup 
 integration that gives the cards what HA doesn't expose. Fibbers detects it; there's nothing to
 configure on the cards.
 
-- **Bank data** for the finance cards above (websocket queries plus a few sensors).
+- **Bank data** for the finance cards above (household sensors plus websocket queries).
 - **Native Apple TV touch** for the `remote` touchpad: a horizontal drag during playback scrubs the
   app's own timeline, in any app, Netflix included. Without the bridge the touchpad seeks apps that
   report a timeline and does nothing on apps that don't. Opt a device out with

@@ -18,6 +18,11 @@ Three concepts, deliberately few:
 The stack lives in `sessionStorage` under `fibbers:navstack`, so it survives a
 reload but not a new tab — which is the behaviour you want.
 
+`fibbers-nav` and `fibbers-sheet` take no room in a view: their UI renders into
+`document.body`, and the card hides itself the way Home Assistant's conditional
+card does, so only its own grid cell collapses. They can sit in any section,
+next to other cards.
+
 `window.FIBBERS.nav.stack` in the console shows it live.
 
 ### Why a stack rather than `history.back()`
@@ -97,19 +102,19 @@ appears.
 | Bar flickers or ghosts while scrolling | `backdrop-filter` on a fixed element in WKWebView | Removed entirely. Solid `#161C1E` instead. If you want translucency, test on device first. |
 | Bar juddering behind momentum scroll | Bar repainting on the main thread | `transform: translateZ(0)` promotes it to its own layer. |
 | Bar sits too high / too low | `env(safe-area-inset-bottom)` is `0` unless the webview sets `viewport-fit=cover` | `calc(9px + env(safe-area-inset-bottom, 0px))` — a real floor plus the inset. |
-| Wrong height after rotating | Safe-area inset changes, spacer does not | `ResizeObserver` on the bar plus `orientationchange` (with a 250 ms delay, because iOS reports the old inset immediately). |
+| Wrong height after rotating | Safe-area inset changes, the reserved space does not | `ResizeObserver` on the bar plus `orientationchange` (with a 250 ms delay, because iOS reports the old inset immediately). |
 | Grey flash on tap | Default tap highlight | `-webkit-tap-highlight-color: transparent`. |
 | ~300 ms delay before the tab switches | Double-tap-to-zoom detection | `touch-action: manipulation`. |
 | Pressed state never shows | `:active` is unreliable in WKWebView | `pointerdown`/`pointerup` set `data-pressed`. |
-| Last card hidden behind the bar | Fixed element is out of flow, reserves no space | The card renders a spacer sized from the measured bar height, not a guess. |
+| Last card hidden behind the bar | Fixed element is out of flow, reserves no space | The view's scroll container gets a bottom padding of the measured bar height (`core/view-reserve.ts`), so every column clears it. |
 | Duplicate bars after switching tabs | One card instance per view, each appending to body | Singleton with reference counting in `attach`/`detach`. |
 
 ### Still unverified on device
 
-I have no iOS device in this session. These need checking on your phone:
+These need checking on a phone:
 
-- **Landscape**: the 250 ms `orientationchange` delay is a guess; if the spacer
-  is briefly wrong, raise it.
+- **Landscape**: the 250 ms `orientationchange` delay is a guess; if the
+  reserved space is briefly wrong, raise it.
 - **HA companion app tab bar**: if you enable the app's own bottom tabs, they sit
   under ours. There is no detection for that yet — either turn them off in the
   app, or add a config offset.
