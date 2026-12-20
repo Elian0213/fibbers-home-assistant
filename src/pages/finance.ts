@@ -13,6 +13,7 @@ import { LitElement, css, html, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 
 import { formEditor } from "@core/editor";
+import { ChildCards } from "@shared/child-cards";
 import { twSheet } from "@shared/tw";
 import { ThemeController } from "@shared/theme-host";
 import type {
@@ -111,11 +112,6 @@ function shared(tag: string, config: FinancePageConfig): object {
   return out;
 }
 
-type Child = HTMLElement & {
-  hass?: HomeAssistant;
-  setConfig(c: object): void;
-};
-
 /** The finance page: every finance card laid out from one config. */
 @customElement("fibbers-finance")
 export class FibbersFinance extends LitElement implements LovelaceCard {
@@ -125,7 +121,10 @@ export class FibbersFinance extends LitElement implements LovelaceCard {
 
   _theme = new ThemeController(this);
 
-  private _children: { side: Side; el: Child }[] = [];
+  // The layout slots of the children, index for index.
+  private _slots: Slot[] = [];
+
+  private _children = new ChildCards(() => this.requestUpdate());
 
   // Which layout the children were built for; the bank API shows up with hass.
   private _bank?: boolean;
@@ -201,16 +200,16 @@ export class FibbersFinance extends LitElement implements LovelaceCard {
     const config = this._config;
     if (!config) return;
     this._bank = bank;
-    this._children = (bank ? BANK_LAYOUT : LAYOUT)
-      .filter(
-        ({ tag }) => tag !== "fibbers-agreements" || Array.isArray(config.rows),
-      )
-      .map(({ tag, side, late, config: own }) => {
-        const el = document.createElement(tag) as Child;
-        if (late) el.classList.add("late");
-        el.setConfig({ ...shared(tag, config), ...own, type: `custom:${tag}` });
-        return { side, el };
-      });
+    this._slots = (bank ? BANK_LAYOUT : LAYOUT).filter(
+      ({ tag }) => tag !== "fibbers-agreements" || Array.isArray(config.rows),
+    );
+    this._children.build(
+      this._slots.map(({ tag, config: own }) => ({
+        ...shared(tag, config),
+        ...own,
+        type: `custom:${tag}`,
+      })),
+    );
   }
 
   protected willUpdate(changed: PropertyValues): void {
@@ -221,13 +220,16 @@ export class FibbersFinance extends LitElement implements LovelaceCard {
 
   protected updated(changed: PropertyValues): void {
     if (!changed.has("hass") && !changed.has("_config")) return;
-    for (const { el } of this._children) el.hass = this.hass;
+    this._children.hass = this.hass;
   }
 
   render() {
     if (!this._config) return html``;
     const col = (side: Side) =>
-      this._children.filter((c) => c.side === side).map((c) => c.el);
+      this._children.cards.filter((el, i) => {
+        el.classList.toggle("late", !!this._slots[i].late);
+        return this._slots[i].side === side;
+      });
     return html`<div class="cols ${this._bank ? "bank" : ""}">
       <div class="col">${col("a")}</div>
       <div class="col">${col("b")}</div>
