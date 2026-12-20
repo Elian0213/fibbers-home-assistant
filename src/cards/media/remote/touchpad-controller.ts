@@ -7,7 +7,7 @@
  * overlay) is written straight to cached DOM refs inside one rAF loop, so a drag
  * never triggers a Lit re-render (acceptance: zero updated() calls mid-drag).
  *
- * Touch correctness (hard-won in v1.0.2/1.0.3, see body-layer.ts): the surface has
+ * Touch handling (same rules as body-layer.ts): the surface has
  * `touch-action: none`; explicit pointer capture is taken ONLY for mouse (touch
  * relies on implicit capture — grabbing it fires a bubbling lostpointercapture that
  * kills the gesture); `lostpointercapture` is filtered by target; one pointerId owns

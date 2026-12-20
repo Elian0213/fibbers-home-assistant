@@ -7,7 +7,7 @@
  * (50,50), radius 50). The caller (WheelController) supplies *displayed* values.
  *
  * NB: the CSS in light-detail.css hard-codes the ring hole (RING_IN) and centre
- * circle (CENTER_R) as percentages — keep them in sync with the constants here.
+ * circle (radius 22) as percentages — keep them in sync with the constants here.
  * ================================================================== */
 import { hsToRgb, rgbToKelvin, rgbToLab, deltaE76 } from "@shared/color";
 import { clamp } from "@shared/util";
@@ -19,9 +19,8 @@ export const STRIP_HI = 6535;
 // white centre), saturation 100 at the outer rim.
 export const RING_IN = 28;
 export const RING_OUT = 47;
-// The warm-white centre: circle radius, and the width of the warm↔cool track that
-// crosses its horizontal diameter (kept inside the circle).
-export const CENTER_R = 22;
+// Width of the warm↔cool track across the warm-white centre circle (radius 22,
+// set in light-detail.css), kept inside the circle.
 export const CENTER_W = 34;
 // Drag snap distance (px) between two markers before they merge into one group.
 export const SNAP_PX = 18;
