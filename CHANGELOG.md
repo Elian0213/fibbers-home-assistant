@@ -3,6 +3,56 @@
 All notable changes to this project are documented here. This project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [2.4.0] — 2026-12-20
+
+The finance page answers "how are we doing against the savings goal, and what
+can we spend today and this week?". Pairs with fibbers-bridge 0.10.0.
+
+### Added
+
+- **Bank cards** — `fibbers-wallet` (left to spend today, this week, from
+  tomorrow and next week, the next payday, this week's spending per day against
+  the daily budget), `fibbers-savings-target` (balance against the goal, needed
+  per payday, where the current pace ends, what-if daily amounts, needed-vs-pace
+  chart), `fibbers-bank-breakdown` (any grouping of the bank's transactions by
+  day, week, month, pay period, category, shop, store, account or kind; presets
+  for this period, groceries per store, top shops, payees without a category
+  with a "Categorie" action, the last 13 months and the last 7 days),
+  `fibbers-bank-periods` (salary-to-salary periods as a table) and
+  `fibbers-accounts` (balances, the savings account of the goal, the latest
+  transactions per day with time, category and account).
+- **Bank API client** — `src/cards/money/bank-api.ts` types fibbers-bridge's
+  `bank_query`, `bank_budget`, `bank_periods`, `bank_transactions` and
+  `bank_accounts` websocket commands; `BankQuery` is a Lit controller with a
+  shared cache that refetches when the bank sensors change.
+- **Bank layout** — `fibbers-finance` switches to the bank cards when
+  fibbers-bridge's bank API is there: a summary column and the detail next to it
+  from 1000px, the period table across both, one column on a phone.
+
+### Changed
+
+- **Pay period** — read from `sensor.bank_next_payday` (the day the salary was
+  booked) when fibbers-bridge provides it; the day-of-month rule is the
+  fallback.
+- **Finance package** — "nieuwe periode" follows the booked salary when the
+  bridge is there, and "vandaag mogelijk" uses the bridge's wallet.
+  `input_datetime.salarisdag` is the bridge's payday override.
+- **Segmented control** — one shared `segmented()` for the plan switch, the
+  groceries view and the what-if choices.
+
+### Fixed
+
+- **Weather** — changing the card config without changing the entity no longer
+  blanks the forecast until Home Assistant pushes again; card and sheet share one
+  forecast subscription.
+- **Build** — `gen-tw` runs the pinned Tailwind CLI instead of whatever `bunx`
+  downloads, so `dist` stays reproducible.
+
+### Removed
+
+- Unused exports, translation keys and a re-export left over from earlier
+  refactors; `isLight` lives once in `shared/util.ts`.
+
 ## [2.3.0] — 2026-12-14
 
 A finance page, a design pass over the room, light and remote cards, a visual
