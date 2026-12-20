@@ -35,12 +35,7 @@
     "brightness": "Brightness",
     "temperature": "Temperature",
     "colour": "Colour",
-    "white": "White",
-    "warm": "Warm",
-    "neutral": "Neutral",
-    "cool": "Cool",
     "lights": "Lights",
-    "n_lamps": "{n} lamps",
     "wheel_legend": "Ring = colour · centre = warm ↔ cool white",
     "favourites": "Favourites",
     "save_favourite": "Save current colour",
@@ -335,6 +330,145 @@
     "goal_2": "Milestone 2",
     "goal_3": "Final goal",
     "milestone_reached": "{name} reached!",
-    "forecast_reach": "On {plan} you reach {name} in {month}."
+    "forecast_reach": "On {plan} you reach {name} in {month}.",
+    "view": "View",
+    "bank": {
+      "unavailable": "Fibbers Bridge (bank) isn't installed.",
+      "error": "Couldn't load bank data: {message}",
+      "loading": "Loading…"
+    },
+    "whatif": {
+      "budget": "Daily budget",
+      "pace": "Current pace",
+      "average": "Average"
+    },
+    "wallet": {
+      "title": "Wallet",
+      "today": "Left to spend today",
+      "spent_of": "{spent} spent of {budget} daily budget",
+      "week": "This week",
+      "of_week_budget": "left of {budget} weekly budget",
+      "tomorrow": "Daily budget from tomorrow",
+      "next_week": "Budget next week",
+      "payday": "Next payday",
+      "in_days": "{count} days",
+      "in_days_one": "1 day",
+      "late": "late",
+      "accounts": "Accounts",
+      "chart": "Per day this week",
+      "budget_line": "daily budget {budget}",
+      "outside": "Grey days fall outside this pay period.",
+      "outside_short": "outside this period",
+      "no_budget": "No budget yet. Set a savings goal or plan in Fibbers Bridge."
+    },
+    "goal": {
+      "title": "Savings goal",
+      "progress": "{pct}% · {count} paydays to go",
+      "progress_one": "{pct}% · 1 payday to go",
+      "needed": "Needed per payday",
+      "pace": "Expected at current pace",
+      "per_day": "at {amount} a day",
+      "difference": "Difference",
+      "whatif": "Spending per day",
+      "saved_on": "Savings on {date}",
+      "vs_goal": "Compared to goal",
+      "chart": "Needed and current pace",
+      "chart_label": "Needed: {goal} by {date}. Current pace: {pace} by {date}.",
+      "today": "Today",
+      "legend_needed": "Needed",
+      "legend_pace": "Current pace",
+      "no_goal": "No savings goal set in Fibbers Bridge."
+    },
+    "breakdown": {
+      "title": "Spending",
+      "preset": {
+        "deze_periode": "This period",
+        "boodschappen_per_winkel": "Groceries per store",
+        "top_winkels": "Top shops",
+        "zonder_categorie": "Not categorised yet",
+        "dertien_maanden": "Last 13 months",
+        "laatste_7_dagen": "Last 7 days"
+      },
+      "empty": "Nothing found.",
+      "total": "Total",
+      "count": "Count",
+      "amount": "Amount",
+      "times": "{count} times",
+      "times_one": "once",
+      "week_of": "week of {date}",
+      "period_from": "period from {date}",
+      "dim": {
+        "day": "Day",
+        "week": "Week",
+        "month": "Month",
+        "period": "Period",
+        "category": "Category",
+        "shop": "Shop",
+        "store": "Store",
+        "account": "Account",
+        "kind": "Kind"
+      },
+      "kind": {
+        "spend": "Spending",
+        "refund": "Refunds",
+        "own": "Own account",
+        "savings": "Savings",
+        "salary": "Salary",
+        "extra_income": "Extra income"
+      },
+      "more": "{amount} more than {span}",
+      "less": "{amount} less than {span}",
+      "same": "Same as {span}",
+      "span": {
+        "period": "the previous period",
+        "period_partial": "the previous period on the same day",
+        "days": "the {count} days before",
+        "days_one": "the day before",
+        "months": "the {count} months before",
+        "months_one": "the month before",
+        "range": "the period before"
+      },
+      "split": {
+        "over": "above usual share (avg. {pct}%)",
+        "within": "within usual share (avg. {pct}%)"
+      },
+      "table_label": "Table, scroll sideways for more",
+      "category_button": "Category",
+      "category_for": "Choose a category for {shop}",
+      "rule_title": "Choose a category",
+      "rule_legend": "Which category does {shop} belong to?",
+      "rule_hint": "From now on everything with ‘{keyword}’ gets this category.",
+      "rule_saved": "{shop} is now under {category}"
+    },
+    "periods": {
+      "title": "Periods",
+      "running": "running",
+      "over_budget": "above daily budget",
+      "over_note": "Red: above the daily budget of {budget}.",
+      "empty": "No periods yet.",
+      "col": {
+        "start": "Salary",
+        "days": "Days",
+        "income": "Income",
+        "fixed": "Fixed",
+        "variable": "Variable",
+        "per_day": "Per day",
+        "saved": "Saved"
+      }
+    },
+    "accounts": {
+      "title": "Accounts",
+      "unlinked": "not linked",
+      "goal_account": "Savings account for the goal",
+      "goal_hint": "This account's balance counts as your savings for the goal.",
+      "goal_saved": "{name} is now the savings account for the goal",
+      "transactions": "Latest transactions",
+      "all": "All",
+      "filter": "Account",
+      "no_transactions": "No transactions.",
+      "spent": "spent",
+      "today": "Today",
+      "yesterday": "Yesterday"
+    }
   }
 }

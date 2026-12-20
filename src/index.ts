@@ -2,7 +2,6 @@
  * Fibbers — entry point + card registry for the Home Assistant plugin.
  * Imports every card for its side effects, then the CARDS table defines each
  * custom element and registers it with HA's card picker (window.customCards).
- * The `/*!` banner is kept verbatim by the minifier. Edit src/, run `bun run build`.
  */
 import "./shared/icon"; // registers <fib-icon>
 import "./core/editor"; // registers <fibbers-form-editor> for getConfigElement()
@@ -26,7 +25,10 @@ import { FibbersLightDetail } from "./cards/lights/light-detail";
 import { FibbersLightGroup } from "./cards/lights/light-group";
 import { FibbersLightRow } from "./cards/lights/light-row";
 import { FibbersMedia } from "./cards/media/media";
+import { FibbersAccounts } from "./cards/money/accounts";
 import { FibbersAgreements } from "./cards/money/agreements";
+import { FibbersBankBreakdown } from "./cards/money/bank-breakdown";
+import { FibbersBankPeriods } from "./cards/money/bank-periods";
 import { FibbersBudget } from "./cards/money/budget";
 import { FibbersExpense } from "./cards/money/expense";
 import { FibbersGroceries } from "./cards/money/groceries";
@@ -34,6 +36,8 @@ import { FibbersFinanceOverview } from "./cards/money/overview";
 import { FibbersSavingsAccount } from "./cards/money/savings-account";
 import { FibbersSavingsForecast } from "./cards/money/savings-forecast";
 import { FibbersSavingsGoal } from "./cards/money/savings-goal";
+import { FibbersSavingsTarget } from "./cards/money/savings-target";
+import { FibbersWallet } from "./cards/money/wallet";
 import { FibbersRemote } from "./cards/media/remote";
 import { FibbersAlert } from "./cards/sensors/alert";
 import { FibbersBackup } from "./cards/sensors/backup";
@@ -287,6 +291,36 @@ const CARDS: CardEntry[] = [
     "Fibbers Expense",
     "Log an expense by hand: keypad, category, save — with undo.",
   ],
+  [
+    "fibbers-wallet",
+    FibbersWallet,
+    "Fibbers Wallet",
+    "What is left to spend today and this week from Fibbers Bridge, the next payday, and this week's spending per day against the daily budget.",
+  ],
+  [
+    "fibbers-savings-target",
+    FibbersSavingsTarget,
+    "Fibbers Savings Target",
+    "The savings goal from Fibbers Bridge: needed per payday, where the current pace ends, what-if daily budgets and a needed-vs-pace chart.",
+  ],
+  [
+    "fibbers-bank-breakdown",
+    FibbersBankBreakdown,
+    "Fibbers Bank Breakdown",
+    "Bank spending by period, category, shop or day as a list, bars or table, with presets, a comparison and quick categorising (needs fibbers-bridge).",
+  ],
+  [
+    "fibbers-bank-periods",
+    FibbersBankPeriods,
+    "Fibbers Bank Periods",
+    "Income, fixed, variable, per day and saved for each salary period, as a table (needs fibbers-bridge).",
+  ],
+  [
+    "fibbers-accounts",
+    FibbersAccounts,
+    "Fibbers Accounts",
+    "Balances per bank, the savings-goal account and the latest transactions per day (needs fibbers-bridge).",
+  ],
 ];
 
 CARDS.forEach(([tag, cls]) => {
@@ -308,12 +342,7 @@ CARDS.forEach(([tag, , name, description]) => {
   }
 });
 
-/* 0.6.0: the global restyle is no longer applied on load — installing Fibbers
- * leaves the rest of Home Assistant untouched. Per-dashboard theming is opt-in
- * via `theme:` on fibbers-nav (see src/core/theme.ts). `injectGlobalCss` stays exposed
- * on window.FIBBERS for anyone who wants the old "restyle everything" behaviour. */
-
-/* exposed for the preview harness and console debugging */
+/* exposed for the test harnesses and console debugging */
 window.FIBBERS = {
   VERSION,
   nav,
