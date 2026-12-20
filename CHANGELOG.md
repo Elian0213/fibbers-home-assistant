@@ -3,6 +3,77 @@
 All notable changes to this project are documented here. This project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [2.5.0] — 2026-12-20
+
+A phone-first finance view that answers what we can spend, how we are doing
+and what we should do better, read from the household sensors of Fibbers
+Bridge instead of templates. Pairs with Fibbers Bridge 0.11.
+
+### Added
+
+- **Day budget** — `fibbers-day-budget` reads `sensor.household_day_budget`:
+  what is left today (with what was spent and how far over, in amber, only
+  when over), tomorrow with its note, the week from tomorrow, and a "View per
+  day" disclosure with the coming week or the last one (days over budget in
+  amber, "€ X of € Y · N days over"). Wide cards show the three figures in a
+  row and the days as seven columns.
+- **Money health** — `fibbers-money-health` reads
+  `sensor.household_money_health`: a verdict pill (good, almost good, watch
+  out), the signals as ✓ / ! rows and numbered advice under "What could be
+  better". The bridge sends keys with params; the card translates them,
+  formats amounts and dates, and shows an unknown key as itself.
+- **Savings history** — `fibbers-savings-history` draws the twelve `months`
+  of `sensor.household_savings` as a native SVG bar chart, net per month or in
+  and out, with the figures in a table for screen readers. It replaces an
+  iframe chart.
+- **Collapse** — `fibbers-collapse` folds cards under a title with a summary
+  (static text, or an entity's state or attribute). The header is a
+  disclosure button; the cards are built on the first open, and the open
+  state is remembered on the device.
+- **Example view** — [`examples/finance-view.yaml`](examples/finance-view.yaml):
+  day budget, money health and savings first, income, fixed costs and
+  accounts folded away; two columns on a desktop.
+
+### Changed
+
+- **Savings target, compact** — the tile reads `sensor.household_savings`
+  instead of a websocket call: balance, "of € goal · date", a bar and "At this
+  pace € X · € Y short" in amber when it falls short. It takes a `tap_action`
+  and spans the full width. The full card no longer reads `bank_budget`'s
+  `mode` or sends `plan`.
+- **Bank cards** — refetch when `sensor.household_day_budget` or the payday
+  sensor changes (the wallet sensor is gone). The bank layout of
+  `fibbers-finance` shows the day budget and money health where the wallet
+  was.
+- **Finance package** — "vandaag mogelijk" follows
+  `sensor.household_day_budget` when the bridge is there.
+- **Child cards** — sheets, the finance page and the collapse card nest cards
+  through one helper that wraps each in `hui-card` (with `loadCardHelpers`
+  and `ll-upgrade` / `ll-rebuild` handling as the fallback). Sheets build
+  their cards on the first open and keep them.
+- **Re-renders** — the new cards re-render only when their own sensor, the
+  language or the theme changes.
+- **Segmented control** — a tablist mode with arrow keys, used by the day
+  budget's week switch.
+
+### Fixed
+
+- **Nav and sheet** — hid the whole section they were in rather than their
+  own grid cell, so every card next to them disappeared. They now hide only
+  themselves and can share a section with other cards.
+- **Markdown in a sheet** — lazy built-in cards such as markdown never
+  upgraded inside a sheet and their template subscription ended on close.
+  They now upgrade, get Home Assistant's contexts from inside the dashboard,
+  and keep their subscription across opens.
+- **Docs** — the README quick start no longer gives the nav a section of its
+  own; the navigation notes describe the view reserve instead of a spacer.
+
+### Removed
+
+- **`fibbers-wallet`** (breaking) — Fibbers Bridge 0.11 drops the wallet sensors and
+  `bank_budget`'s `wallet_today` / `wallet_week`; use `fibbers-day-budget`.
+  Its views, maths, tests, translations and stories are gone too.
+
 ## [2.4.0] — 2026-12-20
 
 The finance page answers "how are we doing against the savings goal, and what
