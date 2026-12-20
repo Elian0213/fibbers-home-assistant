@@ -1,7 +1,12 @@
 /* A stubbed `hass` for the stories. `makeHass` takes flags so stories can show
  * lit / offline / low-battery / all-clear states. */
 
-import addFinance from "./finance.js";
+import addFinance, {
+  addFinanceBridge,
+  BANK_SERVICES,
+  bankService,
+  bankWs,
+} from "./finance.js";
 
 const NOW = "2026-08-31T15:00:00+00:00";
 
@@ -150,6 +155,7 @@ export function makeHass(flags = {}) {
     update: true,
     home: false,
     bridge: false,
+    financeBridge: false,
     ...flags,
   };
   const S = {};
@@ -786,12 +792,35 @@ export function makeHass(flags = {}) {
   addFinance(add);
   if (f.payday) S["input_boolean.salaris_verdeeld"].state = "off";
   if (f.extraIncome) S["input_boolean.vraag_extra_inkomen"].state = "on";
+  if (f.financeBridge) addFinanceBridge(add);
+
+  // fibbers-bridge's ws commands: the Apple TV touch (`bridge`) and/or the bank API
+  // (`financeBridge`), each advertised in `services.fibbers_bridge` when on.
+  const bridgeServices = {
+    ...(f.bridge ? { atv_touch: {}, atv_swipe: {}, atv_click: {} } : {}),
+    ...(f.financeBridge ? BANK_SERVICES : {}),
+  };
+  const sendMessagePromise = async (msg) => {
+    if (f.bridge && msg && msg.type === "fibbers_bridge/atv_touch") {
+      const rec = { mode: msg.mode, x: msg.x, y: msg.y };
+      console.log("[ws] fibbers_bridge/atv_touch", rec);
+      if (typeof window !== "undefined")
+        (window.__fibbersNativeTouch ||= []).push(rec);
+      return { ok: true };
+    }
+    if (f.financeBridge) {
+      const reply = bankWs(msg);
+      if (reply) return reply;
+    }
+    return {};
+  };
 
   return {
     states: S,
     language: "nl",
     callService: (d, s, x) => {
       console.log("[callService]", d + "." + s, x || {});
+      if (f.financeBridge && d === "fibbers_bridge") bankService(s, x || {});
       applyService(S, d, s, x || {});
     },
     // synthetic history so fibbers-graph renders against the stub (deterministic wave)
@@ -817,15 +846,10 @@ export function makeHass(flags = {}) {
       "media_player.appletv": { device_id: "atv_device" },
       "media_player.appletv_netflix": { device_id: "atv_device" },
     },
-    // Fibbers Bridge backend present (`bridge: true`) → advertise the ws command so
-    // the touchpad picks the native-touch transport; absent → the card degrades to
-    // the seek-scrub / inert fallback (no `services.fibbers_bridge`).
-    ...(f.bridge
-      ? {
-          services: {
-            fibbers_bridge: { atv_touch: {}, atv_swipe: {}, atv_click: {} },
-          },
-        }
+    // Fibbers Bridge backend present → advertise its ws commands so cards pick the
+    // bridge path; absent → they degrade (no `services.fibbers_bridge`).
+    ...(Object.keys(bridgeServices).length
+      ? { services: { fibbers_bridge: bridgeServices } }
       : {}),
     // A minimal connection stub: the weather cards subscribe to the forecast feed
     // over the WS connection; with the bridge, `sendMessagePromise` records each
@@ -836,20 +860,7 @@ export function makeHass(flags = {}) {
           cb({ forecast: synthForecast(msg.forecast_type === "hourly") });
         return Promise.resolve(() => {});
       },
-      ...(f.bridge
-        ? {
-            sendMessagePromise: async (msg) => {
-              if (msg && msg.type === "fibbers_bridge/atv_touch") {
-                const rec = { mode: msg.mode, x: msg.x, y: msg.y };
-                console.log("[ws] fibbers_bridge/atv_touch", rec);
-                if (typeof window !== "undefined")
-                  (window.__fibbersNativeTouch ||= []).push(rec);
-                return { ok: true };
-              }
-              return {};
-            },
-          }
-        : {}),
+      ...(f.bridge || f.financeBridge ? { sendMessagePromise } : {}),
     },
     localize: (k) => k,
     // A minimal stand-in for HA's own localiser, enough for the stories to show
@@ -888,4 +899,10 @@ export const HASS_ALL_CLEAR = makeHass({
 export const HASS_BATT_LOW = makeHass({ battLow: true });
 export const HASS_HOME = makeHass({ home: true }); // someone home
 // The finance moments: the payday prompt and the extra-income question showing.
-export const HASS_FINANCE_MOMENTS = makeHass({ payday: true, extraIncome: true });
+export const HASS_FINANCE_MOMENTS = makeHass({
+  payday: true,
+  extraIncome: true,
+});
+// fibbers-bridge's bank API: its sensors plus a fake `fibbers_bridge/bank_*`
+// websocket over made-up transactions (today = 20 Dec 2026).
+export const HASS_FINANCE_BRIDGE = makeHass({ financeBridge: true });
