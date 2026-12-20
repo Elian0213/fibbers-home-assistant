@@ -9,7 +9,8 @@ import { customElement } from "lit/decorators.js";
 
 import { formEditor } from "@core/editor";
 import { t } from "@shared/i18n";
-import { cx, pressable } from "@shared/variants";
+import { segmented } from "@shared/ui";
+import { cx } from "@shared/variants";
 import type { LovelaceCardEditor } from "@/types/home-assistant";
 
 import { budgetStatus } from "./period";
@@ -104,29 +105,12 @@ export class FibbersFinanceOverview extends MoneyCard {
         )}
         ${tile(t(hl, "finance.savings"), fmtEuro(hl, m.savings))}
       </div>
-      <div
-        class="grid gap-1 rounded-[12px] bg-card2 p-1"
-        style="grid-template-columns:repeat(${m.plans.length},minmax(0,1fr))"
-        role="group"
-        aria-label=${t(hl, "finance.plan")}
-      >
-        ${m.plans.map(
-          (p) =>
-            html`<button
-              type="button"
-              class="${cx(
-                "h-11 min-w-0 truncate rounded-[9px] px-2 text-[13px] font-medium transition-colors",
-                p === m.plan
-                  ? "bg-card text-ink shadow-[0_1px_3px_rgba(0,0,0,.25)]"
-                  : cx("text-ink2", pressable({ hover: "text" })),
-              )}"
-              aria-pressed=${p === m.plan ? "true" : "false"}
-              @click=${() => this._select(p)}
-            >
-              ${p}
-            </button>`,
-        )}
-      </div>
+      ${segmented({
+        options: m.plans.map((p) => ({ value: p, label: p })),
+        value: m.plan,
+        onSelect: (p) => this._select(p),
+        label: t(hl, "finance.plan"),
+      })}
     `;
   }
 }

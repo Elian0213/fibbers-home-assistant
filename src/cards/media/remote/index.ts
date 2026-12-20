@@ -72,7 +72,6 @@ import {
   validateRemoteConfig,
   sliderControlEntities,
   persistKey,
-  type RemoteControl,
   type RemoteDevice,
   type RemoteConfig,
 } from "./config";
@@ -126,10 +125,6 @@ const EDITOR_SCHEMA = [
   { name: "keyboard", selector: { boolean: {} } },
   { name: "haptics", selector: { boolean: {} } },
 ];
-
-// Config shapes live in ./config alongside the pure validator; re-export so the
-// module's public type surface is unchanged after the split.
-export type { RemoteControl, RemoteDevice, RemoteConfig };
 
 /**
  * fibbers-remote — a TV/speaker remote over `remote.send_command` with per-platform
@@ -684,9 +679,8 @@ export class FibbersRemote
     }
   }
 
-  // Opt-in haptic tick for a discrete key press. Off by default (top-level
-  // `haptics: false`) so an unmodified 1.2.0 config vibrates on nothing; separate
-  // from `touchpad.haptics`, which keeps its own `true` default. The touchpad ticks
+  // Opt-in haptic tick for a discrete key press (top-level `haptics`, default
+  // off). Separate from `touchpad.haptics`, which defaults to on. The touchpad ticks
   // for itself, so its adapter passes `silent`.
   private _tick(ms: number): void {
     if (this.config.haptics !== true) return;
@@ -757,9 +751,8 @@ export class FibbersRemote
   // Fire-and-forget one native touch phase to the Apple TV surface (0–1000 coords)
   // over the bridge's websocket. A rejection (bridge missing, `fibbers_bridge_error`,
   // a dropped socket frame) is warned once per key via `_flashFail` rather than
-  // swallowed — a silently-dead surface is indistinguishable from a working one, which
-  // hid the whole 0.1.0 bridge breakage. The controller still releases cleanly at
-  // gesture end regardless.
+  // swallowed, since a dead surface looks the same as a working one. The controller
+  // still releases at gesture end.
   private _nativeTouch(
     mode: "press" | "hold" | "release",
     x: number,

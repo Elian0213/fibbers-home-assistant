@@ -1,4 +1,5 @@
 import { renderCard, pageColors } from "../../src/story.js";
+import { HASS_FINANCE_BRIDGE } from "../../src/hass.js";
 
 export default {
   title: "Pages/Finance",
@@ -43,6 +44,23 @@ export const Finance = {
     const wrap = document.createElement("div");
     wrap.style.cssText = `max-width:1100px;margin:0 auto;padding:16px;background:${bg};min-height:100dvh;box-sizing:border-box`;
     wrap.appendChild(renderCard(CONFIG));
+    return wrap;
+  },
+};
+
+/** With fibbers-bridge's bank API: the summary on the left, the detail on the
+ * right from 1000px, the period table across both; one column on a phone. */
+export const FinanceWithBank = {
+  render: (_args, ctx) => {
+    const { bg } = pageColors(ctx);
+    const wrap = document.createElement("div");
+    wrap.style.cssText = `max-width:1240px;margin:0 auto;padding:16px;background:${bg};min-height:100dvh;box-sizing:border-box`;
+    wrap.appendChild(
+      renderCard(
+        { type: "custom:fibbers-finance", accounts_path: "#rekeningen" },
+        HASS_FINANCE_BRIDGE,
+      ),
+    );
     return wrap;
   },
 };

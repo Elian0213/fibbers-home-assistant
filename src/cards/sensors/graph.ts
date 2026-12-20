@@ -184,8 +184,8 @@ export class FibbersGraph extends LitElement implements LovelaceCard {
     const { series, settled } = this._history;
     if (!series || series.length < 2) {
       const hl = this.hass;
-      // Until a fetch actually settles, show a skeleton — not "no history", which
-      // used to flash on every cold load while the recorder was still answering.
+      // Skeleton until a fetch settles, so a slow recorder doesn't flash
+      // "no history" on a cold load.
       return settled
         ? html`<div
             class="flex items-center text-[11px] text-muted"

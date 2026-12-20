@@ -35,12 +35,7 @@
     "brightness": "Helderheid",
     "temperature": "Temperatuur",
     "colour": "Kleur",
-    "white": "Wit",
-    "warm": "Warm",
-    "neutral": "Neutraal",
-    "cool": "Koel",
     "lights": "Lampen",
-    "n_lamps": "{n} lampen",
     "wheel_legend": "Rand = kleur · midden = warm ↔ koel wit",
     "favourites": "Favorieten",
     "save_favourite": "Huidige kleur bewaren",
@@ -335,6 +330,145 @@
     "goal_2": "Mijlpaal 2",
     "goal_3": "Einddoel",
     "milestone_reached": "{name} gehaald!",
-    "forecast_reach": "Met {plan} haal je {name} in {month}."
+    "forecast_reach": "Met {plan} haal je {name} in {month}.",
+    "view": "Weergave",
+    "bank": {
+      "unavailable": "Fibbers Bridge (bank) is niet geïnstalleerd.",
+      "error": "Bankgegevens laden lukte niet: {message}",
+      "loading": "Laden…"
+    },
+    "whatif": {
+      "budget": "Dagbudget",
+      "pace": "Huidig tempo",
+      "average": "Gemiddelde"
+    },
+    "wallet": {
+      "title": "Portemonnee",
+      "today": "Vandaag nog te besteden",
+      "spent_of": "{spent} uitgegeven van {budget} dagbudget",
+      "week": "Deze week",
+      "of_week_budget": "over van {budget} weekbudget",
+      "tomorrow": "Dagbudget vanaf morgen",
+      "next_week": "Weekbudget volgende week",
+      "payday": "Volgend salaris",
+      "in_days": "{count} dagen",
+      "in_days_one": "1 dag",
+      "late": "laat",
+      "accounts": "Rekeningen",
+      "chart": "Per dag deze week",
+      "budget_line": "dagbudget {budget}",
+      "outside": "Grijze dagen vallen buiten deze salarisperiode.",
+      "outside_short": "buiten deze periode",
+      "no_budget": "Nog geen budget. Stel een spaardoel of plan in bij Fibbers Bridge."
+    },
+    "goal": {
+      "title": "Spaardoel",
+      "progress": "{pct}% · nog {count} salarissen",
+      "progress_one": "{pct}% · nog 1 salaris",
+      "needed": "Nodig per salaris",
+      "pace": "Verwacht in huidig tempo",
+      "per_day": "bij {amount} per dag",
+      "difference": "Verschil",
+      "whatif": "Uitgeven per dag",
+      "saved_on": "Spaargeld op {date}",
+      "vs_goal": "Ten opzichte van doel",
+      "chart": "Nodig en huidig tempo",
+      "chart_label": "Nodig: {goal} op {date}. Huidig tempo: {pace} op {date}.",
+      "today": "Vandaag",
+      "legend_needed": "Nodig",
+      "legend_pace": "Huidig tempo",
+      "no_goal": "Geen spaardoel ingesteld bij Fibbers Bridge."
+    },
+    "breakdown": {
+      "title": "Uitgaven",
+      "preset": {
+        "deze_periode": "Deze periode",
+        "boodschappen_per_winkel": "Boodschappen per winkel",
+        "top_winkels": "Top winkels",
+        "zonder_categorie": "Nog zonder categorie",
+        "dertien_maanden": "Afgelopen 13 maanden",
+        "laatste_7_dagen": "Afgelopen 7 dagen"
+      },
+      "empty": "Niets gevonden.",
+      "total": "Totaal",
+      "count": "Aantal",
+      "amount": "Bedrag",
+      "times": "{count} keer",
+      "times_one": "1 keer",
+      "week_of": "week van {date}",
+      "period_from": "periode vanaf {date}",
+      "dim": {
+        "day": "Dag",
+        "week": "Week",
+        "month": "Maand",
+        "period": "Periode",
+        "category": "Categorie",
+        "shop": "Winkel",
+        "store": "Winkel",
+        "account": "Rekening",
+        "kind": "Soort"
+      },
+      "kind": {
+        "spend": "Uitgaven",
+        "refund": "Terugbetaald",
+        "own": "Eigen rekening",
+        "savings": "Sparen",
+        "salary": "Salaris",
+        "extra_income": "Extra inkomen"
+      },
+      "more": "{amount} meer dan {span}",
+      "less": "{amount} minder dan {span}",
+      "same": "Evenveel als {span}",
+      "span": {
+        "period": "vorige periode",
+        "period_partial": "vorige periode op dezelfde dag",
+        "days": "de {count} dagen ervoor",
+        "days_one": "de dag ervoor",
+        "months": "de {count} maanden ervoor",
+        "months_one": "de maand ervoor",
+        "range": "de periode ervoor"
+      },
+      "split": {
+        "over": "boven verdeling (gem. {pct}%)",
+        "within": "binnen verdeling (gem. {pct}%)"
+      },
+      "table_label": "Tabel, scrol opzij voor meer",
+      "category_button": "Categorie",
+      "category_for": "Categorie kiezen voor {shop}",
+      "rule_title": "Categorie kiezen",
+      "rule_legend": "Welke categorie hoort bij {shop}?",
+      "rule_hint": "Voortaan krijgt alles met ‘{keyword}’ deze categorie.",
+      "rule_saved": "{shop} valt nu onder {category}"
+    },
+    "periods": {
+      "title": "Periodes",
+      "running": "loopt",
+      "over_budget": "boven dagbudget",
+      "over_note": "Rood: boven het dagbudget van {budget}.",
+      "empty": "Nog geen periodes.",
+      "col": {
+        "start": "Salaris",
+        "days": "Dagen",
+        "income": "Inkomen",
+        "fixed": "Vast",
+        "variable": "Variabel",
+        "per_day": "Per dag",
+        "saved": "Gespaard"
+      }
+    },
+    "accounts": {
+      "title": "Rekeningen",
+      "unlinked": "niet gekoppeld",
+      "goal_account": "Spaarrekening voor het spaardoel",
+      "goal_hint": "Het saldo van deze rekening telt als je spaargeld voor het doel.",
+      "goal_saved": "{name} is nu de spaarrekening voor het doel",
+      "transactions": "Laatste transacties",
+      "all": "Alle",
+      "filter": "Rekening",
+      "no_transactions": "Geen transacties.",
+      "spent": "uitgegeven",
+      "today": "Vandaag",
+      "yesterday": "Gisteren"
+    }
   }
 }

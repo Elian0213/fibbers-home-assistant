@@ -24,6 +24,7 @@ import {
 import {
   isUnavail,
   brightnessPct,
+  isLight,
   moreInfo,
   pctFromX,
   pickEntity,
@@ -36,9 +37,6 @@ import type {
   LovelaceCardEditor,
 } from "@/types/home-assistant";
 import "@shared/icon";
-
-const isLight = (id: unknown): id is string =>
-  typeof id === "string" && id.startsWith("light.");
 
 const EDITOR_SCHEMA = [
   { name: "entity", selector: { entity: { domain: "light" } } },
@@ -204,9 +202,8 @@ export class FibbersLightGroup extends LitElement implements LovelaceCard {
       avail += 1;
       if (st.state === "on") {
         on += 1;
-        // Only members that actually report a brightness feed the average — an
-        // on/off member with no `brightness` used to inject a phantom 100% and
-        // drag the master slider up.
+        // Only members that report a brightness feed the average; an on/off
+        // member would otherwise count as 100%.
         if (st.attributes.brightness != null) levels.push(brightnessPct(st));
       }
     });

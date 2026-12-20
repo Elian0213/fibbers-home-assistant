@@ -1,10 +1,9 @@
 /* ================================================================== *
  * THEME — the per-dashboard palette, opt-in via `theme:` on fibbers-nav.
  *
- * Unlike the old global CSS (which repainted all of Home Assistant on load),
- * this is scoped: it injects HA's theme vars into hui-root's shadow root — the
- * same place hide-tabs writes — so only the mounted Fibbers dashboard is themed,
- * and it's removed the moment the last nav card detaches. Other dashboards, the
+ * Scoped: it injects HA's theme vars into hui-root's shadow root (where
+ * hide-tabs writes too), so only the mounted Fibbers dashboard is themed, and
+ * it's removed when the last nav card detaches. Other dashboards, the
  * sidebar and the header keep the user's own theme.
  *
  *   theme: none                 (default) — inject nothing

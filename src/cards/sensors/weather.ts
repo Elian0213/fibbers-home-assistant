@@ -1,7 +1,6 @@
 /* ================================================================== *
  * fibbers-weather — current temp + condition and a short forecast strip from a
- * `weather.*` entity. Subscribes to weather/subscribe_forecast (the `forecast`
- * state attribute was deprecated in 2023.9 and removed in HA 2024.4).
+ * `weather.*` entity.
  * ================================================================== */
 import {
   LitElement,
@@ -36,6 +35,7 @@ import {
   iconFor,
   round,
   dayName,
+  ForecastFeed,
   type Forecast,
 } from "./weather-util";
 import "@cards/sensors/weather-sheet"; // registers <fibbers-weather-sheet> for the modal
@@ -61,8 +61,7 @@ const EDITOR_SCHEMA = [
 
 /**
  * fibbers-weather — current temp + condition and a short forecast strip from a
- * `weather.*` entity. Subscribes to weather/subscribe_forecast (the `forecast`
- * state attribute was deprecated in 2023.9, removed in HA 2024.4).
+ * `weather.*` entity; tap for the detail sheet.
  */
 @customElement("fibbers-weather")
 export class FibbersWeather extends LitElement implements LovelaceCard {
@@ -72,11 +71,7 @@ export class FibbersWeather extends LitElement implements LovelaceCard {
 
   @state() private config!: WeatherConfig;
 
-  @state() private _forecast: Forecast[] | null = null;
-
-  private _subFor?: string | null;
-
-  private _unsubFn?: (() => void) | null;
+  private _feed = new ForecastFeed(this, ["daily"]);
 
   static styles = [
     twSheet,
@@ -108,7 +103,7 @@ export class FibbersWeather extends LitElement implements LovelaceCard {
     return formEditor(EDITOR_SCHEMA);
   }
 
-  /** Validate + store the config and clear any prior forecast; throws when the `weather.*` `entity` is missing so the editor surfaces it. */
+  /** Validate + store the config; throws when the `weather.*` `entity` is missing so the editor surfaces it. */
   setConfig(config: WeatherConfig): void {
     if (!config || !config.entity) {
       throw new Error(
@@ -116,61 +111,11 @@ export class FibbersWeather extends LitElement implements LovelaceCard {
       );
     }
     this.config = config;
-    this._forecast = null;
   }
 
   /** On each hass push, (re)subscribe to the forecast feed for the current entity. */
   updated(changed: PropertyValues): void {
-    if (changed.has("hass")) this._maybeSubscribe();
-  }
-
-  // Subscribe to the daily forecast push feed (what HA's own weather card uses);
-  // re-subscribe on entity change, unsubscribe on disconnect.
-  private _maybeSubscribe(): void {
-    const id = this.config && this.config.entity;
-    if (!id || this._subFor === id) return;
-    const conn = this.hass && this.hass.connection;
-    if (!conn || !conn.subscribeMessage) return;
-    this._unsub();
-    this._subFor = id;
-    conn
-      .subscribeMessage(
-        (msg: { forecast?: Forecast[] } | undefined) => {
-          this._forecast = (msg && msg.forecast) || [];
-        },
-        {
-          type: "weather/subscribe_forecast",
-          entity_id: id,
-          forecast_type: "daily",
-        },
-      )
-      .then((unsub) => {
-        // Disconnected (or re-subscribed to another entity) before this resolved —
-        // drop the now-orphaned subscription instead of storing an unsub nobody
-        // will ever call.
-        if (!this.isConnected || this._subFor !== id) {
-          unsub();
-          return;
-        }
-        this._unsubFn = unsub;
-      })
-      .catch(() => {
-        this._subFor = null; // let a later hass update retry
-      });
-  }
-
-  private _unsub(): void {
-    if (this._unsubFn) {
-      this._unsubFn();
-      this._unsubFn = null;
-    }
-  }
-
-  /** Tear down the forecast subscription when the card leaves the DOM. */
-  disconnectedCallback(): void {
-    super.disconnectedCallback();
-    this._unsub();
-    this._subFor = null;
+    if (changed.has("hass")) this._feed.sync(this.hass, this.config?.entity);
   }
 
   /** Open the rich weather detail sheet (hourly + multi-day + current metrics). */
@@ -262,7 +207,7 @@ export class FibbersWeather extends LitElement implements LovelaceCard {
     const st = this.hass && this.hass.states[cfg.entity];
     if (!st) return unavailNotice(hl);
 
-    const days = (this._forecast || []).slice(0, cfg.days || 5);
+    const days = (this._feed.data.daily || []).slice(0, cfg.days || 5);
     return cardShell(
       html`<button
         type="button"

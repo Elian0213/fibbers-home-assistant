@@ -1,11 +1,13 @@
 import { describe, expect, test } from "bun:test";
 
 import {
+  bridgePeriod,
   budgetStatus,
   dayBudget,
   forecast,
   forecastEnd,
   monthsTo,
+  parseDay,
   payPeriod,
   reachesOn,
   schedule,
@@ -102,5 +104,56 @@ describe("forecast", () => {
 
   test("the window ends in August of next year", () => {
     expect(forecastEnd(d(2026, 12, 14))).toEqual(new Date(2027, 7, 1));
+  });
+});
+
+describe("bridgePeriod", () => {
+  const hass = (state: string) => ({
+    states: {
+      "sensor.bank_next_payday": {
+        state,
+        attributes: { period_start: "2026-12-18" },
+      },
+    },
+  });
+
+  test("reads the period from the next-payday sensor", () => {
+    const p = bridgePeriod(hass("2027-01-25"), "bank", d(2026, 12, 20));
+    expect(p?.start).toEqual(new Date(2026, 11, 18));
+    expect(p?.end).toEqual(new Date(2027, 0, 25));
+    expect(p?.days).toBe(38);
+    expect(p?.day).toBe(3);
+    expect(p?.daysLeft).toBe(36);
+  });
+
+  test("clamps today into a sensor that hasn't rolled over", () => {
+    const p = bridgePeriod(hass("2027-01-25"), "bank", d(2027, 1, 26));
+    expect(p?.day).toBe(p?.days);
+    expect(p?.daysLeft).toBe(1);
+  });
+
+  test("null without the sensor or with unusable dates", () => {
+    expect(bridgePeriod({ states: {} })).toBeNull();
+    expect(bridgePeriod(undefined)).toBeNull();
+    expect(bridgePeriod(hass("unknown"))).toBeNull();
+    expect(bridgePeriod(hass("2026-12-01"))).toBeNull();
+  });
+
+  test("another prefix", () => {
+    const h = {
+      states: {
+        "sensor.mybank_next_payday":
+          hass("2027-01-25").states["sensor.bank_next_payday"],
+      },
+    };
+    expect(bridgePeriod(h, "mybank", d(2026, 12, 20))?.days).toBe(38);
+  });
+
+  test("parseDay takes dates and timestamps as local days", () => {
+    expect(parseDay("2026-12-18")).toEqual(new Date(2026, 11, 18));
+    expect(parseDay("2026-12-18T23:30:00+00:00")).toEqual(
+      new Date(2026, 11, 18),
+    );
+    expect(parseDay("")).toBeNull();
   });
 });

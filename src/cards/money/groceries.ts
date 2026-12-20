@@ -10,7 +10,8 @@ import { customElement, state } from "lit/decorators.js";
 
 import { formEditor } from "@core/editor";
 import { t } from "@shared/i18n";
-import { cx, pressable } from "@shared/variants";
+import { segmented } from "@shared/ui";
+import { cx } from "@shared/variants";
 import type { LovelaceCardEditor } from "@/types/home-assistant";
 
 import {
@@ -265,27 +266,19 @@ export class FibbersGroceries extends MoneyCard<GroceriesConfig> {
     const hl = this.hass;
     const c = this._cat(m);
     const view = this._view || this.config.view || "month";
-    const tab = (v: "month" | "week") =>
-      html`<button
-        type="button"
-        class="${cx(
-          "h-11 flex-1 rounded-[9px] px-3 text-[13px] font-medium",
-          view === v
-            ? "bg-card text-ink shadow-[0_1px_3px_rgba(0,0,0,.25)]"
-            : cx("text-ink2", pressable({ hover: "text" })),
-        )}"
-        aria-pressed=${view === v ? "true" : "false"}
-        @click=${() => {
-          this._view = v;
-        }}
-      >
-        ${t(hl, `finance.view_${v}`)}
-      </button>`;
     return html`
       ${heading("solar:cart-large-2-bold-duotone", catName(hl, c.key))}
-      <div class="flex gap-1 rounded-[12px] bg-card2 p-1" role="group">
-        ${tab("month")} ${tab("week")}
-      </div>
+      ${segmented({
+        options: (["month", "week"] as const).map((v) => ({
+          value: v,
+          label: t(hl, `finance.view_${v}`),
+        })),
+        value: view,
+        onSelect: (v) => {
+          this._view = v;
+        },
+        label: t(hl, "finance.view"),
+      })}
       ${view === "week" ? this._week(m, c) : this._month(m, c)}
     `;
   }

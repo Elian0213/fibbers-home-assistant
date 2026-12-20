@@ -113,7 +113,7 @@
   opacity: 0.16;
   filter: grayscale(100%);
 }
-/* The warm-white centre disc (width = 2·CENTER_R = 44%). Warm markers ride its
+/* The warm-white centre disc (radius 22 of 50, so 44% wide). Warm markers ride its
    horizontal diameter: warm (2000 K) left → cool (6535 K) right. */
 .fib-wheel-center {
   position: absolute;

@@ -8,6 +8,7 @@
  *   sensor.uitgaven_<categorie>_periode          spent this pay period (+ `transactions`)
  *   input_number.inkomen_plan, input_number.spaargeld, input_number.spaardoel_*
  *   input_datetime.salarisdag                    payday (its day of the month)
+ *   sensor.bank_next_payday                      fibbers-bridge pay period (wins when present)
  * ================================================================== */
 import { langOf, t as translate } from "@shared/i18n";
 import type {
@@ -17,6 +18,7 @@ import type {
 } from "@/types/home-assistant";
 
 import {
+  bridgePeriod,
   budgetStatus,
   dayBudget,
   payPeriod,
@@ -26,7 +28,7 @@ import {
   type PayPeriod,
 } from "./period";
 
-const FIXED_CATEGORIES = ["wonen", "vaste_lasten"];
+export const FIXED_CATEGORIES = ["wonen", "vaste_lasten"];
 export const FLEX_CATEGORIES = [
   "boodschappen",
   "eten_buiten",
@@ -57,6 +59,8 @@ export interface FinanceConfig extends LovelaceCardConfig {
   today_entity?: string;
   categories?: string[];
   fixed_categories?: string[];
+  /** fibbers-bridge sensor prefix (`sensor.<bank>_next_payday`); default "bank". */
+  bank?: string;
 }
 
 /** One booking from the bank import or a manual entry. */
@@ -152,10 +156,12 @@ export function readFinance(
   const plans: string[] = Array.isArray(planSt?.attributes.options)
     ? planSt.attributes.options
     : [plan];
-  const period = payPeriod(
-    now,
-    paydayOf(st(cfg.payday_entity || "input_datetime.salarisdag")),
-  );
+  const period =
+    bridgePeriod(hass, cfg.bank || "bank", now) ??
+    payPeriod(
+      now,
+      paydayOf(st(cfg.payday_entity || "input_datetime.salarisdag")),
+    );
 
   const budgetOf = (key: string, p: string): number =>
     num(st(`input_number.budget_${key}_${planSlug(p)}`));
@@ -319,6 +325,7 @@ export const FINANCE_SCHEMA = [
       { name: "goal_2_entity", selector: { entity: {} } },
       { name: "goal_3_entity", selector: { entity: {} } },
       { name: "today_entity", selector: { entity: {} } },
+      { name: "bank", selector: { text: {} } },
       {
         name: "categories",
         selector: {

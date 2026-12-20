@@ -80,11 +80,7 @@ export const joinNames = (host: LightDetailHost, ids: string[]): string =>
   ids.map((id) => name(host, id)).join(" + ");
 
 /** "Oranje", "Warm wit", "Uit" — what a lamp is showing, in words. */
-export function colourName(
-  host: LightDetailHost,
-  hl: unknown,
-  id: string,
-): string {
+function colourName(host: LightDetailHost, hl: unknown, id: string): string {
   if (lampUnavail(host.hass, id)) return t(hl, "light_detail.offline");
   if (!lampOn(host.hass, id)) return t(hl, "light_detail.off");
   const c = lampColour(host.hass, id);

@@ -13,7 +13,8 @@ cards hold no amounts, names or entity ids of their own.
    scripts and the automations.
 2. Fill in the helpers in **Settings → Devices & services → Helpers**: income,
    savings, the three goals, the payday, and a budget per category per plan.
-3. Provide the bank import (see [Sensor contract](#sensor-contract)) and point
+3. Provide the bank import (see [Sensor contract](#sensor-contract)), or install
+   [fibbers-bridge](#with-fibbers-bridge-bank-mode), which provides it. Point
    `notify.telefoon_1` / `notify.telefoon_2` in the package at your phones.
 4. Add the page:
 
@@ -40,6 +41,155 @@ Or use the cards one by one: `fibbers-finance-overview`, `fibbers-savings-goal`
 `fibbers-agreements`, `fibbers-expense`. They all take the same optional entity
 overrides, so they can live on different views.
 
+## With fibbers-bridge (bank mode)
+
+[fibbers-bridge](https://github.com/Elian0213/fibbers-bridge) 0.10+ reads your bank
+(PSD2, read-only) and provides the `sensor.bank_*` sensors above plus a query API.
+With it the pay period starts on the day the salary is booked instead of a fixed
+day, and the page gets the bank cards.
+
+### Setup in Home Assistant
+
+1. Install fibbers-bridge from HACS (custom repository, category *Integration*) and
+   restart.
+2. **Settings → Devices & services → Add integration → Fibbers Bridge → Bank**:
+   connect the bank as described in the bridge's README.
+3. **Configure** the entry: the payday rule (day, weekend/holiday shift, December
+   rule), category rules, the savings account and, on the *Savings goal* page, a
+   goal amount and date (or plan budgets). Without a goal or plan the wallet and
+   savings-target cards say so.
+4. Keep `packages/finance.yaml`: the classic cards still read its helpers, and with
+   the bridge present its payday automation follows `sensor.bank_next_payday`.
+
+The bank API is admin only. For a non-admin user the bank cards show the bridge's
+error instead of numbers.
+
+### What the page shows
+
+`type: custom:fibbers-finance` switches layout as soon as the bridge's bank API is
+there (`fibbers_bridge.bank_query` exists); without it, nothing changes.
+
+| Column | Cards |
+| --- | --- |
+| Left | `fibbers-wallet`, `fibbers-expense`, `fibbers-accounts` (last 8 transactions; on a phone at the bottom) |
+| Right | `fibbers-savings-target` (full), `fibbers-bank-breakdown` × 3: this period per category against the usual split, groceries per store last period, uncategorised payees |
+| Across | `fibbers-bank-periods` (6 periods), `fibbers-savings-forecast`, `fibbers-agreements` (with `rows`) |
+
+Two columns from a card width of 1000px, one below. The page config still feeds
+every card; `accounts_path` links the wallet to a view with the accounts.
+
+### Bank cards
+
+Every bank card takes `bank` (sensor prefix, default `bank`) and `entry_id` (the
+bridge entry; default the first bank). Each card asks the bridge for its own data,
+caches it for 30 s per query and refetches when `sensor.<bank>_wallet_today` or
+`sensor.<bank>_next_payday` changes, i.e. after a bank sync.
+
+**`fibbers-wallet`**: left to spend today and this week, the daily budget from
+tomorrow, next week's budget, the next payday, and this week per day against the
+daily budget.
+
+| Key | Default | |
+| --- | --- | --- |
+| `title` / `icon` | "Portemonnee" / wallet | |
+| `accounts_path` | none | view path for the "Rekeningen" row; hidden without it |
+| `hide_chart` | `false` | hide the Mon–Sun bars |
+| `fixed_categories` | `[wonen, vaste_lasten]` | left out of the day bars |
+
+**`fibbers-savings-target`**: savings balance against the goal, needed per payday,
+where the current pace ends, and a what-if row of daily amounts. From a card width
+of 560px also a needed-vs-pace chart.
+
+| Key | Default | |
+| --- | --- | --- |
+| `variant` | `full` | `compact`: just the numbers, half width |
+| `title` / `icon` | "Spaardoel" / target | |
+| `goal_amount` / `goal_date` | the bridge's | try another goal without changing the bridge |
+
+**`fibbers-bank-breakdown`**: any `bank_query` as a list, bars or a table.
+
+| Key | Default | |
+| --- | --- | --- |
+| `preset` | none | fills the keys below that the config leaves out |
+| `title` | the preset's name | |
+| `range` | `period:0` | `period:N` (0 = running, −1 = previous), `days:N`, `months:N`, or `{start, end}` |
+| `group_by` | `[category]` | one or two of `day`, `week`, `month`, `period`, `category`, `shop`, `store`, `account`, `kind` |
+| `kinds` | `[spend, refund]` | also `own`, `savings`, `salary`, `extra_income` |
+| `categories` / `exclude_categories` / `accounts` / `search` | none | filters |
+| `limit` | none | rows shown |
+| `view` | `list` | `bars`, `table` (two dimensions become a pivot) |
+| `compare` | `none` | `previous`: against the previous range up to the same day; `split`: each category against its share of the last 6 periods (with `group_by: category`) |
+| `category_action` | `false` | a "Categorie" button on payees still in `overig`; it adds a bridge rule (`bank_add_rule`) |
+
+| Preset | Query |
+| --- | --- |
+| `deze_periode` | this period per category, without `wonen` / `vaste_lasten` |
+| `boodschappen_per_winkel` | groceries per store, this period |
+| `top_winkels` | top 12 shops, this period |
+| `zonder_categorie` | payees in `overig`, last 3 months, with the category button |
+| `dertien_maanden` | months × categories, last 13 months, as a table |
+| `laatste_7_dagen` | last 7 days as bars |
+
+In the editor, picking a preset writes its keys into the config so you can adjust
+them.
+
+**`fibbers-bank-periods`**: one row per salary period: income, fixed, variable,
+per day (red above the daily budget the running period started with) and saved.
+`count` 1–13, default 6.
+
+**`fibbers-accounts`**: balances per bank, the radio group that picks the
+savings-goal account (`bank_set_savings_account`), and the latest transactions
+per day with an account filter. `limit` (default 20), `show_accounts` and
+`show_transactions` (both default `true`).
+
+```yaml
+type: custom:fibbers-bank-breakdown
+preset: boodschappen_per_winkel
+range: period:-1
+compare: previous
+```
+
+```yaml
+type: custom:fibbers-bank-breakdown
+title: Uit eten per maand
+range: months:6
+group_by: [month]
+categories: [eten_buiten]
+view: bars
+```
+
+### Queries from your own cards or scripts
+
+The cards call these websocket commands; the same names are admin-only services
+(`fibbers_bridge.bank_query`, …) for scripts and automations. The full reference is
+in the bridge's `docs/API.md`.
+
+```js
+// Groceries per store, previous pay period
+await hass.connection.sendMessagePromise({
+  type: "fibbers_bridge/bank_query",
+  range: { period: -1 },
+  categories: ["boodschappen"],
+  group_by: ["store"],
+});
+// → { range: { start, end }, total, count, rows: [{ key: { store }, total, count }] }
+```
+
+```yaml
+# Spending per week over the last 30 days, without fixed costs
+action: fibbers_bridge.bank_query
+data:
+  range: { days: 30 }
+  group_by: [week]
+  order: key
+  exclude_categories: [wonen, vaste_lasten]
+response_variable: weeks
+```
+
+`bank_budget` (period, wallets, goal, `per_day` what-ifs), `bank_periods`
+(`count`), `bank_transactions` (`limit`, `account`, `start_date`, `end_date`) and
+`bank_accounts` complete the set; `src/cards/money/bank-api.ts` has the types.
+
 ## How the numbers work
 
 The maths lives in [`src/cards/money/period.ts`](../src/cards/money/period.ts)
@@ -47,7 +197,7 @@ and is unit-tested.
 
 | | |
 | --- | --- |
-| Pay period | Payday to the day before the next payday (`input_datetime.salarisdag`, default the 25th). A payday past the month's end falls on its last day. |
+| Pay period | Payday to the day before the next payday (`input_datetime.salarisdag`, default the 25th). A payday past the month's end falls on its last day. With fibbers-bridge, `sensor.bank_next_payday` (`period_start` to its state) wins. |
 | Day budget | (flexible budget − flexible spend before today) / days until payday |
 | Schedule | budget × (day of period / period length) — the pace marker on every bar |
 | Status | **Op schema** up to the schedule, **Krap** up to 10% of the budget above it, **Over budget** past that or past the budget |
@@ -120,8 +270,9 @@ grocery budget; attribute `weeks: [{ label, spent, budget }]` for the last four.
 
 ## Limits
 
-- The bank import itself is not part of Fibbers. Anything that produces the
-  sensors above works (a CSV import, an integration, a script).
+- The bank import itself is not part of Fibbers. fibbers-bridge provides it;
+  anything else that produces the sensors above works too (a CSV import, an
+  integration, a script).
 - The manual-expense log lives in a 255-character `input_text`, so it remembers
   the last six unmatched entries.
 - The package's automations were written against the Home Assistant 2025/2026

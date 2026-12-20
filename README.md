@@ -5,7 +5,7 @@
 ### A phone-first dashboard plugin for Home Assistant
 
 A bottom navigation bar that stays pinned to the screen, modal sheets you drag up from the bottom,
-and 25+ cards that read their own entities and match your light/dark theme. One file, installed
+and 40+ cards that read their own entities and follow your light/dark theme. One file, installed
 through HACS. It changes nothing else about your Home Assistant.
 
 [![Validate](https://github.com/Elian0213/fibbers-home-assistant/actions/workflows/validate.yml/badge.svg)](https://github.com/Elian0213/fibbers-home-assistant/actions/workflows/validate.yml)
@@ -17,7 +17,7 @@ through HACS. It changes nothing else about your Home Assistant.
 
 <img src="https://raw.githubusercontent.com/Elian0213/fibbers-home-assistant/main/docs/images/hero.png" alt="A Fibbers dashboard with the pinned bottom nav bar" width="300"> &nbsp; <img src="https://raw.githubusercontent.com/Elian0213/fibbers-home-assistant/main/docs/images/sheet.png" alt="A light-control sheet dragged up from the bottom" width="300">
 
-**[▶ Live demo](https://elian0213.github.io/fibbers-home-assistant/)** — every card in your browser, each with its copy-paste YAML. No Home Assistant needed.
+**[Live demo](https://elian0213.github.io/fibbers-home-assistant/)**: every card in your browser, each with its YAML. No Home Assistant needed.
 
 </div>
 
@@ -25,44 +25,38 @@ through HACS. It changes nothing else about your Home Assistant.
 
 ## What it does
 
-Lovelace fights a few things on a phone: the tab bar sits up top, `position: fixed` scrolls with the
-page inside a view, and pinning a bar usually means scattering `card-mod` across your config. Fibbers
-handles those without a theme repo, `kiosk-mode`, or `card-mod`:
+On a phone, Lovelace puts the tabs at the top, `position: fixed` scrolls with the page inside a
+view, and pinning a bar usually takes `card-mod`. Fibbers handles this without a theme repo,
+`kiosk-mode` or `card-mod`:
 
-- **The bottom bar stays on screen.** Fibbers renders the bar into `document.body`, so it pins to the
-  window on desktop and mobile, survives momentum scroll, and respects the iOS safe-area.
-- **Back remembers.** Home Assistant's back arrow returns to the dashboard root. Fibbers keeps its own
-  stack in `sessionStorage`, so _Back_ returns where you came from.
-- **Sheets behave.** Hash-routed bottom sheets drag to dismiss, lock and restore page scroll, and
-  become centered dialogs on desktop.
-- **Cards compute their own state.** Room tiles read your lights (_Off_ / _N of M on_ / _Offline_)
-  with no Jinja; the alert card runs real checks for offline lights, low batteries, and pending
+- **The bottom bar stays on screen.** It renders into `document.body`, so it pins to the window on
+  desktop and mobile and respects the iOS safe area.
+- **Back goes back.** Fibbers keeps its own navigation stack in `sessionStorage`, so _Back_ returns
+  to where you came from instead of the dashboard root.
+- **Sheets.** Hash-routed bottom sheets drag to dismiss and become centred dialogs on desktop.
+- **Cards compute their own state.** Room tiles count their lights (_Off_ / _N of M on_ /
+  _Offline_) without templates; the alert card checks for offline lights, low batteries and pending
   updates.
-- **Strings follow your Home Assistant language.** Set it once in _Settings → Profile → Language_ and
-  every card follows — the same way cards follow your light/dark theme. English and Dutch ship today,
-  English is the fallback. Numbers and dates use your locale; config keys stay English.
-- **Cards size themselves.** Each reports its own grid size, so a Sections view lays them out with no
-  `grid_options`.
+- **Language and theme follow Home Assistant.** English and Dutch ship today (English is the
+  fallback); numbers and dates use your locale.
+- **Cards size themselves** in a Sections view, so there's no `grid_options`.
 
-Verified on Home Assistant 2026.9.x.
+Tested on Home Assistant 2026.9.
 
 ## Install
 
-Fibbers is a Lovelace resource, installed through HACS.
-
-**[▶ Open this repository in HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=Elian0213&repository=fibbers-home-assistant&category=plugin)** — one click on your own instance. Or by hand:
-
-1. **HACS → ⋮ → Custom repositories** — add this repo's URL with category **Dashboard**.
-2. Find **Fibbers** in HACS and **Download**.
-3. Home Assistant usually adds the resource. If not: **Settings → Dashboards → ⋮ → Resources → Add**,
-   URL `/hacsfiles/fibbers-home-assistant/fibbers.js`, type **JavaScript module**.
+1. **[Open this repository in HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=Elian0213&repository=fibbers-home-assistant&category=plugin)**,
+   or add it under **HACS → ⋮ → Custom repositories** with category **Dashboard**.
+2. **Download** Fibbers in HACS.
+3. HACS normally adds the resource. If not: **Settings → Dashboards → ⋮ → Resources → Add**, URL
+   `/hacsfiles/fibbers-home-assistant/fibbers.js`, type **JavaScript module**.
 4. Hard-refresh the browser (Ctrl/Cmd-Shift-R).
 
-The cards are now in the card picker — search "fibbers".
+The cards are now in the card picker; search for "fibbers".
 
 ## Quick start
 
-Paste this as a new **Sections** view. The cards size themselves, so there's no `grid_options`:
+Paste this as a new **Sections** view:
 
 ```yaml
 type: sections
@@ -84,109 +78,109 @@ sections:
   - type: grid
     cards:
       - type: custom:fibbers-nav
-        theme: fibbers # optional — also tint HA's own chrome (cards already match your theme)
+        theme: fibbers # optional: also tint HA's own header, sidebar and dialogs
         hide_ha_tabs: true
         tabs:
           - { name: Home, icon: solar:home-2-bold-duotone, path: /lovelace/0 }
           - { name: Lights, icon: solar:lightbulb-bolt-bold-duotone, path: /lovelace/1 }
 ```
 
-Every card opens a visual editor in the picker. List-shaped options (alert checks, chip rows, entity
-filters, agreements) are edited as a list of small forms; the few deeply nested ones (a sheet's cards,
-the remote's per-device `commands`) are a YAML field inside the same editor. The list forms need Home Assistant
-2025.7 or later; on older versions those fields show as YAML and keep working.
+Every card has a visual editor. List options (alert checks, chips, entity filters, agreements) are
+edited as a list of small forms on Home Assistant 2025.7 and later, and as YAML before that. Deeply
+nested options (a sheet's cards, the remote's per-device `commands`) are a YAML field.
 
-## The cards
-
-35+ cards on one design-token set, so they match out of the box. Screenshots and per-card YAML are in
-the **[live demo](https://elian0213.github.io/fibbers-home-assistant/)**; a static overview is in
-**[docs/GALLERY.md](docs/GALLERY.md)**.
-
-- **Shell & navigation** — `nav`, `back`, `sheet`, `section`, `greeting`
-- **Rooms, lights & scenes** — `room`, `light-group`, `light-row`, `light-detail`, `scene`, `chips`
-- **Status & data** — `alert`, `stat`, `graph`, `entities`, `presence`, `backup`, `weather`, `sysmon`
-- **Devices** — `media`, `climate`, `remote`, `scheduler`, `alarm`
-- **Inputs** — `number`, `select`, `toggle`, `master`, `datetime`
-- **Finance** — `finance` (the whole page), `finance-overview`, `savings-goal`, `savings-forecast`,
-  `budget`, `groceries`, `savings-account`, `agreements`, `expense` — see [docs/finance.md](docs/finance.md)
-
-A complete "Huis" view built only from Fibbers is on the
+A full "Huis" view built only from Fibbers is on the
 [Usage](https://elian0213.github.io/fibbers-home-assistant/?path=/docs/getting-started-usage--docs)
-page. The `remote` card and its Philips-TV notes are in [docs/remote.md](docs/remote.md).
+page; screenshots of every card are in [docs/GALLERY.md](docs/GALLERY.md).
 
-## Optional companion — Fibbers Bridge
+## Cards
 
-Everything above works with Fibbers alone. One `remote`-card feature can do _more_ when an optional
-backend is installed: **[Fibbers Bridge](https://github.com/Elian0213/fibbers-bridge)**, a small
-Home Assistant **integration** (also on HACS) that gives the cards low-level powers HA doesn't expose.
+All tags start with `custom:fibbers-`.
 
-- **What it adds today:** a real **native touch** for the Apple TV touchpad. With the bridge installed,
-  a horizontal drag on the `remote` touchpad during playback streams a genuine 1:1 touch to the Apple
-  TV's own surface — so it scrubs the app's _own_ timeline continuously, in **any** app, **including
-  Netflix** (which reports no timeline to Home Assistant and so can't be scrubbed by standard
-  `media_seek`). It's the exact behaviour of sliding on the physical Siri Remote.
-- **It's optional and auto-detected.** Without the bridge the touchpad still works exactly as before:
-  it seek-scrubs apps that report a timeline and stays inert (no accidental 10-second skips) on
-  timeline-less apps. Install the bridge and the native scrub simply switches on — no card config
-  needed. To opt a device out, set `touchpad: { native_touch: false }` on that device.
-- **Install:** it isn't in the HACS default store yet — add it as a **custom repository**
-  (`https://github.com/Elian0213/fibbers-bridge`, category **Integration**), then restart and add the
-  integration. Full steps are in the bridge's own README.
+| Group | Cards |
+| --- | --- |
+| Shell and navigation | `nav`, `back`, `sheet`, `section`, `greeting` |
+| Rooms, lights and scenes | `room`, `light-group`, `light-row`, `light-detail`, `scene`, `chips`, `master` |
+| Status and data | `alert`, `stat`, `graph`, `entities`, `presence`, `backup`, `weather`, `sysmon` |
+| Devices | `media`, `climate`, `remote` ([docs/remote.md](docs/remote.md)), `scheduler`, `alarm` |
+| Inputs | `number`, `select`, `toggle`, `datetime` |
+| Finance | `finance` (the whole page), `finance-overview`, `savings-goal`, `savings-forecast`, `budget`, `groceries`, `savings-account`, `agreements`, `expense` |
+| Finance, with Fibbers Bridge | `wallet`, `savings-target`, `bank-breakdown`, `bank-periods`, `accounts` |
+
+## Finance
+
+`fibbers-finance` is a household budget page: the plan you're on, what's left per day until payday,
+a savings goal, the agreements you made, and a way to log a cash expense. Setup and the maths are in
+**[docs/finance.md](docs/finance.md)**.
+
+- **Without Fibbers Bridge** the figures come from helpers and sensors that the
+  [`packages/finance.yaml`](packages/finance.yaml) package creates; you feed it the spending per
+  category. The pay period runs from a fixed day of the month.
+- **With [Fibbers Bridge](https://github.com/Elian0213/fibbers-bridge)** and its bank import set up,
+  the page switches to the bank layout. The pay period follows the day the salary was booked, and
+  five more cards query the bank data directly (the queries need an admin user):
+  - `fibbers-wallet`: left to spend today and this week, the next payday, spending per day.
+  - `fibbers-savings-target`: the savings goal, needed per payday, where the current pace ends.
+  - `fibbers-bank-breakdown`: spending grouped by period, category, shop or day, as a list, bars
+    or table.
+  - `fibbers-bank-periods`: income, fixed, variable and saved per salary period.
+  - `fibbers-accounts`: balances per account and the latest transactions.
+
+## Fibbers Bridge (optional)
+
+[Fibbers Bridge](https://github.com/Elian0213/fibbers-bridge) is a separate Home Assistant
+integration that gives the cards what HA doesn't expose. Fibbers detects it; there's nothing to
+configure on the cards.
+
+- **Bank data** for the finance cards above (websocket queries plus a few sensors).
+- **Native Apple TV touch** for the `remote` touchpad: a horizontal drag during playback scrubs the
+  app's own timeline, in any app, Netflix included. Without the bridge the touchpad seeks apps that
+  report a timeline and does nothing on apps that don't. Opt a device out with
+  `touchpad: { native_touch: false }`.
+
+Install: add `https://github.com/Elian0213/fibbers-bridge` in HACS as a custom repository (category
+**Integration**), restart, and add the integration. The bridge's README has the bank setup.
 
 ## Theming
 
-Cards follow your Home Assistant theme automatically — light on a light HA theme, dark on a dark one,
-with no configuration. Each card reads `hass.themes.darkMode` and switches its palette to match.
-Installing Fibbers changes nothing else about Home Assistant: your sidebar, header, and other
-dashboards keep their own theme.
+Cards follow your Home Assistant theme: light on a light theme, dark on a dark one. Nothing else in
+Home Assistant changes.
 
-The nav card's `theme:` option is separate and optional — it tints Home Assistant's _own_ chrome (the
-header, sidebar, more-info dialogs) to match the Fibbers palette, which HA won't do for a plugin on
-its own:
+The nav card's optional `theme:` also tints Home Assistant's own header, sidebar and more-info
+dialogs while that dashboard is open:
 
 ```yaml
 type: custom:fibbers-nav
-theme: fibbers # fibbers (dark) · fibbers-light · auto · none (default)
+theme: fibbers # fibbers (dark) · fibbers-light · auto · fibbers-global · none (default)
 tabs: [...]
 ```
 
-It's injected into `hui-root` only while that dashboard is mounted, and removed when you leave, so it
-never leaks into unrelated views. `auto` follows Home Assistant's own light/dark setting, falling back
-to `prefers-color-scheme`.
-
-To take it beyond the dashboard (sidebar, header, dialogs), use `theme: fibbers-global` for the
-browser session, or install `themes/fibbers.yaml` as a real Home Assistant theme for a permanent,
-cold-load-safe result. Add `more_info: true` to the nav to open Fibbers-styled modals for
-`media_player`, `climate`, `light`, and numeric `sensor`s instead of the default more-info dialog.
+`auto` follows Home Assistant's light/dark setting. `fibbers-global` applies the palette to all of
+Home Assistant for the browser session; for a permanent version install
+[`themes/fibbers.yaml`](themes/fibbers.yaml) as a Home Assistant theme. Add `more_info: true` to the
+nav to open Fibbers dialogs for `media_player`, `climate`, `light` and numeric `sensor` entities.
 
 ## Icons
 
-Fibbers ships the Solar Bold Duotone set (~1,325 icons). The icons the code uses are inlined in the
-bundle; the first time a card names one that isn't inlined, `<fib-icon>` fetches the full set once
-from `icons.full.json` (shipped next to `fibbers.js`) and caches it. `mdi:` names always work — they
-fall back to Home Assistant's own `ha-icon` renderer.
+Fibbers ships the Solar Bold Duotone set. Icons the code uses are inlined in the bundle; any other
+`solar:*-bold-duotone` name is loaded once from `icons.full.json`, next to `fibbers.js`. `mdi:` icons
+use Home Assistant's own `ha-icon`.
 
 ## Development
 
-Built with [Lit](https://lit.dev) and Tailwind CSS v4, bundled by Bun into a single IIFE at
-`dist/fibbers.js`. Edit `src/`, then `bun run build` — never hand-edit the bundle (it's committed
-because HACS serves it).
+Lit and Tailwind CSS v4, bundled by Vite into `dist/fibbers.js`. The bundle is committed because
+HACS serves it: edit `src/`, then `bun run build`.
 
 ```bash
 bun install
 bun run build         # src/ -> dist/fibbers.js
-bun run watch         # rebuild on change
 bun run check         # prettier + typecheck + eslint + unit tests + build + guards
-bun run test:stories  # every story as a browser test + an axe a11y pass (Vitest)
-bun run storybook     # dev Storybook with live rebuild on :6009
+bun run test:stories  # every story as a browser test + an axe a11y pass
+bun run storybook     # Storybook with live rebuild on :6009
 ```
 
-Storybook is the primary way to work on cards without a Home Assistant instance — every card against a
-stubbed `hass`, each state its own story. Two standalone harnesses under
-[`test/fixtures/`](test/fixtures/) cover the nav-pin and `hide_ha_tabs` behaviour Storybook can't.
-
-See [`CONTRIBUTING.md`](CONTRIBUTING.md) for the architecture and release steps,
-and [`docs/navigation.md`](docs/navigation.md) for the nav/stack model.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the architecture and release steps, and
+[docs/navigation.md](docs/navigation.md) for the navigation model.
 
 ## License
 

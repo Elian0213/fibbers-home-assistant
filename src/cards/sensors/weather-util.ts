@@ -1,9 +1,12 @@
 /* ================================================================== *
  * weather-util — the bits shared by fibbers-weather (the tile) and its detail
- * sheet (fibbers-weather-sheet): the condition→icon map and small formatters.
+ * sheet (fibbers-weather-sheet): the forecast subscription, the condition→icon
+ * map and small formatters.
  * ================================================================== */
+import type { ReactiveController, ReactiveControllerHost } from "lit";
 
 import { clockTime, weekdayShort } from "@shared/time";
+import type { HomeAssistant } from "@/types/home-assistant";
 
 /** A single forecast entry from the weather/subscribe_forecast feed (daily or hourly). */
 export interface Forecast {
@@ -11,6 +14,88 @@ export interface Forecast {
   condition?: string;
   temperature?: number;
   templow?: number;
+}
+
+type ForecastType = "daily" | "hourly";
+
+/**
+ * Live forecasts for one `weather.*` entity over weather/subscribe_forecast (what
+ * HA's own weather card uses; the `forecast` attribute was removed in HA 2024.4).
+ * Call `sync` on every hass update; it subscribes once per entity, re-subscribes
+ * when the entity changes, retries after a failed subscribe, and unsubscribes when
+ * the host disconnects.
+ */
+export class ForecastFeed implements ReactiveController {
+  /** Latest forecast per type; null until the first message. */
+  data: Record<ForecastType, Forecast[] | null> = { daily: null, hourly: null };
+
+  private host: ReactiveControllerHost & HTMLElement;
+
+  private types: ForecastType[];
+
+  private subFor: string | null = null;
+
+  private unsubs: (() => void)[] = [];
+
+  constructor(
+    host: ReactiveControllerHost & HTMLElement,
+    types: ForecastType[],
+  ) {
+    this.host = host;
+    this.types = types;
+    host.addController(this);
+  }
+
+  /**
+   * Subscribe to `entityId`'s forecasts unless already subscribed to it.
+   * @param hass — the current hass
+   * @param entityId — the weather entity
+   */
+  sync(hass: HomeAssistant | undefined, entityId: string | undefined): void {
+    if (!entityId || this.subFor === entityId) return;
+    const conn = hass && hass.connection;
+    if (!conn || !conn.subscribeMessage) return;
+    this.stop();
+    this.subFor = entityId;
+    this.data = { daily: null, hourly: null };
+    this.types.forEach((type) => {
+      conn
+        .subscribeMessage(
+          (msg: { forecast?: Forecast[] } | undefined) => {
+            this.data = { ...this.data, [type]: (msg && msg.forecast) || [] };
+            this.host.requestUpdate();
+          },
+          {
+            type: "weather/subscribe_forecast",
+            entity_id: entityId,
+            forecast_type: type,
+          },
+        )
+        .then((unsub) => {
+          // Disconnected or switched entity before this resolved: drop it.
+          if (!this.host.isConnected || this.subFor !== entityId) {
+            unsub();
+            return;
+          }
+          this.unsubs.push(unsub);
+        })
+        .catch(() => {
+          if (this.subFor === entityId) this.subFor = null; // retry on the next hass update
+        });
+    });
+  }
+
+  /** Unsubscribe when the host leaves the DOM. */
+  hostDisconnected(): void {
+    this.stop();
+  }
+
+  /** Drop every subscription. */
+  private stop(): void {
+    this.unsubs.forEach((u) => u());
+    this.unsubs = [];
+    this.subFor = null;
+  }
 }
 
 /** Solar duotone icon per HA weather condition slug. */

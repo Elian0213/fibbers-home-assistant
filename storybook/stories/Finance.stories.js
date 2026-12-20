@@ -1,5 +1,5 @@
 import { story } from "../src/story.js";
-import { HASS_FINANCE_MOMENTS } from "../src/hass.js";
+import { HASS_FINANCE_BRIDGE, HASS_FINANCE_MOMENTS } from "../src/hass.js";
 
 export default {
   title: "Cards/Finance",
@@ -50,7 +50,11 @@ export const SavingsGoalTile = story({
 
 /** Payday and extra income both waiting for an answer. */
 export const SavingsGoalMoments = story(
-  { type: "custom:fibbers-savings-goal", icon: "solar:rocket-bold-duotone", ...GOAL },
+  {
+    type: "custom:fibbers-savings-goal",
+    icon: "solar:rocket-bold-duotone",
+    ...GOAL,
+  },
   { hass: HASS_FINANCE_MOMENTS },
 );
 
@@ -124,3 +128,65 @@ export const Expense = story({ type: "custom:fibbers-expense" });
 
 /** The keypad sheet on its own. */
 export const ExpenseSheet = story({ type: "custom:fibbers-expense-sheet" });
+
+// ---- fibbers-bridge bank API ----------------------------------------------------
+// Made-up bank: pay period 18 Dec – 25 Jan, goal €20.000 on 25 May.
+const bank = (config) => story(config, { hass: HASS_FINANCE_BRIDGE });
+
+/** Left to spend today and this week, the next payday, and this week per day
+ * against the daily budget. */
+export const Wallet = bank({
+  type: "custom:fibbers-wallet",
+  accounts_path: "#rekeningen",
+});
+
+/** Without fibbers-bridge a bank card says so instead of loading forever. */
+export const WalletWithoutBridge = story({ type: "custom:fibbers-wallet" });
+
+/** Balance against the goal, needed per payday, where the current pace ends, and
+ * what-if daily amounts; the chart shows from 560px. */
+export const SavingsTarget = bank({ type: "custom:fibbers-savings-target" });
+
+/** Only the numbers, for a narrow column. */
+export const SavingsTargetCompact = bank({
+  type: "custom:fibbers-savings-target",
+  variant: "compact",
+});
+
+/** This pay period per category, against each category's usual share. */
+export const BreakdownThisPeriod = bank({
+  type: "custom:fibbers-bank-breakdown",
+  preset: "deze_periode",
+  compare: "split",
+});
+
+/** Groceries per store in the previous pay period. */
+export const BreakdownGroceries = bank({
+  type: "custom:fibbers-bank-breakdown",
+  preset: "boodschappen_per_winkel",
+  range: { period: -1 },
+});
+
+/** Payees without a category, each with a "Categorie" button. */
+export const BreakdownUncategorised = bank({
+  type: "custom:fibbers-bank-breakdown",
+  preset: "zonder_categorie",
+});
+
+/** The last 13 months per category, as a table. */
+export const BreakdownThirteenMonths = bank({
+  type: "custom:fibbers-bank-breakdown",
+  preset: "dertien_maanden",
+});
+
+/** The last seven days as bars. */
+export const BreakdownLastWeek = bank({
+  type: "custom:fibbers-bank-breakdown",
+  preset: "laatste_7_dagen",
+});
+
+/** Salary-to-salary periods: income, fixed, variable, per day and saved. */
+export const Periods = bank({ type: "custom:fibbers-bank-periods" });
+
+/** Balances, the savings account of the goal, and the latest transactions. */
+export const Accounts = bank({ type: "custom:fibbers-accounts", limit: 12 });
