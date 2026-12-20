@@ -675,7 +675,7 @@ export function addFinanceBridge(add) {
     period_days: p.days,
     day: p.day,
     days_left: p.days_left,
-    employer: "Acme Robotics BV",
+    employer: "Employer A",
     override: false,
     late: false,
     from_salary: true,
@@ -684,4 +684,162 @@ export function addFinanceBridge(add) {
     friendly_name: "Voorbeeldbank laatste synchronisatie",
     device_class: "timestamp",
   });
+}
+
+/* ---------------------------------------------------------------------------
+ * Fibbers Bridge 0.11's household sensors: the day budget, money health and
+ * savings, read from attributes by fibbers-day-budget, fibbers-money-health,
+ * fibbers-savings-target (compact) and fibbers-savings-history. Same fixed
+ * today (Sunday 20 Dec 2026), round numbers, "Person A" / "Person B".
+ * `variant`: "over" (today over budget, a few warnings) or "calm" (all fine).
+ * ------------------------------------------------------------------------- */
+
+const note = (key, params = {}) => ({ note_key: key, note_params: params });
+
+const COMING = [
+  ["2026-12-21", 45, note("normal")],
+  ["2026-12-22", 45, note("normal")],
+  ["2026-12-23", 35, note("tight")],
+  ["2026-12-24", 45, note("income_expected", { person: "Person A" })],
+  ["2026-12-25", 60, note("holiday", { name: "Christmas Day" })],
+  ["2026-12-26", 60, note("holiday", { name: "Boxing Day" })],
+  ["2026-12-27", 45, note("normal")],
+];
+
+const LAST_WEEK_SPENT = [40, 90, 30, 50, 45, 80, 65];
+
+const SAVINGS_IN = [500, 500, 600, 500, 800, 500, 500, 500, 1000, 500, 500, 600];
+const SAVINGS_OUT = [0, 200, 0, 0, 0, 900, 0, 100, 0, 0, 400, 0];
+
+function savingsMonths() {
+  let balance = 4400;
+  return SAVINGS_IN.map((inn, i) => {
+    const out = SAVINGS_OUT[i];
+    balance += inn - out;
+    return {
+      month: `2026-${String(i + 1).padStart(2, "0")}`,
+      in: inn,
+      out,
+      net: inn - out,
+      balance,
+    };
+  });
+}
+
+const HEALTH = {
+  calm: {
+    state: "good",
+    signals: [
+      { level: "ok", key: "last_week_under", params: { amount: 30 } },
+      { level: "ok", key: "savings_on_track", params: {} },
+      { level: "ok", key: "fixed_costs_covered", params: { amount: 1150 } },
+    ],
+    advice: [],
+  },
+  over: {
+    state: "almost",
+    signals: [
+      { level: "warn", key: "today_over", params: { amount: 20 } },
+      { level: "warn", key: "last_week_over", params: { amount: 50, days: 3 } },
+      { level: "ok", key: "fixed_costs_covered", params: { amount: 1150 } },
+      { level: "warn", key: "savings_behind", params: { shortfall: 2000 } },
+    ],
+    advice: [
+      { key: "max_per_day", params: { amount: 45, date: "2026-12-24" } },
+      { key: "save_on_payday", params: { amount: 500, date: "2027-01-25" } },
+      { key: "stop_savings_withdrawals", params: { amount: 400 } },
+    ],
+  },
+};
+
+/** The household sensors, plus the example balance and fixed-cost sensors of
+ * examples/finance-view.yaml. */
+export function addHousehold(add, variant = "over") {
+  const calm = variant === "calm";
+  const spent = calm ? 30 : 70;
+  const days = COMING.map(([date, budget, n]) => ({ date, budget, ...n }));
+  add("sensor.household_day_budget", String(50 - spent), {
+    friendly_name: "Household Day budget",
+    unit_of_measurement: "€",
+    device_class: "monetary",
+    today: { date: BANK_TODAY, budget: 50, spent, left: 50 - spent },
+    tomorrow: days[0],
+    week_from_tomorrow: {
+      start: "2026-12-21",
+      end: "2026-12-27",
+      total: days.reduce((a, d) => a + d.budget, 0),
+      days,
+    },
+    last_week: {
+      start: "2026-12-07",
+      end: "2026-12-13",
+      spent: 400,
+      budget: 350,
+      avg_per_day: 57.14,
+      days_over: 3,
+      days: LAST_WEEK_SPENT.map((s, i) => ({
+        date: `2026-12-${String(7 + i).padStart(2, "0")}`,
+        spent: s,
+        budget: 50,
+      })),
+    },
+    period: {
+      start: "2026-12-18",
+      end: "2027-01-24",
+      day_index: 3,
+      days_total: 38,
+    },
+    next_income: { date: "2026-12-24", person: "Person A", amount: 3000 },
+    explanation_key: "until_income",
+    explanation_params: {
+      per_day: 45,
+      days: 4,
+      date: "2026-12-24",
+      person: "Person A",
+    },
+    currency: "EUR",
+  });
+  const h = HEALTH[calm ? "calm" : "over"];
+  add("sensor.household_money_health", h.state, {
+    friendly_name: "Household Money health",
+    device_class: "enum",
+    options: ["good", "almost", "attention"],
+    signals: h.signals,
+    advice: h.advice,
+  });
+  add("sensor.household_savings", "9800", {
+    friendly_name: "Household Savings",
+    unit_of_measurement: "€",
+    device_class: "monetary",
+    goal: 20000,
+    goal_date: "2027-05-25",
+    progress_pct: 49,
+    needed_per_payday: 2040,
+    paydays_left: 5,
+    projected_at_goal_date: calm ? 20500 : 18000,
+    shortfall: calm ? 0 : 2000,
+    last_withdrawal: "2026-11-12",
+    months: savingsMonths(),
+  });
+  [
+    ["sensor.example_joint_account", "Joint account", 2100],
+    ["sensor.example_person_a_account", "Person A", 600],
+    ["sensor.example_person_b_account", "Person B", 400],
+  ].forEach(([id, name, balance]) =>
+    add(id, String(balance), {
+      friendly_name: name,
+      unit_of_measurement: "€",
+      device_class: "monetary",
+    }),
+  );
+  [
+    ["sensor.example_fixed_rent", "Landlord", 1000],
+    ["sensor.example_fixed_insurance", "Insurer", 100],
+    ["sensor.example_fixed_energy", "Energy", 150],
+  ].forEach(([id, name, amount]) =>
+    add(id, String(amount), {
+      friendly_name: name,
+      unit_of_measurement: "€",
+    }),
+  );
 }

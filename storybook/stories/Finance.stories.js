@@ -1,5 +1,9 @@
 import { story } from "../src/story.js";
-import { HASS_FINANCE_BRIDGE, HASS_FINANCE_MOMENTS } from "../src/hass.js";
+import {
+  HASS_FINANCE_BRIDGE,
+  HASS_FINANCE_MOMENTS,
+  HASS_HOUSEHOLD_CALM,
+} from "../src/hass.js";
 
 export default {
   title: "Cards/Finance",
@@ -142,11 +146,20 @@ export const PeriodsWithoutBridge = story({
  * what-if daily amounts; the chart shows from 560px. */
 export const SavingsTarget = bank({ type: "custom:fibbers-savings-target" });
 
-/** Only the numbers, for a narrow column. */
+/** The dashboard tile, from sensor.household_savings: balance, goal and date, a
+ * bar, and where the current pace ends, amber with what is short. A tap opens
+ * the savings view (`tap_action`). */
 export const SavingsTargetCompact = bank({
   type: "custom:fibbers-savings-target",
   variant: "compact",
+  tap_action: { action: "navigate", navigation_path: "#savings" },
 });
+
+/** On track: the pace line stays muted. */
+export const SavingsTargetCompactOnTrack = story(
+  { type: "custom:fibbers-savings-target", variant: "compact" },
+  { hass: HASS_HOUSEHOLD_CALM },
+);
 
 /** This pay period per category, against each category's usual share. */
 export const BreakdownThisPeriod = bank({
@@ -185,3 +198,36 @@ export const Periods = bank({ type: "custom:fibbers-bank-periods" });
 
 /** Balances, the savings account of the goal, and the latest transactions. */
 export const Accounts = bank({ type: "custom:fibbers-accounts", limit: 12 });
+
+// ---- fibbers-bridge 0.11: the household sensors ---------------------------------
+
+/** What is left today, over budget here (the amber line), tomorrow and the week
+ * from tomorrow. "View per day" opens the coming week or the last one. */
+export const DayBudget = bank({ type: "custom:fibbers-day-budget" });
+
+/** Under budget today: no amber line. */
+export const DayBudgetCalm = story(
+  { type: "custom:fibbers-day-budget" },
+  { hass: HASS_HOUSEHOLD_CALM },
+);
+
+/** A wide card: the three figures in a row and the days as seven columns. */
+export const DayBudgetWide = story(
+  { type: "custom:fibbers-day-budget" },
+  { hass: HASS_FINANCE_BRIDGE, parameters: { frameWidth: "760px" } },
+);
+
+/** Without Fibbers Bridge 0.11 the card names the sensor it needs. */
+export const DayBudgetMissing = story({ type: "custom:fibbers-day-budget" });
+
+/** "Almost good": the signals behind the verdict and what could be better. */
+export const MoneyHealth = bank({ type: "custom:fibbers-money-health" });
+
+/** "Good": every signal fine, no advice. */
+export const MoneyHealthGood = story(
+  { type: "custom:fibbers-money-health" },
+  { hass: HASS_HOUSEHOLD_CALM },
+);
+
+/** The savings account per month: net, or in and out. */
+export const SavingsHistory = bank({ type: "custom:fibbers-savings-history" });

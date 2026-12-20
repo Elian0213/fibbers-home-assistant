@@ -3,6 +3,7 @@
 
 import addFinance, {
   addFinanceBridge,
+  addHousehold,
   BANK_SERVICES,
   bankService,
   bankWs,
@@ -793,6 +794,7 @@ export function makeHass(flags = {}) {
   if (f.payday) S["input_boolean.salaris_verdeeld"].state = "off";
   if (f.extraIncome) S["input_boolean.vraag_extra_inkomen"].state = "on";
   if (f.financeBridge) addFinanceBridge(add);
+  if (f.financeBridge) addHousehold(add, f.household);
 
   // fibbers-bridge's ws commands: the Apple TV touch (`bridge`) and/or the bank API
   // (`financeBridge`), each advertised in `services.fibbers_bridge` when on.
@@ -906,3 +908,8 @@ export const HASS_FINANCE_MOMENTS = makeHass({
 // fibbers-bridge's bank API: its sensors plus a fake `fibbers_bridge/bank_*`
 // websocket over made-up transactions (today = 20 Dec 2026).
 export const HASS_FINANCE_BRIDGE = makeHass({ financeBridge: true });
+// The same with every household sensor fine: under budget, savings on track.
+export const HASS_HOUSEHOLD_CALM = makeHass({
+  financeBridge: true,
+  household: "calm",
+});
