@@ -31,9 +31,8 @@ let fullFailed = false;
 let fullFailAt = 0;
 const RETRY_MS = 1500;
 
-// HA loads a HACS plugin resource as a module (`import(url)`) — there is no
-// document.currentScript and no <script> element to derive a base from, so the two
-// dynamic branches this used to try were always dead. Use the conventional HACS
+// HA loads a HACS plugin resource as a module (`import(url)`), so there is no
+// document.currentScript or <script> element to derive a base from. Use the HACS
 // path, overridable for a manual /local/ copy or a differently-named HACS dir.
 function iconsUrl(): string {
   return (
@@ -44,8 +43,8 @@ function iconsUrl(): string {
 
 // Fetch the full Solar set once and cache it. On failure (404, dropped connection,
 // HA restarting mid-fetch) resolve to null and leave FULL null so the next miss can
-// retry — never resolve to `{}`, which used to be indistinguishable from a real
-// empty load and poisoned every non-core icon into a permanent question mark.
+// retry. Never resolve to `{}`: that would look like a successful empty load and
+// turn every non-core icon into a permanent question mark.
 function loadFull(): Promise<IconMap | null> {
   if (FULL) return Promise.resolve(FULL);
   if (fullPromise) return fullPromise;

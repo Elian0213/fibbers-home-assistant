@@ -1,10 +1,9 @@
 /**
  * check-i18n.mjs — fail the build if a card renders a hard-coded Dutch string.
  *
- * Part 1 of 0.6.0 moved every user-facing string into src/translations/*.json,
- * reached through `t(hl, key)`. This guard keeps it that way: it scans the string
- * literals in src/cards/*.js (comments stripped first) for a denylist of Dutch
- * words. A hit means a literal escaped translation — use `t(hl, "<card>.<key>")`
+ * User-facing strings live in src/translations/*.json, reached through
+ * `t(hl, key)`. This guard scans the string literals in src/cards/** (comments
+ * stripped first) for a denylist of Dutch words. A hit means a literal escaped translation — use `t(hl, "<card>.<key>")`
  * instead. The translation JSON itself is not scanned (it is Dutch by design).
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";
