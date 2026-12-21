@@ -129,7 +129,7 @@ export class FibbersAccounts extends FinanceCard<AccountsConfig> {
         )}"
         >${euros(hl, balance)}</span
       >
-      <span class="block truncate text-[13px] text-ink2">${sub}</span>`;
+      <span class="block text-[13px] text-ink2">${sub}</span>`;
   }
 
   private _account(a: AccountRef): TemplateResult {
