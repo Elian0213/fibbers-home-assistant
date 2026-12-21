@@ -480,6 +480,14 @@
         "until_period_end": "{per_day} per dag, {days} dagen lang, tot de periode eindigt op {date}.",
         "until_period_end_one": "{per_day} voor 1 dag, tot de periode eindigt op {date}.",
         "no_income_known": "Nog geen inkomen bekend, dus wat er over is wordt over de periode verdeeld."
+      },
+      "tiles": {
+        "on_accounts": "Nu op de rekeningen",
+        "coming_in": "Komt nog binnen",
+        "fixed_open": "Vaste lasten open",
+        "essentials": "Tot {date}: alleen het hoognodige.",
+        "income_in": "Het salaris van {person} komt over {count} dagen.",
+        "income_in_one": "Het salaris van {person} komt morgen."
       }
     },
     "health": {
@@ -596,6 +604,44 @@
       "none": "Nog geen transacties.",
       "no_match": "Geen transacties gevonden.",
       "no_accounts": "Voeg rekeningen toe aan de kaart: van elk een naam en de saldosensor."
+    },
+    "income": {
+      "title": "Inkomen deze periode",
+      "received": "{amount} binnen",
+      "to_come": "{amount} komt nog",
+      "kind": {
+        "salary": "Salaris {person}",
+        "allowance": "Toeslag {person}"
+      },
+      "state": {
+        "received": "Binnen",
+        "expected": "Verwacht",
+        "late": "Te laat"
+      },
+      "received_on": "binnen · {date}",
+      "expected_on": "verwacht {date}",
+      "expected_in": "Verwacht over {count} dagen",
+      "expected_in_one": "Verwacht morgen",
+      "late_on": "te laat · verwacht {date}",
+      "none": "Nog geen inkomen bekend."
+    },
+    "fixed_costs": {
+      "title": "Vaste lasten",
+      "paid_of": "{paid} van {total} betaald",
+      "filter": "Toon",
+      "filters": {
+        "open": "Nog te betalen",
+        "paid": "Betaald",
+        "all": "Alles"
+      },
+      "paid": "betaald",
+      "open": "open",
+      "none": "Nog geen vaste lasten bekend.",
+      "empty": {
+        "open": "Alles is betaald deze periode.",
+        "paid": "Nog niets betaald deze periode.",
+        "all": "Nog geen vaste lasten bekend."
+      }
     }
   }
 }

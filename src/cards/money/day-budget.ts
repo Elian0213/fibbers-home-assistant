@@ -8,10 +8,17 @@
  * card is wide the three figures sit side by side and the days are always
  * shown as seven columns.
  * ================================================================== */
-import { css, html, nothing, type TemplateResult } from "lit";
+import {
+  css,
+  html,
+  nothing,
+  type PropertyValues,
+  type TemplateResult,
+} from "lit";
 import { customElement, state } from "lit/decorators.js";
 
 import { formEditor } from "@core/editor";
+import { hassChanged } from "@shared/hass-gate";
 import { t } from "@shared/i18n";
 import { segmented } from "@shared/ui";
 import { cx, pressable } from "@shared/variants";
@@ -31,7 +38,13 @@ import {
   type SpentDay,
 } from "./day-budget-model";
 import { bankNotice } from "./bank-views";
-import { fmtEuro } from "./model";
+import {
+  essentialsNotice,
+  readFixedCosts,
+  readIncomes,
+  sumStates,
+} from "./household-money-model";
+import { fmtEuro, isoDay } from "./model";
 import { MoneyCard } from "./money-card";
 import { SensorCard, type SensorCardConfig } from "./sensor-card";
 import { sensorText } from "./sensor-text";
@@ -39,10 +52,23 @@ import { sensorText } from "./sensor-text";
 type Hl = HomeAssistant | undefined;
 type View = "coming" | "last";
 
+export interface DayBudgetConfig extends SensorCardConfig {
+  /** On the accounts, still coming in and fixed costs open, plus the
+   * "only the essentials" notice (default false). */
+  money_tiles?: boolean;
+  /** The balance sensors "On the accounts" adds up. */
+  accounts?: string[];
+}
+
 const SCHEMA = [
   {
     name: "entity",
     selector: { entity: { domain: "sensor" } },
+  },
+  { name: "money_tiles", selector: { boolean: {} } },
+  {
+    name: "accounts",
+    selector: { entity: { domain: "sensor", multiple: true } },
   },
 ];
 
@@ -65,9 +91,25 @@ const tile = (label: string, value: string, sub: string): TemplateResult =>
     <div class="truncate text-[12px] text-muted">${sub}</div>
   </div>`;
 
+/** A money tile: a label over a signed amount in its colour. */
+const moneyTile = (label: string, value: string, cls: string): TemplateResult =>
+  html`<div
+    class="grid content-start gap-0.5 rounded-[12px] bg-card2 px-3 py-2.5"
+  >
+    <div class="text-[12px] text-ink2">${label}</div>
+    <div
+      class="${cx(
+        "whitespace-nowrap text-[16px] font-semibold tabular-nums",
+        cls,
+      )}"
+    >
+      ${value}
+    </div>
+  </div>`;
+
 /** Left to spend today, from fibbers-bridge's household day budget. */
 @customElement("fibbers-day-budget")
-export class FibbersDayBudget extends SensorCard {
+export class FibbersDayBudget extends SensorCard<DayBudgetConfig> {
   protected readonly defaultEntity = "sensor.household_day_budget";
 
   protected readonly defaultIcon = "solar:wallet-money-bold-duotone";
@@ -79,8 +121,21 @@ export class FibbersDayBudget extends SensorCard {
 
   @state() private _view: View = "coming";
 
-  static getStubConfig(): SensorCardConfig {
+  static getStubConfig(): DayBudgetConfig {
     return { type: "custom:fibbers-day-budget" };
+  }
+
+  private _accounts(): string[] {
+    const a = this.config?.accounts;
+    return Array.isArray(a) ? a.filter((id) => typeof id === "string") : [];
+  }
+
+  /** The sensor and, with money tiles, the account balances. */
+  protected shouldUpdate(changed: PropertyValues): boolean {
+    return hassChanged(changed, this.hass, [
+      this.entityId(),
+      ...(this.config?.money_tiles ? this._accounts() : []),
+    ]);
   }
 
   static getConfigElement(): LovelaceCardEditor {
@@ -100,6 +155,11 @@ export class FibbersDayBudget extends SensorCard {
       }
       .panel.closed {
         display: none;
+      }
+      .money {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
+        gap: 8px;
       }
       .days {
         display: grid;
@@ -265,6 +325,65 @@ export class FibbersDayBudget extends SensorCard {
       </div>`;
   }
 
+  /** The "only the essentials" notice and the three money tiles. */
+  private _money(st: HassEntity): TemplateResult {
+    const hl = this.hass;
+    const today = isoDay(new Date());
+    const attrs = st.attributes;
+    const notice = essentialsNotice(attrs, today);
+    const incoming = readIncomes(attrs, today).toCome;
+    const open = readFixedCosts(attrs, today).openTotal;
+    const ids = this._accounts();
+    const onAccounts = ids.length ? sumStates(hl?.states ?? {}, ids) : null;
+    const P = `${PREFIX}.tiles`;
+    return html`${
+        notice
+          ? html`<div
+              class="flex items-start gap-3 rounded-[14px] border border-amberline bg-amberbg px-3.5 py-3"
+              role="status"
+            >
+              <fib-icon
+                class="mt-0.5 h-5 w-5 flex-none text-amber [--mdc-icon-size:20px]"
+                icon="solar:clock-circle-bold-duotone"
+                aria-hidden="true"
+              ></fib-icon>
+              <div class="text-[13px] leading-snug">
+                <div class="font-semibold text-ink">
+                  ${t(hl, `${P}.essentials`, { date: dayLabel(hl, notice.date) })}
+                </div>
+                <div class="text-ambertx">
+                  ${t(hl, `${P}.income_in`, {
+                    person: notice.person,
+                    count: notice.days,
+                  })}
+                </div>
+              </div>
+            </div>`
+          : nothing
+      }
+      <div class="money">
+        ${
+          onAccounts != null
+            ? moneyTile(
+                t(hl, `${P}.on_accounts`),
+                fmtEuro(hl, onAccounts),
+                "text-ink",
+              )
+            : nothing
+        }
+        ${moneyTile(
+          t(hl, `${P}.coming_in`),
+          incoming > 0 ? `+ ${fmtEuro(hl, incoming)}` : fmtEuro(hl, 0),
+          incoming > 0 ? "text-accent" : "text-ink",
+        )}
+        ${moneyTile(
+          t(hl, `${P}.fixed_open`),
+          open > 0 ? `− ${fmtEuro(hl, open)}` : fmtEuro(hl, 0),
+          open > 0 ? "text-amber" : "text-ink",
+        )}
+      </div>`;
+  }
+
   /** Today, tomorrow and the week, then the per-day view. */
   protected content(st: HassEntity): TemplateResult {
     const hl = this.hass;
@@ -279,6 +398,7 @@ export class FibbersDayBudget extends SensorCard {
           range(hl, m.week.start, m.week.end),
         )}
       </div>
+      ${this.config.money_tiles ? this._money(st) : nothing}
       <button
         type="button"
         class="${cx(

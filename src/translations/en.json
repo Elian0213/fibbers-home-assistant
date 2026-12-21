@@ -480,6 +480,14 @@
         "until_period_end": "{per_day} a day for {days} days, until the period ends on {date}.",
         "until_period_end_one": "{per_day} for 1 day, until the period ends on {date}.",
         "no_income_known": "No income is known yet, so what is left is spread over the period."
+      },
+      "tiles": {
+        "on_accounts": "On the accounts",
+        "coming_in": "Still coming in",
+        "fixed_open": "Fixed costs open",
+        "essentials": "Until {date}: only the essentials.",
+        "income_in": "{person}'s salary arrives in {count} days.",
+        "income_in_one": "{person}'s salary arrives tomorrow."
       }
     },
     "health": {
@@ -596,6 +604,44 @@
       "none": "No transactions yet.",
       "no_match": "No transactions match.",
       "no_accounts": "Add accounts to the card: a name and the balance sensor of each."
+    },
+    "income": {
+      "title": "Income this period",
+      "received": "{amount} received",
+      "to_come": "{amount} still to come",
+      "kind": {
+        "salary": "Salary {person}",
+        "allowance": "Allowance {person}"
+      },
+      "state": {
+        "received": "Received",
+        "expected": "Expected",
+        "late": "Late"
+      },
+      "received_on": "received {date}",
+      "expected_on": "expected {date}",
+      "expected_in": "Expected in {count} days",
+      "expected_in_one": "Expected tomorrow",
+      "late_on": "late · expected {date}",
+      "none": "No incomes known yet."
+    },
+    "fixed_costs": {
+      "title": "Fixed costs",
+      "paid_of": "{paid} of {total} paid",
+      "filter": "Show",
+      "filters": {
+        "open": "Still to pay",
+        "paid": "Paid",
+        "all": "All"
+      },
+      "paid": "paid",
+      "open": "open",
+      "none": "No fixed costs known yet.",
+      "empty": {
+        "open": "Everything is paid this period.",
+        "paid": "Nothing paid yet this period.",
+        "all": "No fixed costs known yet."
+      }
     }
   }
 }

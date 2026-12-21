@@ -32,6 +32,8 @@ import { FibbersBankBreakdown } from "./cards/money/bank-breakdown";
 import { FibbersBankPeriods } from "./cards/money/bank-periods";
 import { FibbersBudget } from "./cards/money/budget";
 import { FibbersDayBudget } from "./cards/money/day-budget";
+import { FibbersFixedCosts } from "./cards/money/fixed-costs";
+import { FibbersIncome } from "./cards/money/income";
 import { FibbersExpense } from "./cards/money/expense";
 import { FibbersGroceries } from "./cards/money/groceries";
 import { FibbersMoneyHealth } from "./cards/money/money-health";
@@ -307,6 +309,18 @@ const CARDS: CardEntry[] = [
     FibbersDayBudget,
     "Fibbers Day Budget",
     "What is left to spend today, tomorrow and the week from tomorrow, with the coming and the last week per day (needs fibbers-bridge 0.11).",
+  ],
+  [
+    "fibbers-income",
+    FibbersIncome,
+    "Fibbers Income",
+    "The incomes of this pay period: what came in, what is still expected and what is late, with the amounts and dates; compact shows only the summary (needs fibbers-bridge 0.11).",
+  ],
+  [
+    "fibbers-fixed-costs",
+    FibbersFixedCosts,
+    "Fibbers Fixed Costs",
+    "The fixed costs of this pay period: paid of the total, tabs for still to pay, paid and all, and each cost with whose it is and when it is expected (needs fibbers-bridge 0.11).",
   ],
   [
     "fibbers-week-budget",
