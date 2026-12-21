@@ -52,6 +52,7 @@ import { FibbersWhatIf } from "./cards/money/what-if";
 import "./cards/money/dialogs/bills";
 import "./cards/money/dialogs/category";
 import "./cards/money/dialogs/day";
+import "./cards/money/dialogs/payments";
 import "./cards/money/dialogs/why";
 import { FibbersRemote } from "./cards/media/remote";
 import { FibbersAlert } from "./cards/sensors/alert";

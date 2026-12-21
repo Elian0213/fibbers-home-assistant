@@ -639,6 +639,9 @@
       "amount": "{amount} this month",
       "none": "Nothing stood out in {month}.",
       "running": "This month is still running; it is compared once it is over."
+    },
+    "payments": {
+      "none": "No payments in this period."
     }
   }
 }

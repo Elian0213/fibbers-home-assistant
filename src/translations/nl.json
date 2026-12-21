@@ -639,6 +639,9 @@
       "amount": "{amount} deze maand",
       "none": "Niets viel op in {month}.",
       "running": "Deze maand loopt nog; hij wordt vergeleken als hij voorbij is."
+    },
+    "payments": {
+      "none": "Geen betalingen in deze periode."
     }
   }
 }
