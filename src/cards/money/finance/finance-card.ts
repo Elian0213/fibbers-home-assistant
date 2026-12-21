@@ -27,6 +27,7 @@ import type { HassEntity, HomeAssistant } from "@/types/home-assistant";
 import "@shared/icon";
 
 import { isUnauthorized, type BankCommand, type BankResult } from "../bank-api";
+import type { AccountRef } from "./bank-sensors";
 import {
   gridOptions,
   sensorProblem,
@@ -149,6 +150,29 @@ export abstract class FinanceCard<
     if (st.state === "unavailable")
       return this.error(t(hl, "common.not_available"), recheck);
     return fill(st);
+  }
+
+  /**
+   * The bank accounts, or the state to show instead: words when there are
+   * none, an error naming a sensor that isn't there, and loading until the
+   * bridge's first bank read after Home Assistant started.
+   */
+  protected withAccounts(
+    accounts: AccountRef[],
+    fill: () => TemplateResult,
+  ): TemplateResult {
+    const hl = this.hass;
+    if (!hl) return this.loading();
+    if (!accounts.length) return this.empty(t(hl, "money.accounts.none"));
+    const gone = accounts.find((a) => !hl.states[a.entity]);
+    if (gone)
+      return this.error(
+        t(hl, "money.state.missing", { entity: gone.entity }),
+        () => this.requestUpdate(),
+      );
+    if (accounts.every((a) => hl.states[a.entity].state === "unknown"))
+      return this.loading();
+    return fill();
   }
 
   /**

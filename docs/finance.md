@@ -71,7 +71,7 @@ there (`fibbers_bridge.bank_query` exists); without it, nothing changes.
 
 | Column | Cards |
 | --- | --- |
-| Left | `fibbers-expense`, `fibbers-accounts` (last 8 transactions; on a phone at the bottom) |
+| Left | `fibbers-expense`, `fibbers-accounts` (on a phone at the bottom) |
 | Right | `fibbers-goal` (full), `fibbers-category-list`: last month per category against usual |
 | Across | `fibbers-bank-periods` (6 periods), `fibbers-savings-forecast`, `fibbers-agreements` (with `rows`) |
 
@@ -110,10 +110,13 @@ month's payments (shops and payments need an admin user).
 per day (red above the daily budget the running period started with) and saved.
 `count` 1–13, default 6.
 
-**`fibbers-accounts`**: balances per bank, the radio group that picks the
-savings-goal account (`bank_set_savings_account`), and the latest transactions
-per day with an account filter. `limit` (default 20), `show_accounts` and
-`show_transactions` (both default `true`).
+**`fibbers-accounts`**: what is on each account? A tile per bank account with
+its balance, from the bridge's balance sensors; a tile opens that account's
+payments. `accounts` names them (`[{ name, entity }]`; default every balance
+sensor), `savings` is the savings sensor (default `sensor.household_savings`,
+`false` to leave it out). The savings-goal account is picked with the bridge's
+`fibbers_bridge.bank_set_savings_account` action; `limit`, `show_accounts` and
+`show_transactions` are ignored.
 
 ```yaml
 type: custom:fibbers-category-list

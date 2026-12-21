@@ -140,6 +140,3 @@ export const PeriodsWithoutBridge = story({
 
 /** Salary-to-salary periods: income, fixed, variable, per day and saved. */
 export const Periods = bank({ type: "custom:fibbers-bank-periods" });
-
-/** Balances, the savings account of the goal, and the latest transactions. */
-export const Accounts = bank({ type: "custom:fibbers-accounts", limit: 12 });

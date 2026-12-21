@@ -221,7 +221,6 @@ const ACCOUNTS = [
     linked: false,
   },
 ];
-let savingsGoalAccount = "savings_9012";
 
 const parseIso = (s) => {
   const [y, m, d] = s.split("-").map(Number);
@@ -589,72 +588,10 @@ function bankBudget(o = {}) {
   };
 }
 
-// ---- bank_transactions / bank_accounts ---------------------------------------
-
-// What a bank_transactions item looks like since Fibbers Bridge 0.10.
-const ITEM_KIND = {
-  spend: "expense",
-  refund: "expense",
-  own: "transfer",
-  savings: "transfer",
-  salary: "income",
-  extra_income: "income",
-};
-
-const publicTx = (t) => ({
-  id: `${t.date}-${t.time}-${t.shop}-${t.amount}`,
-  date: t.date,
-  time: t.time,
-  amount: t.amount,
-  currency: "EUR",
-  title: t.shop,
-  counterparty: t.shop,
-  description: t.description,
-  note: null,
-  category: t.category,
-  category_label: null,
-  category_source: t.category ? "rule" : null,
-  kind: ITEM_KIND[t.kind],
-  transfer_account: null,
-  pending: false,
-  account: t.account_name,
-});
-
-const bankTransactions = (q = {}) => {
-  const rows = TXS.filter(
-    (t) =>
-      (!q.start_date || t.date >= q.start_date) &&
-      (!q.end_date || t.date <= q.end_date) &&
-      (!q.account || matchesAccount(t, [q.account])),
-  );
-  const limit = q.limit || 50;
-  return {
-    transactions: rows.slice(0, limit).map(publicTx),
-    has_more: rows.length > limit,
-  };
-};
-
-const bankAccounts = () => ({
-  banks: [
-    {
-      entry_id: "demo_bank_entry",
-      bank: "Voorbeeldbank",
-      accounts: ACCOUNTS.map((a) => ({
-        ...a,
-        currency: a.balance == null ? null : "EUR",
-        savings_goal: a.key === savingsGoalAccount,
-      })),
-      last_sync: LAST_SYNC,
-    },
-  ],
-});
-
 const BANK_WS = {
   bank_query: bankQuery,
   bank_budget: bankBudget,
   bank_periods: bankPeriods,
-  bank_transactions: bankTransactions,
-  bank_accounts: bankAccounts,
 };
 
 /** `hass.services.fibbers_bridge` entries of the bank API (what cards feature-detect). */
@@ -685,7 +622,6 @@ export function bankWs(msg) {
 
 /** The bank services, changing the fake data the way the bridge would. */
 export function bankService(service, data = {}) {
-  if (service === "bank_set_savings_account") savingsGoalAccount = data.account;
   if (service === "bank_add_rule" && data.keyword) {
     const kw = String(data.keyword).toLowerCase();
     TXS.forEach((t) => {

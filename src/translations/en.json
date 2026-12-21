@@ -357,25 +357,6 @@
         "per_day": "Per day",
         "saved": "Saved"
       }
-    },
-    "accounts": {
-      "title": "Accounts",
-      "unlinked": "not linked",
-      "goal_account": "Savings account for the goal",
-      "goal_hint": "This account's balance counts as your savings for the goal.",
-      "goal_saved": "{name} is now the savings account for the goal",
-      "transactions": "Latest transactions",
-      "all": "All",
-      "filter": "Account",
-      "no_transactions": "No transactions.",
-      "spent": "spent",
-      "today": "Today",
-      "yesterday": "Yesterday",
-      "kind": {
-        "income": "Income",
-        "transfer": "Own account",
-        "reimbursement": "Reimbursement"
-      }
     }
   },
   "money": {
@@ -629,6 +610,19 @@
       "why": "{amount} in {count} payments, no category yet.",
       "pick": "Pick a category",
       "none": "Nothing to ask: every payment of the last three months has a category."
+    },
+    "accounts": {
+      "title": "What is on each account?",
+      "none": "No bank accounts found. Name them under `accounts`.",
+      "payments": "Payments",
+      "savings": "Savings",
+      "savings_count": "Goal account, {count} savings accounts",
+      "type": {
+        "CACC": "Current account",
+        "SVGS": "Savings account",
+        "CARD": "Card account",
+        "other": "Account"
+      }
     }
   }
 }

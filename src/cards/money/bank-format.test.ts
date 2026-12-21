@@ -3,7 +3,6 @@ import { describe, expect, test } from "bun:test";
 import {
   addDays,
   bridgeToday,
-  dayHeading,
   dayLabel,
   daysBetween,
   maskAccount,
@@ -21,15 +20,8 @@ describe("bank-format", () => {
     expect(monthStart("2026-12-20", 1)).toBe("2027-01-01");
   });
 
-  test("day headers: today, yesterday, else the date", () => {
+  test("day labels in the reader's language", () => {
     expect(dayLabel(nl, "2026-12-20")).toBe("zo 20 dec");
-    expect(dayHeading(nl, "2026-12-20", "2026-12-20")).toBe(
-      "Vandaag · zo 20 dec",
-    );
-    expect(dayHeading(nl, "2026-12-19", "2026-12-20")).toBe(
-      "Gisteren · za 19 dec",
-    );
-    expect(dayHeading(nl, "2026-12-17", "2026-12-20")).toBe("do 17 dec");
   });
 
   test("account keys show their last four digits", () => {

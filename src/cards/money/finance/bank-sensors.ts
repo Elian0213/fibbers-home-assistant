@@ -48,3 +48,47 @@ export function bankSensors(
     : Object.keys(hass.states).filter((id) => ENGLISH_ID[key].test(id));
   return ids.filter((id) => id in hass.states).sort();
 }
+
+/** The name of the device (the bank) an entity belongs to, or "". */
+export function deviceName(hass: Registries | undefined, id: string): string {
+  const device = hass?.devices?.[hass.entities?.[id]?.device_id ?? ""];
+  return device?.name_by_user || device?.name || "";
+}
+
+/** A bank account the cards show: its name and its balance sensor. */
+export interface AccountRef {
+  name: string;
+  entity: string;
+}
+
+const isRef = (a: unknown): a is AccountRef =>
+  !!a &&
+  typeof a === "object" &&
+  typeof (a as AccountRef).entity === "string" &&
+  typeof (a as AccountRef).name === "string";
+
+/**
+ * The accounts a card shows: the configured ones, or else every balance
+ * sensor of the bridge, named as Home Assistant names it without the bank
+ * in front ("Joint balance").
+ */
+export function accountRefs(
+  hass: Registries | undefined,
+  configured: unknown,
+): AccountRef[] {
+  if (Array.isArray(configured) && configured.length)
+    return configured.filter(isRef);
+  return bankSensors(hass, "balance").map((entity) => {
+    const st = hass?.states[entity] as
+      { attributes?: { friendly_name?: string } } | undefined;
+    const full = st?.attributes?.friendly_name || entity;
+    const bank = deviceName(hass, entity);
+    return {
+      entity,
+      name:
+        bank && full.startsWith(`${bank} `)
+          ? full.slice(bank.length + 1)
+          : full,
+    };
+  });
+}

@@ -357,25 +357,6 @@
         "per_day": "Per dag",
         "saved": "Gespaard"
       }
-    },
-    "accounts": {
-      "title": "Rekeningen",
-      "unlinked": "niet gekoppeld",
-      "goal_account": "Spaarrekening voor het spaardoel",
-      "goal_hint": "Het saldo van deze rekening telt als je spaargeld voor het doel.",
-      "goal_saved": "{name} is nu de spaarrekening voor het doel",
-      "transactions": "Laatste transacties",
-      "all": "Alle",
-      "filter": "Rekening",
-      "no_transactions": "Geen transacties.",
-      "spent": "uitgegeven",
-      "today": "Vandaag",
-      "yesterday": "Gisteren",
-      "kind": {
-        "income": "Inkomen",
-        "transfer": "Eigen rekening",
-        "reimbursement": "Terugbetaling"
-      }
     }
   },
   "money": {
@@ -629,6 +610,19 @@
       "why": "{amount} in {count} betalingen, nog zonder categorie.",
       "pick": "Kies een categorie",
       "none": "Niets te vragen: elke betaling van de afgelopen drie maanden heeft een categorie."
+    },
+    "accounts": {
+      "title": "Wat staat er op elke rekening?",
+      "none": "Geen bankrekeningen gevonden. Noem ze onder `accounts`.",
+      "payments": "Betalingen",
+      "savings": "Sparen",
+      "savings_count": "Doelrekening, {count} spaarrekeningen",
+      "type": {
+        "CACC": "Betaalrekening",
+        "SVGS": "Spaarrekening",
+        "CARD": "Creditcard",
+        "other": "Rekening"
+      }
     }
   }
 }

@@ -3,7 +3,7 @@
  * are "YYYY-MM-DD" local days; they are parsed at noon so a DST switch never
  * moves them to another day.
  * ================================================================== */
-import { langOf, t } from "@shared/i18n";
+import { langOf } from "@shared/i18n";
 
 import type { BankPeriodInfo } from "./bank-api";
 import { isoDay } from "./model";
@@ -66,15 +66,6 @@ export const monthLabel = (hl: unknown, ym: string): string =>
   parseDay(`${ym}-01`)
     .toLocaleDateString(langOf(hl), { month: "short", year: "numeric" })
     .replace(/\./g, "");
-
-/** A day header: "Vandaag · zo 20 dec", "Gisteren · za 19 dec" or "vr 18 dec". */
-export function dayHeading(hl: unknown, iso: string, today: string): string {
-  const label = dayLabel(hl, iso);
-  const ago = daysBetween(iso, today);
-  if (ago === 0) return `${t(hl, "finance.accounts.today")} · ${label}`;
-  if (ago === 1) return `${t(hl, "finance.accounts.yesterday")} · ${label}`;
-  return label;
-}
 
 /** "checking_1234" or "NL00BANK0001234" → "···1234"; other keys unchanged. */
 export const maskAccount = (key: string): string => {

@@ -124,7 +124,7 @@ a savings goal, the agreements you made, and a way to log a cash expense. Setup 
     each category's shops and months, the month-by-month table and the payments
     (`fibbers-bank-breakdown` still works and shows this card).
   - `fibbers-bank-periods`: income, fixed, variable and saved per salary period.
-  - `fibbers-accounts`: balances per account and the latest transactions.
+  - `fibbers-accounts`: the balance of each account and the savings; a tile opens its payments.
 
 ## Fibbers Bridge (optional)
 

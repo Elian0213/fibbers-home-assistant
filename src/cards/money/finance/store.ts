@@ -156,10 +156,6 @@ async function bridgeService(
   invalidate();
 }
 
-/** Make `account` (an account key) the savings-goal account. */
-export const setSavingsAccount = (hass: HomeAssistant, account: string) =>
-  bridgeService(hass, "bank_set_savings_account", { account });
-
 /** Teach the bridge that `keyword` in a payee means `category`. */
 export const addBankRule = (
   hass: HomeAssistant,

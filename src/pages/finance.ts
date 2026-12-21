@@ -70,12 +70,7 @@ const LAYOUT: Slot[] = [
 // With the bank API: the summary left, the detail right, history across.
 const BANK_LAYOUT: Slot[] = [
   { tag: "fibbers-expense", side: "a" },
-  {
-    tag: "fibbers-accounts",
-    side: "a",
-    late: true,
-    config: { limit: 8, show_accounts: true, show_transactions: true },
-  },
+  { tag: "fibbers-accounts", side: "a", late: true },
   { tag: "fibbers-goal", side: "b", config: { variant: "full" } },
   { tag: "fibbers-category-list", side: "b" },
   { tag: "fibbers-bank-periods", side: "full", config: { count: 6 } },
