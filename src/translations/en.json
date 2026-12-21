@@ -580,6 +580,14 @@
       "above": "{amount} above the goal",
       "short": "{amount} short of the goal",
       "exact": "Exactly on the goal"
+    },
+    "period": {
+      "title": "What does a normal pay period leave?",
+      "from": "from {date}",
+      "comes_in": "Comes in",
+      "bills": "Bills",
+      "savings": "To savings",
+      "free": "Free to spend"
     }
   }
 }

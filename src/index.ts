@@ -42,6 +42,7 @@ import { FibbersGoal } from "./cards/money/goal";
 import { FibbersIncome } from "./cards/money/income";
 import { FibbersMoneyFlow } from "./cards/money/money-flow";
 import { FibbersNextSteps } from "./cards/money/next-steps";
+import { FibbersPeriodMath } from "./cards/money/period-math";
 import { FibbersToday } from "./cards/money/today";
 import { FibbersTransferPlan } from "./cards/money/transfer-plan";
 import { FibbersWhatIf } from "./cards/money/what-if";
@@ -372,6 +373,12 @@ const CARDS: CardEntry[] = [
     FibbersWhatIf,
     "Fibbers What If",
     "What if we spend more or less? Slide over a few daily amounts and see where the savings end on the goal date (needs fibbers-bridge 0.10, admin only).",
+  ],
+  [
+    "fibbers-period-math",
+    FibbersPeriodMath,
+    "Fibbers Period Math",
+    "What does a normal pay period leave? What comes in, what bills and savings take, and what is free; parts Fibbers Bridge does not report yet say so (needs fibbers-bridge 0.10).",
   ],
 ];
 

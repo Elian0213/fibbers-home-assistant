@@ -580,6 +580,14 @@
       "above": "{amount} boven het doel",
       "short": "{amount} onder het doel",
       "exact": "Precies op het doel"
+    },
+    "period": {
+      "title": "Wat houden we over in een gewone periode?",
+      "from": "vanaf {date}",
+      "comes_in": "Komt binnen",
+      "bills": "Rekeningen",
+      "savings": "Naar sparen",
+      "free": "Vrij te besteden"
     }
   }
 }
