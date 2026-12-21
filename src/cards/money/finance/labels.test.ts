@@ -52,6 +52,19 @@ describe("messages", () => {
     expect(messageText("nl", "explanation", m)).toContain("Sam");
   });
 
+  test("a negative amount went over: its own sentence, no sign", () => {
+    const m = (amount: number) => ({
+      key: "carried_over",
+      params: { amount, per_day: 77, days: 3, date: "2031-12-24" },
+    });
+    expect(messageText("en", "explanation", m(-32))).toBe(
+      "Yesterday went €32 over, so the coming 3 days share that: €77 a day until 24 Dec.",
+    );
+    expect(messageText("en", "explanation", m(32))).toContain(
+      "€32 was left over",
+    );
+  });
+
   test("an unknown key shows as words and warns once", () => {
     const m = { key: "brand_new_reason" };
     expect(messageText("en", "explanation", m)).toBe("Brand new reason");

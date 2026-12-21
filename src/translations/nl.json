@@ -379,7 +379,9 @@
       "carried_over": "Er bleef {amount} over; dat gaat naar de komende {days} dagen: {per_day} per dag tot {date}.",
       "carried_over_one": "Er bleef {amount} over; dat gaat naar morgen: {per_day} tot {date}.",
       "holiday": "{name} komt eraan: {per_day} per dag, {days} dagen lang, tot {date}.",
-      "tight": "Het is krap: {per_day} per dag, {days} dagen lang, tot {date}."
+      "tight": "Het is krap: {per_day} per dag, {days} dagen lang, tot {date}.",
+      "carried_over_negative": "Gisteren ging {amount} over het budget, dus de komende {days} dagen delen dat: {per_day} per dag tot {date}.",
+      "carried_over_negative_one": "Gisteren ging {amount} over het budget, dus morgen is er minder: {per_day} tot {date}."
     },
     "day_note": {
       "income_expected": "Inkomen {person}",
@@ -393,7 +395,7 @@
       "more": "Meer laden"
     },
     "today": {
-      "title": "Vandaag nog te besteden",
+      "title": "Hoeveel kunnen we vandaag uitgeven?",
       "meter": "Uitgegeven van het budget van vandaag",
       "spent_of": "{spent} van de {budget} van vandaag is uitgegeven.",
       "over": "Vandaag is {amount} over het budget.",

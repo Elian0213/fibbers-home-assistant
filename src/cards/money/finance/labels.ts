@@ -87,6 +87,14 @@ export function messageText(
   part?: string,
 ): string {
   const path = `money.${group}.${key}${part ? `.${part}` : ""}`;
+  // A negative amount is money that went over: its own sentence, the
+  // amount without its sign.
+  const amount = Number(params?.amount);
+  if (amount < 0) {
+    const over = `${path}_negative`;
+    const text = t(hl, over, formatParams(hl, { ...params, amount: -amount }));
+    if (text !== over) return text;
+  }
   const text = t(hl, path, formatParams(hl, params));
   if (text !== path) return text;
   warnUnknown(group, key);

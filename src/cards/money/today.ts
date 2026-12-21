@@ -30,7 +30,7 @@ const SCHEMA = [{ name: "entity", selector: { entity: { domain: "sensor" } } }];
 // The strip's bars, in px: the tallest day fills the track.
 const BAR_PX = 84;
 
-/** Left to spend today and the coming week. */
+/** How much can be spent today, and the coming week. */
 @customElement("fibbers-today")
 export class FibbersToday extends FinanceCard {
   protected readonly grid = { rows: 5 };

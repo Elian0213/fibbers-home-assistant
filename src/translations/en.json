@@ -379,7 +379,9 @@
       "carried_over": "{amount} was left over and is shared over the coming {days} days: {per_day} a day until {date}.",
       "carried_over_one": "{amount} was left over and goes to tomorrow: {per_day} until {date}.",
       "holiday": "{name} is coming up: {per_day} a day for {days} days, until {date}.",
-      "tight": "Money is tight: {per_day} a day for {days} days, until {date}."
+      "tight": "Money is tight: {per_day} a day for {days} days, until {date}.",
+      "carried_over_negative": "Yesterday went {amount} over, so the coming {days} days share that: {per_day} a day until {date}.",
+      "carried_over_negative_one": "Yesterday went {amount} over, so tomorrow has less: {per_day} until {date}."
     },
     "day_note": {
       "income_expected": "{person}'s income",
@@ -393,7 +395,7 @@
       "more": "Load more"
     },
     "today": {
-      "title": "Left to spend today",
+      "title": "How much can we spend today?",
       "meter": "Spent of today's budget",
       "spent_of": "{spent} of today's {budget} is spent.",
       "over": "Today is {amount} over budget.",
