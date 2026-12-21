@@ -6,12 +6,18 @@
 import { html, type TemplateResult } from "lit";
 import { state } from "lit/decorators.js";
 
-import { openModal } from "@core/body-sheet";
+import { closeModal, openModal } from "@core/body-sheet";
 import { inEditor } from "@core/in-editor";
 import { t } from "@shared/i18n";
 import type { HomeAssistant } from "@/types/home-assistant";
 
-import { dialogCard, page, type DialogKind, type DialogSpec } from "./dialog";
+import {
+  dialogCard,
+  page,
+  type DialogKind,
+  type DialogSpec,
+  type OpenDialog,
+} from "./dialog";
 import { FinanceCard, type FinanceCardConfig } from "./finance-card";
 import type { GridSize } from "./grid";
 import { actionButton } from "./parts";
@@ -27,18 +33,29 @@ export function openFinanceDialog(
   { title, subtitle, params, wide }: DialogSpec,
 ): void {
   if (!opener.hass || inEditor(opener)) return;
+  // The body knows how it was opened, so a dialog opened over it can
+  // reopen it on the way back.
+  const dialog: OpenDialog = { kind, title, subtitle, params, wide };
   openModal({
     title,
     subtitle,
-    cards: [dialogCard(kind, params)],
+    cards: [dialogCard(kind, { ...params, dialog })],
     hass: opener.hass,
     wide,
   });
 }
 
+/** Config keys every dialog body gets. */
+export interface DialogBodyConfig extends FinanceCardConfig {
+  /** How this dialog was opened. */
+  dialog?: OpenDialog;
+  /** The dialog this one was opened over, to go back to. */
+  back?: OpenDialog;
+}
+
 /** Base of a dialog body: a finance card drawn without its own surface. */
 export abstract class DialogBody<
-  C extends FinanceCardConfig = FinanceCardConfig,
+  C extends DialogBodyConfig = DialogBodyConfig,
 > extends FinanceCard<C> {
   // A dialog grows with its content; this only sizes the loading state.
   protected readonly grid: GridSize = { columns: 12, rows: 4 };
@@ -65,6 +82,24 @@ export abstract class DialogBody<
           </div>`
         : ""
     }`;
+  }
+
+  /**
+   * Open `kind` over this dialog: the one exception to "one level deep".
+   * It comes back here when it is done.
+   */
+  protected openOver(kind: DialogKind, spec: DialogSpec): void {
+    openFinanceDialog(this, kind, {
+      ...spec,
+      params: { ...spec.params, back: this.config.dialog },
+    });
+  }
+
+  /** Back to the dialog this one was opened over, or else close. */
+  protected done(): void {
+    const { back } = this.config;
+    if (back) openFinanceDialog(this, back.kind, back);
+    else closeModal();
   }
 
   render(): TemplateResult {

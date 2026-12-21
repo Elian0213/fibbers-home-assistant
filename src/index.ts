@@ -51,6 +51,7 @@ import { FibbersTransferPlan } from "./cards/money/transfer-plan";
 import { FibbersWhatIf } from "./cards/money/what-if";
 import "./cards/money/dialogs/bills";
 import "./cards/money/dialogs/category";
+import "./cards/money/dialogs/change-category";
 import "./cards/money/dialogs/day";
 import "./cards/money/dialogs/month-table";
 import "./cards/money/dialogs/payments";

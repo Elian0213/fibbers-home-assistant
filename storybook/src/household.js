@@ -183,6 +183,14 @@ const registry = (id) => {
   };
 };
 
+/** The bank read at another time: the store's cache starts over. */
+export const READ_LATER = {
+  "sensor.examplebank_last_sync": [
+    "2031-03-03T09:15:00+00:00",
+    { friendly_name: "Example Bank Last sync", device_class: "timestamp" },
+  ],
+};
+
 const SENSORS = {
   ...BANK_SENSORS,
   "sensor.household_day_budget": () => ["26", dayBudgetAttrs()],
@@ -239,9 +247,12 @@ export function householdHass(patch = {}) {
   };
 }
 
-/** A household whose bridge answers every websocket call with `send`. */
-export function socketHass(send) {
-  const hass = householdHass();
+/**
+ * A household whose bridge answers every websocket call with `send`.
+ * `patch` as for householdHass.
+ */
+export function socketHass(send, patch = {}) {
+  const hass = householdHass(patch);
   return {
     ...hass,
     connection: { ...hass.connection, sendMessagePromise: send },

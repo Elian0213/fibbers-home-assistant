@@ -4,8 +4,11 @@
  * filters, the search box, several accounts as one list and the items a
  * balance sensor carries in `recent_transactions`.
  * ================================================================== */
+import { t } from "@shared/i18n";
+
 import type { TxItem, TxKind } from "../bank-api";
 import { isDay, list, obj, str } from "./attrs";
+import type { DialogSpec } from "./dialog";
 
 /** The filter chips: everything, money out, money in, moves between own accounts. */
 export const PAYMENT_FILTERS = ["all", "out", "in", "transfers"] as const;
@@ -66,3 +69,25 @@ function readTx(v: unknown): TxItem | null {
 
 /** A balance sensor's `recent_transactions`, malformed items dropped. */
 export const readTxItems = (v: unknown): TxItem[] => list(v, readTx);
+
+/** Whether a payment's category can be changed here: money out, by an admin. */
+export const canChange = (
+  hass: { user?: { is_admin?: boolean } } | undefined,
+  tx: TxItem,
+): boolean => !!hass?.user?.is_admin && tx.kind === "expense";
+
+/** The change-category dialog for one payment. */
+export const changeCategory = (hl: unknown, tx: TxItem): DialogSpec => ({
+  title: t(hl, "money.change.title"),
+  subtitle: tx.category_label
+    ? t(hl, "money.change.now", { category: tx.category_label })
+    : undefined,
+  params: {
+    shop: tx.counterparty || tx.title,
+    transaction_id: tx.id,
+    date: tx.date,
+    account: tx.account,
+    amount: tx.amount,
+    category: tx.category,
+  },
+});

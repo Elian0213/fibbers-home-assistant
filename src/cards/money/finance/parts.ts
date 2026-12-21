@@ -105,7 +105,7 @@ export const listRow = (
   tone: Tone = "plain",
   sub = "",
 ): TemplateResult =>
-  html`<div
+  html`<span
     class="flex items-center gap-3 border-b border-line py-2.5 last:border-b-0"
   >
     <span class="min-w-0 flex-1">
@@ -118,7 +118,7 @@ export const listRow = (
       class="${cx("text-[15px] font-semibold tabular-nums", TONE[tone].text)}"
       >${value}</span
     >
-  </div>`;
+  </span>`;
 
 /** A row of a dated list: the date, a title (and who), an amount right. */
 export const datedRow = (
@@ -128,7 +128,7 @@ export const datedRow = (
   tone: Tone = "plain",
   sub = "",
 ): TemplateResult =>
-  html`<div
+  html`<span
     class="flex items-center gap-3 border-b border-line py-2.5 last:border-b-0"
   >
     <span class="w-14 shrink-0 text-[13.5px] text-ink2">${date}</span>
@@ -142,7 +142,7 @@ export const datedRow = (
       class="${cx("text-[15px] font-semibold tabular-nums", TONE[tone].text)}"
       >${value}</span
     >
-  </div>`;
+  </span>`;
 
 const PAYMENT_TONE: Record<TxKind, Tone> = {
   expense: "plain",
@@ -160,21 +160,40 @@ export const paymentWhat = (hl: unknown, tx: TxItem): string =>
 /**
  * One payment: its name; the time, what it was and the account under it;
  * the amount in cents, money in green and moves in blue. `dated` puts the
- * day in front, for a list without day headings.
+ * day in front, for a list without day headings; `onTap` makes the row a
+ * button that changes its category.
  */
 export function paymentRow(
   hl: unknown,
   tx: TxItem,
-  dated = false,
+  { dated = false, onTap }: { dated?: boolean; onTap?: () => void } = {},
 ): TemplateResult {
-  const sub = [tx.time, paymentWhat(hl, tx), tx.account]
+  const sub = [
+    tx.time,
+    paymentWhat(hl, tx),
+    tx.account,
+    onTap && t(hl, "money.payments.change"),
+  ]
     .filter(Boolean)
     .join(" · ");
   const amount = signedEuros(hl, tx.amount, true);
   const tone = PAYMENT_TONE[tx.kind];
-  return dated
+  const row = dated
     ? datedRow(shortDate(hl, tx.date), tx.title, amount, tone, sub)
     : listRow(tx.title, amount, tone, sub);
+  return onTap
+    ? html`<button
+        type="button"
+        class="${cx(
+          // The row inside is its button's last child and drops its rule.
+          "block w-full border-b border-line text-left last:border-b-0",
+          pressable({ hover: "bright" }),
+        )}"
+        @click=${onTap}
+      >
+        ${row}
+      </button>`
+    : row;
 }
 
 /**

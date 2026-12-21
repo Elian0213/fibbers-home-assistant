@@ -3,6 +3,8 @@ import { describe, expect, test } from "bun:test";
 import type { TxItem } from "../bank-api";
 import {
   byFilter,
+  canChange,
+  changeCategory,
   firstOfDay,
   newestFirst,
   readTxItems,
@@ -96,5 +98,27 @@ describe("lists", () => {
     expect(items.map((t) => t.id)).toEqual(["a"]);
     expect(items[0].title).toBe("Fresh Corner");
     expect(readTxItems("none")).toEqual([]);
+  });
+});
+
+describe("changing a category", () => {
+  const admin = { user: { is_admin: true } };
+
+  test("money out, by an admin", () => {
+    expect(canChange(admin, tx({}))).toBe(true);
+    expect(canChange(admin, tx({ kind: "income" }))).toBe(false);
+    expect(canChange({ user: { is_admin: false } }, tx({}))).toBe(false);
+    expect(canChange(undefined, tx({}))).toBe(false);
+  });
+
+  test("the dialog gets the payment and its shop", () => {
+    expect(changeCategory(undefined, tx({ id: "p1" })).params).toEqual({
+      shop: "Fresh Corner",
+      transaction_id: "p1",
+      date: "2031-02-10",
+      account: "Joint",
+      amount: -11.36,
+      category: "groceries",
+    });
   });
 });

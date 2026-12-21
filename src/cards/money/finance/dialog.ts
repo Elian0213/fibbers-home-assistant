@@ -31,6 +31,11 @@ export interface DialogSpec {
   wide?: boolean;
 }
 
+/** An open dialog: which body, and what it was opened with. */
+export interface OpenDialog extends DialogSpec {
+  kind: DialogKind;
+}
+
 /** The card config the dialog builds its body from. */
 export const dialogCard = (
   kind: DialogKind,

@@ -594,7 +594,8 @@
         "reimbursement": "Refund",
         "transfer": "Transfer"
       },
-      "no_category": "No category yet"
+      "no_category": "No category yet",
+      "change": "tap to change"
     },
     "table": {
       "caption": "Spending per category per month, with the usual month",
@@ -610,6 +611,17 @@
       "fewer": "Only the largest",
       "table": "Month-by-month table",
       "payments": "All payments"
+    },
+    "change": {
+      "legend": "Category",
+      "everywhere": "Use this for every payment at {shop}",
+      "rule": "Every payment at {shop} gets this category from now on.",
+      "cancel": "Cancel",
+      "save": "Save",
+      "saving": "Saving…",
+      "saved": "Category saved",
+      "title": "Change category",
+      "now": "Now: {category}"
     }
   }
 }

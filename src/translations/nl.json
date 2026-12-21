@@ -594,7 +594,8 @@
         "reimbursement": "Terugbetaling",
         "transfer": "Overboeking"
       },
-      "no_category": "Nog geen categorie"
+      "no_category": "Nog geen categorie",
+      "change": "tik om te wijzigen"
     },
     "table": {
       "caption": "Uitgaven per categorie per maand, met de normale maand",
@@ -610,6 +611,17 @@
       "fewer": "Alleen de grootste",
       "table": "Tabel per maand",
       "payments": "Alle betalingen"
+    },
+    "change": {
+      "legend": "Categorie",
+      "everywhere": "Gebruik dit voor elke betaling bij {shop}",
+      "rule": "Elke betaling bij {shop} krijgt vanaf nu deze categorie.",
+      "cancel": "Annuleren",
+      "save": "Opslaan",
+      "saving": "Opslaan…",
+      "saved": "Categorie opgeslagen",
+      "title": "Categorie wijzigen",
+      "now": "Nu: {category}"
     }
   }
 }

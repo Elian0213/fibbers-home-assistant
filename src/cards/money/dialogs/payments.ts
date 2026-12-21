@@ -13,12 +13,13 @@ import { t } from "@shared/i18n";
 import { segmented } from "@shared/ui";
 
 import type { BankRequest } from "../bank-api";
-import { DialogBody } from "../finance/dialog-body";
-import type { FinanceCardConfig } from "../finance/finance-card";
+import { DialogBody, type DialogBodyConfig } from "../finance/dialog-body";
 import { day } from "../finance/format";
 import { paymentRow } from "../finance/parts";
 import {
   byFilter,
+  canChange,
+  changeCategory,
   firstOfDay,
   newestFirst,
   PAYMENT_FILTERS,
@@ -26,7 +27,7 @@ import {
 } from "../finance/payments";
 import { BridgeQuery } from "../finance/store";
 
-export interface PaymentsDialogConfig extends FinanceCardConfig {
+export interface PaymentsDialogConfig extends DialogBodyConfig {
   /** These accounts' payments: their balance sensors. */
   accounts?: string[];
   /** Or every payment from `start` to `end`… */
@@ -112,7 +113,15 @@ export class FibbersFinancePayments extends DialogBody<PaymentsDialogConfig> {
                           ${day(hl, tx.date)}
                         </h3>`
                       : ""
-                  }${paymentRow(hl, tx)}`,
+                  }${paymentRow(hl, tx, {
+                    onTap: canChange(this.hass, tx)
+                      ? () =>
+                          this.openOver(
+                            "change-category",
+                            changeCategory(hl, tx),
+                          )
+                      : undefined,
+                  })}`,
               )}
             </div>`
           : html`<p class="m-0 py-3 text-[14px] text-ink2">
