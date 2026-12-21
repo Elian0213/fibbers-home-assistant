@@ -45,10 +45,12 @@ import { FibbersMonthStrip } from "./cards/money/month-strip";
 import { FibbersMonthSummary } from "./cards/money/month-summary";
 import { FibbersNextSteps } from "./cards/money/next-steps";
 import { FibbersPeriodMath } from "./cards/money/period-math";
+import { FibbersStandouts } from "./cards/money/standouts";
 import { FibbersToday } from "./cards/money/today";
 import { FibbersTransferPlan } from "./cards/money/transfer-plan";
 import { FibbersWhatIf } from "./cards/money/what-if";
 import "./cards/money/dialogs/bills";
+import "./cards/money/dialogs/category";
 import "./cards/money/dialogs/day";
 import "./cards/money/dialogs/why";
 import { FibbersRemote } from "./cards/media/remote";
@@ -393,6 +395,12 @@ const CARDS: CardEntry[] = [
     FibbersMonthSummary,
     "Fibbers Month Summary",
     "What happened in that month? A verdict and what came in, was spent and was saved, each against usual; previous and next move the Past page (needs fibbers-bridge 0.10).",
+  ],
+  [
+    "fibbers-standouts",
+    FibbersStandouts,
+    "Fibbers Standouts",
+    "What was different from usual? The categories above or below usual in the month the Past page shows; each opens its months and shops (needs fibbers-bridge 0.10).",
   ],
 ];
 

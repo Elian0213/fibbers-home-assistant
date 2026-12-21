@@ -619,6 +619,21 @@
       "came_in_hint": "Alleen per periode bekend",
       "spent": "Uitgegeven",
       "saved": "Gespaard"
+    },
+    "category": {
+      "shops": "Waar het heen ging",
+      "months": "Per maand · normaal {usual}",
+      "no_shops": "Geen betalingen in deze maand.",
+      "payments": "{count} betalingen",
+      "unknown": "Deze categorie staat niet in het uitgavenoverzicht."
+    },
+    "standouts": {
+      "title": "Wat was anders dan normaal?",
+      "above": "Meer dan normaal aan {category}",
+      "below": "Minder dan normaal aan {category}",
+      "amount": "{amount} deze maand",
+      "none": "Niets viel op in {month}.",
+      "running": "Deze maand loopt nog; hij wordt vergeleken als hij voorbij is."
     }
   }
 }
