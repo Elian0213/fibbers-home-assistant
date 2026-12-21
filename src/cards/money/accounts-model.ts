@@ -3,11 +3,7 @@
  * savings-goal account, the account filter's choices, how a transaction's
  * amount is toned, and transactions grouped per day.
  * ================================================================== */
-import type {
-  BankAccount,
-  BankAccountsResult,
-  BankTransaction,
-} from "./bank-api";
+import type { BankAccount, BankAccountsResult, TxItem } from "./bank-api";
 
 /** Every account of every bank, in order. */
 export const allAccounts = (r: BankAccountsResult): BankAccount[] =>
@@ -35,10 +31,8 @@ export const accountFilter = (
 export type TxTone = "own" | "in" | "out";
 
 /** Moves to own or savings accounts read muted, money in green, money out plain. */
-export const txTone = (
-  tx: Pick<BankTransaction, "kind" | "amount">,
-): TxTone => {
-  if (tx.kind === "savings" || tx.kind === "own") return "own";
+export const txTone = (tx: Pick<TxItem, "kind" | "amount">): TxTone => {
+  if (tx.kind === "transfer") return "own";
   return tx.amount > 0 ? "in" : "out";
 };
 
@@ -52,11 +46,11 @@ export interface TransactionDay {
   date: string;
   /** What was spent that day, positive; refunds and income don't count. */
   total: number;
-  items: BankTransaction[];
+  items: TxItem[];
 }
 
 /** Transactions per day, newest day first, each day's items in their given order. */
-export function groupByDay(transactions: BankTransaction[]): TransactionDay[] {
+export function groupByDay(transactions: TxItem[]): TransactionDay[] {
   const days = new Map<string, TransactionDay>();
   transactions.forEach((tx) => {
     const date = tx.date.slice(0, 10);
@@ -66,7 +60,7 @@ export function groupByDay(transactions: BankTransaction[]): TransactionDay[] {
       days.set(date, day);
     }
     day.items.push(tx);
-    if (tx.kind === "spend") day.total += Math.abs(tx.amount);
+    if (tx.kind === "expense") day.total += Math.abs(tx.amount);
   });
   return [...days.values()].sort((a, b) => b.date.localeCompare(a.date));
 }

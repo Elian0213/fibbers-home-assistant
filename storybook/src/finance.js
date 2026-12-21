@@ -591,18 +591,48 @@ function bankBudget(o = {}) {
 
 // ---- bank_transactions / bank_accounts ---------------------------------------
 
-const publicTx = ({ acct: _acct, ...t }) => t;
+// What a bank_transactions item looks like since Fibbers Bridge 0.10.
+const ITEM_KIND = {
+  spend: "expense",
+  refund: "expense",
+  own: "transfer",
+  savings: "transfer",
+  salary: "income",
+  extra_income: "income",
+};
 
-const bankTransactions = (q = {}) => ({
-  transactions: TXS.filter(
+const publicTx = (t) => ({
+  id: `${t.date}-${t.time}-${t.shop}-${t.amount}`,
+  date: t.date,
+  time: t.time,
+  amount: t.amount,
+  currency: "EUR",
+  title: t.shop,
+  counterparty: t.shop,
+  description: t.description,
+  note: null,
+  category: t.category,
+  category_label: null,
+  category_source: t.category ? "rule" : null,
+  kind: ITEM_KIND[t.kind],
+  transfer_account: null,
+  pending: false,
+  account: t.account_name,
+});
+
+const bankTransactions = (q = {}) => {
+  const rows = TXS.filter(
     (t) =>
       (!q.start_date || t.date >= q.start_date) &&
       (!q.end_date || t.date <= q.end_date) &&
       (!q.account || matchesAccount(t, [q.account])),
-  )
-    .slice(0, q.limit || 50)
-    .map(publicTx),
-});
+  );
+  const limit = q.limit || 50;
+  return {
+    transactions: rows.slice(0, limit).map(publicTx),
+    has_more: rows.length > limit,
+  };
+};
 
 const bankAccounts = () => ({
   banks: [

@@ -11,11 +11,7 @@ import { cx, pressable } from "@shared/variants";
 import type { HomeAssistant } from "@/types/home-assistant";
 
 import { txTone, type TransactionDay, type TxTone } from "./accounts-model";
-import type {
-  BankAccount,
-  BankAccountsResult,
-  BankTransaction,
-} from "./bank-api";
+import type { BankAccount, BankAccountsResult, TxItem } from "./bank-api";
 import { dayHeading } from "./bank-format";
 import {
   amountCls,
@@ -111,17 +107,17 @@ const TONE: Record<TxTone, string> = {
 };
 
 /** Spending shows its category; salary, savings and own transfers their kind. */
-function txLabel(hl: Hl, tx: BankTransaction): string {
-  if (tx.kind === "spend" || tx.kind === "refund")
-    return tx.category ? catName(hl, tx.category) : "";
-  return t(hl, `finance.breakdown.kind.${tx.kind}`);
+function txLabel(hl: Hl, tx: TxItem): string {
+  if (tx.kind === "expense")
+    return tx.category_label || (tx.category ? catName(hl, tx.category) : "");
+  return t(hl, `finance.accounts.kind.${tx.kind}`);
 }
 
-function txRow(hl: Hl, tx: BankTransaction): TemplateResult {
+function txRow(hl: Hl, tx: TxItem): TemplateResult {
   const sub = [tx.time, txLabel(hl, tx), tx.account]
     .filter(Boolean)
     .join(" · ");
-  return listRow(tx.name || tx.shop, signedEuro(hl, tx.amount, 2), {
+  return listRow(tx.title, signedEuro(hl, tx.amount, 2), {
     sub,
     valueCls: TONE[txTone(tx)],
   });

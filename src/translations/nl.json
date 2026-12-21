@@ -431,7 +431,12 @@
       "no_transactions": "Geen transacties.",
       "spent": "uitgegeven",
       "today": "Vandaag",
-      "yesterday": "Gisteren"
+      "yesterday": "Gisteren",
+      "kind": {
+        "income": "Inkomen",
+        "transfer": "Eigen rekening",
+        "reimbursement": "Terugbetaling"
+      }
     }
   },
   "money": {

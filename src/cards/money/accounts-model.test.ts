@@ -8,11 +8,7 @@ import {
   txLimit,
   txTone,
 } from "./accounts-model";
-import type {
-  BankAccount,
-  BankAccountsResult,
-  BankTransaction,
-} from "./bank-api";
+import type { BankAccount, BankAccountsResult, TxItem } from "./bank-api";
 
 const acct = (
   key: string,
@@ -65,10 +61,10 @@ describe("accounts-model", () => {
   });
 
   test("tones: own moves muted, money in, money out", () => {
-    expect(txTone({ kind: "savings", amount: -100 })).toBe("own");
-    expect(txTone({ kind: "own", amount: 50 })).toBe("own");
-    expect(txTone({ kind: "refund", amount: 5 })).toBe("in");
-    expect(txTone({ kind: "spend", amount: -5 })).toBe("out");
+    expect(txTone({ kind: "transfer", amount: -100 })).toBe("own");
+    expect(txTone({ kind: "transfer", amount: 50 })).toBe("own");
+    expect(txTone({ kind: "reimbursement", amount: 5 })).toBe("in");
+    expect(txTone({ kind: "expense", amount: -5 })).toBe("out");
   });
 
   test("limit defaults to 20", () => {
@@ -82,27 +78,32 @@ describe("groupByDay", () => {
   const tx = (
     date: string,
     amount: number,
-    kind: BankTransaction["kind"] = "spend",
-  ): BankTransaction => ({
+    kind: TxItem["kind"] = "expense",
+  ): TxItem => ({
+    id: `${date}${amount}`,
     date,
     time: null,
     amount,
-    shop: "Winkel",
-    name: "Winkel",
+    currency: "EUR",
+    title: "Corner Shop",
+    counterparty: "Corner Shop",
     description: "",
+    note: null,
+    category: "other",
+    category_label: "Other",
+    category_source: "rule",
     kind,
-    category: "overig",
-    account: "···1234",
-    account_name: "Betaalrekening",
+    transfer_account: null,
+    account: "Joint",
   });
 
-  test("newest day first, spend summed positive", () => {
+  test("newest day first, spending summed positive", () => {
     const days = groupByDay([
       tx("2026-12-19", -12.5),
       tx("2026-12-20", -4),
       tx("2026-12-19", -7.5),
-      tx("2026-12-19", 3, "refund"),
-      tx("2026-12-20", 2500, "salary"),
+      tx("2026-12-19", 3, "reimbursement"),
+      tx("2026-12-20", 2500, "income"),
     ]);
     expect(days.map((d) => d.date)).toEqual(["2026-12-20", "2026-12-19"]);
     expect(days[0].total).toBe(4);

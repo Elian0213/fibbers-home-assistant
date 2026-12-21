@@ -141,28 +141,8 @@ export interface BankTransactionsRequest extends WithEntry {
   end_date?: string;
   account?: string;
   limit?: number;
-}
-
-export interface BankTransaction {
-  date: string;
-  /** "HH:MM" when the bank reports it. */
-  time: string | null;
-  /** Negative = money out. */
-  amount: number;
-  shop: string;
-  name: string;
-  description: string;
-  kind: BankKind;
-  /** Only spending and refunds carry one. */
-  category: string | null;
-  /** Masked, e.g. "···1234". */
-  account: string;
-  account_name: string;
-}
-
-/** Newest first. */
-export interface BankTransactionsResult {
-  transactions: BankTransaction[];
+  /** A date or a transaction id: page back from there. */
+  before?: string;
 }
 
 export interface BankAccount {
@@ -318,7 +298,7 @@ export interface BankCommands {
   bank_query: [BankQueryRequest, BankQueryResult];
   bank_budget: [BankBudgetRequest, BankBudgetResult];
   bank_periods: [BankPeriodsRequest, BankPeriodsResult];
-  bank_transactions: [BankTransactionsRequest, BankTransactionsResult];
+  bank_transactions: [BankTransactionsRequest, TxPageResult];
   bank_accounts: [WithEntry, BankAccountsResult];
   bank_refresh: [WithEntry, BankRefreshResult];
   categories: [object, CategoriesResult];
