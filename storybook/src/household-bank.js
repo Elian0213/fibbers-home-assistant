@@ -219,7 +219,9 @@ function bankTransactions(q = {}) {
 }
 
 function bankQuery(q = {}) {
-  const r = q.range || {};
+  const r = q.range?.months
+    ? { start: MONTHS[MONTHS.length - q.range.months].start }
+    : q.range || {};
   const rows = PAYMENTS.filter(
     (t) =>
       inRange(t, r.start, r.end) &&

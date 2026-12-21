@@ -622,6 +622,13 @@
       "saved": "Categorie opgeslagen",
       "title": "Categorie wijzigen",
       "now": "Nu: {category}"
+    },
+    "questions": {
+      "title": "Wat weet het systeem nog niet?",
+      "what": "Wat is “{shop}”?",
+      "why": "{amount} in {count} betalingen, nog zonder categorie.",
+      "pick": "Kies een categorie",
+      "none": "Niets te vragen: elke betaling van de afgelopen drie maanden heeft een categorie."
     }
   }
 }

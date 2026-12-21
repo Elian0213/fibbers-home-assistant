@@ -45,6 +45,7 @@ import { FibbersMonthStrip } from "./cards/money/month-strip";
 import { FibbersMonthSummary } from "./cards/money/month-summary";
 import { FibbersNextSteps } from "./cards/money/next-steps";
 import { FibbersPeriodMath } from "./cards/money/period-math";
+import { FibbersQuestions } from "./cards/money/questions";
 import { FibbersStandouts } from "./cards/money/standouts";
 import { FibbersToday } from "./cards/money/today";
 import { FibbersTransferPlan } from "./cards/money/transfer-plan";
@@ -404,6 +405,12 @@ const CARDS: CardEntry[] = [
     FibbersCategoryList,
     "Fibbers Category List",
     "Where did it go? The categories of the month the Past page shows, each against usual; opens shops, the month-by-month table and the payments (needs fibbers-bridge 0.10).",
+  ],
+  [
+    "fibbers-questions",
+    FibbersQuestions,
+    "Fibbers Questions",
+    "What does the system not know yet? Shops whose payments have no category, each with a button to give it one (needs fibbers-bridge 0.10 and an admin).",
   ],
 ];
 

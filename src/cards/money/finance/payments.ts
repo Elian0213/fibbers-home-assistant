@@ -10,6 +10,12 @@ import type { TxItem, TxKind } from "../bank-api";
 import { isDay, list, obj, str } from "./attrs";
 import type { DialogSpec } from "./dialog";
 
+/**
+ * The bridge's catch-all category: payments no rule has a category for
+ * (fibbers-bridge finance/rules.py, FALLBACK_CATEGORY).
+ */
+export const CATCH_ALL = "overig";
+
 /** The filter chips: everything, money out, money in, moves between own accounts. */
 export const PAYMENT_FILTERS = ["all", "out", "in", "transfers"] as const;
 

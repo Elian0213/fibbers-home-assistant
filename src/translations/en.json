@@ -622,6 +622,13 @@
       "saved": "Category saved",
       "title": "Change category",
       "now": "Now: {category}"
+    },
+    "questions": {
+      "title": "What does the system not know yet?",
+      "what": "What is “{shop}”?",
+      "why": "{amount} in {count} payments, no category yet.",
+      "pick": "Pick a category",
+      "none": "Nothing to ask: every payment of the last three months has a category."
     }
   }
 }
