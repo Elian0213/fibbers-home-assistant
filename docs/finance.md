@@ -114,6 +114,32 @@ with a verdict pill (good in green, almost good in amber, watch out in red), the
 signals behind it as ✓ / ! rows, and up to three pieces of advice under "What could
 be better". `title` and `icon` change the heading.
 
+With `money_tiles: true` the day budget also shows three tiles: on the accounts
+(the sum of the balance sensors listed in `accounts`; left out without them), still
+coming in this period and fixed costs still open. While there is nothing to spend
+today and the next income is still ahead, an amber notice says so: "Until Thu 24
+Dec: only the essentials. Person A's salary arrives in 3 days."
+
+| Key | Default | |
+| --- | --- | --- |
+| `money_tiles` | `false` | the three tiles and the notice |
+| `accounts` | none | balance sensors to add up for "On the accounts" |
+
+**`fibbers-income`** (`sensor.household_day_budget`, its `incomes`): the incomes of
+this pay period. The heading says what came in and what is still to come, with a
+bar. Each income has a status tile (✓ received, the days to go while expected, !
+late), "Salary Person A" or "Allowance …", the payer when the bridge names one, the
+amount ("± € 2.000" while expected) and "received Fri 18 Dec" / "expected Thu 24
+Dec". An income counts as received when its last payment falls in the period.
+`compact: true` shows the heading row with the summary only.
+
+**`fibbers-fixed-costs`** (`sensor.household_day_budget`, its `fixed_costs`): what
+is paid of this period's fixed costs, with a bar, and tabs for still to pay, paid
+and all (`filter` picks the first; default still to pay). Each cost shows a dot (a
+blue dot when paid, an amber ring while open, and the status in words), whose it
+is, when it is expected ("~ 28 Dec", the day of the month on or after the period
+start) and the amount. Open costs come first, by that day.
+
 **`fibbers-week-budget`** (`sensor.household_day_budget`): the week from
 tomorrow in one glance: its total with the dates, seven day columns (the amount
 above, the weekday below; amber on a € 0 day or one the bridge calls tight), the

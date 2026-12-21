@@ -104,7 +104,7 @@ All tags start with `custom:fibbers-`.
 | Devices | `media`, `climate`, `remote` ([docs/remote.md](docs/remote.md)), `scheduler`, `alarm` |
 | Inputs | `number`, `select`, `toggle`, `datetime` |
 | Finance | `finance` (the whole page), `finance-overview`, `savings-goal`, `savings-forecast`, `budget`, `groceries`, `savings-account`, `agreements`, `expense` |
-| Finance, with Fibbers Bridge | `day-budget`, `week-budget`, `money-health`, `savings-target`, `savings-history`, `bank-breakdown`, `bank-periods`, `accounts`, `transactions` |
+| Finance, with Fibbers Bridge | `day-budget`, `week-budget`, `income`, `fixed-costs`, `money-health`, `savings-target`, `savings-history`, `bank-breakdown`, `bank-periods`, `accounts`, `transactions` |
 
 ## Finance
 
@@ -124,6 +124,9 @@ a savings goal, the agreements you made, and a way to log a cash expense. Setup 
     advice.
   - `fibbers-week-budget`: the week from tomorrow as a total and seven day columns, with last
     week's spend.
+  - `fibbers-income` and `fibbers-fixed-costs`: this period's incomes (in, expected, late) and
+    fixed costs (paid, still to pay). `fibbers-day-budget` with `money_tiles: true` adds what is on
+    the accounts, still coming in and still to pay.
   - `fibbers-savings-target` with `variant: compact`: balance against the goal, where the current
     pace ends and what is short; tap through to the full card with what-ifs and a chart.
     `variant: explain` shows how that pace and shortfall add up.
