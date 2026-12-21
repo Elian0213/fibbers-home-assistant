@@ -1,0 +1,225 @@
+/* The demo household's bank history for the Past and Accounts stories: a
+ * fake Fibbers Bridge answering spending_table, categories, bank_periods,
+ * bank_query and bank_transactions over thirteen invented months, March
+ * 2030 to March 2031 (today is 3 March 2031). Every shop, amount and
+ * category is made up. */
+
+const CATEGORIES = [
+  ["groceries", "Groceries", 410, ["Fresh Corner", "Daily Basket"]],
+  ["rent", "Rent", 980, ["Landlord Co"]],
+  ["utilities", "Utilities", 210, ["Gridline Energy", "Polder Water"]],
+  ["shopping", "Shopping", 160, ["Gadget Hub", "Bookworm"]],
+  ["transport", "Transport", 140, ["Fuel Stop", "Metro Card"]],
+  ["eating_out", "Eating out", 120, ["Noodle Bar", "Pizza Planet"]],
+  ["hobbies", "Hobbies", 70, ["Climb Hall"]],
+  ["other", "Other", 60, ["Corner Kiosk"]],
+];
+
+// How each month leans, per category offset; the running month has begun.
+const LEAN = [1, 0.9, 1.1, 1, 0.95, 1.4, 1, 0.7, 1.05, 1, 0.92, 1.35];
+const RUNNING = 0.1;
+// A heavy summer and February, a light autumn.
+const MONTH = [1, 1, 1, 1.3, 1.1, 1, 0.75, 1, 1, 1, 0.95, 1.25];
+
+const SAVED = [300, 450, 0, 300, -200, 300, 500, 300, 300, 650, 300, 0, 0];
+const SAVED_IN = [300, 450, 400, 300, 0, 300, 500, 300, 300, 650, 300, 0, 0];
+
+const pad = (n) => String(n).padStart(2, "0");
+const lastDay = (y, m) => new Date(y, m, 0).getDate();
+
+// Thirteen months, March 2030 to the running March 2031.
+const MONTHS = Array.from({ length: 13 }, (_, i) => {
+  const y = 2030 + Math.floor((2 + i) / 12);
+  const m = ((2 + i) % 12) + 1;
+  const ym = `${y}-${pad(m)}`;
+  const running = i === 12;
+  return {
+    key: ym,
+    start: `${ym}-01`,
+    end: running ? "2031-03-03" : `${ym}-${pad(lastDay(y, m))}`,
+    partial: running,
+  };
+});
+
+// The same thirteen as pay periods, from the 25th.
+const PERIODS = MONTHS.map((c, i) => {
+  const [y, m] = c.key.split("-").map(Number);
+  const prev = m === 1 ? `${y - 1}-12` : `${y}-${pad(m - 1)}`;
+  return {
+    ...c,
+    key: `${prev}-25`,
+    start: `${prev}-25`,
+    end: i === 12 ? "2031-03-03" : `${c.key}-24`,
+  };
+});
+
+const value = (base, c, i) =>
+  i === 12
+    ? Math.round(base * RUNNING)
+    : Math.round(base * LEAN[(i + c) % 12] * MONTH[i]);
+
+function flagged(values, partial) {
+  const done = values.filter((_, i) => !partial[i]);
+  const average = done.reduce((a, v) => a + v, 0) / done.length;
+  const room = Math.max(average * 0.25, 10);
+  return {
+    average: Math.round(average * 100) / 100,
+    flags: values.map((v, i) => {
+      if (partial[i]) return null;
+      if (v - average > room) return "above";
+      if (average - v > room) return "below";
+      return "normal";
+    }),
+    total: done.reduce((a, v) => a + v, 0),
+    total_with_partial: values.reduce((a, v) => a + v, 0),
+  };
+}
+
+function spendingTable(q = {}) {
+  const columns = q.periods ? PERIODS : MONTHS;
+  const partial = columns.map((c) => c.partial);
+  const rows = CATEGORIES.map(([key, label, base], c) => {
+    const values = columns.map((_, i) => value(base, c, i));
+    return {
+      category: key,
+      label,
+      icon: "mdi:tag",
+      values,
+      ...flagged(values, partial),
+    };
+  });
+  const totals = columns.map((_, i) =>
+    rows.reduce((a, r) => a + r.values[i], 0),
+  );
+  return {
+    basis: q.periods ? "period" : "month",
+    month_basis: "paid",
+    columns,
+    rows,
+    total: { values: totals, ...flagged(totals, partial) },
+    savings: {
+      values: SAVED,
+      in: SAVED_IN,
+      out: SAVED_IN.map((v, i) => v - SAVED[i]),
+      ...flagged(SAVED, partial),
+    },
+    threshold: { pct: 25, min: 10 },
+  };
+}
+
+// Each category's month split over its shops, two payments a shop.
+const PAYMENTS = MONTHS.flatMap((month, i) =>
+  CATEGORIES.flatMap(([key, label, base, shops], c) => {
+    const total = value(base, c, i) * 100;
+    const parts = shops.length * 2;
+    const days = Number(month.end.slice(8));
+    return Array.from({ length: parts }, (_, p) => {
+      const cents =
+        p === parts - 1
+          ? total - Math.floor(total / parts) * (parts - 1)
+          : Math.floor(total / parts);
+      const shop = shops[p % shops.length];
+      const day = Math.min(days, 2 + ((p * 7 + c * 3) % 27));
+      return {
+        id: `${month.key}-${key}-${p}`,
+        date: `${month.key}-${pad(day)}`,
+        time: `${pad(8 + ((p + c) % 12))}:${pad((p * 13) % 60)}`,
+        amount: -cents / 100,
+        currency: "EUR",
+        title: shop,
+        counterparty: shop,
+        description: `${shop.toUpperCase()} SOMETOWN`,
+        note: null,
+        category: key,
+        category_label: label,
+        category_source: "rule",
+        kind: "expense",
+        transfer_account: null,
+        pending: false,
+        account: c % 2 ? "Sam" : "Joint",
+      };
+    });
+  }),
+).sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
+
+const inRange = (t, start, end) =>
+  (!start || t.date >= start) && (!end || t.date <= end);
+
+function bankTransactions(q = {}) {
+  const rows = PAYMENTS.filter((t) => inRange(t, q.start_date, q.end_date));
+  const limit = q.limit ?? rows.length;
+  return { transactions: rows.slice(0, limit), has_more: rows.length > limit };
+}
+
+function bankQuery(q = {}) {
+  const r = q.range || {};
+  const rows = PAYMENTS.filter(
+    (t) =>
+      inRange(t, r.start, r.end) &&
+      (!q.categories || q.categories.includes(t.category)),
+  );
+  const by = new Map();
+  rows.forEach((t) => {
+    const k = (q.group_by || []).includes("shop") ? t.counterparty : "";
+    const g = by.get(k) || { key: k ? { shop: k } : {}, total: 0, count: 0 };
+    g.total = Math.round((g.total - t.amount) * 100) / 100;
+    g.count += 1;
+    by.set(k, g);
+  });
+  const out = [...by.values()].sort((a, b) => b.total - a.total);
+  return {
+    range: { start: r.start, end: r.end },
+    total: out.reduce((a, g) => a + g.total, 0),
+    count: rows.length,
+    rows: q.limit ? out.slice(0, q.limit) : out,
+  };
+}
+
+// Robin's salary, and Sam's from the second period on.
+function bankPeriods() {
+  const table = spendingTable({ periods: 13 });
+  return {
+    periods: PERIODS.map((p, i) => ({
+      start: p.start,
+      end: p.end,
+      days: 28,
+      income: i === 0 ? 1960 : 3670,
+      fixed: table.rows[1].values[i] + table.rows[2].values[i],
+      variable:
+        table.total.values[i] -
+        table.rows[1].values[i] -
+        table.rows[2].values[i],
+      per_day: 0,
+      savings_net: SAVED[i],
+      categories: {},
+    })),
+    comparison: null,
+  };
+}
+
+const categories = () => ({
+  categories: CATEGORIES.map(([key, label], order) => ({
+    key,
+    label,
+    icon: "mdi:tag",
+    order,
+    builtin: false,
+  })),
+});
+
+const COMMANDS = {
+  spending_table: spendingTable,
+  categories,
+  bank_periods: bankPeriods,
+  bank_query: bankQuery,
+  bank_transactions: bankTransactions,
+};
+
+/** The fake bridge's answer to `msg`, or undefined when it isn't one of these. */
+export default function householdBankWs(msg) {
+  const name = String(msg?.type || "").replace(/^fibbers_bridge\//, "");
+  const fn = COMMANDS[name];
+  if (!fn) return undefined;
+  const { type: _type, ...params } = msg;
+  return Promise.resolve(structuredClone(fn(params)));
+}

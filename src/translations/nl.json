@@ -588,6 +588,12 @@
       "bills": "Rekeningen",
       "savings": "Naar sparen",
       "free": "Vrij te besteden"
+    },
+    "usual": {
+      "above": "meer dan normaal",
+      "below": "minder dan normaal",
+      "normal": "zoals normaal",
+      "running": "loopt nog"
     }
   }
 }

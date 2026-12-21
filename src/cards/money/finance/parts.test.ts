@@ -11,6 +11,8 @@ import {
   loadingState,
   pill,
   sumRow,
+  usualTone,
+  usualWord,
   TONE,
 } from "./parts";
 import { templateText } from "./template-text";
@@ -62,6 +64,17 @@ describe("pieces", () => {
     expect(templateText(datedRow("5 Mar", "Rent", "€9", "over", "late"))).toBe(
       "5 Mar Rent late €9",
     );
+  });
+
+  test("a comparison with usual in words and its colour", () => {
+    expect(usualWord("en", "above")).toBe("above usual");
+    expect(usualWord("en", "normal")).toBe("about usual");
+    expect(usualWord("en", null)).toBe("still running");
+    expect(usualTone("above")).toBe("over");
+    expect(usualTone("below")).toBe("good");
+    expect(usualTone("above", true)).toBe("good");
+    expect(usualTone("below", true)).toBe("over");
+    expect(usualTone(null)).toBe("plain");
   });
 
   test("every tone has a text, fill and soft class", () => {

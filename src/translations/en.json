@@ -588,6 +588,12 @@
       "bills": "Bills",
       "savings": "To savings",
       "free": "Free to spend"
+    },
+    "usual": {
+      "above": "above usual",
+      "below": "below usual",
+      "normal": "about usual",
+      "running": "still running"
     }
   }
 }

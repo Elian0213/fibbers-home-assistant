@@ -1,8 +1,10 @@
 /* Demo household for the finance stories: fibbers-bridge's household
  * sensors with invented people (Sam and Robin), invented companies and
- * invented amounts. Today is Monday 3 March 2031 in every story. */
+ * invented amounts, and its bank history (household-bank.js) over the
+ * bridge's websocket. Today is Monday 3 March 2031 in every story. */
 
 import { makeHass } from "./hass.js";
+import householdBankWs from "./household-bank.js";
 
 export const TODAY = "2031-03-03";
 
@@ -175,5 +177,41 @@ export function householdHass(patch = {}) {
       last_updated: "",
     };
   });
-  return { ...hass, language: "en", states };
+  const send = hass.connection.sendMessagePromise;
+  return {
+    ...hass,
+    language: "en",
+    states,
+    connection: {
+      ...hass.connection,
+      sendMessagePromise: (msg) => householdBankWs(msg) ?? send(msg),
+    },
+  };
 }
+
+/** A household whose bridge answers every websocket call with `send`. */
+export function socketHass(send) {
+  const hass = householdHass();
+  return {
+    ...hass,
+    connection: { ...hass.connection, sendMessagePromise: send },
+  };
+}
+
+const EMPTY_LINE = {
+  values: [],
+  flags: [],
+  total: 0,
+  total_with_partial: 0,
+  average: 0,
+};
+
+/** A spending table without a single month: a bank with no history yet. */
+export const NO_SPENDING = {
+  basis: "month",
+  columns: [],
+  rows: [],
+  total: EMPTY_LINE,
+  savings: { ...EMPTY_LINE, in: [], out: [] },
+  threshold: { pct: 25, min: 10 },
+};

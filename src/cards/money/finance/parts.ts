@@ -9,6 +9,8 @@ import { html, nothing, type TemplateResult } from "lit";
 import { t } from "@shared/i18n";
 import { cx, pressable } from "@shared/variants";
 
+import type { UsualFlag } from "../bank-api";
+
 /**
  * Colour has one meaning on every finance card: green is good or free to
  * spend, amber reserved or needs attention, red over or taken out, blue
@@ -140,6 +142,23 @@ export const datedRow = (
       >${value}</span
     >
   </div>`;
+
+/**
+ * How a past amount compares with usual, in a plain word: above, about or
+ * below usual, or "still running" for a month that is not over.
+ */
+export const usualWord = (hl: unknown, flag: UsualFlag): string =>
+  t(hl, `money.usual.${flag ?? "running"}`);
+
+/**
+ * The colour of a comparison with usual. More spending than usual is red
+ * and less is green; for savings (`saving`) it is the other way round.
+ */
+export function usualTone(flag: UsualFlag, saving = false): Tone {
+  if (flag === "above") return saving ? "good" : "over";
+  if (flag === "below") return saving ? "over" : "good";
+  return "plain";
+}
 
 // ---- the three states -----------------------------------------------------
 
