@@ -451,5 +451,25 @@
       "today": "Vandaag",
       "yesterday": "Gisteren"
     }
+  },
+  "money": {
+    "explanation": {
+      "until_income": "{per_day} per dag, {days} dagen lang, tot het inkomen van {person} op {date}.",
+      "until_income_one": "{per_day} voor vandaag, tot het inkomen van {person} op {date}.",
+      "until_period_end": "{per_day} per dag, {days} dagen lang, tot de periode op {date} eindigt.",
+      "until_period_end_one": "{per_day} voor vandaag, de laatste dag van de periode.",
+      "no_income_known": "Er is nog geen inkomen bekend, dus wat over is wordt over de hele periode verdeeld.",
+      "over_budget": "Vandaag ging {over} over het budget. Vanaf morgen blijft er {per_day_from_tomorrow} per dag over tot {date}.",
+      "carried_over": "Er bleef {amount} over; dat gaat naar de komende {days} dagen: {per_day} per dag tot {date}.",
+      "carried_over_one": "Er bleef {amount} over; dat gaat naar morgen: {per_day} tot {date}.",
+      "holiday": "{name} komt eraan: {per_day} per dag, {days} dagen lang, tot {date}.",
+      "tight": "Het is krap: {per_day} per dag, {days} dagen lang, tot {date}."
+    },
+    "day_note": {
+      "income_expected": "Inkomen {person}",
+      "tight": "Krap",
+      "holiday": "{name}",
+      "normal": ""
+    }
   }
 }

@@ -1,0 +1,83 @@
+import { afterEach, beforeEach, describe, expect, spyOn, test } from "bun:test";
+
+import type { Category } from "../bank-api";
+import {
+  categoryIcon,
+  categoryLabel,
+  formatParams,
+  messages,
+  messageText,
+  readable,
+} from "./labels";
+
+const CATEGORIES: Category[] = [
+  {
+    key: "pets",
+    label: "Pet supplies",
+    icon: "mdi:paw",
+    order: 1,
+    builtin: false,
+  },
+];
+
+let warn: ReturnType<typeof spyOn>;
+beforeEach(() => {
+  warn = spyOn(console, "warn").mockImplementation(() => {});
+});
+afterEach(() => warn.mockRestore());
+
+describe("readable fallback", () => {
+  test("a key becomes words", () => {
+    expect(readable("eating_out")).toBe("Eating out");
+    expect(readable("chemist-pharmacy")).toBe("Chemist pharmacy");
+  });
+});
+
+describe("messages", () => {
+  test("money and days are written out, days drive the plural", () => {
+    const p = formatParams("en", { per_day: 21, date: "2031-07-17", days: 1 });
+    expect(p.per_day).toBe("€21");
+    expect(p.date).toBe("17 Jul");
+    expect(p.count).toBe(1);
+  });
+
+  test("a known key is worded in the reader's language", () => {
+    const m = {
+      key: "until_income",
+      params: { per_day: 30, days: 4, person: "Sam", date: "2031-07-17" },
+    };
+    expect(messageText("en", "explanation", m)).toBe(
+      "€30 a day for 4 days, until Sam's income on 17 Jul.",
+    );
+    expect(messageText("nl", "explanation", m)).toContain("Sam");
+  });
+
+  test("an unknown key shows as words and warns once", () => {
+    const m = { key: "brand_new_reason" };
+    expect(messageText("en", "explanation", m)).toBe("Brand new reason");
+    messageText("en", "explanation", m);
+    expect(warn).toHaveBeenCalledTimes(1);
+  });
+
+  test("only {key} objects are kept", () => {
+    expect(messages([{ key: "a" }, null, { nokey: 1 }, "x"])).toEqual([
+      { key: "a" },
+    ]);
+    expect(messages(undefined)).toEqual([]);
+  });
+});
+
+describe("categories", () => {
+  test("label and icon come from the bridge", () => {
+    expect(categoryLabel(CATEGORIES, "pets")).toBe("Pet supplies");
+    expect(categoryIcon(CATEGORIES, "pets")).toBe("mdi:paw");
+  });
+
+  test("an unknown category reads as words and warns once the list is there", () => {
+    expect(categoryLabel(undefined, "garden_centre")).toBe("Garden centre");
+    expect(warn).not.toHaveBeenCalled();
+    expect(categoryLabel(CATEGORIES, "garden_centre")).toBe("Garden centre");
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(categoryIcon(CATEGORIES, "garden_centre")).toContain("tag");
+  });
+});

@@ -451,5 +451,25 @@
       "today": "Today",
       "yesterday": "Yesterday"
     }
+  },
+  "money": {
+    "explanation": {
+      "until_income": "{per_day} a day for {days} days, until {person}'s income on {date}.",
+      "until_income_one": "{per_day} for today, until {person}'s income on {date}.",
+      "until_period_end": "{per_day} a day for {days} days, until the period ends on {date}.",
+      "until_period_end_one": "{per_day} for today, the last day of the period.",
+      "no_income_known": "No income is known yet, so what is left is spread over the whole period.",
+      "over_budget": "Today went {over} over. From tomorrow that leaves {per_day_from_tomorrow} a day until {date}.",
+      "carried_over": "{amount} was left over and is shared over the coming {days} days: {per_day} a day until {date}.",
+      "carried_over_one": "{amount} was left over and goes to tomorrow: {per_day} until {date}.",
+      "holiday": "{name} is coming up: {per_day} a day for {days} days, until {date}.",
+      "tight": "Money is tight: {per_day} a day for {days} days, until {date}."
+    },
+    "day_note": {
+      "income_expected": "{person}'s income",
+      "tight": "Tight",
+      "holiday": "{name}",
+      "normal": ""
+    }
   }
 }
