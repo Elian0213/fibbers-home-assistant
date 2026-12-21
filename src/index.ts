@@ -40,6 +40,7 @@ import { FibbersSavingsAccount } from "./cards/money/savings-account";
 import { FibbersSavingsForecast } from "./cards/money/savings-forecast";
 import { FibbersSavingsGoal } from "./cards/money/savings-goal";
 import { FibbersSavingsHistory } from "./cards/money/savings-history";
+import { FibbersWeekBudget } from "./cards/money/week-budget";
 import { FibbersSavingsTarget } from "./cards/money/savings-target";
 import { FibbersRemote } from "./cards/media/remote";
 import { FibbersAlert } from "./cards/sensors/alert";
@@ -305,6 +306,12 @@ const CARDS: CardEntry[] = [
     FibbersDayBudget,
     "Fibbers Day Budget",
     "What is left to spend today, tomorrow and the week from tomorrow, with the coming and the last week per day (needs fibbers-bridge 0.11).",
+  ],
+  [
+    "fibbers-week-budget",
+    FibbersWeekBudget,
+    "Fibbers Week Budget",
+    "The week from tomorrow: its total, seven day columns with the tight days in amber, the bridge's explanation and last week's spend, optionally with a this week / last week toggle (needs fibbers-bridge 0.11).",
   ],
   [
     "fibbers-money-health",

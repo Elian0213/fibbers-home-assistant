@@ -1,7 +1,7 @@
 /* Unit tests for the day-budget view model and the sensor message text. */
 import { describe, expect, test } from "bun:test";
 
-import { overBy, readDayBudget } from "./day-budget-model";
+import { isTight, overBy, readDayBudget } from "./day-budget-model";
 import { formatParams, messages, sensorText } from "./sensor-text";
 
 const en = { language: "en" } as never;
@@ -103,5 +103,20 @@ describe("sensor text", () => {
       { key: "a" },
     ]);
     expect(messages(undefined)).toEqual([]);
+  });
+});
+
+describe("isTight", () => {
+  const note = (key: string) => ({ key, params: {} });
+  test("a €0 day or a tight note is one to watch", () => {
+    expect(
+      isTight({ date: "2026-12-22", budget: 0, note: note("normal") }),
+    ).toBe(true);
+    expect(
+      isTight({ date: "2026-12-22", budget: 35, note: note("tight") }),
+    ).toBe(true);
+    expect(
+      isTight({ date: "2026-12-22", budget: 45, note: note("normal") }),
+    ).toBe(false);
   });
 });

@@ -550,6 +550,12 @@
         "need_ok_one": "({goal} − {saved}) ÷ 1 salaris = {needed}. De {avg} nu is genoeg.",
         "no_paydays": "Geen salarissen meer vóór {date}."
       }
+    },
+    "week_budget": {
+      "title": "Weekbudget",
+      "this_week": "Deze week",
+      "last_week": "Vorige week",
+      "footer": "Vorige week: {spent} van {budget}"
     }
   }
 }

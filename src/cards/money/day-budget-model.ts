@@ -108,6 +108,10 @@ export function readDayBudget(attrs: Obj): DayBudget | null {
   };
 }
 
+/** A day to watch: nothing to spend, or the bridge calls it tight. */
+export const isTight = (d: BudgetDay): boolean =>
+  d.budget <= 0 || d.note.key === "tight";
+
 /** How far `spent` went past `budget`; 0 when it didn't. */
 export const overBy = (spent: number, budget: number): number =>
   Math.max(0, Math.round((spent - budget) * 100) / 100);

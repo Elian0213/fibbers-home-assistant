@@ -550,6 +550,12 @@
         "need_ok_one": "({goal} − {saved}) ÷ 1 payday = {needed}. The {avg} now is enough.",
         "no_paydays": "No paydays left before {date}."
       }
+    },
+    "week_budget": {
+      "title": "Week budget",
+      "this_week": "This week",
+      "last_week": "Last week",
+      "footer": "Last week: {spent} of {budget}"
     }
   }
 }
