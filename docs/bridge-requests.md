@@ -30,16 +30,15 @@ next_period:            # a normal pay period, for period math
   usual_per_day: 54.00
 ```
 
-## The day budget's sentence and its days
+## The day budget's days
 
 **Card:** `fibbers-today`.
 
-The explanation's `per_day` is today's share worked out again, while today's
-budget stays the one the day started with and the days after share what is left
-after today's spending. So the card can read "€40 a day for 3 days" while today
-has €30 and the next two days €55 each. The sentence should use the budget
-of the days it talks about: from tomorrow on (`per_day_from_tomorrow`, and
-`days` without today) once today's budget is fixed.
+In 0.10.0 the days after today shared the money at the start of today minus
+what today had spent so far, so what today still had left counted for today and
+again for the days after: the day strip promised more than there was. Fixed
+after 0.10.0: the days after share what is left after today's budget, and what
+today leaves unspent reaches them in tomorrow's plan. The card needs no change.
 
 ## Usual, as an amount, and which months are unusual
 
