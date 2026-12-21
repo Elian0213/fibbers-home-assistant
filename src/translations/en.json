@@ -571,6 +571,15 @@
       "from": "{day}, from {person}'s pay",
       "last": "The last one before the goal date",
       "none": "No paydays are left before the goal date."
+    },
+    "whatif": {
+      "title": "What if we spend more or less?",
+      "label": "Spending per day from today:",
+      "per_day": "{amount} a day",
+      "on": "Savings on {date}",
+      "above": "{amount} above the goal",
+      "short": "{amount} short of the goal",
+      "exact": "Exactly on the goal"
     }
   }
 }

@@ -571,6 +571,15 @@
       "from": "{day}, van het salaris van {person}",
       "last": "De laatste voor de doeldatum",
       "none": "Er zijn geen betaaldagen meer voor de doeldatum."
+    },
+    "whatif": {
+      "title": "Wat als we meer of minder uitgeven?",
+      "label": "Uitgaven per dag vanaf vandaag:",
+      "per_day": "{amount} per dag",
+      "on": "Spaargeld op {date}",
+      "above": "{amount} boven het doel",
+      "short": "{amount} onder het doel",
+      "exact": "Precies op het doel"
     }
   }
 }

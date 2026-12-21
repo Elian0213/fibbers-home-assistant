@@ -44,6 +44,7 @@ import { FibbersMoneyFlow } from "./cards/money/money-flow";
 import { FibbersNextSteps } from "./cards/money/next-steps";
 import { FibbersToday } from "./cards/money/today";
 import { FibbersTransferPlan } from "./cards/money/transfer-plan";
+import { FibbersWhatIf } from "./cards/money/what-if";
 import "./cards/money/dialogs/bills";
 import "./cards/money/dialogs/day";
 import "./cards/money/dialogs/why";
@@ -365,6 +366,12 @@ const CARDS: CardEntry[] = [
     FibbersTransferPlan,
     "Fibbers Transfer Plan",
     "When do we move how much? A transfer to savings on each payday until the goal date, the next one marked (needs fibbers-bridge 0.10).",
+  ],
+  [
+    "fibbers-what-if",
+    FibbersWhatIf,
+    "Fibbers What If",
+    "What if we spend more or less? Slide over a few daily amounts and see where the savings end on the goal date (needs fibbers-bridge 0.10, admin only).",
   ],
 ];
 
