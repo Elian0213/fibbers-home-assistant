@@ -9,7 +9,7 @@ export default {
     docs: {
       description: {
         component:
-          "What happened in that month? A verdict and three figures, each against usual in words. Previous and next move every Past card of the same `group`. What came in is known per pay period only (`basis: period`, admin). Invented household.",
+          "What happened in that month? A verdict and three figures, each against usual in words. Previous and next move every Past card of the same `group`. Invented household.",
       },
     },
   },
@@ -23,7 +23,7 @@ export const Filled = story(SUMMARY, {
   play: shows(
     "What happened in February 2031?",
     "A heavy month",
-    "Came in Not known yet Known per pay period only",
+    "Came in €3,670 about usual",
     "Spent €2,889 above usual",
     "Saved €0 below usual",
   ),

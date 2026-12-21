@@ -554,7 +554,6 @@
       "previous": "Previous month",
       "next": "Next month",
       "came_in": "Came in",
-      "came_in_hint": "Known per pay period only",
       "spent": "Spent",
       "saved": "Saved"
     },

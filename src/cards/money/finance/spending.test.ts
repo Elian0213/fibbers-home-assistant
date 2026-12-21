@@ -75,6 +75,18 @@ describe("spending", () => {
     expect(m[2].partial).toBe(true);
   });
 
+  test("what came in, when the bridge reports it", () => {
+    expect(readMonths(TABLE)[0]).toMatchObject({
+      cameIn: null,
+      cameInFlag: null,
+    });
+    const income = line([3000, 3900, 1500], ["normal", "above", null]);
+    expect(readMonths({ ...TABLE, income })[1]).toMatchObject({
+      cameIn: 3900,
+      cameInFlag: "above",
+    });
+  });
+
   test("shows the selected month, else the last complete one", () => {
     const m = readMonths(TABLE);
     expect(monthIndex(m, "2031-01")).toBe(0);

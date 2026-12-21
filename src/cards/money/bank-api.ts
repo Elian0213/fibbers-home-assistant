@@ -221,6 +221,8 @@ export interface SpendingTableResult {
   columns: SpendingColumn[];
   rows: SpendingRow[];
   total: SpendingLine;
+  /** Salary and extra income per column; fibbers-bridge after 0.10.0. */
+  income?: SpendingLine;
   savings: SpendingLine & { in: number[]; out: number[] };
   threshold: { pct: number; min: number };
 }

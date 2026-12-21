@@ -33,6 +33,9 @@ export interface SpendingMonth {
   partial: boolean;
   spent: number;
   spentFlag: UsualFlag;
+  /** What came in; null from a bridge that doesn't report it. */
+  cameIn: number | null;
+  cameInFlag: UsualFlag;
   /** Net into savings; negative when more came out than went in. */
   saved: number;
   savedFlag: UsualFlag;
@@ -58,6 +61,8 @@ export const readMonths = (r: SpendingTableResult): SpendingMonth[] =>
     partial: c.partial,
     spent: r.total.values[i] ?? 0,
     spentFlag: r.total.flags[i] ?? null,
+    cameIn: r.income?.values[i] ?? null,
+    cameInFlag: r.income?.flags[i] ?? null,
     saved: r.savings.values[i] ?? 0,
     savedFlag: r.savings.flags[i] ?? null,
   }));

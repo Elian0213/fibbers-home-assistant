@@ -1,8 +1,8 @@
 /* The demo household's bank history for the Past and Accounts stories: a
- * fake Fibbers Bridge answering spending_table, categories, bank_periods,
- * bank_query, bank_transactions, transactions, set_category, bank_refresh
- * and savings_accounts over thirteen invented months, March 2030 to March
- * 2031 (today is 3 March 2031), for three accounts: Joint, Sam and Robin.
+ * fake Fibbers Bridge answering spending_table, categories, bank_query,
+ * bank_transactions, transactions, set_category, bank_refresh and
+ * savings_accounts over thirteen invented months, March 2030 to March 2031
+ * (today is 3 March 2031), for three accounts: Joint, Sam and Robin.
  * Every shop, amount and category is made up. */
 
 const CATEGORIES = [
@@ -60,16 +60,20 @@ const value = (base, c, i) =>
     ? Math.round(base * RUNNING)
     : Math.round(base * LEAN[(i + c) % 12] * MONTH[i]);
 
+// As the bridge flags a cell: against the average of the other complete
+// columns, by more than 25% of it and more than 10.
 function flagged(values, partial) {
   const done = values.filter((_, i) => !partial[i]);
-  const average = done.reduce((a, v) => a + v, 0) / done.length;
-  const room = Math.max(average * 0.25, 10);
+  const sum = done.reduce((a, v) => a + v, 0);
+  const average = sum / done.length;
   return {
     average: Math.round(average * 100) / 100,
     flags: values.map((v, i) => {
-      if (partial[i]) return null;
-      if (v - average > room) return "above";
-      if (average - v > room) return "below";
+      if (partial[i] || done.length < 2) return null;
+      const usual = (sum - v) / (done.length - 1);
+      const room = Math.max(Math.abs(usual) * 0.25, 10);
+      if (v - usual > room) return "above";
+      if (usual - v > room) return "below";
       return "normal";
     }),
     total: done.reduce((a, v) => a + v, 0),
@@ -93,12 +97,18 @@ function spendingTable(q = {}) {
   const totals = columns.map((_, i) =>
     rows.reduce((a, r) => a + r.values[i], 0),
   );
+  // Two salaries, and an allowance every fourth month; the running month
+  // has had one salary so far.
+  const income = columns.map((c, i) =>
+    c.partial ? 1960 : 3670 + (i % 4 === 0 ? 260 : 0),
+  );
   return {
     basis: q.periods ? "period" : "month",
     month_basis: "paid",
     columns,
     rows,
     total: { values: totals, ...flagged(totals, partial) },
+    income: { values: income, ...flagged(income, partial) },
     savings: {
       values: SAVED,
       in: SAVED_IN,
@@ -245,28 +255,6 @@ function bankQuery(q = {}) {
   };
 }
 
-// Robin's salary, and Sam's from the second period on.
-function bankPeriods() {
-  const table = spendingTable({ periods: 13 });
-  return {
-    periods: PERIODS.map((p, i) => ({
-      start: p.start,
-      end: p.end,
-      days: 28,
-      income: i === 0 ? 1960 : 3670,
-      fixed: table.rows[1].values[i] + table.rows[2].values[i],
-      variable:
-        table.total.values[i] -
-        table.rows[1].values[i] -
-        table.rows[2].values[i],
-      per_day: 0,
-      savings_net: SAVED[i],
-      categories: {},
-    })),
-    comparison: null,
-  };
-}
-
 const categories = () => ({
   categories: CATEGORIES.map(([key, label], order) => ({
     key,
@@ -314,7 +302,6 @@ const savingsAccounts = () => ({
 const COMMANDS = {
   spending_table: spendingTable,
   categories,
-  bank_periods: bankPeriods,
   bank_query: bankQuery,
   bank_transactions: bankTransactions,
   transactions: accountPage,

@@ -12,7 +12,6 @@ import { t } from "@shared/i18n";
 import { cx, pressable } from "@shared/variants";
 import type { LovelaceCardEditor } from "@/types/home-assistant";
 
-import { isUnauthorized } from "./bank-api";
 import { euros, signedEuros } from "./finance/format";
 import { pill, TONE, usualTone, usualWord, type Tone } from "./finance/parts";
 import {
@@ -21,7 +20,6 @@ import {
   type PastView,
 } from "./finance/past-card";
 import type { SpendingMonth } from "./finance/spending";
-import { BridgeQuery } from "./finance/store";
 
 const SCHEMA = [
   {
@@ -57,13 +55,6 @@ const chevron = (d: string): TemplateResult =>
 @customElement("fibbers-month-summary")
 export class FibbersMonthSummary extends PastCard {
   protected readonly grid = { rows: 3 };
-
-  // What came in is known per pay period only, and only to an admin.
-  private _periods = new BridgeQuery(this, () =>
-    this.config?.basis === "period"
-      ? ["bank_periods", { count: this.config.count ?? 13 }]
-      : null,
-  );
 
   static getStubConfig(): PastCardConfig {
     return { type: "custom:fibbers-month-summary" };
@@ -133,20 +124,23 @@ export class FibbersMonthSummary extends PastCard {
     </button>`;
   }
 
-  // Per pay period from bank_periods (admin only); the bridge does not
-  // report a calendar month's income, so the card says so instead.
+  // More coming in than usual is good, as with savings.
   private _cameIn(m: SpendingMonth): TemplateResult {
     const hl = this.hass;
     const label = t(hl, "money.summary.came_in");
-    const q = this._periods;
-    const period = q.value?.periods.find((p) => p.start === m.start);
-    if (period)
-      return this._figure(label, euros(hl, period.income), "plain", "");
-    let hint = "";
-    if (this.basis() === "month") hint = t(hl, "money.summary.came_in_hint");
-    else if (q.error && isUnauthorized(q.error))
-      hint = t(hl, "money.state.admin_only");
-    return this._figure(label, t(hl, "money.state.unknown"), "plain", hint);
+    if (m.cameIn == null)
+      return this._figure(
+        label,
+        t(hl, "money.state.unknown"),
+        "plain",
+        t(hl, "money.state.unknown_hint"),
+      );
+    return this._figure(
+      label,
+      euros(hl, m.cameIn),
+      usualTone(m.cameInFlag, true),
+      usualWord(hl, m.cameInFlag),
+    );
   }
 
   private _figure(
