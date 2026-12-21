@@ -642,6 +642,13 @@
     },
     "payments": {
       "none": "No payments in this period."
+    },
+    "table": {
+      "caption": "Spending per category per month, with the usual month",
+      "category": "Category",
+      "usual": "Usual",
+      "total": "Total",
+      "saved": "To savings"
     }
   }
 }

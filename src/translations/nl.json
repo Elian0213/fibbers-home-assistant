@@ -642,6 +642,13 @@
     },
     "payments": {
       "none": "Geen betalingen in deze periode."
+    },
+    "table": {
+      "caption": "Uitgaven per categorie per maand, met de normale maand",
+      "category": "Categorie",
+      "usual": "Normaal",
+      "total": "Totaal",
+      "saved": "Naar sparen"
     }
   }
 }
