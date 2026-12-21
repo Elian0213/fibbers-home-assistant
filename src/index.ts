@@ -42,6 +42,7 @@ import { FibbersGoal } from "./cards/money/goal";
 import { FibbersIncome } from "./cards/money/income";
 import { FibbersMoneyFlow } from "./cards/money/money-flow";
 import { FibbersMonthStrip } from "./cards/money/month-strip";
+import { FibbersMonthSummary } from "./cards/money/month-summary";
 import { FibbersNextSteps } from "./cards/money/next-steps";
 import { FibbersPeriodMath } from "./cards/money/period-math";
 import { FibbersToday } from "./cards/money/today";
@@ -386,6 +387,12 @@ const CARDS: CardEntry[] = [
     FibbersMonthStrip,
     "Fibbers Month Strip",
     "Which months were heavy? Thirteen months of spending against usual, with what went to savings; tap one to show it on the Past page (needs fibbers-bridge 0.10).",
+  ],
+  [
+    "fibbers-month-summary",
+    FibbersMonthSummary,
+    "Fibbers Month Summary",
+    "What happened in that month? A verdict and what came in, was spent and was saved, each against usual; previous and next move the Past page (needs fibbers-bridge 0.10).",
   ],
 ];
 

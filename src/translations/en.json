@@ -607,6 +607,18 @@
       "key_above": "Above usual",
       "key_below": "Below usual",
       "key_saved": "Number on top: moved to savings"
+    },
+    "summary": {
+      "title": "What happened in {month}?",
+      "heavy": "A heavy month",
+      "light": "A light month",
+      "normal": "A normal month",
+      "previous": "Previous month",
+      "next": "Next month",
+      "came_in": "Came in",
+      "came_in_hint": "Known per pay period only",
+      "spent": "Spent",
+      "saved": "Saved"
     }
   }
 }

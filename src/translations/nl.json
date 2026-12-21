@@ -607,6 +607,18 @@
       "key_above": "Meer dan normaal",
       "key_below": "Minder dan normaal",
       "key_saved": "Getal bovenaan: naar sparen"
+    },
+    "summary": {
+      "title": "Wat gebeurde er in {month}?",
+      "heavy": "Een zware maand",
+      "light": "Een lichte maand",
+      "normal": "Een normale maand",
+      "previous": "Vorige maand",
+      "next": "Volgende maand",
+      "came_in": "Binnengekomen",
+      "came_in_hint": "Alleen per periode bekend",
+      "spent": "Uitgegeven",
+      "saved": "Gespaard"
     }
   }
 }
