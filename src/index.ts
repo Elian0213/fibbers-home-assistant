@@ -48,6 +48,7 @@ import { FibbersPeriodMath } from "./cards/money/period-math";
 import { FibbersQuestions } from "./cards/money/questions";
 import { FibbersStandouts } from "./cards/money/standouts";
 import { FibbersToday } from "./cards/money/today";
+import { FibbersTransactions } from "./cards/money/transactions";
 import { FibbersTransferPlan } from "./cards/money/transfer-plan";
 import { FibbersWhatIf } from "./cards/money/what-if";
 import "./cards/money/dialogs/bills";
@@ -411,6 +412,12 @@ const CARDS: CardEntry[] = [
     FibbersQuestions,
     "Fibbers Questions",
     "What does the system not know yet? Shops whose payments have no category, each with a button to give it one (needs fibbers-bridge 0.10 and an admin).",
+  ],
+  [
+    "fibbers-transactions",
+    FibbersTransactions,
+    "Fibbers Transactions",
+    "What was paid lately? The newest payments of the bank accounts, with chips per account, money in or transfers, and a search box (needs fibbers-bridge 0.10).",
   ],
 ];
 

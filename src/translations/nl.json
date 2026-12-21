@@ -623,6 +623,13 @@
         "CARD": "Creditcard",
         "other": "Rekening"
       }
+    },
+    "transactions": {
+      "title": "Wat is er laatst betaald?",
+      "search": "Zoeken",
+      "search_hint": "Zoek een winkel, categorie of bedrag",
+      "none": "Geen betalingen gevonden.",
+      "all": "Toon alle betalingen"
     }
   }
 }

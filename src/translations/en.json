@@ -623,6 +623,13 @@
         "CARD": "Card account",
         "other": "Account"
       }
+    },
+    "transactions": {
+      "title": "What was paid lately?",
+      "search": "Search",
+      "search_hint": "Search a shop, category or amount",
+      "none": "No payments match.",
+      "all": "Show all payments"
     }
   }
 }
