@@ -476,6 +476,10 @@
       "tight": "Krap",
       "holiday": "{name}",
       "normal": ""
+    },
+    "dialog": {
+      "shown": "{shown} van {total}",
+      "more": "Meer laden"
     }
   }
 }

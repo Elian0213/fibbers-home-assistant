@@ -476,6 +476,10 @@
       "tight": "Tight",
       "holiday": "{name}",
       "normal": ""
+    },
+    "dialog": {
+      "shown": "{shown} of {total}",
+      "more": "Load more"
     }
   }
 }
