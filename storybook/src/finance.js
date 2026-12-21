@@ -158,7 +158,7 @@ export default function addFinance(add) {
  * Bridge mode: fibbers-bridge's bank sensors plus a fake websocket that answers
  * the `fibbers_bridge/bank_*` commands over ~130 made-up transactions. Dates are
  * fixed (today = 20 Dec 2026, pay period 18 Dec 2026 – 25 Jan 2027) so the
- * numbers line up: goal € 20.000 on 25 May 2027, balance € 9.800, € 50 a day.
+ * numbers line up: goal € 20.000 on 1 July 2027, balance € 9.800, € 50 a day.
  * ------------------------------------------------------------------------- */
 
 const BANK_TODAY = "2026-12-20";
@@ -184,7 +184,7 @@ const PERIOD_STARTS = [
 const SALARY = 4750;
 const FIXED = { wonen: 1000, vaste_lasten: 150 };
 const FIXED_CATS = Object.keys(FIXED);
-const GOAL = { amount: 20000, date: "2027-05-25", balance: 9800, perDay: 50 };
+const GOAL = { amount: 20000, date: "2027-07-01", balance: 9800, perDay: 50 };
 const LAST_SYNC = "2026-12-20T07:45:00+01:00";
 
 const ACCOUNTS = [
@@ -843,17 +843,70 @@ const HEALTH = {
   },
 };
 
+// The day budget's incomes (one in, one expected, one late) and fixed costs
+// (two paid, the rest open) of the period from 18 Dec.
+const INCOMES = [
+  {
+    person: "Person B",
+    kind: "salary",
+    payer: "Employer B",
+    last_date: "2026-12-18",
+    last_amount: 3100,
+    next_date: "2027-01-25",
+    amount: 3000,
+    late: false,
+  },
+  {
+    person: "Person A",
+    kind: "salary",
+    payer: "Employer A",
+    last_date: "2026-11-24",
+    last_amount: 1900,
+    next_date: "2026-12-24",
+    amount: 2000,
+    late: false,
+  },
+  {
+    person: "Household",
+    kind: "allowance",
+    last_date: "2026-11-20",
+    last_amount: 100,
+    next_date: "2026-12-20",
+    amount: 100,
+    late: true,
+  },
+];
+
+const FIXED_COSTS = [
+  { name: "Landlord", owner: null, day: 1, amount: 1000, status: "open" },
+  { name: "Energy", owner: null, day: 28, amount: 150, status: "open" },
+  { name: "Insurer", owner: "Person A", day: 18, amount: 100, status: "paid" },
+  { name: "Phone", owner: "Person B", day: 22, amount: 25, status: "open" },
+  {
+    name: "Streaming",
+    owner: "Person A",
+    day: 19,
+    amount: 13.99,
+    status: "paid",
+  },
+  { name: "Gym", owner: "Person B", day: 27, amount: 32.5, status: "open" },
+];
+
 /** The household sensors, plus the example balance and fixed-cost sensors of
  * examples/finance-view.yaml. */
 export function addHousehold(add, variant = "over") {
   const calm = variant === "calm";
+  // "tight": nothing to spend until Person B's salary.
+  const tight = variant === "tight";
   const spent = calm ? 30 : 70;
   const days = COMING.map(([date, budget, n]) => ({ date, budget, ...n }));
   add("sensor.household_day_budget", String(50 - spent), {
     friendly_name: "Household Day budget",
     unit_of_measurement: "€",
     device_class: "monetary",
-    today: { date: BANK_TODAY, budget: 50, spent, left: 50 - spent },
+    today: tight
+      ? { date: BANK_TODAY, budget: 0, spent: 4.5, left: 0 }
+      : { date: BANK_TODAY, budget: 50, spent, left: 50 - spent },
     tomorrow: days[0],
     week_from_tomorrow: {
       start: "2026-12-21",
@@ -888,6 +941,8 @@ export function addHousehold(add, variant = "over") {
       date: "2026-12-24",
       person: "Person A",
     },
+    incomes: INCOMES,
+    fixed_costs: FIXED_COSTS,
     currency: "EUR",
   });
   const h = HEALTH[calm ? "calm" : "over"];
@@ -903,7 +958,7 @@ export function addHousehold(add, variant = "over") {
     unit_of_measurement: "€",
     device_class: "monetary",
     goal: 20000,
-    goal_date: "2027-05-25",
+    goal_date: "2027-07-01",
     progress_pct: 49,
     needed_per_payday: 2040,
     paydays_left: 5,

@@ -913,3 +913,8 @@ export const HASS_HOUSEHOLD_CALM = makeHass({
   financeBridge: true,
   household: "calm",
 });
+// Nothing to spend today: the day budget's "only the essentials" notice.
+export const HASS_HOUSEHOLD_TIGHT = makeHass({
+  financeBridge: true,
+  household: "tight",
+});

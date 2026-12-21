@@ -3,6 +3,7 @@ import {
   HASS_FINANCE_BRIDGE,
   HASS_FINANCE_MOMENTS,
   HASS_HOUSEHOLD_CALM,
+  HASS_HOUSEHOLD_TIGHT,
 } from "../src/hass.js";
 
 export default {
@@ -276,3 +277,35 @@ export const TransactionsList = bank({
 export const TransactionsNoAccounts = bank({
   type: "custom:fibbers-transactions",
 });
+
+/** The incomes of this period: one in, one expected in a few days, one late. */
+export const Income = bank({ type: "custom:fibbers-income" });
+
+/** Only the summary line. */
+export const IncomeCompact = bank({
+  type: "custom:fibbers-income",
+  compact: true,
+});
+
+/** The fixed costs still to pay, by expected day; the tabs show paid and all. */
+export const FixedCosts = bank({ type: "custom:fibbers-fixed-costs" });
+
+/** Opening on all of them. */
+export const FixedCostsAll = bank({
+  type: "custom:fibbers-fixed-costs",
+  filter: "all",
+});
+
+/** The money tiles and, with nothing to spend today, the essentials notice. */
+export const DayBudgetMoneyTiles = story(
+  {
+    type: "custom:fibbers-day-budget",
+    money_tiles: true,
+    accounts: [
+      "sensor.example_joint_account",
+      "sensor.example_person_a_account",
+      "sensor.example_person_b_account",
+    ],
+  },
+  { hass: HASS_HOUSEHOLD_TIGHT },
+);
