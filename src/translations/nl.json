@@ -504,6 +504,17 @@
       "income": "Inkomen {person} verwacht",
       "quiet": "Geen inkomen of rekeningen op deze dag.",
       "unknown": "Deze dag staat niet meer in het dagbudget."
+    },
+    "goal": {
+      "title": "Halen we ons spaardoel?",
+      "on_track": "Op schema",
+      "behind": "Achter",
+      "of": "van {goal} op {date}",
+      "meter": "Gespaard voor het doel",
+      "short": "In dit tempo komen we {amount} tekort.",
+      "reached": "In dit tempo halen we het op tijd.",
+      "see_plan": "Bekijk het plan",
+      "no_goal": "Er is nog geen spaardoel ingesteld."
     }
   }
 }

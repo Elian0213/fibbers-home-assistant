@@ -504,6 +504,17 @@
       "income": "{person}'s income expected",
       "quiet": "No income or bills expected on this day.",
       "unknown": "This day is no longer in the day budget."
+    },
+    "goal": {
+      "title": "Are we on track for the goal?",
+      "on_track": "On track",
+      "behind": "Behind",
+      "of": "of {goal} by {date}",
+      "meter": "Saved towards the goal",
+      "short": "At this pace we end {amount} short.",
+      "reached": "At this pace we reach it in time.",
+      "see_plan": "See the plan",
+      "no_goal": "No savings goal is set yet."
     }
   }
 }

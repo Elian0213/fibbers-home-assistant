@@ -38,6 +38,7 @@ import { FibbersSavingsAccount } from "./cards/money/savings-account";
 import { FibbersSavingsForecast } from "./cards/money/savings-forecast";
 import { FibbersSavingsGoal } from "./cards/money/savings-goal";
 import { FibbersSavingsTarget } from "./cards/money/savings-target";
+import { FibbersGoal } from "./cards/money/goal";
 import { FibbersToday } from "./cards/money/today";
 import "./cards/money/dialogs/day";
 import "./cards/money/dialogs/why";
@@ -329,6 +330,12 @@ const CARDS: CardEntry[] = [
     FibbersToday,
     "Fibbers Today",
     "What can we spend today and this week? What is left today in one sentence, why, and the next seven days (needs fibbers-bridge 0.10).",
+  ],
+  [
+    "fibbers-goal",
+    FibbersGoal,
+    "Fibbers Goal",
+    "Are we on track for the goal? What is saved, by when, and whether the current pace gets there (needs fibbers-bridge 0.10).",
   ],
 ];
 
