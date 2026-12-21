@@ -623,7 +623,9 @@
       "expected_in": "Verwacht over {count} dagen",
       "expected_in_one": "Verwacht morgen",
       "late_on": "te laat · verwacht {date}",
-      "none": "Nog geen inkomen bekend."
+      "none": "Nog geen inkomen bekend.",
+      "days_short": "{count}d",
+      "about": "± {amount}"
     },
     "fixed_costs": {
       "title": "Vaste lasten",
@@ -641,7 +643,8 @@
         "open": "Alles is betaald deze periode.",
         "paid": "Nog niets betaald deze periode.",
         "all": "Nog geen vaste lasten bekend."
-      }
+      },
+      "around": "~ {date}"
     }
   }
 }

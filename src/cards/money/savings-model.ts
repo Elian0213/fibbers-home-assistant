@@ -25,12 +25,12 @@ export interface Savings {
   paydaysLeft: number | null;
   projected: number | null;
   shortfall: number;
-  /** Average put in per payday, as the projection counts it (newer bridge). */
+  /** Average put in per payday, as the projection counts it; null when the bridge doesn't send it. */
   avgPerPayday: number | null;
-  /** In and out since the first deposit (newer bridge). */
+  /** In and out since the first deposit; null when the bridge doesn't send it. */
   totalIn: number | null;
   totalOut: number | null;
-  /** Taken out so far this month (newer bridge). */
+  /** Taken out so far this month; null when the bridge doesn't send it. */
   withdrawnThisMonth: number | null;
   /** Oldest first. */
   months: SavingsMonth[];

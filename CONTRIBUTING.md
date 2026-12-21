@@ -50,8 +50,8 @@ Cards style with the theme-aware `--color-*` custom properties defined in `style
 utilities (`bg-card2`, `text-muted`, `border-line`, …). Never hardcode a hex in a card. The raw
 palette also lives in `src/shared/tokens.ts` (`T`) for the nav bar's interpolated CSS.
 
-Semantics: **green** = brand / active / positive, **amber** = attention/warning (the alert card
-only), **red** = error, **blue** = info. Lit rooms/scenes glow
+Semantics: **green** = brand / active / positive, **amber** = attention/warning (the alert card,
+and in the finance cards what is over budget, short, open or late), **red** = error, **blue** = info. Lit rooms/scenes glow
 `linear-gradient(145deg,#1E3427,#132016)` with a `#2E5238` border.
 
 ## Home Assistant gotchas

@@ -623,7 +623,9 @@
       "expected_in": "Expected in {count} days",
       "expected_in_one": "Expected tomorrow",
       "late_on": "late · expected {date}",
-      "none": "No incomes known yet."
+      "none": "No incomes known yet.",
+      "days_short": "{count}d",
+      "about": "± {amount}"
     },
     "fixed_costs": {
       "title": "Fixed costs",
@@ -641,7 +643,8 @@
         "open": "Everything is paid this period.",
         "paid": "Nothing paid yet this period.",
         "all": "No fixed costs known yet."
-      }
+      },
+      "around": "~ {date}"
     }
   }
 }

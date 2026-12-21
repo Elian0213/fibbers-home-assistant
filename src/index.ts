@@ -338,7 +338,7 @@ const CARDS: CardEntry[] = [
     "fibbers-savings-target",
     FibbersSavingsTarget,
     "Fibbers Savings Target",
-    "The savings goal from Fibbers Bridge: needed per payday, where the current pace ends, what-if daily budgets and a needed-vs-pace chart; or, compact, a tile with the pace and what is short.",
+    "The savings goal from Fibbers Bridge: needed per payday, where the current pace ends, what-if daily budgets and a needed-vs-pace chart; or, compact, a tile with the pace and what is short; or, explain, how that pace and shortfall add up.",
   ],
   [
     "fibbers-savings-history",

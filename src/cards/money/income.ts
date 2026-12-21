@@ -67,10 +67,10 @@ function who(hl: Hl, r: IncomeRow): string {
 }
 
 /** What the tile shows: ✓, the days to go ("3d") or "!". */
-function tileText(r: IncomeRow): string {
+function tileText(hl: Hl, r: IncomeRow): string {
   if (r.state === "received") return "✓";
   if (r.state === "late") return "!";
-  return r.days > 0 ? `${r.days}d` : "…";
+  return r.days > 0 ? t(hl, `${PREFIX}.days_short`, { count: r.days }) : "…";
 }
 
 /** "received Fri 18 Dec", "expected Thu 24 Dec", "late · expected Sun 20 Dec". */
@@ -92,11 +92,13 @@ function tileLabel(hl: Hl, r: IncomeRow): string {
 function amount(hl: Hl, r: IncomeRow): string {
   if (r.amount == null) return "–";
   const text = fmtEuro(hl, r.amount);
-  return r.state === "received" ? text : `± ${text}`;
+  return r.state === "received"
+    ? text
+    : t(hl, `${PREFIX}.about`, { amount: text });
 }
 
-/** "€ 3.032 received · € 2.441 still to come". */
-export function incomeSummary(hl: Hl, m: Incomes): string {
+/** "€ 3.100 received · € 2.100 still to come". */
+function incomeSummary(hl: Hl, m: Incomes): string {
   const parts = [
     t(hl, `${PREFIX}.received`, { amount: fmtEuro(hl, m.received) }),
   ];
@@ -133,7 +135,7 @@ export class FibbersIncome extends SensorCard<IncomeConfig> {
         )}"
         role="img"
         aria-label=${state}
-        >${tileText(r)}</span
+        >${tileText(hl, r)}</span
       >
       <div class="min-w-0 flex-1">
         <div class="truncate text-[14px] font-semibold text-ink">

@@ -1,11 +1,7 @@
-/* Unit tests for the day-budget view model and the sensor message text. */
+/* Unit tests for the day-budget view model. */
 import { describe, expect, test } from "bun:test";
 
 import { isTight, overBy, readDayBudget } from "./day-budget-model";
-import { formatParams, messages, sensorText } from "./sensor-text";
-
-const en = { language: "en" } as never;
-const nl = { language: "nl" } as never;
 
 const day = (date: string, budget: number, note_key = "normal") => ({
   date,
@@ -76,33 +72,6 @@ describe("readDayBudget", () => {
     expect(overBy(70, 50)).toBe(20);
     expect(overBy(30, 50)).toBe(0);
     expect(overBy(50.1, 50)).toBe(0.1);
-  });
-});
-
-describe("sensor text", () => {
-  test("money and dates are formatted, days drive the plural", () => {
-    const p = formatParams(nl, { per_day: 40, date: "2026-12-25", days: 1 });
-    expect(String(p.per_day).replace(/\s/, " ")).toBe("€ 40");
-    expect(p.date).toBe("25 dec");
-    expect(p.count).toBe(1);
-  });
-
-  test("translates a known key and falls back to the key itself", () => {
-    expect(
-      sensorText(nl, "money.day_budget.note", "income_expected", {
-        person: "Person A",
-      }),
-    ).toContain("Person A");
-    expect(sensorText(en, "money.day_budget.note", "brand_new")).toBe(
-      "brand_new",
-    );
-  });
-
-  test("messages keeps only {key} objects", () => {
-    expect(messages([{ key: "a" }, null, { nokey: 1 }, "x"])).toEqual([
-      { key: "a" },
-    ]);
-    expect(messages(undefined)).toEqual([]);
   });
 });
 

@@ -58,7 +58,9 @@ const FILTERS: Filter[] = ["open", "paid", "all"];
 
 /** "Person A · ~ 28 Dec", or "~ 28 Dec" for a joint cost. */
 const when = (hl: Hl, r: FixedCostRow): string =>
-  [r.owner, `~ ${shortDate(hl, r.due)}`].filter(Boolean).join(" · ");
+  [r.owner, t(hl, `${PREFIX}.around`, { date: shortDate(hl, r.due) })]
+    .filter(Boolean)
+    .join(" · ");
 
 /** The fixed costs of this pay period, paid and still to pay. */
 @customElement("fibbers-fixed-costs")
