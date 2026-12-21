@@ -247,12 +247,8 @@ export function goalNames(
 }
 
 /** "€ 1.250" in the user's locale; `decimals` for cents. */
-export function fmtEuro(
-  hass: HomeAssistant | undefined,
-  n: number,
-  decimals = 0,
-): string {
-  const lang = langOf(hass);
+export function fmtEuro(hl: unknown, n: number, decimals = 0): string {
+  const lang = langOf(hl);
   const opts: Intl.NumberFormatOptions = {
     style: "currency",
     currency: "EUR",
