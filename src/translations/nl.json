@@ -594,6 +594,19 @@
       "below": "minder dan normaal",
       "normal": "zoals normaal",
       "running": "loopt nog"
+    },
+    "past": {
+      "empty": "Er zijn nog geen uitgaven om te laten zien.",
+      "period": "Vanaf {date}"
+    },
+    "strip": {
+      "title": "Welke maanden waren zwaar?",
+      "usual": "Een normale maand is ongeveer {amount}",
+      "label": "{month}: {spent} uitgegeven, {usual}; {saved} naar sparen",
+      "key_usual": "Uitgegeven, een normale maand",
+      "key_above": "Meer dan normaal",
+      "key_below": "Minder dan normaal",
+      "key_saved": "Getal bovenaan: naar sparen"
     }
   }
 }

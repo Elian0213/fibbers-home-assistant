@@ -41,6 +41,7 @@ import { FibbersBills } from "./cards/money/bills";
 import { FibbersGoal } from "./cards/money/goal";
 import { FibbersIncome } from "./cards/money/income";
 import { FibbersMoneyFlow } from "./cards/money/money-flow";
+import { FibbersMonthStrip } from "./cards/money/month-strip";
 import { FibbersNextSteps } from "./cards/money/next-steps";
 import { FibbersPeriodMath } from "./cards/money/period-math";
 import { FibbersToday } from "./cards/money/today";
@@ -380,6 +381,12 @@ const CARDS: CardEntry[] = [
     "Fibbers Period Math",
     "What does a normal pay period leave? What comes in, what bills and savings take, and what is free; parts Fibbers Bridge does not report yet say so (needs fibbers-bridge 0.10).",
   ],
+  [
+    "fibbers-month-strip",
+    FibbersMonthStrip,
+    "Fibbers Month Strip",
+    "Which months were heavy? Thirteen months of spending against usual, with what went to savings; tap one to show it on the Past page (needs fibbers-bridge 0.10).",
+  ],
 ];
 
 CARDS.forEach(([tag, cls]) => {
@@ -397,6 +404,7 @@ const ALIASES: [tag: string, cls: CustomElementConstructor][] = [
   ["fibbers-money-health", FibbersNextSteps],
   ["fibbers-savings-target", FibbersGoal],
   ["fibbers-fixed-costs", FibbersBills],
+  ["fibbers-savings-history", FibbersMonthStrip],
 ];
 
 ALIASES.forEach(([tag, cls]) => {

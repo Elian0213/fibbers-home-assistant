@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
 import {
+  compact,
   date,
   day,
   euros,
@@ -35,6 +36,12 @@ describe("dates", () => {
   test("a day as weekday, day and month", () => {
     expect(day("en", "2031-07-17")).toBe("Thu 17 Jul");
     expect(day("nl", "2031-07-17")).toBe("do 17 jul");
+  });
+
+  test("compact amounts for bars", () => {
+    expect(compact("en", 2889)).toBe("2.9k");
+    expect(compact("en", -200)).toBe("\u2212200");
+    expect(compact("nl", 2889)).toBe("2,9k");
   });
 
   test("the weekday alone", () => {

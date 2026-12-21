@@ -15,6 +15,16 @@ export const euros = (hl: unknown, n: number): string =>
 /** "€11.36": with cents, for payment lists. */
 export const exactEuros = (hl: unknown, n: number): string => fmtEuro(hl, n, 2);
 
+/** "2.8k": a compact amount under a bar, where there is no room for euros. */
+export const compact = (hl: unknown, n: number): string =>
+  new Intl.NumberFormat(langOf(hl), {
+    notation: "compact",
+    maximumFractionDigits: 1,
+  })
+    .format(n)
+    .replace("-", "\u2212")
+    .toLowerCase();
+
 // A real minus sign lines up with the plus in tabular figures.
 const MINUS = "\u2212";
 

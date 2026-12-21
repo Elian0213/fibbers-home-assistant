@@ -594,6 +594,19 @@
       "below": "below usual",
       "normal": "about usual",
       "running": "still running"
+    },
+    "past": {
+      "empty": "There is no spending to show yet.",
+      "period": "From {date}"
+    },
+    "strip": {
+      "title": "Which months were heavy?",
+      "usual": "A usual month is about {amount}",
+      "label": "{month}: {spent} spent, {usual}; {saved} to savings",
+      "key_usual": "Spent, a usual month",
+      "key_above": "Above usual",
+      "key_below": "Below usual",
+      "key_saved": "Number on top: moved to savings"
     }
   }
 }
