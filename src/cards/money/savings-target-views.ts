@@ -54,7 +54,7 @@ export function goalHero(hl: Hl, g: BankGoal): TemplateResult {
 }
 
 /**
- * The compact tile: the balance, "of € 20.000 · 25 May 2027", a bar, and
+ * The compact tile: the balance, "of € 20.000 · 1 July 2027", a bar, and
  * where the current pace ends, amber with what is short when it falls short.
  */
 export function savingsTile(hl: Hl, s: Savings): TemplateResult {

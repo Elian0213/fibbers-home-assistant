@@ -21,7 +21,7 @@ describe("readSavings", () => {
   test("reads the balance, the goal and the months", () => {
     const s = readSavings("9800", {
       goal: 20000,
-      goal_date: "2027-05-25",
+      goal_date: "2027-07-01",
       progress_pct: 49,
       needed_per_payday: 2040,
       paydays_left: 5,

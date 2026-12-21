@@ -164,7 +164,7 @@ caches it for 30 s per query and refetches when `sensor.household_day_budget` or
 where the current pace ends, and a what-if row of daily amounts. From a card width
 of 560px also a needed-vs-pace chart. `variant: compact` is the dashboard tile
 instead: it reads `sensor.household_savings` (no websocket call) and shows the
-balance, "of € 20.000 · 25 May 2027", a bar, and "At this pace € 18.000 · € 2.000
+balance, "of € 20.000 · 1 July 2027", a bar, and "At this pace € 18.000 · € 2.000
 short", amber when it falls short. `variant: explain` reads the same sensor and
 shows how that adds up: four tiles (saved now, + paydays × the average per payday,
 = expected on the goal date, goal − expected = short), a bar scaled to the goal in
