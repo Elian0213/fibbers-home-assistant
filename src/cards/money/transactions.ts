@@ -5,12 +5,13 @@
  * amount) and a table/list switch.
  *
  * Data from fibbers-bridge: each account's balance sensor carries the
- * newest transactions in `recent_transactions`, shown at once. When
- * `limit` asks for more, the `fibbers_bridge/transactions` websocket
- * command fetches them, and "Show older" pages further back while the
- * bridge says there is more. An older bridge without the command keeps
- * the attribute's transactions. Templates in transactions-views.ts, the
- * pure logic in transactions-model.ts.
+ * newest transactions in `recent_transactions`, shown at once. The
+ * `fibbers_bridge/transactions` websocket command then fetches `limit` of
+ * them (again when the sensor changes), and "Show older" pages further
+ * back while the bridge says there is more. A bridge without the command
+ * keeps the attribute's transactions; any other failure is retried on the
+ * next sensor update. Templates in transactions-views.ts, the pure logic
+ * in transactions-model.ts.
  * ================================================================== */
 import { html, nothing, type PropertyValues, type TemplateResult } from "lit";
 import { customElement, state } from "lit/decorators.js";
@@ -36,6 +37,7 @@ import {
   TX_COMMAND,
   type Tx,
   type TxFilter,
+  type TxPage,
   type TxSortDir,
   type TxSortKey,
 } from "./transactions-model";
@@ -96,11 +98,18 @@ interface Fetched {
   txs: Tx[];
   hasMore: boolean;
   loading: boolean;
-  /** The command failed (an older bridge): stay on the attribute. */
-  failed: boolean;
-  /** The sensor's last_updated when fetched; a newer one fetches again. */
-  stamp?: string;
+  /** The bridge has no such command: stay on the attribute for good. */
+  unsupported: boolean;
+  /** The sensor's last_updated and the limit when fetched; either changing fetches again. */
+  stamp: string;
+  limit: number;
 }
+
+// HA answers an unregistered websocket command with this code.
+const isUnknownCommand = (e: unknown): boolean =>
+  !!e &&
+  typeof e === "object" &&
+  (e as { code?: unknown }).code === "unknown_command";
 
 type Hl = HomeAssistant | undefined;
 
@@ -173,9 +182,8 @@ export class FibbersTransactions extends MoneyCard<TransactionsConfig> {
     const st = hl.states[acc.entity];
     if (!st) return;
     const have = this._fetched.get(acc.entity);
-    const stale =
-      have && !have.loading && !have.failed && have.stamp !== st.last_updated;
-    if (have && !stale) return;
+    if (have && (have.loading || have.unsupported)) return;
+    if (have?.stamp === st.last_updated && have.limit === this._limit()) return;
     this._fetch(acc.entity, st.last_updated).catch(() => {});
   }
 
@@ -185,39 +193,40 @@ export class FibbersTransactions extends MoneyCard<TransactionsConfig> {
     this._fetched = next;
   }
 
+  // The newest transactions; as many as are already loaded, so a sensor
+  // update doesn't drop the pages "Show older" added.
   private async _fetch(entity: string, stamp: string): Promise<void> {
     const hl = this.hass;
     if (!canCall(hl)) return;
     const old = this._fetched.get(entity);
-    this._set(entity, {
+    const limit = this._limit();
+    const base = {
       txs: old?.txs ?? [],
-      hasMore: false,
-      loading: true,
-      failed: false,
+      hasMore: old?.hasMore ?? false,
+      unsupported: false,
       stamp,
-    });
+      limit,
+    };
+    this._set(entity, { ...base, loading: true });
     try {
       const page = readPage(
         await hl.connection.sendMessagePromise({
           type: TX_COMMAND,
           entity_id: entity,
-          limit: this._limit(),
+          limit: Math.min(500, Math.max(limit, base.txs.length)),
         }),
       );
       this._set(entity, {
+        ...base,
         txs: page.transactions,
         hasMore: page.hasMore,
         loading: false,
-        failed: false,
-        stamp,
       });
-    } catch (_) {
+    } catch (e) {
       this._set(entity, {
-        txs: [],
-        hasMore: false,
+        ...base,
         loading: false,
-        failed: true,
-        stamp,
+        unsupported: isUnknownCommand(e),
       });
     }
   }
@@ -227,8 +236,9 @@ export class FibbersTransactions extends MoneyCard<TransactionsConfig> {
     const have = this._fetched.get(entity);
     if (!canCall(hl) || !have || have.loading || !have.txs.length) return;
     this._set(entity, { ...have, loading: true });
+    let page: TxPage | null = null;
     try {
-      const page = readPage(
+      page = readPage(
         await hl.connection.sendMessagePromise({
           type: TX_COMMAND,
           entity_id: entity,
@@ -236,15 +246,18 @@ export class FibbersTransactions extends MoneyCard<TransactionsConfig> {
           before: have.txs[have.txs.length - 1].id,
         }),
       );
-      this._set(entity, {
-        ...have,
-        txs: appendPage(have.txs, page.transactions),
-        hasMore: page.hasMore,
-        loading: false,
-      });
     } catch (_) {
-      this._set(entity, { ...have, hasMore: false, loading: false });
+      // Leave the button; a next click tries again.
     }
+    // A fetch of the newest page may have replaced the list meanwhile.
+    const now = this._fetched.get(entity);
+    if (!now || now.stamp !== have.stamp) return;
+    this._set(entity, {
+      ...now,
+      txs: page ? appendPage(now.txs, page.transactions) : now.txs,
+      hasMore: page ? page.hasMore : now.hasMore,
+      loading: false,
+    });
   }
 
   /** The account's transactions: fetched ones, else the attribute's. */
@@ -296,12 +309,13 @@ export class FibbersTransactions extends MoneyCard<TransactionsConfig> {
       return bankNotice(
         have?.loading ? t(hl, "finance.bank.loading") : t(hl, `${P}.none`),
       );
-    const shown = sortTx(
-      search(byKind(all, this._filter), this._query),
-      this._sortKey,
-      this._sortDir,
-    );
     const view = this._view ?? this.config.default_view ?? "table";
+    const found = search(byKind(all, this._filter), this._query);
+    // The list groups by day, so it is always newest first.
+    const shown =
+      view === "table"
+        ? sortTx(found, this._sortKey, this._sortDir)
+        : sortTx(found, "date", "desc");
     const caption = t(hl, `${P}.caption`, { name: acc.name });
     let list: TemplateResult;
     if (!shown.length) list = bankNotice(t(hl, `${P}.no_match`));
@@ -314,7 +328,7 @@ export class FibbersTransactions extends MoneyCard<TransactionsConfig> {
     else list = txList(hl, shown, isoDay(new Date()));
     return html`${list}
     ${
-      have?.hasMore
+      have?.hasMore && all[all.length - 1].fromBridge
         ? html`<button
             type="button"
             class="${cx(

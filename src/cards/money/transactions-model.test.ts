@@ -69,6 +69,14 @@ describe("readTransactions", () => {
     expect(txs[3].currency).toBe("EUR");
     // No kind: the sign decides.
     expect(txs[4].kind).toBe("income");
+    // Only bridge ids can page with `before`; made-up ones can't.
+    expect(txs[0].fromBridge).toBe(true);
+    expect(
+      readTransactions([{ date: "2026-12-19", amount: 1 }])[0],
+    ).toMatchObject({
+      id: "2026-12-19-0",
+      fromBridge: false,
+    });
     expect(readTransactions(undefined)).toEqual([]);
   });
 

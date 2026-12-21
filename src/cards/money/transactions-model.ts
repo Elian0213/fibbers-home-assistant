@@ -23,6 +23,8 @@ export interface Tx {
   /** The own account on the other side of a transfer, e.g. "Joint". */
   transferAccount: string | null;
   pending: boolean;
+  /** The id is the bridge's (not made up here), so it can page with `before`. */
+  fromBridge: boolean;
 }
 
 /** The websocket command's reply. */
@@ -50,10 +52,11 @@ export function readTx(v: unknown, index = 0): Tx | null {
   const amount = Number(t?.amount);
   if (!t || !/^\d{4}-\d{2}-\d{2}/.test(str(t.date)) || !Number.isFinite(amount))
     return null;
+  const hasId = t.id != null && t.id !== "";
   let kind = str(t.kind) as TxKind;
   if (!KINDS.has(kind)) kind = amount < 0 ? "expense" : "income";
   return {
-    id: t.id != null && t.id !== "" ? String(t.id) : `${str(t.date)}-${index}`,
+    id: hasId ? String(t.id) : `${str(t.date)}-${index}`,
     date: str(t.date).slice(0, 10),
     amount,
     currency: str(t.currency) || "EUR",
@@ -63,6 +66,7 @@ export function readTx(v: unknown, index = 0): Tx | null {
     kind,
     transferAccount: str(t.transfer_account) || null,
     pending: t.pending === true,
+    fromBridge: hasId,
   };
 }
 
