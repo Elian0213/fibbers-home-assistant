@@ -26,7 +26,7 @@ import { twSheet } from "@shared/tw";
 import type { HassEntity, HomeAssistant } from "@/types/home-assistant";
 import "@shared/icon";
 
-import type { BankCommand, BankResult } from "../bank-api";
+import { isUnauthorized, type BankCommand, type BankResult } from "../bank-api";
 import {
   gridOptions,
   sensorProblem,
@@ -153,7 +153,8 @@ export abstract class FinanceCard<
 
   /**
    * A query's result, or the state to show instead: loading until the first
-   * answer, an error (with retry) when the bridge or the call failed.
+   * answer, an error (with retry) when the bridge or the call failed, and
+   * words alone when only an admin may ask.
    */
   protected withQuery<Q extends BankCommand>(
     q: BridgeQuery<Q>,
@@ -165,6 +166,9 @@ export abstract class FinanceCard<
         this.requestUpdate(),
       );
     if (q.value) return fill(q.value);
+    // Trying again won't help a user who is not an admin; say so instead.
+    if (q.error && isUnauthorized(q.error))
+      return this.empty(t(hl, "money.state.admin_only"));
     if (q.error) return this.error(q.error.message, () => q.refresh());
     return this.loading();
   }

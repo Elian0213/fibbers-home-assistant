@@ -349,6 +349,17 @@ export function errorText(e: unknown): string {
   return String(e);
 }
 
+/** Whether a failed call was refused because the user is not an admin. */
+export const isUnauthorized = (e: unknown): boolean => {
+  const cause = e instanceof Error ? e.cause : e;
+  return (
+    !!cause &&
+    typeof cause === "object" &&
+    "code" in cause &&
+    cause.code === "unauthorized"
+  );
+};
+
 /** Run one bank command; rejects with a readable, translated Error. */
 export async function bankCall<C extends BankCommand>(
   hass: HomeAssistant,

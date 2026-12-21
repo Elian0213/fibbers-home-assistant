@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 
 import type { HomeAssistant } from "@/types/home-assistant";
 
-import { bankCall, hasBankApi } from "./bank-api";
+import { bankCall, hasBankApi, isUnauthorized } from "./bank-api";
 
 const hassWith = (
   send?: (msg: Record<string, unknown>) => Promise<unknown>,
@@ -40,6 +40,17 @@ describe("client", () => {
       throw { code: "unauthorized", message: "Unauthorized" };
     });
     await expect(bankCall(hass, "bank_query")).rejects.toThrow("Unauthorized");
+    const e = await bankCall(hass, "bank_query").catch((x: unknown) => x);
+    expect(isUnauthorized(e)).toBe(true);
+  });
+
+  test("only an unauthorized reply counts as admin-only", () => {
+    expect(isUnauthorized({ code: "unauthorized" })).toBe(true);
+    expect(
+      isUnauthorized(new Error("x", { cause: { code: "not_found" } })),
+    ).toBe(false);
+    expect(isUnauthorized(new Error("x"))).toBe(false);
+    expect(isUnauthorized(null)).toBe(false);
   });
 
   test("rejects without the bridge", async () => {
