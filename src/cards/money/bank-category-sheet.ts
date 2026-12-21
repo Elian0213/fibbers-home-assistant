@@ -12,7 +12,7 @@ import { showToast } from "@core/toast";
 import { t } from "@shared/i18n";
 import { cx, pressable } from "@shared/variants";
 
-import { addBankRule } from "./bank-api";
+import { addBankRule } from "./finance/store";
 import { BankCard, type BankCardConfig } from "./bank-card";
 import { FIXED_CATEGORIES, FLEX_CATEGORIES } from "./model";
 import { catName } from "./money-card";

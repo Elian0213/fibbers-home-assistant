@@ -10,7 +10,8 @@ import { t } from "@shared/i18n";
 import { cx } from "@shared/variants";
 import type { HomeAssistant } from "@/types/home-assistant";
 
-import type { BankCommand, BankQuery } from "./bank-api";
+import type { BankCommand } from "./bank-api";
+import type { BridgeQuery } from "./finance/store";
 import { fmtEuro } from "./model";
 
 type Hl = HomeAssistant | undefined;
@@ -22,7 +23,7 @@ export const bankNotice = (text: string): TemplateResult =>
 /** The notice for a query without a value yet (no bridge, failed, loading); null once it has one. */
 export function queryNotice<C extends BankCommand>(
   hl: Hl,
-  q: BankQuery<C>,
+  q: BridgeQuery<C>,
 ): TemplateResult | null {
   if (!q.available) return bankNotice(t(hl, "finance.bank.unavailable"));
   if (q.value) return null;

@@ -21,7 +21,7 @@ import { inEditor } from "@core/in-editor";
 import { t } from "@shared/i18n";
 import type { LovelaceCardEditor } from "@/types/home-assistant";
 
-import { BankQuery } from "./bank-api";
+import { BridgeQuery } from "./finance/store";
 import {
   DIMENSIONS,
   PRESET_KEYS,
@@ -200,37 +200,28 @@ export class FibbersBankBreakdown extends BankCard<BreakdownConfig> {
     return resolveConfig(this.config);
   }
 
-  private _q = new BankQuery(
-    this,
-    () =>
-      this.config
-        ? ["bank_query", { ...this.entry(), ...buildQuery(this._cfg()) }]
-        : null,
-    this.bankOpts(),
+  private _q = new BridgeQuery(this, () =>
+    this.config
+      ? ["bank_query", { ...this.entry(), ...buildQuery(this._cfg()) }]
+      : null,
   );
 
-  private _prev = new BankQuery(
-    this,
-    () =>
-      this.config && this._cfg().compare === "previous"
-        ? [
-            "bank_query",
-            {
-              ...this.entry(),
-              ...previousQuery(this._cfg(), isoDay(new Date())),
-            },
-          ]
-        : null,
-    this.bankOpts(),
+  private _prev = new BridgeQuery(this, () =>
+    this.config && this._cfg().compare === "previous"
+      ? [
+          "bank_query",
+          {
+            ...this.entry(),
+            ...previousQuery(this._cfg(), isoDay(new Date())),
+          },
+        ]
+      : null,
   );
 
-  private _periods = new BankQuery(
-    this,
-    () =>
-      this.config && this._splitMode()
-        ? ["bank_periods", { ...this.entry(), count: 7 }]
-        : null,
-    this.bankOpts(),
+  private _periods = new BridgeQuery(this, () =>
+    this.config && this._splitMode()
+      ? ["bank_periods", { ...this.entry(), count: 7 }]
+      : null,
   );
 
   // "Boven/binnen verdeling" only makes sense per category.

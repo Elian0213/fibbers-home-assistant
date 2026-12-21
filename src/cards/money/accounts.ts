@@ -31,7 +31,7 @@ import {
   goalRadios,
   transactionsSection,
 } from "./accounts-views";
-import { BankQuery, setSavingsAccount } from "./bank-api";
+import { BridgeQuery, setSavingsAccount } from "./finance/store";
 import { BankCard, type BankCardConfig } from "./bank-card";
 import { queryNotice } from "./bank-views";
 import { isoDay } from "./model";
@@ -70,26 +70,21 @@ export class FibbersAccounts extends BankCard<AccountsConfig> {
 
   @state() private _busy = false;
 
-  private _accounts = new BankQuery(
-    this,
-    () => (this.config ? ["bank_accounts", this.entry()] : null),
-    this.bankOpts(),
+  private _accounts = new BridgeQuery(this, () =>
+    this.config ? ["bank_accounts", this.entry()] : null,
   );
 
-  private _tx = new BankQuery(
-    this,
-    () =>
-      this.config && this.config.show_transactions !== false
-        ? [
-            "bank_transactions",
-            {
-              ...this.entry(),
-              limit: txLimit(this.config.limit),
-              account: this._account === "all" ? undefined : this._account,
-            },
-          ]
-        : null,
-    this.bankOpts(),
+  private _tx = new BridgeQuery(this, () =>
+    this.config && this.config.show_transactions !== false
+      ? [
+          "bank_transactions",
+          {
+            ...this.entry(),
+            limit: txLimit(this.config.limit),
+            account: this._account === "all" ? undefined : this._account,
+          },
+        ]
+      : null,
   );
 
   private async _pickGoal(key: string): Promise<void> {

@@ -1,14 +1,13 @@
 /* ================================================================== *
  * bank-card — the base of the cards that read fibbers-bridge's bank API
  * instead of the finance package's helpers: same shell, theme and grid as
- * MoneyCard, but no `readFinance` per render. A bank sync shows as a change of
- * the household day budget or of the payday sensor of the card's `bank` prefix.
+ * MoneyCard, but no `readFinance` per render. Their queries run through
+ * finance/store.ts, which fetches again after a bank sync.
  * ================================================================== */
 import { html, type TemplateResult } from "lit";
 
 import { cardShell } from "@shared/shells";
 
-import type { BankQueryOptions } from "./bank-api";
 import type { FinanceConfig } from "./model";
 import { MoneyCard } from "./money-card";
 
@@ -23,20 +22,6 @@ export abstract class BankCard<
   C extends BankCardConfig = BankCardConfig,
 > extends MoneyCard<C> {
   protected abstract content(): TemplateResult;
-
-  /** Controller options: refetch when the day budget or this bank's payday sensor changes. */
-  protected bankOpts(): BankQueryOptions {
-    const ids = (): string[] => {
-      const p = this.config?.bank || "bank";
-      return ["sensor.household_day_budget", `sensor.${p}_next_payday`];
-    };
-    // A getter, so a later setConfig (another prefix) is picked up.
-    return {
-      get watch() {
-        return ids();
-      },
-    };
-  }
 
   /** `entry_id` when set, so queries for the default bank share one cache key. */
   protected entry(): { entry_id?: string } {

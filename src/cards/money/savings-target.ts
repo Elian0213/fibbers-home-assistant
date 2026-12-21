@@ -16,10 +16,11 @@ import { formEditor } from "@core/editor";
 import { t } from "@shared/i18n";
 import type { LovelaceCardEditor } from "@/types/home-assistant";
 
-import { BankQuery, type BankBudgetRequest } from "./bank-api";
+import type { BankBudgetRequest } from "./bank-api";
 import { BankCard, type BankCardConfig } from "./bank-card";
 import { bridgeToday, longDate } from "./bank-format";
 import { bankNotice, queryNotice } from "./bank-views";
+import { BridgeQuery } from "./finance/store";
 import { heading, MoneyCard } from "./money-card";
 import { goalChart, pickWhatIf, whatIfFor } from "./savings-target-math";
 import {
@@ -100,11 +101,10 @@ export class FibbersSavingsTarget extends BankCard<SavingsTargetConfig> {
 
   // Re-reads its own result: once the goal is known, the what-if amounts go
   // along (a second call with `per_day`); the goal numbers stay meanwhile.
-  private _budget = new BankQuery(
-    this,
-    () => ["bank_budget", this._request()],
-    this.bankOpts(),
-  );
+  private _budget = new BridgeQuery(this, () => [
+    "bank_budget",
+    this._request(),
+  ]);
 
   private _compact(): boolean {
     return this.config?.variant === "compact";

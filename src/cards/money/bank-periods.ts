@@ -14,7 +14,7 @@ import { formEditor } from "@core/editor";
 import { t } from "@shared/i18n";
 import type { LovelaceCardEditor } from "@/types/home-assistant";
 
-import { BankQuery } from "./bank-api";
+import { BridgeQuery } from "./finance/store";
 import { BankCard, type BankCardConfig } from "./bank-card";
 import { periodCount, periodLines } from "./bank-periods-rows";
 import { periodsTable } from "./bank-periods-views";
@@ -43,23 +43,18 @@ export class FibbersBankPeriods extends BankCard<BankPeriodsConfig> {
     return formEditor(SCHEMA);
   }
 
-  private _periods = new BankQuery(
-    this,
-    () =>
-      this.config
-        ? [
-            "bank_periods",
-            { ...this.entry(), count: periodCount(this.config.count) },
-          ]
-        : null,
-    this.bankOpts(),
+  private _periods = new BridgeQuery(this, () =>
+    this.config
+      ? [
+          "bank_periods",
+          { ...this.entry(), count: periodCount(this.config.count) },
+        ]
+      : null,
   );
 
   // Only for the daily budget the per-day column is checked against.
-  private _budget = new BankQuery(
-    this,
-    () => (this.config ? ["bank_budget", this.entry()] : null),
-    this.bankOpts(),
+  private _budget = new BridgeQuery(this, () =>
+    this.config ? ["bank_budget", this.entry()] : null,
   );
 
   private _body(): unknown {
