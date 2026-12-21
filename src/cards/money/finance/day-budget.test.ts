@@ -76,6 +76,36 @@ const ATTRS = {
 };
 
 describe("readDayBudget", () => {
+  test("the period's flow and the next period, from a newer bridge", () => {
+    expect(readDayBudget(ATTRS)).toMatchObject({
+      flow: null,
+      nextPeriod: null,
+    });
+    const m = readDayBudget({
+      ...ATTRS,
+      period_flow: {
+        until: "2031-03-20",
+        bills: 90,
+        to_savings: 40,
+        free: 300,
+      },
+      next_period: {
+        start: "2031-03-21",
+        income: 3000,
+        bills: 1200,
+        to_savings: 500,
+        free: 1300,
+      },
+    })!;
+    expect(m.flow).toEqual({
+      until: "2031-03-20",
+      bills: 90,
+      toSavings: 40,
+      free: 300,
+    });
+    expect(m.nextPeriod).toMatchObject({ start: "2031-03-21", free: 1300 });
+  });
+
   test("today leads the days, malformed days and bills are dropped", () => {
     const m = readDayBudget(ATTRS)!;
     expect(m.today.left).toBe(26);

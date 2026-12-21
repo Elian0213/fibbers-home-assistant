@@ -440,7 +440,9 @@
       "savings": "Naar sparen",
       "savings_hint": "Wat het doel per betaaldag vraagt",
       "free": "Vrij te besteden",
-      "empty": "Er zijn geen rekeningen bekend voor deze periode."
+      "empty": "Er zijn geen rekeningen bekend voor deze periode.",
+      "savings_left": "Nog te sparen deze periode",
+      "free_hint": "Voor vandaag en de dagen tot dan"
     },
     "bills": {
       "dialog_title": "{amount} voor rekeningen",

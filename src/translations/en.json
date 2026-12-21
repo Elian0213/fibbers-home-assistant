@@ -440,7 +440,9 @@
       "savings": "To savings",
       "savings_hint": "What the goal asks per payday",
       "free": "Free to spend",
-      "empty": "No bills are known for this period."
+      "empty": "No bills are known for this period.",
+      "savings_left": "Still to save this period",
+      "free_hint": "For today and the days until then"
     },
     "bills": {
       "dialog_title": "{amount} for bills",

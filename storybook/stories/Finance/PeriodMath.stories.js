@@ -1,4 +1,4 @@
-import { householdHass, savingsAttrs } from "../../src/household.js";
+import { dayBudgetAttrs, householdHass } from "../../src/household.js";
 import { shows } from "../../src/shows.js";
 import { story } from "../../src/story.js";
 
@@ -9,31 +9,35 @@ export default {
     docs: {
       description: {
         component:
-          "What does a normal pay period leave? Fibbers Bridge 0.10 reports only what goes to savings; the other lines say they are not known yet instead of being added up in the card. Invented household.",
+          "What does a normal pay period leave? The next period line by line, from the day budget sensor's `next_period`; from a bridge without it, every line says it is not known yet instead of being added up in the card. Invented household.",
       },
     },
   },
 };
 
 const MATH = { type: "custom:fibbers-period-math" };
-const ID = "sensor.household_savings";
+const ID = "sensor.household_day_budget";
 
-/** Filled as far as the bridge goes: the savings line. */
+/** Filled: what the next period brings and leaves. */
 export const Filled = story(MATH, {
   hass: householdHass(),
   play: shows(
     "What does a normal pay period leave?",
-    "from 7 Mar",
-    "To savings",
-    "−€760",
-    "Free to spend Not known yet",
+    "from 21 Mar",
+    "Comes in €3,670",
+    "Bills −€1,650",
+    "To savings −€760",
+    "Free to spend €1,260",
   ),
 });
 
-/** Without a goal, savings is not known either. */
-export const NoGoal = story(MATH, {
-  hass: householdHass({ [ID]: ["7450", savingsAttrs({ goal: false })] }),
-  play: shows("To savings Not known yet"),
+/** Fibbers Bridge 0.10.0 doesn't report the next period. */
+export const OlderBridge = story(MATH, {
+  hass: householdHass({ [ID]: ["26", dayBudgetAttrs({ flow: false })] }),
+  play: shows(
+    "Comes in Not known yet",
+    "Fibbers Bridge does not report this yet.",
+  ),
 });
 
 /** Loading. */

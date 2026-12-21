@@ -66,6 +66,23 @@ export interface BillTotals {
   toKeep: number;
 }
 
+/** Where the money goes until the period ends. */
+export interface PeriodFlow {
+  until: string;
+  bills: number;
+  toSavings: number;
+  free: number;
+}
+
+/** A normal pay period, line by line. */
+export interface NormalPeriod {
+  start: string;
+  income: number;
+  bills: number;
+  toSavings: number;
+  free: number;
+}
+
 export interface DayBudget {
   today: Today;
   /** Today first, then the days from tomorrow. */
@@ -76,6 +93,9 @@ export interface DayBudget {
   incomes: Income[];
   bills: Bill[];
   billTotals: BillTotals | null;
+  /** From a bridge after 0.10.0; null before. */
+  flow: PeriodFlow | null;
+  nextPeriod: NormalPeriod | null;
 }
 
 // A missing amount is none.
@@ -155,6 +175,29 @@ function billTotals(v: unknown): BillTotals | null {
   };
 }
 
+function periodFlow(v: unknown): PeriodFlow | null {
+  const f = obj(v);
+  if (!f || !isDay(f.until)) return null;
+  return {
+    until: str(f.until),
+    bills: num(f.bills),
+    toSavings: num(f.to_savings),
+    free: num(f.free),
+  };
+}
+
+function normalPeriod(v: unknown): NormalPeriod | null {
+  const p = obj(v);
+  if (!p || !isDay(p.start)) return null;
+  return {
+    start: str(p.start),
+    income: num(p.income),
+    bills: num(p.bills),
+    toSavings: num(p.to_savings),
+    free: num(p.free),
+  };
+}
+
 /** The day budget, or null when today or the coming week is missing. */
 export function readDayBudget(attrs: Obj): DayBudget | null {
   const today = obj(attrs.today);
@@ -185,6 +228,8 @@ export function readDayBudget(attrs: Obj): DayBudget | null {
     ),
     bills: list(attrs.fixed_costs_due, bill),
     billTotals: billTotals(attrs.fixed_costs_summary),
+    flow: periodFlow(attrs.period_flow),
+    nextPeriod: normalPeriod(attrs.next_period),
   };
 }
 

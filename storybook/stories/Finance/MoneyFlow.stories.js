@@ -1,5 +1,5 @@
 import { expect } from "storybook/test";
-import { householdHass } from "../../src/household.js";
+import { dayBudgetAttrs, householdHass } from "../../src/household.js";
 
 import { deepAll, deepText, press, shows } from "../../src/shows.js";
 import { story } from "../../src/story.js";
@@ -11,7 +11,7 @@ export default {
     docs: {
       description: {
         component:
-          "Where does the money go until payday? What the bills still need and what the goal asks to move to savings. Free to spend says it is not known until Fibbers Bridge reports it. Tap the bills for the list. Invented household.",
+          "Where does the money go until payday? What the bills still need, what is still to save and what is free to spend, from the day budget sensor's `period_flow`. Tap the bills for the list. Invented household.",
       },
     },
   },
@@ -20,22 +20,33 @@ export default {
 const FLOW = { type: "custom:fibbers-money-flow" };
 const ID = "sensor.household_day_budget";
 
-/** Filled: bills and savings known, free money not reported yet. */
+/** Filled: the bills, savings and free money until the period ends. */
 export const Filled = story(FLOW, {
   hass: householdHass(),
   play: shows(
-    "until Fri 7 Mar",
-    "Bills",
-    "€1,092",
-    "To savings",
-    "€760",
-    "Not known yet",
+    "until Thu 20 Mar",
+    "Bills €1,092",
+    "To savings €380 Still to save this period",
+    "Free to spend €846",
   ),
 });
 
-/** Without a savings sensor the savings part says it is not known. */
+const OLD_BRIDGE = ["26", dayBudgetAttrs({ flow: false })];
+
+/** Fibbers Bridge 0.10.0: savings per payday, free money not known. */
+export const OlderBridge = story(FLOW, {
+  hass: householdHass({ [ID]: OLD_BRIDGE }),
+  play: shows(
+    "until Fri 7 Mar",
+    "€1,092",
+    "€760",
+    "Free to spend Not known yet",
+  ),
+});
+
+/** 0.10.0 without a savings sensor: the savings part is not known either. */
 export const NoSavings = story(FLOW, {
-  hass: householdHass({ "sensor.household_savings": null }),
+  hass: householdHass({ [ID]: OLD_BRIDGE, "sensor.household_savings": null }),
   play: shows("€1,092", "To savings Not known yet"),
 });
 

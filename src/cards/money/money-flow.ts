@@ -1,9 +1,10 @@
 /* ================================================================== *
  * fibbers-money-flow — "Where does the money go until payday?" What the
  * bills still need, what the goal asks to move to savings, and what is
- * free to spend, until the next income. Bills come from
- * `sensor.household_day_budget`; the savings part from
- * `sensor.household_savings`. Tapping the bills opens the bills dialog.
+ * free to spend, until the period ends: the day budget sensor's
+ * `period_flow`. From a bridge without it, the bills come from the same
+ * sensor, the savings from `sensor.household_savings`, and free to spend
+ * says it is not known. Tapping the bills opens the bills dialog.
  * ================================================================== */
 import { html, nothing, type TemplateResult } from "lit";
 import { customElement } from "lit/decorators.js";
@@ -13,7 +14,11 @@ import { t } from "@shared/i18n";
 import { cx, pressable } from "@shared/variants";
 import type { LovelaceCardEditor } from "@/types/home-assistant";
 
-import { readDayBudget, type DayBudget } from "./finance/day-budget";
+import {
+  readDayBudget,
+  type DayBudget,
+  type PeriodFlow,
+} from "./finance/day-budget";
 import { openFinanceDialog } from "./finance/dialog-body";
 import { FinanceCard, type FinanceCardConfig } from "./finance/finance-card";
 import { day, euros } from "./finance/format";
@@ -78,17 +83,14 @@ export class FibbersMoneyFlow extends FinanceCard<MoneyFlowConfig> {
 
   private _flow(m: DayBudget): TemplateResult {
     const hl = this.hass;
-    const income = m.nextIncome;
-    const bills = m.billTotals?.toKeep ?? 0;
-    const sav = this.hass?.states[this._savingsId()];
-    // Fallback until the bridge reports what is still to save this period:
-    // what the goal needs per payday, as one payday comes before the next.
-    const toSave = sav ? readSavings(sav.state, sav.attributes)?.goal : null;
+    const f = m.flow;
+    const until = f?.until ?? m.nextIncome?.date;
+    const bills = f?.bills ?? m.billTotals?.toKeep ?? 0;
     return html`${cardTitle(
         t(hl, "money.flow.title"),
-        income
+        until
           ? html`<span class="text-[13px] text-ink2"
-              >${t(hl, "money.flow.until", { date: day(hl, income.date) })}</span
+              >${t(hl, "money.flow.until", { date: day(hl, until) })}</span
             >`
           : nothing,
       )}
@@ -111,22 +113,42 @@ export class FibbersMoneyFlow extends FinanceCard<MoneyFlowConfig> {
             t(hl, "money.flow.bills_hint"),
           )}
         </button>
-        <div class="${cx(TILE, TONE.savings.soft)}">
+        <div class="${cx(TILE, TONE.savings.soft)}">${this._savings(f)}</div>
+        <div class="${cx(TILE, f ? TONE.good.soft : "bg-card2")}">
           ${
-            toSave
+            f
               ? this._tile(
-                  "savings",
-                  "money.flow.savings",
-                  euros(hl, toSave.neededPerPayday),
-                  t(hl, "money.flow.savings_hint"),
+                  "good",
+                  "money.flow.free",
+                  euros(hl, f.free),
+                  t(hl, "money.flow.free_hint"),
                 )
-              : this._missing("money.flow.savings")
+              : this._missing("money.flow.free")
           }
         </div>
-        <div class="${cx(TILE, "bg-card2")}">
-          ${this._missing("money.flow.free")}
-        </div>
       </div>`;
+  }
+
+  // What is still to save this period; from a bridge that doesn't report
+  // it, what the goal needs per payday, as one payday comes before the next.
+  private _savings(f: PeriodFlow | null): TemplateResult {
+    const hl = this.hass;
+    if (f)
+      return this._tile(
+        "savings",
+        "money.flow.savings",
+        euros(hl, f.toSavings),
+        t(hl, "money.flow.savings_left"),
+      );
+    const sav = hl?.states[this._savingsId()];
+    const goal = sav ? readSavings(sav.state, sav.attributes)?.goal : null;
+    if (!goal) return this._missing("money.flow.savings");
+    return this._tile(
+      "savings",
+      "money.flow.savings",
+      euros(hl, goal.neededPerPayday),
+      t(hl, "money.flow.savings_hint"),
+    );
   }
 
   private _tile(

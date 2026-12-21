@@ -46,7 +46,7 @@ const BILLS = [
 }));
 
 /** `sensor.household_day_budget`'s attributes. */
-export function dayBudgetAttrs({ over = false } = {}) {
+export function dayBudgetAttrs({ over = false, flow = true } = {}) {
   const today = over
     ? { date: TODAY, budget: 42, spent: 57, left: -15 }
     : { date: TODAY, budget: 42, spent: 16, left: 26 };
@@ -86,6 +86,28 @@ export function dayBudgetAttrs({ over = false } = {}) {
     explanation_params: over
       ? { over: 15, per_day_from_tomorrow: 47, date: "2031-03-07", days: 4 }
       : { per_day: 51, days: 4, date: "2031-03-07", person: "Robin" },
+    // From a bridge after 0.10.0; `flow: false` is 0.10.0 itself.
+    period_flow: flow
+      ? {
+          until: "2031-03-20",
+          days: 18,
+          bills: 1092,
+          to_savings: 380,
+          free: 846,
+        }
+      : undefined,
+    next_period: flow
+      ? {
+          start: "2031-03-21",
+          end: "2031-04-20",
+          days: 31,
+          income: 3670,
+          bills: 1650,
+          to_savings: 760,
+          free: 1260,
+          per_day: 40.65,
+        }
+      : undefined,
     fixed_costs_due: BILLS,
     fixed_costs_summary: {
       paid: { count: 1, total: 31 },
