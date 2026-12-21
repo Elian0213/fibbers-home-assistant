@@ -11,6 +11,7 @@ import type { HomeAssistant } from "@/types/home-assistant";
 
 import { shortDate } from "./bank-format";
 import { fmtEuro } from "./model";
+import { isDay } from "./sensor-attrs";
 
 type Hl = HomeAssistant | undefined;
 
@@ -37,12 +38,7 @@ export function formatParams(hl: Hl, params: SensorParams = {}): SensorParams {
   Object.entries(params).forEach(([k, v]) => {
     if (MONEY.has(k) && Number.isFinite(Number(v)))
       out[k] = fmtEuro(hl, Number(v));
-    else if (
-      DATES.has(k) &&
-      typeof v === "string" &&
-      /^\d{4}-\d{2}-\d{2}/.test(v)
-    )
-      out[k] = shortDate(hl, v);
+    else if (DATES.has(k) && isDay(v)) out[k] = shortDate(hl, v);
   });
   out.count = params.count ?? params.days;
   return out;

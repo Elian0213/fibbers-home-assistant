@@ -6,6 +6,7 @@
  * Pure helpers: parse, filter by kind, search, sort, group by day, net.
  * A malformed item is dropped instead of breaking the card.
  * ================================================================== */
+import { cents, isDay, list, numOr, obj, str } from "./sensor-attrs";
 
 export type TxKind = "expense" | "income" | "transfer";
 
@@ -40,18 +41,13 @@ export type TxSortDir = "asc" | "desc";
 /** The websocket command that pages through older transactions. */
 export const TX_COMMAND = "fibbers_bridge/transactions";
 
-type Obj = Record<string, unknown>;
-
-const str = (v: unknown): string => (typeof v === "string" ? v : "");
-
 const KINDS = new Set<TxKind>(["expense", "income", "transfer"]);
 
 /** One item as the bridge sends it, or null when it has no date or amount. */
 export function readTx(v: unknown, index = 0): Tx | null {
-  const t = v && typeof v === "object" ? (v as Obj) : null;
-  const amount = Number(t?.amount);
-  if (!t || !/^\d{4}-\d{2}-\d{2}/.test(str(t.date)) || !Number.isFinite(amount))
-    return null;
+  const t = obj(v);
+  const amount = numOr(t?.amount, null);
+  if (!t || !isDay(t.date) || amount == null) return null;
   const hasId = t.id != null && t.id !== "";
   let kind = str(t.kind) as TxKind;
   if (!KINDS.has(kind)) kind = amount < 0 ? "expense" : "income";
@@ -71,14 +67,11 @@ export function readTx(v: unknown, index = 0): Tx | null {
 }
 
 /** A list of items; anything malformed is dropped. */
-export const readTransactions = (raw: unknown): Tx[] =>
-  Array.isArray(raw)
-    ? raw.map((v, i) => readTx(v, i)).filter((x): x is Tx => x != null)
-    : [];
+export const readTransactions = (raw: unknown): Tx[] => list(raw, readTx);
 
 /** The command's reply as a page; an odd reply is an empty last page. */
 export function readPage(raw: unknown): TxPage {
-  const r = raw && typeof raw === "object" ? (raw as Obj) : {};
+  const r = obj(raw) ?? {};
   return {
     transactions: readTransactions(r.transactions),
     hasMore: r.has_more === true,
@@ -138,13 +131,11 @@ export function sortTx(txs: Tx[], key: TxSortKey, dir: TxSortDir): Tx[] {
 
 /** The sum of the amounts, to the cent. */
 export const net = (txs: Tx[]): number =>
-  Math.round(txs.reduce((a, t) => a + t.amount, 0) * 100) / 100;
+  cents(txs.reduce((a, t) => a + t.amount, 0));
 
 /** What was spent: the expenses as a positive amount, to the cent. */
 export const spent = (txs: Tx[]): number =>
-  Math.round(
-    txs.reduce((a, t) => a + (t.kind === "expense" ? -t.amount : 0), 0) * 100,
-  ) / 100;
+  cents(txs.reduce((a, t) => a + (t.kind === "expense" ? -t.amount : 0), 0));
 
 /** The transactions per day, in the order they come, with each day's spend. */
 export function groupByDay(

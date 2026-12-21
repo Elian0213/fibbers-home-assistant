@@ -4,6 +4,7 @@
  * SVG bars: net per month around a zero line, or money in above it and
  * money out below it.
  * ================================================================== */
+import { cents, numOr, obj, type Obj } from "./sensor-attrs";
 
 export interface SavingsMonth {
   /** "YYYY-MM". */
@@ -35,15 +36,8 @@ export interface Savings {
   months: SavingsMonth[];
 }
 
-type Obj = Record<string, unknown>;
-
-const numOr = <T>(v: unknown, fallback: T): number | T => {
-  const n = v == null || v === "" ? NaN : Number(v);
-  return Number.isFinite(n) ? n : fallback;
-};
-
 function month(v: unknown): SavingsMonth | null {
-  const m = v && typeof v === "object" ? (v as Obj) : null;
+  const m = obj(v);
   if (!m || typeof m.month !== "string") return null;
   const inn = numOr(m.in, 0);
   const out = Math.abs(numOr(m.out, 0));
@@ -217,8 +211,6 @@ export interface SavingsExplain {
   /** needed − avg: how much more per payday than now; 0 when on track. */
   moreThanNow: number;
 }
-
-const cents = (n: number): number => Math.round(n * 100) / 100;
 
 /**
  * The projection as a sum: saved + paydays × average = expected, and goal −

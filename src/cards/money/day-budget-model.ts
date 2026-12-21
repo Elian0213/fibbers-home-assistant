@@ -4,6 +4,7 @@
  * tomorrow and the previous Monday–Sunday. Amounts are coerced to numbers;
  * a malformed attribute leaves its part out instead of breaking the card.
  * ================================================================== */
+import { cents, list, numOr, obj, str, type Obj } from "./sensor-attrs";
 import type { SensorMessage, SensorParams } from "./sensor-text";
 
 /** One day ahead: its budget and why it is what it is. */
@@ -35,17 +36,8 @@ export interface DayBudget {
   explanation: SensorMessage | null;
 }
 
-type Obj = Record<string, unknown>;
-
-const obj = (v: unknown): Obj | null =>
-  v && typeof v === "object" && !Array.isArray(v) ? (v as Obj) : null;
-
-const num = (v: unknown): number => {
-  const n = Number(v);
-  return Number.isFinite(n) ? n : 0;
-};
-
-const str = (v: unknown): string => (typeof v === "string" ? v : "");
+// Amounts default to 0: a missing budget or spend is none.
+const num = (v: unknown): number => numOr(v, 0);
 
 const params = (v: unknown): SensorParams => obj(v) ?? {};
 
@@ -58,9 +50,6 @@ function budgetDay(v: unknown): BudgetDay | null {
     note: { key: str(d.note_key) || "normal", params: params(d.note_params) },
   };
 }
-
-const list = <T>(v: unknown, read: (x: unknown) => T | null): T[] =>
-  Array.isArray(v) ? v.map(read).filter((x): x is T => x != null) : [];
 
 function spentDay(v: unknown): SpentDay | null {
   const d = obj(v);
@@ -114,4 +103,4 @@ export const isTight = (d: BudgetDay): boolean =>
 
 /** How far `spent` went past `budget`; 0 when it didn't. */
 export const overBy = (spent: number, budget: number): number =>
-  Math.max(0, Math.round((spent - budget) * 100) / 100);
+  Math.max(0, cents(spent - budget));

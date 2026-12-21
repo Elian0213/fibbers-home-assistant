@@ -7,23 +7,7 @@
  * ================================================================== */
 import { daysBetween, parseDay } from "./bank-format";
 import { isoDay } from "./model";
-
-type Obj = Record<string, unknown>;
-
-const obj = (v: unknown): Obj | null =>
-  v && typeof v === "object" && !Array.isArray(v) ? (v as Obj) : null;
-
-const str = (v: unknown): string => (typeof v === "string" ? v : "");
-
-const numOr = <T>(v: unknown, fallback: T): number | T => {
-  const n = v == null || v === "" ? NaN : Number(v);
-  return Number.isFinite(n) ? n : fallback;
-};
-
-const isDay = (v: unknown): v is string =>
-  typeof v === "string" && /^\d{4}-\d{2}-\d{2}/.test(v);
-
-const cents = (n: number): number => Math.round(n * 100) / 100;
+import { cents, isDay, numOr, obj, str, type Obj } from "./sensor-attrs";
 
 /** The pay period the bridge counts in, or null. */
 export function readPeriod(attrs: Obj): { start: string; end: string } | null {
