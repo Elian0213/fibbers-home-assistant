@@ -520,7 +520,11 @@
       "none": "Geen rekeningen deze periode.",
       "late": "{days} dagen te laat",
       "due": "vervalt {date}",
-      "paid": "betaald {date}"
+      "paid": "betaald {date}",
+      "title": "Welke rekeningen komen eraan?",
+      "until": "{amount} tot {date}",
+      "all_paid": "Alle rekeningen van deze periode zijn betaald.",
+      "all": "Alle {count} rekeningen"
     },
     "steps": {
       "title": "Wat moeten we nu doen?",

@@ -6,6 +6,7 @@ import {
   cardTitle,
   emptyState,
   errorState,
+  datedRow,
   listRow,
   loadingState,
   pill,
@@ -58,6 +59,9 @@ describe("pieces", () => {
       "Rent Joint €9",
     );
     expect(templateText(listRow("Rent", "€9"))).toBe("Rent €9");
+    expect(templateText(datedRow("5 Mar", "Rent", "€9", "over", "late"))).toBe(
+      "5 Mar Rent late €9",
+    );
   });
 
   test("every tone has a text, fill and soft class", () => {

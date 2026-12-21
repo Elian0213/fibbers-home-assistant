@@ -37,6 +37,7 @@ import { FibbersFinanceOverview } from "./cards/money/overview";
 import { FibbersSavingsAccount } from "./cards/money/savings-account";
 import { FibbersSavingsForecast } from "./cards/money/savings-forecast";
 import { FibbersSavingsGoal } from "./cards/money/savings-goal";
+import { FibbersBills } from "./cards/money/bills";
 import { FibbersGoal } from "./cards/money/goal";
 import { FibbersMoneyFlow } from "./cards/money/money-flow";
 import { FibbersNextSteps } from "./cards/money/next-steps";
@@ -345,6 +346,12 @@ const CARDS: CardEntry[] = [
     "Fibbers Next Steps",
     "What should we do next? Two or three steps in words, the largest amount at stake first (needs fibbers-bridge 0.10).",
   ],
+  [
+    "fibbers-bills",
+    FibbersBills,
+    "Fibbers Bills",
+    "Which bills are coming? The bills of this pay period still to pay, late ones in red, and all of them in a dialog (needs fibbers-bridge 0.10).",
+  ],
 ];
 
 CARDS.forEach(([tag, cls]) => {
@@ -361,6 +368,7 @@ const ALIASES: [tag: string, cls: CustomElementConstructor][] = [
   ["fibbers-week-budget", FibbersToday],
   ["fibbers-money-health", FibbersNextSteps],
   ["fibbers-savings-target", FibbersGoal],
+  ["fibbers-fixed-costs", FibbersBills],
 ];
 
 ALIASES.forEach(([tag, cls]) => {

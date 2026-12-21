@@ -117,6 +117,30 @@ export const listRow = (
     >
   </div>`;
 
+/** A row of a dated list: the date, a title (and who), an amount right. */
+export const datedRow = (
+  date: string,
+  title: string,
+  value: string,
+  tone: Tone = "plain",
+  sub = "",
+): TemplateResult =>
+  html`<div
+    class="flex items-center gap-3 border-b border-line py-2.5 last:border-b-0"
+  >
+    <span class="w-14 shrink-0 text-[13.5px] text-ink2">${date}</span>
+    <span class="min-w-0 flex-1">
+      <span class="block truncate text-[15px] font-medium text-ink"
+        >${title}</span
+      >
+      ${sub ? html`<span class="block text-[13px] text-ink2">${sub}</span>` : ""}
+    </span>
+    <span
+      class="${cx("text-[15px] font-semibold tabular-nums", TONE[tone].text)}"
+      >${value}</span
+    >
+  </div>`;
+
 // ---- the three states -----------------------------------------------------
 
 /** Grey blocks in the card's final height while its data loads. */

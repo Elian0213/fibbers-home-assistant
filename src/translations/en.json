@@ -520,7 +520,11 @@
       "none": "No bills this period.",
       "late": "{days} days late",
       "due": "due {date}",
-      "paid": "paid {date}"
+      "paid": "paid {date}",
+      "title": "Which bills are coming?",
+      "until": "{amount} until {date}",
+      "all_paid": "Every bill of this period is paid.",
+      "all": "All {count} bills"
     },
     "steps": {
       "title": "What should we do next?",
