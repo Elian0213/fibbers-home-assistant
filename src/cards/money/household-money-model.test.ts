@@ -96,12 +96,12 @@ describe("readIncomes", () => {
   });
 
   test("without a period: received while the next one is still ahead", () => {
-    const { period: _period, ...noPeriod } = ATTRS;
-    const rows = readIncomes(noPeriod, TODAY).rows.map((r) => [
+    const noPeriod = { ...ATTRS, period: undefined };
+    const states = readIncomes(noPeriod, TODAY).rows.map((r) => [
       r.person,
       r.state,
     ]);
-    expect(rows).toEqual([
+    expect(states).toEqual([
       ["Person A", "received"],
       ["Household", "late"],
       ["Person B", "expected"],
