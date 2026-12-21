@@ -40,6 +40,7 @@ import { FibbersSavingsAccount } from "./cards/money/savings-account";
 import { FibbersSavingsForecast } from "./cards/money/savings-forecast";
 import { FibbersSavingsGoal } from "./cards/money/savings-goal";
 import { FibbersSavingsHistory } from "./cards/money/savings-history";
+import { FibbersTransactions } from "./cards/money/transactions";
 import { FibbersWeekBudget } from "./cards/money/week-budget";
 import { FibbersSavingsTarget } from "./cards/money/savings-target";
 import { FibbersRemote } from "./cards/media/remote";
@@ -342,6 +343,12 @@ const CARDS: CardEntry[] = [
     FibbersBankPeriods,
     "Fibbers Bank Periods",
     "Income, fixed, variable, per day and saved for each salary period, as a table (needs fibbers-bridge).",
+  ],
+  [
+    "fibbers-transactions",
+    FibbersTransactions,
+    "Fibbers Transactions",
+    "Recent transactions per bank account as a sortable table or a list per day, with filters for expenses, income and transfers and a search (needs a fibbers-bridge with recent_transactions).",
   ],
   [
     "fibbers-accounts",

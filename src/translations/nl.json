@@ -557,6 +557,45 @@
       "this_week": "Deze week",
       "last_week": "Vorige week",
       "footer": "Vorige week: {spent} van {budget}"
+    },
+    "transactions": {
+      "title": "Transacties",
+      "balance": "Saldo",
+      "accounts": "Rekening",
+      "filter": "Toon",
+      "filters": {
+        "all": "Alles",
+        "expense": "Uitgaven",
+        "income": "Inkomsten",
+        "transfer": "Overboekingen"
+      },
+      "kind": {
+        "expense": "Uitgave",
+        "income": "Inkomen",
+        "transfer": "Overboeking"
+      },
+      "search": "Zoek transacties",
+      "search_placeholder": "Zoek winkel, categorie of bedrag",
+      "view": "Weergave",
+      "table": "Tabel",
+      "list": "Lijst",
+      "caption": "Transacties van {name}",
+      "col": {
+        "date": "Datum",
+        "description": "Omschrijving",
+        "category": "Categorie",
+        "type": "Soort",
+        "amount": "Bedrag"
+      },
+      "count": "{count} transacties",
+      "count_one": "1 transactie",
+      "net": "Netto",
+      "day_spent": "{amount} uitgegeven",
+      "pending": "in behandeling",
+      "older": "Oudere transacties tonen",
+      "none": "Nog geen transacties.",
+      "no_match": "Geen transacties gevonden.",
+      "no_accounts": "Voeg rekeningen toe aan de kaart: van elk een naam en de saldosensor."
     }
   }
 }

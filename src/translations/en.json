@@ -557,6 +557,45 @@
       "this_week": "This week",
       "last_week": "Last week",
       "footer": "Last week: {spent} of {budget}"
+    },
+    "transactions": {
+      "title": "Transactions",
+      "balance": "Balance",
+      "accounts": "Account",
+      "filter": "Show",
+      "filters": {
+        "all": "All",
+        "expense": "Expenses",
+        "income": "Income",
+        "transfer": "Transfers"
+      },
+      "kind": {
+        "expense": "Expense",
+        "income": "Income",
+        "transfer": "Transfer"
+      },
+      "search": "Search transactions",
+      "search_placeholder": "Search shop, category or amount",
+      "view": "View as",
+      "table": "Table",
+      "list": "List",
+      "caption": "Transactions of {name}",
+      "col": {
+        "date": "Date",
+        "description": "Description",
+        "category": "Category",
+        "type": "Type",
+        "amount": "Amount"
+      },
+      "count": "{count} transactions",
+      "count_one": "1 transaction",
+      "net": "Net",
+      "day_spent": "{amount} spent",
+      "pending": "pending",
+      "older": "Show older transactions",
+      "none": "No transactions yet.",
+      "no_match": "No transactions match.",
+      "no_accounts": "Add accounts to the card: a name and the balance sensor of each."
     }
   }
 }
