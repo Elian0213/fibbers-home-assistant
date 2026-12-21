@@ -104,7 +104,7 @@ All tags start with `custom:fibbers-`.
 | Devices | `media`, `climate`, `remote` ([docs/remote.md](docs/remote.md)), `scheduler`, `alarm` |
 | Inputs | `number`, `select`, `toggle`, `datetime` |
 | Finance | `finance` (the whole page), `finance-overview`, `savings-goal`, `savings-forecast`, `budget`, `groceries`, `savings-account`, `agreements`, `expense` |
-| Finance, with Fibbers Bridge | `goal`, `bank-breakdown`, `bank-periods`, `accounts` |
+| Finance, with Fibbers Bridge | `goal`, `category-list`, `bank-periods`, `accounts` |
 
 ## Finance
 
@@ -120,8 +120,9 @@ a savings goal, the agreements you made, and a way to log a cash expense. Setup 
   four more cards query the bank data directly (the queries need an admin user):
   - `fibbers-goal`: are we on track for the savings goal, and what each payday must add
     (`fibbers-savings-target` still works and shows this card).
-  - `fibbers-bank-breakdown`: spending grouped by period, category, shop or day, as a list, bars
-    or table.
+  - `fibbers-category-list`: where the money went in a month, per category against usual, with
+    each category's shops and months, the month-by-month table and the payments
+    (`fibbers-bank-breakdown` still works and shows this card).
   - `fibbers-bank-periods`: income, fixed, variable and saved per salary period.
   - `fibbers-accounts`: balances per account and the latest transactions.
 

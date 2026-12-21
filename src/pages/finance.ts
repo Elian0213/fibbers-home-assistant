@@ -6,8 +6,8 @@
  * `type: custom:fibbers-finance` and nothing else.
  *
  * With fibbers-bridge's bank API the page switches to the bank layout: the
- * expense button and accounts on the left, the savings goal and breakdowns
- * on the right (from 1000px), the period table across both.
+ * expense button and accounts on the left, the savings goal and where the
+ * money went on the right (from 1000px), the period table across both.
  * ================================================================== */
 import { LitElement, css, html, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
@@ -24,9 +24,9 @@ import type {
 
 import "../cards/money/accounts";
 import "../cards/money/agreements";
-import "../cards/money/bank-breakdown";
 import "../cards/money/bank-periods";
 import "../cards/money/budget";
+import "../cards/money/category-list";
 import "../cards/money/expense";
 import "../cards/money/groceries";
 import "../cards/money/overview";
@@ -35,7 +35,6 @@ import "../cards/money/savings-forecast";
 import "../cards/money/savings-goal";
 import "../cards/money/goal";
 import { hasBankApi } from "../cards/money/bank-api";
-import { QUERY_KEYS } from "../cards/money/bank-breakdown-query";
 import type { AgreementsConfig } from "../cards/money/agreements";
 import type { BudgetConfig } from "../cards/money/budget";
 import type { GroceriesConfig } from "../cards/money/groceries";
@@ -78,37 +77,11 @@ const BANK_LAYOUT: Slot[] = [
     config: { limit: 8, show_accounts: true, show_transactions: true },
   },
   { tag: "fibbers-goal", side: "b", config: { variant: "full" } },
-  {
-    tag: "fibbers-bank-breakdown",
-    side: "b",
-    config: { preset: "deze_periode", compare: "split" },
-  },
-  {
-    tag: "fibbers-bank-breakdown",
-    side: "b",
-    config: { preset: "boodschappen_per_winkel", range: { period: -1 } },
-  },
-  {
-    tag: "fibbers-bank-breakdown",
-    side: "b",
-    config: { preset: "zonder_categorie" },
-  },
+  { tag: "fibbers-category-list", side: "b" },
   { tag: "fibbers-bank-periods", side: "full", config: { count: 6 } },
   { tag: "fibbers-savings-forecast", side: "full" },
   { tag: "fibbers-agreements", side: "full" },
 ];
-
-/**
- * The page config a child gets. A breakdown reads `categories`, `limit`, … as
- * query filters, so the page's own keys of that name (the flexible categories)
- * must not reach it.
- */
-function shared(tag: string, config: FinancePageConfig): object {
-  if (tag !== "fibbers-bank-breakdown") return config;
-  const out: Record<string, unknown> = { ...config };
-  QUERY_KEYS.forEach((k) => delete out[k]);
-  return out;
-}
 
 /** The finance page: every finance card laid out from one config. */
 @customElement("fibbers-finance")
@@ -203,7 +176,7 @@ export class FibbersFinance extends LitElement implements LovelaceCard {
     );
     this._children.build(
       this._slots.map(({ tag, config: own }) => ({
-        ...shared(tag, config),
+        ...config,
         ...own,
         type: `custom:${tag}`,
       })),

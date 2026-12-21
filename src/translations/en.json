@@ -342,67 +342,6 @@
       "pace": "Current pace",
       "average": "Average"
     },
-    "breakdown": {
-      "title": "Spending",
-      "preset": {
-        "deze_periode": "This period",
-        "boodschappen_per_winkel": "Groceries per store",
-        "top_winkels": "Top shops",
-        "zonder_categorie": "Not categorised yet",
-        "dertien_maanden": "Last 13 months",
-        "laatste_7_dagen": "Last 7 days"
-      },
-      "empty": "Nothing found.",
-      "total": "Total",
-      "count": "Count",
-      "amount": "Amount",
-      "times": "{count} times",
-      "times_one": "once",
-      "week_of": "week of {date}",
-      "period_from": "period from {date}",
-      "dim": {
-        "day": "Day",
-        "week": "Week",
-        "month": "Month",
-        "period": "Period",
-        "category": "Category",
-        "shop": "Shop",
-        "store": "Store",
-        "account": "Account",
-        "kind": "Kind"
-      },
-      "kind": {
-        "spend": "Spending",
-        "refund": "Refunds",
-        "own": "Own account",
-        "savings": "Savings",
-        "salary": "Salary",
-        "extra_income": "Extra income"
-      },
-      "more": "{amount} more than {span}",
-      "less": "{amount} less than {span}",
-      "same": "Same as {span}",
-      "span": {
-        "period": "the previous period",
-        "period_partial": "the previous period on the same day",
-        "days": "the {count} days before",
-        "days_one": "the day before",
-        "months": "the {count} months before",
-        "months_one": "the month before",
-        "range": "the period before"
-      },
-      "split": {
-        "over": "above usual share (avg. {pct}%)",
-        "within": "within usual share (avg. {pct}%)"
-      },
-      "table_label": "Table, scroll sideways for more",
-      "category_button": "Category",
-      "category_for": "Choose a category for {shop}",
-      "rule_title": "Choose a category",
-      "rule_legend": "Which category does {shop} belong to?",
-      "rule_hint": "From now on everything with ‘{keyword}’ gets this category.",
-      "rule_saved": "{shop} is now under {category}"
-    },
     "periods": {
       "title": "Periods",
       "running": "running",
@@ -649,6 +588,14 @@
       "usual": "Usual",
       "total": "Total",
       "saved": "To savings"
+    },
+    "categories": {
+      "title": "Where did it go?",
+      "none": "Nothing was spent in {month}.",
+      "all": "All {count} categories",
+      "fewer": "Only the largest",
+      "table": "Month-by-month table",
+      "payments": "All payments"
     }
   }
 }

@@ -28,7 +28,6 @@ import { FibbersLightRow } from "./cards/lights/light-row";
 import { FibbersMedia } from "./cards/media/media";
 import { FibbersAccounts } from "./cards/money/accounts";
 import { FibbersAgreements } from "./cards/money/agreements";
-import { FibbersBankBreakdown } from "./cards/money/bank-breakdown";
 import { FibbersBankPeriods } from "./cards/money/bank-periods";
 import { FibbersBudget } from "./cards/money/budget";
 import { FibbersExpense } from "./cards/money/expense";
@@ -38,6 +37,7 @@ import { FibbersSavingsAccount } from "./cards/money/savings-account";
 import { FibbersSavingsForecast } from "./cards/money/savings-forecast";
 import { FibbersSavingsGoal } from "./cards/money/savings-goal";
 import { FibbersBills } from "./cards/money/bills";
+import { FibbersCategoryList } from "./cards/money/category-list";
 import { FibbersGoal } from "./cards/money/goal";
 import { FibbersIncome } from "./cards/money/income";
 import { FibbersMoneyFlow } from "./cards/money/money-flow";
@@ -315,12 +315,6 @@ const CARDS: CardEntry[] = [
     "Log an expense by hand: keypad, category, save — with undo.",
   ],
   [
-    "fibbers-bank-breakdown",
-    FibbersBankBreakdown,
-    "Fibbers Bank Breakdown",
-    "Bank spending by period, category, shop or day as a list, bars or table, with presets, a comparison and quick categorising (needs fibbers-bridge).",
-  ],
-  [
     "fibbers-bank-periods",
     FibbersBankPeriods,
     "Fibbers Bank Periods",
@@ -404,6 +398,12 @@ const CARDS: CardEntry[] = [
     "Fibbers Standouts",
     "What was different from usual? The categories above or below usual in the month the Past page shows; each opens its months and shops (needs fibbers-bridge 0.10).",
   ],
+  [
+    "fibbers-category-list",
+    FibbersCategoryList,
+    "Fibbers Category List",
+    "Where did it go? The categories of the month the Past page shows, each against usual; opens shops, the month-by-month table and the payments (needs fibbers-bridge 0.10).",
+  ],
 ];
 
 CARDS.forEach(([tag, cls]) => {
@@ -422,6 +422,7 @@ const ALIASES: [tag: string, cls: CustomElementConstructor][] = [
   ["fibbers-savings-target", FibbersGoal],
   ["fibbers-fixed-costs", FibbersBills],
   ["fibbers-savings-history", FibbersMonthStrip],
+  ["fibbers-bank-breakdown", FibbersCategoryList],
 ];
 
 ALIASES.forEach(([tag, cls]) => {

@@ -72,7 +72,7 @@ there (`fibbers_bridge.bank_query` exists); without it, nothing changes.
 | Column | Cards |
 | --- | --- |
 | Left | `fibbers-expense`, `fibbers-accounts` (last 8 transactions; on a phone at the bottom) |
-| Right | `fibbers-goal` (full), `fibbers-bank-breakdown` × 3: this period per category against the usual split, groceries per store last period, uncategorised payees |
+| Right | `fibbers-goal` (full), `fibbers-category-list`: last month per category against usual |
 | Across | `fibbers-bank-periods` (6 periods), `fibbers-savings-forecast`, `fibbers-agreements` (with `rows`) |
 
 Two columns from a card width of 1000px, one below. The page config still feeds
@@ -94,32 +94,17 @@ the goal, and what each payday until the goal date must add, from
 | `variant` | `full` | `compact`: the balance and a verdict, a third of the width |
 | `tap_action` | none | with `compact`, a "See the plan" button that runs it |
 
-**`fibbers-bank-breakdown`**: any `bank_query` as a list, bars or a table.
+**`fibbers-category-list`**: where did it go? The categories of a month, largest
+first, each against its usual in a word (`spending_table`). A category opens its
+shops that month and its months; buttons open the month-by-month table and the
+month's payments (shops and payments need an admin user).
+`fibbers-bank-breakdown` is an alias of this card; its old keys are ignored.
 
 | Key | Default | |
 | --- | --- | --- |
-| `preset` | none | fills the keys below that the config leaves out |
-| `title` | the preset's name | |
-| `range` | `period:0` | `period:N` (0 = running, −1 = previous), `days:N`, `months:N`, or `{start, end}` |
-| `group_by` | `[category]` | one or two of `day`, `week`, `month`, `period`, `category`, `shop`, `store`, `account`, `kind` |
-| `kinds` | `[spend, refund]` | also `own`, `savings`, `salary`, `extra_income` |
-| `categories` / `exclude_categories` / `accounts` / `search` | none | filters |
-| `limit` | none | rows shown |
-| `view` | `list` | `bars`, `table` (two dimensions become a pivot) |
-| `compare` | `none` | `previous`: against the previous range up to the same day; `split`: each category against its share of the last 6 periods (with `group_by: category`) |
-| `category_action` | `false` | a "Categorie" button on payees still in `overig`; it adds a bridge rule (`bank_add_rule`) |
-
-| Preset | Query |
-| --- | --- |
-| `deze_periode` | this period per category, without `wonen` / `vaste_lasten` |
-| `boodschappen_per_winkel` | groceries per store, this period |
-| `top_winkels` | top 12 shops, this period |
-| `zonder_categorie` | payees in `overig`, last 3 months, with the category button |
-| `dertien_maanden` | months × categories, last 13 months, as a table |
-| `laatste_7_dagen` | last 7 days as bars |
-
-In the editor, picking a preset writes its keys into the config so you can adjust
-them.
+| `basis` | `month` | `period`: pay periods instead of calendar months |
+| `count` | `13` | months asked for, 1–13 |
+| `group` | `past` | Past cards with the same group show the same month |
 
 **`fibbers-bank-periods`**: one row per salary period: income, fixed, variable,
 per day (red above the daily budget the running period started with) and saved.
@@ -131,19 +116,8 @@ per day with an account filter. `limit` (default 20), `show_accounts` and
 `show_transactions` (both default `true`).
 
 ```yaml
-type: custom:fibbers-bank-breakdown
-preset: boodschappen_per_winkel
-range: period:-1
-compare: previous
-```
-
-```yaml
-type: custom:fibbers-bank-breakdown
-title: Uit eten per maand
-range: months:6
-group_by: [month]
-categories: [eten_buiten]
-view: bars
+type: custom:fibbers-category-list
+basis: period
 ```
 
 ### Queries from your own cards or scripts

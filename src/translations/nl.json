@@ -342,67 +342,6 @@
       "pace": "Huidig tempo",
       "average": "Gemiddelde"
     },
-    "breakdown": {
-      "title": "Uitgaven",
-      "preset": {
-        "deze_periode": "Deze periode",
-        "boodschappen_per_winkel": "Boodschappen per winkel",
-        "top_winkels": "Top winkels",
-        "zonder_categorie": "Nog zonder categorie",
-        "dertien_maanden": "Afgelopen 13 maanden",
-        "laatste_7_dagen": "Afgelopen 7 dagen"
-      },
-      "empty": "Niets gevonden.",
-      "total": "Totaal",
-      "count": "Aantal",
-      "amount": "Bedrag",
-      "times": "{count} keer",
-      "times_one": "1 keer",
-      "week_of": "week van {date}",
-      "period_from": "periode vanaf {date}",
-      "dim": {
-        "day": "Dag",
-        "week": "Week",
-        "month": "Maand",
-        "period": "Periode",
-        "category": "Categorie",
-        "shop": "Winkel",
-        "store": "Winkel",
-        "account": "Rekening",
-        "kind": "Soort"
-      },
-      "kind": {
-        "spend": "Uitgaven",
-        "refund": "Terugbetaald",
-        "own": "Eigen rekening",
-        "savings": "Sparen",
-        "salary": "Salaris",
-        "extra_income": "Extra inkomen"
-      },
-      "more": "{amount} meer dan {span}",
-      "less": "{amount} minder dan {span}",
-      "same": "Evenveel als {span}",
-      "span": {
-        "period": "vorige periode",
-        "period_partial": "vorige periode op dezelfde dag",
-        "days": "de {count} dagen ervoor",
-        "days_one": "de dag ervoor",
-        "months": "de {count} maanden ervoor",
-        "months_one": "de maand ervoor",
-        "range": "de periode ervoor"
-      },
-      "split": {
-        "over": "boven verdeling (gem. {pct}%)",
-        "within": "binnen verdeling (gem. {pct}%)"
-      },
-      "table_label": "Tabel, scrol opzij voor meer",
-      "category_button": "Categorie",
-      "category_for": "Categorie kiezen voor {shop}",
-      "rule_title": "Categorie kiezen",
-      "rule_legend": "Welke categorie hoort bij {shop}?",
-      "rule_hint": "Voortaan krijgt alles met ‘{keyword}’ deze categorie.",
-      "rule_saved": "{shop} valt nu onder {category}"
-    },
     "periods": {
       "title": "Periodes",
       "running": "loopt",
@@ -649,6 +588,14 @@
       "usual": "Normaal",
       "total": "Totaal",
       "saved": "Naar sparen"
+    },
+    "categories": {
+      "title": "Waar ging het heen?",
+      "none": "Er is niets uitgegeven in {month}.",
+      "all": "Alle {count} categorieën",
+      "fewer": "Alleen de grootste",
+      "table": "Tabel per maand",
+      "payments": "Alle betalingen"
     }
   }
 }

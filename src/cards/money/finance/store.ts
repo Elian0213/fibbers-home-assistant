@@ -161,13 +161,6 @@ async function bridgeService(
 export const setSavingsAccount = (hass: HomeAssistant, account: string) =>
   bridgeService(hass, "bank_set_savings_account", { account });
 
-/** Teach the bridge that `keyword` in a payee means `category`. */
-export const addBankRule = (
-  hass: HomeAssistant,
-  category: string,
-  keyword: string,
-) => bridgeService(hass, "bank_add_rule", { category, keyword });
-
 // ---- controller -----------------------------------------------------------
 
 type Host = ReactiveControllerHost & { hass?: HomeAssistant };

@@ -71,28 +71,6 @@ export function listRow(
   </div>`;
 }
 
-/** A thin bar filled to `frac` (0–1); red when the amount behind it is negative. */
-export function thinBar(
-  frac: number,
-  label: string,
-  { negative = false }: { negative?: boolean } = {},
-): TemplateResult {
-  const pct = Math.round(Math.max(0, Math.min(1, frac)) * 100);
-  return html`<div
-    class="h-1.5 w-full overflow-hidden rounded-full bg-track"
-    role="meter"
-    aria-label=${label}
-    aria-valuemin="0"
-    aria-valuemax="100"
-    aria-valuenow=${pct}
-  >
-    <div
-      class="${cx("h-full rounded-full", negative ? "bg-red" : "bg-accent")}"
-      style="width:${pct}%"
-    ></div>
-  </div>`;
-}
-
 /** A labelled, focusable box a wide table scrolls sideways in (keyboard too). */
 export const scrollRegion = (label: string, table: TemplateResult) =>
   html`<div

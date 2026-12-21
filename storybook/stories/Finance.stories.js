@@ -138,38 +138,6 @@ export const PeriodsWithoutBridge = story({
   type: "custom:fibbers-bank-periods",
 });
 
-/** This pay period per category, against each category's usual share. */
-export const BreakdownThisPeriod = bank({
-  type: "custom:fibbers-bank-breakdown",
-  preset: "deze_periode",
-  compare: "split",
-});
-
-/** Groceries per store in the previous pay period. */
-export const BreakdownGroceries = bank({
-  type: "custom:fibbers-bank-breakdown",
-  preset: "boodschappen_per_winkel",
-  range: { period: -1 },
-});
-
-/** Payees without a category, each with a "Categorie" button. */
-export const BreakdownUncategorised = bank({
-  type: "custom:fibbers-bank-breakdown",
-  preset: "zonder_categorie",
-});
-
-/** The last 13 months per category, as a table. */
-export const BreakdownThirteenMonths = bank({
-  type: "custom:fibbers-bank-breakdown",
-  preset: "dertien_maanden",
-});
-
-/** The last seven days as bars. */
-export const BreakdownLastWeek = bank({
-  type: "custom:fibbers-bank-breakdown",
-  preset: "laatste_7_dagen",
-});
-
 /** Salary-to-salary periods: income, fixed, variable, per day and saved. */
 export const Periods = bank({ type: "custom:fibbers-bank-periods" });
 
