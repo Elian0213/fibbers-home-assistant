@@ -39,7 +39,9 @@ import { FibbersSavingsForecast } from "./cards/money/savings-forecast";
 import { FibbersSavingsGoal } from "./cards/money/savings-goal";
 import { FibbersSavingsTarget } from "./cards/money/savings-target";
 import { FibbersGoal } from "./cards/money/goal";
+import { FibbersMoneyFlow } from "./cards/money/money-flow";
 import { FibbersToday } from "./cards/money/today";
+import "./cards/money/dialogs/bills";
 import "./cards/money/dialogs/day";
 import "./cards/money/dialogs/why";
 import { FibbersRemote } from "./cards/media/remote";
@@ -336,6 +338,12 @@ const CARDS: CardEntry[] = [
     FibbersGoal,
     "Fibbers Goal",
     "Are we on track for the goal? What is saved, by when, and whether the current pace gets there (needs fibbers-bridge 0.10).",
+  ],
+  [
+    "fibbers-money-flow",
+    FibbersMoneyFlow,
+    "Fibbers Money Flow",
+    "Where does the money go until payday? What the bills still need and what the goal asks to save; tap the bills for the list (needs fibbers-bridge 0.10).",
   ],
 ];
 

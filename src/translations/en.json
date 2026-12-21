@@ -457,7 +457,9 @@
       "loading": "Loading…",
       "retry": "Try again",
       "missing": "{entity} wasn't found. It comes with Fibbers Bridge.",
-      "no_bridge": "This card needs Fibbers Bridge with a bank connected."
+      "no_bridge": "This card needs Fibbers Bridge with a bank connected.",
+      "unknown": "Not known yet",
+      "unknown_hint": "Fibbers Bridge does not report this yet."
     },
     "explanation": {
       "until_income": "{per_day} a day for {days} days, until {person}'s income on {date}.",
@@ -515,6 +517,23 @@
       "reached": "At this pace we reach it in time.",
       "see_plan": "See the plan",
       "no_goal": "No savings goal is set yet."
+    },
+    "flow": {
+      "title": "Where does the money go until payday?",
+      "until": "until {date}",
+      "bills": "Bills",
+      "bills_hint": "Still to pay this period",
+      "savings": "To savings",
+      "savings_hint": "What the goal asks per payday",
+      "free": "Free to spend",
+      "empty": "No bills are known for this period."
+    },
+    "bills": {
+      "dialog_title": "{amount} for bills",
+      "none": "No bills this period.",
+      "late": "{days} days late",
+      "due": "due {date}",
+      "paid": "paid {date}"
     }
   }
 }
