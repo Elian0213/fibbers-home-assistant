@@ -1,0 +1,116 @@
+/* ================================================================== *
+ * parts — the markup every finance card repeats: the question title, the
+ * one-meaning colours, buttons and the loading, empty and error states.
+ * Each state keeps the card at its final height, so nothing jumps or
+ * collapses to zero while data loads.
+ * ================================================================== */
+import { html, nothing, type TemplateResult } from "lit";
+
+import { t } from "@shared/i18n";
+import { cx, pressable } from "@shared/variants";
+
+/**
+ * Colour has one meaning on every finance card: green is good or free to
+ * spend, amber reserved or needs attention, red over or taken out, blue
+ * savings.
+ */
+export type Tone = "good" | "reserved" | "over" | "savings" | "plain";
+
+/** Per tone: text, a solid fill and a soft background. Literal classes for Tailwind. */
+export const TONE: Record<Tone, { text: string; fill: string; soft: string }> =
+  {
+    good: {
+      text: "text-accent",
+      fill: "bg-accent",
+      soft: "bg-accentbg text-accent",
+    },
+    reserved: {
+      text: "text-amber",
+      fill: "bg-amber",
+      soft: "bg-amberbg text-amber",
+    },
+    over: { text: "text-red", fill: "bg-red", soft: "bg-redbg text-red" },
+    savings: {
+      text: "text-blue",
+      fill: "bg-blue",
+      soft: "bg-bluebg text-blue",
+    },
+    plain: { text: "text-ink", fill: "bg-ink2", soft: "bg-card2 text-ink2" },
+  };
+
+/** The card's question, as its heading, with optional content on the right. */
+export const cardTitle = (
+  text: string,
+  right: unknown = nothing,
+): TemplateResult =>
+  html`<div class="flex flex-wrap items-baseline justify-between gap-2">
+    <h2 class="m-0 text-[17px] font-bold text-ink">${text}</h2>
+    ${right}
+  </div>`;
+
+/** A small coloured pill: a verdict or a status word. */
+export const pill = (text: string, tone: Tone): TemplateResult =>
+  html`<span
+    class="${cx(
+      "inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-[12px] font-semibold",
+      TONE[tone].soft,
+    )}"
+    >${text}</span
+  >`;
+
+/** A secondary action: a real button, 44 px high. */
+export const actionButton = (
+  label: string,
+  onClick: (e: Event) => void,
+): TemplateResult =>
+  html`<button
+    type="button"
+    class="${cx(
+      "min-h-[var(--fib-hit)] rounded-[12px] border border-line bg-card2 px-[18px] text-[14px] font-semibold text-ink",
+      pressable({ hover: "bright" }),
+    )}"
+    @click=${onClick}
+  >
+    ${label}
+  </button>`;
+
+// ---- the three states -----------------------------------------------------
+
+/** Grey blocks in the card's final height while its data loads. */
+export const loadingState = (hl: unknown, height: number): TemplateResult =>
+  html`<div
+    class="grid content-start gap-3"
+    style="min-height:${height}px"
+    role="status"
+    aria-busy="true"
+  >
+    <span class="sr-only">${t(hl, "money.state.loading")}</span>
+    <div class="h-5 w-2/5 animate-pulse rounded-md bg-card2"></div>
+    <div class="h-10 w-3/5 animate-pulse rounded-md bg-card2"></div>
+    <div class="h-4 w-4/5 animate-pulse rounded-md bg-card2"></div>
+  </div>`;
+
+/** Nothing to show yet, said in words. */
+export const emptyState = (text: string, height: number): TemplateResult =>
+  html`<div
+    class="flex items-center justify-center px-4 text-center text-[14px] text-ink2"
+    style="min-height:${height}px"
+  >
+    ${text}
+  </div>`;
+
+/** Something went wrong: what, and a button to try again. */
+export const errorState = (
+  hl: unknown,
+  message: string,
+  retry: () => void,
+  height: number,
+): TemplateResult =>
+  html`<div
+    class="flex flex-col items-center justify-center gap-3 px-4 text-center"
+    style="min-height:${height}px"
+    role="alert"
+  >
+    <div class="text-[14px] text-ink2">${message}</div>
+    ${actionButton(t(hl, "money.state.retry"), retry)}
+  </div>`;

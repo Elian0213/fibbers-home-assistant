@@ -1,0 +1,176 @@
+/* ================================================================== *
+ * finance-card — the base of the finance cards: hass and config wiring,
+ * config validation, the size on the sections grid, the card surface, and
+ * the loading, empty and error states around the card's own content. A card
+ * re-renders when its own sensors change, when a bank syncs or when its
+ * store data arrives — not on every state change in the house.
+ *
+ * A subclass declares its grid size (the states take its height) and its
+ * sensors, and renders its content through `withSensor` / `withQuery`,
+ * which show the right state until the data is there.
+ * ================================================================== */
+import {
+  LitElement,
+  css,
+  html,
+  type PropertyValues,
+  type TemplateResult,
+} from "lit";
+import { property, state } from "lit/decorators.js";
+
+import { hassChanged } from "@shared/hass-gate";
+import { t } from "@shared/i18n";
+import { cardShell } from "@shared/shells";
+import { ThemeController } from "@shared/theme-host";
+import { twSheet } from "@shared/tw";
+import type { HassEntity, HomeAssistant } from "@/types/home-assistant";
+import "@shared/icon";
+
+import type { BankCommand, BankResult } from "../bank-api";
+import {
+  gridOptions,
+  sensorProblem,
+  stateHeight,
+  type GridOptions,
+  type GridSize,
+} from "./grid";
+import { emptyState, errorState, loadingState } from "./parts";
+import { syncChanged, type BridgeQuery } from "./store";
+
+/** Config keys every finance card accepts. */
+export interface FinanceCardConfig {
+  type: string;
+  /** The household sensor the card reads; each card has a default. */
+  entity?: string;
+}
+
+/** Base class: a subclass implements `content()` and its static card API. */
+export abstract class FinanceCard<
+  C extends FinanceCardConfig = FinanceCardConfig,
+> extends LitElement {
+  @property({ attribute: false }) hass?: HomeAssistant;
+
+  @state() protected config!: C;
+
+  _theme = new ThemeController(this);
+
+  static styles = [
+    twSheet,
+    css`
+      :host {
+        display: block;
+        height: 100%;
+        container-type: inline-size;
+      }
+    `,
+  ];
+
+  /** Width (of 12) and height (in grid rows) on a sections view. */
+  protected abstract readonly grid: GridSize;
+
+  /** The sensor read when the config names none; empty for a card without one. */
+  protected readonly defaultEntity: string = "";
+
+  /** The card's content, once the shell is drawn. */
+  protected abstract content(): TemplateResult;
+
+  /** Throws when the config can't work; the card editor shows the message. */
+  setConfig(config: C): void {
+    if (!config || typeof config !== "object")
+      throw new Error("fibbers finance: config required");
+    const problem = this.configProblem(config);
+    if (problem) throw new Error(`${config.type}: ${problem}`);
+    this.config = config;
+  }
+
+  /** What is wrong with `config`, or null; subclasses add their own checks. */
+  protected configProblem(config: C): string | null {
+    return sensorProblem(config.entity);
+  }
+
+  /** The sensor this card reads. */
+  protected entityId(): string {
+    return this.config?.entity || this.defaultEntity;
+  }
+
+  /** Every entity whose change must re-render the card. */
+  protected watched(): string[] {
+    const id = this.entityId();
+    return id ? [id] : [];
+  }
+
+  /** Re-render for the card's own sensors, a bank sync or its data. */
+  protected shouldUpdate(changed: PropertyValues): boolean {
+    return (
+      hassChanged(changed, this.hass, this.watched()) ||
+      syncChanged(changed.get("hass") as HomeAssistant | undefined, this.hass)
+    );
+  }
+
+  getGridOptions(): GridOptions {
+    return gridOptions(this.grid);
+  }
+
+  getCardSize(): number {
+    return this.grid.rows ?? 2;
+  }
+
+  // ---- states -------------------------------------------------------------
+
+  /** Grey blocks while the data loads. */
+  protected loading(): TemplateResult {
+    return loadingState(this.hass, stateHeight(this.grid));
+  }
+
+  /** Nothing to show, in words. */
+  protected empty(text: string): TemplateResult {
+    return emptyState(text, stateHeight(this.grid));
+  }
+
+  /** An error with a retry button. */
+  protected error(message: string, retry: () => void): TemplateResult {
+    return errorState(this.hass, message, retry, stateHeight(this.grid));
+  }
+
+  /**
+   * The card's sensor, or the state to show instead: loading while hass
+   * starts, an error when the sensor is missing or unavailable.
+   */
+  protected withSensor(
+    fill: (st: HassEntity) => TemplateResult,
+  ): TemplateResult {
+    const hl = this.hass;
+    const id = this.entityId();
+    const st = hl?.states[id];
+    if (!hl || st?.state === "unknown") return this.loading();
+    const recheck = (): void => this.requestUpdate();
+    if (!st)
+      return this.error(t(hl, "money.state.missing", { entity: id }), recheck);
+    if (st.state === "unavailable")
+      return this.error(t(hl, "common.not_available"), recheck);
+    return fill(st);
+  }
+
+  /**
+   * A query's result, or the state to show instead: loading until the first
+   * answer, an error (with retry) when the bridge or the call failed.
+   */
+  protected withQuery<Q extends BankCommand>(
+    q: BridgeQuery<Q>,
+    fill: (value: BankResult<Q>) => TemplateResult,
+  ): TemplateResult {
+    const hl = this.hass;
+    if (hl && !q.available)
+      return this.error(t(hl, "money.state.no_bridge"), () =>
+        this.requestUpdate(),
+      );
+    if (q.value) return fill(q.value);
+    if (q.error) return this.error(q.error.message, () => q.refresh());
+    return this.loading();
+  }
+
+  render(): TemplateResult {
+    if (!this.config) return html``;
+    return cardShell(this.content(), { pad: "lg", cls: "grid h-full gap-3.5" });
+  }
+}

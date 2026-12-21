@@ -70,6 +70,12 @@ export function syncSignature(states: States | undefined): string {
   return sig;
 }
 
+/** Whether a bank synced between two hass pushes. */
+export const syncChanged = (
+  before: { states: States } | undefined,
+  after: { states: States } | undefined,
+): boolean => syncSignature(before?.states) !== syncSignature(after?.states);
+
 export interface CacheEntry {
   sig: string;
   promise: Promise<unknown>;

@@ -1,6 +1,12 @@
 import { describe, expect, test } from "bun:test";
 
-import { cacheKey, isFresh, syncSignature, type CacheEntry } from "./store";
+import {
+  cacheKey,
+  isFresh,
+  syncChanged,
+  syncSignature,
+  type CacheEntry,
+} from "./store";
 
 describe("cacheKey", () => {
   test("ignores key order and undefined values", () => {
@@ -60,5 +66,17 @@ describe("sync detection", () => {
     expect(isFresh({ ...e, settled: false }, "a")).toBe(true);
     expect(isFresh(e, "b")).toBe(false);
     expect(isFresh(undefined, "a")).toBe(false);
+  });
+});
+
+describe("sync between pushes", () => {
+  const at = (when: string) => ({
+    states: { "sensor.examplebank_last_sync": { state: when } },
+  });
+
+  test("true only when a last-sync sensor moved", () => {
+    expect(syncChanged(at("a"), at("a"))).toBe(false);
+    expect(syncChanged(at("a"), at("b"))).toBe(true);
+    expect(syncChanged(undefined, at("a"))).toBe(true);
   });
 });

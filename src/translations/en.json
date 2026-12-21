@@ -453,6 +453,12 @@
     }
   },
   "money": {
+    "state": {
+      "loading": "Loading…",
+      "retry": "Try again",
+      "missing": "{entity} wasn't found. It comes with Fibbers Bridge.",
+      "no_bridge": "This card needs Fibbers Bridge with a bank connected."
+    },
     "explanation": {
       "until_income": "{per_day} a day for {days} days, until {person}'s income on {date}.",
       "until_income_one": "{per_day} for today, until {person}'s income on {date}.",
