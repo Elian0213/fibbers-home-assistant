@@ -114,9 +114,40 @@ with a verdict pill (good in green, almost good in amber, watch out in red), the
 signals behind it as ✓ / ! rows, and up to three pieces of advice under "What could
 be better". `title` and `icon` change the heading.
 
+**`fibbers-week-budget`** (`sensor.household_day_budget`): the week from
+tomorrow in one glance: its total with the dates, seven day columns (the amount
+above, the weekday below; amber on a € 0 day or one the bridge calls tight), the
+bridge's explanation line, and "Last week: € 400 of € 350" underneath. `tabs: true`
+adds a "This week / Last week" toggle; last week shows each day's spend, the days
+over budget in amber.
+
 **`fibbers-savings-history`** (`sensor.household_savings`): the twelve months of
-`months` as bars, net per month or money in and out, with the balance in the
-heading. The figures are also in a table for screen readers.
+`months` as bars, net per month or money in and out side by side, with the balance
+in the heading. Each bar carries its value (3,0k, 580, −580, a muted 0), hidden on
+cards under 360px and where a month is too narrow for its labels; `show_values:
+false` turns them off. Hovering, focusing or tapping a month shows its full name
+with in, out, net and the balance at the end of the month; clicking pins it in the
+summary under the legend (the current month until you pick one). Every month is a
+button with those figures as its label, and they are in a table for screen readers
+too.
+
+**`fibbers-transactions`**: recent transactions per bank account. One tab per
+account with its balance, filter chips (All, Expenses, Income, Transfers), a search
+on shop, category or amount ("12,50" or "12.5"), and a table/list switch. The
+table has the date, description (counterparty or "→ Joint" underneath), category,
+type and amount, sorts by date or amount, shows the count and the net of what is
+shown in its footer, and scrolls sideways on a narrow card. The list groups the
+transactions per day with what was spent that day. It reads `recent_transactions`
+from each balance sensor and pages back with the `fibbers_bridge/transactions`
+websocket command ("Show older transactions"); without that command it shows the
+attribute's transactions.
+
+| Key | Default | |
+| --- | --- | --- |
+| `accounts` | none | `[{name, entity}]`: one tab per account, `entity` its balance sensor |
+| `limit` | `50` | transactions per account (at most 500) |
+| `default_view` | `table` | `list`: per day |
+| `title` / `icon` | "Transactions" / card | |
 
 The bridge sends each sentence as a key with params; the cards translate the key
 (`money.day_budget.*`, `money.health.*` in `src/translations`), format amounts and
@@ -134,15 +165,23 @@ where the current pace ends, and a what-if row of daily amounts. From a card wid
 of 560px also a needed-vs-pace chart. `variant: compact` is the dashboard tile
 instead: it reads `sensor.household_savings` (no websocket call) and shows the
 balance, "of € 20.000 · 25 May 2027", a bar, and "At this pace € 18.000 · € 2.000
-short", amber when it falls short.
+short", amber when it falls short. `variant: explain` reads the same sensor and
+shows how that adds up: four tiles (saved now, + paydays × the average per payday,
+= expected on the goal date, goal − expected = short), a bar scaled to the goal in
+three parts (saved, expected extra, short in amber stripes) with a legend, where the
+average comes from (in and out since the first deposit, withdrawals this month) and
+what reaching the goal takes ((goal − saved) ÷ paydays, and how much more that is
+than now). It uses the sensor's `avg_per_payday`, `total_in`, `total_out` and
+`withdrawn_this_month` when the bridge sends them; otherwise the average is
+(projected − saved) ÷ paydays left and the totals come from `months`.
 
 | Key | Default | |
 | --- | --- | --- |
-| `variant` | `full` | `compact`: the tile from the savings sensor |
+| `variant` | `full` | `compact`: the tile from the savings sensor; `explain`: how the projection and the shortfall add up |
 | `title` / `icon` | "Spaardoel" / target | |
 | `goal_amount` / `goal_date` | the bridge's | full only: try another goal without changing the bridge |
-| `entity` | `sensor.household_savings` | compact only |
-| `tap_action` | none | compact only: e.g. navigate to a view with the full card |
+| `entity` | `sensor.household_savings` | compact and explain |
+| `tap_action` | none | compact and explain: e.g. navigate to a view with the full card |
 
 **`fibbers-bank-breakdown`**: any `bank_query` as a list, bars or a table.
 

@@ -104,7 +104,7 @@ All tags start with `custom:fibbers-`.
 | Devices | `media`, `climate`, `remote` ([docs/remote.md](docs/remote.md)), `scheduler`, `alarm` |
 | Inputs | `number`, `select`, `toggle`, `datetime` |
 | Finance | `finance` (the whole page), `finance-overview`, `savings-goal`, `savings-forecast`, `budget`, `groceries`, `savings-account`, `agreements`, `expense` |
-| Finance, with Fibbers Bridge | `day-budget`, `money-health`, `savings-target`, `savings-history`, `bank-breakdown`, `bank-periods`, `accounts` |
+| Finance, with Fibbers Bridge | `day-budget`, `week-budget`, `money-health`, `savings-target`, `savings-history`, `bank-breakdown`, `bank-periods`, `accounts`, `transactions` |
 
 ## Finance
 
@@ -122,9 +122,15 @@ a savings goal, the agreements you made, and a way to log a cash expense. Setup 
     tomorrow, and the coming or last week per day.
   - `fibbers-money-health`: "how are we doing?" as a verdict, the signals behind it and numbered
     advice.
+  - `fibbers-week-budget`: the week from tomorrow as a total and seven day columns, with last
+    week's spend.
   - `fibbers-savings-target` with `variant: compact`: balance against the goal, where the current
     pace ends and what is short; tap through to the full card with what-ifs and a chart.
-  - `fibbers-savings-history`: the savings account per month, net or in and out.
+    `variant: explain` shows how that pace and shortfall add up.
+  - `fibbers-savings-history`: the savings account per month, net or in and out, with the values
+    on the bars and the figures of a month on hover or tap.
+  - `fibbers-transactions`: recent transactions per account as a sortable table or per day, with
+    filters and a search.
 
   Three more query the bank data directly (an admin user is needed): `fibbers-bank-breakdown`
   (spending by period, category, shop or day), `fibbers-bank-periods` (income, fixed, variable and
@@ -133,6 +139,8 @@ a savings goal, the agreements you made, and a way to log a cash expense. Setup 
 [`examples/finance-view.yaml`](examples/finance-view.yaml) is a ready-made phone view: the day
 budget, money health and savings first, income, fixed costs and accounts folded away in
 `fibbers-collapse` cards; two columns on a desktop.
+[`examples/savings-view.yaml`](examples/savings-view.yaml) is the savings view it taps through to:
+the goal explained, the history, and the week budget beside the transactions.
 
 ## Fibbers Bridge (optional)
 

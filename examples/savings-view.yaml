@@ -1,0 +1,57 @@
+# A savings view: how the goal adds up, the savings per month, and the week
+# budget beside the latest transactions. The compact savings tile of
+# finance-view.yaml taps through to it. Paste it as a new view (Edit dashboard
+# → ⋮ → Raw configuration editor, under `views:`).
+#
+# Needs a Fibbers build with fibbers-week-budget and fibbers-transactions, and
+# a Fibbers Bridge that provides sensor.household_savings and
+# sensor.household_day_budget; the transactions card also needs
+# `recent_transactions` on the account balance sensors. The account ids below
+# are examples: replace them with your own.
+#
+# Phone: one column. Desktop: the goal and the history across both columns,
+# then the week budget and the transactions side by side.
+title: Sparen
+path: sparen
+icon: mdi:piggy-bank
+type: sections
+max_columns: 2
+sections:
+  - type: grid
+    column_span: 2
+    cards:
+      - type: custom:fibbers-chips
+        chips:
+          - name: Geld
+            icon: solar:wallet-money-bold-duotone
+            tap_action:
+              action: navigate
+              navigation_path: /dashboard-thuis/geld
+          - name: Sparen
+            icon: solar:chart-2-bold-duotone
+            tap_action:
+              action: navigate
+              navigation_path: /dashboard-thuis/sparen
+      - type: custom:fibbers-savings-target
+        variant: explain
+      - type: custom:fibbers-savings-history
+        show_values: true
+
+  # Two sections side by side on a wide screen, under each other on a phone.
+  - type: grid
+    cards:
+      - type: custom:fibbers-week-budget
+        tabs: true
+
+  - type: grid
+    cards:
+      - type: custom:fibbers-transactions
+        limit: 50
+        default_view: table
+        accounts:
+          - name: Joint
+            entity: sensor.example_joint_account
+          - name: Person A
+            entity: sensor.example_person_a_account
+          - name: Person B
+            entity: sensor.example_person_b_account
