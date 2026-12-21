@@ -36,6 +36,7 @@ import { FibbersFinanceOverview } from "./cards/money/overview";
 import { FibbersSavingsAccount } from "./cards/money/savings-account";
 import { FibbersSavingsForecast } from "./cards/money/savings-forecast";
 import { FibbersSavingsGoal } from "./cards/money/savings-goal";
+import { FibbersBankStatus } from "./cards/money/bank-status";
 import { FibbersBills } from "./cards/money/bills";
 import { FibbersCategoryList } from "./cards/money/category-list";
 import { FibbersGoal } from "./cards/money/goal";
@@ -418,6 +419,12 @@ const CARDS: CardEntry[] = [
     FibbersTransactions,
     "Fibbers Transactions",
     "What was paid lately? The newest payments of the bank accounts, with chips per account, money in or transfers, and a search box (needs fibbers-bridge 0.10).",
+  ],
+  [
+    "fibbers-bank-status",
+    FibbersBankStatus,
+    "Fibbers Bank Status",
+    "Is the bank data fresh? When each bank was last read, the reads used today, and a button to read it now (needs fibbers-bridge 0.10).",
   ],
 ];
 

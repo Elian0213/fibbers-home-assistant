@@ -91,3 +91,14 @@ export const monthShort = (hl: unknown, ym: string): string =>
   parseDay(`${ym}-01`)
     .toLocaleDateString(langOf(hl), { month: "short" })
     .replace(/\./g, "");
+
+/** "38 minutes ago", "3 hours ago", "yesterday": how long ago `iso` was. */
+export function ago(hl: unknown, iso: string, now = Date.now()): string {
+  const minutes = Math.max(0, Math.round((now - Date.parse(iso)) / 60_000));
+  const rtf = new Intl.RelativeTimeFormat(langOf(hl), { numeric: "auto" });
+  // "now", not "this minute".
+  if (minutes < 1) return rtf.format(0, "second");
+  if (minutes < 60) return rtf.format(-minutes, "minute");
+  if (minutes < 24 * 60) return rtf.format(-Math.round(minutes / 60), "hour");
+  return rtf.format(-Math.round(minutes / (24 * 60)), "day");
+}

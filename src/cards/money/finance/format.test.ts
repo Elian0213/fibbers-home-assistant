@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
 import {
+  ago,
   compact,
   date,
   day,
@@ -56,5 +57,21 @@ describe("dates", () => {
     expect(monthLong("en", "2031-07")).toBe("July 2031");
     expect(monthLong("nl", "2031-07")).toBe("juli 2031");
     expect(monthShort("en", "2031-07")).toBe("Jul");
+  });
+});
+
+describe("ago", () => {
+  const now = Date.parse("2031-03-03T10:00:00Z");
+  const en = { language: "en" };
+
+  test("minutes, hours, then days", () => {
+    expect(ago(en, "2031-03-03T10:00:00Z", now)).toBe("now");
+    expect(ago(en, "2031-03-03T09:22:00Z", now)).toBe("38 minutes ago");
+    expect(ago(en, "2031-03-03T07:00:00Z", now)).toBe("3 hours ago");
+    expect(ago(en, "2031-03-02T08:00:00Z", now)).toBe("yesterday");
+    // In the reader's language.
+    expect(ago({ language: "nl" }, "2031-03-03T09:22:00Z", now)).not.toBe(
+      "38 minutes ago",
+    );
   });
 });

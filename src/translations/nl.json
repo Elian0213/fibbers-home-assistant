@@ -630,6 +630,23 @@
       "search_hint": "Zoek een winkel, categorie of bedrag",
       "none": "Geen betalingen gevonden.",
       "all": "Toon alle betalingen"
+    },
+    "status": {
+      "title": "Zijn de bankgegevens actueel?",
+      "none": "Geen bank gekoppeld aan Fibbers Bridge.",
+      "read_ago": "Opgehaald {ago}",
+      "never": "Nog niet opgehaald",
+      "failed": "De laatste poging mislukte: {message}",
+      "reads": "Keer opgehaald vandaag: {used} van {of}",
+      "note": "De bank staat ongeveer vier keer per dag ophalen toe, dus de bedragen kunnen een paar uur oud zijn.",
+      "read": "Haal de bank nu op",
+      "reading": "Ophalen…",
+      "result": {
+        "read": "zojuist opgehaald.",
+        "skipped_hourly_limit": "minder dan een uur geleden opgehaald. Probeer het over {minutes} minuten opnieuw.",
+        "refused": "de bank weigerde: vandaag geen keer meer over.",
+        "error": "het ophalen mislukte."
+      }
     }
   }
 }

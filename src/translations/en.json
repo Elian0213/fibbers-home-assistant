@@ -630,6 +630,23 @@
       "search_hint": "Search a shop, category or amount",
       "none": "No payments match.",
       "all": "Show all payments"
+    },
+    "status": {
+      "title": "Is the bank data fresh?",
+      "none": "No bank connected to Fibbers Bridge.",
+      "read_ago": "Read {ago}",
+      "never": "Not read yet",
+      "failed": "The last try failed: {message}",
+      "reads": "Reads used today: {used} of {of}",
+      "note": "The bank allows about four reads a day, so the numbers can be a few hours old.",
+      "read": "Read the bank now",
+      "reading": "Reading…",
+      "result": {
+        "read": "read just now.",
+        "skipped_hourly_limit": "read less than an hour ago. Try again in {minutes} minutes.",
+        "refused": "the bank refused: no reads left today.",
+        "error": "the read failed."
+      }
     }
   }
 }
