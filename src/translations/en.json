@@ -548,7 +548,8 @@
         "need_more_one": "({goal} − {saved}) ÷ 1 payday = {needed}. That is {more} more than the {avg} now.",
         "need_ok": "({goal} − {saved}) ÷ {count} paydays = {needed} per payday. The {avg} now is enough.",
         "need_ok_one": "({goal} − {saved}) ÷ 1 payday = {needed}. The {avg} now is enough.",
-        "no_paydays": "No paydays left before {date}."
+        "no_paydays": "No paydays left before {date}.",
+        "withdrawn_none": "Nothing was taken out this month."
       }
     },
     "week_budget": {

@@ -65,6 +65,9 @@ const H = 150;
 const W0 = 300;
 /** Cards narrower than this hide the value labels. */
 const LABELS_MIN = 360;
+/** The narrowest month slot (px) that fits one label, and two side by side. */
+const SLOT_NET = 22;
+const SLOT_FLOW = 52;
 
 // Out is a darker amber so it differs from the green in lightness too.
 const OUT = "color-mix(in srgb, var(--color-amber) 65%, var(--color-card))";
@@ -242,9 +245,12 @@ export class FibbersSavingsHistory extends SensorCard<SavingsHistoryConfig> {
     this._observed = box;
   }
 
-  private _showValues(): boolean {
+  // Labels on cards of 360px and up, and only where a month's slot fits them:
+  // one label per month for net, two side by side for in and out.
+  private _showValues(slot: number): boolean {
     if (this.config.show_values === false) return false;
-    return this._cardW === 0 || this._cardW >= LABELS_MIN;
+    if (this._cardW > 0 && this._cardW < LABELS_MIN) return false;
+    return slot >= (this._mode === "net" ? SLOT_NET : SLOT_FLOW);
   }
 
   private _monthAria(m: SavingsMonth): string {
@@ -294,7 +300,8 @@ export class FibbersSavingsHistory extends SensorCard<SavingsHistoryConfig> {
   private _chart(months: SavingsMonth[], pinned: number): TemplateResult {
     const hl = this.hass;
     const w = this._chartW || W0;
-    const values = this._showValues();
+    const slot = w / Math.max(1, months.length);
+    const values = this._showValues(slot);
     const net = this._mode === "net";
     const negative = net && months.some((m) => Math.round(m.net) < 0);
     const pad = {
@@ -302,7 +309,6 @@ export class FibbersSavingsHistory extends SensorCard<SavingsHistoryConfig> {
       bottom: values && negative ? 16 : 2,
     };
     const { bars, labels, zero } = historyBars(months, this._mode, w, H, pad);
-    const slot = w / Math.max(1, months.length);
     const lang = langOf(hl);
     const mark = this._hover ?? pinned;
     return html`<div class="grid gap-1.5">

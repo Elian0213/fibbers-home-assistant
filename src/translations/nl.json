@@ -548,7 +548,8 @@
         "need_more_one": "({goal} − {saved}) ÷ 1 salaris = {needed}. Dat is {more} meer dan de {avg} nu.",
         "need_ok": "({goal} − {saved}) ÷ {count} salarissen = {needed} per salaris. De {avg} nu is genoeg.",
         "need_ok_one": "({goal} − {saved}) ÷ 1 salaris = {needed}. De {avg} nu is genoeg.",
-        "no_paydays": "Geen salarissen meer vóór {date}."
+        "no_paydays": "Geen salarissen meer vóór {date}.",
+        "withdrawn_none": "Deze maand is er niets opgenomen."
       }
     },
     "week_budget": {

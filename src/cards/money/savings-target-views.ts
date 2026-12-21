@@ -242,14 +242,15 @@ const SEG_SHORT =
   "repeating-linear-gradient(135deg, var(--color-amber) 0 5px, color-mix(in srgb, var(--color-amber) 45%, var(--color-card)) 5px 10px)";
 
 /** One figure of the sum: a label over a big amount. */
-const sumTile = (label: string, value: string, cls = ""): TemplateResult =>
+const sumTile = (
+  label: string,
+  value: string,
+  cls = "text-ink",
+): TemplateResult =>
   html`<div class="grid content-start gap-1 rounded-[12px] bg-card2 p-3">
     <div class="text-[12px] leading-snug text-ink2">${label}</div>
     <div
-      class="${cx(
-        "text-[20px] font-semibold leading-tight tabular-nums text-ink",
-        cls,
-      )}"
+      class="${cx("text-[20px] font-semibold leading-tight tabular-nums", cls)}"
     >
       ${value}
     </div>
@@ -349,7 +350,11 @@ export function explainView(hl: Hl, e: SavingsExplain): TemplateResult {
             in: eur(e.totalIn),
             out: eur(e.totalOut),
           })}
-          ${t(hl, `${P}.withdrawn`, { amount: eur(e.withdrawnThisMonth) })}
+          ${
+            e.withdrawnThisMonth > 0
+              ? t(hl, `${P}.withdrawn`, { amount: eur(e.withdrawnThisMonth) })
+              : t(hl, `${P}.withdrawn_none`)
+          }
         </p>
       </div>
       <div class="grid gap-0.5">
