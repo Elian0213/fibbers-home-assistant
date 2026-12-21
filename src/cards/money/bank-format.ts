@@ -51,6 +51,10 @@ export const shortDate = (hl: unknown, iso: string): string =>
     .toLocaleDateString(langOf(hl), { day: "numeric", month: "short" })
     .replace(/\./g, "");
 
+/** "21 dec – 27 dec". */
+export const dateRange = (hl: unknown, start: string, end: string): string =>
+  `${shortDate(hl, start)} – ${shortDate(hl, end)}`;
+
 /** "1 juli 2027". */
 export const longDate = (hl: unknown, iso: string): string =>
   parseDay(iso)

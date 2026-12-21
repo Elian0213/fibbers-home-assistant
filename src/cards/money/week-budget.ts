@@ -19,7 +19,7 @@ import type {
   LovelaceCardEditor,
 } from "@/types/home-assistant";
 
-import { dayLabel, parseDay, shortDate } from "./bank-format";
+import { dateRange, dayLabel, parseDay } from "./bank-format";
 import { bankNotice } from "./bank-views";
 import {
   isTight,
@@ -57,10 +57,6 @@ const weekday = (hl: Hl, iso: string): string =>
     .toLocaleDateString(langOf(hl), { weekday: "short" })
     .replace(/\./g, "");
 
-// "22 dec – 28 dec".
-const range = (hl: Hl, start: string, end: string): string =>
-  `${shortDate(hl, start)} – ${shortDate(hl, end)}`;
-
 /** One column: an amount above, the weekday below. */
 const column = (
   amount: string,
@@ -73,8 +69,8 @@ const column = (
       "flex min-h-11 min-w-0 flex-col items-center justify-between gap-1 rounded-[10px] px-0.5 py-2",
       warn ? "bg-amberbg" : "bg-card2",
     )}"
-    aria-label=${label}
   >
+    <span class="sr-only">${label}</span>
     <span
       class="${cx(
         "max-w-full truncate text-[12px] font-semibold tabular-nums",
@@ -218,7 +214,7 @@ export class FibbersWeekBudget extends SensorCard<WeekBudgetConfig> {
             >${fmtEuro(hl, big.amount)}</span
           >
           <span class="text-[13px] tabular-nums text-muted"
-            >${range(hl, big.start, big.end)}</span
+            >${dateRange(hl, big.start, big.end)}</span
           >
         </div>
         ${days} ${view === "coming" ? this._explanation(m) : nothing}
@@ -228,7 +224,9 @@ export class FibbersWeekBudget extends SensorCard<WeekBudgetConfig> {
           ? html`<div
               class="${cx(
                 "border-t border-line pt-3 text-[12px] tabular-nums",
-                last.spent > last.budget ? "text-amber" : "text-ink2",
+                overBy(last.spent, last.budget) > 0
+                  ? "text-amber"
+                  : "text-ink2",
               )}"
             >
               ${t(hl, `${PREFIX}.footer`, {

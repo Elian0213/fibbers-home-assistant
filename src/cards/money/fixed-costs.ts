@@ -20,7 +20,7 @@ import type {
 } from "@/types/home-assistant";
 
 import { shortDate } from "./bank-format";
-import { bankNotice } from "./bank-views";
+import { bankNotice, thinBar } from "./bank-views";
 import { readFixedCosts, type FixedCostRow } from "./household-money-model";
 import { fmtEuro, isoDay } from "./model";
 import { heading } from "./money-card";
@@ -130,20 +130,11 @@ export class FibbersFixedCosts extends SensorCard<FixedCostsConfig> {
       paid: fmtEuro(hl, m.paidTotal),
       total: fmtEuro(hl, m.total),
     });
-    const pct = m.total > 0 ? Math.round((m.paidTotal / m.total) * 100) : 0;
+    const frac = m.total > 0 ? m.paidTotal / m.total : 0;
     return html`${head}
       <div class="grid gap-2">
         <div class="text-[13px] tabular-nums text-ink2">${summary}</div>
-        <div
-          class="h-2 w-full overflow-hidden rounded-full bg-track"
-          role="meter"
-          aria-label=${summary}
-          aria-valuemin="0"
-          aria-valuemax="100"
-          aria-valuenow=${pct}
-        >
-          <div class="h-full rounded-full bg-blue" style="width:${pct}%"></div>
-        </div>
+        ${thinBar(frac, summary, { tone: "blue" })}
       </div>
       ${segmented<Filter>({
         options: FILTERS.map((f) => ({

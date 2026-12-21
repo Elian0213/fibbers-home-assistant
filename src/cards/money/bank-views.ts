@@ -70,11 +70,23 @@ export function listRow(
   </div>`;
 }
 
-/** A thin bar filled to `frac` (0–1); red when the amount behind it is negative. */
+/** The fill colours of {@link thinBar}. */
+export type BarTone = "accent" | "blue" | "red";
+
+const BAR_FILL: Record<BarTone, string> = {
+  accent: "bg-accent",
+  blue: "bg-blue",
+  red: "bg-red",
+};
+
+/**
+ * A thin bar filled to `frac` (0–1), green by default; red when the amount
+ * behind it is negative, or the `tone` given.
+ */
 export function thinBar(
   frac: number,
   label: string,
-  { negative = false }: { negative?: boolean } = {},
+  { negative = false, tone }: { negative?: boolean; tone?: BarTone } = {},
 ): TemplateResult {
   const pct = Math.round(Math.max(0, Math.min(1, frac)) * 100);
   return html`<div
@@ -86,11 +98,64 @@ export function thinBar(
     aria-valuenow=${pct}
   >
     <div
-      class="${cx("h-full rounded-full", negative ? "bg-red" : "bg-accent")}"
+      class="${cx("h-full rounded-full", BAR_FILL[tone ?? (negative ? "red" : "accent")])}"
       style="width:${pct}%"
     ></div>
   </div>`;
 }
+
+/** Options for {@link statTile}. */
+export interface StatTileOpts {
+  /** A muted line under the value. */
+  sub?: string;
+  /** The value's colour (default text-ink). */
+  valueCls?: string;
+  /** `lg` (default) for a figure, `md` for a row of smaller ones. */
+  size?: "lg" | "md";
+}
+
+/** A figure on card2: a label over a value, with an optional muted line. */
+export function statTile(
+  label: string,
+  value: string,
+  { sub, valueCls = "text-ink", size = "lg" }: StatTileOpts = {},
+): TemplateResult {
+  const lg = size === "lg";
+  return html`<div
+    class="${cx(
+      "grid content-start rounded-[12px] bg-card2",
+      lg ? "gap-1 p-3" : "gap-0.5 px-3 py-2.5",
+    )}"
+  >
+    <div class="text-[12px] leading-snug text-ink2">${label}</div>
+    <div
+      class="${cx(
+        "font-semibold leading-tight tabular-nums",
+        lg ? "text-[20px]" : "whitespace-nowrap text-[16px]",
+        valueCls,
+      )}"
+    >
+      ${value}
+    </div>
+    ${sub ? html`<div class="truncate text-[12px] text-muted">${sub}</div>` : nothing}
+  </div>`;
+}
+
+/** A legend entry: a colour swatch, its label and optionally an amount. */
+export const swatch = (
+  background: string,
+  label: string,
+  value?: string,
+): TemplateResult =>
+  html`<span class="flex items-center gap-1.5">
+    <span
+      class="h-2.5 w-2.5 flex-none rounded-[3px]"
+      style="background:${background}"
+      aria-hidden="true"
+    ></span>
+    ${label}
+    ${value ? html`<span class="tabular-nums text-ink">${value}</span>` : nothing}
+  </span>`;
 
 /** A labelled, focusable box a wide table scrolls sideways in (keyboard too). */
 export const scrollRegion = (label: string, table: TemplateResult) =>

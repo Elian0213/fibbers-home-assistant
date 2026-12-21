@@ -20,6 +20,8 @@ import {
   listGroup,
   listRow,
   signedEuro,
+  statTile,
+  swatch,
   thinBar,
 } from "./bank-views";
 import { fmtEuro } from "./model";
@@ -180,7 +182,7 @@ const W = 300;
 const H = 110;
 
 // A short legend swatch: dashed for "Nodig", solid for "Huidig tempo".
-const swatch = (dashed: boolean): TemplateResult =>
+const lineSwatch = (dashed: boolean): TemplateResult =>
   html`<span
     class="${cx(
       "w-5 border-t-2",
@@ -224,10 +226,10 @@ export function goalChartView(
     </div>
     <div class="flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-ink2">
       <span class="flex items-center gap-1.5"
-        >${swatch(true)}${t(hl, "finance.goal.legend_needed")}</span
+        >${lineSwatch(true)}${t(hl, "finance.goal.legend_needed")}</span
       >
       <span class="flex items-center gap-1.5"
-        >${swatch(false)}${t(hl, "finance.goal.legend_pace")}</span
+        >${lineSwatch(false)}${t(hl, "finance.goal.legend_pace")}</span
       >
     </div>
   </div>`;
@@ -240,33 +242,6 @@ const SEG_EXTRA =
   "color-mix(in srgb, var(--color-accent) 50%, var(--color-card))";
 const SEG_SHORT =
   "repeating-linear-gradient(135deg, var(--color-amber) 0 5px, color-mix(in srgb, var(--color-amber) 45%, var(--color-card)) 5px 10px)";
-
-/** One figure of the sum: a label over a big amount. */
-const sumTile = (
-  label: string,
-  value: string,
-  cls = "text-ink",
-): TemplateResult =>
-  html`<div class="grid content-start gap-1 rounded-[12px] bg-card2 p-3">
-    <div class="text-[12px] leading-snug text-ink2">${label}</div>
-    <div
-      class="${cx("text-[20px] font-semibold leading-tight tabular-nums", cls)}"
-    >
-      ${value}
-    </div>
-  </div>`;
-
-/** A legend swatch with its label and amount. */
-const segKey = (bg: string, label: string, value: string): TemplateResult =>
-  html`<span class="flex items-center gap-1.5">
-    <span
-      class="h-2.5 w-2.5 flex-none rounded-[3px]"
-      style="background:${bg}"
-      aria-hidden="true"
-    ></span>
-    ${label}
-    <span class="tabular-nums text-ink">${value}</span>
-  </span>`;
 
 /**
  * The explain variant: how "at this pace … · … short" adds up. Four tiles
@@ -292,19 +267,21 @@ export function explainView(hl: Hl, e: SavingsExplain): TemplateResult {
   });
   const since = e.since ? monthLabel(hl, e.since) : "";
   return html`<div class="explain-tiles">
-      ${sumTile(t(hl, `${P}.saved_now`), eur(e.saved))}
-      ${sumTile(
+      ${statTile(t(hl, `${P}.saved_now`), eur(e.saved))}
+      ${statTile(
         t(hl, `${P}.paydays`, { count: e.paydaysLeft, amount: eur(e.avg) }),
-        `+${eur(e.expectedExtra)}`,
+        signedEuro(hl, e.expectedExtra),
       )}
-      ${sumTile(
+      ${statTile(
         date ? t(hl, `${P}.expected_on`, { date }) : t(hl, `${P}.expected`),
         eur(e.projected),
       )}
       ${
         short
-          ? sumTile(t(hl, `${P}.short`), eur(e.shortfall), "text-amber")
-          : sumTile(t(hl, `${P}.on_track`), eur(0))
+          ? statTile(t(hl, `${P}.short`), eur(e.shortfall), {
+              valueCls: "text-amber",
+            })
+          : statTile(t(hl, `${P}.on_track`), eur(0))
       }
     </div>
     <div class="grid gap-2">
@@ -327,11 +304,11 @@ export function explainView(hl: Hl, e: SavingsExplain): TemplateResult {
         class="flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-ink2"
         aria-hidden="true"
       >
-        ${segKey(SEG_SAVED, t(hl, `${P}.key_saved`), eur(e.saved))}
-        ${segKey(SEG_EXTRA, t(hl, `${P}.key_extra`), eur(e.expectedExtra))}
+        ${swatch(SEG_SAVED, t(hl, `${P}.key_saved`), eur(e.saved))}
+        ${swatch(SEG_EXTRA, t(hl, `${P}.key_extra`), eur(e.expectedExtra))}
         ${
           short
-            ? segKey(SEG_SHORT, t(hl, `${P}.key_short`), eur(e.shortfall))
+            ? swatch(SEG_SHORT, t(hl, `${P}.key_short`), eur(e.shortfall))
             : nothing
         }
         <span class="ml-auto tabular-nums"

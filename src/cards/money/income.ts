@@ -19,7 +19,7 @@ import type {
 } from "@/types/home-assistant";
 
 import { dayLabel } from "./bank-format";
-import { bankNotice } from "./bank-views";
+import { bankNotice, thinBar } from "./bank-views";
 import {
   readIncomes,
   type IncomeRow,
@@ -177,23 +177,11 @@ export class FibbersIncome extends SensorCard<IncomeConfig> {
     if (!m.rows.length)
       return html`${head} ${bankNotice(t(hl, `${PREFIX}.none`))}`;
     const total = m.received + m.toCome;
-    const pct = total > 0 ? Math.round((m.received / total) * 100) : 0;
+    const frac = total > 0 ? m.received / total : 0;
     return html`${head}
       <div class="grid gap-2">
         <div class="text-[13px] tabular-nums text-ink2">${summary}</div>
-        <div
-          class="h-2 w-full overflow-hidden rounded-full bg-track"
-          role="meter"
-          aria-label=${summary}
-          aria-valuemin="0"
-          aria-valuemax="100"
-          aria-valuenow=${pct}
-        >
-          <div
-            class="h-full rounded-full bg-accent"
-            style="width:${pct}%"
-          ></div>
-        </div>
+        ${thinBar(frac, summary, { tone: "accent" })}
       </div>
       <ul class="m-0 grid list-none divide-y divide-line p-0">
         ${m.rows.map((r) => this._row(r))}
