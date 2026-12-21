@@ -1,6 +1,13 @@
 import { describe, expect, test } from "bun:test";
 
-import { billsOn, isTight, readDayBudget } from "./day-budget";
+import {
+  billsFor,
+  billsOn,
+  isTight,
+  notSeen,
+  readDayBudget,
+  type Bill,
+} from "./day-budget";
 
 const day = (date: string, budget: number, note_key = "normal") => ({
   date,
@@ -151,5 +158,35 @@ describe("days and bills", () => {
       "Polder Water",
     ]);
     expect(billsOn(m.bills, "2031-03-05")).toEqual([]);
+  });
+
+  const bill = (name: string, status: Bill["status"], date: string): Bill => ({
+    name,
+    owner: null,
+    date,
+    amount: 10,
+    status,
+    paidOn: null,
+    daysLate: 0,
+  });
+  const BILLS = [
+    bill("Paid early", "paid", "2031-03-01"),
+    bill("Open later", "open", "2031-03-20"),
+    bill("Open sooner", "open", "2031-03-02"),
+    bill("Late", "late", "2031-03-10"),
+  ];
+
+  test("a tab's bills, late first, then by date", () => {
+    const names = (f: Parameters<typeof billsFor>[1]) =>
+      billsFor(BILLS, f).map((b) => b.name);
+    expect(names("to_pay")).toEqual(["Late", "Open sooner", "Open later"]);
+    expect(names("paid")).toEqual(["Paid early"]);
+    expect(names("all")).toHaveLength(4);
+  });
+
+  test("an open bill past its day is not seen yet", () => {
+    expect(notSeen(BILLS[2], "2031-03-03")).toBe(true);
+    expect(notSeen(BILLS[2], "2031-03-02")).toBe(false);
+    expect(notSeen(BILLS[0], "2031-03-03")).toBe(false);
   });
 });

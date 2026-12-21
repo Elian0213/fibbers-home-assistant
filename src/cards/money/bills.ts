@@ -1,6 +1,7 @@
 /* ================================================================== *
  * fibbers-bills — "Which bills are coming?" The bills of this pay period
- * still to pay, late ones in red, from `sensor.household_day_budget`.
+ * still to pay, late ones in red and ones not seen yet in amber, from
+ * `sensor.household_day_budget`.
  * "All bills" opens the bills dialog with every bill of the period.
  * Takes over fibbers-fixed-costs.
  * ================================================================== */
@@ -11,11 +12,17 @@ import { formEditor } from "@core/editor";
 import { t } from "@shared/i18n";
 import type { LovelaceCardEditor } from "@/types/home-assistant";
 
-import { readDayBudget, type Bill, type DayBudget } from "./finance/day-budget";
+import {
+  billsFor,
+  notSeen,
+  readDayBudget,
+  type Bill,
+  type DayBudget,
+} from "./finance/day-budget";
 import { openFinanceDialog } from "./finance/dialog-body";
 import { FinanceCard, type FinanceCardConfig } from "./finance/finance-card";
 import { date, euros } from "./finance/format";
-import { actionButton, cardTitle, datedRow } from "./finance/parts";
+import { actionButton, cardTitle, datedRow, type Tone } from "./finance/parts";
 
 const SCHEMA = [{ name: "entity", selector: { entity: { domain: "sensor" } } }];
 
@@ -48,9 +55,7 @@ export class FibbersBills extends FinanceCard {
 
   private _bills(m: DayBudget): TemplateResult {
     const hl = this.hass;
-    const toPay = m.bills
-      .filter((b) => b.status !== "paid")
-      .sort((a, b) => a.date.localeCompare(b.date));
+    const toPay = billsFor(m.bills, "to_pay");
     const toKeep = m.billTotals?.toKeep ?? 0;
     return html`${cardTitle(
         t(hl, "money.bills.title"),
@@ -65,7 +70,9 @@ export class FibbersBills extends FinanceCard {
       )}
       ${
         toPay.length
-          ? html`<div>${toPay.slice(0, SHOWN).map((b) => this._row(b))}</div>`
+          ? html`<div>
+              ${toPay.slice(0, SHOWN).map((b) => this._row(b, m.today.date))}
+            </div>`
           : html`<p class="m-0 text-[15px] text-ink2">
               ${t(hl, "money.bills.all_paid")}
             </p>`
@@ -84,21 +91,20 @@ export class FibbersBills extends FinanceCard {
       </div>`;
   }
 
-  private _row(b: Bill): TemplateResult {
+  private _row(b: Bill, today: string): TemplateResult {
     const hl = this.hass;
     const late = b.status === "late";
+    const unseen = notSeen(b, today);
     const sub = [
       late ? t(hl, "money.bills.late", { days: b.daysLate }) : "",
+      unseen ? t(hl, "money.bills.not_seen_short") : "",
       b.owner ?? "",
     ]
       .filter(Boolean)
       .join(" · ");
-    return datedRow(
-      date(hl, b.date),
-      b.name,
-      euros(hl, b.amount),
-      late ? "over" : "plain",
-      sub,
-    );
+    let tone: Tone = "plain";
+    if (late) tone = "over";
+    else if (unseen) tone = "reserved";
+    return datedRow(date(hl, b.date), b.name, euros(hl, b.amount), tone, sub);
   }
 }

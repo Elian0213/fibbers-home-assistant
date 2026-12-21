@@ -29,7 +29,7 @@ const income = (person, kind, name, next, amount, late = false) => ({
 const BILLS = [
   ["Polder Water", "Sam", "2031-02-28", 31, "paid", "2031-02-28"],
   ["Blinkfone", "Robin", "2031-03-01", 24, "late", null, 2],
-  ["Haven Insurance", "Joint", "2031-03-05", 118, "open"],
+  ["Haven Insurance", "Joint", "2031-03-02", 118, "open"],
   ["Landlord Co", "Joint", "2031-03-07", 845, "open"],
   ["Gridline Energy", "Joint", "2031-03-12", 96, "open"],
   ["Streamly", "Sam", "2031-03-16", 9, "open"],

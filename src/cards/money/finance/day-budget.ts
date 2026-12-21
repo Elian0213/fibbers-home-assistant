@@ -195,3 +195,29 @@ export const isTight = (d: PlanDay): boolean =>
 /** The bills due on `date`. */
 export const billsOn = (bills: Bill[], date: string): Bill[] =>
   bills.filter((b) => b.date === date);
+
+/** The bills dialog's tabs. */
+export const BILL_FILTERS = ["to_pay", "paid", "all"] as const;
+export type BillFilter = (typeof BILL_FILTERS)[number];
+
+const BILL_ORDER: BillStatus[] = ["late", "open", "paid"];
+
+/** The bills a tab shows: late ones first, then by date. */
+export const billsFor = (bills: Bill[], filter: BillFilter): Bill[] =>
+  bills
+    .filter(
+      (b) => filter === "all" || (filter === "paid") === (b.status === "paid"),
+    )
+    .sort(
+      (a, b) =>
+        BILL_ORDER.indexOf(a.status) - BILL_ORDER.indexOf(b.status) ||
+        a.date.localeCompare(b.date),
+    );
+
+/**
+ * A bill whose day has passed without a payment seen. The bridge waits a
+ * few days before it calls one late, as a payment can take that long to
+ * show; until then it is open, and worth a look.
+ */
+export const notSeen = (b: Bill, today: string): boolean =>
+  b.status === "open" && b.date < today;

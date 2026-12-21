@@ -451,7 +451,18 @@
       "title": "Welke rekeningen komen eraan?",
       "until": "{amount} tot {date}",
       "all_paid": "Alle rekeningen van deze periode zijn betaald.",
-      "all": "Alle {count} rekeningen"
+      "all": "Alle {count} rekeningen",
+      "filter": {
+        "to_pay": "Te betalen",
+        "paid": "Betaald",
+        "all": "Alles"
+      },
+      "filter_label": "Welke rekeningen",
+      "none_to_pay": "Deze periode hoeft niets meer betaald te worden.",
+      "none_paid": "Deze periode is nog geen rekening betaald.",
+      "none_all": "Geen rekeningen deze periode.",
+      "not_seen": "verwacht {date}, nog geen betaling gezien",
+      "not_seen_short": "nog geen betaling gezien"
     },
     "steps": {
       "title": "Wat moeten we nu doen?",

@@ -1,5 +1,5 @@
 import { householdHass } from "../../src/household.js";
-import { shows } from "../../src/shows.js";
+import { press, shows } from "../../src/shows.js";
 import { story } from "../../src/story.js";
 
 export default {
@@ -55,18 +55,30 @@ export const Error = story(FLOW, {
   play: shows("Try again"),
 });
 
-/** The bills dialog: late first, then open, then paid. */
+/** The bills dialog opens on what is still to pay: late first, then by date. */
 export const BillsDialog = story(
   { type: "custom:fibbers-finance-bills" },
   {
     hass: householdHass(),
     play: shows(
+      "To pay",
       "Blinkfone",
       "2 days late",
       "Haven Insurance",
-      "due 5 Mar",
-      "Polder Water",
-      "paid 28 Feb",
+      "due 2 Mar, no payment seen yet",
+      "due 7 Mar",
     ),
+  },
+);
+
+/** The bills dialog's Paid tab. */
+export const BillsDialogPaid = story(
+  { type: "custom:fibbers-finance-bills" },
+  {
+    hass: householdHass(),
+    play: async (ctx) => {
+      await press(ctx.canvasElement, "Paid");
+      await shows("Polder Water", "paid 28 Feb")(ctx);
+    },
   },
 );

@@ -451,7 +451,18 @@
       "title": "Which bills are coming?",
       "until": "{amount} until {date}",
       "all_paid": "Every bill of this period is paid.",
-      "all": "All {count} bills"
+      "all": "All {count} bills",
+      "filter": {
+        "to_pay": "To pay",
+        "paid": "Paid",
+        "all": "All"
+      },
+      "filter_label": "Which bills",
+      "none_to_pay": "Nothing is left to pay this period.",
+      "none_paid": "No bill is paid yet this period.",
+      "none_all": "No bills this period.",
+      "not_seen": "due {date}, no payment seen yet",
+      "not_seen_short": "no payment seen yet"
     },
     "steps": {
       "title": "What should we do next?",
