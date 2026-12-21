@@ -328,7 +328,7 @@ const CARDS: CardEntry[] = [
     "fibbers-accounts",
     FibbersAccounts,
     "Fibbers Accounts",
-    "Balances per bank, the savings-goal account and the latest transactions per day (needs fibbers-bridge).",
+    "What is on each account? A tile per bank account with its balance, then the savings; a tile opens its payments (needs fibbers-bridge 0.10).",
   ],
   [
     "fibbers-today",
@@ -452,15 +452,34 @@ ALIASES.forEach(([tag, cls]) => {
     customElements.define(tag, class extends cls {});
 });
 
+/**
+ * DEPRECATED — the finance cards the Today, Plan, Past and Accounts pages
+ * replace: `old tag → what to use instead`. They keep working until the
+ * dashboards that use them are switched; the picker says so.
+ */
+const DEPRECATED: Record<string, string> = {
+  "fibbers-finance": "the Today, Plan, Past and Accounts pages",
+  "fibbers-finance-overview": "fibbers-today and fibbers-money-flow",
+  "fibbers-savings-goal": "fibbers-goal",
+  "fibbers-savings-forecast": "fibbers-goal and fibbers-what-if",
+  "fibbers-budget": "fibbers-category-list",
+  "fibbers-groceries": "fibbers-category-list",
+  "fibbers-savings-account": "fibbers-accounts",
+  "fibbers-bank-periods": "fibbers-month-summary",
+};
+
 const DOCS_URL = "https://elian0213.github.io/fibbers-home-assistant/";
 window.customCards ??= [];
 const registry = window.customCards;
 CARDS.forEach(([tag, , name, description]) => {
+  const instead = DEPRECATED[tag];
   if (!registry.some((c) => c.type === tag)) {
     registry.push({
       type: tag,
-      name,
-      description,
+      name: instead ? `${name} (deprecated)` : name,
+      description: instead
+        ? `Deprecated: use ${instead}. ${description}`
+        : description,
       preview: true, // live thumbnail in the card picker (getStubConfig)
       documentationURL: DOCS_URL,
     });
