@@ -1,54 +1,14 @@
 # Finance
 
-A household budget page: the plan you are on, what is left per day until payday,
-a savings goal and when it reaches its milestones, the agreements you made, and a quick
-way to log a cash expense. Every figure comes from Home Assistant entities — the
-cards hold no amounts, names or entity ids of their own.
+The finance cards answer the household's money questions on four pages,
+**Today**, **Plan**, **Past** and **Accounts**, from
+[fibbers-bridge](https://github.com/Elian0213/fibbers-bridge) 0.10. The
+[README](../README.md#finance) has the YAML of each page. Every figure comes from
+the bridge: the cards add up nothing themselves, and where the bridge doesn't
+report something yet a card says so in words
+([bridge-requests.md](bridge-requests.md)).
 
 ## Setup
-
-1. Copy [`packages/finance.yaml`](../packages/finance.yaml) into your HA
-   `packages/` folder (`homeassistant: packages: !include_dir_named packages`) and
-   restart. It creates the helpers, the per-category spending sensors, three
-   scripts and the automations.
-2. Fill in the helpers in **Settings → Devices & services → Helpers**: income,
-   savings, the three goals, the payday, and a budget per category per plan.
-3. Provide the bank import (see [Sensor contract](#sensor-contract)), or install
-   [fibbers-bridge](#with-fibbers-bridge-bank-mode), which provides it. Point
-   `notify.telefoon_1` / `notify.telefoon_2` in the package at your phones.
-4. Add the page:
-
-```yaml
-type: custom:fibbers-finance
-goal_name: Raket naar de maan     # what you are saving for, and its milestones
-goal_1_name: Lancering
-goal_2_name: Baan om de aarde
-goal_3_name: Maanlanding
-agreements:                       # shown when you tap a budget category
-  uitjes: Hooguit één pretpark per kwartaal.
-streak_entity: sensor.boodschappen_reeks
-rows:                             # the agreements card; leave out to hide it
-  - { type: cap, name: Uitjes, category: uitjes }
-  - { type: counter, name: Karaoke-avond 1× per maand, entity: counter.afspraak_per_maand, max: 1 }
-  - { type: waitlist, name: Online aankopen wachten 48 uur, entity: input_text.wachtlijst }
-  - { type: rule, name: Geen nieuwe kamerplanten, category: eenmalig }
-  - { type: task, name: Oude racefiets verkopen, entity: input_boolean.afspraak_taak }
-```
-
-Or use the cards one by one: `fibbers-finance-overview`, `fibbers-savings-goal`
-(`variant: tile` for the compact dashboard tile), `fibbers-savings-forecast`,
-`fibbers-budget`, `fibbers-groceries`, `fibbers-savings-account`,
-`fibbers-agreements`, `fibbers-expense`. They all take the same optional entity
-overrides, so they can live on different views.
-
-## With fibbers-bridge (bank mode)
-
-[fibbers-bridge](https://github.com/Elian0213/fibbers-bridge) 0.10+ reads your bank
-(PSD2, read-only) and provides the `sensor.bank_*` sensors above plus a query API.
-With it the pay period starts on the day the salary is booked instead of a fixed
-day, and the page gets the bank cards.
-
-### Setup in Home Assistant
 
 1. Install fibbers-bridge from HACS (custom repository, category *Integration*) and
    restart.
@@ -58,47 +18,69 @@ day, and the page gets the bank cards.
    rule), category rules, the savings account and, on the *Savings goal* page, a
    goal amount and date (or plan budgets). Without a goal or plan the
    goal card says so.
-4. Keep `packages/finance.yaml`: the classic cards still read its helpers, and with
-   the bridge present its payday automation follows `sensor.bank_next_payday`.
+4. Set up the household part of the bridge, which provides
+   `sensor.household_day_budget`, `sensor.household_savings` and
+   `sensor.household_money_health`.
+5. Add the four views from the [README](../README.md#finance).
 
-The bank API is admin only. For a non-admin user the bank cards show the bridge's
-error instead of numbers.
+Some bridge commands are admin only: payments by date, a category change, the
+what-if and reading the bank now. For another user those parts say an admin is
+needed; everything else works.
 
-### What the page shows
+## The cards
 
-`type: custom:fibbers-finance` switches layout as soon as the bridge's bank API is
-there (`fibbers_bridge.bank_query` exists); without it, nothing changes.
+All cards take `entity` to read another sensor than the default, and fill the
+section they are in. Each one has loading, empty and error states in words. The
+Storybook (`bun run storybook`) shows every card with an invented household.
 
-| Column | Cards |
-| --- | --- |
-| Left | `fibbers-expense`, `fibbers-accounts` (on a phone at the bottom) |
-| Right | `fibbers-goal` (full), `fibbers-category-list`: last month per category against usual |
-| Across | `fibbers-bank-periods` (6 periods), `fibbers-savings-forecast`, `fibbers-agreements` (with `rows`) |
+### Today
 
-Two columns from a card width of 1000px, one below. The page config still feeds
-every card.
+**`fibbers-today`**: what can we spend today and this week? What is left today,
+one sentence on why, a "Why this amount?" dialog and the next seven days; a day
+opens its own dialog. `sensor.household_day_budget`. Old names:
+`fibbers-day-budget`, `fibbers-week-budget`.
 
-### Bank cards
+**`fibbers-next-steps`**: what should we do next? Two or three steps, the most
+money at stake first. `sensor.household_money_health`. Old name:
+`fibbers-money-health`.
 
-Every bank card takes `bank` (sensor prefix, default `bank`) and `entry_id` (the
-bridge entry; default the first bank). Each card asks the bridge for its own data,
-caches it for 30 s per query and refetches when `sensor.<bank>_next_payday`
-changes, i.e. after a bank sync.
-
-**`fibbers-goal`**: are we on track for the savings goal? The balance against
-the goal, and what each payday until the goal date must add, from
-`sensor.household_savings`. `fibbers-savings-target` is an alias of this card.
+**`fibbers-goal`**: are we on track for the goal? What is saved, by when, and
+whether the pace gets there. `sensor.household_savings`. Old name:
+`fibbers-savings-target`.
 
 | Key | Default | |
 | --- | --- | --- |
-| `variant` | `full` | `compact`: the balance and a verdict, a third of the width |
+| `variant` | `full` | `compact`: the balance and a verdict, for the Today page |
 | `tap_action` | none | with `compact`, a "See the plan" button that runs it |
 
-**`fibbers-category-list`**: where did it go? The categories of a month, largest
-first, each against its usual in a word (`spending_table`). A category opens its
-shops that month and its months; buttons open the month-by-month table and the
-month's payments (shops and payments need an admin user).
-`fibbers-bank-breakdown` is an alias of this card; its old keys are ignored.
+**`fibbers-money-flow`**: where does the money go until payday? The bills still
+to pay, what the goal asks to save and what is free; tap the bills for the bills
+dialog. `entity` (day budget) and `savings_entity`.
+
+### Plan
+
+**`fibbers-transfer-plan`**: when do we move how much? A transfer to savings on
+each payday until the goal date, the next one marked. `sensor.household_savings`.
+
+**`fibbers-period-math`**: what does a normal pay period leave? Comes in, bills,
+savings, free. `sensor.household_savings`.
+
+**`fibbers-what-if`**: what if we spend more or less? A slider over a few daily
+amounts and where the savings end on the goal date (`bank_budget`, admin only).
+`per_day`: the amounts to offer.
+
+**`fibbers-bills`**: which bills are coming? This pay period's bills still to
+pay: late ones in red, ones past their day without a payment seen in amber. "All
+bills" opens the bills dialog (To pay, Paid, All). `sensor.household_day_budget`.
+Old name: `fibbers-fixed-costs`.
+
+**`fibbers-income`**: what still comes in? Every salary and allowance with the
+date it is expected, late ones marked. `sensor.household_day_budget`.
+
+### Past
+
+The Past cards show one month together. Tapping a month in the strip, or
+previous and next in the summary, moves every Past card with the same `group`.
 
 | Key | Default | |
 | --- | --- | --- |
@@ -106,24 +88,47 @@ month's payments (shops and payments need an admin user).
 | `count` | `13` | months asked for, 1–13 |
 | `group` | `past` | Past cards with the same group show the same month |
 
-**`fibbers-bank-periods`**: one row per salary period: income, fixed, variable,
-per day (red above the daily budget the running period started with) and saved.
-`count` 1–13, default 6.
+**`fibbers-month-strip`**: which months were heavy? A bar per month, red above
+usual and green below as the bridge flags it, savings on top
+(`spending_table`). Old name: `fibbers-savings-history`.
 
-**`fibbers-accounts`**: what is on each account? A tile per bank account with
-its balance, from the bridge's balance sensors; a tile opens that account's
-payments. `accounts` names them (`[{ name, entity }]`; default every balance
-sensor), `savings` is the savings sensor (default `sensor.household_savings`,
-`false` to leave it out). The savings-goal account is picked with the bridge's
-`fibbers_bridge.bank_set_savings_account` action; `limit`, `show_accounts` and
-`show_transactions` are ignored.
+**`fibbers-month-summary`**: what happened in that month? A verdict, and what
+came in, was spent and was saved, each against usual in a word.
 
-```yaml
-type: custom:fibbers-category-list
-basis: period
-```
+**`fibbers-standouts`**: what was different from usual? The categories the
+bridge flags above or below usual that month; each opens the category dialog.
 
-### Queries from your own cards or scripts
+**`fibbers-category-list`**: where did it go? The month's categories, largest
+first, each against usual. A category opens its shops and months; buttons open
+the month-by-month table and the month's payments. Old name:
+`fibbers-bank-breakdown` (its old keys are ignored).
+
+### Accounts
+
+`accounts` (on `fibbers-accounts`, `fibbers-transactions` and
+`fibbers-bank-status`) names the bank accounts: `[{ name, entity }]` with each
+account's balance sensor. Without it the cards take every balance sensor of the
+bridge, named after the sensor.
+
+**`fibbers-accounts`**: what is on each account? A tile per account with its
+balance, then the savings; a tile opens that account's payments. `savings`: the
+savings sensor (default `sensor.household_savings`, `false` to leave it out).
+
+**`fibbers-transactions`**: what was paid lately? The newest payments of the
+accounts (`recent_transactions` on each balance sensor), with chips per account,
+money in or transfers, and a search box. `limit`: rows shown, 1–25 (default 8).
+"Show all payments" opens the payments dialog; an admin can tap a payment to
+change its category, for that payment or for the shop everywhere.
+
+**`fibbers-questions`**: what does the system not know yet? The shops whose
+payments of the last three months have no category, most money first, each with
+a button to give it one (admin only). `count`: shops shown, 1–5.
+
+**`fibbers-bank-status`**: is the bank data fresh? When each bank was last read
+and why the last try failed, the accounts each bank connection reads, the reads
+used today, and for an admin a button to read the bank now.
+
+## Queries from your own cards or scripts
 
 The cards call these websocket commands; the same names are admin-only services
 (`fibbers_bridge.bank_query`, …) for scripts and automations. The full reference is
@@ -155,7 +160,49 @@ response_variable: weeks
 (`count`), `bank_transactions` (`limit`, `account`, `start_date`, `end_date`) and
 `bank_accounts` complete the set; `src/cards/money/bank-api.ts` has the types.
 
-## How the numbers work
+## Classic page (deprecated)
+
+`fibbers-finance` and its cards came before the four pages and work without the
+bridge, from helpers. They keep working until they are removed in a later
+release; `fibbers-agreements` and `fibbers-expense` stay.
+
+### Setup
+
+1. Copy [`packages/finance.yaml`](../packages/finance.yaml) into your HA
+   `packages/` folder (`homeassistant: packages: !include_dir_named packages`) and
+   restart. It creates the helpers, the per-category spending sensors, three
+   scripts and the automations.
+2. Fill in the helpers in **Settings → Devices & services → Helpers**: income,
+   savings, the three goals, the payday, and a budget per category per plan.
+3. Provide the bank import (see [Sensor contract](#sensor-contract)), or install
+   [fibbers-bridge](#setup), which provides it. Point
+   `notify.telefoon_1` / `notify.telefoon_2` in the package at your phones.
+4. Add the page:
+
+```yaml
+type: custom:fibbers-finance
+goal_name: Raket naar de maan     # what you are saving for, and its milestones
+goal_1_name: Lancering
+goal_2_name: Baan om de aarde
+goal_3_name: Maanlanding
+agreements:                       # shown when you tap a budget category
+  uitjes: Hooguit één pretpark per kwartaal.
+streak_entity: sensor.boodschappen_reeks
+rows:                             # the agreements card; leave out to hide it
+  - { type: cap, name: Uitjes, category: uitjes }
+  - { type: counter, name: Karaoke-avond 1× per maand, entity: counter.afspraak_per_maand, max: 1 }
+  - { type: waitlist, name: Online aankopen wachten 48 uur, entity: input_text.wachtlijst }
+  - { type: rule, name: Geen nieuwe kamerplanten, category: eenmalig }
+  - { type: task, name: Oude racefiets verkopen, entity: input_boolean.afspraak_taak }
+```
+
+Or use the cards one by one: `fibbers-finance-overview`, `fibbers-savings-goal`
+(`variant: tile` for the compact dashboard tile), `fibbers-savings-forecast`,
+`fibbers-budget`, `fibbers-groceries`, `fibbers-savings-account`,
+`fibbers-agreements`, `fibbers-expense`. They all take the same optional entity
+overrides, so they can live on different views.
+
+### How the numbers work
 
 The maths lives in [`src/cards/money/period.ts`](../src/cards/money/period.ts)
 and is unit-tested.
@@ -176,7 +223,7 @@ lists with `categories:` / `fixed_categories:`. A category of your own needs a
 budget helper per plan, a `handmatig_` helper and a spending sensor in the
 package; copy one of the existing ones.
 
-## Entities
+### Entities
 
 Defaults, all overridable in each card's config (shown in the GUI editor under
 *Entities*):
@@ -195,7 +242,7 @@ Budgets are `input_number.budget_<categorie>_<plan>`, where the plan is the
 option in lower case with underscores (`Zoals nu` → `zoals_nu`). Spending is
 `sensor.uitgaven_<categorie>_periode`.
 
-## Sensor contract
+### Sensor contract
 
 What the bank import has to provide. The package turns these into the
 `sensor.uitgaven_*` sensors the cards read (bank + manual entries).
@@ -222,7 +269,7 @@ when it goes up, the savings goal card asks once where it goes.
 **`sensor.boodschappen_reeks`** (optional) — state: weeks in a row under the
 grocery budget; attribute `weeks: [{ label, spent, budget }]` for the last four.
 
-## Moments
+### Moments
 
 | Moment | Where |
 | --- | --- |
@@ -233,7 +280,7 @@ grocery budget; attribute `weeks: [{ label, spent, budget }]` for the last four.
 | Milestone | Savings pass the first milestone → both phones once, and a banner on the card until "Top". |
 | Expense by hand | `fibbers-expense` runs `script.financien_uitgave`; when the bank later shows the same amount on the same day in that category, the package drops the manual copy. |
 
-## Limits
+### Limits
 
 - The bank import itself is not part of Fibbers. fibbers-bridge provides it;
   anything else that produces the sensors above works too (a CSV import, an

@@ -103,28 +103,159 @@ All tags start with `custom:fibbers-`.
 | Status and data | `alert`, `stat`, `graph`, `entities`, `presence`, `backup`, `weather`, `sysmon` |
 | Devices | `media`, `climate`, `remote` ([docs/remote.md](docs/remote.md)), `scheduler`, `alarm` |
 | Inputs | `number`, `select`, `toggle`, `datetime` |
-| Finance | `finance` (the whole page), `finance-overview`, `savings-goal`, `savings-forecast`, `budget`, `groceries`, `savings-account`, `agreements`, `expense` |
-| Finance, with Fibbers Bridge | `goal`, `category-list`, `bank-periods`, `accounts` |
+| Finance, with Fibbers Bridge | Today: `today`, `next-steps`, `goal`, `money-flow` · Plan: `transfer-plan`, `period-math`, `what-if`, `bills`, `income` · Past: `month-strip`, `month-summary`, `standouts`, `category-list` · Accounts: `accounts`, `transactions`, `questions`, `bank-status` |
+| Finance, classic | `agreements`, `expense`; deprecated: `finance`, `finance-overview`, `savings-goal`, `savings-forecast`, `budget`, `groceries`, `savings-account`, `bank-periods` |
 
 ## Finance
 
-`fibbers-finance` is a household budget page: the plan you're on, what's left per day until payday,
-a savings goal, the agreements you made, and a way to log a cash expense. Setup and the maths are in
-**[docs/finance.md](docs/finance.md)**.
+Four finance pages, each a view of one dashboard: **Today** (what can we spend), **Plan** (are we
+on track), **Past** (where did it go) and **Accounts** (what is on each account). Every card
+answers one question, its title, in words first and with at most three numbers. They need
+[Fibbers Bridge](https://github.com/Elian0213/fibbers-bridge) 0.10 with its bank and household
+setup; the card reference is in **[docs/finance.md](docs/finance.md)**.
 
-- **Without Fibbers Bridge** the figures come from helpers and sensors that the
-  [`packages/finance.yaml`](packages/finance.yaml) package creates; you feed it the spending per
-  category. The pay period runs from a fixed day of the month.
-- **With [Fibbers Bridge](https://github.com/Elian0213/fibbers-bridge)** and its bank import set up,
-  the page switches to the bank layout. The pay period follows the day the salary was booked, and
-  four more cards query the bank data directly (the queries need an admin user):
-  - `fibbers-goal`: are we on track for the savings goal, and what each payday must add
-    (`fibbers-savings-target` still works and shows this card).
-  - `fibbers-category-list`: where the money went in a month, per category against usual, with
-    each category's shops and months, the month-by-month table and the payments
-    (`fibbers-bank-breakdown` still works and shows this card).
-  - `fibbers-bank-periods`: income, fixed, variable and saved per salary period.
-  - `fibbers-accounts`: the balance of each account and the savings; a tile opens its payments.
+Make a dashboard (here `dashboard-finance`) and give it these four views in the raw configuration
+editor. Each page is a `sections` view of up to three columns: a card fills its section, the
+sections give the page its layout on a wide screen, and on a phone they stack in this order.
+
+```yaml
+# Today: what can we spend today, and what next?
+- title: Today
+  path: today
+  type: sections
+  max_columns: 3
+  sections:
+    - type: grid
+      column_span: 3
+      cards:
+        - type: custom:fibbers-today
+        - type: custom:fibbers-nav    # the bar below, on every page
+          hide_ha_tabs: true
+          tabs: &tabs
+            - { name: Today, icon: solar:sun-bold-duotone, path: /dashboard-finance/today }
+            - { name: Plan, icon: solar:wallet-money-bold-duotone, path: /dashboard-finance/plan }
+            - { name: Past, icon: solar:calendar-bold-duotone, path: /dashboard-finance/past }
+            - { name: Accounts, icon: solar:card-bold-duotone, path: /dashboard-finance/accounts }
+            - { name: Home, icon: solar:home-2-bold-duotone, path: /lovelace/0 }
+    - type: grid
+      column_span: 2
+      cards:
+        - type: custom:fibbers-next-steps
+    - type: grid
+      column_span: 1
+      cards:
+        - type: custom:fibbers-goal
+          variant: compact
+          tap_action: { action: navigate, navigation_path: /dashboard-finance/plan }
+    - type: grid
+      column_span: 3
+      cards:
+        - type: custom:fibbers-money-flow
+```
+
+```yaml
+# Plan: are we on track for the goal?
+- title: Plan
+  path: plan
+  type: sections
+  max_columns: 3
+  sections:
+    - type: grid
+      column_span: 3
+      cards:
+        - type: custom:fibbers-goal
+          variant: full
+        - { type: custom:fibbers-nav, hide_ha_tabs: true, tabs: *tabs }
+    - type: grid
+      column_span: 2
+      cards:
+        - type: custom:fibbers-transfer-plan
+    - type: grid
+      column_span: 1
+      cards:
+        - type: custom:fibbers-period-math
+    - type: grid
+      column_span: 1
+      cards:
+        - type: custom:fibbers-what-if
+    - type: grid
+      column_span: 1
+      cards:
+        - type: custom:fibbers-bills
+    - type: grid
+      column_span: 1
+      cards:
+        - type: custom:fibbers-income
+```
+
+```yaml
+# Past: which months were heavy, and where did the money go?
+- title: Past
+  path: past
+  type: sections
+  max_columns: 3
+  sections:
+    - type: grid
+      column_span: 3
+      cards:
+        - type: custom:fibbers-month-strip
+        - type: custom:fibbers-month-summary
+        - { type: custom:fibbers-nav, hide_ha_tabs: true, tabs: *tabs }
+    - type: grid
+      column_span: 1
+      cards:
+        - type: custom:fibbers-standouts
+    - type: grid
+      column_span: 2
+      cards:
+        - type: custom:fibbers-category-list
+```
+
+```yaml
+# Accounts: what is on each account, and is the data fresh?
+- title: Accounts
+  path: accounts
+  type: sections
+  max_columns: 3
+  sections:
+    - type: grid
+      column_span: 3
+      cards:
+        - type: custom:fibbers-accounts
+          accounts: &accounts           # optional; else every bank balance sensor
+            - { name: Joint, entity: sensor.examplebank_joint_balance }
+            - { name: Sam, entity: sensor.examplebank_sam_balance }
+        - { type: custom:fibbers-nav, hide_ha_tabs: true, tabs: *tabs }
+    - type: grid
+      column_span: 2
+      cards:
+        - type: custom:fibbers-transactions
+          accounts: *accounts
+    - type: grid
+      column_span: 1
+      cards:
+        - type: custom:fibbers-questions
+        - type: custom:fibbers-bank-status
+          accounts: *accounts
+```
+
+The `&tabs` and `&accounts` anchors only reach within one YAML document: paste the four views
+under one `views:` key, or write the lists out on each page. Change `/lovelace/0` to your home
+page.
+
+The cards read `sensor.household_day_budget`, `sensor.household_savings` and
+`sensor.household_money_health` and the bridge's bank sensors by default; each card takes an
+`entity` to point elsewhere. Lists and history come from the bridge's websocket commands. Some
+of these (category changes, the what-if, payments by date, reading the bank now) need an admin
+user. Where the bridge doesn't report something yet, the card says so in words instead of
+working it out; [docs/bridge-requests.md](docs/bridge-requests.md) lists what is missing.
+
+**Old cards.** `fibbers-day-budget`, `week-budget`, `money-health`, `savings-target`,
+`fixed-costs`, `savings-history` and `bank-breakdown` still work: each now shows the card that
+replaced it. `fibbers-finance` and its classic cards (`finance-overview`, `savings-goal`,
+`savings-forecast`, `budget`, `groceries`, `savings-account`, `bank-periods`) are deprecated and
+will be removed once nothing uses them; `agreements` and `expense` stay. The classic setup
+without the bridge is at the end of [docs/finance.md](docs/finance.md#classic-page-deprecated).
 
 ## Fibbers Bridge (optional)
 

@@ -3,6 +3,46 @@
 All notable changes to this project are documented here. This project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+The finance cards are four pages, Today, Plan, Past and Accounts, each card
+answering one question in words before numbers. Pairs with fibbers-bridge
+0.10.0; what the cards still need from it is in
+[docs/bridge-requests.md](docs/bridge-requests.md).
+
+### Added
+
+- **Today** — `fibbers-today` (what is left today, why, the next seven days),
+  `fibbers-next-steps`, `fibbers-goal` (`compact` and `full`),
+  `fibbers-money-flow`.
+- **Plan** — `fibbers-transfer-plan`, `fibbers-period-math`, `fibbers-what-if`,
+  `fibbers-bills` (with the bills dialog: To pay, Paid, All),
+  `fibbers-income`.
+- **Past** — `fibbers-month-strip`, `fibbers-month-summary`,
+  `fibbers-standouts`, `fibbers-category-list`, sharing the month they show.
+- **Accounts** — `fibbers-accounts`, `fibbers-transactions`,
+  `fibbers-questions`, `fibbers-bank-status`.
+- One finance dialog for the why, day, bills, category, payments,
+  change-category and month-table views: centred on a wide screen, a bottom
+  sheet on a phone.
+
+### Changed
+
+- Old names keep working and show the card that replaced them:
+  `day-budget` and `week-budget` (today), `money-health` (next-steps),
+  `savings-target` (goal), `fixed-costs` (bills), `savings-history`
+  (month-strip), `bank-breakdown` (category-list).
+- `fibbers-accounts` shows the balances and the savings; the payments moved to
+  `fibbers-transactions` and the payments dialog.
+- Finance cards fill the section they are in; a page gets its layout from its
+  sections.
+
+### Deprecated
+
+- `fibbers-finance`, `finance-overview`, `savings-goal`, `savings-forecast`,
+  `budget`, `groceries`, `savings-account` and `bank-periods`. They keep working
+  until a later release removes them.
+
 ## [2.4.0] — 2026-12-20
 
 The finance page answers "how are we doing against the savings goal, and what
