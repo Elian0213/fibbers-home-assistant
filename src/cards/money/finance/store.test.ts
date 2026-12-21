@@ -37,23 +37,46 @@ describe("sync detection", () => {
   };
 
   test("the signature follows only the banks' last-sync sensors", () => {
-    const sig = syncSignature(states);
+    const sig = syncSignature({ states });
     expect(sig).toContain("sensor.examplebank_last_sync=");
     expect(sig).toContain("sensor.examplebank_last_sync_2=");
     expect(sig).not.toContain("day_budget");
     expect(
       syncSignature({
-        ...states,
-        "sensor.household_day_budget": { state: "40" },
+        states: { ...states, "sensor.household_day_budget": { state: "40" } },
       }),
     ).toBe(sig);
     expect(
       syncSignature({
-        ...states,
-        "sensor.examplebank_last_sync": { state: "2031-03-04T12:00:00+00:00" },
+        states: {
+          ...states,
+          "sensor.examplebank_last_sync": {
+            state: "2031-03-04T12:00:00+00:00",
+          },
+        },
       }),
     ).not.toBe(sig);
     expect(syncSignature(undefined)).toBe("");
+  });
+
+  test("in the registry, by the bridge's key, in any language", () => {
+    const dutch = {
+      states: {
+        "sensor.examplebank_laatst_opgehaald": { state: "a" },
+        "sensor.examplebank_saldo_joint": { state: "12" },
+      },
+      entities: {
+        "sensor.examplebank_laatst_opgehaald": {
+          platform: "fibbers_bridge",
+          translation_key: "last_sync",
+        },
+        "sensor.examplebank_saldo_joint": {
+          platform: "fibbers_bridge",
+          translation_key: "balance",
+        },
+      },
+    };
+    expect(syncSignature(dutch)).toBe("sensor.examplebank_laatst_opgehaald=a");
   });
 
   test("an entry is fresh until a bank syncs", () => {

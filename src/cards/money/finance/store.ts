@@ -25,6 +25,8 @@ import {
   type BankResult,
 } from "../bank-api";
 
+import { bankSensors, type Registries } from "./bank-sensors";
+
 // ---- cache ----------------------------------------------------------------
 
 /** JSON with sorted object keys, so `{a,b}` and `{b,a}` give the same key. */
@@ -46,23 +48,20 @@ function stableJson(v: unknown): string {
 export const cacheKey = (command: string, params: object = {}): string =>
   `${command}:${stableJson(params)}`;
 
-// fibbers-bridge names it `sensor.<bank>_last_sync`, `_last_sync_2` for a
-// second bank with the same name.
-const LAST_SYNC = /^sensor\..+_last_sync(_\d+)?$/;
-
 type States = Record<string, { state: string } | undefined>;
 
 // Every card asks once per hass push; the push's states object is the key.
 const SIGNATURES = new WeakMap<States, string>();
 
 /** The banks' last-sync states in one string; it changes with every sync. */
-export function syncSignature(states: States | undefined): string {
-  if (!states) return "";
+export function syncSignature(
+  hass: (Registries & { states: States }) | undefined,
+): string {
+  if (!hass) return "";
+  const { states } = hass;
   let sig = SIGNATURES.get(states);
   if (sig == null) {
-    sig = Object.keys(states)
-      .filter((id) => LAST_SYNC.test(id))
-      .sort()
+    sig = bankSensors(hass, "last_sync")
       .map((id) => `${id}=${states[id]?.state ?? ""}`)
       .join("|");
     SIGNATURES.set(states, sig);
@@ -72,9 +71,9 @@ export function syncSignature(states: States | undefined): string {
 
 /** Whether a bank synced between two hass pushes. */
 export const syncChanged = (
-  before: { states: States } | undefined,
-  after: { states: States } | undefined,
-): boolean => syncSignature(before?.states) !== syncSignature(after?.states);
+  before: (Registries & { states: States }) | undefined,
+  after: (Registries & { states: States }) | undefined,
+): boolean => syncSignature(before) !== syncSignature(after);
 
 export interface CacheEntry {
   sig: string;
@@ -218,7 +217,7 @@ export class BridgeQuery<C extends BankCommand> implements ReactiveController {
     if (!hass || !a || !hasBankApi(hass)) return;
     const [command, params] = a;
     const key = cacheKey(command, params);
-    const sig = syncSignature(hass.states);
+    const sig = syncSignature(hass);
     if (key === this._key && sig === this._sig) return;
     this._key = key;
     this._sig = sig;
