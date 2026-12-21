@@ -36,7 +36,7 @@ const BAR_PX = 120;
 /** Thirteen months side by side; one is the month the page shows. */
 @customElement("fibbers-month-strip")
 export class FibbersMonthStrip extends PastCard {
-  protected readonly grid = { columns: 12, rows: 5 };
+  protected readonly grid = { rows: 5 };
 
   static getStubConfig(): PastCardConfig {
     return { type: "custom:fibbers-month-strip" };

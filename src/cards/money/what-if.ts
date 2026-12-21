@@ -36,7 +36,7 @@ const SCHEMA = [
 /** Where the savings end for another daily amount. */
 @customElement("fibbers-what-if")
 export class FibbersWhatIf extends FinanceCard<WhatIfConfig> {
-  protected readonly grid = { columns: 4, rows: 4, min_columns: 4 };
+  protected readonly grid = { rows: 4 };
 
   /** The slider's position; unset until the reader moves it. */
   @state() private _index?: number;

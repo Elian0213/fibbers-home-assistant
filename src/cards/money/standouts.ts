@@ -45,7 +45,7 @@ const ARROW = {
 /** What was different from usual in the month shown. */
 @customElement("fibbers-standouts")
 export class FibbersStandouts extends PastCard {
-  protected readonly grid = { columns: 5, rows: 4 };
+  protected readonly grid = { rows: 4 };
 
   static getStubConfig(): PastCardConfig {
     return { type: "custom:fibbers-standouts" };

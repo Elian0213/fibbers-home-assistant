@@ -42,11 +42,9 @@ const SCHEMA = [
 /** The savings goal and whether the current pace reaches it. */
 @customElement("fibbers-goal")
 export class FibbersGoal extends FinanceCard<GoalConfig> {
-  /** A third of the width when compact, the full width otherwise. */
+  /** Taller when compact: it sits in a narrow section. */
   protected get grid(): GridSize {
-    return this._compact()
-      ? { columns: 4, rows: 4, min_columns: 4 }
-      : { columns: 12, rows: 3 };
+    return { rows: this._compact() ? 4 : 3 };
   }
 
   protected readonly defaultEntity = "sensor.household_savings";

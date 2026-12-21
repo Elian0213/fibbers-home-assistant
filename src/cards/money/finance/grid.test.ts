@@ -1,20 +1,11 @@
 import { describe, expect, test } from "bun:test";
 
-import { choiceProblem, gridOptions, sensorProblem, stateHeight } from "./grid";
+import { choiceProblem, sensorProblem, stateHeight } from "./grid";
 
 describe("grid", () => {
-  test("the width is the card's, the height its content's", () => {
-    expect(gridOptions({ columns: 4 })).toEqual({ columns: 4, rows: "auto" });
-    expect(gridOptions({ columns: 12, rows: 5, min_columns: 6 })).toEqual({
-      columns: 12,
-      min_columns: 6,
-      rows: "auto",
-    });
-  });
-
   test("states keep the card's final height", () => {
-    expect(stateHeight({ columns: 12, rows: 4 })).toBe(4 * 64 - 32);
-    expect(stateHeight({ columns: 4 })).toBe(2 * 64 - 32);
+    expect(stateHeight({ rows: 4 })).toBe(4 * 64 - 32);
+    expect(stateHeight({})).toBe(2 * 64 - 32);
   });
 });
 

@@ -30,7 +30,7 @@ const TONES: Record<string, Tone> = {
 /** The household's next steps, in words. */
 @customElement("fibbers-next-steps")
 export class FibbersNextSteps extends FinanceCard {
-  protected readonly grid = { columns: 8, rows: 4 };
+  protected readonly grid = { rows: 4 };
 
   // Fallback until Fibbers Bridge reports next steps of its own: the money
   // health sensor's advice, which already comes ordered by what is at stake.

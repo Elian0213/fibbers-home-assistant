@@ -54,7 +54,7 @@ type Chip = "all" | "in" | "transfers" | `account-${number}`;
 /** The newest payments, with chips and a search box. */
 @customElement("fibbers-transactions")
 export class FibbersTransactions extends FinanceCard<TransactionsConfig> {
-  protected readonly grid = { columns: 8, rows: 8 };
+  protected readonly grid = { rows: 8 };
 
   @state() private _chip: Chip = "all";
 

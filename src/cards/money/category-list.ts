@@ -48,7 +48,7 @@ const SHOWN = 6;
 /** Where the money went in the month shown. */
 @customElement("fibbers-category-list")
 export class FibbersCategoryList extends PastCard {
-  protected readonly grid = { columns: 7, rows: 8 };
+  protected readonly grid = { rows: 8 };
 
   /** Every category, not only the largest. */
   @state() private _all = false;

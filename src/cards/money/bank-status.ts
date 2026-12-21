@@ -30,7 +30,7 @@ const STALE_MS = 16 * 60 * 60 * 1000;
 /** When the bank was read, and a button to read it now. */
 @customElement("fibbers-bank-status")
 export class FibbersBankStatus extends FinanceCard {
-  protected readonly grid = { columns: 4, rows: 4 };
+  protected readonly grid = { rows: 4 };
 
   @state() private _busy = false;
 

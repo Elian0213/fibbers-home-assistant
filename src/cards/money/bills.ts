@@ -25,7 +25,7 @@ const SHOWN = 4;
 /** The bills still to pay this period. */
 @customElement("fibbers-bills")
 export class FibbersBills extends FinanceCard {
-  protected readonly grid = { columns: 6, rows: 5 };
+  protected readonly grid = { rows: 5 };
 
   protected readonly defaultEntity = "sensor.household_day_budget";
 

@@ -33,7 +33,7 @@ const BAR_PX = 84;
 /** Left to spend today and the coming week. */
 @customElement("fibbers-today")
 export class FibbersToday extends FinanceCard {
-  protected readonly grid = { columns: 12, rows: 5 };
+  protected readonly grid = { rows: 5 };
 
   protected readonly defaultEntity = "sensor.household_day_budget";
 

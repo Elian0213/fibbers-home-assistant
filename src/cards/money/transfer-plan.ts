@@ -20,7 +20,7 @@ const SCHEMA = [{ name: "entity", selector: { entity: { domain: "sensor" } } }];
 /** The transfers to savings, payday by payday. */
 @customElement("fibbers-transfer-plan")
 export class FibbersTransferPlan extends FinanceCard {
-  protected readonly grid = { columns: 8, rows: 7 };
+  protected readonly grid = { rows: 7 };
 
   protected readonly defaultEntity = "sensor.household_savings";
 

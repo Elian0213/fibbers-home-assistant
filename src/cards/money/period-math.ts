@@ -22,7 +22,7 @@ const SCHEMA = [{ name: "entity", selector: { entity: { domain: "sensor" } } }];
 /** A normal pay period, line by line. */
 @customElement("fibbers-period-math")
 export class FibbersPeriodMath extends FinanceCard {
-  protected readonly grid = { columns: 4, rows: 4, min_columns: 4 };
+  protected readonly grid = { rows: 4 };
 
   protected readonly defaultEntity = "sensor.household_savings";
 

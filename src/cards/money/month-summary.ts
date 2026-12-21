@@ -56,7 +56,7 @@ const chevron = (d: string): TemplateResult =>
 /** One month of the Past page in words and three figures. */
 @customElement("fibbers-month-summary")
 export class FibbersMonthSummary extends PastCard {
-  protected readonly grid = { columns: 12, rows: 3 };
+  protected readonly grid = { rows: 3 };
 
   // What came in is known per pay period only, and only to an admin.
   private _periods = new BridgeQuery(this, () =>

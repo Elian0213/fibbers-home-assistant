@@ -21,7 +21,7 @@ const SCHEMA = [{ name: "entity", selector: { entity: { domain: "sensor" } } }];
 /** The incomes still expected. */
 @customElement("fibbers-income")
 export class FibbersIncome extends FinanceCard {
-  protected readonly grid = { columns: 6, rows: 5 };
+  protected readonly grid = { rows: 5 };
 
   protected readonly defaultEntity = "sensor.household_day_budget";
 

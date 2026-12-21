@@ -58,7 +58,7 @@ export abstract class DialogBody<
   C extends DialogBodyConfig = DialogBodyConfig,
 > extends FinanceCard<C> {
   // A dialog grows with its content; this only sizes the loading state.
-  protected readonly grid: GridSize = { columns: 12, rows: 4 };
+  protected readonly grid: GridSize = { rows: 4 };
 
   /** How often "Load more" was pressed in this body's list. */
   @state() protected pages = 0;

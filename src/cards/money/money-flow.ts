@@ -36,7 +36,7 @@ const TILE = "flex min-w-0 flex-col gap-1 rounded-[14px] p-3.5 text-left";
 /** Bills, savings and free money until the next income. */
 @customElement("fibbers-money-flow")
 export class FibbersMoneyFlow extends FinanceCard<MoneyFlowConfig> {
-  protected readonly grid = { columns: 12, rows: 3 };
+  protected readonly grid = { rows: 3 };
 
   protected readonly defaultEntity = "sensor.household_day_budget";
 

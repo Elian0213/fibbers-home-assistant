@@ -48,3 +48,30 @@ export async function press(canvasElement, text) {
   });
   target.click();
 }
+
+// Whether an element clips or scrolls its content, so what is inside may
+// reach past it on purpose.
+const clips = (el) =>
+  ["auto", "scroll", "hidden", "clip"].includes(getComputedStyle(el).overflowX);
+
+/**
+ * A play function: passes once the story shows every text and nothing in it
+ * reaches past the story's column, the element the story rendered.
+ */
+export const fits =
+  (...texts) =>
+  async (ctx) => {
+    await shows(...texts)(ctx);
+    const column = ctx.canvasElement.firstElementChild;
+    const edge = column.getBoundingClientRect().right + 1;
+    const outside = [];
+    const walk = (node) => {
+      [...(node.shadowRoot?.children ?? []), ...node.children].forEach((el) => {
+        if (el.getBoundingClientRect().right > edge)
+          outside.push(`${el.tagName.toLowerCase()}.${el.className}`);
+        if (!clips(el)) walk(el);
+      });
+    };
+    walk(column);
+    expect(outside).toEqual([]);
+  };

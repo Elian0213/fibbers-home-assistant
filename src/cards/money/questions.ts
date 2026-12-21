@@ -32,7 +32,7 @@ const SCHEMA = [
 /** Shops without a category, as questions. */
 @customElement("fibbers-questions")
 export class FibbersQuestions extends FinanceCard<QuestionsConfig> {
-  protected readonly grid = { columns: 4, rows: 5 };
+  protected readonly grid = { rows: 5 };
 
   private _shops = new BridgeQuery(this, () =>
     this.config

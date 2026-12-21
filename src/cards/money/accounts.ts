@@ -52,7 +52,7 @@ const initials = (name: string): string =>
 /** A tile per account and the savings. */
 @customElement("fibbers-accounts")
 export class FibbersAccounts extends FinanceCard<AccountsConfig> {
-  protected readonly grid = { columns: 12, rows: 3 };
+  protected readonly grid = { rows: 3 };
 
   private _savingsAccounts = new BridgeQuery(this, () =>
     this.config && this._savings() ? ["savings_accounts", {}] : null,

@@ -29,10 +29,9 @@ import "@shared/icon";
 import { isUnauthorized, type BankCommand, type BankResult } from "../bank-api";
 import type { AccountRef } from "./bank-sensors";
 import {
-  gridOptions,
+  GRID_OPTIONS,
   sensorProblem,
   stateHeight,
-  type GridOptions,
   type GridSize,
 } from "./grid";
 import { emptyState, errorState, loadingState } from "./parts";
@@ -66,7 +65,7 @@ export abstract class FinanceCard<
     `,
   ];
 
-  /** Width (of 12) and height (in grid rows) on a sections view. */
+  /** The height it usually takes, in sections-grid rows. */
   protected abstract readonly grid: GridSize;
 
   /** The sensor read when the config names none; empty for a card without one. */
@@ -108,8 +107,8 @@ export abstract class FinanceCard<
     );
   }
 
-  getGridOptions(): GridOptions {
-    return gridOptions(this.grid);
+  getGridOptions(): typeof GRID_OPTIONS {
+    return GRID_OPTIONS;
   }
 
   getCardSize(): number {
