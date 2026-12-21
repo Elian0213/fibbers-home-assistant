@@ -95,6 +95,19 @@ describe("readIncomes", () => {
     expect(toCome).toBe(2100);
   });
 
+  test("without a period: received while the next one is still ahead", () => {
+    const { period: _period, ...noPeriod } = ATTRS;
+    const rows = readIncomes(noPeriod, TODAY).rows.map((r) => [
+      r.person,
+      r.state,
+    ]);
+    expect(rows).toEqual([
+      ["Person A", "received"],
+      ["Household", "late"],
+      ["Person B", "expected"],
+    ]);
+  });
+
   test("no incomes attribute: nothing", () => {
     expect(readIncomes({}, TODAY)).toEqual({
       rows: [],

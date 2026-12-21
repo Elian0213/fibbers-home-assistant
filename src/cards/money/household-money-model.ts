@@ -10,11 +10,14 @@ import { isoDay } from "./model";
 import { cents, isDay, numOr, obj, str, type Obj } from "./sensor-attrs";
 
 /** The pay period the bridge counts in, or null. */
-export function readPeriod(attrs: Obj): { start: string; end: string } | null {
+function readPeriod(attrs: Obj): { start: string; end: string } | null {
   const p = obj(attrs.period);
   if (!p || !isDay(p.start) || !isDay(p.end)) return null;
   return { start: p.start.slice(0, 10), end: p.end.slice(0, 10) };
 }
+
+// Without a period: a payment this recent counts as this period's.
+const RECENT_DAYS = 14;
 
 export type IncomeState = "received" | "expected" | "late";
 
@@ -44,8 +47,9 @@ export interface Incomes {
 
 /**
  * The `incomes` of this period. Received when its last payment falls in the
- * period (on or after `period.start`); otherwise late when the bridge says so,
- * else expected on `next_date`. Received first, then by date.
+ * period (on or after `period.start`; without a period, when its next one is
+ * still ahead and the last came within two weeks); otherwise late when the
+ * bridge says so, else expected on `next_date`. Received first, then by date.
  * @param today — "YYYY-MM-DD"
  */
 export function readIncomes(attrs: Obj, today: string): Incomes {
@@ -55,8 +59,12 @@ export function readIncomes(attrs: Obj, today: string): Incomes {
     const i = obj(v);
     if (!i || !str(i.person)) return;
     const last = isDay(i.last_date) ? i.last_date.slice(0, 10) : null;
-    const received = !!last && !!period && last >= period.start;
     const next = isDay(i.next_date) ? i.next_date.slice(0, 10) : null;
+    const received =
+      !!last &&
+      (period
+        ? last >= period.start
+        : !!next && next > today && daysBetween(last, today) <= RECENT_DAYS);
     const date = received ? last : next;
     if (!date) return;
     let state: IncomeState = "expected";
