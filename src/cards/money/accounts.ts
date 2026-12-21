@@ -17,7 +17,11 @@ import { cx, pressable } from "@shared/variants";
 import type { LovelaceCardEditor } from "@/types/home-assistant";
 
 import { numOr } from "./finance/attrs";
-import { accountRefs, type AccountRef } from "./finance/bank-sensors";
+import {
+  accountRefs,
+  accountsProblem,
+  type AccountRef,
+} from "./finance/bank-sensors";
 import { openFinanceDialog } from "./finance/dialog-body";
 import { FinanceCard, type FinanceCardConfig } from "./finance/finance-card";
 import { euros } from "./finance/format";
@@ -68,10 +72,7 @@ export class FibbersAccounts extends FinanceCard<AccountsConfig> {
 
   /** `accounts` must be a list of names and balance sensors. */
   protected configProblem(config: AccountsConfig): string | null {
-    const a = config.accounts;
-    if (a != null && !Array.isArray(a))
-      return "`accounts` must be a list of { name, entity }";
-    return null;
+    return accountsProblem(config.accounts);
   }
 
   private _accounts(): AccountRef[] {

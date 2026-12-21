@@ -20,7 +20,11 @@ import { segmented } from "@shared/ui";
 import { cx } from "@shared/variants";
 import type { LovelaceCardEditor } from "@/types/home-assistant";
 
-import { accountRefs, type AccountRef } from "./finance/bank-sensors";
+import {
+  accountRefs,
+  accountsProblem,
+  type AccountRef,
+} from "./finance/bank-sensors";
 import { openFinanceDialog } from "./finance/dialog-body";
 import { FinanceCard, type FinanceCardConfig } from "./finance/finance-card";
 import { actionButton, cardTitle, paymentRow } from "./finance/parts";
@@ -70,8 +74,8 @@ export class FibbersTransactions extends FinanceCard<TransactionsConfig> {
 
   /** `accounts` a list, `limit` a positive number. */
   protected configProblem(config: TransactionsConfig): string | null {
-    if (config.accounts != null && !Array.isArray(config.accounts))
-      return "`accounts` must be a list of { name, entity }";
+    const accounts = accountsProblem(config.accounts);
+    if (accounts) return accounts;
     const n = config.limit;
     if (n != null && !(Number.isInteger(n) && n >= 1))
       return "`limit` must be a positive whole number";

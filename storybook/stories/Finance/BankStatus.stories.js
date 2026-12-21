@@ -39,6 +39,7 @@ export const Filled = story(STATUS, {
     await shows(
       "Is the bank data fresh?",
       "Example Bank",
+      "Joint balance · Robin balance · Sam balance",
       "Read 38 minutes ago",
       "Reads used today: 2 of 4",
     )(ctx);

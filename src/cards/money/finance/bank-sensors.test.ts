@@ -1,6 +1,12 @@
 import { describe, expect, test } from "bun:test";
 
-import { accountRefs, bankSensors, deviceName } from "./bank-sensors";
+import {
+  accountRefs,
+  accountsOf,
+  accountsProblem,
+  bankSensors,
+  deviceName,
+} from "./bank-sensors";
 
 describe("bankSensors", () => {
   const states = {
@@ -65,6 +71,31 @@ describe("accounts", () => {
       "Example Bank",
     );
     expect(deviceName(hass, "sensor.unknown")).toBe("");
+  });
+
+  test("the accounts read through one bank connection", () => {
+    const two = {
+      ...hass,
+      entities: {
+        ...hass.entities,
+        "sensor.examplebank_last_sync": { device_id: "d1" },
+        "sensor.examplebank_sam_balance": { device_id: "d2" },
+      },
+    };
+    const mine = [
+      { name: "Joint", entity: "sensor.examplebank_joint_balance" },
+      { name: "Sam", entity: "sensor.examplebank_sam_balance" },
+    ];
+    expect(accountsOf(two, "sensor.examplebank_last_sync", mine)).toEqual([
+      "Joint",
+    ]);
+    expect(accountsOf(two, "sensor.unknown", mine)).toEqual([]);
+  });
+
+  test("accounts must be a list", () => {
+    expect(accountsProblem(undefined)).toBeNull();
+    expect(accountsProblem([])).toBeNull();
+    expect(accountsProblem("Joint")).toContain("list");
   });
 
   test("configured accounts, or every balance sensor", () => {

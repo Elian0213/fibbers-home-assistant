@@ -3,6 +3,11 @@
  * read (and why the last try failed, if it did), how many of the day's
  * reads are used, and for an admin a button that reads the bank now
  * (bank_refresh). From the bridge's last-sync and reads-today sensors.
+ * Under each bank, the accounts it reads:
+ *
+ *   type: custom:fibbers-bank-status
+ *   accounts:              # optional, names for them; else every balance sensor
+ *     - { name: Joint, entity: sensor.examplebank_joint_balance }
  * ================================================================== */
 import { html, nothing, type TemplateResult } from "lit";
 import { customElement, state } from "lit/decorators.js";
@@ -14,7 +19,14 @@ import type { LovelaceCardEditor } from "@/types/home-assistant";
 
 import { errorText, type BankRefreshResult } from "./bank-api";
 import { numOr, str } from "./finance/attrs";
-import { bankSensors, deviceName } from "./finance/bank-sensors";
+import {
+  accountRefs,
+  accountsOf,
+  accountsProblem,
+  bankSensors,
+  deviceName,
+  type AccountRef,
+} from "./finance/bank-sensors";
 import { FinanceCard, type FinanceCardConfig } from "./finance/finance-card";
 import { ago } from "./finance/format";
 import { actionButton, cardTitle, TONE } from "./finance/parts";
@@ -27,9 +39,15 @@ const READS_A_DAY = 4;
 // read was missed, which is worth a word.
 const STALE_MS = 16 * 60 * 60 * 1000;
 
+export interface BankStatusConfig extends FinanceCardConfig {
+  accounts?: AccountRef[];
+}
+
+const SCHEMA = [{ name: "accounts", selector: { object: {} } }];
+
 /** When the bank was read, and a button to read it now. */
 @customElement("fibbers-bank-status")
-export class FibbersBankStatus extends FinanceCard {
+export class FibbersBankStatus extends FinanceCard<BankStatusConfig> {
   protected readonly grid = { rows: 4 };
 
   @state() private _busy = false;
@@ -54,12 +72,17 @@ export class FibbersBankStatus extends FinanceCard {
     clearInterval(this._clock);
   }
 
-  static getStubConfig(): FinanceCardConfig {
+  static getStubConfig(): BankStatusConfig {
     return { type: "custom:fibbers-bank-status" };
   }
 
   static getConfigElement(): LovelaceCardEditor {
-    return formEditor([]);
+    return formEditor(SCHEMA);
+  }
+
+  /** `accounts` must be a list of names and balance sensors. */
+  protected configProblem(config: BankStatusConfig): string | null {
+    return accountsProblem(config.accounts);
   }
 
   /** The last-sync and reads-today sensors. */
@@ -144,10 +167,22 @@ export class FibbersBankStatus extends FinanceCard {
     const name = deviceName(hl, id) || str(st?.attributes.friendly_name) || id;
     const when = Date.parse(st?.state ?? "");
     const failed = str(st?.attributes.last_error);
+    const accounts = accountsOf(
+      hl,
+      id,
+      accountRefs(hl, this.config.accounts),
+    ).join(" · ");
     const stale = !Number.isFinite(when) || Date.now() - when > STALE_MS;
     return html`<span class="block text-[15px] font-semibold text-ink"
         >${name}</span
       >
+      ${
+        accounts
+          ? html`<span class="block truncate text-[13.5px] text-ink2"
+              >${accounts}</span
+            >`
+          : nothing
+      }
       <span
         class="${cx(
           "block text-[14px]",

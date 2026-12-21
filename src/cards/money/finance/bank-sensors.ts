@@ -55,6 +55,12 @@ export function deviceName(hass: Registries | undefined, id: string): string {
   return device?.name_by_user || device?.name || "";
 }
 
+/** Whether two entities belong to the same bank connection (device). */
+const sameDevice = (hass: Registries | undefined, a: string, b: string) => {
+  const device = hass?.entities?.[a]?.device_id;
+  return !!device && device === hass?.entities?.[b]?.device_id;
+};
+
 /** A bank account the cards show: its name and its balance sensor. */
 export interface AccountRef {
   name: string;
@@ -92,3 +98,21 @@ export function accountRefs(
     };
   });
 }
+
+/** Why `accounts` can't be a card's list of accounts, or null when it can. */
+export const accountsProblem = (accounts: unknown): string | null =>
+  accounts != null && !Array.isArray(accounts)
+    ? "`accounts` must be a list of { name, entity }"
+    : null;
+
+/**
+ * The names of the accounts read through the same bank connection as
+ * `id`: two connections to one bank have the same name, and these tell
+ * them apart.
+ */
+export const accountsOf = (
+  hass: Registries | undefined,
+  id: string,
+  accounts: AccountRef[],
+): string[] =>
+  accounts.filter((a) => sameDevice(hass, a.entity, id)).map((a) => a.name);
