@@ -342,24 +342,6 @@
       "pace": "Huidig tempo",
       "average": "Gemiddelde"
     },
-    "goal": {
-      "title": "Spaardoel",
-      "progress": "{pct}% · nog {count} salarissen",
-      "progress_one": "{pct}% · nog 1 salaris",
-      "needed": "Nodig per salaris",
-      "pace": "Verwacht in huidig tempo",
-      "per_day": "bij {amount} per dag",
-      "difference": "Verschil",
-      "whatif": "Uitgeven per dag",
-      "saved_on": "Spaargeld op {date}",
-      "vs_goal": "Ten opzichte van doel",
-      "chart": "Nodig en huidig tempo",
-      "chart_label": "Nodig: {goal} op {date}. Huidig tempo: {pace} op {date}.",
-      "today": "Vandaag",
-      "legend_needed": "Nodig",
-      "legend_pace": "Huidig tempo",
-      "no_goal": "Geen spaardoel ingesteld bij Fibbers Bridge."
-    },
     "breakdown": {
       "title": "Uitgaven",
       "preset": {
@@ -517,7 +499,11 @@
       "short": "In dit tempo komen we {amount} tekort.",
       "reached": "In dit tempo halen we het op tijd.",
       "see_plan": "Bekijk het plan",
-      "no_goal": "Er is nog geen spaardoel ingesteld."
+      "no_goal": "Er is nog geen spaardoel ingesteld.",
+      "saved": "Tot nu toe gespaard",
+      "plan": "Zet op elk van de {count} betaaldagen tot {date} {amount} opzij om het te halen.",
+      "pace_short": "In het huidige tempo halen we het niet op tijd.",
+      "pace_ok": "In het huidige tempo halen we het op tijd."
     },
     "flow": {
       "title": "Waar gaat het geld heen tot de betaaldag?",

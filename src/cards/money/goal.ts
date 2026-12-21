@@ -1,8 +1,10 @@
 /* ================================================================== *
  * fibbers-goal — "Are we on track for the goal?" From
  * `sensor.household_savings`: what is saved towards the goal, by when,
- * and whether the current pace gets there. The compact variant sits on
- * the Today page and can lead to the Plan page through `tap_action`.
+ * and whether the current pace gets there. The full variant heads the
+ * Plan page with what each payday must add; the compact one sits on the
+ * Today page and can lead to the Plan page through `tap_action`. Takes
+ * over fibbers-savings-target.
  * ================================================================== */
 import { html, type TemplateResult } from "lit";
 import { customElement } from "lit/decorators.js";
@@ -10,17 +12,19 @@ import { customElement } from "lit/decorators.js";
 import { formEditor } from "@core/editor";
 import { runAction, type ActionConfig } from "@shared/actions";
 import { t } from "@shared/i18n";
+import { cx } from "@shared/variants";
 import type { LovelaceCardEditor } from "@/types/home-assistant";
 
 import { FinanceCard, type FinanceCardConfig } from "./finance/finance-card";
 import { euros, fullDate } from "./finance/format";
-import { choiceProblem } from "./finance/grid";
+import { choiceProblem, type GridSize } from "./finance/grid";
 import { actionButton, cardTitle, pill, TONE } from "./finance/parts";
 import { readSavings, type Goal } from "./finance/savings";
 
-const VARIANTS = ["compact"] as const;
+const VARIANTS = ["compact", "full"] as const;
 
 export interface GoalConfig extends FinanceCardConfig {
+  /** `full` (default) for the Plan page, `compact` for Today. */
   variant?: (typeof VARIANTS)[number];
   /** Where "See the plan" leads, usually the Plan page. */
   tap_action?: ActionConfig;
@@ -28,13 +32,22 @@ export interface GoalConfig extends FinanceCardConfig {
 
 const SCHEMA = [
   { name: "entity", selector: { entity: { domain: "sensor" } } },
+  {
+    name: "variant",
+    selector: { select: { options: [...VARIANTS], mode: "dropdown" } },
+  },
   { name: "tap_action", selector: { ui_action: {} } },
 ];
 
 /** The savings goal and whether the current pace reaches it. */
 @customElement("fibbers-goal")
 export class FibbersGoal extends FinanceCard<GoalConfig> {
-  protected readonly grid = { columns: 4, rows: 4, min_columns: 4 };
+  /** A third of the width when compact, the full width otherwise. */
+  protected get grid(): GridSize {
+    return this._compact()
+      ? { columns: 4, rows: 4, min_columns: 4 }
+      : { columns: 12, rows: 3 };
+  }
 
   protected readonly defaultEntity = "sensor.household_savings";
 
@@ -59,21 +72,57 @@ export class FibbersGoal extends FinanceCard<GoalConfig> {
     return this.withSensor((st) => {
       const s = readSavings(st.state, st.attributes);
       if (!s?.goal) return this.empty(t(this.hass, "money.goal.no_goal"));
-      return this._compact(s.balance, s.goal);
+      return this._compact()
+        ? this._compactView(s.balance, s.goal)
+        : this._fullView(s.balance, s.goal);
     });
   }
 
-  private _compact(balance: number, goal: Goal): TemplateResult {
-    const hl = this.hass;
+  private _compact(): boolean {
+    return this.config?.variant === "compact";
+  }
+
+  private _title(goal: Goal): TemplateResult {
     const behind = goal.shortfall > 0;
+    return cardTitle(
+      t(this.hass, "money.goal.title"),
+      pill(
+        t(this.hass, behind ? "money.goal.behind" : "money.goal.on_track"),
+        behind ? "reserved" : "good",
+      ),
+    );
+  }
+
+  private _meter(goal: Goal, thick: boolean): TemplateResult {
+    return html`<div
+      class="${cx(
+        "overflow-hidden rounded-full bg-track",
+        thick ? "h-3.5" : "h-2",
+      )}"
+      role="meter"
+      aria-label=${t(this.hass, "money.goal.meter")}
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow=${Math.round(goal.progressPct)}
+    >
+      <div
+        class="${TONE.savings.fill} h-full rounded-full"
+        style="width:${goal.progressPct}%"
+      ></div>
+    </div>`;
+  }
+
+  private _of(goal: Goal): string {
+    return t(this.hass, "money.goal.of", {
+      goal: euros(this.hass, goal.amount),
+      date: fullDate(this.hass, goal.date),
+    });
+  }
+
+  private _compactView(balance: number, goal: Goal): TemplateResult {
+    const hl = this.hass;
     const action = this.config.tap_action;
-    return html`${cardTitle(
-        t(hl, "money.goal.title"),
-        pill(
-          t(hl, behind ? "money.goal.behind" : "money.goal.on_track"),
-          behind ? "reserved" : "good",
-        ),
-      )}
+    return html`${this._title(goal)}
       <div>
         <div
           class="${
@@ -82,29 +131,12 @@ export class FibbersGoal extends FinanceCard<GoalConfig> {
         >
           ${euros(hl, balance)}
         </div>
-        <div class="mt-1.5 text-[13px] text-ink2">
-          ${t(hl, "money.goal.of", {
-            goal: euros(hl, goal.amount),
-            date: fullDate(hl, goal.date),
-          })}
-        </div>
+        <div class="mt-1.5 text-[13px] text-ink2">${this._of(goal)}</div>
       </div>
-      <div
-        class="h-2 overflow-hidden rounded-full bg-track"
-        role="meter"
-        aria-label=${t(hl, "money.goal.meter")}
-        aria-valuemin="0"
-        aria-valuemax="100"
-        aria-valuenow=${Math.round(goal.progressPct)}
-      >
-        <div
-          class="${TONE.savings.fill} h-full rounded-full"
-          style="width:${goal.progressPct}%"
-        ></div>
-      </div>
+      ${this._meter(goal, false)}
       <p class="m-0 text-[14px] leading-normal text-ink2">
         ${
-          behind
+          goal.shortfall > 0
             ? t(hl, "money.goal.short", { amount: euros(hl, goal.shortfall) })
             : t(hl, "money.goal.reached")
         }
@@ -118,5 +150,41 @@ export class FibbersGoal extends FinanceCard<GoalConfig> {
             </div>`
           : ""
       }`;
+  }
+
+  // Three numbers: the balance, the goal and what each payday must add.
+  // How far the pace falls short is said in words; the pill carries it.
+  private _fullView(balance: number, goal: Goal): TemplateResult {
+    const hl = this.hass;
+    const plan = t(hl, "money.goal.plan", {
+      amount: euros(hl, goal.neededPerPayday),
+      count: goal.paydaysLeft,
+      date: fullDate(hl, goal.date),
+    });
+    const pace = t(
+      hl,
+      goal.shortfall > 0 ? "money.goal.pace_short" : "money.goal.pace_ok",
+    );
+    return html`${this._title(goal)}
+      <div class="grid items-center gap-7 @[720px]:grid-cols-2">
+        <div class="flex min-w-0 flex-col gap-2.5">
+          <span class="text-[14px] text-ink2"
+            >${t(hl, "money.goal.saved")}</span
+          >
+          <div class="flex flex-wrap items-baseline gap-2.5">
+            <span
+              class="${
+                TONE.savings.text
+              } text-[52px] font-bold leading-none tracking-[-0.03em] tabular-nums"
+              >${euros(hl, balance)}</span
+            >
+            <span class="text-[16px] text-ink2">${this._of(goal)}</span>
+          </div>
+          ${this._meter(goal, true)}
+        </div>
+        <p class="m-0 text-[16px] leading-normal text-ink2">
+          ${goal.paydaysLeft > 0 ? `${plan} ` : ""}${pace}
+        </p>
+      </div>`;
   }
 }

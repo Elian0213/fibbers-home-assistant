@@ -138,16 +138,6 @@ export const PeriodsWithoutBridge = story({
   type: "custom:fibbers-bank-periods",
 });
 
-/** Balance against the goal, needed per payday, where the current pace ends, and
- * what-if daily amounts; the chart shows from 560px. */
-export const SavingsTarget = bank({ type: "custom:fibbers-savings-target" });
-
-/** Only the numbers, for a narrow column. */
-export const SavingsTargetCompact = bank({
-  type: "custom:fibbers-savings-target",
-  variant: "compact",
-});
-
 /** This pay period per category, against each category's usual share. */
 export const BreakdownThisPeriod = bank({
   type: "custom:fibbers-bank-breakdown",

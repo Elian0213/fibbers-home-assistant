@@ -6,7 +6,7 @@
  * `type: custom:fibbers-finance` and nothing else.
  *
  * With fibbers-bridge's bank API the page switches to the bank layout: the
- * expense button and accounts on the left, the savings target and breakdowns
+ * expense button and accounts on the left, the savings goal and breakdowns
  * on the right (from 1000px), the period table across both.
  * ================================================================== */
 import { LitElement, css, html, type PropertyValues } from "lit";
@@ -33,7 +33,7 @@ import "../cards/money/overview";
 import "../cards/money/savings-account";
 import "../cards/money/savings-forecast";
 import "../cards/money/savings-goal";
-import "../cards/money/savings-target";
+import "../cards/money/goal";
 import { hasBankApi } from "../cards/money/bank-api";
 import { QUERY_KEYS } from "../cards/money/bank-breakdown-query";
 import type { AgreementsConfig } from "../cards/money/agreements";
@@ -77,7 +77,7 @@ const BANK_LAYOUT: Slot[] = [
     late: true,
     config: { limit: 8, show_accounts: true, show_transactions: true },
   },
-  { tag: "fibbers-savings-target", side: "b", config: { variant: "full" } },
+  { tag: "fibbers-goal", side: "b", config: { variant: "full" } },
   {
     tag: "fibbers-bank-breakdown",
     side: "b",

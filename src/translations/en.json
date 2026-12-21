@@ -342,24 +342,6 @@
       "pace": "Current pace",
       "average": "Average"
     },
-    "goal": {
-      "title": "Savings goal",
-      "progress": "{pct}% · {count} paydays to go",
-      "progress_one": "{pct}% · 1 payday to go",
-      "needed": "Needed per payday",
-      "pace": "Expected at current pace",
-      "per_day": "at {amount} a day",
-      "difference": "Difference",
-      "whatif": "Spending per day",
-      "saved_on": "Savings on {date}",
-      "vs_goal": "Compared to goal",
-      "chart": "Needed and current pace",
-      "chart_label": "Needed: {goal} by {date}. Current pace: {pace} by {date}.",
-      "today": "Today",
-      "legend_needed": "Needed",
-      "legend_pace": "Current pace",
-      "no_goal": "No savings goal set in Fibbers Bridge."
-    },
     "breakdown": {
       "title": "Spending",
       "preset": {
@@ -517,7 +499,11 @@
       "short": "At this pace we end {amount} short.",
       "reached": "At this pace we reach it in time.",
       "see_plan": "See the plan",
-      "no_goal": "No savings goal is set yet."
+      "no_goal": "No savings goal is set yet.",
+      "saved": "Saved so far",
+      "plan": "Move {amount} on each of the {count} paydays until {date} to reach it.",
+      "pace_short": "At the current pace we won't make it in time.",
+      "pace_ok": "At the current pace we get there in time."
     },
     "flow": {
       "title": "Where does the money go until payday?",

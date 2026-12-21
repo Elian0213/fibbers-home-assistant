@@ -57,7 +57,7 @@ day, and the page gets the bank cards.
 3. **Configure** the entry: the payday rule (day, weekend/holiday shift, December
    rule), category rules, the savings account and, on the *Savings goal* page, a
    goal amount and date (or plan budgets). Without a goal or plan the
-   savings-target card says so.
+   goal card says so.
 4. Keep `packages/finance.yaml`: the classic cards still read its helpers, and with
    the bridge present its payday automation follows `sensor.bank_next_payday`.
 
@@ -72,7 +72,7 @@ there (`fibbers_bridge.bank_query` exists); without it, nothing changes.
 | Column | Cards |
 | --- | --- |
 | Left | `fibbers-expense`, `fibbers-accounts` (last 8 transactions; on a phone at the bottom) |
-| Right | `fibbers-savings-target` (full), `fibbers-bank-breakdown` × 3: this period per category against the usual split, groceries per store last period, uncategorised payees |
+| Right | `fibbers-goal` (full), `fibbers-bank-breakdown` × 3: this period per category against the usual split, groceries per store last period, uncategorised payees |
 | Across | `fibbers-bank-periods` (6 periods), `fibbers-savings-forecast`, `fibbers-agreements` (with `rows`) |
 
 Two columns from a card width of 1000px, one below. The page config still feeds
@@ -85,15 +85,14 @@ bridge entry; default the first bank). Each card asks the bridge for its own dat
 caches it for 30 s per query and refetches when `sensor.<bank>_next_payday`
 changes, i.e. after a bank sync.
 
-**`fibbers-savings-target`**: savings balance against the goal, needed per payday,
-where the current pace ends, and a what-if row of daily amounts. From a card width
-of 560px also a needed-vs-pace chart.
+**`fibbers-goal`**: are we on track for the savings goal? The balance against
+the goal, and what each payday until the goal date must add, from
+`sensor.household_savings`. `fibbers-savings-target` is an alias of this card.
 
 | Key | Default | |
 | --- | --- | --- |
-| `variant` | `full` | `compact`: just the numbers, half width |
-| `title` / `icon` | "Spaardoel" / target | |
-| `goal_amount` / `goal_date` | the bridge's | try another goal without changing the bridge |
+| `variant` | `full` | `compact`: the balance and a verdict, a third of the width |
+| `tap_action` | none | with `compact`, a "See the plan" button that runs it |
 
 **`fibbers-bank-breakdown`**: any `bank_query` as a list, bars or a table.
 

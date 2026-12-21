@@ -9,7 +9,7 @@ export default {
     docs: {
       description: {
         component:
-          "Are we on track for the goal? From fibbers-bridge's `sensor.household_savings`: what is saved, by when, and whether the current pace gets there. Invented household.",
+          "Are we on track for the goal? From fibbers-bridge's `sensor.household_savings`: what is saved, by when, and whether the current pace gets there. `full` (the default) heads the Plan page, `compact` sits on Today. Invented household.",
       },
     },
   },
@@ -57,3 +57,28 @@ export const Error = story(COMPACT, {
   hass: householdHass({ [ID]: ["unavailable", {}] }),
   play: shows("Try again"),
 });
+
+const FULL = { type: "custom:fibbers-goal" };
+
+/** Full, for the Plan page: what each payday must add, the pace in words. */
+export const Full = story(FULL, {
+  hass: householdHass(),
+  play: shows(
+    "Saved so far",
+    "€7,450",
+    "Move €760 on each of the 6 paydays until",
+    "won't make it in time",
+  ),
+});
+
+/** Full and on track. */
+export const FullOnTrack = story(FULL, {
+  hass: householdHass({ [ID]: ["7450", savingsAttrs({ behind: false })] }),
+  play: shows("On track", "we get there in time"),
+});
+
+/** fibbers-savings-target is an alias: an old config shows the full card. */
+export const OldSavingsTarget = story(
+  { type: "custom:fibbers-savings-target", variant: "full" },
+  { hass: householdHass(), play: shows("Saved so far", "€7,450") },
+);

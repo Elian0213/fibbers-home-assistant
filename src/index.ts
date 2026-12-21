@@ -37,7 +37,6 @@ import { FibbersFinanceOverview } from "./cards/money/overview";
 import { FibbersSavingsAccount } from "./cards/money/savings-account";
 import { FibbersSavingsForecast } from "./cards/money/savings-forecast";
 import { FibbersSavingsGoal } from "./cards/money/savings-goal";
-import { FibbersSavingsTarget } from "./cards/money/savings-target";
 import { FibbersGoal } from "./cards/money/goal";
 import { FibbersMoneyFlow } from "./cards/money/money-flow";
 import { FibbersNextSteps } from "./cards/money/next-steps";
@@ -305,12 +304,6 @@ const CARDS: CardEntry[] = [
     "Log an expense by hand: keypad, category, save — with undo.",
   ],
   [
-    "fibbers-savings-target",
-    FibbersSavingsTarget,
-    "Fibbers Savings Target",
-    "The savings goal from Fibbers Bridge: needed per payday, where the current pace ends, what-if daily budgets and a needed-vs-pace chart.",
-  ],
-  [
     "fibbers-bank-breakdown",
     FibbersBankBreakdown,
     "Fibbers Bank Breakdown",
@@ -367,6 +360,7 @@ const ALIASES: [tag: string, cls: CustomElementConstructor][] = [
   ["fibbers-day-budget", FibbersToday],
   ["fibbers-week-budget", FibbersToday],
   ["fibbers-money-health", FibbersNextSteps],
+  ["fibbers-savings-target", FibbersGoal],
 ];
 
 ALIASES.forEach(([tag, cls]) => {
