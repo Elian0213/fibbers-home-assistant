@@ -1,8 +1,8 @@
 /* The demo household's bank history for the Past and Accounts stories: a
  * fake Fibbers Bridge answering spending_table, categories, bank_periods,
- * bank_query, bank_transactions, transactions, set_category and
- * bank_refresh over thirteen invented months, March 2030 to March 2031
- * (today is 3 March 2031), for three accounts: Joint, Sam and Robin.
+ * bank_query, bank_transactions, transactions, set_category, bank_refresh
+ * and savings_accounts over thirteen invented months, March 2030 to March
+ * 2031 (today is 3 March 2031), for three accounts: Joint, Sam and Robin.
  * Every shop, amount and category is made up. */
 
 const CATEGORIES = [
@@ -291,6 +291,26 @@ const bankRefresh = () => ({
   ],
 });
 
+// The household's two savings accounts, one only seen in transfers.
+const savingsAccounts = () => ({
+  accounts: [
+    {
+      id: "save_main",
+      name: "Rainy day",
+      number: "···4321",
+      linked: true,
+      renamed: true,
+    },
+    {
+      id: "save_trip",
+      name: "Trip pot",
+      number: "···8765",
+      linked: false,
+      renamed: true,
+    },
+  ],
+});
+
 const COMMANDS = {
   spending_table: spendingTable,
   categories,
@@ -300,6 +320,7 @@ const COMMANDS = {
   transactions: accountPage,
   set_category: (q) => ({ id: q.transaction_id, category: q.category }),
   bank_refresh: bankRefresh,
+  savings_accounts: savingsAccounts,
 };
 
 /** The fake bridge's answer to `msg`, or undefined when it isn't one of these. */

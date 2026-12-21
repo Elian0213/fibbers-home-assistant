@@ -150,7 +150,7 @@ export class FibbersAccounts extends FinanceCard<AccountsConfig> {
     return html`<button
       type="button"
       class="${cx(
-        "grid w-full justify-items-start gap-1 rounded-[14px] border border-line bg-card2 p-3.5 text-left",
+        "grid w-full min-w-0 gap-1 rounded-[14px] border border-line bg-card2 p-3.5 text-left",
         pressable({ hover: "bright" }),
       )}"
       @click=${() =>
@@ -169,9 +169,9 @@ export class FibbersAccounts extends FinanceCard<AccountsConfig> {
     const id = this._savings();
     const balance = numOr(hl?.states[id]?.state, null);
     if (!id || balance == null) return nothing;
-    const n = this._savingsAccounts.value?.accounts.length;
+    const n = this._savingsAccounts.value?.accounts?.length;
     return html`<li
-      class="grid justify-items-start gap-1 rounded-[14px] border border-line bg-card2 p-3.5"
+      class="grid min-w-0 gap-1 rounded-[14px] border border-line bg-card2 p-3.5"
     >
       ${this._tile(
         t(hl, "money.accounts.savings"),

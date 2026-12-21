@@ -36,6 +36,7 @@ export const Filled = story(ACCOUNTS, {
     "€1,049",
     "Savings",
     "€7,450",
+    "Goal account, 2 savings accounts",
   ),
 });
 
