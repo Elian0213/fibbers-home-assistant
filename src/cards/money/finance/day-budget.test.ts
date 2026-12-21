@@ -41,6 +41,25 @@ const ATTRS = {
       status: "weird",
     },
   ],
+  incomes: [
+    {
+      person: "Robin",
+      kind: "salary",
+      next_date: "2031-03-07",
+      amount: 1960,
+      late: false,
+      name: null,
+    },
+    {
+      person: "Joint",
+      kind: "allowance",
+      next_date: "2031-03-04",
+      amount: "42",
+      late: true,
+      name: "zorgtoeslag",
+    },
+    { person: "Sam", kind: "salary", next_date: null, amount: 10 },
+  ],
   fixed_costs_summary: {
     paid: { count: 1, total: 31 },
     open: { count: 4, total: 1068 },
@@ -83,6 +102,28 @@ describe("readDayBudget", () => {
     });
     expect(m.explanation?.key).toBe("until_income");
     expect(m.billTotals?.toKeep).toBe(1092);
+  });
+
+  test("incomes by date, without the ones that have no date", () => {
+    const m = readDayBudget(ATTRS)!;
+    expect(m.incomes).toEqual([
+      {
+        person: "Joint",
+        kind: "allowance",
+        name: "zorgtoeslag",
+        date: "2031-03-04",
+        amount: 42,
+        late: true,
+      },
+      {
+        person: "Robin",
+        kind: "salary",
+        name: null,
+        date: "2031-03-07",
+        amount: 1960,
+        late: false,
+      },
+    ]);
   });
 
   test("null without today or the week; the optional parts may be missing", () => {

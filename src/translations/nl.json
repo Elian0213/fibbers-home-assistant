@@ -547,6 +547,21 @@
         "title": "Laat het spaargeld staan",
         "line": "Er ging deze periode {amount} van de spaarrekening af."
       }
+    },
+    "income": {
+      "title": "Wat komt er nog binnen?",
+      "salary": "{person}, salaris",
+      "allowance": "{name}, {person}",
+      "late": "Later dan verwacht",
+      "none": "Er is nog geen inkomen bekend."
+    },
+    "allowance": {
+      "zorgtoeslag": "Zorgtoeslag",
+      "huurtoeslag": "Huurtoeslag",
+      "kinderopvangtoeslag": "Kinderopvangtoeslag",
+      "kindgebonden budget": "Kindgebonden budget",
+      "voorlopige teruggaaf": "Voorlopige teruggaaf",
+      "toeslag": "Toeslag"
     }
   }
 }

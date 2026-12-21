@@ -24,7 +24,7 @@ export interface Message {
 }
 
 /** The message groups that have a translation table. */
-export type MessageGroup = "explanation" | "day_note" | "advice";
+export type MessageGroup = "explanation" | "day_note" | "advice" | "allowance";
 
 // Param names that hold euros, and those that hold a day.
 const MONEY = new Set([

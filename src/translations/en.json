@@ -547,6 +547,21 @@
         "title": "Leave savings alone",
         "line": "{amount} came out of savings this period."
       }
+    },
+    "income": {
+      "title": "What still comes in?",
+      "salary": "{person}, salary",
+      "allowance": "{name}, {person}",
+      "late": "Later than expected",
+      "none": "No income is known yet."
+    },
+    "allowance": {
+      "zorgtoeslag": "Care allowance",
+      "huurtoeslag": "Rent allowance",
+      "kinderopvangtoeslag": "Childcare allowance",
+      "kindgebonden budget": "Child budget",
+      "voorlopige teruggaaf": "Tax refund",
+      "toeslag": "Allowance"
     }
   }
 }

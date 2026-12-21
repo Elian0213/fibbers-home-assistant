@@ -39,6 +39,7 @@ import { FibbersSavingsForecast } from "./cards/money/savings-forecast";
 import { FibbersSavingsGoal } from "./cards/money/savings-goal";
 import { FibbersBills } from "./cards/money/bills";
 import { FibbersGoal } from "./cards/money/goal";
+import { FibbersIncome } from "./cards/money/income";
 import { FibbersMoneyFlow } from "./cards/money/money-flow";
 import { FibbersNextSteps } from "./cards/money/next-steps";
 import { FibbersToday } from "./cards/money/today";
@@ -351,6 +352,12 @@ const CARDS: CardEntry[] = [
     FibbersBills,
     "Fibbers Bills",
     "Which bills are coming? The bills of this pay period still to pay, late ones in red, and all of them in a dialog (needs fibbers-bridge 0.10).",
+  ],
+  [
+    "fibbers-income",
+    FibbersIncome,
+    "Fibbers Income",
+    "What still comes in? Every salary and allowance with the date it is expected, late ones marked (needs fibbers-bridge 0.10).",
   ],
 ];
 

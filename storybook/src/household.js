@@ -13,6 +13,17 @@ const day = (date, budget, noteKey = "normal", noteParams = {}) => ({
   note_params: noteParams,
 });
 
+const income = (person, kind, name, next, amount, late = false) => ({
+  person,
+  kind,
+  name,
+  last_date: null,
+  last_amount: amount,
+  next_date: next,
+  amount,
+  late,
+});
+
 const BILLS = [
   ["Polder Water", "Sam", "2031-02-28", 31, "paid", "2031-02-28"],
   ["Blinkfone", "Robin", "2031-03-01", 24, "late", null, 2],
@@ -64,6 +75,11 @@ export function dayBudgetAttrs({ over = false } = {}) {
       days_total: 28,
     },
     next_income: { date: "2031-03-07", person: "Robin", amount: 1960 },
+    incomes: [
+      income("Robin", "salary", null, "2031-03-07", 1960),
+      income("Joint", "allowance", "zorgtoeslag", "2031-03-02", 87, true),
+      income("Sam", "salary", null, "2031-03-14", 1710),
+    ],
     explanation_key: over ? "over_budget" : "until_income",
     explanation_params: over
       ? { over: 15, per_day_from_tomorrow: 47, date: "2031-03-07", days: 4 }

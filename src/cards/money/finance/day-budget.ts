@@ -35,6 +35,17 @@ export interface NextIncome {
   amount: number;
 }
 
+/** A salary or allowance and when it is expected next. */
+export interface Income {
+  person: string;
+  kind: "salary" | "allowance";
+  /** The allowance's key (zorgtoeslag, …); null for a salary or one set up by hand. */
+  name: string | null;
+  date: string;
+  amount: number;
+  late: boolean;
+}
+
 export type BillStatus = "paid" | "open" | "late";
 
 export interface Bill {
@@ -62,6 +73,7 @@ export interface DayBudget {
   explanation: Message | null;
   period: Period | null;
   nextIncome: NextIncome | null;
+  incomes: Income[];
   bills: Bill[];
   billTotals: BillTotals | null;
 }
@@ -96,6 +108,19 @@ function nextIncome(v: unknown): NextIncome | null {
   const n = obj(v);
   if (!n || !isDay(n.date)) return null;
   return { date: str(n.date), person: str(n.person), amount: num(n.amount) };
+}
+
+function income(v: unknown): Income | null {
+  const i = obj(v);
+  if (!i || !isDay(i.next_date)) return null;
+  return {
+    person: str(i.person),
+    kind: i.kind === "allowance" ? "allowance" : "salary",
+    name: str(i.name) || null,
+    date: str(i.next_date),
+    amount: num(i.amount),
+    late: i.late === true,
+  };
 }
 
 const STATUSES: BillStatus[] = ["paid", "open", "late"];
@@ -155,6 +180,9 @@ export function readDayBudget(attrs: Obj): DayBudget | null {
       : null,
     period: period(attrs.period),
     nextIncome: nextIncome(attrs.next_income),
+    incomes: list(attrs.incomes, income).sort((a, b) =>
+      a.date.localeCompare(b.date),
+    ),
     bills: list(attrs.fixed_costs_due, bill),
     billTotals: billTotals(attrs.fixed_costs_summary),
   };
