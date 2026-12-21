@@ -619,7 +619,96 @@ const bankAccounts = () => ({
   ],
 });
 
+/* ---------------------------------------------------------------------------
+ * Recent transactions per account, for fibbers-transactions: the
+ * `recent_transactions` attribute (the newest 25) of each example account
+ * sensor and the `fibbers_bridge/transactions` command that pages further
+ * back. A salary day on the 18th: Person A's salary in, 3000 to the joint
+ * account, 3000 from there to savings and 100 back.
+ * ------------------------------------------------------------------------- */
+
+const TX_SHOPS = [
+  ["Albert Heijn", "Boodschappen", 34.5],
+  ["Shell", "Vervoer", 62.1],
+  ["Jumbo", "Boodschappen", 18.2],
+  ["Thuisbezorgd", "Eten buiten", 27.5],
+  ["Bol.com", "Winkelen", 24.99],
+  ["Bakkerij", "Boodschappen", 6.4],
+  ["NS", "Vervoer", 12.8],
+];
+
+const TX_SPECIAL = {
+  "sensor.example_joint_account": [
+    [2, "Savings account", 100, "transfer", "Savings account"],
+    [2, "Savings account", -3000, "transfer", "Savings account"],
+    [2, "Person A", 3000, "transfer", "Person A"],
+    [9, "Energy", -150, "expense", null, "Vaste lasten"],
+  ],
+  "sensor.example_person_a_account": [
+    [2, "Joint account", -3000, "transfer", "Joint"],
+    [2, "Employer A", 3200, "income", null, "Inkomen"],
+  ],
+  "sensor.example_person_b_account": [
+    [5, "Employer B", 2100, "income", null, "Inkomen"],
+  ],
+};
+
+const txDay = (back) => {
+  const d = new Date(2026, 11, 20 - back, 12);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
+
+/** 60 transactions of one example account, newest first. */
+function accountTxs(entity) {
+  const seed = entity.length;
+  const out = [];
+  for (let i = 0; i < 60; i += 1) {
+    const back = Math.floor(i / 3);
+    (TX_SPECIAL[entity] || [])
+      .filter(([day]) => day === back && i % 3 === 0)
+      .forEach(([, who, amount, kind, account, category]) =>
+        out.push({
+          date: txDay(back),
+          amount,
+          currency: "EUR",
+          description:
+            kind === "transfer" ? `${amount < 0 ? "Naar" : "Van"} ${who}` : who,
+          counterparty: who,
+          category: category || "",
+          kind,
+          transfer_account: account,
+          pending: false,
+        }),
+      );
+    const [shop, category, base] = TX_SHOPS[(i * 3 + seed) % TX_SHOPS.length];
+    out.push({
+      date: txDay(back),
+      amount: -Math.round(base * (0.7 + ((i * 7 + seed) % 6) / 10) * 100) / 100,
+      currency: "EUR",
+      description: `${shop} ${1000 + ((i * 37) % 900)}`,
+      counterparty: shop,
+      category,
+      kind: "expense",
+      transfer_account: null,
+      pending: i === 0,
+    });
+  }
+  return out.map((t, i) => ({ id: `${entity.slice(15)}-${i}`, ...t }));
+}
+
+/** The fake `fibbers_bridge/transactions`: a page after `before`, and whether there is more. */
+function txPage({ entity_id: entity, limit = 50, before }) {
+  const all = accountTxs(String(entity || ""));
+  const from = before ? all.findIndex((t) => t.id === before) + 1 : 0;
+  const n = Math.min(500, Number(limit) || 50);
+  return {
+    transactions: all.slice(from, from + n),
+    has_more: from + n < all.length,
+  };
+}
+
 const BANK_WS = {
+  transactions: txPage,
   bank_query: bankQuery,
   bank_budget: bankBudget,
   bank_periods: bankPeriods,
@@ -708,7 +797,9 @@ const COMING = [
 
 const LAST_WEEK_SPENT = [40, 90, 30, 50, 45, 80, 65];
 
-const SAVINGS_IN = [500, 500, 600, 500, 800, 500, 500, 500, 1000, 500, 500, 600];
+const SAVINGS_IN = [
+  500, 500, 600, 500, 800, 500, 500, 500, 1000, 500, 500, 600,
+];
 const SAVINGS_OUT = [0, 200, 0, 0, 0, 900, 0, 100, 0, 0, 400, 0];
 
 function savingsMonths() {
@@ -830,6 +921,7 @@ export function addHousehold(add, variant = "over") {
       friendly_name: name,
       unit_of_measurement: "€",
       device_class: "monetary",
+      recent_transactions: accountTxs(id).slice(0, 25),
     }),
   );
   [

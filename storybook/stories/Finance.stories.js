@@ -231,3 +231,48 @@ export const MoneyHealthGood = story(
 
 /** The savings account per month: net, or in and out. */
 export const SavingsHistory = bank({ type: "custom:fibbers-savings-history" });
+
+/** Value labels on the bars, a tooltip per month and the pinned month below. */
+export const SavingsHistoryNarrow = story(
+  { type: "custom:fibbers-savings-history" },
+  { hass: HASS_FINANCE_BRIDGE, parameters: { frameWidth: "340px" } },
+);
+
+/** How the projection adds up: saved + paydays × average = expected, and what is short. */
+export const SavingsTargetExplain = bank({
+  type: "custom:fibbers-savings-target",
+  variant: "explain",
+});
+
+/** The week from tomorrow: its total, seven columns and the explanation. */
+export const WeekBudget = bank({ type: "custom:fibbers-week-budget" });
+
+/** With the this week / last week toggle. */
+export const WeekBudgetTabs = bank({
+  type: "custom:fibbers-week-budget",
+  tabs: true,
+});
+
+const TX_ACCOUNTS = [
+  { name: "Joint", entity: "sensor.example_joint_account" },
+  { name: "Person A", entity: "sensor.example_person_a_account" },
+  { name: "Person B", entity: "sensor.example_person_b_account" },
+];
+
+/** Recent transactions per account as a sortable table; "Show older" pages back. */
+export const Transactions = story(
+  { type: "custom:fibbers-transactions", accounts: TX_ACCOUNTS, limit: 30 },
+  { hass: HASS_FINANCE_BRIDGE, parameters: { frameWidth: "760px" } },
+);
+
+/** The same as a list per day, each day with what was spent. */
+export const TransactionsList = bank({
+  type: "custom:fibbers-transactions",
+  accounts: TX_ACCOUNTS,
+  default_view: "list",
+});
+
+/** Without accounts the card says what to add. */
+export const TransactionsNoAccounts = bank({
+  type: "custom:fibbers-transactions",
+});
