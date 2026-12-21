@@ -580,7 +580,21 @@
       "running": "This month is still running; it is compared once it is over."
     },
     "payments": {
-      "none": "No payments in this period."
+      "none": "No payments to show.",
+      "older": "Older payments are in your bank's app.",
+      "filter_label": "Show",
+      "filter": {
+        "all": "All",
+        "out": "Out",
+        "in": "In",
+        "transfers": "Transfers"
+      },
+      "kind": {
+        "income": "Income",
+        "reimbursement": "Refund",
+        "transfer": "Transfer"
+      },
+      "no_category": "No category yet"
     },
     "table": {
       "caption": "Spending per category per month, with the usual month",

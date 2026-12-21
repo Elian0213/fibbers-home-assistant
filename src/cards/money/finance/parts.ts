@@ -9,7 +9,8 @@ import { html, nothing, type TemplateResult } from "lit";
 import { t } from "@shared/i18n";
 import { cx, pressable } from "@shared/variants";
 
-import type { UsualFlag } from "../bank-api";
+import type { TxItem, TxKind, UsualFlag } from "../bank-api";
+import { date as shortDate, signedEuros } from "./format";
 
 /**
  * Colour has one meaning on every finance card: green is good or free to
@@ -142,6 +143,39 @@ export const datedRow = (
       >${value}</span
     >
   </div>`;
+
+const PAYMENT_TONE: Record<TxKind, Tone> = {
+  expense: "plain",
+  income: "good",
+  reimbursement: "good",
+  transfer: "savings",
+};
+
+/** What a payment was: its category, or for money in and moves the kind. */
+export const paymentWhat = (hl: unknown, tx: TxItem): string =>
+  tx.kind === "expense"
+    ? tx.category_label || t(hl, "money.payments.no_category")
+    : t(hl, `money.payments.kind.${tx.kind}`);
+
+/**
+ * One payment: its name; the time, what it was and the account under it;
+ * the amount in cents, money in green and moves in blue. `dated` puts the
+ * day in front, for a list without day headings.
+ */
+export function paymentRow(
+  hl: unknown,
+  tx: TxItem,
+  dated = false,
+): TemplateResult {
+  const sub = [tx.time, paymentWhat(hl, tx), tx.account]
+    .filter(Boolean)
+    .join(" · ");
+  const amount = signedEuros(hl, tx.amount, true);
+  const tone = PAYMENT_TONE[tx.kind];
+  return dated
+    ? datedRow(shortDate(hl, tx.date), tx.title, amount, tone, sub)
+    : listRow(tx.title, amount, tone, sub);
+}
 
 /**
  * How a past amount compares with usual, in a plain word: above, about or

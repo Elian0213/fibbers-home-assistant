@@ -580,7 +580,21 @@
       "running": "Deze maand loopt nog; hij wordt vergeleken als hij voorbij is."
     },
     "payments": {
-      "none": "Geen betalingen in deze periode."
+      "none": "Geen betalingen om te tonen.",
+      "older": "Oudere betalingen staan in de app van je bank.",
+      "filter_label": "Toon",
+      "filter": {
+        "all": "Alles",
+        "out": "Uit",
+        "in": "In",
+        "transfers": "Overboekingen"
+      },
+      "kind": {
+        "income": "Inkomen",
+        "reimbursement": "Terugbetaling",
+        "transfer": "Overboeking"
+      },
+      "no_category": "Nog geen categorie"
     },
     "table": {
       "caption": "Uitgaven per categorie per maand, met de normale maand",

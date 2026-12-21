@@ -4,7 +4,7 @@
  * bridge's websocket. Today is Monday 3 March 2031 in every story. */
 
 import { makeHass } from "./hass.js";
-import householdBankWs from "./household-bank.js";
+import householdBankWs, { accountPayments } from "./household-bank.js";
 
 export const TODAY = "2031-03-03";
 
@@ -142,7 +142,49 @@ export function moneyHealthAttrs({ advice = true } = {}) {
   };
 }
 
+// Example Bank's sensors: a balance (with its newest 25 payments) and the
+// reads today per account, and when the bank was last read.
+const ACCOUNTS = [
+  ["joint", "Joint", "412.80", "CACC"],
+  ["sam", "Sam", "236.15", "CACC"],
+  ["robin", "Robin", "1048.60", "CACC"],
+];
+const READS = { joint: "2", sam: "1", robin: "1" };
+
+const BANK_SENSORS = Object.fromEntries([
+  ...ACCOUNTS.map(([key, name, balance, type]) => [
+    `sensor.examplebank_${key}_balance`,
+    () => [
+      balance,
+      {
+        friendly_name: `Example Bank ${name} balance`,
+        unit_of_measurement: "EUR",
+        account_type: type,
+        recent_transactions: accountPayments(name).slice(0, 25),
+      },
+    ],
+  ]),
+  ...ACCOUNTS.map(([key, name]) => [
+    `sensor.examplebank_${key}_reads_today`,
+    () => [READS[key], { friendly_name: `Example Bank ${name} reads today` }],
+  ]),
+]);
+
+// The registry entries the cards find the bank sensors by.
+const registry = (id) => {
+  let key = "last_sync";
+  if (id.endsWith("_balance")) key = "balance";
+  else if (id.endsWith("_reads_today")) key = "reads_today";
+  return {
+    entity_id: id,
+    platform: "fibbers_bridge",
+    translation_key: key,
+    device_id: "examplebank",
+  };
+};
+
 const SENSORS = {
+  ...BANK_SENSORS,
   "sensor.household_day_budget": () => ["26", dayBudgetAttrs()],
   "sensor.household_savings": () => ["7450", savingsAttrs()],
   "sensor.household_money_health": () => ["almost", moneyHealthAttrs()],
@@ -178,10 +220,18 @@ export function householdHass(patch = {}) {
     };
   });
   const send = hass.connection.sendMessagePromise;
+  const bankIds = Object.keys(all).filter(
+    (id) => id.startsWith("sensor.examplebank_") && all[id],
+  );
   return {
     ...hass,
     language: "en",
     states,
+    entities: {
+      ...hass.entities,
+      ...Object.fromEntries(bankIds.map((id) => [id, registry(id)])),
+    },
+    devices: { ...hass.devices, examplebank: { name: "Example Bank" } },
     connection: {
       ...hass.connection,
       sendMessagePromise: (msg) => householdBankWs(msg) ?? send(msg),

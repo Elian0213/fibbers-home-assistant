@@ -1,89 +1,131 @@
 /* ================================================================== *
- * fibbers-finance-payments — the payments of one month, or of one
- * category in it: newest first, a heading per day, each with its time,
- * category and account and the amount in cents. 25 at a time. From
- * `bank_transactions`, which only an admin may ask.
+ * fibbers-finance-payments — a list of payments, newest first under a
+ * heading per day, each with its time, what it was and the account and the
+ * amount in cents; 25 at a time, with chips for money out, money in and
+ * transfers. Either one or more accounts' payments (`transactions`, any
+ * user), or every payment between two days, optionally of one category
+ * (`bank_transactions`, admin only).
  * ================================================================== */
 import { html, type TemplateResult } from "lit";
-import { customElement } from "lit/decorators.js";
+import { customElement, state } from "lit/decorators.js";
 
 import { t } from "@shared/i18n";
+import { segmented } from "@shared/ui";
 
-import type { TxItem } from "../bank-api";
+import type { BankRequest } from "../bank-api";
 import { DialogBody } from "../finance/dialog-body";
 import type { FinanceCardConfig } from "../finance/finance-card";
-import { day, signedEuros } from "../finance/format";
-import { listRow, type Tone } from "../finance/parts";
+import { day } from "../finance/format";
+import { paymentRow } from "../finance/parts";
+import {
+  byFilter,
+  firstOfDay,
+  newestFirst,
+  PAYMENT_FILTERS,
+  type PaymentFilter,
+} from "../finance/payments";
 import { BridgeQuery } from "../finance/store";
 
 export interface PaymentsDialogConfig extends FinanceCardConfig {
-  /** The first and last day. */
-  start: string;
-  end: string;
-  /** Only this category's payments. */
+  /** These accounts' payments: their balance sensors. */
+  accounts?: string[];
+  /** Or every payment from `start` to `end`… */
+  start?: string;
+  end?: string;
+  /** …of only this category. */
   category?: string;
+  /** The chip to start on. */
+  filter?: PaymentFilter;
 }
 
-const TONES: Record<TxItem["kind"], Tone> = {
-  expense: "plain",
-  income: "good",
-  reimbursement: "good",
-  transfer: "savings",
-};
+// The most the bridge sends for one account in one call.
+const PER_ACCOUNT = 500;
 
-/** A payment, and whether it opens a new day in the list. */
-interface Line {
-  tx: TxItem;
-  firstOfDay: boolean;
-}
+type Source = "transactions" | "bank_transactions";
+type Call = [Source, BankRequest<Source>];
 
-/** Every payment of a month, newest first. */
+/** Payments of accounts or of a period, newest first. */
 @customElement("fibbers-finance-payments")
 export class FibbersFinancePayments extends DialogBody<PaymentsDialogConfig> {
-  private _payments = new BridgeQuery(this, () =>
-    this.config
-      ? [
-          "bank_transactions",
-          { start_date: this.config.start, end_date: this.config.end },
-        ]
-      : null,
-  );
+  @state() private _filter?: PaymentFilter;
+
+  private _payments = new BridgeQuery<Source>(this, () => this._calls());
+
+  private _calls(): Call[] | null {
+    const c = this.config;
+    if (!c) return null;
+    if (c.accounts?.length)
+      return c.accounts.map((entity_id) => [
+        "transactions",
+        { entity_id, limit: PER_ACCOUNT },
+      ]);
+    return [["bank_transactions", { start_date: c.start, end_date: c.end }]];
+  }
+
+  /** Accounts, or else a period: one of the two is needed. */
+  protected configProblem(config: PaymentsDialogConfig): string | null {
+    return config.accounts?.length || config.start
+      ? null
+      : "give `accounts` or `start` and `end`";
+  }
 
   /** None: the dialog follows its query. */
   protected watched(): string[] {
     return [];
   }
 
-  /** The payments, a heading over each day. */
+  /** The chips, then the payments a heading over each day. */
   protected content(): TemplateResult {
-    return this.withQuery(this._payments, ({ transactions }) => {
+    return this.withQuery(this._payments, () => {
+      const hl = this.hass;
+      const pages = this._payments.values ?? [];
       const { category } = this.config;
-      const shown = category
-        ? transactions.filter((tx) => tx.category === category)
-        : transactions;
-      if (!shown.length) return this.empty(t(this.hass, "money.payments.none"));
-      const lines: Line[] = shown.map((tx, i) => ({
-        tx,
-        firstOfDay: i === 0 || shown[i - 1].date !== tx.date,
-      }));
-      return html`<div>${this.paged(lines, (l) => this._line(l))}</div>`;
+      const all = newestFirst(pages.map((p) => p.transactions)).filter(
+        (tx) => !category || tx.category === category,
+      );
+      const filter = this._filter ?? this.config.filter ?? "all";
+      const shown = byFilter(all, filter);
+      const older = pages.some((p) => p.has_more);
+      return html`${segmented<PaymentFilter>({
+        options: PAYMENT_FILTERS.map((f) => ({
+          value: f,
+          label: t(hl, `money.payments.filter.${f}`),
+        })),
+        value: filter,
+        onSelect: (f) => {
+          this._filter = f;
+          this.pages = 0;
+        },
+        label: t(hl, "money.payments.filter_label"),
+      })}
+      ${
+        shown.length
+          ? html`<div>
+              ${this.paged(
+                shown.map((tx, i) => ({ tx, first: firstOfDay(shown, i) })),
+                ({ tx, first }) =>
+                  html`${
+                    first
+                      ? html`<h3
+                          class="m-0 border-b border-line pb-1 pt-3 text-[13px] font-semibold text-ink2"
+                        >
+                          ${day(hl, tx.date)}
+                        </h3>`
+                      : ""
+                  }${paymentRow(hl, tx)}`,
+              )}
+            </div>`
+          : html`<p class="m-0 py-3 text-[14px] text-ink2">
+              ${t(hl, "money.payments.none")}
+            </p>`
+      }
+      ${
+        older
+          ? html`<p class="m-0 text-[13px] text-ink2">
+              ${t(hl, "money.payments.older")}
+            </p>`
+          : ""
+      }`;
     });
-  }
-
-  private _line({ tx, firstOfDay }: Line): TemplateResult {
-    const hl = this.hass;
-    const sub = [tx.time, tx.category_label, tx.account]
-      .filter(Boolean)
-      .join(" · ");
-    return html`${
-      firstOfDay
-        ? html`<h3
-            class="m-0 border-b border-line pb-1 pt-3 text-[13px] font-semibold text-ink2"
-          >
-            ${day(hl, tx.date)}
-          </h3>`
-        : ""
-    }
-    ${listRow(tx.title, signedEuros(hl, tx.amount, true), TONES[tx.kind], sub)}`;
   }
 }

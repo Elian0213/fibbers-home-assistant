@@ -1,8 +1,9 @@
 /* The demo household's bank history for the Past and Accounts stories: a
  * fake Fibbers Bridge answering spending_table, categories, bank_periods,
- * bank_query and bank_transactions over thirteen invented months, March
- * 2030 to March 2031 (today is 3 March 2031). Every shop, amount and
- * category is made up. */
+ * bank_query, bank_transactions, transactions, set_category and
+ * bank_refresh over thirteen invented months, March 2030 to March 2031
+ * (today is 3 March 2031), for three accounts: Joint, Sam and Robin.
+ * Every shop, amount and category is made up. */
 
 const CATEGORIES = [
   ["groceries", "Groceries", 410, ["Fresh Corner", "Daily Basket"]],
@@ -12,7 +13,8 @@ const CATEGORIES = [
   ["transport", "Transport", 140, ["Fuel Stop", "Metro Card"]],
   ["eating_out", "Eating out", 120, ["Noodle Bar", "Pizza Planet"]],
   ["hobbies", "Hobbies", 70, ["Climb Hall"]],
-  ["other", "Other", 60, ["Corner Kiosk"]],
+  // The bridge's catch-all: payments no rule has a category for.
+  ["overig", "Other", 60, ["Corner Kiosk", "Market Stall", "Webshop 24"]],
 ];
 
 // How each month leans, per category offset; the running month has begun.
@@ -107,8 +109,26 @@ function spendingTable(q = {}) {
   };
 }
 
+const payment = (id, date, time, amount, shop, rest) => ({
+  id,
+  date,
+  time,
+  amount,
+  currency: "EUR",
+  title: shop,
+  counterparty: shop,
+  description: `${shop.toUpperCase()} SOMETOWN`,
+  note: null,
+  category: null,
+  category_label: null,
+  category_source: null,
+  transfer_account: null,
+  pending: false,
+  ...rest,
+});
+
 // Each category's month split over its shops, two payments a shop.
-const PAYMENTS = MONTHS.flatMap((month, i) =>
+const SPENDING = MONTHS.flatMap((month, i) =>
   CATEGORIES.flatMap(([key, label, base, shops], c) => {
     const total = value(base, c, i) * 100;
     const parts = shops.length * 2;
@@ -118,29 +138,76 @@ const PAYMENTS = MONTHS.flatMap((month, i) =>
         p === parts - 1
           ? total - Math.floor(total / parts) * (parts - 1)
           : Math.floor(total / parts);
-      const shop = shops[p % shops.length];
       const day = Math.min(days, 2 + ((p * 7 + c * 3) % 27));
-      return {
-        id: `${month.key}-${key}-${p}`,
-        date: `${month.key}-${pad(day)}`,
-        time: `${pad(8 + ((p + c) % 12))}:${pad((p * 13) % 60)}`,
-        amount: -cents / 100,
-        currency: "EUR",
-        title: shop,
-        counterparty: shop,
-        description: `${shop.toUpperCase()} SOMETOWN`,
-        note: null,
-        category: key,
-        category_label: label,
-        category_source: "rule",
-        kind: "expense",
-        transfer_account: null,
-        pending: false,
-        account: c % 2 ? "Sam" : "Joint",
-      };
+      return payment(
+        `${month.key}-${key}-${p}`,
+        `${month.key}-${pad(day)}`,
+        `${pad(8 + ((p + c) % 12))}:${pad((p * 13) % 60)}`,
+        -cents / 100,
+        shops[p % shops.length],
+        {
+          category: key,
+          category_label: label,
+          category_source: key === "overig" ? null : "rule",
+          kind: "expense",
+          account: c % 2 ? "Sam" : "Joint",
+        },
+      );
     });
   }),
-).sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
+);
+
+// The salaries on the 25th, and the next morning Robin's share to Joint
+// and Joint's step to savings.
+const MOVES = MONTHS.filter((m) => !m.partial).flatMap(({ key }) => [
+  payment(`${key}-pay-robin`, `${key}-25`, null, 2400, "Northwind Ltd", {
+    kind: "income",
+    account: "Robin",
+  }),
+  payment(`${key}-pay-sam`, `${key}-25`, null, 1270, "Harbor Café", {
+    kind: "income",
+    account: "Sam",
+  }),
+  payment(`${key}-share-out`, `${key}-26`, "07:00", -1500, "To Joint", {
+    kind: "transfer",
+    transfer_account: "Joint",
+    account: "Robin",
+  }),
+  payment(`${key}-share-in`, `${key}-26`, "07:00", 1500, "From Robin", {
+    kind: "transfer",
+    transfer_account: "Robin",
+    account: "Joint",
+  }),
+  payment(`${key}-save`, `${key}-26`, "07:05", -300, "To savings", {
+    kind: "transfer",
+    account: "Joint",
+  }),
+]);
+
+const PAYMENTS = [...SPENDING, ...MOVES].sort((a, b) =>
+  `${b.date}${b.time ?? ""}`.localeCompare(`${a.date}${a.time ?? ""}`),
+);
+
+/** One account's payments, newest first: what its balance sensor carries. */
+export const accountPayments = (account) =>
+  PAYMENTS.filter((t) => t.account === account);
+
+// The balance sensors' entity ids, as the transactions command takes them.
+const ACCOUNT_OF = {
+  "sensor.examplebank_joint_balance": "Joint",
+  "sensor.examplebank_sam_balance": "Sam",
+  "sensor.examplebank_robin_balance": "Robin",
+};
+
+function accountPage(q) {
+  const all = accountPayments(ACCOUNT_OF[q.entity_id]).filter(
+    (t) => !q.kind || t.kind === q.kind,
+  );
+  const from = q.before ? all.findIndex((t) => t.id === q.before) + 1 : 0;
+  const rows = all.slice(from);
+  const limit = q.limit ?? 50;
+  return { transactions: rows.slice(0, limit), has_more: rows.length > limit };
+}
 
 const inRange = (t, start, end) =>
   (!start || t.date >= start) && (!end || t.date <= end);
@@ -156,6 +223,7 @@ function bankQuery(q = {}) {
   const rows = PAYMENTS.filter(
     (t) =>
       inRange(t, r.start, r.end) &&
+      t.kind === "expense" &&
       (!q.categories || q.categories.includes(t.category)),
   );
   const by = new Map();
@@ -207,12 +275,29 @@ const categories = () => ({
   })),
 });
 
+// A read was asked for too soon after the last one.
+const bankRefresh = () => ({
+  results: [
+    {
+      entry_id: "examplebank",
+      title: "Example Bank",
+      status: "skipped_hourly_limit",
+      retry_in_min: 22,
+      message: null,
+      reads_today: { joint: 2, sam: 1, robin: 1 },
+    },
+  ],
+});
+
 const COMMANDS = {
   spending_table: spendingTable,
   categories,
   bank_periods: bankPeriods,
   bank_query: bankQuery,
   bank_transactions: bankTransactions,
+  transactions: accountPage,
+  set_category: (q) => ({ id: q.transaction_id, category: q.category }),
+  bank_refresh: bankRefresh,
 };
 
 /** The fake bridge's answer to `msg`, or undefined when it isn't one of these. */

@@ -164,13 +164,19 @@ export const setSavingsAccount = (hass: HomeAssistant, account: string) =>
 
 type Host = ReactiveControllerHost & { hass?: HomeAssistant };
 
+type Call<C extends BankCommand> = [C, BankRequest<C>];
+
 /**
- * Runs one bridge command for a card. `args` returns `[command, params]`, or
- * null to skip; it is re-read on every host update, so params may come from
- * config or state. The previous value stays visible while a refetch runs.
+ * Runs bridge commands for a card. `args` returns one `[command, params]`,
+ * several (one per account, say), or null to skip; it is re-read on every
+ * host update, so params may come from config or state. `value` is the
+ * first answer, `values` all of them in order. The previous answers stay
+ * visible while a refetch runs.
  */
 export class BridgeQuery<C extends BankCommand> implements ReactiveController {
   value?: BankResult<C>;
+
+  values?: BankResult<C>[];
 
   error?: Error;
 
@@ -180,13 +186,19 @@ export class BridgeQuery<C extends BankCommand> implements ReactiveController {
 
   private _sig = "";
 
-  private _entry?: CacheEntry;
+  private _entries: CacheEntry[] = [];
 
   constructor(
     private host: Host,
-    private args: () => [C, BankRequest<C>] | null,
+    private args: () => Call<C> | Call<C>[] | null,
   ) {
     host.addController(this);
+  }
+
+  private _calls(): Call<C>[] | null {
+    const a = this.args();
+    if (!a) return null;
+    return Array.isArray(a[0]) ? (a as Call<C>[]) : [a as Call<C>];
   }
 
   /** False when fibbers-bridge isn't there (nothing will load). */
@@ -213,42 +225,42 @@ export class BridgeQuery<C extends BankCommand> implements ReactiveController {
   /** Fetch before render when the params changed or a bank synced. */
   hostUpdate(): void {
     const { hass } = this.host;
-    const a = this.args();
-    if (!hass || !a || !hasBankApi(hass)) return;
-    const [command, params] = a;
-    const key = cacheKey(command, params);
+    const calls = this._calls();
+    if (!hass || !calls || !hasBankApi(hass)) return;
+    const key = calls.map(([c, p]) => cacheKey(c, p)).join("\n");
     const sig = syncSignature(hass);
     if (key === this._key && sig === this._sig) return;
     this._key = key;
     this._sig = sig;
-    this._track(cachedCall(hass, command, params, sig));
+    this._track(calls.map(([c, p]) => cachedCall(hass, c, p, sig)));
   }
 
   /** Fetch again now, past the cache (the retry button). */
   refresh(): void {
-    const a = this.args();
-    if (a) CACHE.delete(cacheKey(a[0], a[1]));
+    this._calls()?.forEach(([c, p]) => CACHE.delete(cacheKey(c, p)));
     this._key = "";
     this.host.requestUpdate();
   }
 
-  private _track(entry: CacheEntry): void {
-    this._entry = entry;
-    if (entry.settled) {
-      this._apply(entry);
+  private _track(entries: CacheEntry[]): void {
+    this._entries = entries;
+    if (entries.every((e) => e.settled)) {
+      this._apply(entries);
       return;
     }
     this.loading = true;
-    entry.promise.then(() => {
-      if (this._entry !== entry) return; // params changed meanwhile
-      this._apply(entry);
+    Promise.all(entries.map((e) => e.promise)).then(() => {
+      if (this._entries !== entries) return; // params changed meanwhile
+      this._apply(entries);
       this.host.requestUpdate();
     });
   }
 
-  private _apply(entry: CacheEntry): void {
+  private _apply(entries: CacheEntry[]): void {
     this.loading = false;
-    this.error = entry.error;
-    if (!entry.error) this.value = entry.value as BankResult<C>;
+    this.error = entries.find((e) => e.error)?.error;
+    if (this.error) return;
+    this.values = entries.map((e) => e.value as BankResult<C>);
+    [this.value] = this.values;
   }
 }

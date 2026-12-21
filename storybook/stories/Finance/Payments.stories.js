@@ -9,7 +9,7 @@ export default {
     docs: {
       description: {
         component:
-          "The payments dialog: every payment of a month, or of one category in it, newest first under a heading per day, 25 at a time. From Fibbers Bridge's `bank_transactions`, admin only. Invented household.",
+          "The payments dialog: newest first under a heading per day, 25 at a time, with chips for money out, money in and transfers. One or more accounts' payments (`transactions`, any user), or every payment of a month, or of one category in it (`bank_transactions`, admin only). Invented household.",
       },
     },
   },
@@ -24,7 +24,15 @@ const FEBRUARY = {
 /** A whole month: more than 25 payments, so "Load more". */
 export const Month = story(FEBRUARY, {
   hass: householdHass(),
-  play: shows("Fri 28 Feb", "Fuel Stop", "−€43.75", "25 of 26", "Load more"),
+  play: shows(
+    "All",
+    "Out",
+    "Transfers",
+    "Fri 28 Feb",
+    "Fuel Stop",
+    "25 of",
+    "Load more",
+  ),
 });
 
 /** One category of the month. */
@@ -33,6 +41,40 @@ export const OneCategory = story(
   {
     hass: householdHass(),
     play: shows("Fresh Corner", "Groceries · Joint"),
+  },
+);
+
+/** One account, every kind. */
+export const OneAccount = story(
+  {
+    type: "custom:fibbers-finance-payments",
+    accounts: ["sensor.examplebank_robin_balance"],
+  },
+  {
+    hass: householdHass(),
+    play: shows(
+      "Wed 26 Feb",
+      "To Joint",
+      "Transfer · Robin",
+      "Northwind Ltd",
+      "+€2,400.00",
+    ),
+  },
+);
+
+/** Two accounts together, starting on money in. */
+export const MoneyIn = story(
+  {
+    type: "custom:fibbers-finance-payments",
+    accounts: [
+      "sensor.examplebank_joint_balance",
+      "sensor.examplebank_sam_balance",
+    ],
+    filter: "in",
+  },
+  {
+    hass: householdHass(),
+    play: shows("Harbor Café", "Income · Sam", "+€1,270.00"),
   },
 );
 
@@ -45,7 +87,7 @@ export const Loading = story(
 /** Empty: nothing was paid. */
 export const Empty = story(
   { ...FEBRUARY, start: "2029-01-01", end: "2029-01-31" },
-  { hass: householdHass(), play: shows("No payments in this period.") },
+  { hass: householdHass(), play: shows("No payments to show.") },
 );
 
 /** Not an admin. */
