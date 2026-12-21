@@ -76,10 +76,12 @@ const toYaml = (config) =>
     noRefs: true,
   });
 
-/** Build a story: renders the card, and shows its YAML config in Docs. */
+/** Build a story: renders the card, and shows its YAML config in Docs.
+ *  `opts.play` runs after it renders (a test in the vitest run). */
 export function story(config, opts = {}) {
   return {
     render: () => renderCard(config, opts.hass),
+    ...(opts.play ? { play: opts.play } : {}),
     parameters: {
       docs: { source: { code: toYaml(config), language: "yaml" } },
       ...(opts.parameters || {}),

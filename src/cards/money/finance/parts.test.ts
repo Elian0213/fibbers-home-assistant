@@ -6,8 +6,10 @@ import {
   cardTitle,
   emptyState,
   errorState,
+  listRow,
   loadingState,
   pill,
+  sumRow,
   TONE,
 } from "./parts";
 import { templateText } from "./template-text";
@@ -48,6 +50,14 @@ describe("pieces", () => {
     );
     expect(templateText(pill("On track", "good"))).toBe("On track");
     expect(templateText(actionButton("Open", () => {}))).toBe("Open");
+  });
+
+  test("sum and list rows read label then amount", () => {
+    expect(templateText(sumRow("Left", "€5", "good", true))).toBe("Left €5");
+    expect(templateText(listRow("Rent", "€9", "reserved", "Joint"))).toBe(
+      "Rent Joint €9",
+    );
+    expect(templateText(listRow("Rent", "€9"))).toBe("Rent €9");
   });
 
   test("every tone has a text, fill and soft class", () => {

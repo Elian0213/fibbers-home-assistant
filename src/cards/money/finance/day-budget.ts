@@ -1,0 +1,169 @@
+/* ================================================================== *
+ * day-budget — reads `sensor.household_day_budget` into what the Today
+ * and Plan cards show: today, the coming days, the pay period, the next
+ * income and the bills of the period. Only reading: every amount is the
+ * bridge's own. A malformed part is left out instead of breaking a card.
+ * ================================================================== */
+import type { Message } from "./labels";
+import { isDay, list, numOr, obj, str, type Obj } from "./attrs";
+
+/** One day ahead: what can be spent and why. */
+export interface PlanDay {
+  date: string;
+  budget: number;
+  note: Message;
+}
+
+export interface Today {
+  date: string;
+  budget: number;
+  spent: number;
+  left: number;
+}
+
+export interface Period {
+  start: string;
+  end: string;
+  /** Which day of the period today is, from 1. */
+  day: number;
+  days: number;
+}
+
+export interface NextIncome {
+  date: string;
+  person: string;
+  amount: number;
+}
+
+export type BillStatus = "paid" | "open" | "late";
+
+export interface Bill {
+  name: string;
+  owner: string | null;
+  date: string;
+  amount: number;
+  status: BillStatus;
+  paidOn: string | null;
+  daysLate: number;
+}
+
+export interface BillTotals {
+  paid: { count: number; total: number };
+  open: { count: number; total: number };
+  late: { count: number; total: number };
+  /** What has to stay on the accounts for the bills still to come. */
+  toKeep: number;
+}
+
+export interface DayBudget {
+  today: Today;
+  /** Today first, then the days from tomorrow. */
+  days: PlanDay[];
+  explanation: Message | null;
+  period: Period | null;
+  nextIncome: NextIncome | null;
+  bills: Bill[];
+  billTotals: BillTotals | null;
+}
+
+// A missing amount is none.
+const num = (v: unknown): number => numOr(v, 0);
+
+const params = (v: unknown): Record<string, unknown> => obj(v) ?? {};
+
+function planDay(v: unknown): PlanDay | null {
+  const d = obj(v);
+  if (!d || !isDay(d.date)) return null;
+  return {
+    date: str(d.date),
+    budget: num(d.budget),
+    note: { key: str(d.note_key) || "normal", params: params(d.note_params) },
+  };
+}
+
+function period(v: unknown): Period | null {
+  const p = obj(v);
+  if (!p || !isDay(p.start) || !isDay(p.end)) return null;
+  return {
+    start: str(p.start),
+    end: str(p.end),
+    day: num(p.day_index),
+    days: num(p.days_total),
+  };
+}
+
+function nextIncome(v: unknown): NextIncome | null {
+  const n = obj(v);
+  if (!n || !isDay(n.date)) return null;
+  return { date: str(n.date), person: str(n.person), amount: num(n.amount) };
+}
+
+const STATUSES: BillStatus[] = ["paid", "open", "late"];
+
+function bill(v: unknown): Bill | null {
+  const b = obj(v);
+  if (!b || !str(b.name) || !isDay(b.due_date)) return null;
+  const status = STATUSES.find((s) => s === b.status) ?? "open";
+  return {
+    name: str(b.name),
+    owner: str(b.owner) || null,
+    date: str(b.due_date),
+    amount: num(b.amount),
+    status,
+    paidOn: isDay(b.paid_on) ? b.paid_on : null,
+    daysLate: num(b.days_late),
+  };
+}
+
+function billTotals(v: unknown): BillTotals | null {
+  const s = obj(v);
+  if (!s) return null;
+  const part = (x: unknown) => ({
+    count: num(obj(x)?.count),
+    total: num(obj(x)?.total),
+  });
+  return {
+    paid: part(s.paid),
+    open: part(s.open),
+    late: part(s.late),
+    toKeep: num(s.to_keep),
+  };
+}
+
+/** The day budget, or null when today or the coming week is missing. */
+export function readDayBudget(attrs: Obj): DayBudget | null {
+  const today = obj(attrs.today);
+  const week = obj(attrs.week_from_tomorrow);
+  if (!today || !isDay(today.date) || !week) return null;
+  const t: Today = {
+    date: str(today.date),
+    budget: num(today.budget),
+    spent: num(today.spent),
+    left: num(today.left),
+  };
+  return {
+    today: t,
+    days: [
+      { date: t.date, budget: t.left, note: { key: "today" } },
+      ...list(week.days, planDay),
+    ],
+    explanation: str(attrs.explanation_key)
+      ? {
+          key: str(attrs.explanation_key),
+          params: params(attrs.explanation_params),
+        }
+      : null,
+    period: period(attrs.period),
+    nextIncome: nextIncome(attrs.next_income),
+    bills: list(attrs.fixed_costs_due, bill),
+    billTotals: billTotals(attrs.fixed_costs_summary),
+  };
+}
+
+/** A day to watch: nothing to spend, or the bridge calls it tight. */
+export const isTight = (d: PlanDay): boolean =>
+  d.budget <= 0 || d.note.key === "tight";
+
+/** The bills due on `date`. */
+export const billsOn = (bills: Bill[], date: string): Bill[] =>
+  bills.filter((b) => b.date === date);

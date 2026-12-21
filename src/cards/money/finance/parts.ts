@@ -74,6 +74,49 @@ export const actionButton = (
     ${label}
   </button>`;
 
+/**
+ * A line of a sum: label left, amount right. `total` draws the result line
+ * of the sum: a rule above, bold.
+ */
+export const sumRow = (
+  label: string,
+  value: string,
+  tone: Tone = "plain",
+  total = false,
+): TemplateResult =>
+  html`<div
+    class="${cx(
+      "flex justify-between gap-3 text-[15px]",
+      TONE[tone].text,
+      total && "border-t border-line pt-3 text-[17px] font-bold",
+    )}"
+  >
+    <span>${label}</span>
+    <span class="font-semibold tabular-nums">${value}</span>
+  </div>`;
+
+/** A row of a list: a title (and a smaller line under it), an amount right. */
+export const listRow = (
+  title: string,
+  value: string,
+  tone: Tone = "plain",
+  sub = "",
+): TemplateResult =>
+  html`<div
+    class="flex items-center gap-3 border-b border-line py-2.5 last:border-b-0"
+  >
+    <span class="min-w-0 flex-1">
+      <span class="block truncate text-[15px] font-medium text-ink"
+        >${title}</span
+      >
+      ${sub ? html`<span class="block text-[13px] text-ink2">${sub}</span>` : ""}
+    </span>
+    <span
+      class="${cx("text-[15px] font-semibold tabular-nums", TONE[tone].text)}"
+      >${value}</span
+    >
+  </div>`;
+
 // ---- the three states -----------------------------------------------------
 
 /** Grey blocks in the card's final height while its data loads. */

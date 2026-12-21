@@ -53,6 +53,10 @@ export function day(hl: unknown, iso: string): string {
   return `${p.weekday} ${p.day} ${p.month}`;
 }
 
+/** "Thu": the short weekday. */
+export const weekday = (hl: unknown, iso: string): string =>
+  dayParts(hl, iso, { weekday: "short" }).weekday ?? "";
+
 /** "24 Dec". */
 export function date(hl: unknown, iso: string): string {
   const p = dayParts(hl, iso, { day: "numeric", month: "short" });

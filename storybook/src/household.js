@@ -1,0 +1,163 @@
+/* Demo household for the finance stories: fibbers-bridge's household
+ * sensors with invented people (Sam and Robin), invented companies and
+ * invented amounts. Today is Monday 3 March 2031 in every story. */
+
+import { makeHass } from "./hass.js";
+
+export const TODAY = "2031-03-03";
+
+const day = (date, budget, noteKey = "normal", noteParams = {}) => ({
+  date,
+  budget,
+  note_key: noteKey,
+  note_params: noteParams,
+});
+
+const BILLS = [
+  ["Polder Water", "Sam", "2031-02-28", 31, "paid", "2031-02-28"],
+  ["Blinkfone", "Robin", "2031-03-01", 24, "late", null, 2],
+  ["Haven Insurance", "Joint", "2031-03-05", 118, "open"],
+  ["Landlord Co", "Joint", "2031-03-07", 845, "open"],
+  ["Gridline Energy", "Joint", "2031-03-12", 96, "open"],
+  ["Streamly", "Sam", "2031-03-16", 9, "open"],
+].map(([name, owner, due, amount, status, paidOn = null, late = 0]) => ({
+  name,
+  owner,
+  due_date: due,
+  amount,
+  status,
+  paid_on: paidOn,
+  days_late: late,
+  amount_changed: false,
+  due_month: due.slice(0, 7),
+}));
+
+/** `sensor.household_day_budget`'s attributes. */
+export function dayBudgetAttrs({ over = false } = {}) {
+  const today = over
+    ? { date: TODAY, budget: 42, spent: 57, left: -15 }
+    : { date: TODAY, budget: 42, spent: 16, left: 26 };
+  return {
+    friendly_name: "Household Day budget",
+    unit_of_measurement: "€",
+    currency: "EUR",
+    today,
+    tomorrow: day("2031-03-04", 51),
+    week_from_tomorrow: {
+      start: "2031-03-04",
+      end: "2031-03-10",
+      total: 284,
+      days: [
+        day("2031-03-04", 51),
+        day("2031-03-05", 51),
+        day("2031-03-06", 51),
+        day("2031-03-07", 29, "income_expected", { person: "Robin" }),
+        day("2031-03-08", 29),
+        day("2031-03-09", 29, "holiday", { name: "Harbour Day" }),
+        day("2031-03-10", 44),
+      ],
+    },
+    period: {
+      start: "2031-02-21",
+      end: "2031-03-20",
+      day_index: 11,
+      days_total: 28,
+    },
+    next_income: { date: "2031-03-07", person: "Robin", amount: 1960 },
+    explanation_key: over ? "over_budget" : "until_income",
+    explanation_params: over
+      ? { over: 15, per_day_from_tomorrow: 47, date: "2031-03-07", days: 4 }
+      : { per_day: 51, days: 4, date: "2031-03-07", person: "Robin" },
+    fixed_costs_due: BILLS,
+    fixed_costs_summary: {
+      paid: { count: 1, total: 31 },
+      open: { count: 4, total: 1068 },
+      late: { count: 1, total: 24 },
+      to_keep: 1092,
+    },
+  };
+}
+
+/** `sensor.household_savings`'s attributes; `behind` falls short of the goal. */
+export function savingsAttrs({ behind = true, goal = true } = {}) {
+  return {
+    friendly_name: "Household Savings",
+    unit_of_measurement: "€",
+    device_class: "monetary",
+    goal: goal ? 12000 : null,
+    goal_date: goal ? "2031-09-30" : null,
+    progress_pct: 62,
+    needed_per_payday: 760,
+    paydays_left: 6,
+    paydays_remaining: [
+      { date: "2031-03-07", person: "Robin" },
+      { date: "2031-04-04", person: "Robin" },
+      { date: "2031-05-02", person: "Robin" },
+      { date: "2031-06-06", person: "Robin" },
+      { date: "2031-07-04", person: "Robin" },
+      { date: "2031-08-01", person: "Robin" },
+    ],
+    projected_at_goal_date: behind ? 11580 : 12260,
+    shortfall: behind ? 420 : 0,
+    avg_per_payday: behind ? 690 : 800,
+    months: [],
+  };
+}
+
+/** `sensor.household_money_health`'s attributes. */
+export function moneyHealthAttrs({ advice = true } = {}) {
+  return {
+    friendly_name: "Household Money health",
+    device_class: "enum",
+    options: ["good", "almost", "attention"],
+    signals: [],
+    advice: advice
+      ? [
+          {
+            key: "save_on_payday",
+            params: { amount: 760, date: "2031-03-07" },
+          },
+          { key: "cover_fixed_costs", params: { amount: 1092, to_keep: 1092 } },
+          { key: "max_per_day", params: { amount: 29, date: "2031-03-20" } },
+        ]
+      : [],
+  };
+}
+
+const SENSORS = {
+  "sensor.household_day_budget": () => ["26", dayBudgetAttrs()],
+  "sensor.household_savings": () => ["7450", savingsAttrs()],
+  "sensor.household_money_health": () => ["almost", moneyHealthAttrs()],
+  "sensor.examplebank_last_sync": () => [
+    "2031-03-03T07:40:00+00:00",
+    { friendly_name: "Example Bank Last sync", device_class: "timestamp" },
+  ],
+};
+
+/**
+ * A hass with the household sensors. `patch` replaces sensors for one
+ * story: `{ id: [state, attributes] }`, or `{ id: null }` to leave it out.
+ */
+export function householdHass(patch = {}) {
+  const hass = makeHass({ financeBridge: true });
+  const states = { ...hass.states };
+  const all = {
+    ...Object.fromEntries(Object.entries(SENSORS).map(([id, f]) => [id, f()])),
+    ...patch,
+  };
+  Object.entries(all).forEach(([id, value]) => {
+    if (!value) {
+      delete states[id];
+      return;
+    }
+    const [state, attributes] = value;
+    states[id] = {
+      entity_id: id,
+      state,
+      attributes,
+      last_changed: "",
+      last_updated: "",
+    };
+  });
+  return { ...hass, language: "en", states };
+}

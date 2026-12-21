@@ -475,11 +475,35 @@
       "income_expected": "{person}'s income",
       "tight": "Tight",
       "holiday": "{name}",
-      "normal": ""
+      "normal": "",
+      "today": "Today"
     },
     "dialog": {
       "shown": "{shown} of {total}",
       "more": "Load more"
+    },
+    "today": {
+      "title": "Left to spend today",
+      "meter": "Spent of today's budget",
+      "spent_of": "{spent} of today's {budget} is spent.",
+      "over": "Today is {amount} over budget.",
+      "why": "Why this amount?",
+      "week": "The next seven days",
+      "week_hint": "Tap a day for details",
+      "day_label": "{day}: {amount}. {note}",
+      "empty": "The day budget has no days yet."
+    },
+    "why": {
+      "title": "Why {amount} today?",
+      "budget": "Budget for today",
+      "spent": "Spent today",
+      "left": "Left today"
+    },
+    "day": {
+      "to_spend": "To spend",
+      "income": "{person}'s income expected",
+      "quiet": "No income or bills expected on this day.",
+      "unknown": "This day is no longer in the day budget."
     }
   }
 }

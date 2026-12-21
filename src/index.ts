@@ -38,6 +38,9 @@ import { FibbersSavingsAccount } from "./cards/money/savings-account";
 import { FibbersSavingsForecast } from "./cards/money/savings-forecast";
 import { FibbersSavingsGoal } from "./cards/money/savings-goal";
 import { FibbersSavingsTarget } from "./cards/money/savings-target";
+import { FibbersToday } from "./cards/money/today";
+import "./cards/money/dialogs/day";
+import "./cards/money/dialogs/why";
 import { FibbersRemote } from "./cards/media/remote";
 import { FibbersAlert } from "./cards/sensors/alert";
 import { FibbersBackup } from "./cards/sensors/backup";
@@ -321,10 +324,31 @@ const CARDS: CardEntry[] = [
     "Fibbers Accounts",
     "Balances per bank, the savings-goal account and the latest transactions per day (needs fibbers-bridge).",
   ],
+  [
+    "fibbers-today",
+    FibbersToday,
+    "Fibbers Today",
+    "What can we spend today and this week? What is left today in one sentence, why, and the next seven days (needs fibbers-bridge 0.10).",
+  ],
 ];
 
 CARDS.forEach(([tag, cls]) => {
   if (!customElements.get(tag)) customElements.define(tag, cls);
+});
+
+/**
+ * ALIASES — old names that keep a dashboard working after a card was
+ * renamed or merged: `[old tag, the card it now is]`. They are not in the
+ * card picker.
+ */
+const ALIASES: [tag: string, cls: CustomElementConstructor][] = [
+  ["fibbers-day-budget", FibbersToday],
+  ["fibbers-week-budget", FibbersToday],
+];
+
+ALIASES.forEach(([tag, cls]) => {
+  if (!customElements.get(tag))
+    customElements.define(tag, class extends cls {});
 });
 
 const DOCS_URL = "https://elian0213.github.io/fibbers-home-assistant/";

@@ -475,11 +475,35 @@
       "income_expected": "Inkomen {person}",
       "tight": "Krap",
       "holiday": "{name}",
-      "normal": ""
+      "normal": "",
+      "today": "Vandaag"
     },
     "dialog": {
       "shown": "{shown} van {total}",
       "more": "Meer laden"
+    },
+    "today": {
+      "title": "Vandaag nog te besteden",
+      "meter": "Uitgegeven van het budget van vandaag",
+      "spent_of": "{spent} van de {budget} van vandaag is uitgegeven.",
+      "over": "Vandaag is {amount} over het budget.",
+      "why": "Waarom dit bedrag?",
+      "week": "De komende zeven dagen",
+      "week_hint": "Tik op een dag voor details",
+      "day_label": "{day}: {amount}. {note}",
+      "empty": "Het dagbudget heeft nog geen dagen."
+    },
+    "why": {
+      "title": "Waarom {amount} vandaag?",
+      "budget": "Budget voor vandaag",
+      "spent": "Vandaag uitgegeven",
+      "left": "Vandaag over"
+    },
+    "day": {
+      "to_spend": "Te besteden",
+      "income": "Inkomen {person} verwacht",
+      "quiet": "Geen inkomen of rekeningen op deze dag.",
+      "unknown": "Deze dag staat niet meer in het dagbudget."
     }
   }
 }

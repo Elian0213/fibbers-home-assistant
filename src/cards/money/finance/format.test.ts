@@ -8,6 +8,7 @@ import {
   monthLong,
   monthShort,
   signedEuros,
+  weekday,
 } from "./format";
 
 // Intl puts a (narrow) no-break space between € and the number in Dutch.
@@ -34,6 +35,10 @@ describe("dates", () => {
   test("a day as weekday, day and month", () => {
     expect(day("en", "2031-07-17")).toBe("Thu 17 Jul");
     expect(day("nl", "2031-07-17")).toBe("do 17 jul");
+  });
+
+  test("the weekday alone", () => {
+    expect(weekday("en", "2031-07-17")).toBe("Thu");
   });
 
   test("a date without the weekday", () => {
