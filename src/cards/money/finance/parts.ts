@@ -98,12 +98,28 @@ export const sumRow = (
     <span class="font-semibold tabular-nums">${value}</span>
   </div>`;
 
+/** The smaller line under a row's title. */
+type Sub = string | TemplateResult;
+
+/**
+ * A row's smaller line: a status, in its colour when it asks for
+ * attention, then who it is for.
+ */
+export function subLine(status: string, tone: Tone, who?: string | null): Sub {
+  if (!status) return who ?? "";
+  const said =
+    tone === "plain"
+      ? status
+      : html`<span class="${TONE[tone].text}">${status}</span>`;
+  return who ? html`${said} · ${who}` : said;
+}
+
 /** A row of a list: a title (and a smaller line under it), an amount right. */
 export const listRow = (
   title: string,
   value: string,
   tone: Tone = "plain",
-  sub = "",
+  sub: Sub = "",
 ): TemplateResult =>
   html`<span
     class="flex items-center gap-3 border-b border-line py-2.5 last:border-b-0"
@@ -126,7 +142,7 @@ export const datedRow = (
   title: string,
   value: string,
   tone: Tone = "plain",
-  sub = "",
+  sub: Sub = "",
 ): TemplateResult =>
   html`<span
     class="flex items-center gap-3 border-b border-line py-2.5 last:border-b-0"

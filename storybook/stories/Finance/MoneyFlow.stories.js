@@ -1,5 +1,7 @@
+import { expect } from "storybook/test";
 import { householdHass } from "../../src/household.js";
-import { press, shows } from "../../src/shows.js";
+
+import { deepAll, deepText, press, shows } from "../../src/shows.js";
 import { story } from "../../src/story.js";
 
 export default {
@@ -60,14 +62,21 @@ export const BillsDialog = story(
   { type: "custom:fibbers-finance-bills" },
   {
     hass: householdHass(),
-    play: shows(
-      "To pay",
-      "Blinkfone",
-      "2 days late",
-      "Haven Insurance",
-      "due 2 Mar, no payment seen yet",
-      "due 7 Mar",
-    ),
+    play: async (ctx) => {
+      await shows(
+        "To pay",
+        "Blinkfone",
+        "2 days late",
+        "Haven Insurance",
+        "due 2 Mar, no payment seen yet",
+        "due 7 Mar",
+      )(ctx);
+      // The status asks attention in amber, not only the amount.
+      const unseen = deepAll(ctx.canvasElement, "span").find(
+        (el) => deepText(el).trim() === "due 2 Mar, no payment seen yet",
+      );
+      expect(unseen.className).toContain("text-amber");
+    },
   },
 );
 

@@ -23,7 +23,7 @@ export const shows =
   };
 
 // Every element under `node` matching `selector`, shadow roots included.
-function deepAll(node, selector) {
+export function deepAll(node, selector) {
   const here = node.querySelectorAll
     ? [...node.querySelectorAll(selector)]
     : [];

@@ -10,6 +10,7 @@ import {
   listRow,
   loadingState,
   pill,
+  subLine,
   sumRow,
   usualTone,
   usualWord,
@@ -83,5 +84,21 @@ describe("pieces", () => {
       expect(tone.fill).toStartWith("bg-");
       expect(tone.soft).toContain("bg-");
     });
+  });
+});
+
+describe("sub line", () => {
+  test("a status asking attention is in its colour, then who", () => {
+    const late = subLine("2 days late", "over", "Sam");
+    expect(templateText(late)).toBe("2 days late · Sam");
+    expect(JSON.stringify(late)).toContain(TONE.over.text);
+  });
+
+  test("a plain status or none is just words", () => {
+    expect(templateText(subLine("due 7 Mar", "plain", "Sam"))).toBe(
+      "due 7 Mar · Sam",
+    );
+    expect(subLine("", "reserved", "Sam")).toBe("Sam");
+    expect(subLine("", "plain")).toBe("");
   });
 });

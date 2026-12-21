@@ -19,7 +19,7 @@ import {
 } from "../finance/day-budget";
 import { DialogBody } from "../finance/dialog-body";
 import { date, euros } from "../finance/format";
-import { listRow, type Tone } from "../finance/parts";
+import { listRow, subLine, type Tone } from "../finance/parts";
 
 const TONES: Record<BillStatus, Tone> = {
   late: "over",
@@ -68,15 +68,24 @@ export class FibbersFinanceBills extends DialogBody {
   private _row(b: Bill, today: string): TemplateResult {
     const hl = this.hass;
     const day = date(hl, b.paidOn ?? b.date);
+    const unseen = notSeen(b, today);
     const when = {
       late: () => t(hl, "money.bills.late", { days: b.daysLate }),
       paid: () => t(hl, "money.bills.paid", { date: day }),
       open: () =>
-        t(hl, notSeen(b, today) ? "money.bills.not_seen" : "money.bills.due", {
+        t(hl, unseen ? "money.bills.not_seen" : "money.bills.due", {
           date: day,
         }),
     }[b.status]();
-    const sub = b.owner ? `${when} · ${b.owner}` : when;
-    return listRow(b.name, euros(hl, b.amount), TONES[b.status], sub);
+    // The status is in colour only when it asks for attention.
+    let says: Tone = "plain";
+    if (b.status === "late") says = "over";
+    else if (unseen) says = "reserved";
+    return listRow(
+      b.name,
+      euros(hl, b.amount),
+      TONES[b.status],
+      subLine(when, says, b.owner),
+    );
   }
 }

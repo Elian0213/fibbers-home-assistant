@@ -22,7 +22,13 @@ import {
 import { openFinanceDialog } from "./finance/dialog-body";
 import { FinanceCard, type FinanceCardConfig } from "./finance/finance-card";
 import { date, euros } from "./finance/format";
-import { actionButton, cardTitle, datedRow, type Tone } from "./finance/parts";
+import {
+  actionButton,
+  cardTitle,
+  datedRow,
+  subLine,
+  type Tone,
+} from "./finance/parts";
 
 const SCHEMA = [{ name: "entity", selector: { entity: { domain: "sensor" } } }];
 
@@ -93,18 +99,21 @@ export class FibbersBills extends FinanceCard {
 
   private _row(b: Bill, today: string): TemplateResult {
     const hl = this.hass;
-    const late = b.status === "late";
-    const unseen = notSeen(b, today);
-    const sub = [
-      late ? t(hl, "money.bills.late", { days: b.daysLate }) : "",
-      unseen ? t(hl, "money.bills.not_seen_short") : "",
-      b.owner ?? "",
-    ]
-      .filter(Boolean)
-      .join(" · ");
     let tone: Tone = "plain";
-    if (late) tone = "over";
-    else if (unseen) tone = "reserved";
-    return datedRow(date(hl, b.date), b.name, euros(hl, b.amount), tone, sub);
+    let status = "";
+    if (b.status === "late") {
+      tone = "over";
+      status = t(hl, "money.bills.late", { days: b.daysLate });
+    } else if (notSeen(b, today)) {
+      tone = "reserved";
+      status = t(hl, "money.bills.not_seen_short");
+    }
+    return datedRow(
+      date(hl, b.date),
+      b.name,
+      euros(hl, b.amount),
+      tone,
+      subLine(status, tone, b.owner),
+    );
   }
 }
