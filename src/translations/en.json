@@ -524,7 +524,32 @@
       "out": "Out",
       "net": "Net",
       "balance": "Balance",
-      "empty": "No months yet."
+      "empty": "No months yet.",
+      "hint": "Hover over a month for the numbers, click to pin it.",
+      "explain": {
+        "saved_now": "Saved now",
+        "paydays": "+ {count} paydays × {amount}",
+        "paydays_one": "+ 1 payday × {amount}",
+        "expected_on": "= expected on {date}",
+        "expected": "= expected",
+        "short": "Goal − expected = short",
+        "on_track": "Goal − expected: nothing short",
+        "bar": "{saved} saved, {extra} expected extra and {short} short of the {goal} goal",
+        "key_saved": "Saved",
+        "key_extra": "Expected extra",
+        "key_short": "Short",
+        "key_goal": "Goal {amount}",
+        "avg_title": "Where does {amount} come from",
+        "avg_body": "Since {since}, {in} went in and {out} came out.",
+        "avg_body_nosince": "{in} went in and {out} came out.",
+        "withdrawn": "This month {amount} was taken out.",
+        "need_title": "What it takes",
+        "need_more": "({goal} − {saved}) ÷ {count} paydays = {needed} per payday. That is {more} more than the {avg} now.",
+        "need_more_one": "({goal} − {saved}) ÷ 1 payday = {needed}. That is {more} more than the {avg} now.",
+        "need_ok": "({goal} − {saved}) ÷ {count} paydays = {needed} per payday. The {avg} now is enough.",
+        "need_ok_one": "({goal} − {saved}) ÷ 1 payday = {needed}. The {avg} now is enough.",
+        "no_paydays": "No paydays left before {date}."
+      }
     }
   }
 }

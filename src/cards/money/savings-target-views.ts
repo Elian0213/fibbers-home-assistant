@@ -2,7 +2,8 @@
  * savings-target-views — the presentational fragments of
  * fibbers-savings-target: balance against the goal, the needed / pace /
  * difference rows, the what-if control with its projection, the
- * needed-vs-pace line chart, and the compact tile from the savings sensor.
+ * needed-vs-pace line chart, the compact tile from the savings sensor and
+ * the explain variant that shows how the projection adds up.
  * Pure functions of their inputs.
  * ================================================================== */
 import { html, nothing, svg, type TemplateResult } from "lit";
@@ -13,7 +14,7 @@ import { cx } from "@shared/variants";
 import type { HomeAssistant } from "@/types/home-assistant";
 
 import type { BankGoal, WhatIf } from "./bank-api";
-import { longDate } from "./bank-format";
+import { longDate, monthLabel } from "./bank-format";
 import {
   amountCls,
   listGroup,
@@ -22,7 +23,7 @@ import {
   thinBar,
 } from "./bank-views";
 import { fmtEuro } from "./model";
-import type { Savings } from "./savings-model";
+import type { Savings, SavingsExplain } from "./savings-model";
 import { linePath, type GoalChart } from "./savings-target-math";
 import type { WhatIfChoice } from "./whatif";
 
@@ -230,4 +231,145 @@ export function goalChartView(
       >
     </div>
   </div>`;
+}
+
+// The bar segments: saved, expected extra (a darker green) and short (amber
+// stripes), so they differ in lightness and pattern, not only in hue.
+const SEG_SAVED = "var(--color-accent)";
+const SEG_EXTRA =
+  "color-mix(in srgb, var(--color-accent) 50%, var(--color-card))";
+const SEG_SHORT =
+  "repeating-linear-gradient(135deg, var(--color-amber) 0 5px, color-mix(in srgb, var(--color-amber) 45%, var(--color-card)) 5px 10px)";
+
+/** One figure of the sum: a label over a big amount. */
+const sumTile = (label: string, value: string, cls = ""): TemplateResult =>
+  html`<div class="grid content-start gap-1 rounded-[12px] bg-card2 p-3">
+    <div class="text-[12px] leading-snug text-ink2">${label}</div>
+    <div
+      class="${cx(
+        "text-[20px] font-semibold leading-tight tabular-nums text-ink",
+        cls,
+      )}"
+    >
+      ${value}
+    </div>
+  </div>`;
+
+/** A legend swatch with its label and amount. */
+const segKey = (bg: string, label: string, value: string): TemplateResult =>
+  html`<span class="flex items-center gap-1.5">
+    <span
+      class="h-2.5 w-2.5 flex-none rounded-[3px]"
+      style="background:${bg}"
+      aria-hidden="true"
+    ></span>
+    ${label}
+    <span class="tabular-nums text-ink">${value}</span>
+  </span>`;
+
+/**
+ * The explain variant: how "at this pace … · … short" adds up. Four tiles
+ * (saved now + paydays × average = expected, goal − expected = short), a bar
+ * scaled to the goal in three segments with a legend, and two short texts:
+ * where the average comes from and what reaching the goal takes.
+ */
+export function explainView(hl: Hl, e: SavingsExplain): TemplateResult {
+  const P = "money.savings.explain";
+  const eur = (n: number): string => fmtEuro(hl, n);
+  const date = e.goalDate ? longDate(hl, e.goalDate) : "";
+  const goal = Math.max(1, e.goal);
+  const savedW = Math.min(1, Math.max(0, e.saved) / goal);
+  const extraW = Math.min(1 - savedW, Math.max(0, e.expectedExtra) / goal);
+  const shortW = Math.max(0, 1 - savedW - extraW);
+  const pct = (f: number): string => `${(f * 100).toFixed(2)}%`;
+  const short = e.shortfall > 0;
+  const barLabel = t(hl, `${P}.bar`, {
+    saved: eur(e.saved),
+    extra: eur(e.expectedExtra),
+    short: eur(e.shortfall),
+    goal: eur(e.goal),
+  });
+  const since = e.since ? monthLabel(hl, e.since) : "";
+  return html`<div class="explain-tiles">
+      ${sumTile(t(hl, `${P}.saved_now`), eur(e.saved))}
+      ${sumTile(
+        t(hl, `${P}.paydays`, { count: e.paydaysLeft, amount: eur(e.avg) }),
+        `+${eur(e.expectedExtra)}`,
+      )}
+      ${sumTile(
+        date ? t(hl, `${P}.expected_on`, { date }) : t(hl, `${P}.expected`),
+        eur(e.projected),
+      )}
+      ${
+        short
+          ? sumTile(t(hl, `${P}.short`), eur(e.shortfall), "text-amber")
+          : sumTile(t(hl, `${P}.on_track`), eur(0))
+      }
+    </div>
+    <div class="grid gap-2">
+      <div
+        class="flex h-3 w-full overflow-hidden rounded-full bg-track"
+        role="img"
+        aria-label=${barLabel}
+      >
+        <div style="width:${pct(savedW)};background:${SEG_SAVED}"></div>
+        <div style="width:${pct(extraW)};background:${SEG_EXTRA}"></div>
+        ${
+          short
+            ? html`<div
+                style="width:${pct(shortW)};background:${SEG_SHORT}"
+              ></div>`
+            : nothing
+        }
+      </div>
+      <div
+        class="flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-ink2"
+        aria-hidden="true"
+      >
+        ${segKey(SEG_SAVED, t(hl, `${P}.key_saved`), eur(e.saved))}
+        ${segKey(SEG_EXTRA, t(hl, `${P}.key_extra`), eur(e.expectedExtra))}
+        ${
+          short
+            ? segKey(SEG_SHORT, t(hl, `${P}.key_short`), eur(e.shortfall))
+            : nothing
+        }
+        <span class="ml-auto tabular-nums"
+          >${t(hl, `${P}.key_goal`, { amount: eur(e.goal) })}</span
+        >
+      </div>
+    </div>
+    <div class="grid gap-3 text-[13px] leading-relaxed text-ink2">
+      <div class="grid gap-0.5">
+        <h3 class="m-0 text-[13px] font-semibold text-ink">
+          ${t(hl, `${P}.avg_title`, { amount: eur(e.avg) })}
+        </h3>
+        <p class="m-0 tabular-nums">
+          ${t(hl, since ? `${P}.avg_body` : `${P}.avg_body_nosince`, {
+            since,
+            in: eur(e.totalIn),
+            out: eur(e.totalOut),
+          })}
+          ${t(hl, `${P}.withdrawn`, { amount: eur(e.withdrawnThisMonth) })}
+        </p>
+      </div>
+      <div class="grid gap-0.5">
+        <h3 class="m-0 text-[13px] font-semibold text-ink">
+          ${t(hl, `${P}.need_title`)}
+        </h3>
+        <p class="m-0 tabular-nums">
+          ${
+            e.paydaysLeft > 0
+              ? t(hl, e.moreThanNow > 0 ? `${P}.need_more` : `${P}.need_ok`, {
+                  goal: eur(e.goal),
+                  saved: eur(e.saved),
+                  count: e.paydaysLeft,
+                  needed: eur(e.needed),
+                  more: eur(e.moreThanNow),
+                  avg: eur(e.avg),
+                })
+              : t(hl, `${P}.no_paydays`, { date })
+          }
+        </p>
+      </div>
+    </div>`;
 }

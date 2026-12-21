@@ -8,7 +8,8 @@
  * `variant: compact` is the dashboard tile: it reads the bridge's
  * `sensor.household_savings` instead (balance, goal and date, a bar, and
  * where the current pace ends with what is short), and runs `tap_action`,
- * e.g. to a view with the full card.
+ * e.g. to a view with the full card. `variant: explain` reads the same
+ * sensor and shows how that pace and shortfall add up.
  *
  * The element is wiring only; templates in savings-target-views.ts, maths
  * in savings-target-math.ts.
@@ -30,8 +31,10 @@ import { bridgeToday, longDate } from "./bank-format";
 import { bankNotice, queryNotice } from "./bank-views";
 import { heading, MoneyCard } from "./money-card";
 import { goalChart, pickWhatIf, whatIfFor } from "./savings-target-math";
-import { readSavings } from "./savings-model";
+import { isoDay } from "./model";
+import { explainSavings, readSavings } from "./savings-model";
 import {
+  explainView,
   goalChartView,
   goalHero,
   goalRows,
@@ -41,15 +44,15 @@ import {
 import { whatIfChoices } from "./whatif";
 
 export interface SavingsTargetConfig extends BankCardConfig {
-  variant?: "full" | "compact";
+  variant?: "full" | "compact" | "explain";
   title?: string;
   icon?: string;
   /** Override the bridge's goal amount (euros) and date ("YYYY-MM-DD"). */
   goal_amount?: number;
   goal_date?: string;
-  /** Compact: the savings sensor, default `sensor.household_savings`. */
+  /** Compact/explain: the savings sensor, default `sensor.household_savings`. */
   entity?: string;
-  /** Compact: what a tap does, e.g. navigate to a savings view. */
+  /** Compact/explain: what a tap does, e.g. navigate to a savings view. */
   tap_action?: ActionConfig;
 }
 
@@ -63,6 +66,7 @@ const SCHEMA = [
         options: [
           { value: "full", label: "Full" },
           { value: "compact", label: "Compact" },
+          { value: "explain", label: "Explain" },
         ],
       },
     },
@@ -105,9 +109,17 @@ export class FibbersSavingsTarget extends BankCard<SavingsTargetConfig> {
       .wide-only {
         display: none;
       }
+      .explain-tiles {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
       @container (min-width: 560px) {
         .wide-only {
           display: block;
+        }
+        .explain-tiles {
+          grid-template-columns: repeat(4, minmax(0, 1fr));
         }
       }
     `,
@@ -120,22 +132,24 @@ export class FibbersSavingsTarget extends BankCard<SavingsTargetConfig> {
   // along (a second call with `per_day`); the goal numbers stay meanwhile.
   private _budget = new BankQuery(
     this,
-    () => (this._compact() ? null : ["bank_budget", this._request()]),
+    () => (this._fromSensor() ? null : ["bank_budget", this._request()]),
     this.bankOpts(),
   );
 
-  private _compact(): boolean {
-    return this.config?.variant === "compact";
+  /** Compact and explain read the savings sensor instead of the bridge query. */
+  private _fromSensor(): boolean {
+    const v = this.config?.variant;
+    return v === "compact" || v === "explain";
   }
 
   private _entity(): string {
     return this.config?.entity || SAVINGS_ENTITY;
   }
 
-  /** The compact tile re-renders only for its sensor; the full card on every hass. */
+  /** The sensor variants re-render only for their sensor; the full card on every hass. */
   protected shouldUpdate(changed: PropertyValues): boolean {
     return (
-      !this._compact() || hassChanged(changed, this.hass, [this._entity()])
+      !this._fromSensor() || hassChanged(changed, this.hass, [this._entity()])
     );
   }
 
@@ -185,7 +199,10 @@ export class FibbersSavingsTarget extends BankCard<SavingsTargetConfig> {
     if (!st) body = bankNotice(t(hl, "money.missing", { entity: id }));
     else if (isUnavail(st)) body = bankNotice(t(hl, "common.not_available"));
     else if (!s?.goal) body = bankNotice(t(hl, "finance.goal.no_goal"));
-    else body = savingsTile(hl, s);
+    else if (this.config.variant === "explain") {
+      const e = explainSavings(s, isoDay(new Date()));
+      body = e ? explainView(hl, e) : savingsTile(hl, s);
+    } else body = savingsTile(hl, s);
     return html`${heading(icon, title)} ${body}`;
   }
 
@@ -195,7 +212,7 @@ export class FibbersSavingsTarget extends BankCard<SavingsTargetConfig> {
     const c = this.config;
     const icon = c.icon || "solar:target-bold-duotone";
     const title = c.title || t(hl, "finance.goal.title");
-    if (this._compact()) return this._tile(icon, title);
+    if (this._fromSensor()) return this._tile(icon, title);
     const notice = queryNotice(hl, this._budget);
     const g = this._budget.value?.goal;
     if (notice || !g)
@@ -211,7 +228,7 @@ export class FibbersSavingsTarget extends BankCard<SavingsTargetConfig> {
 
   render(): TemplateResult {
     if (!this.config || !this.hass) return html``;
-    const tap = this._compact() && this.config.tap_action;
+    const tap = this._fromSensor() && this.config.tap_action;
     return cardShell(this.content(), {
       pad: "lg",
       cls: "grid gap-3.5",

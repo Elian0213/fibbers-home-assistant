@@ -524,7 +524,32 @@
       "out": "Eruit",
       "net": "Netto",
       "balance": "Saldo",
-      "empty": "Nog geen maanden."
+      "empty": "Nog geen maanden.",
+      "hint": "Beweeg over een maand voor de bedragen, klik om hem vast te zetten.",
+      "explain": {
+        "saved_now": "Nu gespaard",
+        "paydays": "+ {count} salarissen × {amount}",
+        "paydays_one": "+ 1 salaris × {amount}",
+        "expected_on": "= verwacht op {date}",
+        "expected": "= verwacht",
+        "short": "Doel − verwacht = tekort",
+        "on_track": "Doel − verwacht: geen tekort",
+        "bar": "{saved} gespaard, {extra} verwacht erbij en {short} tekort voor het doel van {goal}",
+        "key_saved": "Gespaard",
+        "key_extra": "Verwacht erbij",
+        "key_short": "Tekort",
+        "key_goal": "Doel {amount}",
+        "avg_title": "Waar komt {amount} vandaan",
+        "avg_body": "Sinds {since} ging er {in} in en {out} uit.",
+        "avg_body_nosince": "Er ging {in} in en {out} uit.",
+        "withdrawn": "Deze maand is er {amount} opgenomen.",
+        "need_title": "Wat er nodig is",
+        "need_more": "({goal} − {saved}) ÷ {count} salarissen = {needed} per salaris. Dat is {more} meer dan de {avg} nu.",
+        "need_more_one": "({goal} − {saved}) ÷ 1 salaris = {needed}. Dat is {more} meer dan de {avg} nu.",
+        "need_ok": "({goal} − {saved}) ÷ {count} salarissen = {needed} per salaris. De {avg} nu is genoeg.",
+        "need_ok_one": "({goal} − {saved}) ÷ 1 salaris = {needed}. De {avg} nu is genoeg.",
+        "no_paydays": "Geen salarissen meer vóór {date}."
+      }
     }
   }
 }
