@@ -43,6 +43,7 @@ import { FibbersIncome } from "./cards/money/income";
 import { FibbersMoneyFlow } from "./cards/money/money-flow";
 import { FibbersNextSteps } from "./cards/money/next-steps";
 import { FibbersToday } from "./cards/money/today";
+import { FibbersTransferPlan } from "./cards/money/transfer-plan";
 import "./cards/money/dialogs/bills";
 import "./cards/money/dialogs/day";
 import "./cards/money/dialogs/why";
@@ -358,6 +359,12 @@ const CARDS: CardEntry[] = [
     FibbersIncome,
     "Fibbers Income",
     "What still comes in? Every salary and allowance with the date it is expected, late ones marked (needs fibbers-bridge 0.10).",
+  ],
+  [
+    "fibbers-transfer-plan",
+    FibbersTransferPlan,
+    "Fibbers Transfer Plan",
+    "When do we move how much? A transfer to savings on each payday until the goal date, the next one marked (needs fibbers-bridge 0.10).",
   ],
 ];
 

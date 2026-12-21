@@ -562,6 +562,15 @@
       "kindgebonden budget": "Child budget",
       "voorlopige teruggaaf": "Tax refund",
       "toeslag": "Allowance"
+    },
+    "transfers": {
+      "title": "When do we move how much?",
+      "hint": "What the goal needs per payday",
+      "move": "Move {amount}",
+      "next": "Next",
+      "from": "{day}, from {person}'s pay",
+      "last": "The last one before the goal date",
+      "none": "No paydays are left before the goal date."
     }
   }
 }

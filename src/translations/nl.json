@@ -562,6 +562,15 @@
       "kindgebonden budget": "Kindgebonden budget",
       "voorlopige teruggaaf": "Voorlopige teruggaaf",
       "toeslag": "Toeslag"
+    },
+    "transfers": {
+      "title": "Wanneer zetten we hoeveel opzij?",
+      "hint": "Wat het doel per betaaldag vraagt",
+      "move": "Zet {amount} opzij",
+      "next": "Volgende",
+      "from": "{day}, van het salaris van {person}",
+      "last": "De laatste voor de doeldatum",
+      "none": "Er zijn geen betaaldagen meer voor de doeldatum."
     }
   }
 }
