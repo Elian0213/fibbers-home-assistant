@@ -534,6 +534,28 @@
       "late": "{days} dagen te laat",
       "due": "vervalt {date}",
       "paid": "betaald {date}"
+    },
+    "steps": {
+      "title": "Wat moeten we nu doen?",
+      "none": "Er hoeft nu niets te gebeuren."
+    },
+    "advice": {
+      "save_on_payday": {
+        "title": "Zet {amount} op de spaarrekening",
+        "line": "Op de betaaldag, {date}, om op schema te blijven."
+      },
+      "cover_fixed_costs": {
+        "title": "Vul {amount} aan voor de rekeningen",
+        "line": "Er staat te weinig voor de rekeningen die nog komen."
+      },
+      "max_per_day": {
+        "title": "Geef hooguit {amount} per dag uit",
+        "line": "Tot {date}, zodat het geld genoeg is."
+      },
+      "stop_savings_withdrawals": {
+        "title": "Laat het spaargeld staan",
+        "line": "Er ging deze periode {amount} van de spaarrekening af."
+      }
     }
   }
 }

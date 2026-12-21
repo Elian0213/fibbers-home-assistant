@@ -534,6 +534,28 @@
       "late": "{days} days late",
       "due": "due {date}",
       "paid": "paid {date}"
+    },
+    "steps": {
+      "title": "What should we do next?",
+      "none": "Nothing needs doing right now."
+    },
+    "advice": {
+      "save_on_payday": {
+        "title": "Move {amount} to savings",
+        "line": "On payday, {date}, to stay on track for the goal."
+      },
+      "cover_fixed_costs": {
+        "title": "Add {amount} for the bills",
+        "line": "The accounts are short for the bills still to come."
+      },
+      "max_per_day": {
+        "title": "Spend at most {amount} a day",
+        "line": "Until {date}, so the money lasts."
+      },
+      "stop_savings_withdrawals": {
+        "title": "Leave savings alone",
+        "line": "{amount} came out of savings this period."
+      }
     }
   }
 }
