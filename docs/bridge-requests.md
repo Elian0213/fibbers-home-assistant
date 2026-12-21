@@ -2,62 +2,23 @@
 
 The finance cards show only what
 [fibbers-bridge](https://github.com/Elian0213/fibbers-bridge) reports and add up
-nothing themselves. Where 0.10 doesn't report something, the card says so in
-words ("Not known yet") instead of working it out. This is the list of what is
-missing, per card, with the shape the cards would read. Field names are a
+nothing themselves. Where the bridge doesn't report something, the card says so
+in words ("Not known yet") instead of working it out. This is the list of what
+is missing, per card, with the shape the cards would read. Field names are a
 proposal.
 
-## Money that is still to come this period
+Added after 0.10.0, and read by the cards: the day budget sensor's
+`period_flow` (money flow) and `next_period` (period math), `spending_table`'s
+`income` row (what came in each month) and its flags against the other months,
+and a day budget that promises today's money once. With 0.10.0 those parts of
+the cards say they are not known.
 
-**Cards:** `fibbers-money-flow` (free to spend), `fibbers-period-math` (comes in,
-bills, free).
+## Usual, as an amount
 
-The bridge works out what is still to save this period (`needed_this_period`) but
-leaves it out of the sensor, and doesn't report what is free once bills and
-savings are taken. On `sensor.household_day_budget`:
+**Cards:** `fibbers-standouts`, `fibbers-month-summary`.
 
-```yaml
-period_flow:
-  bills: 1068.00        # still to pay this period
-  to_savings: 400.00    # still to save this period
-  free: 812.00          # what is left to spend
-  days: 12              # days until the next income
-next_period:            # a normal pay period, for period math
-  income: 3900.00
-  bills: 1650.00
-  to_savings: 600.00
-  free: 1650.00
-  usual_per_day: 54.00
-```
-
-## The day budget's days
-
-**Card:** `fibbers-today`.
-
-In 0.10.0 the days after today shared the money at the start of today minus
-what today had spent so far, so what today still had left counted for today and
-again for the days after: the day strip promised more than there was. Fixed
-after 0.10.0: the days after share what is left after today's budget, and what
-today leaves unspent reaches them in tomorrow's plan. The card needs no change.
-
-## Usual, as an amount, and which months are unusual
-
-**Cards:** `fibbers-standouts`, `fibbers-month-summary`, `fibbers-month-strip`.
-
-- `spending_table` flags a month above or below usual, but has no difference to
-  show ("€120 above usual"). Per cell: `vs_usual: 120.0`.
-- A month is flagged only when it is 25% (at least €10) off the average of the
-  complete months, and that average includes the unusual months themselves. A
-  few heavy months pull the average up so far that they stay "about usual".
-  The average of the other months (or their median) would flag them. Or let
-  `spending_table` take `pct` and `min` from the caller.
-
-## Income per calendar month
-
-**Card:** `fibbers-month-summary` with `basis: month` ("Came in").
-
-`bank_periods` reports income per pay period only. `spending_table` with
-`by_month` could add `income: [..]` per column, as `savings.in` already does.
+`spending_table` flags a month above or below usual, but has no difference to
+show ("€120 above usual"). Per cell: `vs_usual: 120.0`.
 
 ## Transfers to savings, as planned
 
@@ -109,6 +70,6 @@ any household member, would let the whole household use these cards.
 
 **Cards:** every card with a category or a holiday.
 
-Category labels (`categories`) and holiday names in the day notes come in one
-language. Labels in the Home Assistant user's language, or both `en` and `nl`,
-would let the cards show them in Dutch too.
+Category labels and holiday names come in Home Assistant's system language (the
+labels as the household named them). A user whose profile has another language
+sees them in the system's. Labels per language would follow each user.

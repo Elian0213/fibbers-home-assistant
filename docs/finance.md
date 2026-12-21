@@ -54,8 +54,10 @@ whether the pace gets there. `sensor.household_savings`. Old name:
 | `tap_action` | none | with `compact`, a "See the plan" button that runs it |
 
 **`fibbers-money-flow`**: where does the money go until payday? The bills still
-to pay, what the goal asks to save and what is free; tap the bills for the bills
-dialog. `entity` (day budget) and `savings_entity`.
+to pay, what is still to save and what is free to spend until the period ends
+(the day budget's `period_flow`); tap the bills for the bills dialog. `entity`
+(day budget) and `savings_entity` (what the goal asks per payday, with a bridge
+that doesn't report `period_flow`).
 
 ### Plan
 
@@ -63,7 +65,8 @@ dialog. `entity` (day budget) and `savings_entity`.
 each payday until the goal date, the next one marked. `sensor.household_savings`.
 
 **`fibbers-period-math`**: what does a normal pay period leave? Comes in, bills,
-savings, free. `sensor.household_savings`.
+savings and free for the next one (the day budget's `next_period`).
+`sensor.household_day_budget`.
 
 **`fibbers-what-if`**: what if we spend more or less? A slider over a few daily
 amounts and where the savings end on the goal date (`bank_budget`, admin only).
@@ -93,7 +96,8 @@ usual and green below as the bridge flags it, savings on top
 (`spending_table`). Old name: `fibbers-savings-history`.
 
 **`fibbers-month-summary`**: what happened in that month? A verdict, and what
-came in, was spent and was saved, each against usual in a word.
+came in, was spent and was saved, each against usual in a word
+(`spending_table`).
 
 **`fibbers-standouts`**: what was different from usual? The categories the
 bridge flags above or below usual that month; each opens the category dialog.
