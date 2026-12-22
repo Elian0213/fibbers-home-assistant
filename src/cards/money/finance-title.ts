@@ -3,7 +3,7 @@
  * most one short fact beside it: today's date, the days left until the
  * savings goal, or when a bank was last read.
  * ================================================================== */
-import { html, LitElement, nothing, type TemplateResult } from "lit";
+import { css, html, LitElement, nothing, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 
 import { formEditor } from "@core/editor";
@@ -18,6 +18,7 @@ import { bankSensors } from "./finance/bank-sensors";
 import { readDayBudget } from "./finance/day-budget";
 import { ago, longDay } from "./finance/format";
 import { choiceProblem, GRID_OPTIONS } from "./finance/grid";
+import { releasePage, spacePage } from "./finance/page-spacing";
 import { readSavings } from "./finance/savings";
 
 const PAGES = ["today", "plan", "past", "accounts"] as const;
@@ -47,7 +48,24 @@ export class FibbersFinanceTitle extends LitElement {
 
   _theme = new ThemeController(this);
 
-  static styles = [twSheet];
+  static styles = [
+    twSheet,
+    css`
+      :host {
+        --spacing: 4px;
+      }
+    `,
+  ];
+
+  connectedCallback(): void {
+    super.connectedCallback();
+    spacePage();
+  }
+
+  disconnectedCallback(): void {
+    super.disconnectedCallback();
+    releasePage();
+  }
 
   static getStubConfig(): FinanceTitleConfig {
     return { type: "custom:fibbers-finance-title", page: "today" };

@@ -61,7 +61,7 @@ export class FibbersInsights extends FinanceCard<InsightsConfig> {
 
   protected readonly defaultEntity = "sensor.household_day_budget";
 
-  protected readonly layout = "";
+  protected readonly surfaceClass = "";
 
   static getStubConfig(): InsightsConfig {
     return { type: "custom:fibbers-insights" };

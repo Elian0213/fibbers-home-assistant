@@ -130,14 +130,17 @@ hostSheet.replaceSync(HOST_CSS);
 
 // Reserve bottom space on the view so the bar never covers the last card.
 // `reserve` is an absolute override (as before); otherwise it's the measured bar
-// height plus optional `extra_bottom` breathing room. `offset_bottom` (which
+// height plus the room above it and optional `extra_bottom` breathing room. `offset_bottom` (which
 // lifts the bar off the viewport floor) is added on top either way.
+const ROOM = 16;
 function syncViewReserve(): void {
   const cfg: NavConfig = bar.config || {};
   const offset = Number(cfg.offset_bottom) || 0;
   const extra = Number(cfg.extra_bottom) || 0;
   const base =
-    cfg.reserve != null ? Number(cfg.reserve) : (bar.height || 74) + extra;
+    cfg.reserve != null
+      ? Number(cfg.reserve)
+      : (bar.height || 74) + ROOM + extra;
   setViewReserve(base + offset);
 }
 
@@ -609,8 +612,8 @@ export function renderBar(): void {
              so this only carries text colour (crossfaded as the pill arrives) -->
         <span
           class="tabc pointer-events-none mx-auto flex w-full max-w-[96px] flex-col items-center
-                 gap-[3px] rounded-[9px] px-3 py-1 text-[9.5px] font-medium leading-[1.1]
-                 tracking-[0.01em] transition-colors duration-200
+                 gap-[3px] whitespace-nowrap rounded-[9px] px-[2px] py-1 text-[12px] font-medium leading-[1.1]
+                 transition-colors duration-200
                  group-data-[pressed=true]:bg-[rgba(255,255,255,0.06)]
                  ${i === active ? "text-accent" : "text-muted"}"
         >

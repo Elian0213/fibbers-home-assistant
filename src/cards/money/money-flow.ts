@@ -54,7 +54,7 @@ export class FibbersMoneyFlow extends FinanceCard<MoneyFlowConfig> {
 
   protected readonly defaultEntity = "sensor.household_day_budget";
 
-  protected readonly layout = "";
+  protected readonly surfaceClass = "";
 
   static getStubConfig(): MoneyFlowConfig {
     return { type: "custom:fibbers-money-flow" };
@@ -105,7 +105,7 @@ export class FibbersMoneyFlow extends FinanceCard<MoneyFlowConfig> {
             : ""
         }
         <ul
-          class="m-0 mt-2 grid list-none grid-cols-1 p-0 @[800px]:mt-4 @[800px]:grid-cols-3 @[800px]:gap-8"
+          class="m-0 mt-3 grid list-none grid-cols-1 p-0 @[800px]:mt-4 @[800px]:grid-cols-3 @[800px]:gap-6"
         >
           ${parts.map((p) => this._row(p))}
         </ul>`;
@@ -185,7 +185,7 @@ export class FibbersMoneyFlow extends FinanceCard<MoneyFlowConfig> {
       </span>
       <span
         class="${cx(
-          "shrink-0 text-[24px] font-bold tabular-nums @[800px]:text-[28px]",
+          "shrink-0 text-[24px] font-bold tabular-nums @[800px]:text-[26px]",
           amount < 0 && "text-red",
         )}"
         >${euros(this.hass, amount)}</span

@@ -56,6 +56,8 @@ export abstract class FinanceCard<
         display: block;
         height: 100%;
         container-type: inline-size;
+        /* Home Assistant's root font is 14 px, which would shrink every rem. */
+        --spacing: 4px;
       }
     `,
   ];
@@ -66,8 +68,12 @@ export abstract class FinanceCard<
   /** The sensor read when the config names none; empty for a card without one. */
   protected readonly defaultEntity: string = "";
 
-  /** How the content is laid out on the card's surface. */
-  protected readonly layout: string = "grid grid-cols-1 content-start gap-3.5";
+  /**
+   * How the content is laid out on the card's surface. Not `layout`: Home
+   * Assistant sets that on every card.
+   */
+  protected readonly surfaceClass: string =
+    "grid grid-cols-1 content-start gap-3.5";
 
   /** The card's content, once the shell is drawn. */
   protected abstract content(): TemplateResult;
@@ -198,8 +204,8 @@ export abstract class FinanceCard<
     if (!this.config) return html``;
     return html`<div
       class="${cx(
-        "h-full rounded-[20px] border border-line bg-card p-4 text-ink @[480px]:p-6",
-        this.layout,
+        "h-full rounded-[20px] border border-line bg-card p-4 text-ink @[400px]:p-6",
+        this.surfaceClass,
       )}"
     >
       ${this.content()}

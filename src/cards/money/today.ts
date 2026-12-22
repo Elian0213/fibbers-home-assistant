@@ -46,7 +46,7 @@ export class FibbersToday extends FinanceCard {
 
   protected readonly defaultEntity = "sensor.household_day_budget";
 
-  protected readonly layout = "";
+  protected readonly surfaceClass = "";
 
   static getStubConfig(): FinanceCardConfig {
     return { type: "custom:fibbers-today" };

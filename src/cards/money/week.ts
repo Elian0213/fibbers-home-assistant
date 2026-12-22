@@ -71,7 +71,7 @@ export class FibbersWeek extends FinanceCard {
 
   protected readonly defaultEntity = "sensor.household_day_budget";
 
-  protected readonly layout = "";
+  protected readonly surfaceClass = "";
 
   static getStubConfig(): FinanceCardConfig {
     return { type: "custom:fibbers-week" };
@@ -109,7 +109,7 @@ export class FibbersWeek extends FinanceCard {
         >
           ${days.map((d) => this._column(d, top, usual))}
         </ol>
-        <ol class="m-0 mt-2 hidden list-none grid-cols-1 p-0 @[800px]:grid">
+        <ol class="m-0 mt-3 hidden list-none grid-cols-1 p-0 @[800px]:grid">
           ${days.map((d) => this._row(d, top, usual))}
         </ol>`;
     });

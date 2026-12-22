@@ -277,6 +277,8 @@ const SHEET_CSS = `
     transition: transform .28s cubic-bezier(.22, 1, .36, 1);
   }
   :host([data-shown="true"]) .sheet { transform: translateY(0); }
+  /* It has the focus after opening; a ring around it all would say nothing. */
+  .sheet:focus-visible { outline: none; }
   @media (prefers-reduced-motion: reduce) { .backdrop, .sheet { transition: none; } }
 
   .grab {
@@ -287,7 +289,7 @@ const SHEET_CSS = `
   }
   .head {
     display: flex; align-items: flex-start; gap: 10px;
-    padding: 0 2px 12px; flex: 0 0 auto; touch-action: none;
+    padding: 0 0 12px; flex: 0 0 auto; touch-action: none;
   }
   .body {
     flex: 1 1 auto; overflow-x: hidden; overflow-y: auto;
@@ -450,7 +452,7 @@ async function renderContent(card: SheetCard): Promise<void> {
       <button
         type="button"
         aria-label=${t(c0._hass, "sheet.close")}
-        class="flex size-11 flex-none cursor-pointer items-center justify-center rounded-full border-0 bg-card2 text-ink2 hover:brightness-110"
+        class="flex size-[44px] flex-none cursor-pointer items-center justify-center rounded-full border-0 bg-card2 text-ink2 hover:brightness-110"
         @click=${() => closeSheet()}
       >
         <svg

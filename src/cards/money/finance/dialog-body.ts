@@ -143,7 +143,7 @@ export abstract class DialogBody<
       ${
         footer
           ? html`<div
-              class="sticky bottom-0 -mx-4 -mb-1.5 grid grid-cols-1 gap-2.5 border-t border-line bg-sheet px-4 pb-1.5 pt-3"
+              class="sticky -bottom-1.5 -mx-4 -mb-1.5 grid grid-cols-1 gap-2.5 border-t border-line bg-sheet px-4 pb-1.5 pt-3"
             >
               ${footer}
             </div>`
