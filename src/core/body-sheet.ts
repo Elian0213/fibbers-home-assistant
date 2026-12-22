@@ -286,12 +286,17 @@ const SHEET_CSS = `
     touch-action: none; cursor: grab;
   }
   .head {
-    display: flex; align-items: center; gap: 10px;
+    display: flex; align-items: flex-start; gap: 10px;
     padding: 0 2px 12px; flex: 0 0 auto; touch-action: none;
   }
   .body {
-    flex: 1 1 auto; overflow-y: auto; -webkit-overflow-scrolling: touch;
-    display: flex; flex-direction: column; gap: 10px; padding-bottom: 6px;
+    flex: 1 1 auto; overflow-x: hidden; overflow-y: auto;
+    -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+    display: flex; flex-direction: column; gap: 10px;
+    /* Out to the sheet's edge, so the scrollbar sits there and the
+       content keeps its 16px from it. */
+    margin: 0 -16px; padding: 0 16px 6px; scrollbar-width: thin;
+    scrollbar-color: var(--color-line, ${T.line}) transparent;
   }
 
   @media (min-width: 640px) {
@@ -392,6 +397,7 @@ function build(): void {
   head.className = "head";
   const body = document.createElement("div");
   body.className = "body";
+  body.setAttribute("tabindex", "0"); // so the keyboard can scroll a long body
 
   sheet.append(grab, head, body);
   shadow.append(backdrop, sheet);
@@ -428,12 +434,14 @@ async function renderContent(card: SheetCard): Promise<void> {
           : ""
       }
       <div class="min-w-0 flex-1">
-        <div class="text-[16px] font-semibold tracking-[-0.015em] text-ink">
+        <div
+          class="text-[18px] font-semibold leading-snug tracking-[-0.015em] text-ink"
+        >
           ${cfg.title || ""}
         </div>
         ${
           cfg.subtitle
-            ? html`<div class="mt-0.5 text-[11px] text-muted">
+            ? html`<div class="mt-0.5 text-[13px] text-ink2">
                 ${cfg.subtitle}
               </div>`
             : ""
@@ -442,11 +450,21 @@ async function renderContent(card: SheetCard): Promise<void> {
       <button
         type="button"
         aria-label=${t(c0._hass, "sheet.close")}
-        class="fib-hit flex h-[30px] w-[30px] flex-none cursor-pointer items-center justify-center
-               rounded-full border-0 bg-card2 text-[15px] leading-none text-ink2 hover:brightness-110"
+        class="flex size-11 flex-none cursor-pointer items-center justify-center rounded-full border-0 bg-card2 text-ink2 hover:brightness-110"
         @click=${() => closeSheet()}
       >
-        ✕
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <path d="M6 6l12 12M18 6L6 18"></path>
+        </svg>
       </button>
     `,
     layer.headEl!,
