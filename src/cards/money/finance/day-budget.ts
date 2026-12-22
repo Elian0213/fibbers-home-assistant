@@ -93,7 +93,7 @@ export interface DayBudget {
   incomes: Income[];
   bills: Bill[];
   billTotals: BillTotals | null;
-  /** From a bridge after 0.10.0; null before. */
+  /** From fibbers-bridge 0.11.0 and up; null before. */
   flow: PeriodFlow | null;
   nextPeriod: NormalPeriod | null;
 }

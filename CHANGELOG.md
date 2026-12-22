@@ -3,11 +3,11 @@
 All notable changes to this project are documented here. This project adheres to
 [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [2.5.0] — 2026-12-22
 
 The finance cards are four pages, Today, Plan, Past and Accounts, each card
-answering one question in words before numbers. Pairs with fibbers-bridge
-0.10.0; what the cards still need from it is in
+answering one question in words before numbers. **Needs fibbers-bridge 0.11.0**:
+update the bridge first. What the cards still need from it is in
 [docs/bridge-requests.md](docs/bridge-requests.md).
 
 ### Added
@@ -25,6 +25,8 @@ answering one question in words before numbers. Pairs with fibbers-bridge
 - One finance dialog for the why, day, bills, category, income, payments,
   change-category and month-table views: centred on a wide screen, a bottom
   sheet on a phone.
+- **`fibbers-collapse`** — a titled card with a one-line summary that opens to show
+  other cards, and remembers whether it was open.
 
 ### Changed
 
@@ -45,6 +47,15 @@ answering one question in words before numbers. Pairs with fibbers-bridge
 - Counted texts have a singular in English and Dutch: "1 payment", "1 day late".
 - Finance cards fill the section they are in; a page gets its layout from its
   sections.
+
+### Fixed
+
+- `fibbers-nav` and `fibbers-sheet` hide only their own card, not every card in
+  their section.
+
+### Removed
+
+- **Breaking:** `fibbers-wallet`. Use `fibbers-today`.
 
 ### Deprecated
 

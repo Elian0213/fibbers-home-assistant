@@ -89,7 +89,7 @@ export function dayBudgetAttrs({ over = false, flow = true } = {}) {
     explanation_params: over
       ? { over: 15, per_day_from_tomorrow: 47, date: "2031-03-07", days: 4 }
       : { per_day: 51, days: 4, date: "2031-03-07", person: "Robin" },
-    // From a bridge after 0.10.0; `flow: false` is 0.10.0 itself.
+    // From fibbers-bridge 0.11.0 and up; `flow: false` is 0.10.0 itself.
     period_flow: flow
       ? {
           until: "2031-03-20",

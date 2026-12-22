@@ -7,7 +7,7 @@ in words ("Not known yet") instead of working it out. This is the list of what
 is missing, per card, with the shape the cards would read. Field names are a
 proposal.
 
-Added after 0.10.0, and read by the cards: the day budget sensor's
+Added in 0.11.0, and read by the cards: the day budget sensor's
 `period_flow` (money flow) and `next_period` (period math), `spending_table`'s
 `income` row (what came in each month) and its flags against the other months,
 and a day budget that promises today's money once. With 0.10.0 those parts of
