@@ -662,6 +662,13 @@
         "other": "Account"
       }
     },
+    "moves": {
+      "title": "In and out, month by month",
+      "none": "No money has moved to or from savings yet.",
+      "in_out": "{in} in, {out} out",
+      "to": "To {account}",
+      "from": "From {account}"
+    },
     "transactions": {
       "title": "What was paid lately?",
       "search": "Search",

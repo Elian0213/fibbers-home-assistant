@@ -4,7 +4,10 @@
  * bridge's websocket. Today is Monday 3 March 2031 in every story. */
 
 import { makeHass } from "./hass.js";
-import householdBankWs, { accountPayments } from "./household-bank.js";
+import householdBankWs, {
+  accountPayments,
+  savingsMonths,
+} from "./household-bank.js";
 
 export const TODAY = "2031-03-03";
 
@@ -141,7 +144,7 @@ export function savingsAttrs({ behind = true, goal = true } = {}) {
     projected_at_goal_date: behind ? 11580 : 12260,
     shortfall: behind ? 420 : 0,
     avg_per_payday: behind ? 690 : 800,
-    months: [],
+    months: savingsMonths(),
   };
 }
 

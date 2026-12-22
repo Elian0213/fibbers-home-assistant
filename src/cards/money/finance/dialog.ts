@@ -15,6 +15,7 @@ export const DIALOG_KINDS = [
   "category",
   "income",
   "payments",
+  "savings",
   "change-category",
   "month-table",
 ] as const;

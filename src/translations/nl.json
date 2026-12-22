@@ -662,6 +662,13 @@
         "other": "Rekening"
       }
     },
+    "moves": {
+      "title": "Erbij en eraf, per maand",
+      "none": "Er is nog geen geld van of naar de spaarrekening gegaan.",
+      "in_out": "{in} erbij, {out} eraf",
+      "to": "Naar {account}",
+      "from": "Van {account}"
+    },
     "transactions": {
       "title": "Wat is er laatst betaald?",
       "search": "Zoeken",

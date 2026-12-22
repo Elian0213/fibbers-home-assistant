@@ -1,7 +1,7 @@
 /* The demo household's bank history for the Past and Accounts stories: a
  * fake Fibbers Bridge answering spending_table, categories, bank_query,
- * bank_transactions, transactions, set_category, bank_refresh and
- * savings_accounts over thirteen invented months, March 2030 to March 2031
+ * bank_transactions, transactions, set_category, bank_refresh,
+ * savings_accounts and bank_accounts over thirteen invented months, March 2030 to March 2031
  * (today is 3 March 2031), for three accounts: Joint, Sam and Robin.
  * Every shop, amount and category is made up. */
 
@@ -170,7 +170,7 @@ const SPENDING = MONTHS.flatMap((month, i) =>
 
 // The salaries on the 25th, and the next morning Robin's share to Joint
 // and Joint's step to savings.
-const MOVES = MONTHS.filter((m) => !m.partial).flatMap(({ key }) => [
+const MOVES = MONTHS.filter((m) => !m.partial).flatMap(({ key }, i) => [
   payment(`${key}-pay-robin`, `${key}-25`, null, 2400, "Northwind Ltd", {
     kind: "income",
     account: "Robin",
@@ -189,11 +189,28 @@ const MOVES = MONTHS.filter((m) => !m.partial).flatMap(({ key }) => [
     transfer_account: "Robin",
     account: "Joint",
   }),
-  payment(`${key}-save`, `${key}-26`, "07:05", -300, "To savings", {
-    kind: "transfer",
-    account: "Joint",
-  }),
+  ...[
+    ["save", -SAVED_IN[i]],
+    ["unsave", SAVED_IN[i] - SAVED[i]],
+  ]
+    .filter(([, amount]) => amount)
+    .map(([name, amount]) =>
+      payment(`${key}-${name}`, `${key}-26`, "07:05", amount, "Trip pot", {
+        kind: "transfer",
+        transfer_account: "Trip pot",
+        account: "Joint",
+      }),
+    ),
 ]);
+
+/** The savings sensor's `months`: in, out and net per month, oldest first. */
+export const savingsMonths = () =>
+  MONTHS.map(({ key }, i) => ({
+    month: key,
+    in: SAVED_IN[i],
+    out: SAVED_IN[i] - SAVED[i],
+    net: SAVED[i],
+  }));
 
 const PAYMENTS = [...SPENDING, ...MOVES].sort((a, b) =>
   `${b.date}${b.time ?? ""}`.localeCompare(`${a.date}${a.time ?? ""}`),
@@ -300,6 +317,27 @@ const savingsAccounts = () => ({
   ],
 });
 
+// Which savings account is the goal's; admin only in the bridge.
+const bankAccounts = () => ({
+  banks: [
+    {
+      entry_id: "examplebank",
+      bank: "Example Bank",
+      last_sync: null,
+      accounts: savingsAccounts().accounts.map((a) => ({
+        key: a.id,
+        name: a.name,
+        number: a.number,
+        type: "SVGS",
+        balance: null,
+        currency: "EUR",
+        linked: a.linked,
+        savings_goal: a.id === "save_trip",
+      })),
+    },
+  ],
+});
+
 const COMMANDS = {
   spending_table: spendingTable,
   categories,
@@ -309,6 +347,7 @@ const COMMANDS = {
   set_category: (q) => ({ id: q.transaction_id, category: q.category }),
   bank_refresh: bankRefresh,
   savings_accounts: savingsAccounts,
+  bank_accounts: bankAccounts,
 };
 
 /** The fake bridge's answer to `msg`, or undefined when it isn't one of these. */

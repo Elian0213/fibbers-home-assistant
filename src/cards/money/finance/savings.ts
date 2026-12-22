@@ -1,9 +1,12 @@
 /* ================================================================== *
  * savings — reads `sensor.household_savings` (state: the savings balance)
- * into what the goal, plan and Past cards show. Only reading: every amount
- * is the bridge's own.
+ * into what the goal, plan and Past cards show, and finds the money moved
+ * into and out of savings among the payments.
  * ================================================================== */
+import type { SavingsAccount, TxPageResult } from "../bank-api";
+
 import { isDay, list, numOr, obj, str, type Obj } from "./attrs";
+import { newestFirst } from "./payments";
 
 export interface Payday {
   date: string;
@@ -66,3 +69,97 @@ export function readSavings(state: string, attrs: Obj): Savings | null {
         : null,
   };
 }
+
+// ---- money into and out of savings ----------------------------------------
+
+/** One payment into (positive) or out of savings. */
+export interface SavingsMove {
+  id: string;
+  date: string;
+  amount: number;
+  /** Where it came from or went to. */
+  other: string;
+  /** The savings account. */
+  savings: string;
+}
+
+export interface SavingsTotal {
+  /** "YYYY-MM". */
+  month: string;
+  in: number;
+  out: number;
+}
+
+/**
+ * The accounts the savings balance and its months count: the linked ones
+ * and the goal's (`goal`, its key). Others the household has are left out.
+ */
+export const countedSavings = (
+  accounts: SavingsAccount[],
+  goal: string | undefined,
+): SavingsAccount[] => accounts.filter((a) => a.linked || a.id === goal);
+
+/**
+ * The moves on `counted` in the accounts' payments, newest first. A linked
+ * savings account has payments of its own; another is only seen in the
+ * transfers to it. When a page has more, months it doesn't cover in full are
+ * left out, so every month's total is right.
+ */
+export function savingsMoves(
+  pages: TxPageResult[],
+  counted: SavingsAccount[],
+): SavingsMove[] {
+  const linked = new Set(counted.filter((a) => a.linked).map((a) => a.name));
+  const seen = new Set(counted.filter((a) => !a.linked).map((a) => a.name));
+  const cut = pages
+    .filter((p) => p.has_more)
+    .map((p) => p.transactions.at(-1)?.date.slice(0, 7) ?? "")
+    .reduce((a, b) => (a > b ? a : b), "");
+  return newestFirst(pages.map((p) => p.transactions)).flatMap((tx) => {
+    if (cut && tx.date.slice(0, 7) <= cut) return [];
+    const { id, date } = tx;
+    if (linked.has(tx.account))
+      return [
+        {
+          id,
+          date,
+          amount: tx.amount,
+          other: tx.counterparty || tx.title,
+          savings: tx.account,
+        },
+      ];
+    if (tx.kind === "transfer" && seen.has(tx.transfer_account ?? ""))
+      return [
+        {
+          id,
+          date,
+          amount: -tx.amount,
+          other: tx.account,
+          savings: tx.transfer_account ?? "",
+        },
+      ];
+    return [];
+  });
+}
+
+/** The moves' total per month, in the order of the moves. */
+export function savingsByMonth(moves: SavingsMove[]): SavingsTotal[] {
+  const months = new Map<string, SavingsTotal>();
+  moves.forEach(({ date, amount }) => {
+    const month = date.slice(0, 7);
+    const total = months.get(month) ?? { month, in: 0, out: 0 };
+    if (amount > 0) total.in += amount;
+    else total.out -= amount;
+    months.set(month, total);
+  });
+  return [...months.values()];
+}
+
+/** The savings sensor's `months` that had a move, newest first. */
+export const savingsTotals = (raw: unknown): SavingsTotal[] =>
+  list(raw, (v) => {
+    const m = obj(v);
+    if (!m || !/^\d{4}-\d{2}$/.test(str(m.month))) return null;
+    const total = { month: str(m.month), in: num(m.in), out: num(m.out) };
+    return total.in || total.out ? total : null;
+  }).reverse();

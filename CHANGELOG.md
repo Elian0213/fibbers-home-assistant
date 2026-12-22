@@ -34,6 +34,8 @@ answering one question in words before numbers. Pairs with fibbers-bridge
   (month-strip), `bank-breakdown` (category-list).
 - `fibbers-accounts` shows the balances and the savings; the payments moved to
   `fibbers-transactions` and the payments dialog.
+- The savings tile on `fibbers-accounts` opens the money that went into and out of
+  savings, newest first, with the total per month.
 - "Came in" on `fibbers-month-summary` opens who the money came from.
 - A long dialog can be scrolled with the keyboard.
 - Payments of an account linked through two banks show once in the lists.

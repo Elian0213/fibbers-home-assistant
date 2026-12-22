@@ -117,8 +117,9 @@ account's balance sensor. Without it the cards take every balance sensor of the
 bridge, named after the sensor.
 
 **`fibbers-accounts`**: what is on each account? A tile per account with its
-balance, then the savings; a tile opens that account's payments. `savings`: the
-savings sensor (default `sensor.household_savings`, `false` to leave it out).
+balance, then the savings; a tile opens that account's payments, and the savings
+tile what went in and out per month (for an admin with the payments). `savings`:
+the savings sensor (default `sensor.household_savings`, `false` to leave it out).
 
 **`fibbers-transactions`**: what was paid lately? The newest payments of the
 accounts (`recent_transactions` on each balance sensor), with chips per account,

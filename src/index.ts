@@ -57,6 +57,7 @@ import "./cards/money/dialogs/category";
 import "./cards/money/dialogs/change-category";
 import "./cards/money/dialogs/day";
 import "./cards/money/dialogs/income";
+import "./cards/money/dialogs/savings";
 import "./cards/money/dialogs/month-table";
 import "./cards/money/dialogs/payments";
 import "./cards/money/dialogs/why";

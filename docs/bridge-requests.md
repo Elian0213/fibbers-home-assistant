@@ -53,6 +53,9 @@ open_questions:
 
 - A masked account number on each balance sensor (`account_number: "···4321"`),
   so a tile can show which account it is.
+- Which savings account is the goal's, in `savings_accounts` (`goal: true`). Only
+  `bank_accounts` says so, which is admin only, so anyone else sees the savings per
+  month without the payments.
 - A connection's device is named after its bank, so two connections to one bank
   have the same name. A name with the account holder or a label would tell them
   apart; the card now lists the accounts under each bank instead.

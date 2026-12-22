@@ -2,7 +2,8 @@
  * fibbers-accounts — "What is on each account?" A tile per bank account
  * with its balance, from the bridge's balance sensors; a tile opens the
  * account's payments. Then the savings, from the household savings sensor,
- * with how many savings accounts the bridge knows (savings_accounts).
+ * with how many savings accounts the bridge knows (savings_accounts); its
+ * tile opens the money that went in and out.
  *
  *   type: custom:fibbers-accounts
  *   accounts:              # optional; else every balance sensor
@@ -148,20 +149,25 @@ export class FibbersAccounts extends FinanceCard<AccountsConfig> {
       hl,
       `money.accounts.type.${TYPES.has(type) ? type : "other"}`,
     );
+    return this._button(this._tile(a.name, balance, sub, "plain"), () =>
+      openFinanceDialog(this, "payments", {
+        title: `${a.name}: ${euros(hl, balance)}`,
+        subtitle: t(hl, "money.accounts.payments"),
+        params: { accounts: [a.entity] },
+      }),
+    );
+  }
+
+  private _button(tile: TemplateResult, onTap: () => void): TemplateResult {
     return html`<button
       type="button"
       class="${cx(
         "grid w-full min-w-0 gap-1 rounded-[14px] border border-line bg-card2 p-3.5 text-left",
         pressable({ hover: "bright" }),
       )}"
-      @click=${() =>
-        openFinanceDialog(this, "payments", {
-          title: `${a.name}: ${euros(hl, balance)}`,
-          subtitle: t(hl, "money.accounts.payments"),
-          params: { accounts: [a.entity] },
-        })}
+      @click=${onTap}
     >
-      ${this._tile(a.name, balance, sub, "plain")}
+      ${tile}
     </button>`;
   }
 
@@ -171,14 +177,15 @@ export class FibbersAccounts extends FinanceCard<AccountsConfig> {
     const balance = numOr(hl?.states[id]?.state, null);
     if (!id || balance == null) return nothing;
     const n = this._savingsAccounts.value?.accounts?.length;
-    return html`<li
-      class="grid min-w-0 gap-1 rounded-[14px] border border-line bg-card2 p-3.5"
-    >
-      ${this._tile(
-        t(hl, "money.accounts.savings"),
-        balance,
-        n ? t(hl, "money.accounts.savings_count", { count: n }) : "",
-        "savings",
+    const name = t(hl, "money.accounts.savings");
+    const sub = n ? t(hl, "money.accounts.savings_count", { count: n }) : "";
+    return html`<li>
+      ${this._button(this._tile(name, balance, sub, "savings"), () =>
+        openFinanceDialog(this, "savings", {
+          title: `${name}: ${euros(hl, balance)}`,
+          subtitle: t(hl, "money.moves.title"),
+          params: { entity: id },
+        }),
       )}
     </li>`;
   }
