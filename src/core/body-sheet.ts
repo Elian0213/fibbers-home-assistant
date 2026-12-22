@@ -392,6 +392,7 @@ function build(): void {
   head.className = "head";
   const body = document.createElement("div");
   body.className = "body";
+  body.setAttribute("tabindex", "0"); // so the keyboard can scroll a long body
 
   sheet.append(grab, head, body);
   shadow.append(backdrop, sheet);
