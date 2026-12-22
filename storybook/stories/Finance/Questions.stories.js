@@ -30,6 +30,22 @@ export const Filled = story(QUESTIONS, {
   ),
 });
 
+/** One payment reads as one. */
+export const OnePayment = story(
+  { ...QUESTIONS, count: 1 },
+  {
+    hass: socketHass(() =>
+      Promise.resolve({
+        range: {},
+        total: 5,
+        count: 1,
+        rows: [{ key: { shop: "Corner Kiosk" }, total: 5, count: 1 }],
+      }),
+    ),
+    play: shows("€5 in 1 payment, no category yet."),
+  },
+);
+
 /** Every payment has a category. */
 export const Empty = story(
   { ...QUESTIONS, count: 2 },

@@ -65,7 +65,7 @@ export class FibbersSavingsForecast extends MoneyCard {
       (at.getFullYear() - faster.at.getFullYear()) * 12 +
       at.getMonth() -
       faster.at.getMonth();
-    return `${base} ${t(hl, "finance.forecast_faster", { plan: faster.plan, n: months })}`;
+    return `${base} ${t(hl, "finance.forecast_faster", { plan: faster.plan, count: months })}`;
   }
 
   protected body(m: FinanceModel): TemplateResult {

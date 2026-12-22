@@ -6,7 +6,8 @@
     "not_available": "Niet beschikbaar",
     "minutes_ago": "{n} min geleden",
     "hours_ago": "{n} uur geleden",
-    "days_ago": "{n} dagen geleden",
+    "days_ago": "{count} dagen geleden",
+    "days_ago_one": "1 dag geleden",
     "undo": "Ongedaan"
   },
   "room": {
@@ -278,10 +279,12 @@
     "extra_no": "Nee",
     "milestone_ok": "Top",
     "forecast": "Vooruitblik",
-    "forecast_faster": "Met {plan} lukt dat {n} maanden eerder.",
+    "forecast_faster": "Met {plan} lukt dat {count} maanden eerder.",
+    "forecast_faster_one": "Met {plan} lukt dat 1 maand eerder.",
     "forecast_never": "Met {plan} haal je {name} niet vóór {month}.",
     "budget": "Budget",
-    "days_to_payday": "Nog {n} dagen tot salaris",
+    "days_to_payday": "Nog {count} dagen tot salaris",
+    "days_to_payday_one": "Nog 1 dag tot salaris",
     "fixed_paid": "Vast · betaald",
     "day_budget": "Dagbudget",
     "spent_today": "Vandaag uitgegeven",
@@ -379,7 +382,9 @@
       "carried_over": "Er bleef {amount} over; dat gaat naar de komende {days} dagen: {per_day} per dag tot {date}.",
       "carried_over_one": "Er bleef {amount} over; dat gaat naar morgen: {per_day} tot {date}.",
       "holiday": "{name} komt eraan: {per_day} per dag, {days} dagen lang, tot {date}.",
+      "holiday_one": "Het is {name}: {per_day} voor vandaag, tot {date}.",
       "tight": "Het is krap: {per_day} per dag, {days} dagen lang, tot {date}.",
+      "tight_one": "Het is krap: {per_day} voor vandaag, tot {date}.",
       "carried_over_negative": "Gisteren ging {amount} over het budget, dus de komende {days} dagen delen dat: {per_day} per dag tot {date}.",
       "carried_over_negative_one": "Gisteren ging {amount} over het budget, dus morgen is er minder: {per_day} tot {date}."
     },
@@ -450,13 +455,15 @@
     "bills": {
       "dialog_title": "{amount} voor rekeningen",
       "none": "Geen rekeningen deze periode.",
-      "late": "{days} dagen te laat",
+      "late": "{count} dagen te laat",
+      "late_one": "1 dag te laat",
       "due": "vervalt {date}",
       "paid": "betaald {date}",
       "title": "Welke rekeningen komen eraan?",
       "until": "{amount} tot {date}",
       "all_paid": "Alle rekeningen van deze periode zijn betaald.",
       "all": "Alle {count} rekeningen",
+      "all_one": "1 rekening",
       "filter": {
         "to_pay": "Te betalen",
         "paid": "Betaald",
@@ -572,6 +579,7 @@
       "months": "Per maand · normaal {usual}",
       "no_shops": "Geen betalingen in deze maand.",
       "payments": "{count} betalingen",
+      "payments_one": "1 betaling",
       "unknown": "Deze categorie staat niet in het uitgavenoverzicht."
     },
     "came_in": {
@@ -616,6 +624,7 @@
       "title": "Waar ging het heen?",
       "none": "Er is niets uitgegeven in {month}.",
       "all": "Alle {count} categorieën",
+      "all_one": "1 categorie",
       "fewer": "Alleen de grootste",
       "table": "Tabel per maand",
       "payments": "Alle betalingen"
@@ -635,6 +644,7 @@
       "title": "Wat weet het systeem nog niet?",
       "what": "Wat is “{shop}”?",
       "why": "{amount} in {count} betalingen, nog zonder categorie.",
+      "why_one": "{amount} in 1 betaling, nog zonder categorie.",
       "pick": "Kies een categorie",
       "none": "Niets te vragen: elke betaling van de afgelopen drie maanden heeft een categorie."
     },
@@ -644,6 +654,7 @@
       "payments": "Betalingen",
       "savings": "Sparen",
       "savings_count": "Doelrekening, {count} spaarrekeningen",
+      "savings_count_one": "Doelrekening, 1 spaarrekening",
       "type": {
         "CACC": "Betaalrekening",
         "SVGS": "Spaarrekening",
@@ -670,7 +681,8 @@
       "reading": "Ophalen…",
       "result": {
         "read": "zojuist opgehaald.",
-        "skipped_hourly_limit": "minder dan een uur geleden opgehaald. Probeer het over {minutes} minuten opnieuw.",
+        "skipped_hourly_limit": "minder dan een uur geleden opgehaald. Probeer het over {count} minuten opnieuw.",
+        "skipped_hourly_limit_one": "minder dan een uur geleden opgehaald. Probeer het over 1 minuut opnieuw.",
         "refused": "de bank weigerde: vandaag geen keer meer over.",
         "error": "het ophalen mislukte."
       }

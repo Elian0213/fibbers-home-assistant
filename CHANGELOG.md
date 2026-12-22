@@ -40,6 +40,7 @@ answering one question in words before numbers. Pairs with fibbers-bridge
 - `fibbers-next-steps` words the bridge's `save_this_period` advice and leaves out
   advice it has no words for. `fibbers-goal` and `fibbers-transfer-plan` show what
   this period still has to save next to the paydays after it.
+- Counted texts have a singular in English and Dutch: "1 payment", "1 day late".
 - Finance cards fill the section they are in; a page gets its layout from its
   sections.
 

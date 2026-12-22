@@ -70,7 +70,7 @@ export class FibbersFinanceBills extends DialogBody {
     const day = date(hl, b.paidOn ?? b.date);
     const unseen = notSeen(b, today);
     const when = {
-      late: () => t(hl, "money.bills.late", { days: b.daysLate }),
+      late: () => t(hl, "money.bills.late", { count: b.daysLate }),
       paid: () => t(hl, "money.bills.paid", { date: day }),
       open: () =>
         t(hl, unseen ? "money.bills.not_seen" : "money.bills.due", {

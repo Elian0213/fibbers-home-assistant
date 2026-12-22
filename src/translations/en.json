@@ -6,7 +6,8 @@
     "not_available": "Not available",
     "minutes_ago": "{n} min ago",
     "hours_ago": "{n} hr ago",
-    "days_ago": "{n} d ago",
+    "days_ago": "{count} d ago",
+    "days_ago_one": "1 d ago",
     "undo": "Undo"
   },
   "room": {
@@ -278,10 +279,12 @@
     "extra_no": "No",
     "milestone_ok": "Great",
     "forecast": "Forecast",
-    "forecast_faster": "On {plan} that is {n} months sooner.",
+    "forecast_faster": "On {plan} that is {count} months sooner.",
+    "forecast_faster_one": "On {plan} that is 1 month sooner.",
     "forecast_never": "On {plan} you won't reach {name} before {month}.",
     "budget": "Budget",
-    "days_to_payday": "{n} days to payday",
+    "days_to_payday": "{count} days to payday",
+    "days_to_payday_one": "1 day to payday",
     "fixed_paid": "Fixed · paid",
     "day_budget": "Day budget",
     "spent_today": "Spent today",
@@ -379,7 +382,9 @@
       "carried_over": "{amount} was left over and is shared over the coming {days} days: {per_day} a day until {date}.",
       "carried_over_one": "{amount} was left over and goes to tomorrow: {per_day} until {date}.",
       "holiday": "{name} is coming up: {per_day} a day for {days} days, until {date}.",
+      "holiday_one": "It is {name}: {per_day} for today, until {date}.",
       "tight": "Money is tight: {per_day} a day for {days} days, until {date}.",
+      "tight_one": "Money is tight: {per_day} for today, until {date}.",
       "carried_over_negative": "Yesterday went {amount} over, so the coming {days} days share that: {per_day} a day until {date}.",
       "carried_over_negative_one": "Yesterday went {amount} over, so tomorrow has less: {per_day} until {date}."
     },
@@ -450,13 +455,15 @@
     "bills": {
       "dialog_title": "{amount} for bills",
       "none": "No bills this period.",
-      "late": "{days} days late",
+      "late": "{count} days late",
+      "late_one": "1 day late",
       "due": "due {date}",
       "paid": "paid {date}",
       "title": "Which bills are coming?",
       "until": "{amount} until {date}",
       "all_paid": "Every bill of this period is paid.",
       "all": "All {count} bills",
+      "all_one": "1 bill",
       "filter": {
         "to_pay": "To pay",
         "paid": "Paid",
@@ -572,6 +579,7 @@
       "months": "Month by month · usually {usual}",
       "no_shops": "No payments in this month.",
       "payments": "{count} payments",
+      "payments_one": "1 payment",
       "unknown": "This category is not in the spending table."
     },
     "came_in": {
@@ -616,6 +624,7 @@
       "title": "Where did it go?",
       "none": "Nothing was spent in {month}.",
       "all": "All {count} categories",
+      "all_one": "1 category",
       "fewer": "Only the largest",
       "table": "Month-by-month table",
       "payments": "All payments"
@@ -635,6 +644,7 @@
       "title": "What does the system not know yet?",
       "what": "What is “{shop}”?",
       "why": "{amount} in {count} payments, no category yet.",
+      "why_one": "{amount} in 1 payment, no category yet.",
       "pick": "Pick a category",
       "none": "Nothing to ask: every payment of the last three months has a category."
     },
@@ -644,6 +654,7 @@
       "payments": "Payments",
       "savings": "Savings",
       "savings_count": "Goal account, {count} savings accounts",
+      "savings_count_one": "Goal account, 1 savings account",
       "type": {
         "CACC": "Current account",
         "SVGS": "Savings account",
@@ -670,7 +681,8 @@
       "reading": "Reading…",
       "result": {
         "read": "read just now.",
-        "skipped_hourly_limit": "read less than an hour ago. Try again in {minutes} minutes.",
+        "skipped_hourly_limit": "read less than an hour ago. Try again in {count} minutes.",
+        "skipped_hourly_limit_one": "read less than an hour ago. Try again in 1 minute.",
         "refused": "the bank refused: no reads left today.",
         "error": "the read failed."
       }

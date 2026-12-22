@@ -114,7 +114,7 @@ export class FibbersBankStatus extends FinanceCard<BankStatusConfig> {
       r.status === "error"
         ? (r.message ?? t(hl, "money.status.result.error"))
         : t(hl, `money.status.result.${r.status}`, {
-            minutes: r.retry_in_min ?? "",
+            count: r.retry_in_min ?? "",
           });
     return `${r.title}: ${text}`;
   }

@@ -103,7 +103,7 @@ export class FibbersBills extends FinanceCard {
     let status = "";
     if (b.status === "late") {
       tone = "over";
-      status = t(hl, "money.bills.late", { days: b.daysLate });
+      status = t(hl, "money.bills.late", { count: b.daysLate });
     } else if (notSeen(b, today)) {
       tone = "reserved";
       status = t(hl, "money.bills.not_seen_short");
