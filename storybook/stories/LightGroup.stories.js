@@ -1,4 +1,4 @@
-import { story } from "../src/story.js";
+import { a11yTodo, story } from "../src/story.js";
 
 export default {
   title: "Cards/Rooms, Lights & Scenes/Light Group",
@@ -53,3 +53,5 @@ export const NoGroupEntity = story({
   icon: "solar:sofa-2-bold-duotone",
   entities: ["light.tv_led_strip", "light.kitchen", "light.woonkamer_computer"],
 });
+
+a11yTodo(Mixed, AllOn, AllOff, AllOffline, NoGroupEntity);

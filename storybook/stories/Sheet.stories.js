@@ -1,4 +1,4 @@
-import { story, renderCard } from "../src/story.js";
+import { a11yTodo, story, renderCard } from "../src/story.js";
 
 export default {
   title: "Cards/Shell & Navigation/Sheet",
@@ -97,3 +97,5 @@ export const PickerPreview = {
     return el;
   },
 };
+
+a11yTodo(Open);

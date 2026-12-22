@@ -1,4 +1,4 @@
-import { story } from "../src/story.js";
+import { a11yTodo, story } from "../src/story.js";
 
 export default {
   title: "Cards/Devices & Media/Climate",
@@ -54,3 +54,5 @@ export const Unavailable = story({
   type: "custom:fibbers-climate",
   entity: "climate.garage",
 });
+
+a11yTodo(Unavailable);

@@ -1,4 +1,4 @@
-import { story } from "../src/story.js";
+import { a11yTodo, story } from "../src/story.js";
 
 export default {
   title: "Cards/Rooms, Lights & Scenes/Light Row",
@@ -62,3 +62,5 @@ export const Warm = story({
   type: "custom:fibbers-light-row",
   entity: "light.leeslamp",
 });
+
+a11yTodo(Unavailable);

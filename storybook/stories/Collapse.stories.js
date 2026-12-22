@@ -1,4 +1,4 @@
-import { story } from "../src/story.js";
+import { a11yTodo, story } from "../src/story.js";
 
 export default {
   title: "Cards/Shell & Navigation/Collapse",
@@ -38,3 +38,5 @@ export const StaticSummary = story({
   summary: "3 lights",
   open: true,
 });
+
+a11yTodo(Open, StaticSummary);

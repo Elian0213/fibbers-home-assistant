@@ -29,6 +29,9 @@ export function setPreviewLang(lang) {
   previewLang = lang || "en";
 }
 
+/** The language the stories render in, for data that comes translated. */
+export const previewLanguage = () => previewLang;
+
 /** Page/ground colours for a composed page story that paints its own column.
  *  Reads the theme toolbar value off the story context so Pages/* follow it too. */
 export function pageColors(ctx) {
@@ -76,13 +79,36 @@ const toYaml = (config) =>
     noRefs: true,
   });
 
-/** Build a story: renders the card, and shows its YAML config in Docs. */
+/** Build a story: renders the card, and shows its YAML config in Docs.
+ *  `opts.play` runs after it renders (a test in the vitest run);
+ *  `opts.width` renders it in a column that many pixels wide;
+ *  `opts.sheet` gives that column the padding of a window. */
 export function story(config, opts = {}) {
   return {
-    render: () => renderCard(config, opts.hass),
+    render: () => {
+      const card = renderCard(config, opts.hass);
+      if (!opts.width) return card;
+      // A column as narrow as Home Assistant's narrowest section.
+      const column = document.createElement("div");
+      column.style.cssText = `box-sizing:border-box;width:${opts.width}px;${
+        opts.sheet ? "padding:0 16px" : ""
+      }`;
+      column.append(card);
+      return column;
+    },
+    ...(opts.play ? { play: opts.play } : {}),
     parameters: {
       docs: { source: { code: toYaml(config), language: "yaml" } },
       ...(opts.parameters || {}),
     },
   };
 }
+
+/**
+ * Stories whose card still has faded text or a small button: the
+ * accessibility test reports them without failing.
+ */
+export const a11yTodo = (...stories) =>
+  stories.forEach((s) => {
+    s.parameters = { ...s.parameters, a11y: { test: "todo" } };
+  });

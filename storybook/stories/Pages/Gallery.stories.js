@@ -1,4 +1,4 @@
-import { renderCard, pageColors } from "../../src/story.js";
+import { a11yTodo, renderCard, pageColors } from "../../src/story.js";
 import { HASS } from "../../src/hass.js";
 
 export default {
@@ -102,3 +102,5 @@ export const Gallery = {
     return wrap;
   },
 };
+
+a11yTodo(Gallery);

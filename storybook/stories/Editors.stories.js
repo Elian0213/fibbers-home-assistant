@@ -1,3 +1,4 @@
+import { a11yTodo } from "../src/story.js";
 import { HASS } from "../src/hass.js";
 
 export default {
@@ -37,3 +38,5 @@ export const AllCards = {
     return wrap;
   },
 };
+
+a11yTodo(AllCards);

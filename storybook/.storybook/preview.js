@@ -6,12 +6,18 @@ import { setPreviewDark, setPreviewLang } from "../src/story.js";
 const preview = {
   parameters: {
     // The Vitest addon runs axe on every story and fails the run on violations.
-    // Keep the dark theme's known muted-text contrast trade-off out of the gate
-    // (documented in docs/accessibility.md); names, roles, aria, nesting stay
-    // enforced.
     a11y: {
       test: "error",
-      config: { rules: [{ id: "color-contrast", enabled: false }] },
+      options: {
+        runOnly: [
+          "wcag2a",
+          "wcag2aa",
+          "wcag21a",
+          "wcag21aa",
+          "wcag22aa",
+          "best-practice",
+        ],
+      },
     },
     layout: "centered",
     // stories are config-driven (each is a fixed YAML), so there are no args/controls
@@ -162,7 +168,8 @@ const preview = {
   ],
 
   initialGlobals: {
-    theme: "dark",
+    // STORYBOOK_THEME=light runs the tests in light.
+    theme: import.meta.env.STORYBOOK_THEME === "light" ? "light" : "dark",
     language: "en",
     frame: "phone",
   },

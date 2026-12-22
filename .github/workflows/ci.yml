@@ -34,6 +34,10 @@ jobs:
 
   storybook:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        theme: [dark, light]
     steps:
       - uses: actions/checkout@v4
       # the stories import the built bundle
@@ -58,4 +62,6 @@ jobs:
       # storybook/.storybook/preview.js (parameters.a11y.test = "error").
       - name: Story smoke + a11y tests
         working-directory: storybook
+        env:
+          STORYBOOK_THEME: ${{ matrix.theme }}
         run: npm run test-storybook

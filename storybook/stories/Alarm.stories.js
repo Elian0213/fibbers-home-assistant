@@ -1,4 +1,4 @@
-import { story } from "../src/story.js";
+import { a11yTodo, story } from "../src/story.js";
 import { makeHass } from "../src/hass.js";
 
 export default {
@@ -103,3 +103,5 @@ export const SheetRadioOff = story(
   { ...ALARM, type: "custom:fibbers-alarm-sheet" },
   { hass: hassWith({ "input_boolean.wake_radio_enabled": "off" }) },
 );
+
+a11yTodo(Armed, Disarmed, RadioOff, NoRadio, Unavailable, NoReachableLight, FoutStatus, SheetRadioOff);

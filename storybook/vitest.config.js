@@ -17,7 +17,8 @@ export default defineConfig({
     name: "storybook",
     browser: {
       enabled: true,
-      provider: playwright(),
+      // Without it axe measures a window halfway through its fade.
+      provider: playwright({ contextOptions: { reducedMotion: "reduce" } }),
       headless: true,
       instances: [{ browser: "chromium" }],
     },
