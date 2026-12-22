@@ -9,7 +9,12 @@ import { html, nothing, type TemplateResult } from "lit";
 import { t } from "@shared/i18n";
 import { cx, pressable } from "@shared/variants";
 
-import type { TxItem, TxKind, UsualFlag } from "../bank-api";
+import {
+  isUnauthorized,
+  type TxItem,
+  type TxKind,
+  type UsualFlag,
+} from "../bank-api";
 import { date as shortDate, signedEuros } from "./format";
 
 /**
@@ -50,6 +55,14 @@ export const cardTitle = (
     <h2 class="m-0 text-[17px] font-bold text-ink">${text}</h2>
     ${right}
   </div>`;
+
+/** The heading of a section inside a dialog. */
+export const sectionTitle = (text: string): TemplateResult =>
+  html`<h3 class="m-0 text-[15px] font-semibold text-ink">${text}</h3>`;
+
+/** A line of words where a section has no rows. */
+export const sectionNote = (text: string): TemplateResult =>
+  html`<p class="m-0 py-2 text-[14px] text-ink2">${text}</p>`;
 
 /** A small coloured pill: a verdict or a status word. */
 export const pill = (text: string, tone: Tone): TemplateResult =>
@@ -244,6 +257,17 @@ export const loadingState = (hl: unknown, height: number): TemplateResult =>
     <div class="h-10 w-3/5 animate-pulse rounded-md bg-card2"></div>
     <div class="h-4 w-4/5 animate-pulse rounded-md bg-card2"></div>
   </div>`;
+
+/** Why a section has no data: only an admin may ask, an error, or loading. */
+export function sectionState(
+  hl: unknown,
+  error: Error | undefined,
+): TemplateResult {
+  if (!error) return sectionNote(t(hl, "money.state.loading"));
+  return sectionNote(
+    isUnauthorized(error) ? t(hl, "money.state.admin_only") : error.message,
+  );
+}
 
 /** Nothing to show yet, said in words. */
 export const emptyState = (text: string, height: number): TemplateResult =>

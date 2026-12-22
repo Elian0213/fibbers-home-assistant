@@ -9,11 +9,17 @@ import { customElement } from "lit/decorators.js";
 
 import { t } from "@shared/i18n";
 
-import { isUnauthorized } from "../bank-api";
 import { DialogBody } from "../finance/dialog-body";
 import type { FinanceCardConfig } from "../finance/finance-card";
 import { euros } from "../finance/format";
-import { listRow, usualTone, usualWord } from "../finance/parts";
+import {
+  listRow,
+  sectionNote,
+  sectionState,
+  sectionTitle,
+  usualTone,
+  usualWord,
+} from "../finance/parts";
 import { columnName } from "../finance/past-card";
 import {
   categoryMonths,
@@ -76,17 +82,14 @@ export class FibbersFinanceCategory extends DialogBody<CategoryDialogConfig> {
         .reverse();
       if (!months.length) return this.empty(t(hl, "money.category.unknown"));
       return html`<section class="grid gap-1">
-          <h3 class="m-0 text-[15px] font-semibold text-ink">
-            ${t(hl, "money.category.shops")}
-          </h3>
-          ${this._shopList()}
+          ${sectionTitle(t(hl, "money.category.shops"))} ${this._shopList()}
         </section>
         <section class="grid gap-1">
-          <h3 class="m-0 text-[15px] font-semibold text-ink">
-            ${t(hl, "money.category.months", {
+          ${sectionTitle(
+            t(hl, "money.category.months", {
               usual: euros(hl, months[0].average),
-            })}
-          </h3>
+            }),
+          )}
           <div>
             ${this.paged(months, (c) =>
               listRow(
@@ -104,24 +107,18 @@ export class FibbersFinanceCategory extends DialogBody<CategoryDialogConfig> {
   private _shopList(): TemplateResult {
     const hl = this.hass;
     const q = this._shops;
-    const note = (text: string): TemplateResult =>
-      html`<p class="m-0 py-2 text-[14px] text-ink2">${text}</p>`;
-    if (q.value) {
-      if (!q.value.rows.length) return note(t(hl, "money.category.no_shops"));
-      return html`<div>
-        ${q.value.rows.map((r) =>
-          listRow(
-            r.key.shop ?? "",
-            euros(hl, r.total),
-            "plain",
-            t(hl, "money.category.payments", { count: r.count }),
-          ),
-        )}
-      </div>`;
-    }
-    if (q.error && isUnauthorized(q.error))
-      return note(t(hl, "money.state.admin_only"));
-    if (q.error) return note(q.error.message);
-    return note(t(hl, "money.state.loading"));
+    if (!q.value) return sectionState(hl, q.error);
+    if (!q.value.rows.length)
+      return sectionNote(t(hl, "money.category.no_shops"));
+    return html`<div>
+      ${q.value.rows.map((r) =>
+        listRow(
+          r.key.shop ?? "",
+          euros(hl, r.total),
+          "plain",
+          t(hl, "money.category.payments", { count: r.count }),
+        ),
+      )}
+    </div>`;
   }
 }
