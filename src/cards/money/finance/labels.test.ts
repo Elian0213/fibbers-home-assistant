@@ -5,6 +5,7 @@ import {
   categoryIcon,
   categoryLabel,
   formatParams,
+  hasMessage,
   messages,
   messageText,
   readable,
@@ -70,6 +71,31 @@ describe("messages", () => {
     expect(messageText("en", "explanation", m)).toBe("Brand new reason");
     messageText("en", "explanation", m);
     expect(warn).toHaveBeenCalledTimes(1);
+  });
+
+  test("tells a known key from one this version has no words for", () => {
+    const has = (key: string) => hasMessage("en", "advice", { key }, "title");
+    expect(has("save_this_period")).toBe(true);
+    expect(has("brand_new_advice")).toBe(false);
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  test("saving this period reads apart from saving on payday", () => {
+    const m = {
+      key: "save_this_period",
+      params: { amount: 150, date: "2031-12-24" },
+    };
+    expect(messageText("en", "advice", m, "title")).toBe(
+      "Move €150 to savings this period",
+    );
+    expect(messageText("nl", "advice", m, "line")).toContain("24 dec");
+  });
+
+  test("every allowance the bridge names has words", () => {
+    ["zorgtoeslag", "kindgebonden_budget", "voorlopige_teruggaaf"].forEach(
+      (key) => messageText("en", "allowance", { key }),
+    );
+    expect(warn).not.toHaveBeenCalled();
   });
 
   test("only {key} objects are kept", () => {

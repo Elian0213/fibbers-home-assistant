@@ -37,6 +37,9 @@ answering one question in words before numbers. Pairs with fibbers-bridge
 - "Came in" on `fibbers-month-summary` opens who the money came from.
 - A long dialog can be scrolled with the keyboard.
 - Payments of an account linked through two banks show once in the lists.
+- `fibbers-next-steps` words the bridge's `save_this_period` advice and leaves out
+  advice it has no words for. `fibbers-goal` and `fibbers-transfer-plan` show what
+  this period still has to save next to the paydays after it.
 - Finance cards fill the section they are in; a page gets its layout from its
   sections.
 

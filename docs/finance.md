@@ -41,8 +41,8 @@ opens its own dialog. `sensor.household_day_budget`. Old names:
 `fibbers-day-budget`, `fibbers-week-budget`.
 
 **`fibbers-next-steps`**: what should we do next? Two or three steps, the most
-money at stake first. `sensor.household_money_health`. Old name:
-`fibbers-money-health`.
+money at stake first; advice the card has no words for is left out.
+`sensor.household_money_health`. Old name: `fibbers-money-health`.
 
 **`fibbers-goal`**: are we on track for the goal? What is saved, by when, and
 whether the pace gets there. `sensor.household_savings`. Old name:
@@ -61,8 +61,9 @@ that doesn't report `period_flow`).
 
 ### Plan
 
-**`fibbers-transfer-plan`**: when do we move how much? A transfer to savings on
-each payday until the goal date, the next one marked. `sensor.household_savings`.
+**`fibbers-transfer-plan`**: when do we move how much? What this period still has
+to save, then a transfer on each payday until the goal date, the next one marked.
+`sensor.household_savings`.
 
 **`fibbers-period-math`**: what does a normal pay period leave? Comes in, bills,
 savings and free for the next one (the day budget's `next_period`).

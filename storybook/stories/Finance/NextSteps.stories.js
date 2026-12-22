@@ -1,5 +1,7 @@
+import { expect } from "storybook/test";
+
 import { householdHass, moneyHealthAttrs } from "../../src/household.js";
-import { shows } from "../../src/shows.js";
+import { deepText, shows } from "../../src/shows.js";
 import { story } from "../../src/story.js";
 
 export default {
@@ -26,6 +28,49 @@ export const Filled = story(STEPS, {
     "Add €1,092 for the bills",
     "Spend at most €29 a day",
   ),
+});
+
+/** This period's share for the goal comes before the next payday's. */
+export const SaveThisPeriod = story(STEPS, {
+  hass: householdHass({
+    [ID]: [
+      "almost",
+      {
+        ...moneyHealthAttrs(),
+        advice: [
+          {
+            key: "save_this_period",
+            params: { amount: 380, date: "2031-03-07" },
+          },
+          {
+            key: "save_on_payday",
+            params: { amount: 760, date: "2031-03-21" },
+          },
+        ],
+      },
+    ],
+  }),
+  play: shows("Move €380 to savings this period", "7 Mar", "Move €760"),
+});
+
+/** Advice from a newer bridge that this version has no words for is left out. */
+export const UnknownAdvice = story(STEPS, {
+  hass: householdHass({
+    [ID]: [
+      "almost",
+      {
+        ...moneyHealthAttrs(),
+        advice: [
+          { key: "brand_new_advice", params: {} },
+          { key: "max_per_day", params: { amount: 29, date: "2031-03-20" } },
+        ],
+      },
+    ],
+  }),
+  play: async (ctx) => {
+    await shows("Spend at most €29 a day")(ctx);
+    await expect(deepText(ctx.canvasElement)).not.toMatch(/brand.new/i);
+  },
 });
 
 /** Loading. */

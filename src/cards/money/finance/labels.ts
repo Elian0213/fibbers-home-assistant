@@ -76,6 +76,20 @@ export function formatParams(
   return out;
 }
 
+const messagePath = (group: MessageGroup, key: string, part?: string): string =>
+  `money.${group}.${key}${part ? `.${part}` : ""}`;
+
+/** Whether this version has words for a message; a newer bridge can send more. */
+export function hasMessage(
+  hl: unknown,
+  group: MessageGroup,
+  { key }: Message,
+  part?: string,
+): boolean {
+  const path = messagePath(group, key, part);
+  return t(hl, path) !== path;
+}
+
 /**
  * The sentence for a bridge message, e.g. an explanation key. `part` picks
  * a sub-string of a message with several (an advice's "title" or "line").
@@ -86,7 +100,7 @@ export function messageText(
   { key, params }: Message,
   part?: string,
 ): string {
-  const path = `money.${group}.${key}${part ? `.${part}` : ""}`;
+  const path = messagePath(group, key, part);
   // A negative amount is money that went over: its own sentence, the
   // amount without its sign.
   const amount = Number(params?.amount);

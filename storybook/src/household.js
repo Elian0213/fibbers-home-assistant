@@ -127,6 +127,7 @@ export function savingsAttrs({ behind = true, goal = true } = {}) {
     goal: goal ? 12000 : null,
     goal_date: goal ? "2031-09-30" : null,
     progress_pct: 62,
+    needed_this_period: 380,
     needed_per_payday: 760,
     paydays_left: 6,
     paydays_remaining: [

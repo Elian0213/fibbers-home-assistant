@@ -15,6 +15,9 @@ export interface Goal {
   date: string;
   /** 0 … 100. */
   progressPct: number;
+  /** Still to save before the next payday; 0 from a bridge without it. */
+  neededThisPeriod: number;
+  /** What each payday after this period adds. */
   neededPerPayday: number;
   paydaysLeft: number;
   paydays: Payday[];
@@ -53,6 +56,7 @@ export function readSavings(state: string, attrs: Obj): Savings | null {
             amount,
             date: str(attrs.goal_date),
             progressPct: Math.min(100, Math.max(0, num(attrs.progress_pct))),
+            neededThisPeriod: num(attrs.needed_this_period),
             neededPerPayday: num(attrs.needed_per_payday),
             paydaysLeft: num(attrs.paydays_left),
             paydays: list(attrs.paydays_remaining, payday),

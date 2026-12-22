@@ -429,6 +429,9 @@
       "no_goal": "No savings goal is set yet.",
       "saved": "Saved so far",
       "plan": "Move {amount} on each of the {count} paydays until {date} to reach it.",
+      "plan_one": "Move {amount} on the one payday left until {date} to reach it.",
+      "plan_now": "Move {now} this period and {amount} on each of the {count} paydays until {date} to reach it.",
+      "plan_now_one": "Move {now} this period and {amount} on the one payday left until {date} to reach it.",
       "pace_short": "At the current pace we won't make it in time.",
       "pace_ok": "At the current pace we get there in time."
     },
@@ -471,6 +474,10 @@
       "none": "Nothing needs doing right now."
     },
     "advice": {
+      "save_this_period": {
+        "title": "Move {amount} to savings this period",
+        "line": "On {date}. The day budget already leaves it out."
+      },
       "save_on_payday": {
         "title": "Move {amount} to savings",
         "line": "On payday, {date}, to stay on track for the goal."
@@ -499,8 +506,8 @@
       "zorgtoeslag": "Care allowance",
       "huurtoeslag": "Rent allowance",
       "kinderopvangtoeslag": "Childcare allowance",
-      "kindgebonden budget": "Child budget",
-      "voorlopige teruggaaf": "Tax refund",
+      "kindgebonden_budget": "Child budget",
+      "voorlopige_teruggaaf": "Tax refund",
       "toeslag": "Allowance"
     },
     "transfers": {
@@ -508,6 +515,7 @@
       "hint": "What the goal needs per payday",
       "move": "Move {amount}",
       "next": "Next",
+      "now": "Now",
       "from": "{day}, from {person}'s pay",
       "last": "The last one before the goal date",
       "none": "No paydays are left before the goal date."

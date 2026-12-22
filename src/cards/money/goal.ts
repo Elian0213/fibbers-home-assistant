@@ -154,7 +154,9 @@ export class FibbersGoal extends FinanceCard<GoalConfig> {
   // How far the pace falls short is said in words; the pill carries it.
   private _fullView(balance: number, goal: Goal): TemplateResult {
     const hl = this.hass;
-    const plan = t(hl, "money.goal.plan", {
+    const now = goal.neededThisPeriod;
+    const plan = t(hl, now > 0 ? "money.goal.plan_now" : "money.goal.plan", {
+      now: euros(hl, now),
       amount: euros(hl, goal.neededPerPayday),
       count: goal.paydaysLeft,
       date: fullDate(hl, goal.date),

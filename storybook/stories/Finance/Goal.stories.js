@@ -66,7 +66,7 @@ export const Full = story(FULL, {
   play: shows(
     "Saved so far",
     "€7,450",
-    "Move €760 on each of the 6 paydays until",
+    "Move €380 this period and €760 on each of the 6 paydays until",
     "won't make it in time",
   ),
 });

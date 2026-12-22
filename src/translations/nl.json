@@ -429,6 +429,9 @@
       "no_goal": "Er is nog geen spaardoel ingesteld.",
       "saved": "Tot nu toe gespaard",
       "plan": "Zet op elk van de {count} betaaldagen tot {date} {amount} opzij om het te halen.",
+      "plan_one": "Zet op de laatste betaaldag tot {date} {amount} opzij om het te halen.",
+      "plan_now": "Zet deze periode {now} opzij, en op elk van de {count} betaaldagen tot {date} {amount}, om het te halen.",
+      "plan_now_one": "Zet deze periode {now} opzij, en op de laatste betaaldag tot {date} {amount}, om het te halen.",
       "pace_short": "In het huidige tempo halen we het niet op tijd.",
       "pace_ok": "In het huidige tempo halen we het op tijd."
     },
@@ -471,6 +474,10 @@
       "none": "Er hoeft nu niets te gebeuren."
     },
     "advice": {
+      "save_this_period": {
+        "title": "Zet deze periode {amount} op de spaarrekening",
+        "line": "Op {date}. Het dagbudget telt dit al niet mee."
+      },
       "save_on_payday": {
         "title": "Zet {amount} op de spaarrekening",
         "line": "Op de betaaldag, {date}, om op schema te blijven."
@@ -499,8 +506,8 @@
       "zorgtoeslag": "Zorgtoeslag",
       "huurtoeslag": "Huurtoeslag",
       "kinderopvangtoeslag": "Kinderopvangtoeslag",
-      "kindgebonden budget": "Kindgebonden budget",
-      "voorlopige teruggaaf": "Voorlopige teruggaaf",
+      "kindgebonden_budget": "Kindgebonden budget",
+      "voorlopige_teruggaaf": "Voorlopige teruggaaf",
       "toeslag": "Toeslag"
     },
     "transfers": {
@@ -508,6 +515,7 @@
       "hint": "Wat het doel per betaaldag vraagt",
       "move": "Zet {amount} opzij",
       "next": "Volgende",
+      "now": "Nu",
       "from": "{day}, van het salaris van {person}",
       "last": "De laatste voor de doeldatum",
       "none": "Er zijn geen betaaldagen meer voor de doeldatum."
