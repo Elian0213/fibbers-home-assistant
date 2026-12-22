@@ -2,8 +2,7 @@
  * fibbers-weather-sheet — the body of the weather detail sheet (opened by
  * fibbers-weather via openModal, in the shared sheet chrome). Shows the current
  * conditions with feels-like / humidity / wind / pressure / sun times, an hourly
- * strip, and a multi-day list. Subscribes to weather/subscribe_forecast for both
- * the daily and hourly feeds. Not a picker card — defined here and imported for
+ * strip, and a multi-day list. Not a picker card — defined here and imported for
  * its side effect from fibbers-weather.
  * ================================================================== */
 import {
@@ -35,6 +34,7 @@ import {
   round,
   dayName,
   hourLabel,
+  ForecastFeed,
   type Forecast,
 } from "./weather-util";
 
@@ -50,13 +50,7 @@ export class FibbersWeatherSheet extends LitElement implements LovelaceCard {
 
   @state() private config!: WeatherConfig;
 
-  @state() private _daily: Forecast[] = [];
-
-  @state() private _hourly: Forecast[] = [];
-
-  private _subFor?: string | null;
-
-  private _unsubs: (() => void)[] = [];
+  private _feed = new ForecastFeed(this, ["daily", "hourly"]);
 
   static styles = [
     twSheet,
@@ -85,63 +79,7 @@ export class FibbersWeatherSheet extends LitElement implements LovelaceCard {
 
   /** On each hass push, (re)subscribe to the daily + hourly forecast feeds. */
   updated(changed: PropertyValues): void {
-    if (changed.has("hass")) this._maybeSubscribe();
-  }
-
-  private _maybeSubscribe(): void {
-    const id = this.config && this.config.entity;
-    if (!id || this._subFor === id) return;
-    const conn = this.hass && this.hass.connection;
-    if (!conn || !conn.subscribeMessage) return;
-    this._unsubAll();
-    this._subFor = id;
-    this._subscribe(conn, id, "daily", (f) => {
-      this._daily = f;
-    });
-    this._subscribe(conn, id, "hourly", (f) => {
-      this._hourly = f;
-    });
-  }
-
-  private _subscribe(
-    conn: NonNullable<HomeAssistant["connection"]>,
-    id: string,
-    forecastType: "daily" | "hourly",
-    apply: (f: Forecast[]) => void,
-  ): void {
-    conn
-      .subscribeMessage(
-        (msg: { forecast?: Forecast[] } | undefined) =>
-          apply((msg && msg.forecast) || []),
-        {
-          type: "weather/subscribe_forecast",
-          entity_id: id,
-          forecast_type: forecastType,
-        },
-      )
-      .then((unsub) => {
-        if (!this.isConnected || this._subFor !== id) {
-          unsub();
-          return;
-        }
-        this._unsubs.push(unsub);
-      })
-      .catch(() => {
-        // let a later hass update retry (the tile card does the same)
-        if (this._subFor === id) this._subFor = null;
-      });
-  }
-
-  private _unsubAll(): void {
-    this._unsubs.forEach((u) => u());
-    this._unsubs = [];
-  }
-
-  /** Tear down the forecast subscriptions when the sheet closes. */
-  disconnectedCallback(): void {
-    super.disconnectedCallback();
-    this._unsubAll();
-    this._subFor = null;
+    if (changed.has("hass")) this._feed.sync(this.hass, this.config?.entity);
   }
 
   // --- render helpers ------------------------------------------------
@@ -304,8 +242,8 @@ export class FibbersWeatherSheet extends LitElement implements LovelaceCard {
     if (!st) return unavailNotice(hl);
     const a = st.attributes || {};
     const metrics = this._metrics(a, hl, lang);
-    const hourly = this._hourly.slice(0, 24);
-    const daily = this._daily.slice(0, 7);
+    const hourly = (this._feed.data.hourly || []).slice(0, 24);
+    const daily = (this._feed.data.daily || []).slice(0, 7);
     return html`<div class="flex flex-col gap-4">
       ${this._renderCurrent(st, a, hl)}
       ${
