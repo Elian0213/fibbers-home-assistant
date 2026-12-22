@@ -1,14 +1,14 @@
 /* ================================================================== *
  * fibbers-insights — "How is it going?" The day budget sensor's
- * `insights`: the last seven full days against a usual day, what goes well
- * and what to watch. The bridge picks the lines and their order; each
- * opens the window or page behind it.
+ * `insights`: how far over or under plan the spending is since payday, the
+ * last days, what goes well and what to watch. The bridge picks the lines
+ * and their order; each opens the window or page behind it.
  * ================================================================== */
 import { html, type TemplateResult } from "lit";
 import { customElement } from "lit/decorators.js";
 
 import { formEditor } from "@core/editor";
-import { runAction, type ActionConfig } from "@shared/actions";
+import type { ActionConfig } from "@shared/actions";
 import { t } from "@shared/i18n";
 import { cx, pressable } from "@shared/variants";
 import type { LovelaceCardEditor } from "@/types/home-assistant";
@@ -27,15 +27,17 @@ import {
 } from "./finance/format";
 import { icon, type IconName } from "./finance/icons";
 import {
-  underUsual,
+  verdict,
+  VERDICT_TONE,
   type InsightLine,
-  type Insights,
   type PastDay,
+  type Plan,
 } from "./finance/insights";
-import { midSentence } from "./finance/labels";
+import { categoryName, midSentence } from "./finance/labels";
 import { TONE, type Tone } from "./finance/parts";
+import { openQuestions } from "./finance/questions-focus";
 import { savingsDialog } from "./finance/savings";
-import { billsWindow } from "./finance/windows";
+import { billsWindow, planTitle, progressWindow } from "./finance/windows";
 
 export interface InsightsConfig extends FinanceCardConfig {
   /** Where the open questions lead, usually the Accounts page. */
@@ -54,7 +56,7 @@ interface Words {
   value: string;
 }
 
-/** The last week, what goes well and what to watch. */
+/** The plan since payday, what goes well and what to watch. */
 @customElement("fibbers-insights")
 export class FibbersInsights extends FinanceCard<InsightsConfig> {
   protected readonly grid = { rows: 6 };
@@ -71,43 +73,55 @@ export class FibbersInsights extends FinanceCard<InsightsConfig> {
     return formEditor(SCHEMA);
   }
 
-  /** The week, then the lines that are there. */
+  /** The plan with its days, then the lines that are there. */
   protected content(): TemplateResult {
     return this.withSensor((st) => {
       const m = readDayBudget(st.attributes);
       if (!m?.insights) return this.empty(t(this.hass, "money.state.unknown"));
-      const { good, watch } = m.insights;
+      const { plan, days, good, watch } = m.insights;
+      if (!plan && !good.length && !watch.length)
+        return this.empty(t(this.hass, "money.state.unknown"));
       return html`<div class="flex h-full flex-col justify-between gap-4">
-        ${this._week(m.insights)}
+        ${plan ? this._plan(m, plan, days) : ""}
         ${this._list(m, "money.insights.good", good, "good")}
         ${this._list(m, "money.insights.watch", watch, "reserved")}
       </div>`;
     });
   }
 
-  private _week({ streak, days, perDay }: Insights): TemplateResult {
-    const hl = this.hass;
-    const row = streak >= 2;
-    const count = row
-      ? streak
-      : days.filter((d) => underUsual(d, perDay)).length;
+  private _plan(m: DayBudget, plan: Plan, days: PastDay[]): TemplateResult {
     return html`<div class="grid grid-cols-1 gap-3">
       <h2 class="m-0 text-[20px] font-bold leading-tight">
-        ${t(hl, row ? "money.insights.streak" : "money.insights.week", {
-          count,
-          amount: euros(hl, perDay),
-        })}
+        <button
+          type="button"
+          class="${cx(
+            "flex min-h-[var(--fib-hit)] w-full items-center justify-between gap-3 border-0 bg-transparent p-0 text-left",
+            TONE[VERDICT_TONE[verdict(plan)]].text,
+            pressable({ hover: "bright" }),
+          )}"
+          @click=${() => this._openProgress(m, plan)}
+        >
+          ${planTitle(this.hass, plan)} ${icon("open", { cls: "text-ink2" })}
+        </button>
       </h2>
       <ol class="m-0 grid list-none grid-cols-7 p-0">
-        ${days.map((d) => this._day(d, perDay))}
+        ${days.map((d) => this._day(d))}
       </ol>
     </div>`;
   }
 
-  private _day(d: PastDay, perDay: number): TemplateResult {
+  private _openProgress(m: DayBudget, plan: Plan): void {
+    openFinanceDialog(
+      this,
+      "progress",
+      progressWindow(this.hass, m, plan, this.entityId()),
+    );
+  }
+
+  private _day(d: PastDay): TemplateResult {
     const hl = this.hass;
-    const under = underUsual(d, perDay);
-    const mark = under
+    const within = d.known && d.within;
+    const mark = within
       ? icon("check", { size: 16, stroke: 3 })
       : html`<span
           class="h-0.5 w-2.5 rounded-full bg-current"
@@ -119,7 +133,7 @@ export class FibbersInsights extends FinanceCard<InsightsConfig> {
       <span
         class="${cx(
           "grid size-8 place-items-center rounded-full",
-          under ? "bg-accent text-bg" : "bg-track text-ink2",
+          within ? "bg-accent text-bg" : "bg-track text-ink2",
         )}"
         >${d.known ? mark : ""}<span class="sr-only"
           >${d.known ? euros(hl, d.spent) : t(hl, "money.state.unknown")}</span
@@ -178,18 +192,30 @@ export class FibbersInsights extends FinanceCard<InsightsConfig> {
     </li>`;
   }
 
-  /** A line in words, or null for a kind a newer bridge added. */
+  /** A line in words, or null for a kind this version doesn't have. */
   private _words({ kind, params }: InsightLine): Words | null {
     const hl = this.hass;
     const amount = numOr(params.amount, 0);
-    const category = midSentence(str(params.label));
+    const category = midSentence(categoryName(hl, str(params.label)));
     const say = (key: string, vars: Record<string, unknown> = {}): string =>
       t(hl, `money.insights.${key}`, vars);
     switch (kind) {
-      case "saved":
+      case "less_per_day":
+        return {
+          icon: "down",
+          text: say("less_per_day"),
+          value: signedEuros(hl, amount),
+        };
+      case "streak":
+        return {
+          icon: "check",
+          text: say("streak", { count: params.count }),
+          value: "",
+        };
+      case "saved_month":
         return {
           icon: "toSavings",
-          text: say("saved"),
+          text: say("saved_month"),
           value: signedEuros(hl, amount),
         };
       case "month_less":
@@ -212,6 +238,12 @@ export class FibbersInsights extends FinanceCard<InsightsConfig> {
           icon: "warning",
           text: say("bills_short", { date: date(hl, str(params.date)) }),
           value: euros(hl, amount),
+        };
+      case "taken":
+        return {
+          icon: "fromSavings",
+          text: say("taken", { count: params.count }),
+          value: signedEuros(hl, -amount),
         };
       case "month_more":
         return {
@@ -238,7 +270,10 @@ export class FibbersInsights extends FinanceCard<InsightsConfig> {
   ): (() => void) | null {
     const hl = this.hass;
     const action = this.config.tap_action;
+    const plan = m.insights?.plan;
     switch (opens) {
+      case "progress":
+        return plan ? () => this._openProgress(m, plan) : null;
       case "savings":
         return () => openFinanceDialog(this, "savings", savingsDialog(hl));
       case "bills":
@@ -257,7 +292,7 @@ export class FibbersInsights extends FinanceCard<InsightsConfig> {
             },
           });
       case "accounts":
-        return action ? () => runAction(action, hl, this) : null;
+        return action ? () => openQuestions(action, this) : null;
       default:
         return null;
     }

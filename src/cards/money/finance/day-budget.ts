@@ -4,6 +4,7 @@
  * income and the bills of the period. Only reading: every amount is the
  * bridge's own. A malformed part is left out instead of breaking a card.
  * ================================================================== */
+import { daysBetween } from "../bank-format";
 import type { Message } from "./labels";
 import { isDay, list, numOr, obj, str, type Obj } from "./attrs";
 import { readCalculation, type Calculation } from "./calculation";
@@ -113,7 +114,7 @@ export interface Saving {
 /** What a day usually costs, when the budget is far below it. */
 export interface BelowUsual {
   perDay: number;
-  /** The day the free money runs out at that pace. */
+  /** The last day with money at that pace. */
   lastsUntil: string;
 }
 
@@ -135,6 +136,8 @@ export interface DayBudget {
   /** What a day usually costs, bills apart. */
   usualPerDay: number | null;
   saving: Saving | null;
+  /** Whether an income that may be the salary waits for an answer. */
+  incomeCheck: boolean;
   insights: Insights | null;
   /** The sum behind the budget; null while no income is known. */
   calculation: Calculation | null;
@@ -249,8 +252,12 @@ function normalPeriod(v: unknown): NormalPeriod | null {
   };
 }
 
+// A bridge without `income_check` means the first day without money by
+// `lasts_until`, not the last day with it: rather no date than a wrong one.
 function belowUsual(attrs: Obj): BelowUsual | null {
-  return attrs.below_usual === true && isDay(attrs.lasts_until)
+  return attrs.below_usual === true &&
+    "income_check" in attrs &&
+    isDay(attrs.lasts_until)
     ? { perDay: num(attrs.usual_per_day), lastsUntil: str(attrs.lasts_until) }
     : null;
 }
@@ -308,10 +315,35 @@ export function readDayBudget(attrs: Obj): DayBudget | null {
     belowUsual: belowUsual(attrs),
     usualPerDay: numOr(attrs.usual_per_day, null),
     saving: saving(attrs.saving),
+    incomeCheck: !!obj(attrs.income_check),
     insights: readInsights(attrs.insights),
     calculation: readCalculation(attrs.calculation),
   };
 }
+
+/** The next salary, when someone else is paid before payday. */
+export function salaryBefore({
+  today,
+  incomes,
+  period: current,
+}: DayBudget): { person: string; days: number } | null {
+  // The period ends the day before payday.
+  const next = incomes.find(
+    (i) =>
+      i.kind === "salary" &&
+      i.date > today.date &&
+      i.date <= (current?.end ?? ""),
+  );
+  return next
+    ? { person: next.person, days: daysBetween(today.date, next.date) }
+    : null;
+}
+
+/** An amount in days of today's budget, rounded up; 0 without a budget. */
+export const daysOfBudget = (amount: number, budget: number): number =>
+  budget > 0
+    ? Math.ceil(Math.round(amount * 100) / Math.round(budget * 100))
+    : 0;
 
 // Under this part of a usual day a budget needs attention.
 const LOW = 0.6;

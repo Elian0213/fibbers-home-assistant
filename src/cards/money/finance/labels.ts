@@ -130,6 +130,15 @@ export const incomeName = (
         person,
       });
 
+/**
+ * A category as the household named it. One called what the cards call
+ * everything fixed is "Other bills", or it would look like the total.
+ */
+export const categoryName = (hl: unknown, label: string): string =>
+  label.trim().toLowerCase() === t(hl, "money.flow.bills").toLowerCase()
+    ? t(hl, "money.categories.other_bills")
+    : label;
+
 /** The `{key, params}` messages in an attribute; anything malformed is dropped. */
 export const messages = (raw: unknown): Message[] =>
   Array.isArray(raw)

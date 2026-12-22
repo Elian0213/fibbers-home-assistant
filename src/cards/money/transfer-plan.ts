@@ -34,6 +34,7 @@ interface Transfer {
   /** Null for what this period still has to save, whenever that is. */
   date: string | null;
   amount: number;
+  takenOut: number;
   done: boolean;
   /** The savings once it is moved; null when the bridge doesn't say. */
   after: number | null;
@@ -45,6 +46,7 @@ function transfers({ plan, goal }: Savings): Transfer[] {
   const move = (day: string | null, amount: number): Transfer => ({
     date: day,
     amount,
+    takenOut: 0,
     done: false,
     after: null,
   });
@@ -131,7 +133,16 @@ export class FibbersTransferPlan extends FinanceCard {
       >
       <span
         class="min-w-0 flex-1 text-[15px] font-semibold tabular-nums text-ink"
-        >${signedEuros(hl, m.amount)}</span
+        >${signedEuros(hl, m.amount)}${
+          m.takenOut
+            ? html`,
+                <span class="inline-block text-[13px] font-normal text-ink2"
+                  >${t(hl, "money.transfers.taken_out", {
+                    amount: euros(hl, m.takenOut),
+                  })}</span
+                >`
+            : nothing
+        }</span
       >
       ${
         m.after == null

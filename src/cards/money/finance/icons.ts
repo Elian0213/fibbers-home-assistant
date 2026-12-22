@@ -15,6 +15,7 @@ export const ICON = {
   up: "M12 19V5M6 11l6-6 6 6",
   down: "M12 5v14M6 13l6 6 6-6",
   toSavings: "M12 3v12M7 10l5 5 5-5M4 20h16",
+  fromSavings: "M12 15V3M7 8l5-5 5 5M4 20h16",
   warning: "M12 4l9 16H3zM12 10v4M12 17v.01",
   question:
     "M9 9a3 3 0 1 1 4 2.8c-.7.3-1 .9-1 1.7M12 17v.01M12 3a9 9 0 1 1 0 18a9 9 0 0 1 0-18",

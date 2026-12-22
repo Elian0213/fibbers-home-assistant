@@ -1,7 +1,7 @@
 /* ================================================================== *
  * calculation — reads the day budget's `calculation`: the sum behind the
- * amount per day. The bridge adds up;
- * nothing here does.
+ * amount per day. The bridge adds up; here only lines and days that belong
+ * together become one.
  * ================================================================== */
 import { isDay, list, numOr, obj, str } from "./attrs";
 
@@ -79,12 +79,29 @@ function part(v: unknown): CalcPart | null {
   };
 }
 
+const inCents = (n: number): number => Math.round(n * 100);
+
+/** Parts after each other with the same amount a day, to the cent, as one. */
+export const joinParts = <P extends { start: string; days: number }>(
+  parts: P[],
+  perDay: (part: P) => number,
+): P[] =>
+  parts.reduce<P[]>((joined, p) => {
+    const last = joined.at(-1);
+    return last && inCents(perDay(last)) === inCents(perDay(p))
+      ? [
+          ...joined.slice(0, -1),
+          { ...p, start: last.start, days: last.days + p.days },
+        ]
+      : [...joined, p];
+  }, []);
+
 /** The sum, or null from a bridge without one. */
 export function readCalculation(v: unknown): Calculation | null {
   const c = obj(v);
   const payday = obj(c?.next_payday);
   const lines = list(c?.lines, line);
-  const parts = list(c?.parts, part);
+  const parts = joinParts(list(c?.parts, part), (p) => p.perDay);
   if (!c || !isDay(c.since) || !isDay(payday?.date)) return null;
   if (!lines.length || !parts.length) return null;
   return {

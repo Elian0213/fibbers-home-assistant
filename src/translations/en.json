@@ -319,7 +319,10 @@
       "full_bar": "Full bar: usual {amount}",
       "payday": "{count} days to payday",
       "payday_one": "1 day to payday",
-      "spend": "Calculate a spend"
+      "spend": "Calculate a spend",
+      "check": "Check the salary",
+      "salary": "{person}'s salary in {count} days",
+      "salary_one": "{person}'s salary tomorrow"
     },
     "calc": {
       "in": "Comes in",
@@ -338,7 +341,7 @@
         "other_income": "Other income",
         "opening": "Already on the accounts",
         "rent": "Rent",
-        "fixed_costs": "Fixed expenses",
+        "fixed_costs": "Fixed costs",
         "savings": "Savings",
         "spent": "Already spent",
         "own_accounts": "Other savings pots",
@@ -346,7 +349,7 @@
       },
       "detail": {
         "opening": "at the start of {date}",
-        "spent": "Since {date}, without bills",
+        "spent": "Since {date}, without fixed costs",
         "own_accounts": "Moved since {date}",
         "other": "Income {income}, on the accounts {opening}"
       },
@@ -370,8 +373,8 @@
         "expected": "To move {date}",
         "both": "{done} moved, {expected} on {date}"
       },
-      "usual": "Your usual",
-      "lasts": "Then it lasts until {date}",
+      "usual": "Your usual: {amount} a day",
+      "lasts": "At that pace it lasts through {date}",
       "days_until": "Days until payday, {date}",
       "per_day_label": "Per day",
       "range": "{from} to {to}, {count} days",
@@ -384,7 +387,7 @@
       "left": "Left today"
     },
     "day": {
-      "quiet": "No income or bills expected on this day.",
+      "quiet": "No income or fixed costs expected on this day.",
       "unknown": "This day is no longer in the day budget.",
       "note": "Already taken off your {amount}.",
       "title": "{amount} on {day}",
@@ -396,43 +399,51 @@
       "behind": "Behind",
       "of": "of {goal}",
       "meter": "Saved towards the goal",
-      "short": "{amount} short at this pace",
-      "over": "{amount} over at this pace",
-      "reached": "At this pace we reach it in time.",
+      "almost": "Almost",
+      "pace": {
+        "payday": "At your pace since payday",
+        "last_period": "At your pace last period"
+      },
+      "max": "Goal: at most {amount} a day",
+      "on": "On {date}",
+      "usual": "With your usual day",
+      "plan": "Keeping to the plan",
+      "six_months": "Saved per payday, last six months",
+      "old_pace": "At that pace the goal is reached on {date}.",
       "no_goal": "No savings goal is set yet."
     },
     "flow": {
       "title": "Until {date}",
-      "bills": "Bills",
+      "bills": "Fixed costs",
       "bills_hint": "Still to pay this period",
       "savings": "To savings",
       "savings_hint": "What the goal asks per payday",
       "free": "Free to spend",
-      "empty": "No bills are known for this period.",
+      "empty": "No fixed costs are known for this period.",
       "savings_left": "Still to save this period",
       "free_hint": "Budget for the next {count} days",
       "total": "{amount} available",
       "free_hint_one": "Budget for today"
     },
     "bills": {
-      "dialog_title": "{amount} in bills",
-      "none": "No bills this period.",
+      "dialog_title": "{amount} in fixed costs",
+      "none": "No fixed costs this period.",
       "late": "{count} days late",
       "late_one": "1 day late",
-      "title": "Upcoming bills",
-      "all_paid": "Every bill of this period is paid.",
+      "title": "Upcoming fixed costs",
+      "all_paid": "All fixed costs of this period are paid.",
       "filter": {
         "to_pay": "To pay",
         "paid": "Paid",
         "all": "All"
       },
-      "filter_label": "Which bills",
+      "filter_label": "Which fixed costs",
       "none_to_pay": "Nothing is left to pay this period.",
-      "none_paid": "No bill is paid yet this period.",
-      "none_all": "No bills this period.",
+      "none_paid": "No fixed costs are paid yet this period.",
+      "none_all": "No fixed costs this period.",
       "not_seen": "due {date}, no payment seen yet",
-      "all_n": "All {count} bills",
-      "all_n_one": "1 bill",
+      "all_n": "All {count} fixed costs",
+      "all_n_one": "1 fixed cost",
       "dialog_sub": "Still to pay until {date}",
       "group": {
         "late": "Late",
@@ -464,8 +475,8 @@
         "line": "On payday, {date}, to stay on track for the goal."
       },
       "cover_fixed_costs": {
-        "title": "Add {amount} for the bills",
-        "line": "The accounts are short for the bills still to come."
+        "title": "Add {amount} for the fixed costs",
+        "line": "The accounts are short for the fixed costs still to come."
       },
       "max_per_day": {
         "title": "Spend at most {amount} a day",
@@ -499,7 +510,8 @@
       "change": "Change amount",
       "done": "Moved",
       "show_all": "Show all {count}",
-      "show_all_one": "Show 1"
+      "show_all_one": "Show 1",
+      "taken_out": "{amount} taken out"
     },
     "whatif": {
       "title": "What if?",
@@ -508,13 +520,18 @@
       "on": "Saved on {date}",
       "above": "{amount} above the goal",
       "short": "{amount} short of the goal",
-      "exact": "Exactly on the goal"
+      "exact": "Exactly on the goal",
+      "mark": {
+        "goal": "Goal",
+        "pace": "Your pace",
+        "usual": "Usual"
+      }
     },
     "period": {
       "title": "Normal pay period",
       "from": "from {date}",
       "comes_in": "Comes in",
-      "bills": "Bills",
+      "bills": "Fixed costs",
       "savings": "To savings",
       "free": "Free to spend",
       "the_plan": "Plan",
@@ -553,6 +570,10 @@
       "unknown": "This category is not in the spending table.",
       "title": "{amount} on {category}",
       "all": "Show these payments"
+    },
+    "left": {
+      "paid_back": "Paid back",
+      "paid_on": "Fixed costs count here on the day they were paid."
     },
     "came_in": {
       "sources": "Who it came from",
@@ -606,7 +627,8 @@
       "fewer": "Only the largest",
       "table": "By month",
       "payments": "All payments",
-      "pay": "Payments"
+      "pay": "Payments",
+      "other_bills": "Other bills"
     },
     "change": {
       "legend": "Pick a category",
@@ -626,6 +648,8 @@
       "pick": "Pick a category",
       "none": "Nothing to ask: every payment of the last three months has a category.",
       "own": "Is “{name}” yours?",
+      "salary": "Is this {person}'s salary?",
+      "one_off": "“{name}”: is this a one-off?",
       "yes": "Yes",
       "no": "No"
     },
@@ -640,7 +664,11 @@
       "none": "No money has moved to or from savings yet.",
       "dialog_title": "{amount} saved",
       "sub": "{day}, from {account}",
-      "sub_back": "{day}, to {account}"
+      "sub_back": "{day}, to {account}",
+      "kept": "Kept {amount}",
+      "in_out": "{in} in, {out} out",
+      "taken_out": "taken out {count} times",
+      "taken_out_one": "taken out once"
     },
     "transactions": {
       "title": "Latest payments",
@@ -667,18 +695,24 @@
       "name": "{bank}, {person}"
     },
     "insights": {
-      "week": "{count} of 7 days under {amount}",
-      "week_one": "1 of 7 days under {amount}",
-      "streak": "{count} days in a row under {amount}",
-      "streak_one": "1 day in a row under {amount}",
+      "streak": "{count} days within plan",
+      "streak_one": "1 day within plan",
       "good": "Going well",
       "watch": "Watch out",
-      "saved": "Saved this period",
       "month_less": "Less on {category} in {month}",
       "late": "{name}, {count} days late",
       "late_one": "{name}, 1 day late",
       "ask": "Questions to answer",
-      "bills_short": "Short for the bills until {date}"
+      "bills_short": "Short for the fixed costs until {date}",
+      "plan": {
+        "over": "{amount} over plan since payday",
+        "under": "{amount} under plan since payday",
+        "on": "On plan since payday"
+      },
+      "less_per_day": "Less than usual per day",
+      "saved_month": "Saved this month",
+      "taken": "Taken out of savings, {count} times",
+      "taken_one": "Taken out of savings, once"
     },
     "page": {
       "plan": "{count} days to go",
@@ -709,7 +743,9 @@
       "saving": "{amount} on {date}",
       "same": "No change",
       "options": "What you can do",
-      "wait": "Wait until payday, {date}."
+      "wait": "Wait until payday, {date}.",
+      "days": "That is {count} days of your budget",
+      "days_one": "That is 1 day of your budget"
     },
     "diff": {
       "more": "{amount} more than usual",
@@ -730,12 +766,20 @@
       "later": "Each later payday",
       "later_sub": "{count} paydays until {date}",
       "later_sub_one": "1 payday until {date}",
-      "ok": "Your bills are covered.",
-      "short": "{amount} short for the bills until {date}.",
+      "ok": "Your fixed costs are covered.",
+      "short": "{amount} short for the fixed costs until {date}.",
       "less": "Move less",
       "more": "Move more",
       "type": "Amount to move",
       "failed": "Couldn't save the amount: {message}"
+    },
+    "progress": {
+      "planned": "Plan, {count} days of {amount}",
+      "planned_one": "Plan, 1 day of {amount}",
+      "difference": "Difference",
+      "budget": "{amount} a day at the start, {now} a day now",
+      "days": "Last {count} days",
+      "days_one": "Yesterday"
     }
   }
 }

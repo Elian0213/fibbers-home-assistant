@@ -1,6 +1,6 @@
 import { expect } from "storybook/test";
 import { answering, householdHass, never } from "../../src/household.js";
-import { deepAll, fits, press, shows } from "../../src/shows.js";
+import { deepAll, deepText, fits, press, shows } from "../../src/shows.js";
 import { story } from "../../src/story.js";
 
 export default {
@@ -77,6 +77,23 @@ export const ManyLongNames = story(
     play: async (ctx) => {
       await press(ctx.canvasElement, "All 100");
       await fits("€12,346", "Category 99 and everything")(ctx);
+    },
+  },
+);
+
+/** A category called the same as everything fixed is "Other bills". */
+export const OtherBills = story(
+  { ...LIST, count: 10, group: "categories-bills" },
+  {
+    hass: withTable((_, table) => ({
+      ...table,
+      rows: table.rows.map((row) =>
+        row.category === "utilities" ? { ...row, label: "Fixed costs" } : row,
+      ),
+    })),
+    play: async (ctx) => {
+      await shows("Other bills €151")(ctx);
+      expect(deepText(ctx.canvasElement)).not.toContain("Fixed costs");
     },
   },
 );

@@ -17,6 +17,7 @@ import {
 } from "../bank-api";
 import { day, signedEuros } from "./format";
 import { icon, type IconName } from "./icons";
+import { categoryName } from "./labels";
 import { byDay, canChange } from "./payments";
 
 /**
@@ -48,15 +49,24 @@ export const TONE: Record<Tone, { text: string; fill: string; soft: string }> =
     plain: { text: "text-ink", fill: "bg-muted", soft: "bg-card2 text-ink2" },
   };
 
-/** The card's heading, with one short fact or a pill on the right. */
+/**
+ * The card's heading, with one short fact or a pill on the right.
+ * `focusable` lets a link to the card move the focus here.
+ */
 export const cardTitle = (
   text: string,
   right: unknown = nothing,
+  { focusable = false } = {},
 ): TemplateResult =>
   html`<div
     class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5"
   >
-    <h2 class="m-0 text-[15px] font-semibold text-ink2">${text}</h2>
+    <h2
+      class="m-0 text-[15px] font-semibold text-ink2"
+      tabindex=${focusable ? "-1" : nothing}
+    >
+      ${text}
+    </h2>
     ${
       typeof right === "string"
         ? html`<span class="text-[14px] tabular-nums text-ink2">${right}</span>`
@@ -384,7 +394,8 @@ const PAYMENT_TONE: Record<TxKind, string> = {
 /** What a payment was: its category, or for money in and moves the kind. */
 export const paymentWhat = (hl: unknown, tx: TxItem): string =>
   tx.kind === "expense"
-    ? tx.category_label || t(hl, "money.payments.no_category")
+    ? categoryName(hl, tx.category_label ?? "") ||
+      t(hl, "money.payments.no_category")
     : t(hl, `money.payments.kind.${tx.kind}`);
 
 /**

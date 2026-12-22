@@ -84,6 +84,17 @@ export const OlderBridge = story(PLAN, {
   },
 });
 
+/** Some of what was moved is taken out again. */
+export const PartlyTakenOut = story(PLAN, {
+  hass: withSavings({
+    plan: SAVINGS.attributes.plan.map((m) =>
+      m.done ? { ...m, taken_out: 200 } : m,
+    ),
+  }),
+  width: 360,
+  play: fits("26 Feb +€1,000 , €200 taken out"),
+});
+
 /** Money taken out of savings, on the narrowest phone. */
 export const TakenOut = story(PLAN, {
   hass: withSavings({

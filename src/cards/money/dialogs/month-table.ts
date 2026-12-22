@@ -13,6 +13,7 @@ import type { SpendingLine, SpendingTableResult } from "../bank-api";
 import { DialogBody, type DialogBodyConfig } from "../finance/dialog-body";
 import { usualArrow } from "../finance/figures";
 import { euros, exactEuros } from "../finance/format";
+import { categoryName } from "../finance/labels";
 import {
   chips,
   monthStepper,
@@ -26,6 +27,7 @@ import {
 import { columnLabel, columnName, usualDifference } from "../finance/past-card";
 import {
   categoriesIn,
+  flagAt,
   monthIndex,
   readMonths,
   spendingRequest,
@@ -145,7 +147,7 @@ export class FibbersFinanceMonthTable extends DialogBody<MonthTableConfig> {
     const hl = this.hass;
     const difference = usualDifference(hl, { ...c, usual: c.average });
     const usual = c.flag ? t(hl, "money.diff.usual") : "";
-    return row(c.label, exactEuros(hl, c.value), {
+    return row(categoryName(hl, c.label), exactEuros(hl, c.value), {
       sub: subLine(difference || usual, usualTone(c.flag)),
     });
   }
@@ -230,7 +232,9 @@ export class FibbersFinanceMonthTable extends DialogBody<MonthTableConfig> {
             </tr>
           </thead>
           <tbody>
-            ${table.rows.map((r) => this._line(r.label, r, columns))}
+            ${table.rows.map((r) =>
+              this._line(categoryName(hl, r.label), r, columns),
+            )}
             ${this._line(t(hl, "money.table.total"), table.total, columns, {
               cls: "font-bold",
             })}
@@ -256,7 +260,7 @@ export class FibbersFinanceMonthTable extends DialogBody<MonthTableConfig> {
       <th scope="row" class="${NAME}">${label}</th>
       <td class="${cx(CELL, "text-ink2")}">${euros(hl, line.average)}</td>
       ${columns.map((i) => {
-        const flag = line.flags[i] ?? null;
+        const flag = flagAt(line, i);
         return html`<td class="${cx(CELL, TONE[usualTone(flag, saving)].text)}">
           ${`${usualArrow(flag)}${euros(hl, line.values[i] ?? 0)}`}
         </td>`;

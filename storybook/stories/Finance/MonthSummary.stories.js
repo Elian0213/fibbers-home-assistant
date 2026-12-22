@@ -10,7 +10,7 @@ export default {
     docs: {
       description: {
         component:
-          "What came in during the month the Past page shows, divided over spent, saved and left. The arrows move every Past card of the same `group`; what came in, was spent and was saved open their window. Invented household.",
+          "What came in during the month the Past page shows, divided over spent, saved and left. The arrows move every Past card of the same `group`; each figure opens its window. Invented household.",
       },
     },
   },
@@ -46,7 +46,7 @@ export const Filled = story(SUMMARY, {
       "Came in €3,881",
       "Spent €2,152",
       "Saved €1,000",
-      "Left €728",
+      "Left €746",
     )(ctx);
     expect(bars(ctx.canvasElement)).toHaveLength(1);
   },
@@ -56,7 +56,7 @@ export const Filled = story(SUMMARY, {
 export const Wide = story(SUMMARY, {
   hass: householdHass(),
   parameters: { frameWidth: "900px" },
-  play: shows("Left €728"),
+  play: shows("Left €746"),
 });
 
 /** By pay period. */
@@ -69,10 +69,10 @@ export const ByPeriod = story(
 export const MoreOutThanIn = story(
   { ...SUMMARY, count: 12, group: "summary-short" },
   {
-    hass: february({ total: 16226.17, left: -12345.67 }),
+    hass: february({ total: 15244.12, left: -12345.67 }),
     width: 320,
     play: async (ctx) => {
-      await fits("Spent €16,226", "Left −€12,346")(ctx);
+      await fits("Spent €15,244", "Left −€12,346")(ctx);
       expect(bars(ctx.canvasElement)).toHaveLength(0);
     },
   },
@@ -82,9 +82,9 @@ export const MoreOutThanIn = story(
 export const TakenFromSavings = story(
   { ...SUMMARY, count: 11, group: "summary-taken" },
   {
-    hass: february({ savings: -200, left: 1928.33 }),
+    hass: february({ savings: -200, left: 1946.28 }),
     play: async (ctx) => {
-      await shows("Saved −€200", "Left €1,928")(ctx);
+      await shows("Saved −€200", "Left €1,946")(ctx);
       expect(bars(ctx.canvasElement)).toHaveLength(0);
     },
   },
@@ -107,6 +107,48 @@ export const OlderBridge = story(
       const text = deepText(ctx.canvasElement);
       expect(text).not.toContain("Came in");
       expect(text).not.toContain("Left");
+    },
+  },
+);
+
+/** A bridge that doesn't say what adds up to Left: it is no button. */
+export const LeftWithoutSum = story(
+  { ...SUMMARY, count: 9, group: "summary-no-sum" },
+  {
+    hass: householdHass(
+      {},
+      {
+        send: answering({
+          spending_table: (_, { left, ...table }) => ({
+            ...table,
+            left: { values: left.values },
+          }),
+        }),
+      },
+    ),
+    play: async (ctx) => {
+      await shows("Left €746")(ctx);
+      const buttons = deepAll(ctx.canvasElement, "li button").map(deepText);
+      expect(buttons).toHaveLength(3);
+      expect(buttons.join()).not.toContain("Left");
+    },
+  },
+);
+
+/** Money that went to other pots is the empty end of the bar. */
+export const ToOtherPots = story(
+  { ...SUMMARY, count: 8, group: "summary-pots" },
+  {
+    hass: february({ total: 1152.17, left: 746.28 }),
+    play: async (ctx) => {
+      await shows("Spent €1,152")(ctx);
+      const [bar] = bars(ctx.canvasElement);
+      expect([...bar.children].map((el) => el.className)).toEqual([
+        "bg-muted",
+        "bg-blue",
+        "bg-accent",
+        "bg-track",
+      ]);
     },
   },
 );
@@ -177,3 +219,9 @@ export const OpensIncome = opens(
 );
 export const OpensSpent = opens("Spent", "Spent: €2,152.17", "February 2031");
 export const OpensSavings = opens("Saved", "€7,450.00 saved", "Trip pot");
+export const OpensLeft = opens(
+  "Left",
+  "Left: €746.28",
+  "February 2031",
+  "Paid back +€24.95",
+);

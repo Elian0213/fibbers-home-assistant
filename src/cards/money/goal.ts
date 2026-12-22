@@ -1,9 +1,10 @@
 /* ================================================================== *
  * fibbers-goal — "Are we on track for the goal?" From
- * `sensor.household_savings`: what is saved towards the goal and whether
- * the current pace gets there. The full variant heads the Plan page and
- * opens what went in and out; the compact one is one row on the Today page
- * that can lead to the Plan page through `tap_action`.
+ * `sensor.household_savings`: what is saved towards the goal and, from the
+ * bridge's outlook, whether the pace since payday gets there. The full
+ * variant heads the Plan page and opens what went in and out; the compact
+ * one is one row on the Today page that can lead to the Plan page through
+ * `tap_action`.
  * ================================================================== */
 import { html, type TemplateResult } from "lit";
 import { customElement } from "lit/decorators.js";
@@ -17,11 +18,16 @@ import type { LovelaceCardEditor } from "@/types/home-assistant";
 import { openFinanceDialog } from "./finance/dialog-body";
 import { bar } from "./finance/figures";
 import { FinanceCard, type FinanceCardConfig } from "./finance/finance-card";
-import { euros, fullDate } from "./finance/format";
+import { euros, fullDate, signedEuros } from "./finance/format";
 import { choiceProblem, type GridSize } from "./finance/grid";
 import { icon } from "./finance/icons";
-import { cardTitle, pill, TONE } from "./finance/parts";
-import { readSavings, savingsDialog, type Goal } from "./finance/savings";
+import { cardTitle, pill, TONE, type Tone } from "./finance/parts";
+import {
+  readSavings,
+  savingsDialog,
+  type Goal,
+  type Outlook,
+} from "./finance/savings";
 
 const VARIANTS = ["compact", "full"] as const;
 
@@ -40,6 +46,12 @@ const SCHEMA = [
   },
   { name: "tap_action", selector: { ui_action: {} } },
 ];
+
+const STATUS_TONE: Record<Outlook["status"], Tone> = {
+  on_track: "good",
+  almost: "reserved",
+  behind: "over",
+};
 
 /** The savings goal and whether the current pace reaches it. */
 @customElement("fibbers-goal")
@@ -82,12 +94,14 @@ export class FibbersGoal extends FinanceCard<GoalConfig> {
     return this.config?.variant === "compact";
   }
 
-  private _pill(goal: Goal): TemplateResult {
-    const behind = goal.shortfall > 0;
-    return pill(
-      t(this.hass, behind ? "money.goal.behind" : "money.goal.on_track"),
-      behind ? "reserved" : "good",
-    );
+  /** How it is going; nothing from a bridge without an outlook. */
+  private _pill({ outlook }: Goal): TemplateResult | "" {
+    return outlook
+      ? pill(
+          t(this.hass, `money.goal.${outlook.status}`),
+          STATUS_TONE[outlook.status],
+        )
+      : "";
   }
 
   private _of(goal: Goal): string {
@@ -167,19 +181,32 @@ export class FibbersGoal extends FinanceCard<GoalConfig> {
         ></div>
       </div>
       <p
-        class="m-0 flex flex-wrap justify-between gap-x-4 text-[14px] text-ink2"
+        class="m-0 flex flex-wrap justify-between gap-x-4 gap-y-1 text-[14px] text-ink2"
       >
-        <span>${this._pace(goal)}</span><span>${fullDate(hl, goal.date)}</span>
+        ${goal.outlook ? this._outlook(goal.outlook) : ""}
+        <span>${fullDate(hl, goal.date)}</span>
       </p>`;
   }
 
-  /** How far the current pace ends from the goal. */
-  private _pace({ shortfall, projected, amount }: Goal): string {
+  /** Where the pace so far ends, and what a day may cost at most. */
+  private _outlook({ pace, maxPerDay }: Outlook): TemplateResult {
     const hl = this.hass;
-    if (shortfall > 0)
-      return t(hl, "money.goal.short", { amount: euros(hl, shortfall) });
-    return projected > amount
-      ? t(hl, "money.goal.over", { amount: euros(hl, projected - amount) })
-      : t(hl, "money.goal.reached");
+    return html`${
+        pace
+          ? html`<span class="w-full"
+              >${`${t(hl, `money.goal.pace.${pace.since}`)}:`}
+              <b class="tabular-nums text-ink">${euros(hl, pace.projected)}</b>
+              <span
+                class="${cx(
+                  "whitespace-nowrap font-semibold tabular-nums",
+                  TONE[pace.difference < 0 ? "reserved" : "good"].text,
+                )}"
+                >${signedEuros(hl, pace.difference)}</span
+              ></span
+            >`
+          : ""
+      }<span
+        >${t(hl, "money.goal.max", { amount: euros(hl, maxPerDay) })}</span
+      >`;
   }
 }

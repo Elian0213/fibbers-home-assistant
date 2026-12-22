@@ -18,7 +18,7 @@ export default {
     docs: {
       description: {
         component:
-          "What can we spend today? From fibbers-bridge's `sensor.household_day_budget`: a ring with what is left of today's budget, the days to payday, and a button to calculate a spend. The ring opens the sum behind the amount. Invented household, today is Monday 3 March 2031.",
+          "What can we spend today? From fibbers-bridge's `sensor.household_day_budget`: a ring with what is left of today's budget, the days to payday, and a button to calculate a spend. The ring opens the sum behind the amount; `tap_action` says where the question about a salary is. Invented household, today is Monday 3 March 2031.",
       },
     },
   },
@@ -77,6 +77,61 @@ export const AllSpent = story(TODAY, {
 export const ChangesLater = story(TODAY, {
   hass: withDay(DAYS.stepped),
   play: shows("€22 of €33", "€33 a day until 7 Mar"),
+});
+
+/** In Dutch: until, not through. */
+export const ChangesLaterDutch = {
+  ...story(TODAY, {
+    hass: withDay(DAYS.stepped),
+    play: shows("€ 33 per dag tot 7 mrt"),
+  }),
+  globals: { language: "nl" },
+};
+
+const withAttrs = (patch) => {
+  const [state, attrs] = dayBudget();
+  return withDay([state, { ...attrs, ...patch }]);
+};
+
+/** Robin is paid before payday, which is Sam's. */
+export const AnotherSalary = story(TODAY, {
+  hass: withAttrs({
+    incomes: dayBudget()[1].incomes.map((i) =>
+      i.person === "Robin" && i.kind === "salary"
+        ? { ...i, next_date: "2031-03-07" }
+        : i,
+    ),
+  }),
+  play: shows("18 days to payday", "Robin's salary in 4 days"),
+});
+
+const CHECK = { income_check: { question: "q0", person: "Robin" } };
+
+/** An income may be the salary: a way to the question about it. */
+export const CheckSalary = story(
+  {
+    ...TODAY,
+    tap_action: { action: "navigate", navigation_path: "/finance/accounts" },
+  },
+  {
+    hass: withAttrs(CHECK),
+    play: async ({ canvasElement }) => {
+      const { pathname, search } = window.location;
+      await press(canvasElement, "Check the salary");
+      await expect(window.location.pathname).toBe("/finance/accounts");
+      window.history.replaceState(null, "", pathname + search);
+    },
+  },
+);
+
+/** Without `tap_action` it is only said. */
+export const CheckSalaryNoAction = story(TODAY, {
+  hass: withAttrs(CHECK),
+  play: async (ctx) => {
+    await shows("Check the salary")(ctx);
+    const buttons = deepAll(ctx.canvasElement, "button").map(deepText);
+    await expect(buttons.join()).not.toContain("salary");
+  },
 });
 
 /** A bridge that can't calculate a spend: no button for it. */

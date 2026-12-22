@@ -8,6 +8,7 @@ import {
   savingsByMonth,
   savingsMoves,
   savingsTotals,
+  sliderAmounts,
 } from "./savings";
 
 const ATTRS = {
@@ -21,8 +22,6 @@ const ATTRS = {
     { date: "2031-03-07", person: "Robin" },
     { date: "nope" },
   ],
-  projected_at_goal_date: 11580,
-  shortfall: 420,
   avg_per_payday: 690,
 };
 
@@ -37,7 +36,6 @@ describe("readSavings", () => {
       progressPct: 100,
       neededThisPeriod: 380,
       neededPerPayday: 760,
-      shortfall: 420,
     });
     expect(s.goal?.paydays).toEqual([{ date: "2031-03-07", person: "Robin" }]);
   });
@@ -55,6 +53,57 @@ describe("readSavings", () => {
 
   test("null when the balance is not a number", () => {
     expect(readSavings("unknown", ATTRS)).toBeNull();
+  });
+});
+
+const OUTLOOK = {
+  status: "almost",
+  max_per_day: 66,
+  pace: { per_day: 80, since: "payday", projected: 9000, difference: -3000 },
+  usual: { per_day: 90, projected: 7000, difference: -5000 },
+  plan: { per_day: 66.5, projected: 12000, difference: 0 },
+  six_months: {
+    per_payday: 500,
+    projected: 11000,
+    reached_on: "2031-12-19",
+  },
+};
+const outlookOf = (over: object) =>
+  readSavings("7450", { ...ATTRS, outlook: { ...OUTLOOK, ...over } })?.goal
+    ?.outlook;
+
+describe("the outlook", () => {
+  test("reads the pace, the usual day, the plan and six months", () => {
+    expect(outlookOf({})).toEqual({
+      status: "almost",
+      maxPerDay: 66,
+      pace: OUTLOOK.pace as never,
+      usual: OUTLOOK.usual,
+      plan: OUTLOOK.plan,
+      sixMonths: { perPayday: 500, reachedOn: "2031-12-19" },
+    });
+  });
+
+  test("leaves out what isn't known yet", () => {
+    expect(
+      outlookOf({ pace: null, usual: null, six_months: null }),
+    ).toMatchObject({ pace: null, usual: null, sixMonths: null });
+    expect(
+      outlookOf({ six_months: { per_payday: 0, reached_on: null } }),
+    ).toMatchObject({ sixMonths: { perPayday: 0, reachedOn: null } });
+  });
+
+  test("a bridge without it, or with a status these cards don't know", () => {
+    expect(readSavings("7450", ATTRS)?.goal?.outlook).toBeNull();
+    expect(outlookOf({ status: "splendid" })).toBeNull();
+  });
+
+  test("the slider offers every whole euro, past the highest mark", () => {
+    const amounts = sliderAmounts([66, 80, 90]);
+    expect(amounts.slice(0, 3)).toEqual([0, 1, 2]);
+    expect(amounts.at(-1)).toBe(120);
+    expect(sliderAmounts([0]).at(-1)).toBe(20);
+    expect(sliderAmounts([66, 950])).toHaveLength(200);
   });
 });
 
@@ -140,10 +189,11 @@ describe("money into and out of savings", () => {
       move("c", "2031-01-20", -70),
     ];
     const all = savingsByMonth(savingsMoves([page(moves)], counted));
-    expect(all.map((m) => [m.month, m.net, m.moves.length])).toEqual([
-      ["2031-02", 250, 2],
-      ["2031-01", 70, 1],
+    expect(all.map(({ moves: _, ...month }) => month)).toEqual([
+      { month: "2031-02", in: 300, out: 50, kept: 250, timesOut: 1 },
+      { month: "2031-01", in: 70, out: 0, kept: 70, timesOut: 0 },
     ]);
+    expect(all[0].moves).toHaveLength(2);
     const cut = savingsMoves([page(moves, true)], counted);
     expect(cut.map((m) => m.id)).toEqual(["a", "b"]);
   });
@@ -152,12 +202,12 @@ describe("money into and out of savings", () => {
     const months = [
       { month: "2030-12", in: 0, out: 0 },
       { month: "2031-01", in: 70, out: 0 },
-      { month: "2031-02", in: 300, out: 50 },
+      { month: "2031-02", in: 300, out: 50, times_out: 2 },
       { month: 3 },
     ];
     expect(savingsTotals(months)).toEqual([
-      { month: "2031-02", net: 250 },
-      { month: "2031-01", net: 70 },
+      { month: "2031-02", in: 300, out: 50, kept: 250, timesOut: 2 },
+      { month: "2031-01", in: 70, out: 0, kept: 70, timesOut: null },
     ]);
     expect(savingsTotals(undefined)).toEqual([]);
   });

@@ -50,11 +50,11 @@ const hundred = Array.from({ length: 100 }, (_, i) => ({
 export const Filled = story(BILLS, {
   hass: householdHass(),
   play: shows(
-    "Upcoming bills €1,099",
+    "Upcoming fixed costs €1,099",
     "1 Mar Blinkfone Late €24",
     "Haven Insurance",
     "7 Mar Rent €845",
-    "All 9 bills",
+    "All 9 fixed costs",
   ),
 });
 
@@ -65,7 +65,7 @@ export const Opens = story(BILLS, {
     await press(canvasElement, "Haven Insurance");
     await waitFor(() => {
       const text = deepText(document.body);
-      expect(text).toContain("€1,098.99 in bills");
+      expect(text).toContain("€1,098.99 in fixed costs");
       expect(text).toContain("Still to pay until 20 Mar");
     });
   },
@@ -83,13 +83,13 @@ export const OlderBridge = story(BILLS, {
 export const Narrow = story(BILLS, {
   hass: withBills(long),
   width: 320,
-  play: fits("Late €12,346", "1 bill"),
+  play: fits("Late €12,346", "1 fixed cost"),
 });
 
 /** Every bill is paid. */
 export const AllPaid = story(BILLS, {
   hass: withBills(paid),
-  play: shows("Every bill of this period is paid.", "All 9 bills"),
+  play: shows("All fixed costs of this period are paid.", "All 9 fixed costs"),
 });
 
 /** Loading. */
@@ -101,7 +101,7 @@ export const Loading = story(BILLS, {
 /** Empty: no bills in this period. */
 export const Empty = story(BILLS, {
   hass: withBills([]),
-  play: shows("No bills this period."),
+  play: shows("No fixed costs this period."),
 });
 
 /** Error. */

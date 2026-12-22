@@ -7,11 +7,22 @@ import type { ReactiveController, ReactiveControllerHost } from "lit";
 
 import type { HomeAssistant } from "@/types/home-assistant";
 
-import { bankCall, type PreviewRequest, type PreviewResult } from "../bank-api";
+import {
+  bankCall,
+  type PreviewOutcome,
+  type PreviewRequest,
+  type PreviewResult,
+} from "../bank-api";
+import { joinParts } from "./calculation";
 
 export const TYPING_MS = 300;
 
 type Host = ReactiveControllerHost & { hass?: HomeAssistant };
+
+const joined = (o: PreviewOutcome): PreviewOutcome => ({
+  ...o,
+  parts: joinParts(o.parts, (p) => p.per_day),
+});
 
 /** The bridge's answer to the last amount asked. */
 export class Preview implements ReactiveController {
@@ -61,7 +72,11 @@ export class Preview implements ReactiveController {
     try {
       const value = await bankCall(hass, "bank_preview", request);
       if (asked !== this._asked) return;
-      this.value = value;
+      this.value = {
+        ...value,
+        before: joined(value.before),
+        after: joined(value.after),
+      };
       this.error = undefined;
     } catch (e) {
       if (asked !== this._asked) return;

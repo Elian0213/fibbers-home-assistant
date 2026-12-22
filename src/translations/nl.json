@@ -313,13 +313,16 @@
       "empty": "Het dagbudget heeft nog geen dagen.",
       "of": "van {amount}",
       "today": "Vandaag",
-      "until": "{amount} per dag tot en met {date}",
+      "until": "{amount} per dag tot {date}",
       "tomorrow": "Vanaf morgen {amount} per dag",
       "usual_line": "normaal {amount}",
       "full_bar": "Volle balk: normaal {amount}",
       "payday": "Nog {count} dagen tot salaris",
       "payday_one": "Nog 1 dag tot salaris",
-      "spend": "Uitgave berekenen"
+      "spend": "Uitgave berekenen",
+      "check": "Controleer het salaris",
+      "salary": "Salaris van {person} over {count} dagen",
+      "salary_one": "Salaris van {person} morgen"
     },
     "calc": {
       "in": "Komt binnen",
@@ -346,7 +349,7 @@
       },
       "detail": {
         "opening": "aan het begin van {date}",
-        "spent": "Sinds {date}, zonder rekeningen",
+        "spent": "Sinds {date}, zonder vaste lasten",
         "own_accounts": "Overgezet sinds {date}",
         "other": "Inkomen {income}, op de rekeningen {opening}"
       },
@@ -370,8 +373,8 @@
         "expected": "Over te zetten {date}",
         "both": "{done} overgezet, {expected} op {date}"
       },
-      "usual": "Jullie normaal",
-      "lasts": "Dan is er genoeg tot {date}",
+      "usual": "Jullie normaal: {amount} per dag",
+      "lasts": "In dat tempo is er genoeg tot en met {date}",
       "days_until": "Dagen tot de betaaldag, {date}",
       "per_day_label": "Per dag",
       "range": "{from} tot en met {to}, {count} dagen",
@@ -384,7 +387,7 @@
       "left": "Vandaag over"
     },
     "day": {
-      "quiet": "Geen inkomen of rekeningen op deze dag.",
+      "quiet": "Geen inkomen of vaste lasten op deze dag.",
       "unknown": "Deze dag staat niet meer in het dagbudget.",
       "note": "Al van je {amount} afgehaald.",
       "title": "{amount} op {day}",
@@ -396,43 +399,51 @@
       "behind": "Achter",
       "of": "van {goal}",
       "meter": "Gespaard voor het doel",
-      "short": "{amount} tekort in dit tempo",
-      "over": "{amount} over in dit tempo",
-      "reached": "In dit tempo halen we het op tijd.",
+      "almost": "Bijna",
+      "pace": {
+        "payday": "In jullie tempo sinds salaris",
+        "last_period": "In jullie tempo van de vorige periode"
+      },
+      "max": "Doel: hoogstens {amount} per dag",
+      "on": "Op {date}",
+      "usual": "Met jullie normale dag",
+      "plan": "Volgens het plan",
+      "six_months": "Gespaard per salaris, laatste zes maanden",
+      "old_pace": "In dat tempo is het doel op {date} gehaald.",
       "no_goal": "Er is nog geen spaardoel ingesteld."
     },
     "flow": {
       "title": "Tot en met {date}",
-      "bills": "Rekeningen",
+      "bills": "Vaste lasten",
       "bills_hint": "Deze periode nog te betalen",
       "savings": "Naar sparen",
       "savings_hint": "Wat het doel per betaaldag vraagt",
       "free": "Vrij te besteden",
-      "empty": "Er zijn geen rekeningen bekend voor deze periode.",
+      "empty": "Er zijn geen vaste lasten bekend voor deze periode.",
       "savings_left": "Nog te sparen deze periode",
       "free_hint": "Budget voor de komende {count} dagen",
       "total": "{amount} beschikbaar",
       "free_hint_one": "Budget voor vandaag"
     },
     "bills": {
-      "dialog_title": "{amount} aan rekeningen",
-      "none": "Geen rekeningen deze periode.",
+      "dialog_title": "{amount} aan vaste lasten",
+      "none": "Geen vaste lasten deze periode.",
       "late": "{count} dagen te laat",
       "late_one": "1 dag te laat",
-      "title": "Komende rekeningen",
-      "all_paid": "Alle rekeningen van deze periode zijn betaald.",
+      "title": "Komende vaste lasten",
+      "all_paid": "Alle vaste lasten van deze periode zijn betaald.",
       "filter": {
         "to_pay": "Te betalen",
         "paid": "Betaald",
         "all": "Alles"
       },
-      "filter_label": "Welke rekeningen",
+      "filter_label": "Welke vaste lasten",
       "none_to_pay": "Deze periode hoeft niets meer betaald te worden.",
-      "none_paid": "Deze periode is nog geen rekening betaald.",
-      "none_all": "Geen rekeningen deze periode.",
+      "none_paid": "Deze periode zijn nog geen vaste lasten betaald.",
+      "none_all": "Geen vaste lasten deze periode.",
       "not_seen": "verwacht {date}, nog geen betaling gezien",
-      "all_n": "Alle {count} rekeningen",
-      "all_n_one": "1 rekening",
+      "all_n": "Alle {count} vaste lasten",
+      "all_n_one": "1 vaste last",
       "dialog_sub": "Nog te betalen tot en met {date}",
       "group": {
         "late": "Te laat",
@@ -464,8 +475,8 @@
         "line": "Op de betaaldag, {date}, om op schema te blijven."
       },
       "cover_fixed_costs": {
-        "title": "Vul {amount} aan voor de rekeningen",
-        "line": "Er staat te weinig voor de rekeningen die nog komen."
+        "title": "Vul {amount} aan voor de vaste lasten",
+        "line": "Er staat te weinig voor de vaste lasten die nog komen."
       },
       "max_per_day": {
         "title": "Geef hooguit {amount} per dag uit",
@@ -499,7 +510,8 @@
       "change": "Bedrag wijzigen",
       "done": "Overgezet",
       "show_all": "Toon alle {count}",
-      "show_all_one": "Toon 1"
+      "show_all_one": "Toon 1",
+      "taken_out": "{amount} opgenomen"
     },
     "whatif": {
       "title": "Wat als?",
@@ -508,13 +520,18 @@
       "on": "Gespaard op {date}",
       "above": "{amount} boven het doel",
       "short": "{amount} onder het doel",
-      "exact": "Precies op het doel"
+      "exact": "Precies op het doel",
+      "mark": {
+        "goal": "Doel",
+        "pace": "Jullie tempo",
+        "usual": "Normaal"
+      }
     },
     "period": {
       "title": "Normale periode",
       "from": "vanaf {date}",
       "comes_in": "Komt binnen",
-      "bills": "Rekeningen",
+      "bills": "Vaste lasten",
       "savings": "Naar sparen",
       "free": "Vrij te besteden",
       "the_plan": "Plan",
@@ -553,6 +570,10 @@
       "unknown": "Deze categorie staat niet in het uitgavenoverzicht.",
       "title": "{amount} aan {category}",
       "all": "Toon deze betalingen"
+    },
+    "left": {
+      "paid_back": "Terugbetaald",
+      "paid_on": "Vaste lasten tellen hier op de dag dat ze betaald zijn."
     },
     "came_in": {
       "sources": "Van wie het kwam",
@@ -606,7 +627,8 @@
       "fewer": "Alleen de grootste",
       "table": "Per maand",
       "payments": "Alle betalingen",
-      "pay": "Betalingen"
+      "pay": "Betalingen",
+      "other_bills": "Overige rekeningen"
     },
     "change": {
       "legend": "Kies een categorie",
@@ -626,6 +648,8 @@
       "pick": "Kies een categorie",
       "none": "Niets te vragen: elke betaling van de afgelopen drie maanden heeft een categorie.",
       "own": "Is “{name}” van jullie?",
+      "salary": "Is dit het salaris van {person}?",
+      "one_off": "“{name}”: is dit eenmalig?",
       "yes": "Ja",
       "no": "Nee"
     },
@@ -640,7 +664,11 @@
       "none": "Er is nog geen geld van of naar de spaarrekening gegaan.",
       "dialog_title": "{amount} gespaard",
       "sub": "{day}, van {account}",
-      "sub_back": "{day}, naar {account}"
+      "sub_back": "{day}, naar {account}",
+      "kept": "Gebleven {amount}",
+      "in_out": "{in} erbij, {out} eraf",
+      "taken_out": "{count} keer opgenomen",
+      "taken_out_one": "1 keer opgenomen"
     },
     "transactions": {
       "title": "Laatste betalingen",
@@ -667,18 +695,24 @@
       "name": "{bank}, {person}"
     },
     "insights": {
-      "week": "{count} van 7 dagen onder {amount}",
-      "week_one": "1 van 7 dagen onder {amount}",
-      "streak": "{count} dagen op rij onder {amount}",
-      "streak_one": "1 dag op rij onder {amount}",
+      "streak": "{count} dagen binnen plan",
+      "streak_one": "1 dag binnen plan",
       "good": "Gaat goed",
       "watch": "Let op",
-      "saved": "Gespaard deze periode",
       "month_less": "Minder aan {category} in {month}",
       "late": "{name}, {count} dagen te laat",
       "late_one": "{name}, 1 dag te laat",
       "ask": "Vragen te beantwoorden",
-      "bills_short": "Te weinig voor de rekeningen tot {date}"
+      "bills_short": "Te weinig voor de vaste lasten tot {date}",
+      "plan": {
+        "over": "{amount} boven plan sinds salaris",
+        "under": "{amount} onder plan sinds salaris",
+        "on": "Op plan sinds salaris"
+      },
+      "less_per_day": "Minder dan normaal per dag",
+      "saved_month": "Gespaard deze maand",
+      "taken": "Van de spaarrekening gehaald, {count} keer",
+      "taken_one": "Van de spaarrekening gehaald, 1 keer"
     },
     "page": {
       "plan": "Nog {count} dagen",
@@ -709,7 +743,9 @@
       "saving": "{amount} op {date}",
       "same": "Blijft gelijk",
       "options": "Wat je kunt doen",
-      "wait": "Wacht tot de betaaldag, {date}."
+      "wait": "Wacht tot de betaaldag, {date}.",
+      "days": "Dat is {count} dagen van je budget",
+      "days_one": "Dat is 1 dag van je budget"
     },
     "diff": {
       "more": "{amount} meer dan normaal",
@@ -730,12 +766,20 @@
       "later": "Elke latere betaaldag",
       "later_sub": "{count} betaaldagen tot {date}",
       "later_sub_one": "1 betaaldag tot {date}",
-      "ok": "Je rekeningen zijn gedekt.",
-      "short": "{amount} te weinig voor de rekeningen tot {date}.",
+      "ok": "Je vaste lasten zijn gedekt.",
+      "short": "{amount} te weinig voor de vaste lasten tot {date}.",
       "less": "Minder overzetten",
       "more": "Meer overzetten",
       "type": "Bedrag om over te zetten",
       "failed": "Het bedrag is niet opgeslagen: {message}"
+    },
+    "progress": {
+      "planned": "Plan, {count} dagen van {amount}",
+      "planned_one": "Plan, 1 dag van {amount}",
+      "difference": "Verschil",
+      "budget": "{amount} per dag aan het begin, nu {now} per dag",
+      "days": "Laatste {count} dagen",
+      "days_one": "Gisteren"
     }
   }
 }

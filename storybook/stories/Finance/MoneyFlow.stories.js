@@ -18,7 +18,7 @@ export default {
     docs: {
       description: {
         component:
-          "Where does the money go until payday? What the bills still need, what is still to save and what is free to spend, from the day budget sensor's `period_flow`. Each part opens what is behind it. Invented household.",
+          "Where does the money go until payday? What the fixed costs still need, what is still to save and what is free to spend, from the day budget sensor's `period_flow`. Each part opens what is behind it. Invented household.",
       },
     },
   },
@@ -42,19 +42,21 @@ const withFlow = (patch) =>
 const buttons = (canvas) =>
   deepAll(canvas, "button").map((b) => deepText(b).replace(/\s+/g, " ").trim());
 
-/** The bills, savings and free money until the period ends. */
+/** The fixed costs, savings and free money until the period ends. */
 export const Filled = story(FLOW, {
   hass: householdHass(),
   play: async (ctx) => {
     await shows(
       "Until 20 Mar €2,206 available",
-      "Bills Still to pay this period €1,099",
+      "Fixed costs Still to pay this period €1,099",
       "To savings Still to save this period €350",
       "Free to spend Budget for the next 18 days €757",
     )(ctx);
     await expect(
       deepAll(ctx.canvasElement, "[role=img]")[0],
-    ).toHaveAccessibleName("Bills €1,099, To savings €350, Free to spend €757");
+    ).toHaveAccessibleName(
+      "Fixed costs €1,099, To savings €350, Free to spend €757",
+    );
   },
 });
 
@@ -89,7 +91,7 @@ export const NoSaveAmount = story(FLOW, {
 
 const OLD_BRIDGE = patched({ period_flow: undefined, saving: undefined });
 
-/** Without the flow until payday: the bills, and what the goal asks per payday. */
+/** Without the flow until payday: the fixed costs, and what the goal asks per payday. */
 export const OlderBridge = story(FLOW, {
   hass: withDay(OLD_BRIDGE),
   play: async (ctx) => {
@@ -102,7 +104,7 @@ export const OlderBridge = story(FLOW, {
   },
 });
 
-/** 0.10.0 without a savings goal: only the bills. */
+/** 0.10.0 without a savings goal: only the fixed costs. */
 export const NoSavings = story(FLOW, {
   hass: withDay(OLD_BRIDGE, { "sensor.household_savings": ["0", {}] }),
   play: async (ctx) => {
@@ -130,7 +132,7 @@ export const Loading = story(FLOW, {
 /** Empty: the bridge sent no bill totals. */
 export const Empty = story(FLOW, {
   hass: withDay(["10", {}]),
-  play: shows("No bills are known for this period."),
+  play: shows("No fixed costs are known for this period."),
 });
 
 /** Error: the sensor is unavailable. */
@@ -144,8 +146,8 @@ export const OpensWindows = story(FLOW, {
   hass: householdHass(),
   play: async (ctx) => {
     const dialog = { canvasElement: document.body };
-    await press(ctx.canvasElement, "Bills");
-    await shows("€1,098.99 in bills")(dialog);
+    await press(ctx.canvasElement, "Fixed costs");
+    await shows("€1,098.99 in fixed costs")(dialog);
     closeDialog();
     await press(ctx.canvasElement, "To savings");
     await shows("Move to savings", "Until payday on 21 Mar")(dialog);

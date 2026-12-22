@@ -11,7 +11,7 @@ export default {
     docs: {
       description: {
         component:
-          "What a normal pay period leaves: what comes in, minus bills and savings, from the day budget sensor's `next_period`. The bars compare the plan per day with what a day usually costs. Invented household.",
+          "What a normal pay period leaves: what comes in, minus fixed costs and savings, from the day budget sensor's `next_period`. The bars compare the plan per day with what a day usually costs. Invented household.",
       },
     },
   },
@@ -30,7 +30,7 @@ export const Filled = story(MATH, {
   play: shows(
     "Normal pay period",
     "Comes in €3,844",
-    "Bills −€1,130",
+    "Fixed costs −€1,130",
     "To savings −€600",
     "Free to spend €2,114",
     "Plan €68 a day",
@@ -38,7 +38,7 @@ export const Filled = story(MATH, {
   ),
 });
 
-/** The bills and savings take more than comes in. */
+/** The fixed costs and savings take more than comes in. */
 export const Short = story(MATH, {
   hass: withDay({
     next_period: {
@@ -49,7 +49,11 @@ export const Short = story(MATH, {
     },
   }),
   width: 320,
-  play: fits("Bills −€15,590", "Free to spend −€12,346", "Plan −€398 a day"),
+  play: fits(
+    "Fixed costs −€15,590",
+    "Free to spend −€12,346",
+    "Plan −€398 a day",
+  ),
 });
 
 /** A new household: what a day usually costs isn't known yet. */

@@ -11,7 +11,7 @@ import { t } from "@shared/i18n";
 import { cx } from "@shared/variants";
 
 import type { PreviewResult } from "../bank-api";
-import { budgetTone } from "../finance/day-budget";
+import { budgetTone, daysOfBudget, readDayBudget } from "../finance/day-budget";
 import { DialogBody } from "../finance/dialog-body";
 import { bar } from "../finance/figures";
 import { date, day, euros, exactEuros } from "../finance/format";
@@ -22,6 +22,8 @@ import { Preview } from "../finance/preview";
 /** What buying something would do. */
 @customElement("fibbers-finance-spend")
 export class FibbersFinanceSpend extends DialogBody {
+  protected readonly defaultEntity = "sensor.household_day_budget";
+
   /** What is in the field: as typed, or written out. */
   @state() private _text = "";
 
@@ -92,9 +94,24 @@ export class FibbersFinanceSpend extends DialogBody {
   // ---- the answer -----------------------------------------------------------
 
   private _answer(p: PreviewResult): TemplateResult {
-    return html`${this._verdict(p)}
-    ${p.after.parts.length ? this._perDay(p) : ""} ${this._rest(p)}
-    ${p.after.shortfall > 0 ? this._options(p) : ""}`;
+    return html`<div class="grid grid-cols-1 gap-2">
+        ${this._verdict(p)}${this._inDays(p)}
+      </div>
+      ${p.after.parts.length ? this._perDay(p) : ""} ${this._rest(p)}
+      ${p.after.shortfall > 0 ? this._options(p) : ""}`;
+  }
+
+  /** What today can't cover, in days of today's budget. */
+  private _inDays({ before }: PreviewResult): TemplateResult | string {
+    const hl = this.hass;
+    const attrs = hl?.states[this.entityId()]?.attributes;
+    const budget = (attrs && readDayBudget(attrs)?.today.budget) ?? 0;
+    const count = daysOfBudget(this._amount, budget);
+    return count && this._amount > before.left_today
+      ? html`<p class="m-0 text-[15px] text-ink">
+          ${t(hl, "money.spend.days", { count })}
+        </p>`
+      : "";
   }
 
   private _verdict({ before, after, period }: PreviewResult): TemplateResult {

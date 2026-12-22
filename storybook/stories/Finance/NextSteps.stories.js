@@ -31,7 +31,7 @@ export const Filled = story(STEPS, {
   hass: householdHass({ [ID]: ["almost", { signals: [], advice: ADVICE }] }),
   play: shows(
     "Move €760 to savings",
-    "Add €1,092 for the bills",
+    "Add €1,092 for the fixed costs",
     "Spend at most €29 a day",
   ),
 });

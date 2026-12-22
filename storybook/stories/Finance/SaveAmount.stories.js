@@ -46,7 +46,7 @@ export const Filled = story(SAVE, {
       "Saved this period Now €1,000.00 €1,500.00",
       "Left per day Now €42.05 €33.72",
       "7 paydays until 30 September 2031 €578.57",
-      "Your bills are covered.",
+      "Your fixed costs are covered.",
     )(ctx);
     await press(ctx.canvasElement, "Save");
     await waitFor(() =>
@@ -75,12 +75,12 @@ export const FollowThePlan = story(SAVE, {
   },
 });
 
-/** Too much for the bills: a warning, and saving stays possible. */
+/** Too much for the fixed costs: a warning, and saving stays possible. */
 export const TooMuch = story(SAVE, {
   hass: householdHass(),
   play: async (ctx) => {
     await type(ctx.canvasElement, "1200");
-    await shows("€93.10 short for the bills until 21 Mar.")(ctx);
+    await shows("€93.10 short for the fixed costs until 21 Mar.")(ctx);
     const save = deepAll(ctx.canvasElement, "button").at(-1);
     expect(save.disabled).toBe(false);
   },

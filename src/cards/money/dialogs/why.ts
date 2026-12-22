@@ -1,8 +1,8 @@
 /* ================================================================== *
  * fibbers-finance-why — the "Why this amount?" window: the bridge's sum
- * from what comes in and goes out this period to what is left, and in the
- * bar below what that is per day, next to a usual day. A line opens what is
- * in it. With a bridge that has no `calculation`, only today and the
+ * from what comes in and goes out this period to what is left, then a usual
+ * day next to it, and in the bar below what is left and what that is per
+ * day. A line opens what is in it. With a bridge that has no `calculation`, only today and the
  * bridge's explanation in words.
  * ================================================================== */
 import { html, type TemplateResult } from "lit";
@@ -51,11 +51,12 @@ export class FibbersFinanceWhy extends DialogBody {
       if (!m) return this.empty(t(this.hass, "money.today.empty"));
       if (!m.calculation) return this._today(m);
       return html`${this._section(m, m.calculation, "in")}
-      ${this._section(m, m.calculation, "out")}`;
+      ${this._section(m, m.calculation, "out")}
+      ${m.calculation.remaining > 0 ? this._around(m, m.calculation) : ""}`;
     });
   }
 
-  /** The result: what is left, over how many days, and what a day gets. */
+  /** The result: what is left and what a day gets. */
   protected footer(): TemplateResult | null {
     const m = this._model();
     const c = m?.calculation;
@@ -71,8 +72,7 @@ export class FibbersFinanceWhy extends DialogBody {
       ${this._note(
         t(hl, "money.calc.nothing", { date: date(hl, c.payday.date) }),
       )}`;
-    return html`${left}
-    ${c.parts.length > 1 ? this._parts(c, m) : this._perDay(c, m)}`;
+    return html`${left} ${c.parts.length > 1 ? this._parts(c) : this._perDay(c)}`;
   }
 
   private _model(): DayBudget | null {
@@ -237,6 +237,32 @@ export class FibbersFinanceWhy extends DialogBody {
     return undefined;
   }
 
+  /** What explains the amount a day: spent today, a raise, a usual day. */
+  private _around(m: DayBudget, c: Calculation): TemplateResult {
+    const hl = this.hass;
+    const { today, usualPerDay, belowUsual } = m;
+    const raise = c.parts.length > 1 && c.parts.find((p) => p.income)?.income;
+    const lines = [
+      today.spent > 0 &&
+        t(hl, "money.today.spent_of", {
+          spent: exactEuros(hl, today.spent),
+          budget: exactEuros(hl, today.budget),
+        }),
+      raise &&
+        t(hl, "money.calc.raise", {
+          person: raise.person,
+          date: date(hl, raise.date),
+        }),
+      usualPerDay &&
+        t(hl, "money.calc.usual", { amount: exactEuros(hl, usualPerDay) }),
+      belowUsual &&
+        t(hl, "money.calc.lasts", { date: date(hl, belowUsual.lastsUntil) }),
+    ];
+    return html`<div class="grid grid-cols-1 gap-1.5">
+      ${lines.map((line) => (line ? this._note(line) : ""))}
+    </div>`;
+  }
+
   // ---- the result -----------------------------------------------------------
 
   private _result(label: string, value: string, tone: string): TemplateResult {
@@ -248,8 +274,8 @@ export class FibbersFinanceWhy extends DialogBody {
     </div>`;
   }
 
-  /** The same amount every day until payday, next to a usual day. */
-  private _perDay(c: Calculation, m: DayBudget): TemplateResult {
+  /** The same amount every day until payday. */
+  private _perDay(c: Calculation): TemplateResult {
     const hl = this.hass;
     const [{ days, perDay }] = c.parts;
     return html`${this._result(
@@ -267,34 +293,12 @@ export class FibbersFinanceWhy extends DialogBody {
           class="text-[28px] font-bold leading-none tabular-nums text-accent"
           >${exactEuros(hl, perDay)}</span
         >
-      </div>
-      ${this._spent(m)}
-      ${
-        m.usualPerDay
-          ? html`<div
-              class="flex items-baseline justify-between gap-3 text-[14px] text-ink2"
-            >
-              <span
-                >${`${t(hl, "money.calc.usual")}: ${this._aDay(m.usualPerDay)}`}</span
-              >
-              ${
-                m.belowUsual
-                  ? html`<span class="text-right"
-                      >${t(hl, "money.calc.lasts", {
-                        date: date(hl, m.belowUsual.lastsUntil),
-                      })}</span
-                    >`
-                  : ""
-              }
-            </div>`
-          : ""
-      }`;
+      </div>`;
   }
 
   /** The days before and after an income each have their own amount. */
-  private _parts(c: Calculation, m: DayBudget): TemplateResult {
+  private _parts(c: Calculation): TemplateResult {
     const hl = this.hass;
-    const raise = c.parts.find((p) => p.income)?.income;
     return html`${c.parts.map((p) =>
       this._result(
         t(hl, "money.calc.range", {
@@ -302,37 +306,9 @@ export class FibbersFinanceWhy extends DialogBody {
           to: date(hl, p.end),
           count: p.days,
         }),
-        this._aDay(p.perDay),
+        t(hl, "money.calc.per_day", { amount: exactEuros(hl, p.perDay) }),
         "text-accent",
       ),
-    )}
-    ${this._spent(m)}
-    ${
-      raise
-        ? this._note(
-            t(hl, "money.calc.raise", {
-              person: raise.person,
-              date: date(hl, raise.date),
-            }),
-          )
-        : ""
-    }`;
-  }
-
-  private _aDay(amount: number): string {
-    const hl = this.hass;
-    return t(hl, "money.calc.per_day", { amount: exactEuros(hl, amount) });
-  }
-
-  private _spent({ today }: DayBudget): TemplateResult | string {
-    const hl = this.hass;
-    return today.spent > 0
-      ? this._note(
-          t(hl, "money.today.spent_of", {
-            spent: exactEuros(hl, today.spent),
-            budget: exactEuros(hl, today.budget),
-          }),
-        )
-      : "";
+    )}`;
   }
 }

@@ -1,7 +1,7 @@
 /* ================================================================== *
  * fibbers-month-summary — the month the Past page shows: what came in and
  * how it was divided over spent, saved and left. The arrows move the whole
- * page; each figure but Left opens what it is made of.
+ * page; each figure opens what it is made of.
  * ================================================================== */
 import { html, type TemplateResult } from "lit";
 import { customElement } from "lit/decorators.js";
@@ -20,12 +20,13 @@ import {
   type PastView,
 } from "./finance/past-card";
 import { savingsDialog } from "./finance/savings";
-import { hasShares, type SpendingMonth } from "./finance/spending";
+import { elsewhere, hasShares, type SpendingMonth } from "./finance/spending";
 
 const FILL = {
   spent: TONE.plain.fill,
   saved: TONE.savings.fill,
   left: TONE.good.fill,
+  elsewhere: "bg-track",
 };
 
 /** One month of the Past page: a bar and four figures. */
@@ -67,6 +68,7 @@ export class FibbersMonthSummary extends PastCard {
               { value: m.spent, fill: FILL.spent },
               { value: m.saved, fill: FILL.saved },
               { value: m.left ?? 0, fill: FILL.left },
+              { value: elsewhere(m), fill: FILL.elsewhere },
             ])
           : ""
       }
@@ -112,6 +114,8 @@ export class FibbersMonthSummary extends PastCard {
         value: euros(hl, left),
         tone: left < 0 ? TONE.over.text : undefined,
         dot: dots ? FILL.left : undefined,
+        // An older bridge doesn't say what adds up to it.
+        onTap: m.leftSum ? () => this._openLeft(m, left) : undefined,
       });
     return items;
   }
@@ -125,6 +129,15 @@ export class FibbersMonthSummary extends PastCard {
         usual,
         flag: m.cameInFlag,
       }),
+      params: this.monthParams(m),
+    });
+  }
+
+  private _openLeft(m: SpendingMonth, value: number): void {
+    const hl = this.hass;
+    openFinanceDialog(this, "left", {
+      title: `${t(hl, "money.summary.left")}: ${exactEuros(hl, value)}`,
+      subtitle: this.monthName(m),
       params: this.monthParams(m),
     });
   }

@@ -14,6 +14,7 @@ import { openFinanceDialog } from "./finance/dialog-body";
 import { bar, usualArrow } from "./finance/figures";
 import { euros } from "./finance/format";
 import { icon } from "./finance/icons";
+import { categoryName } from "./finance/labels";
 import {
   actionButton,
   cardTitle,
@@ -114,6 +115,7 @@ export class FibbersCategoryList extends PastCard {
     m: SpendingMonth,
     share: number,
   ): TemplateResult {
+    const hl = this.hass;
     const tone = TONE[usualTone(c.flag)];
     return html`<button
       type="button"
@@ -125,10 +127,12 @@ export class FibbersCategoryList extends PastCard {
     >
       <span class="flex min-w-0 flex-1 flex-col gap-2">
         <span class="flex items-baseline justify-between gap-2">
-          <span class="min-w-0 text-[15px] font-semibold">${c.label}</span>
+          <span class="min-w-0 text-[15px] font-semibold"
+            >${categoryName(hl, c.label)}</span
+          >
           <span
             class="${cx("shrink-0 text-[17px] font-bold tabular-nums", tone.text)}"
-            >${`${usualArrow(c.flag)}${euros(this.hass, c.value)}`}</span
+            >${`${usualArrow(c.flag)}${euros(hl, c.value)}`}</span
           >
         </span>
         ${bar(share, tone.fill)}

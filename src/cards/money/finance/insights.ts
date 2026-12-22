@@ -1,15 +1,28 @@
 /* ================================================================== *
- * insights — reads the day budget's `insights`: how the last seven days
- * went, what goes well and what to watch. The bridge picks the lines and
- * their order.
+ * insights — reads the day budget's `insights`: what was spent against the
+ * plan since payday, how the last days went, what goes well and what to
+ * watch. The bridge picks the lines and their order.
  * ================================================================== */
 import { isDay, list, numOr, obj, str, type Obj } from "./attrs";
+import type { Tone } from "./parts";
+
+/** The full days since payday: what they could cost and what they did. */
+export interface Plan {
+  perDay: number;
+  days: number;
+  planned: number;
+  spent: number;
+  /** Planned minus spent: negative is over plan. */
+  difference: number;
+}
 
 export interface PastDay {
   date: string;
   spent: number;
   /** False while the bank hasn't reported the day. */
   known: boolean;
+  /** Whether the day stayed within the plan. */
+  within: boolean;
 }
 
 /** One line: what it is about, its values and the window or page behind it. */
@@ -20,13 +33,26 @@ export interface InsightLine {
 }
 
 export interface Insights {
-  /** What a day usually costs. */
-  perDay: number;
-  /** Days in a row at or under usual, back from yesterday. */
-  streak: number;
+  /** Null on payday itself, and from a bridge that compares with usual. */
+  plan: Plan | null;
+  /** The last full days since payday, at most seven. */
   days: PastDay[];
   good: InsightLine[];
   watch: InsightLine[];
+}
+
+const num = (v: unknown): number => numOr(v, 0);
+
+function plan(v: unknown): Plan | null {
+  const p = obj(v);
+  if (!p || !num(p.days)) return null;
+  return {
+    perDay: num(p.per_day),
+    days: num(p.days),
+    planned: num(p.planned),
+    spent: num(p.spent),
+    difference: num(p.difference),
+  };
 }
 
 function pastDay(v: unknown): PastDay | null {
@@ -34,8 +60,9 @@ function pastDay(v: unknown): PastDay | null {
   if (!d || !isDay(d.date)) return null;
   return {
     date: str(d.date),
-    spent: numOr(d.spent, 0),
+    spent: num(d.spent),
     known: d.known !== false,
+    within: d.within === true,
   };
 }
 
@@ -49,20 +76,33 @@ function line(v: unknown): InsightLine | null {
   };
 }
 
+// Praise for the spending itself, which doesn't go with "over plan".
+const PRAISE = ["streak", "month_less"];
+
 /** The insights, or null from a bridge without them. */
 export function readInsights(v: unknown): Insights | null {
   const o = obj(v);
-  const days = list(o?.days, pastDay);
-  if (!o || !days.length) return null;
+  if (!o) return null;
+  const since = plan(o.plan);
+  const over = !!since && since.difference < 0;
   return {
-    perDay: numOr(o.per_day, 0),
-    streak: numOr(o.streak, 0),
-    days,
-    good: list(o.good, line),
+    plan: since,
+    days: list(o.days, pastDay),
+    good: list(o.good, line).filter((l) => !over || !PRAISE.includes(l.kind)),
     watch: list(o.watch, line),
   };
 }
 
-/** Whether a day the bank has reported stayed at or under usual. */
-export const underUsual = (d: PastDay, perDay: number): boolean =>
-  d.known && d.spent <= perDay;
+export type Verdict = "over" | "under" | "on";
+
+export const VERDICT_TONE: Record<Verdict, Tone> = {
+  over: "reserved",
+  under: "good",
+  on: "plain",
+};
+
+/** Over or under plan; less than a euro a day either way is on plan. */
+export function verdict({ days, difference }: Plan): Verdict {
+  if (Math.abs(difference) < days) return "on";
+  return difference < 0 ? "over" : "under";
+}

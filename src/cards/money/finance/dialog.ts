@@ -15,11 +15,13 @@ export const DIALOG_KINDS = [
   "bills",
   "category",
   "income",
+  "left",
   "payments",
   "savings",
   "save-amount",
   "change-category",
   "month-table",
+  "progress",
 ] as const;
 
 export type DialogKind = (typeof DIALOG_KINDS)[number];

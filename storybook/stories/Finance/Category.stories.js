@@ -36,6 +36,28 @@ export const Filled = story(EATING_OUT, {
   ),
 });
 
+/** A month's arrow is left out when its whole euros are the usual. */
+export const SameEuros = story(
+  { ...EATING_OUT, count: 12 },
+  {
+    hass: householdHass(
+      {},
+      {
+        send: answering({
+          spending_table: (_, table) => ({
+            ...table,
+            rows: table.rows.map((row) => ({ ...row, average: 171.4 })),
+          }),
+        }),
+      },
+    ),
+    play: async (ctx) => {
+      await shows("usually €171", "171")(ctx);
+      expect(deepText(ctx.canvasElement)).not.toContain("↑171");
+    },
+  },
+);
+
 const shops = (rows) =>
   householdHass(
     {},

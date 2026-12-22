@@ -107,6 +107,31 @@ export const LongNames = {
   ...PHONE,
 };
 
+/**
+ * A category called the same as everything fixed is "Other bills", and an
+ * arrow the whole euros don't show is left out.
+ */
+export const OtherBills = story(
+  { ...TABLE, count: 10 },
+  {
+    hass: withTable((_, table) => ({
+      ...table,
+      rows: table.rows
+        .filter((row) => row.category === "utilities")
+        .map((row) => ({
+          ...row,
+          label: "Fixed costs",
+          values: row.values.map(() => 152.6),
+          flags: row.flags.map(() => "above"),
+        })),
+    })),
+    play: async (ctx) => {
+      await shows("Other bills €153 €153")(ctx);
+      expect(deepText(ctx.canvasElement)).not.toContain("↑€153");
+    },
+  },
+);
+
 /** Loading. */
 export const Loading = story(
   { ...TABLE, count: 7 },

@@ -1,7 +1,14 @@
 import { expect } from "storybook/test";
 
 import { householdHass } from "../../src/household.js";
-import { closeDialog, deepAll, fits, press, shows } from "../../src/shows.js";
+import {
+  closeDialog,
+  deepAll,
+  deepText,
+  fits,
+  press,
+  shows,
+} from "../../src/shows.js";
 import { story } from "../../src/story.js";
 
 export default {
@@ -11,7 +18,7 @@ export default {
     docs: {
       description: {
         component:
-          "Are we on track for the goal? From fibbers-bridge's `sensor.household_savings`: what is saved, of how much, and whether the current pace gets there. `full` (the default) heads the Plan page and opens what went in and out; `compact` is one row on Today that leads to the Plan page. Invented household.",
+          "Are we on track for the goal? From fibbers-bridge's `sensor.household_savings`: what is saved, of how much, and whether the pace since payday gets there. `full` (the default) heads the Plan page with that pace and the most a day that still reaches the goal, and opens the longer view; `compact` is one row on Today that leads to the Plan page. Invented household.",
       },
     },
   },
@@ -34,21 +41,48 @@ const withSavings = (patch, state) => {
   });
 };
 
-const ON_TRACK = { shortfall: 0, projected_at_goal_date: 12000 };
+/** The savings sensor with `patch` over its outlook. */
+const withOutlook = (patch) => {
+  const { outlook } = householdHass().states[ID].attributes;
+  return withSavings({ outlook: { ...outlook, ...patch } });
+};
+
+const pace = (perDay, projected, since = "payday") => ({
+  per_day: perDay,
+  since,
+  projected,
+  difference: projected - 12000,
+});
 
 /** One row on the Today page, which opens the Plan page. */
-export const Behind = story(COMPACT, {
+export const Almost = story(COMPACT, {
   hass: householdHass(),
   play: async (ctx) => {
-    await shows("Savings goal €7,450 of €12,000 Behind")(ctx);
+    await shows("Savings goal €7,450 of €12,000 Almost")(ctx);
     await expect(deepAll(ctx.canvasElement, "button")).toHaveLength(1);
   },
 });
 
 /** On track. */
 export const OnTrack = story(COMPACT, {
-  hass: withSavings(ON_TRACK),
+  hass: withOutlook({ status: "on_track", pace: pace(60, 13409) }),
   play: shows("On track"),
+});
+
+/** Behind: far more a day than the goal allows. */
+export const Behind = story(COMPACT, {
+  hass: withOutlook({ status: "behind", pace: pace(110, 2859) }),
+  play: shows("Behind"),
+});
+
+/** A bridge without an outlook says nothing about how it goes. */
+export const OlderBridge = story(COMPACT, {
+  hass: withSavings({ outlook: undefined }),
+  play: async (ctx) => {
+    await shows("€7,450 of €12,000")(ctx);
+    const text = deepText(ctx.canvasElement);
+    await expect(text).not.toMatch(/Behind|Almost|On track/);
+  },
 });
 
 /** Without `tap_action` it is no button. */
@@ -91,43 +125,82 @@ export const Error = story(COMPACT, {
   play: shows("Try again"),
 });
 
-/** The Plan page's own: the amount large, and how the pace ends. */
+/** The Plan page's own: the amount large, where the pace ends and the most a day. */
 export const Full = story(FULL, {
   hass: householdHass(),
   play: shows(
     "€7,450 of €12,000",
-    "€1,167 short at this pace",
+    "At your pace since payday: €6,488 −€5,512",
+    "Goal: at most €66 a day",
     "30 September 2031",
   ),
 });
 
-/** The pace ends exactly on the goal. */
-export const FullOnTrack = story(FULL, {
-  hass: withSavings(ON_TRACK),
-  play: shows("On track", "At this pace we reach it in time."),
+/** The first days after payday: the pace of the period before. */
+export const FullLastPeriod = story(FULL, {
+  hass: withOutlook({
+    status: "on_track",
+    pace: pace(60, 13409, "last_period"),
+  }),
+  play: shows("On track", "At your pace last period: €13,409 +€1,409"),
 });
 
-/** The pace ends above the goal. */
-export const FullOver = story(FULL, {
-  hass: withSavings({ ...ON_TRACK, projected_at_goal_date: 12500 }),
-  play: shows("€500 over at this pace"),
+/** No pace yet: only the most a day. */
+export const FullNoPace = story(FULL, {
+  hass: withOutlook({ pace: null }),
+  play: async (ctx) => {
+    await shows("Goal: at most €66 a day")(ctx);
+    await expect(deepText(ctx.canvasElement)).not.toContain("At your pace");
+  },
+});
+
+/** A bridge without an outlook: no pace, and nothing in its place. */
+export const FullOlderBridge = story(FULL, {
+  hass: withSavings({ outlook: undefined }),
+  play: async (ctx) => {
+    await shows("€7,450 of €12,000", "30 September 2031")(ctx);
+    const text = deepText(ctx.canvasElement);
+    await expect(text).not.toMatch(/pace|at most|Behind/);
+  },
 });
 
 /** Large amounts at 320 px, in Dutch. */
 export const FullNarrow = {
   ...story(FULL, {
-    hass: withSavings({ goal: 1234567, shortfall: 1246913 }, "-12345.67"),
+    hass: withSavings(
+      {
+        goal: 1234567,
+        outlook: {
+          status: "behind",
+          max_per_day: 0,
+          pace: {
+            per_day: 1234.5,
+            since: "last_period",
+            projected: -1246913,
+            difference: -2481480,
+          },
+        },
+      },
+      "-12345.67",
+    ),
     width: 320,
-    play: fits("−€ 12.346", "€ 1.246.913 tekort in dit tempo"),
+    play: fits(
+      "−€ 12.346",
+      "In jullie tempo van de vorige periode: −€ 1.246.913 −€ 2.481.480",
+      "Doel: hoogstens € 0 per dag",
+    ),
   }),
   globals: { language: "nl" },
 };
 
-/** The amount opens what went in and out. */
+/** The amount opens the longer view. */
 export const OpensSavings = story(FULL, {
   hass: householdHass(),
   play: async (ctx) => {
     await press(ctx.canvasElement, "In and out, month by month");
-    await shows("€7,450.00 saved")({ canvasElement: document.body });
+    await shows(
+      "€7,450.00 saved",
+      "Keeping to the plan",
+    )({ canvasElement: document.body });
   },
 });

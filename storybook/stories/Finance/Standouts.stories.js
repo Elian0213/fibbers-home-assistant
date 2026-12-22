@@ -1,3 +1,5 @@
+import { expect } from "storybook/test";
+
 import { answering, householdHass, never } from "../../src/household.js";
 import { deepAll, fits, press, shows } from "../../src/shows.js";
 import { story } from "../../src/story.js";
@@ -53,6 +55,27 @@ export const NothingStoodOut = story(
       savings: usualLine(table.savings),
     })),
     play: shows("Nothing stood out this month."),
+  },
+);
+
+/** A flag that the whole euros on the screen don't show is left out. */
+export const SameEuros = story(
+  { ...STANDOUTS, count: 10, group: "standouts-same" },
+  {
+    hass: withTable((_, table) => ({
+      ...table,
+      rows: table.rows.map((row) => ({
+        ...row,
+        values: row.values.map(() => 100.4),
+        flags: row.flags.map(() => "above"),
+        average: row.category === "hobbies" ? 60 : 99.6,
+      })),
+      savings: usualLine(table.savings),
+    })),
+    play: async (ctx) => {
+      await shows("Hobbies +€40")(ctx);
+      await expect(deepAll(ctx.canvasElement, "li")).toHaveLength(1);
+    },
   },
 );
 

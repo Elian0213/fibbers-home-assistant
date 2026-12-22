@@ -68,7 +68,7 @@ export interface BankQueryResult {
 export interface BankBudgetRequest extends WithEntry {
   goal_amount?: number;
   goal_date?: string;
-  /** What-if daily budgets to project. */
+  /** What-if daily budgets to project: up to 200, or 10 before bridge 0.9.1. */
   per_day?: number[];
 }
 
@@ -151,7 +151,7 @@ export interface BankTransactionsRequest extends WithEntry {
   line?: string;
   person?: string;
   name?: string;
-  /** The payments behind an account question. */
+  /** The payments behind a question. */
   question?: string;
 }
 
@@ -216,7 +216,7 @@ export interface SpendingLine {
   flags: UsualFlag[];
   total: number;
   total_with_partial: number;
-  /** The usual column: the average of the complete columns. */
+  /** What is usual: the average of the last twelve complete columns. */
   average: number;
 }
 
@@ -226,6 +226,10 @@ export interface SpendingRow extends SpendingLine {
   icon: string;
 }
 
+/** What makes up what was left. */
+export type LeftPart =
+  "income" | "reimbursed" | "spent" | "savings" | "other_pots";
+
 export interface SpendingTableResult {
   basis: "month" | "period";
   columns: SpendingColumn[];
@@ -234,8 +238,15 @@ export interface SpendingTableResult {
   /** Salary and extra income per column. */
   income?: SpendingLine;
   savings: SpendingLine & { in: number[]; out: number[] };
-  /** Came in, minus spent and saved. */
-  left?: { values: number[] };
+  /** What was paid back per column. */
+  reimbursed?: { values: number[] };
+  /** Net into other savings pots per column. */
+  other_pots?: { values: number[] };
+  /**
+   * What the current accounts gained or lost. The `lines` have their sign
+   * and add up to `values`; a payment counts on the day it was made.
+   */
+  left?: { values: number[]; lines?: Record<LeftPart, number[]> };
   /** `total_pct` flags the total row. */
   threshold: { pct: number; min: number; total_pct?: number };
 }
@@ -363,6 +374,32 @@ export interface AccountAnswer {
   own: boolean;
 }
 
+interface Asked {
+  /** Opaque. */
+  id: string;
+  /** The account, the shop or who paid. */
+  name: string;
+  total: number;
+  count: number;
+}
+
+/** Something the bridge needs to know. */
+export type Question = Asked &
+  (
+    | { kind: "salary"; person: string; date: string }
+    | { kind: "own_account" }
+    /** `usual` is what a payment there normally is. */
+    | { kind: "one_off"; date: string; usual: number }
+    | { kind: "category" }
+  );
+
+/** The answer to a yes-or-no question; a category is picked instead. */
+export interface QuestionAnswer {
+  /** The question's id. */
+  question: string;
+  yes: boolean;
+}
+
 /** Command name → [request, response]. */
 export interface BankCommands {
   bank_query: [BankQueryRequest, BankQueryResult];
@@ -378,6 +415,8 @@ export interface BankCommands {
   bank_preview: [PreviewRequest, PreviewResult];
   account_questions: [object, { questions: AccountQuestion[] }];
   answer_account_question: [AccountAnswer, AccountAnswer];
+  questions: [object, { questions: Question[] }];
+  answer_question: [QuestionAnswer, QuestionAnswer];
   set_category: [SetCategoryRequest, { id: string; category: string | null }];
 }
 
@@ -402,6 +441,10 @@ export const canPreview = (hass: HomeAssistant | undefined): boolean =>
 /** True when the bridge asks whose an account is. */
 export const asksAccounts = (hass: HomeAssistant | undefined): boolean =>
   !!hass?.services?.fibbers_bridge?.bank_account_questions;
+
+/** True when the bridge has every question in one list. */
+export const asksQuestions = (hass: HomeAssistant | undefined): boolean =>
+  !!hass?.services?.fibbers_bridge?.bank_questions;
 
 /** The message of a failed call; HA rejects with `{ code, message }`, not an Error. */
 export function errorText(e: unknown): string {

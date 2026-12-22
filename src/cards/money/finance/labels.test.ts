@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, spyOn, test } from "bun:test";
 
 import {
+  categoryName,
   formatParams,
   hasMessage,
   messages,
@@ -100,4 +101,10 @@ describe("midSentence", () => {
     expect(midSentence("TV")).toBe("TV");
     expect(midSentence("")).toBe("");
   });
+});
+
+test("a category named like everything fixed becomes the other bills", () => {
+  expect(categoryName("en", "Fixed costs")).toBe("Other bills");
+  expect(categoryName("nl", "Vaste lasten")).toBe("Overige rekeningen");
+  expect(categoryName("en", "Groceries")).toBe("Groceries");
 });

@@ -71,7 +71,7 @@ export const LargeAmounts = story(
             ...table,
             total: {
               ...table.total,
-              values: table.total.values.map(() => 12345.67),
+              values: table.total.values.map(() => 13456.78),
               flags: table.total.flags.map(() => "above"),
               average: 12345.67,
             },
@@ -80,7 +80,7 @@ export const LargeAmounts = story(
       },
     ),
     width: 320,
-    play: fits("usual €12,346", "↑12.3k"),
+    play: fits("usual €12,346", "↑13.5k"),
   },
 );
 

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { readCalculation, sumLines } from "./calculation";
+import { joinParts, readCalculation, sumLines } from "./calculation";
 
 const CALC = {
   since: "2031-02-21",
@@ -111,5 +111,61 @@ describe("sumLines", () => {
   test("only the lines of the section", () => {
     const c = readCalculation(CALC)!;
     expect(sumLines(c, "out").map((l) => l.key)).toEqual(["spent"]);
+  });
+});
+
+describe("joinParts", () => {
+  const part = (start: string, end: string, days: number, perDay: number) => ({
+    start,
+    end,
+    days,
+    perDay,
+  });
+  const join = (...parts: ReturnType<typeof part>[]) =>
+    joinParts(parts, (p) => p.perDay);
+
+  test("parts after each other with the same cents a day are one", () => {
+    expect(
+      join(
+        part("2031-03-03", "2031-03-06", 4, 40.001),
+        part("2031-03-07", "2031-03-10", 4, 39.999),
+        part("2031-03-11", "2031-03-20", 10, 40.01),
+      ),
+    ).toEqual([
+      part("2031-03-03", "2031-03-10", 8, 39.999),
+      part("2031-03-11", "2031-03-20", 10, 40.01),
+    ]);
+  });
+
+  test("the same amount with another between stays apart", () => {
+    expect(
+      join(
+        part("2031-03-03", "2031-03-03", 1, 40),
+        part("2031-03-04", "2031-03-04", 1, 50),
+        part("2031-03-05", "2031-03-05", 1, 40),
+      ),
+    ).toHaveLength(3);
+  });
+
+  test("the sum joins its parts and keeps the income after them", () => {
+    const raise = { date: "2031-03-07", person: "Sam" };
+    const { parts } = readCalculation({
+      ...CALC,
+      parts: [
+        { start: "2031-03-03", end: "2031-03-04", days: 2, per_day: 30 },
+        {
+          start: "2031-03-05",
+          end: "2031-03-06",
+          days: 2,
+          per_day: 30,
+          income: raise,
+        },
+        { start: "2031-03-07", end: "2031-03-20", days: 14, per_day: 45 },
+      ],
+    })!;
+    expect(parts.map((p) => [p.start, p.days, p.income])).toEqual([
+      ["2031-03-03", 4, raise],
+      ["2031-03-07", 14, null],
+    ]);
   });
 });

@@ -81,9 +81,12 @@ const toYaml = (config) =>
     noRefs: true,
   });
 
-// A play function looks for English text, so a Dutch run only renders and
-// checks the accessibility.
-const DUTCH_RUN = import.meta.env.STORYBOOK_LANG === "nl";
+/**
+ * A play function that looks for English text. A Dutch run leaves it out: it
+ * only renders the story and checks the accessibility.
+ */
+export const inEnglish = (play) =>
+  play && import.meta.env.STORYBOOK_LANG !== "nl" ? { play } : {};
 
 /** Build a story: renders the card, and shows its YAML config in Docs.
  *  `opts.play` runs after it renders (a test in the vitest run);
@@ -102,7 +105,7 @@ export function story(config, opts = {}) {
       column.append(card);
       return column;
     },
-    ...(opts.play && !DUTCH_RUN ? { play: opts.play } : {}),
+    ...inEnglish(opts.play),
     parameters: {
       docs: { source: { code: toYaml(config), language: "yaml" } },
       ...(opts.parameters || {}),

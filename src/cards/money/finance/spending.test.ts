@@ -4,6 +4,7 @@ import type { SpendingTableResult } from "../bank-api";
 import {
   categoriesIn,
   categoryMonths,
+  flagAt,
   fromUsual,
   hasShares,
   monthIndex,
@@ -90,6 +91,29 @@ describe("spending", () => {
     });
   });
 
+  test("the sum of what was left, per month", () => {
+    const lines = {
+      income: [900, 800, 0],
+      reimbursed: [0, 25, 0],
+      spent: [-390, -500, -45],
+      savings: [-200, 50, 0],
+      other_pots: [0, -10, 0],
+    };
+    const months = readMonths({
+      ...TABLE,
+      left: { values: [310, 365, -45], lines },
+    });
+    expect(months[1].leftSum).toEqual({
+      income: 800,
+      reimbursed: 25,
+      spent: -500,
+      savings: 50,
+      other_pots: -10,
+    });
+    const older = readMonths({ ...TABLE, left: { values: [310, 365, -45] } });
+    expect(older[1]).toMatchObject({ left: 365, leftSum: null });
+  });
+
   test("shows the selected month, else the last complete one", () => {
     const m = readMonths(TABLE);
     expect(monthIndex(m, "2031-01")).toBe(0);
@@ -113,11 +137,25 @@ describe("spending", () => {
     expect(shares({ cameIn: 900, saved: -50, left: 560 })).toBe(false);
     expect(shares({ cameIn: 0, saved: 0, left: 0 })).toBe(false);
     expect(shares({ cameIn: null, left: null })).toBe(false);
+    const fromPots = { cameIn: 900, saved: 200, left: 410 };
+    expect(shares({ ...fromPots, leftSum: { other_pots: 100 } })).toBe(false);
+    expect(shares({ ...fromPots, leftSum: { other_pots: -100 } })).toBe(true);
   });
 
   test("the difference with usual is that of the whole euros shown", () => {
     expect(fromUsual(263.85, 179.4)).toBe(85);
     expect(fromUsual(44.9, 70.99)).toBe(-26);
+  });
+
+  test("a verdict the whole euros on the screen don't show is no verdict", () => {
+    const flags = (value: number, flag: "above" | "below" | null) =>
+      flagAt({ ...line([value], [flag]), average: 100.4 }, 0);
+    expect(flags(140, "above")).toBe("above");
+    expect(flags(100.6, "above")).toBe("above");
+    expect(flags(100.49, "above")).toBe("normal");
+    expect(flags(120, "below")).toBe("normal");
+    expect(flags(60, "below")).toBe("below");
+    expect(flags(60, null)).toBeNull();
   });
 
   test("categories of a month, largest first, without the empty ones", () => {

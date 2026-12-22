@@ -1,10 +1,13 @@
 /* ================================================================== *
  * spending — reads Fibbers Bridge's `spending_table` for the Past cards:
  * the months (or pay periods) with what was spent and saved in each, and
- * the categories of one month against their usual. Only reading and
- * ordering: every amount and every above/below flag is the bridge's own.
+ * the categories of one month against their usual. Every amount is the
+ * bridge's own, and so is every above/below flag, as long as the whole
+ * euros on the screen show it.
  * ================================================================== */
 import type {
+  LeftPart,
+  SpendingLine,
   SpendingRow,
   SpendingTableRequest,
   SpendingTableResult,
@@ -39,8 +42,10 @@ export interface SpendingMonth {
   /** Net into savings; negative when more came out than went in. */
   saved: number;
   savedFlag: UsualFlag;
-  /** Came in, minus spent and saved; null from a bridge that doesn't report it. */
+  /** What the current accounts gained or lost; null from a bridge that doesn't report it. */
   left: number | null;
+  /** What adds up to `left`; null from a bridge that doesn't report it. */
+  leftSum: Record<LeftPart, number> | null;
 }
 
 /** How many months fit beside each other on a phone. */
@@ -55,14 +60,33 @@ export const phoneStart = (count: number, index: number): number =>
 
 /**
  * Whether spent, saved and left are shares of what came in: not when more
- * went out than came in, or when money was taken out of savings.
+ * went out than came in, or when money was taken out of savings or another
+ * pot.
  */
 export const hasShares = (m: SpendingMonth): boolean =>
-  !!m.cameIn && m.left != null && m.left >= 0 && m.saved >= 0;
+  !!m.cameIn &&
+  m.left != null &&
+  m.left >= 0 &&
+  m.saved >= 0 &&
+  (m.leftSum?.other_pots ?? 0) <= 0;
+
+/** What came in and went elsewhere than to spent, saved and left. */
+export const elsewhere = (m: SpendingMonth): number =>
+  Math.max(0, (m.cameIn ?? 0) - m.spent - m.saved - (m.left ?? 0));
 
 /** How far an amount is from usual, in the whole euros both are shown in. */
 export const fromUsual = (value: number, usual: number): number =>
   Math.round(value) - Math.round(usual);
+
+/** The bridge's verdict on column `i`, unless the whole euros don't show it. */
+export function flagAt(line: SpendingLine, i: number): UsualFlag {
+  const flag = line.flags[i] ?? null;
+  const difference = fromUsual(line.values[i] ?? 0, line.average);
+  const hidden =
+    (flag === "above" && difference <= 0) ||
+    (flag === "below" && difference >= 0);
+  return hidden ? "normal" : flag;
+}
 
 /** One category in one month. */
 export interface CategoryMonth {
@@ -71,8 +95,23 @@ export interface CategoryMonth {
   icon: string;
   value: number;
   flag: UsualFlag;
-  /** Its usual month: the average of the complete columns. */
+  /** Its usual month. */
   average: number;
+}
+
+function leftSum(
+  { left }: SpendingTableResult,
+  i: number,
+): SpendingMonth["leftSum"] {
+  const { lines } = left ?? {};
+  if (!lines) return null;
+  return {
+    income: lines.income[i] ?? 0,
+    reimbursed: lines.reimbursed[i] ?? 0,
+    spent: lines.spent[i] ?? 0,
+    savings: lines.savings[i] ?? 0,
+    other_pots: lines.other_pots[i] ?? 0,
+  };
 }
 
 /** The columns, oldest first. */
@@ -83,12 +122,13 @@ export const readMonths = (r: SpendingTableResult): SpendingMonth[] =>
     end: c.end,
     partial: c.partial,
     spent: r.total.values[i] ?? 0,
-    spentFlag: r.total.flags[i] ?? null,
+    spentFlag: flagAt(r.total, i),
     cameIn: r.income?.values[i] ?? null,
-    cameInFlag: r.income?.flags[i] ?? null,
+    cameInFlag: r.income ? flagAt(r.income, i) : null,
     saved: r.savings.values[i] ?? 0,
-    savedFlag: r.savings.flags[i] ?? null,
+    savedFlag: flagAt(r.savings, i),
     left: r.left?.values[i] ?? null,
+    leftSum: leftSum(r, i),
   }));
 
 /**
@@ -107,7 +147,7 @@ const categoryMonth = (row: SpendingRow, i: number): CategoryMonth => ({
   label: row.label,
   icon: row.icon,
   value: row.values[i] ?? 0,
-  flag: row.flags[i] ?? null,
+  flag: flagAt(row, i),
   average: row.average,
 });
 

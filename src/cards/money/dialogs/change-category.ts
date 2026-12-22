@@ -15,6 +15,7 @@ import { cx } from "@shared/variants";
 import { errorText, type Category } from "../bank-api";
 import { DialogBody, type DialogBodyConfig } from "../finance/dialog-body";
 import { icon } from "../finance/icons";
+import { categoryName } from "../finance/labels";
 import { actionButton, primaryButton } from "../finance/parts";
 import { addBankRule, bridgeWrite, BridgeQuery } from "../finance/store";
 
@@ -120,7 +121,9 @@ export class FibbersFinanceChangeCategory extends DialogBody<ChangeCategoryConfi
         @change=${() => {
           this._picked = key;
         }}
-      /><span class="min-w-0 flex-1 break-words">${label}</span>
+      /><span class="min-w-0 flex-1 break-words"
+        >${categoryName(this.hass, label)}</span
+      >
       ${checked ? icon("check") : nothing}</label
     >`;
   }

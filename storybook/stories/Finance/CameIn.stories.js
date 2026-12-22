@@ -88,7 +88,10 @@ export const Nothing = story(
 export const NotAdmin = story(
   { ...INCOME, start: "2030-11-01", end: "2030-11-30" },
   {
-    hass: householdHass({}, { send: answering({ bank_transactions: refused }) }),
+    hass: householdHass(
+      {},
+      { send: answering({ bank_transactions: refused }) },
+    ),
     play: shows("Only a Home Assistant admin can see this.", "Last six months"),
   },
 );

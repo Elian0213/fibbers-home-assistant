@@ -166,7 +166,7 @@ export const DayWindowQuiet = story(
   { ...DAY, date: "2031-03-04" },
   {
     hass: householdHass(),
-    play: shows("No income or bills expected on this day."),
+    play: shows("No income or fixed costs expected on this day."),
   },
 );
 

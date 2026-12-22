@@ -1,13 +1,15 @@
 /* ================================================================== *
  * fibbers-today — "What can we spend today?" From
  * `sensor.household_day_budget`: a ring with what is left of today's
- * budget, which opens the sum behind it, the days to payday, and a button
- * to see what buying something would do.
+ * budget, which opens the sum behind it, the days to payday, whether an
+ * income still has to be recognised as the salary, and a button to see what
+ * buying something would do.
  * ================================================================== */
 import { html, svg, type TemplateResult } from "lit";
 import { customElement } from "lit/decorators.js";
 
 import { formEditor } from "@core/editor";
+import type { ActionConfig } from "@shared/actions";
 import { t } from "@shared/i18n";
 import { cx, pressable } from "@shared/variants";
 import type { LovelaceCardEditor } from "@/types/home-assistant";
@@ -16,15 +18,26 @@ import { canPreview } from "./bank-api";
 import {
   budgetTone,
   readDayBudget,
+  salaryBefore,
   type DayBudget,
 } from "./finance/day-budget";
 import { openFinanceDialog } from "./finance/dialog-body";
 import { FinanceCard, type FinanceCardConfig } from "./finance/finance-card";
 import { date, euros } from "./finance/format";
-import type { Tone } from "./finance/parts";
+import { icon } from "./finance/icons";
+import { TONE, type Tone } from "./finance/parts";
+import { openQuestions } from "./finance/questions-focus";
 import { whyWindow } from "./finance/windows";
 
-const SCHEMA = [{ name: "entity", selector: { entity: { domain: "sensor" } } }];
+export interface TodayConfig extends FinanceCardConfig {
+  /** Where the open questions are, usually the Accounts page. */
+  tap_action?: ActionConfig;
+}
+
+const SCHEMA = [
+  { name: "entity", selector: { entity: { domain: "sensor" } } },
+  { name: "tap_action", selector: { ui_action: {} } },
+];
 
 const RADIUS = 46;
 const AROUND = 2 * Math.PI * RADIUS;
@@ -41,14 +54,14 @@ const LONG_AMOUNT = 5;
 
 /** What is left of today's budget. */
 @customElement("fibbers-today")
-export class FibbersToday extends FinanceCard {
+export class FibbersToday extends FinanceCard<TodayConfig> {
   protected readonly grid = { rows: 7 };
 
   protected readonly defaultEntity = "sensor.household_day_budget";
 
   protected readonly surfaceClass = "";
 
-  static getStubConfig(): FinanceCardConfig {
+  static getStubConfig(): TodayConfig {
     return { type: "custom:fibbers-today" };
   }
 
@@ -63,7 +76,7 @@ export class FibbersToday extends FinanceCard {
       const m = readDayBudget(st.attributes);
       if (!m) return this.empty(t(hl, "money.today.empty"));
       return html`<div class="flex flex-col items-center gap-4">
-        ${this._ring(m)} ${this._payday(m)}
+        ${this._ring(m)} ${this._payday(m)} ${this._check(m)}
         ${
           canPreview(hl)
             ? html`<button
@@ -75,6 +88,7 @@ export class FibbersToday extends FinanceCard {
                 @click=${() =>
                   openFinanceDialog(this, "spend", {
                     title: t(hl, "money.today.spend"),
+                    params: { entity: this.entityId() },
                   })}
               >
                 ${t(hl, "money.today.spend")}
@@ -159,18 +173,53 @@ export class FibbersToday extends FinanceCard {
 
   private _payday(m: DayBudget): TemplateResult | string {
     if (!m.flow) return "";
-    const more = this._change(m);
+    const more = [this._change(m), this._otherSalary(m)].filter(Boolean);
     return html`<p
       class="m-0 text-center text-[20px] font-bold leading-tight text-ink"
     >
-      ${t(this.hass, "money.today.payday", { count: m.flow.days })}${
-        more
-          ? html`<span class="mt-1 block text-[14px] font-normal text-ink2"
-              >${more}</span
-            >`
-          : ""
-      }
+      ${t(this.hass, "money.today.payday", { count: m.flow.days })}${more.map(
+        (line) =>
+          html`<span class="mt-1 block text-[14px] font-normal text-ink2"
+            >${line}</span
+          >`,
+      )}
     </p>`;
+  }
+
+  /** Someone else is paid before payday. */
+  private _otherSalary(m: DayBudget): string {
+    const next = salaryBefore(m);
+    return next
+      ? t(this.hass, "money.today.salary", {
+          person: next.person,
+          count: next.days,
+        })
+      : "";
+  }
+
+  /** An income may be the salary: leads to the question about it. */
+  private _check({ incomeCheck }: DayBudget): TemplateResult | string {
+    if (!incomeCheck) return "";
+    const action = this.config.tap_action;
+    const cls = cx(
+      "flex min-h-[var(--fib-hit)] items-center gap-2 text-[15px] font-semibold",
+      TONE.reserved.text,
+    );
+    const inner = html`${icon("question", { size: 20 })}
+    ${t(this.hass, "money.today.check")}`;
+    return action
+      ? html`<button
+          type="button"
+          class="${cx(
+            cls,
+            "border-0 bg-transparent px-3",
+            pressable({ hover: "bright" }),
+          )}"
+          @click=${() => openQuestions(action, this)}
+        >
+          ${inner}${icon("open", { cls: "text-ink2" })}
+        </button>`
+      : html`<p class="${cx("m-0", cls)}">${inner}</p>`;
   }
 
   /** What the coming days get, when that isn't today's budget. */

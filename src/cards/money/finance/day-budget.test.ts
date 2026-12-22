@@ -4,8 +4,10 @@ import {
   billsFor,
   billsOn,
   budgetTone,
+  daysOfBudget,
   notSeen,
   readDayBudget,
+  salaryBefore,
   type Bill,
 } from "./day-budget";
 
@@ -243,7 +245,11 @@ describe("usual spending", () => {
     })?.belowUsual;
 
   test("only when the bridge says the budget is far below it", () => {
-    const attrs = { usual_per_day: 90, lasts_until: "2031-03-12" };
+    const attrs = {
+      usual_per_day: 90,
+      lasts_until: "2031-03-12",
+      income_check: null,
+    };
     expect(usual({ ...attrs, below_usual: true })).toEqual({
       perDay: 90,
       lastsUntil: "2031-03-12",
@@ -254,6 +260,11 @@ describe("usual spending", () => {
   test("a bridge without it, or without a date", () => {
     expect(usual({})).toBeNull();
     expect(usual({ below_usual: true, usual_per_day: 90 })).toBeNull();
+  });
+
+  test("an older bridge means another day by its date, so it isn't shown", () => {
+    const older = { usual_per_day: 90, lasts_until: "2031-03-12" };
+    expect(usual({ ...older, below_usual: true })).toBeNull();
   });
 });
 
@@ -306,4 +317,50 @@ describe("from a bridge with a savings choice, groups and insights", () => {
       null,
     ]);
   });
+});
+
+describe("another salary before payday", () => {
+  const income = (person: string, kind: string, next_date: string) => ({
+    person,
+    kind,
+    next_date,
+    amount: 2000,
+  });
+  const before = (...incomes: object[]) =>
+    salaryBefore(readDayBudget({ ...ATTRS, incomes })!);
+
+  test("the first one after today, never an allowance", () => {
+    expect(
+      before(
+        income("Sam", "salary", "2031-03-21"),
+        income("Sam", "allowance", "2031-03-05"),
+        income("Robin", "salary", "2031-03-07"),
+      ),
+    ).toEqual({ person: "Robin", days: 4 });
+  });
+
+  test("none when the next salary is payday itself, or later", () => {
+    expect(
+      before(
+        income("Sam", "salary", "2031-03-21"),
+        income("Robin", "salary", "2031-03-28"),
+      ),
+    ).toBeNull();
+    expect(before(income("Robin", "salary", "2031-03-03"))).toBeNull();
+  });
+});
+
+test("an amount in days of the budget, rounded up", () => {
+  expect(daysOfBudget(84.1, 42.05)).toBe(2);
+  expect(daysOfBudget(84.11, 42.05)).toBe(3);
+  expect(daysOfBudget(10, 42.05)).toBe(1);
+  expect(daysOfBudget(10, 0)).toBe(0);
+});
+
+test("the income that may be the salary", () => {
+  const check = (income_check: unknown) =>
+    readDayBudget({ ...ATTRS, income_check })?.incomeCheck;
+  expect(check({ question: "abc", person: "Robin" })).toBe(true);
+  expect(check(null)).toBe(false);
+  expect(check(undefined)).toBe(false);
 });

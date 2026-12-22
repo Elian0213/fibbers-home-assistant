@@ -152,48 +152,83 @@ const total = (status) => {
   };
 };
 
-const FEBRUARY = { month: "2031-02", start: "2031-02-01", end: "2031-02-28" };
+const PERIOD_DAYS = 28;
+/** The full days since payday, 21 February. */
+const FULL_DAYS = 10;
 
-const insights = (streak) => ({
-  per_day: data.usual,
-  streak,
-  days: data.last7.map((d) => ({ ...d, known: true })),
-  good: [
-    { kind: "saved", params: { amount: data.savingsDone }, opens: "savings" },
-    {
-      kind: "month_less",
+/** How it goes since payday: `spent` in all, `days` the last seven. */
+function insights({ spent, left, days }) {
+  const perDay = cents((left + spent) / PERIOD_DAYS);
+  const planned = cents(perDay * FULL_DAYS);
+  const within = days.map((d) => Math.round(d.spent) <= Math.round(perDay));
+  const streak = days.length - 1 - within.lastIndexOf(false);
+  const lessThanUsual = cents(data.usual - spent / FULL_DAYS);
+  const good = [
+    lessThanUsual >= data.usual / 10 && {
+      kind: "less_per_day",
       params: {
-        ...FEBRUARY,
-        category: "hobbies",
-        label: "Hobbies",
-        amount: -26,
+        amount: -lessThanUsual,
+        per_day: cents(spent / FULL_DAYS),
+        usual: data.usual,
       },
-      opens: "category",
+      opens: "progress",
     },
-  ],
-  watch: [
-    {
-      kind: "late",
-      params: { name: "Blinkfone", days: 2, amount: 24 },
-      opens: "bills",
+    planned >= spent &&
+      streak >= 3 && {
+        kind: "streak",
+        params: { count: streak },
+        opens: "progress",
+      },
+  ];
+  return {
+    per_day: data.usual,
+    plan: {
+      per_day: perDay,
+      days: FULL_DAYS,
+      planned,
+      spent,
+      difference: cents(planned - spent),
     },
-    { kind: "questions", params: { count: 3 }, opens: "accounts" },
-  ],
-});
+    days: days.map((d, i) => ({ ...d, known: true, within: within[i] })),
+    streak,
+    good: good.filter(Boolean),
+    watch: [
+      {
+        kind: "late",
+        params: { name: "Blinkfone", days: 2, amount: 24 },
+        opens: "bills",
+      },
+      { kind: "questions", params: { count: 3 }, opens: "accounts" },
+    ],
+  };
+}
+
+/** How long `left` lasts at the usual pace, and whether that is far too short. */
+const atUsual = (left) => {
+  const days = Math.floor(left / data.usual);
+  return {
+    usual_per_day: data.usual,
+    lasts_until: days > 0 ? addDays(data.today, days - 1) : null,
+    below_usual: left / data.days < 0.6 * data.usual,
+  };
+};
 
 /**
  * `sensor.household_day_budget`. `budget` and `spent` are today's, `week`
- * the budgets of the next seven days.
+ * the budgets of the next seven days and `last7` what the last seven cost;
+ * `sum` is for `calculation`.
  */
 export function dayBudget({
   budget = data.perDay,
   spent = 0,
   week = Array(7).fill(data.perDay),
   tomorrow = data.perDay,
-  streak = 5,
+  last7 = data.last7,
   sum = {},
 } = {}) {
   const left = cents(budget - spent);
+  const behind = calculation(sum);
+  const free = behind.remaining;
   return [
     String(left),
     {
@@ -213,8 +248,8 @@ export function dayBudget({
       period: {
         start: data.start,
         end: data.end,
-        day_index: 11,
-        days_total: 28,
+        day_index: FULL_DAYS + 1,
+        days_total: PERIOD_DAYS,
       },
       next_income: { date: data.moveOn, person: "Robin", amount: 87 },
       incomes: [
@@ -236,7 +271,7 @@ export function dayBudget({
         days: data.days,
         bills: data.billsTotal,
         to_savings: data.savingsDue,
-        free: cents(data.left - spent),
+        free: cents(free - spent),
       },
       next_period: {
         start: data.next.start,
@@ -247,10 +282,8 @@ export function dayBudget({
         free: data.next.free,
         per_day: cents(data.next.free / data.next.days),
       },
-      calculation: calculation(sum),
-      usual_per_day: data.usual,
-      lasts_until: data.lasts,
-      below_usual: true,
+      calculation: behind,
+      ...atUsual(free),
       saving: {
         amount: data.savingsDue,
         calculated: data.savingsDue,
@@ -265,7 +298,12 @@ export function dayBudget({
         number: "number.household_save_this_period",
         reset: "button.household_use_the_calculated_amount",
       },
-      insights: insights(streak),
+      income_check: null,
+      insights: insights({
+        spent: sum.spent ?? data.spent,
+        left: free,
+        days: last7,
+      }),
       fixed_costs_due: bills,
       fixed_costs_summary: {
         paid: total("paid"),
@@ -297,7 +335,15 @@ export const DAYS = {
     budget: 0,
     sum: { spent: 1769.06, parts: [{ ...EVEN[0], per_day: 0 }] },
   }),
-  mixed: dayBudget({ streak: 0 }),
+  under: dayBudget({
+    budget: 66.94,
+    week: Array(7).fill(66.94),
+    last7: data.last7.map((d, i) => ({
+      ...d,
+      spent: [40, 55, 62, 35, 48, 51, 20][i],
+    })),
+    sum: { spent: 480, parts: [{ ...EVEN[0], per_day: 66.94 }] },
+  }),
 };
 
 // ---- savings and the banks --------------------------------------------------
@@ -325,6 +371,41 @@ const plan = () => {
   ];
 };
 
+// Ten euros a day more is 2,110 less after 211 days.
+const whatIf = (perDay) => {
+  const projected = cents(data.whatif.end - (perDay - data.whatif.per) * 211);
+  return {
+    per_day: perDay,
+    projected,
+    difference: cents(projected - data.goal.amount),
+  };
+};
+
+const goalPerDay = data.whatif.per + (data.whatif.end - data.goal.amount) / 211;
+
+/** What was really saved per payday in the last six complete months. */
+const perPayday = cents(
+  data.savedLine.v.slice(-7, -1).reduce((a, b) => a + b, 0) / 6,
+);
+
+const outlook = {
+  status: "almost",
+  max_per_day: Math.floor(goalPerDay),
+  pace: { ...whatIf(cents(data.spent / FULL_DAYS)), since: "payday" },
+  usual: whatIf(data.usual),
+  plan: {
+    per_day: cents(goalPerDay),
+    projected: data.goal.amount,
+    difference: 0,
+  },
+  six_months: {
+    per_payday: perPayday,
+    projected: cents(data.goal.saved + data.goal.count * perPayday),
+    // The tenth payday from now.
+    reached_on: "2031-12-19",
+  },
+};
+
 const savings = [
   String(data.goal.saved),
   {
@@ -342,7 +423,9 @@ const savings = [
       month,
       in: data.savedIn[i],
       out: data.savedOut[i],
+      times_out: data.savedOut[i] ? 1 : 0,
     })),
+    outlook,
   },
 ];
 
@@ -458,19 +541,69 @@ const MOVES = [
   id: `move-${i}`,
 }));
 
-const RAINY_FUND = Array.from({ length: 4 }, (_, i) =>
-  payment(
-    {
-      d: addDays("2031-02-25", -30 * i),
-      title: "Rainy Fund",
-      cat: null,
-      acc: "Joint",
-      amt: -60,
-      kind: "transfer",
-    },
-    i,
-  ),
-);
+const RAINY = { id: "q1", name: "Rainy Fund", total: 240, count: 4 };
+
+/** What the bridge asks; only shops with 25 euros or more. */
+export const QUESTIONS = [
+  { ...RAINY, kind: "own_account" },
+  ...data.ask
+    .filter(([, sum]) => sum >= 25)
+    .map(([name, sum, count], i) => ({
+      id: `shop-${i}`,
+      kind: "category",
+      name,
+      total: sum,
+      count,
+    })),
+];
+
+/** Questions that need a payment the household doesn't have by itself. */
+export const SALARY_QUESTION = {
+  id: "salary",
+  kind: "salary",
+  name: "Northwind Ltd",
+  person: "Robin",
+  date: "2031-02-28",
+  total: 1960,
+  count: 1,
+};
+export const ONE_OFF_QUESTION = {
+  id: "one-off",
+  kind: "one_off",
+  name: "Sofa Shop",
+  date: "2031-02-27",
+  total: 500,
+  count: 1,
+  usual: 40,
+};
+
+const ASKED_ABOUT = {
+  salary: { kind: "income", sign: 1 },
+  own_account: { kind: "transfer", sign: -1 },
+  one_off: { kind: "expense", sign: -1, cat: "Shopping" },
+  category: { kind: "expense", sign: -1, cat: "Other" },
+};
+
+/** The payments behind a question, equal ones twenty days apart. */
+const paymentsBehind = (id) => {
+  const q = [...QUESTIONS, SALARY_QUESTION, ONE_OFF_QUESTION].find(
+    (question) => question.id === id,
+  );
+  const { kind, sign, cat = null } = ASKED_ABOUT[q.kind];
+  return Array.from({ length: q.count }, (_, i) =>
+    payment(
+      {
+        d: addDays(q.date ?? "2031-02-25", -20 * i),
+        title: q.name,
+        cat,
+        acc: "Joint",
+        amt: cents((sign * q.total) / q.count),
+        kind,
+      },
+      i,
+    ),
+  );
+};
 
 const matches = (tx, { search, category, kind }) => {
   const q = (search ?? "").toLowerCase();
@@ -485,7 +618,7 @@ const matches = (tx, { search, category, kind }) => {
 
 function bankTransactions(q) {
   let rows = [...LATEST.filter((tx) => tx.date > "2031-02-28"), ...MONTH];
-  if (q.question) rows = RAINY_FUND;
+  if (q.question) rows = paymentsBehind(q.question);
   else if (q.kind === "transfer") rows = MOVES;
   return {
     transactions: rows.filter(
@@ -535,6 +668,13 @@ const tableLine = ({ v, flags, usual }, from) => ({
 function spendingTable(q) {
   const from = data.months.length - (q.periods ?? q.months ?? 6);
   const months = data.months.slice(from);
+  const lines = {
+    income: data.cameIn.v.slice(from),
+    reimbursed: data.paidBack.slice(from),
+    spent: data.total.v.slice(from).map((n) => -n),
+    savings: data.savedLine.v.slice(from).map((n) => -n),
+    other_pots: data.toPots.slice(from).map((n) => -n),
+  };
   return {
     basis: q.periods ? "period" : "month",
     columns: months.map((ym, i) => ({
@@ -556,14 +696,13 @@ function spendingTable(q) {
       in: data.savedIn.slice(from),
       out: data.savedOut.slice(from),
     },
+    reimbursed: { values: lines.reimbursed },
+    other_pots: { values: data.toPots.slice(from) },
     left: {
       values: months.map((_, i) =>
-        cents(
-          data.cameIn.v[from + i] -
-            data.total.v[from + i] -
-            data.savedLine.v[from + i],
-        ),
+        cents(Object.values(lines).reduce((sum, values) => sum + values[i], 0)),
       ),
+      lines,
     },
     threshold: { pct: 25, min: 10 },
   };
@@ -671,15 +810,7 @@ const bankQuery = (q) =>
 
 const bankBudget = (q) => ({
   goal: { goal_date: data.goal.date, goal: data.goal.amount },
-  what_if: (q.per_day ?? []).map((perDay) => {
-    // Ten euros a day more is 2,110 less after 211 days.
-    const projected = data.whatif.end - (perDay - data.whatif.per) * 211;
-    return {
-      per_day: perDay,
-      projected,
-      difference: projected - data.goal.amount,
-    };
-  }),
+  what_if: (q.per_day ?? []).map(whatIf),
 });
 
 const COMMANDS = {
@@ -689,9 +820,9 @@ const COMMANDS = {
   bank_query: bankQuery,
   bank_budget: bankBudget,
   bank_preview: preview,
-  account_questions: () => ({
-    questions: [{ id: "q1", name: "Rainy Fund", total: 240, count: 4 }],
-  }),
+  questions: () => ({ questions: QUESTIONS }),
+  answer_question: ({ question, yes }) => ({ question, yes }),
+  account_questions: () => ({ questions: [RAINY] }),
   answer_account_question: ({ question, own }) => ({ question, own }),
   categories: () => ({
     categories: data.cats.map((c, order) => ({
@@ -802,6 +933,7 @@ export function householdHass(patch = {}, { send = answer, services } = {}) {
         bank_query: {},
         bank_preview: {},
         bank_account_questions: {},
+        bank_questions: {},
       },
     },
     connection: { ...hass.connection, sendMessagePromise: send },

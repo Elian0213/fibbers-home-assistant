@@ -1,4 +1,4 @@
-import { expect } from "storybook/test";
+import { expect, waitFor } from "storybook/test";
 
 import { DAYS, dayBudget, householdHass } from "../../src/household.js";
 import {
@@ -9,7 +9,7 @@ import {
   press,
   shows,
 } from "../../src/shows.js";
-import { story } from "../../src/story.js";
+import { inEnglish, renderCard, story } from "../../src/story.js";
 
 export default {
   title: "Cards/Finance/Insights",
@@ -18,7 +18,7 @@ export default {
     docs: {
       description: {
         component:
-          "How is it going? The last seven full days against a usual day, what goes well and what to watch: the `insights` of fibbers-bridge's `sensor.household_day_budget`, which picks the lines and their order. A line opens the window behind it; `tap_action` says where the open questions lead. Invented household.",
+          "How is it going? How far over or under plan the spending is since payday, the last full days, what goes well and what to watch: the `insights` of fibbers-bridge's `sensor.household_day_budget`, which picks the lines and their order. The title and the lines open the window behind them; `tap_action` says where the open questions are. Invented household.",
       },
     },
   },
@@ -50,39 +50,121 @@ const FEBRUARY = {
   label: "Eating out",
 };
 
-/** Days in a row at or under a usual day. */
-export const Filled = story(INSIGHTS, {
-  hass: householdHass(),
-  play: shows(
-    "5 days in a row under €90",
-    "Going well",
-    "Saved this period +€1,000",
-    "Less on hobbies in February −€26",
-    "Watch out",
-    "Blinkfone, 2 days late €24",
-    "Questions to answer 3",
-  ),
+const circles = (canvas) =>
+  deepAll(canvas, "ol li").map((li) => {
+    if (deepText(li).includes("Not known yet")) return "empty";
+    return deepAll(li, "svg").length ? "within" : "over";
+  });
+
+const titleColour = (canvas) =>
+  deepAll(canvas, "h2 button")[0].className.match(
+    /text-(amber|accent|ink)\b/,
+  )[1];
+
+/** More spent than planned: nothing calls the spending itself good. */
+export const OverPlan = story(INSIGHTS, {
+  hass: withInsights({
+    good: [
+      line("streak", { count: 3 }, "progress"),
+      line("month_less", { ...FEBRUARY, amount: -26 }, "category"),
+      line("saved_month", { amount: 250, month: "2031-03" }, "savings"),
+    ],
+  }),
+  play: async ({ canvasElement }) => {
+    await shows(
+      "€326 over plan since payday",
+      "Saved this month +€250",
+      "Watch out",
+      "Blinkfone, 2 days late €24",
+      "Questions to answer 3",
+    )({ canvasElement });
+    await expect(titleColour(canvasElement)).toBe("amber");
+    const text = deepText(canvasElement);
+    await expect(text).not.toContain("within plan");
+    await expect(text).not.toContain("Less on");
+  },
 });
 
-/** No streak: how many of the seven days. */
-export const Week = story(INSIGHTS, {
-  hass: withDay(DAYS.mixed),
-  play: shows("5 of 7 days under €90"),
+/** Less spent than planned. */
+export const UnderPlan = story(INSIGHTS, {
+  hass: withDay(DAYS.under),
+  play: async ({ canvasElement }) => {
+    await shows(
+      "€122 under plan since payday",
+      "Going well",
+      "Less than usual per day −€42",
+      "4 days within plan",
+    )({ canvasElement });
+    await expect(titleColour(canvasElement)).toBe("accent");
+    await expect(circles(canvasElement)).toEqual([
+      "within",
+      "within",
+      "over",
+      "within",
+      "within",
+      "within",
+      "within",
+    ]);
+  },
 });
 
-/** A day the bank hasn't reported is empty and doesn't count. */
+/** Less than a euro a day from the plan. */
+export const OnPlan = story(INSIGHTS, {
+  hass: withInsights({
+    plan: {
+      per_day: 60.17,
+      days: 10,
+      planned: 601.7,
+      spent: 610.7,
+      difference: -9,
+    },
+  }),
+  play: async ({ canvasElement }) => {
+    await shows("On plan since payday")({ canvasElement });
+    await expect(titleColour(canvasElement)).toBe("ink");
+  },
+});
+
+const noTitle = async (canvas) => {
+  await expect(deepAll(canvas, "h2, ol")).toHaveLength(0);
+};
+
+/** Payday itself: no full day yet to compare with the plan. */
+export const Payday = story(INSIGHTS, {
+  hass: withInsights({ plan: null, days: [], streak: 0 }),
+  play: async (ctx) => {
+    await shows("Watch out")(ctx);
+    await noTitle(ctx.canvasElement);
+  },
+});
+
+/** Three days after payday: only those days. */
+export const FewDays = story(INSIGHTS, {
+  hass: withInsights({ days: dayBudget()[1].insights.days.slice(-3) }),
+  play: async (ctx) => {
+    await shows("since payday")(ctx);
+    await expect(circles(ctx.canvasElement)).toEqual([
+      "within",
+      "within",
+      "over",
+    ]);
+  },
+});
+
+/** A day the bank hasn't reported is empty. */
 export const UnknownDay = story(INSIGHTS, {
   hass: withInsights({
-    streak: 0,
-    days: dayBudget()[1].insights.days.map((d, i) => ({
-      ...d,
-      known: i !== 6,
-    })),
+    days: dayBudget()[1].insights.days.map((d, i) =>
+      i === 6 ? { ...d, spent: 0, known: false, within: false } : d,
+    ),
   }),
-  play: shows("4 of 7 days under €90", "Not known yet"),
+  play: async (ctx) => {
+    await shows("Not known yet")(ctx);
+    await expect(circles(ctx.canvasElement).at(-1)).toBe("empty");
+  },
 });
 
-/** The other two things to watch. */
+/** The other things to watch. */
 export const ShortAndMore = story(INSIGHTS, {
   hass: withInsights({
     watch: [
@@ -91,21 +173,44 @@ export const ShortAndMore = story(INSIGHTS, {
     ],
   }),
   play: shows(
-    "Short for the bills until 20 Mar €93",
+    "Short for the fixed costs until 20 Mar €93",
     "More than usual on eating out +€43",
   ),
 });
 
-/** A new household: only the days, no empty headings. */
-export const NoLines = story(INSIGHTS, {
-  hass: withInsights({ good: [], watch: [] }),
+/** Taken out of savings, which opens the savings. */
+export const TakenOut = story(INSIGHTS, {
+  hass: withInsights({
+    watch: [line("taken", { amount: 200, count: 2 }, "savings")],
+  }),
   play: async (ctx) => {
-    await shows("5 days in a row")(ctx);
-    await expect(deepAll(ctx.canvasElement, "h3")).toHaveLength(0);
+    await shows("Taken out of savings, 2 times −€200")(ctx);
+    await press(ctx.canvasElement, "Taken out of savings");
+    await shows("€7,450.00 saved")({ canvasElement: document.body });
   },
 });
 
-/** A kind this version doesn't know is left out. */
+/** The category that has the name of everything fixed. */
+export const OtherBills = story(INSIGHTS, {
+  hass: withInsights({
+    watch: [
+      line(
+        "month_more",
+        { ...FEBRUARY, label: "Fixed costs", amount: 60 },
+        "category",
+      ),
+    ],
+  }),
+  play: shows("More than usual on other bills +€60"),
+});
+
+/** A new household on payday: nothing to say yet. */
+export const Empty = story(INSIGHTS, {
+  hass: withInsights({ plan: null, days: [], good: [], watch: [] }),
+  play: shows("Not known yet"),
+});
+
+/** A kind this version doesn't have is left out. */
 export const NewerBridge = story(INSIGHTS, {
   hass: withInsights({ good: [line("something_new", {}, "savings")] }),
   play: async (ctx) => {
@@ -114,8 +219,22 @@ export const NewerBridge = story(INSIGHTS, {
   },
 });
 
-/** A bridge without insights. */
+/** Bridge 0.9.0 has no plan: no title and circles, nor its old lines. */
 export const OlderBridge = story(INSIGHTS, {
+  hass: withInsights({
+    plan: undefined,
+    streak: 5,
+    good: [line("saved", { amount: 1000 }, "savings")],
+  }),
+  play: async (ctx) => {
+    await shows("Questions to answer")(ctx);
+    await noTitle(ctx.canvasElement);
+    await expect(deepText(ctx.canvasElement)).not.toContain("Going well");
+  },
+});
+
+/** A bridge without insights. */
+export const NoInsights = story(INSIGHTS, {
   hass: withDay([dayBudget()[0], { ...dayBudget()[1], insights: undefined }]),
   play: shows("Not known yet"),
 });
@@ -123,7 +242,7 @@ export const OlderBridge = story(INSIGHTS, {
 /** Long names and large amounts at 320 px. */
 export const Narrow = story(INSIGHTS, {
   hass: withInsights({
-    good: [line("month_less", { ...FEBRUARY, amount: -12345.67 }, "category")],
+    good: [line("saved_month", { amount: 12345.67 }, "savings")],
     watch: [
       line(
         "late",
@@ -137,7 +256,7 @@ export const Narrow = story(INSIGHTS, {
     ],
   }),
   width: 320,
-  play: fits("−€12,346", "12 days late"),
+  play: fits("+€12,346", "12 days late"),
 });
 
 /** Loading. */
@@ -157,7 +276,7 @@ export const OpensBills = story(INSIGHTS, {
   hass: householdHass(),
   play: async (ctx) => {
     await press(ctx.canvasElement, "Blinkfone");
-    await shows("€1,098.99 in bills")({ canvasElement: document.body });
+    await shows("€1,098.99 in fixed costs")({ canvasElement: document.body });
   },
 });
 
@@ -173,3 +292,44 @@ export const NoAction = story(
     },
   },
 );
+
+/** The title opens the sum behind it. */
+export const OpensProgress = story(INSIGHTS, {
+  hass: householdHass(),
+  play: async (ctx) => {
+    await press(ctx.canvasElement, "over plan");
+    await shows("Difference")({ canvasElement: document.body });
+  },
+});
+
+/**
+ * The questions line goes to its page and on to the card there. The page
+ * stands below here already; Home Assistant would show it after the tap.
+ */
+export const OpensQuestions = {
+  render: () => {
+    const page = document.createElement("div");
+    const space = document.createElement("div");
+    space.style.height = "1500px";
+    page.append(
+      renderCard(INSIGHTS, householdHass()),
+      space,
+      renderCard({ type: "custom:fibbers-questions" }, householdHass()),
+    );
+    return page;
+  },
+  ...inEnglish(async ({ canvasElement }) => {
+    const { pathname, search } = window.location;
+    await press(canvasElement, "Questions to answer");
+    await expect(window.location.pathname).toBe("/finance/accounts");
+    window.history.replaceState(null, "", pathname + search);
+    const card = canvasElement.querySelector("fibbers-questions");
+    await waitFor(() => {
+      const [heading] = deepAll(card, "h2");
+      expect(card.shadowRoot.activeElement).toBe(heading);
+      const { top } = heading.getBoundingClientRect();
+      expect(top).toBeGreaterThanOrEqual(0);
+      expect(top).toBeLessThan(window.innerHeight);
+    });
+  }),
+};

@@ -1,7 +1,14 @@
 import { expect } from "storybook/test";
 
 import { DAYS, dayBudget, householdHass } from "../../src/household.js";
-import { closeDialog, deepText, fits, press, shows } from "../../src/shows.js";
+import {
+  closeDialog,
+  deepAll,
+  deepText,
+  fits,
+  press,
+  shows,
+} from "../../src/shows.js";
 import { story } from "../../src/story.js";
 
 export default {
@@ -22,6 +29,8 @@ const WHY = { type: "custom:fibbers-finance-why" };
 const ID = "sensor.household_day_budget";
 const withDay = (state) => householdHass({ [ID]: state });
 
+const PARTS = DAYS.parts[1].calculation.parts;
+
 /** The day budget with other lines in its sum. */
 const withLines = (change, patch = {}) => {
   const [state, attrs] = dayBudget();
@@ -39,22 +48,40 @@ const withLines = (change, patch = {}) => {
   ]);
 };
 
+// What stays in view at the bottom of the window.
+const footer = (canvas) => deepText(deepAll(canvas, ".sticky")[0]);
+
 /** The same amount every day: what is left, divided by the days. */
 export const Filled = story(WHY, {
   hass: householdHass(),
-  play: shows(
-    "Comes in €4,171.85",
-    "Sam, salary ✓ Received 21 Feb €1,710.00",
-    "Care allowance ✓ €87.00 received, €87.00 on 7 Mar €174.00",
-    "Other Income €36.50, on the accounts €291.35 €327.85",
-    "Goes out −€3,414.95",
-    "Rent To pay 7 Mar, in 2 parts −€845.00",
-    "Fixed expenses ✓ €31.00 paid, €253.99 to pay",
-    "Left to spend €756.90",
-    "Days until payday, 21 Mar ÷ 18",
-    "Per day €42.05",
-    "Your usual: €90.00 a day Then it lasts until 11 Mar",
-  ),
+  play: async (ctx) => {
+    await shows(
+      "Comes in €4,171.85",
+      "Sam, salary ✓ Received 21 Feb €1,710.00",
+      "Care allowance ✓ €87.00 received, €87.00 on 7 Mar €174.00",
+      "Other Income €36.50, on the accounts €291.35 €327.85",
+      "Goes out −€3,414.95",
+      "Rent To pay 7 Mar, in 2 parts −€845.00",
+      "Fixed costs ✓ €31.00 paid, €253.99 to pay",
+      "Your usual: €90.00 a day At that pace it lasts through 10 Mar",
+      "Left to spend €756.90",
+      "Days until payday, 21 Mar ÷ 18",
+      "Per day €42.05",
+    )(ctx);
+    await expect(footer(ctx.canvasElement)).not.toContain("usual");
+  },
+});
+
+/** Not even today at a usual pace: only what a usual day costs. */
+export const NotToday = story(WHY, {
+  hass: (() => {
+    const [state, attrs] = dayBudget();
+    return withDay([state, { ...attrs, lasts_until: null }]);
+  })(),
+  play: async (ctx) => {
+    await shows("Your usual: €90.00 a day")(ctx);
+    await expect(deepText(ctx.canvasElement)).not.toContain("At that pace");
+  },
 });
 
 /** Something is spent today. */
@@ -66,11 +93,32 @@ export const Spent = story(WHY, {
 /** An income to come raises the amount later in the period. */
 export const TwoParts = story(WHY, {
   hass: withDay(DAYS.parts),
-  play: shows(
-    "3 Mar to 6 Mar, 4 days €32.25 a day",
-    "7 Mar to 20 Mar, 14 days €44.85 a day",
-    "Less until 7 Mar, because Robin's income is not in yet.",
+  play: async (ctx) => {
+    await shows(
+      "Less until 7 Mar, because Robin's income is not in yet.",
+      "3 Mar to 6 Mar, 4 days €32.25 a day",
+      "7 Mar to 20 Mar, 14 days €44.85 a day",
+    )(ctx);
+    await expect(footer(ctx.canvasElement)).not.toContain("because");
+  },
+});
+
+/** Two parts with the same amount a day are one. */
+export const EqualParts = story(WHY, {
+  hass: withDay(
+    dayBudget({
+      sum: {
+        parts: [
+          { ...PARTS[0], per_day: 42.05 },
+          { ...PARTS[1], per_day: 42.05 },
+        ],
+      },
+    }),
   ),
+  play: async (ctx) => {
+    await shows("÷ 18", "Per day €42.05")(ctx);
+    await expect(deepText(ctx.canvasElement)).not.toContain("because");
+  },
 });
 
 /** More goes out than comes in. */
@@ -94,7 +142,7 @@ export const ToCome = story(WHY, {
   }),
   play: shows(
     "Sam, salary Expected 1 Mar, not in yet",
-    "Fixed expenses To pay, one is late",
+    "Fixed costs To pay, one is late",
     "Savings ✓ Taken out 26 Feb +€200.00",
   ),
 });
@@ -148,8 +196,8 @@ export const OpensBills = story(
     play: async (ctx) => {
       const dialog = { canvasElement: document.body };
       await press(ctx.canvasElement, "Why this amount?");
-      await press(document.body, "Fixed expenses");
-      await shows("Fixed expenses: €284.99", "Gridline Energy")(dialog);
+      await press(document.body, "Fixed costs");
+      await shows("Fixed costs: €284.99", "Gridline Energy")(dialog);
       await press(document.body, "Back");
       await shows("Why €42 a day?", "Goes out")(dialog);
     },

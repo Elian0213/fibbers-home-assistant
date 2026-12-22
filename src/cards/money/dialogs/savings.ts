@@ -1,6 +1,8 @@
 /* ================================================================== *
- * fibbers-finance-savings — the money that went into and out of savings,
- * newest first, a section per month with that month's total. The moves
+ * fibbers-finance-savings — the longer view of the savings: where they end
+ * on the goal date as we spend now, on usual days and by the plan, and what
+ * was really saved per payday. Then the money that went in and out, newest
+ * first, a section per month with that month's totals. The moves
  * come from every account's payments (`transactions`); which account is the
  * goal's only an admin may ask (`bank_accounts`), so anyone else sees the
  * totals per month of the savings sensor.
@@ -10,10 +12,18 @@ import { customElement } from "lit/decorators.js";
 
 import { t } from "@shared/i18n";
 
-import type { BankRequest } from "../bank-api";
+import type { BankRequest, WhatIf } from "../bank-api";
 import { bankSensors } from "../finance/bank-sensors";
 import { DialogBody } from "../finance/dialog-body";
-import { day, monthLong, signedEuros } from "../finance/format";
+import {
+  day,
+  euros,
+  exactEuros,
+  fullDate,
+  monthLong,
+  signedEuros,
+} from "../finance/format";
+import { midSentence } from "../finance/labels";
 import {
   row,
   rowSection,
@@ -23,9 +33,13 @@ import {
 } from "../finance/parts";
 import {
   countedSavings,
+  goalDifference,
+  readSavings,
   savingsByMonth,
   savingsMoves,
   savingsTotals,
+  type Goal,
+  type SavingsMonth,
   type SavingsMove,
 } from "../finance/savings";
 import { BridgeQuery } from "../finance/store";
@@ -33,8 +47,8 @@ import { BridgeQuery } from "../finance/store";
 // The most the bridge sends for one account in one call.
 const PER_ACCOUNT = 500;
 
-const totalTone = (net: number): string =>
-  TONE[net < 0 ? "over" : "savings"].text;
+const keptTone = (kept: number): string =>
+  TONE[kept < 0 ? "over" : "savings"].text;
 
 /** Money into and out of savings, month by month. */
 @customElement("fibbers-finance-savings")
@@ -60,8 +74,59 @@ export class FibbersFinanceSavings extends DialogBody {
     return ["transactions", { entity_id, limit: PER_ACCOUNT, kind }];
   }
 
-  /** The moves, or why they can't be shown and the months without them. */
+  /** Where it is going, then every month. */
   protected content(): TemplateResult {
+    const st = this.hass?.states[this.entityId()];
+    const goal = st && readSavings(st.state, st.attributes)?.goal;
+    return html`${goal ? this._outlook(goal) : ""} ${this._months()}`;
+  }
+
+  private _outlook({ date, outlook }: Goal): TemplateResult | "" {
+    if (!outlook) return "";
+    const hl = this.hass;
+    const { pace, usual, plan, sixMonths } = outlook;
+    const reachedOn = sixMonths?.reachedOn;
+    return html`<div>
+      ${rowSection(
+        t(hl, "money.goal.on", { date: fullDate(hl, date) }),
+        "",
+        html`${usual ? this._outcome("money.goal.usual", usual) : ""}
+        ${pace ? this._outcome(`money.goal.pace.${pace.since}`, pace) : ""}
+        ${plan ? this._outcome("money.goal.plan", plan) : ""}
+        ${
+          sixMonths
+            ? row(
+                t(hl, "money.goal.six_months"),
+                exactEuros(hl, sixMonths.perPayday),
+              )
+            : ""
+        }`,
+      )}
+      ${
+        reachedOn
+          ? html`<p class="m-0 text-[13px] text-ink2">
+              ${t(hl, "money.goal.old_pace", { date: fullDate(hl, reachedOn) })}
+            </p>`
+          : ""
+      }
+    </div>`;
+  }
+
+  private _outcome(
+    title: string,
+    { per_day: perDay, projected, difference }: WhatIf,
+  ): TemplateResult {
+    const hl = this.hass;
+    const spending = t(hl, "money.whatif.per_day", {
+      amount: exactEuros(hl, perDay),
+    });
+    return row(t(hl, title), euros(hl, projected), {
+      sub: `${spending}, ${midSentence(goalDifference(hl, difference))}`,
+    });
+  }
+
+  /** The moves, or why they can't be shown and the months without them. */
+  private _months(): TemplateResult {
     const hl = this.hass;
     const queries = [this._known, this._banks, this._payments];
     const error = queries.find((q) => q.error)?.error;
@@ -78,9 +143,10 @@ export class FibbersFinanceSavings extends DialogBody {
     return html`${this.paged(savingsByMonth(moves), (m) =>
       rowSection(
         monthLong(hl, m.month),
-        signedEuros(hl, m.net, true),
-        m.moves.map((move) => this._move(move)),
-        { tone: totalTone(m.net) },
+        t(hl, "money.moves.kept", { amount: signedEuros(hl, m.kept, true) }),
+        html`${sectionNote(this._inOut(m))}
+        ${m.moves.map((move) => this._move(move))}`,
+        { tone: keptTone(m.kept) },
       ),
     )}
     ${
@@ -88,6 +154,18 @@ export class FibbersFinanceSavings extends DialogBody {
         ? sectionNote(t(hl, "money.payments.older"))
         : ""
     }`;
+  }
+
+  // "€650.00 in, €200.00 out, taken out once".
+  private _inOut({ in: into, out, timesOut }: SavingsMonth): string {
+    const hl = this.hass;
+    const totals = t(hl, "money.moves.in_out", {
+      in: exactEuros(hl, into),
+      out: exactEuros(hl, out),
+    });
+    return timesOut
+      ? `${totals}, ${t(hl, "money.moves.taken_out", { count: timesOut })}`
+      : totals;
   }
 
   private _move(m: SavingsMove): TemplateResult {
@@ -109,8 +187,9 @@ export class FibbersFinanceSavings extends DialogBody {
     );
     return html`<div>
       ${months.map((m) =>
-        row(monthLong(hl, m.month), signedEuros(hl, m.net, true), {
-          tone: totalTone(m.net),
+        row(monthLong(hl, m.month), signedEuros(hl, m.kept, true), {
+          sub: this._inOut(m),
+          tone: keptTone(m.kept),
         }),
       )}
     </div>`;

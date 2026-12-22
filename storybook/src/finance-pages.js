@@ -19,7 +19,13 @@ const goTo = (page) => ({
 export const PAGES = {
   today: [
     [3, [title("today")]],
-    [1, [card("today"), card("insights", { tap_action: goTo("accounts") })]],
+    [
+      1,
+      [
+        card("today", { tap_action: goTo("accounts") }),
+        card("insights", { tap_action: goTo("accounts") }),
+      ],
+    ],
     [
       2,
       [

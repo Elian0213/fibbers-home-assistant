@@ -7,6 +7,7 @@ import { t } from "@shared/i18n";
 import type { DayBudget } from "./day-budget";
 import type { DialogSpec } from "./dialog";
 import { date, euros, exactEuros } from "./format";
+import { verdict, type Plan } from "./insights";
 
 /** `why`: the sum behind today's budget. */
 export const whyWindow = (
@@ -15,6 +16,26 @@ export const whyWindow = (
   entity: string,
 ): DialogSpec => ({
   title: t(hl, "money.why.title", { amount: euros(hl, today.budget) }),
+  params: { entity },
+});
+
+/** "€30 over plan since payday". */
+export const planTitle = (hl: unknown, plan: Plan): string =>
+  t(hl, `money.insights.plan.${verdict(plan)}`, {
+    amount: euros(hl, Math.abs(plan.difference)),
+  });
+
+/** `progress`: the plan since payday next to what was spent. */
+export const progressWindow = (
+  hl: unknown,
+  { period }: DayBudget,
+  plan: Plan,
+  entity: string,
+): DialogSpec => ({
+  title: planTitle(hl, plan),
+  subtitle: period
+    ? t(hl, "money.past.period", { date: date(hl, period.start) })
+    : undefined,
   params: { entity },
 });
 

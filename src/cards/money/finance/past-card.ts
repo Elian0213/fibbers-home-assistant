@@ -16,7 +16,7 @@ import type { MonthBar } from "./figures";
 import { FinanceCard, type FinanceCardConfig } from "./finance-card";
 import { date, euros, exactEuros, monthLong, monthShort } from "./format";
 import { choiceProblem } from "./grid";
-import { midSentence } from "./labels";
+import { categoryName, midSentence } from "./labels";
 import { MonthSelection } from "./month";
 import {
   BASES,
@@ -197,7 +197,7 @@ export abstract class PastCard<
     openFinanceDialog(this, "category", {
       title: t(hl, "money.category.title", {
         amount: exactEuros(hl, c.value),
-        category: midSentence(c.label),
+        category: midSentence(categoryName(hl, c.label)),
       }),
       subtitle: comparedMonth(hl, this.monthName(m), {
         value: c.value,

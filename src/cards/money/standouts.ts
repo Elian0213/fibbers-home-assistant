@@ -12,6 +12,7 @@ import { cx, pressable } from "@shared/variants";
 import { openFinanceDialog } from "./finance/dialog-body";
 import { signedEuros } from "./finance/format";
 import { icon, type IconName } from "./finance/icons";
+import { categoryName } from "./finance/labels";
 import { cardTitle, sectionNote, TONE, usualTone } from "./finance/parts";
 import {
   PastCard,
@@ -64,7 +65,7 @@ export class FibbersStandouts extends PastCard {
   private _category(c: CategoryMonth, m: SpendingMonth): TemplateResult {
     return this._line(
       c.flag === "below" ? "down" : "up",
-      c.label,
+      categoryName(this.hass, c.label),
       fromUsual(c.value, c.average),
       TONE[usualTone(c.flag)].text,
       () => this.openCategory(c, m),

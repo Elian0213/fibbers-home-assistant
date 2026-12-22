@@ -72,11 +72,12 @@ export const Filled = story(SPEND, {
     "180",
     shows(
       "You can buy it. Then €34 a day until 21 Mar.",
+      "That is 5 days of your budget",
       "Full bar: usual €90",
       "Now €42.05",
       "After €33.94",
       "Left today Now €42.05 €0.00",
-      "Bills €1,098.99 until 20 Mar Covered",
+      "Fixed costs €1,098.99 until 20 Mar Covered",
       "Savings €350.00 on 7 Mar No change",
     ),
   ),
@@ -85,7 +86,10 @@ export const Filled = story(SPEND, {
 /** Within today's budget nothing changes after today. */
 export const FitsToday = story(SPEND, {
   hass: householdHass(),
-  play: typed("20", shows("Fits in today's budget.", "After €42.05")),
+  play: typed("20", async (ctx) => {
+    await shows("Fits in today's budget.", "After €42.05")(ctx);
+    await expect(deepText(ctx.canvasElement)).not.toContain("of your budget");
+  }),
 });
 
 /** Too much: what is at risk, and what helps. */
@@ -142,6 +146,25 @@ export const TwoParts = story(SPEND, {
       "7 Mar to 20 Mar, 14 days €38.58",
     ),
   ),
+});
+
+/** Parts with the same amount a day are one bar. */
+export const EqualParts = story(SPEND, {
+  hass: answering((a) => ({
+    ...a,
+    after: {
+      ...a.after,
+      per_day: 33.94,
+      parts: [
+        part("2031-03-04", "2031-03-06", 3, 33.94),
+        part("2031-03-07", "2031-03-20", 14, 33.94),
+      ],
+    },
+  })),
+  play: typed("180", async (ctx) => {
+    await shows("Then €34 a day until 21 Mar.", "After €33.94")(ctx);
+    await expect(deepText(ctx.canvasElement)).not.toContain("4 Mar to");
+  }),
 });
 
 /** The last day before payday, without a savings goal or a usual day. */

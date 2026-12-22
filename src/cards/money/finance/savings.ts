@@ -6,16 +6,39 @@
 import { t } from "@shared/i18n";
 import type { HomeAssistant } from "@/types/home-assistant";
 
-import type { SavingsAccount, TxPageResult } from "../bank-api";
+import type { SavingsAccount, TxPageResult, WhatIf } from "../bank-api";
 
 import { isDay, list, numOr, obj, str, type Obj } from "./attrs";
 import type { DialogSpec } from "./dialog";
-import { exactEuros } from "./format";
+import { euros, exactEuros } from "./format";
 import { newestFirst } from "./payments";
 
 export interface Payday {
   date: string;
   person: string;
+}
+
+const STATUSES = ["on_track", "almost", "behind"] as const;
+
+/** What spending at the pace so far leads to. */
+export interface Pace extends WhatIf {
+  /** Since when: the last payday, or the pay period before it. */
+  since: "payday" | "last_period";
+}
+
+/** Where the savings end on the goal date. */
+export interface Outlook {
+  status: (typeof STATUSES)[number];
+  /** The most a day that still reaches the goal, in whole euros. */
+  maxPerDay: number;
+  /** Null until there is a pace to go by. */
+  pace: Pace | null;
+  /** Spending as on a usual day. */
+  usual: WhatIf | null;
+  /** Keeping to the plan. */
+  plan: WhatIf | null;
+  /** What was really saved per payday, and when that reaches the goal. */
+  sixMonths: { perPayday: number; reachedOn: string | null } | null;
 }
 
 export interface Goal {
@@ -29,15 +52,16 @@ export interface Goal {
   neededPerPayday: number;
   paydaysLeft: number;
   paydays: Payday[];
-  projected: number;
-  /** How far the current pace falls short of the goal; 0 when it doesn't. */
-  shortfall: number;
+  /** Null from a bridge without it. */
+  outlook: Outlook | null;
 }
 
 /** One line of the savings plan. */
 export interface PlannedMove {
   date: string;
   amount: number;
+  /** Taken out again in the same period. */
+  takenOut: number;
   done: boolean;
   /** The savings once it is moved. */
   after: number;
@@ -67,8 +91,44 @@ function plannedMove(v: unknown): PlannedMove | null {
   return {
     date: str(m.date),
     amount: num(m.amount),
+    takenOut: num(m.taken_out),
     done: m.done === true,
     after: num(m.after),
+  };
+}
+
+function whatIf(v: unknown): WhatIf | null {
+  const w = obj(v);
+  return (
+    w && {
+      per_day: num(w.per_day),
+      projected: num(w.projected),
+      difference: num(w.difference),
+    }
+  );
+}
+
+function pace(v: unknown): Pace | null {
+  const w = whatIf(v);
+  const since = obj(v)?.since === "last_period" ? "last_period" : "payday";
+  return w && { ...w, since };
+}
+
+function outlook(v: unknown): Outlook | null {
+  const o = obj(v);
+  const status = STATUSES.find((s) => s === o?.status);
+  if (!o || !status) return null;
+  const six = obj(o.six_months);
+  return {
+    status,
+    maxPerDay: num(o.max_per_day),
+    pace: pace(o.pace),
+    usual: whatIf(o.usual),
+    plan: whatIf(o.plan),
+    sixMonths: six && {
+      perPayday: num(six.per_payday),
+      reachedOn: isDay(six.reached_on) ? str(six.reached_on) : null,
+    },
   };
 }
 
@@ -91,11 +151,31 @@ export function readSavings(state: string, attrs: Obj): Savings | null {
             neededPerPayday: num(attrs.needed_per_payday),
             paydaysLeft: num(attrs.paydays_left),
             paydays: list(attrs.paydays_remaining, payday),
-            projected: num(attrs.projected_at_goal_date),
-            shortfall: num(attrs.shortfall),
+            outlook: outlook(attrs.outlook),
           }
         : null,
   };
+}
+
+/** "€500 short of the goal": how far an outcome ends from it. */
+export function goalDifference(hl: unknown, difference: number): string {
+  const whole = Math.round(difference);
+  if (!whole) return t(hl, "money.whatif.exact");
+  return t(hl, `money.whatif.${whole > 0 ? "above" : "short"}`, {
+    amount: euros(hl, Math.abs(whole)),
+  });
+}
+
+// The most amounts the bridge projects in one call.
+const MOST_AMOUNTS = 200;
+
+/** Every whole euro from 0 to somewhat past the highest of `marks`. */
+export function sliderAmounts(marks: number[]): number[] {
+  const top = Math.max(20, 10 * Math.ceil((1.25 * Math.max(...marks)) / 10));
+  return Array.from(
+    { length: Math.min(MOST_AMOUNTS, top + 1) },
+    (_, euro) => euro,
+  );
 }
 
 // ---- money into and out of savings ----------------------------------------
@@ -114,8 +194,12 @@ export interface SavingsMove {
 export interface SavingsMonth {
   /** "YYYY-MM". */
   month: string;
+  in: number;
+  out: number;
   /** What went in, minus what came out. */
-  net: number;
+  kept: number;
+  /** How often something was taken out; null from a bridge that doesn't count it. */
+  timesOut: number | null;
 }
 
 /**
@@ -170,7 +254,10 @@ export function savingsMoves(
   });
 }
 
-/** The moves per month with their total, in the order of the moves. */
+const total = (moves: SavingsMove[]): number =>
+  moves.reduce((sum, m) => sum + m.amount, 0);
+
+/** The moves per month with their totals, in the order of the moves. */
 export function savingsByMonth(
   moves: SavingsMove[],
 ): (SavingsMonth & { moves: SavingsMove[] })[] {
@@ -179,11 +266,19 @@ export function savingsByMonth(
     const month = m.date.slice(0, 7);
     months.set(month, [...(months.get(month) ?? []), m]);
   });
-  return [...months].map(([month, ofMonth]) => ({
-    month,
-    net: ofMonth.reduce((sum, m) => sum + m.amount, 0),
-    moves: ofMonth,
-  }));
+  return [...months].map(([month, ofMonth]) => {
+    const taken = ofMonth.filter((m) => m.amount < 0);
+    const out = Math.abs(total(taken));
+    const kept = total(ofMonth);
+    return {
+      month,
+      in: kept + out,
+      out,
+      kept,
+      timesOut: taken.length,
+      moves: ofMonth,
+    };
+  });
 }
 
 /** The savings sensor's `months` that had a move, newest first. */
@@ -192,7 +287,14 @@ export const savingsTotals = (raw: unknown): SavingsMonth[] =>
     const m = obj(v);
     if (!m || !/^\d{4}-\d{2}$/.test(str(m.month))) return null;
     const [into, out] = [num(m.in), num(m.out)];
-    return into || out ? { month: str(m.month), net: into - out } : null;
+    if (!into && !out) return null;
+    return {
+      month: str(m.month),
+      in: into,
+      out,
+      kept: into - out,
+      timesOut: numOr(m.times_out, null),
+    };
   }).reverse();
 
 /** The savings window; its title has the balance once that is known. */
