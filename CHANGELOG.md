@@ -3,6 +3,22 @@
 All notable changes to this project are documented here. This project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [2.6.0] — 2026-12-22
+
+The Today card says when the budget is far below what a day usually costs. Pairs
+with fibbers-bridge 0.12.0; with 0.11.0 everything else keeps working.
+
+### Added
+
+- `fibbers-today` — when the bridge reports `below_usual`, the amount is amber and a
+  sentence says what a day usually costs and until when the money lasts at that
+  pace.
+
+### Changed
+
+- The month total on the Past page is marked above or below usual by the bridge's
+  own threshold for the total (15% by default).
+
 ## [2.5.0] — 2026-12-22
 
 The finance cards are four pages, Today, Plan, Past and Accounts, each card

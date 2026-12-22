@@ -1,6 +1,8 @@
+import { expect } from "storybook/test";
 import { dayBudgetAttrs, householdHass } from "../../src/household.js";
-import { shows } from "../../src/shows.js";
+import { deepAll, shows } from "../../src/shows.js";
 import { story } from "../../src/story.js";
+
 
 export default {
   title: "Cards/Finance/Today",
@@ -33,6 +35,21 @@ export const Filled = story(TODAY, {
 export const OverBudget = story(TODAY, {
   hass: householdHass({ [ID]: ["-15", dayBudgetAttrs({ over: true })] }),
   play: shows("Today is €15 over budget."),
+});
+
+const PACE =
+  "You usually spend €90 a day. At that pace the money lasts until 12 Mar.";
+
+/** Far below what a day usually costs: amber, and how long the money lasts. */
+export const BelowUsual = story(TODAY, {
+  hass: householdHass({ [ID]: ["26", dayBudgetAttrs({ belowUsual: true })] }),
+  play: async (ctx) => {
+    await shows("€26", PACE)(ctx);
+    const amount = deepAll(ctx.canvasElement, "div").find(
+      (el) => el.textContent.trim() === "€26",
+    );
+    await expect(amount).toHaveClass("text-amber");
+  },
 });
 
 /** Loading: the sensor has no value yet; grey blocks at the final height. */

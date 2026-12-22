@@ -37,7 +37,9 @@ Storybook (`bun run storybook`) shows every card with an invented household.
 
 **`fibbers-today`**: what can we spend today and this week? What is left today,
 one sentence on why, a "Why this amount?" dialog and the next seven days; a day
-opens its own dialog. `sensor.household_day_budget`. Old names:
+opens its own dialog. When the budget is far below what a day usually costs, the
+amount is amber and a sentence says how long the money lasts at that pace
+(fibbers-bridge 0.12.0). `sensor.household_day_budget`. Old names:
 `fibbers-day-budget`, `fibbers-week-budget`.
 
 **`fibbers-next-steps`**: what should we do next? Two or three steps, the most

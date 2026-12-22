@@ -404,6 +404,7 @@
       "meter": "Uitgegeven van het budget van vandaag",
       "spent_of": "{spent} van de {budget} van vandaag is uitgegeven.",
       "over": "Vandaag is {amount} over het budget.",
+      "below_usual": "Meestal geven jullie {amount} per dag uit. In dat tempo is er genoeg tot {date}.",
       "why": "Waarom dit bedrag?",
       "week": "De komende zeven dagen",
       "week_hint": "Tik op een dag voor details",

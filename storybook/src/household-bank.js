@@ -61,8 +61,8 @@ const value = (base, c, i) =>
     : Math.round(base * LEAN[(i + c) % 12] * MONTH[i]);
 
 // As the bridge flags a cell: against the average of the other complete
-// columns, by more than 25% of it and more than 10.
-function flagged(values, partial) {
+// columns, by more than `pct` of it and more than 10.
+function flagged(values, partial, pct = 25) {
   const done = values.filter((_, i) => !partial[i]);
   const sum = done.reduce((a, v) => a + v, 0);
   const average = sum / done.length;
@@ -71,7 +71,7 @@ function flagged(values, partial) {
     flags: values.map((v, i) => {
       if (partial[i] || done.length < 2) return null;
       const usual = (sum - v) / (done.length - 1);
-      const room = Math.max(Math.abs(usual) * 0.25, 10);
+      const room = Math.max((Math.abs(usual) * pct) / 100, 10);
       if (v - usual > room) return "above";
       if (usual - v > room) return "below";
       return "normal";
@@ -108,7 +108,7 @@ export function spendingTable(q = {}) {
     month_basis: "paid",
     columns,
     rows,
-    total: { values: totals, ...flagged(totals, partial) },
+    total: { values: totals, ...flagged(totals, partial, 15) },
     income: { values: income, ...flagged(income, partial) },
     savings: {
       values: SAVED,
@@ -116,7 +116,7 @@ export function spendingTable(q = {}) {
       out: SAVED_IN.map((v, i) => v - SAVED[i]),
       ...flagged(SAVED, partial),
     },
-    threshold: { pct: 25, min: 10 },
+    threshold: { pct: 25, min: 10, total_pct: 15 },
   };
 }
 

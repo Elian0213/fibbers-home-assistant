@@ -404,6 +404,7 @@
       "meter": "Spent of today's budget",
       "spent_of": "{spent} of today's {budget} is spent.",
       "over": "Today is {amount} over budget.",
+      "below_usual": "You usually spend {amount} a day. At that pace the money lasts until {date}.",
       "why": "Why this amount?",
       "week": "The next seven days",
       "week_hint": "Tap a day for details",

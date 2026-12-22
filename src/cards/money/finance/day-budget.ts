@@ -83,6 +83,13 @@ export interface NormalPeriod {
   free: number;
 }
 
+/** What a day usually costs, when the budget is far below it. */
+export interface BelowUsual {
+  perDay: number;
+  /** The day the free money runs out at that pace. */
+  lastsUntil: string;
+}
+
 export interface DayBudget {
   today: Today;
   /** Today first, then the days from tomorrow. */
@@ -96,6 +103,8 @@ export interface DayBudget {
   /** From fibbers-bridge 0.11.0 and up; null before. */
   flow: PeriodFlow | null;
   nextPeriod: NormalPeriod | null;
+  /** From fibbers-bridge 0.12.0 and up; null before, or when it isn't. */
+  belowUsual: BelowUsual | null;
 }
 
 // A missing amount is none.
@@ -198,6 +207,12 @@ function normalPeriod(v: unknown): NormalPeriod | null {
   };
 }
 
+function belowUsual(attrs: Obj): BelowUsual | null {
+  return attrs.below_usual === true && isDay(attrs.lasts_until)
+    ? { perDay: num(attrs.usual_per_day), lastsUntil: str(attrs.lasts_until) }
+    : null;
+}
+
 /** The day budget, or null when today or the coming week is missing. */
 export function readDayBudget(attrs: Obj): DayBudget | null {
   const today = obj(attrs.today);
@@ -230,6 +245,7 @@ export function readDayBudget(attrs: Obj): DayBudget | null {
     billTotals: billTotals(attrs.fixed_costs_summary),
     flow: periodFlow(attrs.period_flow),
     nextPeriod: normalPeriod(attrs.next_period),
+    belowUsual: belowUsual(attrs),
   };
 }
 
