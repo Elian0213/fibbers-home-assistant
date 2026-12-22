@@ -2,7 +2,8 @@
  * fibbers-month-summary — "What happened in February 2031?" The month the
  * Past page shows, in a verdict and three figures: what came in, what was
  * spent and what was saved, each against usual in words. Previous and next
- * move the whole page. Takes over the role of fibbers-bank-periods.
+ * move the whole page; what came in opens where it came from. Takes over
+ * the role of fibbers-bank-periods.
  * ================================================================== */
 import { html, svg, type TemplateResult } from "lit";
 import { customElement } from "lit/decorators.js";
@@ -12,6 +13,7 @@ import { t } from "@shared/i18n";
 import { cx, pressable } from "@shared/variants";
 import type { LovelaceCardEditor } from "@/types/home-assistant";
 
+import { openFinanceDialog } from "./finance/dialog-body";
 import { euros, signedEuros } from "./finance/format";
 import { pill, TONE, usualTone, usualWord, type Tone } from "./finance/parts";
 import {
@@ -128,7 +130,8 @@ export class FibbersMonthSummary extends PastCard {
   private _cameIn(m: SpendingMonth): TemplateResult {
     const hl = this.hass;
     const label = t(hl, "money.summary.came_in");
-    if (m.cameIn == null)
+    const { cameIn } = m;
+    if (cameIn == null)
       return this._figure(
         label,
         t(hl, "money.state.unknown"),
@@ -137,26 +140,62 @@ export class FibbersMonthSummary extends PastCard {
       );
     return this._figure(
       label,
-      euros(hl, m.cameIn),
+      euros(hl, cameIn),
       usualTone(m.cameInFlag, true),
       usualWord(hl, m.cameInFlag),
+      () =>
+        openFinanceDialog(this, "income", {
+          title: `${label}: ${euros(hl, cameIn)}`,
+          subtitle: this.monthName(m),
+          params: {
+            start: m.start,
+            end: m.end,
+            basis: this.basis(),
+            count: this.config.count,
+          },
+        }),
     );
   }
 
+  // With `onTap` the figure is a button, its chevron saying so.
   private _figure(
     label: string,
     value: string,
     tone: Tone,
     sub: string,
+    onTap?: () => void,
   ): TemplateResult {
-    return html`<div class="rounded-[14px] bg-card2 p-3.5">
-      <div class="text-[13px] text-ink2">${label}</div>
-      <div
-        class="${cx("mt-0.5 text-[26px] font-bold tabular-nums", TONE[tone].text)}"
+    const box = "rounded-[14px] bg-card2 p-3.5";
+    const body = html`<span class="block min-w-0">
+      <span class="block text-[13px] text-ink2">${label}</span>
+      <span
+        class="${cx(
+          "mt-0.5 block text-[26px] font-bold tabular-nums",
+          TONE[tone].text,
+        )}"
+        >${value}</span
       >
-        ${value}
-      </div>
-      ${sub ? html`<div class="mt-0.5 text-[12.5px] text-ink2">${sub}</div>` : ""}
-    </div>`;
+      ${
+        sub
+          ? html`<span class="mt-0.5 block text-[12.5px] text-ink2"
+              >${sub}</span
+            >`
+          : ""
+      }
+    </span>`;
+    return onTap
+      ? html`<button
+          type="button"
+          class="${cx(
+            box,
+            "flex w-full items-center justify-between gap-3 text-left",
+            pressable({ hover: "bright" }),
+          )}"
+          @click=${onTap}
+        >
+          ${body}
+          <span class="shrink-0 text-ink2">${chevron("M9 6l6 6-6 6")}</span>
+        </button>`
+      : html`<div class="${box}">${body}</div>`;
   }
 }

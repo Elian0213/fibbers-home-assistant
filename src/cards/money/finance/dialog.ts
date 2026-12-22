@@ -13,6 +13,7 @@ export const DIALOG_KINDS = [
   "day",
   "bills",
   "category",
+  "income",
   "payments",
   "change-category",
   "month-table",

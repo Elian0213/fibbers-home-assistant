@@ -33,6 +33,10 @@ const ALL_KINDS: TxKind[] = ["expense", "income", "reimbursement", "transfer"];
 export const byFilter = (txs: TxItem[], f: PaymentFilter): TxItem[] =>
   f === "all" ? txs : txs.filter((tx) => KINDS[f].includes(tx.kind));
 
+/** The payments of one kind. */
+export const byKind = (txs: TxItem[], kind: TxKind): TxItem[] =>
+  txs.filter((tx) => tx.kind === kind);
+
 /**
  * The payments matching a search: the words in the name, the shop or the
  * category, or the amount as typed ("11.36", "11,36" or "11").
@@ -67,6 +71,36 @@ export const newestFirst = (lists: TxItem[][]): TxItem[] => [
 /** Whether a payment is the first of its day in a newest-first list. */
 export const firstOfDay = (txs: TxItem[], i: number): boolean =>
   i === 0 || txs[i - 1].date !== txs[i].date;
+
+/** One sender of money that came in, with what it paid into one account. */
+export interface IncomeSource {
+  name: string;
+  account: string;
+  total: number;
+  payments: TxItem[];
+}
+
+/**
+ * What came in, per sender and account, largest first: salary and extra
+ * income, as the "Came in" figure counts it, so no refunds or transfers.
+ */
+export function incomeSources(txs: TxItem[]): IncomeSource[] {
+  const sources = new Map<string, IncomeSource>();
+  byKind(txs, "income").forEach((tx) => {
+    const name = tx.counterparty || tx.title;
+    const key = `${tx.account} ${name.toLowerCase()}`;
+    const source = sources.get(key) ?? {
+      name,
+      account: tx.account,
+      total: 0,
+      payments: [],
+    };
+    source.total += tx.amount;
+    source.payments.push(tx);
+    sources.set(key, source);
+  });
+  return [...sources.values()].sort((a, b) => b.total - a.total);
+}
 
 function readTx(v: unknown): TxItem | null {
   const o = obj(v);

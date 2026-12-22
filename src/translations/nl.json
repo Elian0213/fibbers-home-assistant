@@ -566,6 +566,11 @@
       "payments": "{count} betalingen",
       "unknown": "Deze categorie staat niet in het uitgavenoverzicht."
     },
+    "came_in": {
+      "sources": "Van wie het kwam",
+      "payments": "Elke betaling",
+      "none": "Geen inkomsten in deze maand."
+    },
     "standouts": {
       "title": "Wat was anders dan normaal?",
       "above": "Meer dan normaal aan {category}",

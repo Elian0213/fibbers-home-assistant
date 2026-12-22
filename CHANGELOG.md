@@ -22,7 +22,7 @@ answering one question in words before numbers. Pairs with fibbers-bridge
   `fibbers-standouts`, `fibbers-category-list`, sharing the month they show.
 - **Accounts** — `fibbers-accounts`, `fibbers-transactions`,
   `fibbers-questions`, `fibbers-bank-status`.
-- One finance dialog for the why, day, bills, category, payments,
+- One finance dialog for the why, day, bills, category, income, payments,
   change-category and month-table views: centred on a wide screen, a bottom
   sheet on a phone.
 
@@ -34,6 +34,7 @@ answering one question in words before numbers. Pairs with fibbers-bridge
   (month-strip), `bank-breakdown` (category-list).
 - `fibbers-accounts` shows the balances and the savings; the payments moved to
   `fibbers-transactions` and the payments dialog.
+- "Came in" on `fibbers-month-summary` opens who the money came from.
 - A long dialog can be scrolled with the keyboard.
 - Payments of an account linked through two banks show once in the lists.
 - Finance cards fill the section they are in; a page gets its layout from its

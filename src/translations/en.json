@@ -566,6 +566,11 @@
       "payments": "{count} payments",
       "unknown": "This category is not in the spending table."
     },
+    "came_in": {
+      "sources": "Who it came from",
+      "payments": "Every payment",
+      "none": "No income in this month."
+    },
     "standouts": {
       "title": "What was different from usual?",
       "above": "More than usual on {category}",

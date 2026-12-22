@@ -6,6 +6,7 @@ import {
   canChange,
   changeCategory,
   firstOfDay,
+  incomeSources,
   newestFirst,
   readTxItems,
   search,
@@ -135,5 +136,41 @@ describe("newestFirst", () => {
     expect(
       newestFirst([[tx({ id: "a", ...rent }), tx({ id: "b", ...rent })]]),
     ).toHaveLength(2);
+  });
+});
+
+describe("incomeSources", () => {
+  const income = (over: Partial<TxItem>): TxItem =>
+    tx({ kind: "income", account: "Robin", ...over });
+
+  test("adds up a sender's payments, largest first", () => {
+    const sources = incomeSources([
+      income({ id: "a", amount: 100, counterparty: "Tax Office" }),
+      income({ id: "b", amount: 2400, counterparty: "Northwind Ltd" }),
+      income({ id: "c", amount: 600, counterparty: "NORTHWIND LTD" }),
+    ]);
+    expect(sources.map((s) => [s.name, s.total, s.payments.length])).toEqual([
+      ["Northwind Ltd", 3000, 2],
+      ["Tax Office", 100, 1],
+    ]);
+  });
+
+  test("one sender paying two people is two sources", () => {
+    expect(
+      incomeSources([
+        income({ id: "a", amount: 100 }),
+        income({ id: "b", amount: 50, account: "Sam" }),
+      ]).map((s) => s.account),
+    ).toEqual(["Robin", "Sam"]);
+  });
+
+  test("leaves out refunds, transfers and spending", () => {
+    expect(
+      incomeSources([
+        tx({ id: "a" }),
+        tx({ id: "b", kind: "reimbursement", amount: 5 }),
+        tx({ id: "c", kind: "transfer", amount: 300 }),
+      ]),
+    ).toEqual([]);
   });
 });

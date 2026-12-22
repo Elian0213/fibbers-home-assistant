@@ -97,7 +97,8 @@ usual and green below as the bridge flags it, savings on top
 
 **`fibbers-month-summary`**: what happened in that month? A verdict, and what
 came in, was spent and was saved, each against usual in a word
-(`spending_table`).
+(`spending_table`). What came in opens who it came from (`bank_transactions`,
+admin only) and what came in each month.
 
 **`fibbers-standouts`**: what was different from usual? The categories the
 bridge flags above or below usual that month; each opens the category dialog.
