@@ -81,8 +81,8 @@ export function commitTarget(
 }
 
 // Tab-rail swipe (the nav bar and the remote's device rail share one feel).
-export const RAIL_FLICK_V = 0.4; // px/ms — a throw faster than this advances one tab
-export const RAIL_FLICK_STALE_MS = 120; // ignore the throw if the finger paused before lifting
+const RAIL_FLICK_V = 0.4; // px/ms — a throw faster than this advances one tab
+const RAIL_FLICK_STALE_MS = 120; // ignore the throw if the finger paused before lifting
 export const RAIL_RUBBER = 0.25; // drag ratio past the first / last tab (lower = firmer edge)
 
 /**

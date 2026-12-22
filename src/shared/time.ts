@@ -154,5 +154,5 @@ export function agoText(
   if (mins < 60) return t(hl, "common.minutes_ago", { n: mins });
   const hrs = Math.round(mins / 60);
   if (hrs < 24) return t(hl, "common.hours_ago", { n: hrs });
-  return t(hl, "common.days_ago", { n: Math.round(hrs / 24) });
+  return t(hl, "common.days_ago", { count: Math.round(hrs / 24) });
 }
