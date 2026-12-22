@@ -17,6 +17,7 @@ import { FibbersScheduler } from "./cards/inputs/scheduler";
 import { FibbersSelect } from "./cards/inputs/select";
 import { FibbersToggle } from "./cards/inputs/toggle";
 import { FibbersBack } from "./cards/layout/back";
+import { FibbersCollapse } from "./cards/layout/collapse";
 import { FibbersGreeting } from "./cards/layout/greeting";
 import { FibbersNav } from "./cards/layout/nav";
 import { FibbersRoom } from "./cards/layout/room";
@@ -72,6 +73,12 @@ const CARDS: CardEntry[] = [
     FibbersSheet,
     "Fibbers Sheet",
     "Hash-routed modal bottom sheet.",
+  ],
+  [
+    "fibbers-collapse",
+    FibbersCollapse,
+    "Fibbers Collapse",
+    "A titled card with a summary that opens to show other cards; remembers whether it is open.",
   ],
   [
     "fibbers-section",
