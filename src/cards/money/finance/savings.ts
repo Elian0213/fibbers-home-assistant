@@ -69,6 +69,8 @@ export interface PlannedMove {
 
 export interface Savings {
   balance: number;
+  /** Worked out from transfers, as the bank isn't read for it. */
+  fromTransfers: boolean;
   /** The average moved to savings per payday, lately. */
   avgPerPayday: number;
   goal: Goal | null;
@@ -139,6 +141,7 @@ export function readSavings(state: string, attrs: Obj): Savings | null {
   const amount = numOr(attrs.goal, null);
   return {
     balance,
+    fromTransfers: attrs.balance_source === "transfers",
     avgPerPayday: num(attrs.avg_per_payday),
     plan: list(attrs.plan, plannedMove),
     goal:

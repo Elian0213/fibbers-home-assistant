@@ -38,7 +38,7 @@ export const Filled = story(TODAY, {
   hass: withDay(DAYS.spent),
   play: async (ctx) => {
     await shows(
-      "Left today €26 of €42",
+      "Left today €26 of €42 Payments up to yesterday",
       "18 days to payday",
       "Calculate a spend",
     )(ctx);
@@ -102,8 +102,24 @@ export const AnotherSalary = story(TODAY, {
         : i,
     ),
   }),
-  play: shows("18 days to payday", "Robin's salary in 4 days"),
+  play: shows("18 days to payday", "Robin's salary expected in 4 days"),
 });
+
+/** A bank wasn't read today: up to which day its payments are in. */
+export const NotReadToday = story(TODAY, {
+  hass: withAttrs({ reported_until: "2031-03-01" }),
+  play: shows("of €42 Payments up to Sat 1 Mar"),
+});
+
+/** The same in Dutch, at 360 px. */
+export const NotReadTodayDutch = {
+  ...story(TODAY, {
+    hass: withAttrs({ reported_until: "2031-03-01" }),
+    width: 360,
+    play: fits("van € 42 Betalingen t/m za 1 mrt"),
+  }),
+  globals: { language: "nl" },
+};
 
 const CHECK = { income_check: { question: "q0", person: "Robin" } };
 
@@ -134,14 +150,23 @@ export const CheckSalaryNoAction = story(TODAY, {
   },
 });
 
-/** A bridge that can't calculate a spend: no button for it. */
+/**
+ * A bridge that can't calculate a spend, nor say up to when the bank has
+ * reported: no button and no line for it.
+ */
 export const OlderBridge = story(TODAY, {
-  hass: withDay(dayBudget(), {
-    services: { fibbers_bridge: { bank_query: {} } },
-  }),
+  hass: withDay(
+    [
+      dayBudget()[0],
+      { ...dayBudget()[1], reported_until: undefined, yesterday: undefined },
+    ],
+    { services: { fibbers_bridge: { bank_query: {} } } },
+  ),
   play: async (ctx) => {
     await shows("18 days to payday")(ctx);
-    await expect(deepText(ctx.canvasElement)).not.toContain("Calculate");
+    const text = deepText(ctx.canvasElement);
+    await expect(text).not.toContain("Calculate");
+    await expect(text).not.toContain("Payments up to");
   },
 });
 
@@ -150,7 +175,7 @@ export const LargeAmount = story(TODAY, {
   hass: withDay(dayBudget({ spent: 12387.72 })),
   width: 320,
   play: async (ctx) => {
-    await fits("−€12,346")(ctx);
+    await fits("−€12,346", "Payments up to yesterday")(ctx);
     const amount = deepAll(ctx.canvasElement, "span").find(
       (el) => el.textContent === "−€12,346",
     );

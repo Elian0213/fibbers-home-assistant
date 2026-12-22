@@ -312,6 +312,8 @@
       "week": "Next 7 days",
       "empty": "The day budget has no days yet.",
       "of": "of {amount}",
+      "up_to_yesterday": "Payments up to yesterday",
+      "up_to": "Payments up to {day}",
       "today": "Today",
       "until": "{amount} a day until {date}",
       "tomorrow": "From tomorrow {amount} a day",
@@ -321,8 +323,8 @@
       "payday_one": "1 day to payday",
       "spend": "Calculate a spend",
       "check": "Check the salary",
-      "salary": "{person}'s salary in {count} days",
-      "salary_one": "{person}'s salary tomorrow"
+      "salary": "{person}'s salary expected in {count} days",
+      "salary_one": "{person}'s salary expected tomorrow"
     },
     "calc": {
       "in": "Comes in",
@@ -384,7 +386,9 @@
       "title": "Why {amount} a day?",
       "budget": "Budget for today",
       "spent": "Spent today",
-      "left": "Left today"
+      "left": "Left today",
+      "yesterday": "Yesterday",
+      "day_after": "Card payments show up the day after."
     },
     "day": {
       "quiet": "No income or fixed costs expected on this day.",
@@ -638,7 +642,8 @@
       "save": "Save",
       "saving": "Saving…",
       "saved": "Category saved",
-      "title": "What is {shop}?"
+      "title": "What is {shop}?",
+      "booked": "Booked {day}"
     },
     "questions": {
       "title": "Quick questions",
@@ -647,7 +652,7 @@
       "why_one": "{amount} in 1 payment",
       "pick": "Pick a category",
       "none": "Nothing to ask: every payment of the last three months has a category.",
-      "own": "Is “{name}” yours?",
+      "own": "“{name}”: is this your own account?",
       "salary": "Is this {person}'s salary?",
       "one_off": "“{name}”: is this a one-off?",
       "yes": "Yes",
@@ -668,7 +673,8 @@
       "kept": "Kept {amount}",
       "in_out": "{in} in, {out} out",
       "taken_out": "taken out {count} times",
-      "taken_out_one": "taken out once"
+      "taken_out_one": "taken out once",
+      "from_transfers": "Worked out from your transfers, not read from the bank."
     },
     "transactions": {
       "title": "Latest payments",

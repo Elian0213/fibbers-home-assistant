@@ -1,7 +1,14 @@
 import { expect, waitFor } from "storybook/test";
 
-import { householdHass, sync } from "../../src/household.js";
-import { deepAll, deepText, fits, press, shows } from "../../src/shows.js";
+import { answering, householdHass, sync } from "../../src/household.js";
+import {
+  closeDialog,
+  deepAll,
+  deepText,
+  fits,
+  press,
+  shows,
+} from "../../src/shows.js";
 import { story } from "../../src/story.js";
 
 export default {
@@ -15,6 +22,7 @@ export default {
       },
     },
   },
+  beforeEach: () => closeDialog,
 };
 
 const PAYMENT = {
@@ -42,6 +50,83 @@ export const Payment = story(PAYMENT, {
     await waitFor(() =>
       expect(deepText(document.body)).toContain("Category saved"),
     );
+  },
+});
+
+const FEBRUARY = {
+  type: "custom:fibbers-finance-payments",
+  start: "2031-02-01",
+  end: "2031-02-28",
+};
+
+/** Open the window of the payment whose row has `text`, and read it. */
+const opened = async (canvasElement, text, ...texts) => {
+  await press(canvasElement, text);
+  await shows(...texts)({ canvasElement: document.body });
+  return deepText(deepAll(document.body, "[role=dialog]")[0]);
+};
+
+/** When it was paid; the bank booked it a day later, here in the next month. */
+export const BookedLater = story(FEBRUARY, {
+  hass: householdHass(),
+  play: async ({ canvasElement }) => {
+    await opened(
+      canvasElement,
+      "Fresh Corner",
+      "−€46.18, Fri 28 Feb, 20:24, Joint Booked Sat 1 Mar",
+    );
+  },
+});
+
+/** Booked the day it was paid: that day and the time. */
+export const BookedSameDay = story(
+  { type: "custom:fibbers-transactions" },
+  {
+    hass: householdHass(),
+    play: async ({ canvasElement }) => {
+      const text = await opened(
+        canvasElement,
+        "Noodle Bar",
+        "−€31.20, Sun 2 Mar, 21:01, Sam",
+      );
+      await expect(text).not.toContain("Booked");
+    },
+  },
+);
+
+/** A direct debit has no time. */
+export const DirectDebit = story(FEBRUARY, {
+  hass: householdHass(),
+  play: async ({ canvasElement }) => {
+    const text = await opened(
+      canvasElement,
+      "Polder Water",
+      "−€31.00, Fri 28 Feb, Sam",
+    );
+    await expect(text).not.toContain("Booked");
+  },
+});
+
+/** Bridge 0.9.1 knows only the booking date: a day, and no time beside it. */
+export const OlderBridge = story(FEBRUARY, {
+  hass: householdHass(
+    { "sensor.examplebank_sam_last_sync": sync("Sam", 3, 2) },
+    {
+      send: answering({
+        bank_transactions: (_, answer) => ({
+          ...answer,
+          transactions: answer.transactions.map(({ booked: __, ...tx }) => tx),
+        }),
+      }),
+    },
+  ),
+  play: async ({ canvasElement }) => {
+    const text = await opened(
+      canvasElement,
+      "Fresh Corner",
+      "−€46.18, Fri 28 Feb, Joint",
+    );
+    await expect(text).not.toContain("Booked");
   },
 });
 

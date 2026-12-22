@@ -60,6 +60,7 @@ export function search(txs: TxItem[], query: string): TxItem[] {
   );
 }
 
+// Without a time a payment comes after those of its day that have one.
 const when = (tx: TxItem): string => `${tx.date} ${tx.time ?? ""}`;
 
 /**
@@ -236,12 +237,26 @@ export const canChange = (
   tx: TxItem,
 ): boolean => !!hass?.user?.is_admin && tx.kind === "expense";
 
-/** The change-category dialog for one payment: "−€18.40, Thu 27 Feb, Sam". */
+/**
+ * "−€18.40, Thu 27 Feb, 14:32, Sam", and on a second line the day it was
+ * booked when that is another one. Without `booked` the date is the booking
+ * date, and the time may be that of another day.
+ */
+function paidWhen(hl: unknown, tx: TxItem): string {
+  const { date, booked, account } = tx;
+  const amount = signedEuros(hl, tx.amount, true);
+  const paid = [amount, day(hl, date), booked && tx.time, account]
+    .filter(Boolean)
+    .join(", ");
+  return booked && booked !== date
+    ? `${paid}\n${t(hl, "money.change.booked", { day: day(hl, booked) })}`
+    : paid;
+}
+
+/** The change-category dialog for one payment, with when it was paid. */
 export const changeCategory = (hl: unknown, tx: TxItem): DialogSpec => ({
   title: t(hl, "money.change.title", { shop: tx.counterparty || tx.title }),
-  subtitle: [signedEuros(hl, tx.amount, true), day(hl, tx.date), tx.account]
-    .filter(Boolean)
-    .join(", "),
+  subtitle: paidWhen(hl, tx),
   params: {
     shop: tx.counterparty || tx.title,
     transaction_id: tx.id,

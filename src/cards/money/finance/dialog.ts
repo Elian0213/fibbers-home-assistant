@@ -30,6 +30,7 @@ export type DialogKind = (typeof DIALOG_KINDS)[number];
 export interface DialogSpec {
   /** The heading: starts with the number the reader tapped. */
   title: string;
+  /** The smaller text under it; a line break starts a second line. */
   subtitle?: string;
   /** The body's own data, handed to it as its config. */
   params?: Record<string, unknown>;

@@ -1,9 +1,9 @@
 /* ================================================================== *
  * fibbers-today — "What can we spend today?" From
  * `sensor.household_day_budget`: a ring with what is left of today's
- * budget, which opens the sum behind it, the days to payday, whether an
- * income still has to be recognised as the salary, and a button to see what
- * buying something would do.
+ * budget and up to when the payments are in, which opens the sum behind it,
+ * the days to payday, whether an income still has to be recognised as the
+ * salary, and a button to see what buying something would do.
  * ================================================================== */
 import { html, svg, type TemplateResult } from "lit";
 import { customElement } from "lit/decorators.js";
@@ -23,7 +23,7 @@ import {
 } from "./finance/day-budget";
 import { openFinanceDialog } from "./finance/dialog-body";
 import { FinanceCard, type FinanceCardConfig } from "./finance/finance-card";
-import { date, euros } from "./finance/format";
+import { date, day, euros } from "./finance/format";
 import { icon } from "./finance/icons";
 import { TONE, type Tone } from "./finance/parts";
 import { openQuestions } from "./finance/questions-focus";
@@ -142,10 +142,24 @@ export class FibbersToday extends FinanceCard<TodayConfig> {
           <span class="mt-2 block text-[14px] text-ink2"
             >${t(hl, "money.today.of", { amount: euros(hl, budget) })}</span
           >
+          ${this._reported(m)}
           <span class="sr-only">${t(hl, "money.today.why")}</span>
         </div>
       </div>
     </button>`;
+  }
+
+  /** The bank reports a day later: up to when the payments are in. */
+  private _reported({ reported }: DayBudget): TemplateResult | string {
+    if (!reported) return "";
+    const hl = this.hass;
+    return html`<span class="mt-1 block text-[12px] text-ink2"
+      >${
+        reported.yesterday
+          ? t(hl, "money.today.up_to_yesterday")
+          : t(hl, "money.today.up_to", { day: day(hl, reported.until) })
+      }</span
+    >`;
   }
 
   /** What is left as a part of the ring; all of it, in red, when over. */

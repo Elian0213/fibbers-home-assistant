@@ -443,9 +443,10 @@ async function renderContent(card: SheetCard): Promise<void> {
         </div>
         ${
           cfg.subtitle
-            ? html`<div class="mt-0.5 text-[13px] text-ink2">
-                ${cfg.subtitle}
-              </div>`
+            ? html`<div
+                class="mt-0.5 whitespace-pre-line text-[13px] text-ink2"
+                .textContent=${cfg.subtitle}
+              ></div>`
             : ""
         }
       </div>

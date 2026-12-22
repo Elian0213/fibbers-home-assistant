@@ -40,7 +40,10 @@ const rows = (canvasElement) => deepAll(canvasElement, "section > :not(h3)");
 export const Month = story(FEBRUARY, {
   hass: householdHass(),
   play: async (ctx) => {
-    await shows("Fri 28 Feb Northwind Ltd Income, Robin")(ctx);
+    // What has a time comes first, then what the bank gives none for.
+    await shows(
+      "Fri 28 Feb Fresh Corner Groceries, Joint −€46.18 Northwind Ltd Income, Robin",
+    )(ctx);
     await expect(rows(ctx.canvasElement)).toHaveLength(25);
     await press(ctx.canvasElement, "Load 25 more");
     await waitFor(() => expect(rows(ctx.canvasElement)).toHaveLength(43));

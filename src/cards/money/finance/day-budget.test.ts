@@ -156,6 +156,7 @@ describe("readDayBudget", () => {
         date: "2031-03-04",
         amount: 42,
         late: true,
+        expected: true,
       },
       {
         person: "Robin",
@@ -164,6 +165,7 @@ describe("readDayBudget", () => {
         date: "2031-03-07",
         amount: 1960,
         late: false,
+        expected: true,
       },
     ]);
   });
@@ -339,6 +341,12 @@ describe("another salary before payday", () => {
     ).toEqual({ person: "Robin", days: 4 });
   });
 
+  test("one that is in already isn't to come", () => {
+    const robin = income("Robin", "salary", "2031-03-07");
+    expect(before({ ...robin, expected: false })).toBeNull();
+    expect(before({ ...robin, expected: true })?.person).toBe("Robin");
+  });
+
   test("none when the next salary is payday itself, or later", () => {
     expect(
       before(
@@ -347,6 +355,36 @@ describe("another salary before payday", () => {
       ),
     ).toBeNull();
     expect(before(income("Robin", "salary", "2031-03-03"))).toBeNull();
+  });
+});
+
+describe("what the bank has reported", () => {
+  const read = (attrs: object) => readDayBudget({ ...ATTRS, ...attrs })!;
+
+  test("up to yesterday, by the bridge's own day, or an earlier one", () => {
+    expect(read({ reported_until: "2031-03-02" }).reported).toEqual({
+      until: "2031-03-02",
+      yesterday: true,
+    });
+    expect(read({ reported_until: "2031-03-01" }).reported).toEqual({
+      until: "2031-03-01",
+      yesterday: false,
+    });
+    expect(read({ reported_until: null }).reported).toBeNull();
+    expect(read({}).reported).toBeNull();
+  });
+
+  test("what yesterday cost, with its budget when that is known", () => {
+    const yesterday = { date: "2031-03-02", spent: 83.3, budget: 44.22 };
+    expect(read({ yesterday }).yesterday).toEqual({
+      spent: 83.3,
+      budget: 44.22,
+    });
+    expect(
+      read({ yesterday: { ...yesterday, budget: null } }).yesterday,
+    ).toEqual({ spent: 83.3, budget: null });
+    expect(read({ yesterday: null }).yesterday).toBeNull();
+    expect(read({}).yesterday).toBeNull();
   });
 });
 

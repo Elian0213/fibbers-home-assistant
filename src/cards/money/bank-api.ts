@@ -256,8 +256,12 @@ export type TxKind = "expense" | "income" | "transfer" | "reimbursement";
 /** One payment, as `transactions` and `bank_transactions` return it. */
 export interface TxItem {
   id: string;
+  /** The day it was made; the booking date from a bridge without `booked`. */
   date: string;
+  /** "HH:MM"; null when the bank gives none. */
   time: string | null;
+  /** The day the bank booked it. */
+  booked?: string;
   /** Negative = money out. */
   amount: number;
   currency: string;

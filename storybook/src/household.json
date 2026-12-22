@@ -704,6 +704,7 @@
     },
     {
       "d": "2031-03-02",
+      "booked": "2031-03-02",
       "title": "Noodle Bar",
       "cat": "Eating out",
       "acc": "Sam",

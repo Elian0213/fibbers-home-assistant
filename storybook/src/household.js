@@ -130,6 +130,7 @@ const income = (person, kind, next, amount) => ({
   next_date: next,
   amount,
   late: false,
+  expected: true,
 });
 
 const bills = data.bills.map((b) => ({
@@ -229,11 +230,19 @@ export function dayBudget({
   const left = cents(budget - spent);
   const behind = calculation(sum);
   const free = behind.remaining;
+  const { date: yesterday, spent: spentYesterday } = last7.at(-1);
   return [
     String(left),
     {
       currency: "EUR",
       today: { date: data.today, budget, spent, left, holiday: null },
+      reported_until: yesterday,
+      yesterday: {
+        date: yesterday,
+        spent: spentYesterday,
+        // What was left that morning, over one day more.
+        budget: cents(Math.max(0, free + spentYesterday) / (data.days + 1)),
+      },
       week_from_tomorrow: {
         start: addDays(data.today, 1),
         end: addDays(data.today, 7),
@@ -426,6 +435,7 @@ const savings = [
       times_out: data.savedOut[i] ? 1 : 0,
     })),
     outlook,
+    balance_source: "bank",
   },
 ];
 
@@ -443,11 +453,25 @@ export const sync = (person, used, minutes, error = null) => [
 
 const LABELS = Object.fromEntries(data.cats.map((c) => [c.name, slug(c.name)]));
 
+// What the bank gives a day and time for: paid with a card, or a refund on it.
+const byCard = ({ kind, cat }) =>
+  kind === "reimbursement" ||
+  (kind === "expense" && !["Rent", "Utilities"].includes(cat));
+
+// Later in the list is earlier on the day.
+const clock = (i) => {
+  const minutes = 21 * 60 + 38 - (i % 24) * 37;
+  return [Math.floor(minutes / 60), minutes % 60]
+    .map((n) => String(n).padStart(2, "0"))
+    .join(":");
+};
+
+/** The bank books a card payment a day later, unless `booked` says when. */
 const payment = (p, i) => ({
   id: `${p.d}-${i}`,
   date: p.d,
-  // Later in the list is earlier on the day.
-  time: `${String(23 - (i % 24)).padStart(2, "0")}:00`,
+  time: byCard(p) ? clock(i) : null,
+  booked: p.booked ?? (byCard(p) ? addDays(p.d, 1) : p.d),
   amount: p.amt,
   currency: "EUR",
   title: p.title,

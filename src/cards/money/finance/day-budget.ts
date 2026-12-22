@@ -4,7 +4,7 @@
  * income and the bills of the period. Only reading: every amount is the
  * bridge's own. A malformed part is left out instead of breaking a card.
  * ================================================================== */
-import { daysBetween } from "../bank-format";
+import { addDays, daysBetween } from "../bank-format";
 import type { Message } from "./labels";
 import { isDay, list, numOr, obj, str, type Obj } from "./attrs";
 import { readCalculation, type Calculation } from "./calculation";
@@ -24,6 +24,19 @@ export interface Today {
   budget: number;
   spent: number;
   left: number;
+}
+
+/** The last day every bank reported in full. */
+export interface Reported {
+  until: string;
+  /** Whether that is the day before today. */
+  yesterday: boolean;
+}
+
+/** What yesterday cost, and what it could. */
+export interface Yesterday {
+  spent: number;
+  budget: number | null;
 }
 
 export interface Period {
@@ -49,6 +62,8 @@ export interface Income {
   date: string;
   amount: number;
   late: boolean;
+  /** False once it is in for this date. */
+  expected: boolean;
 }
 
 export const BILL_GROUPS = ["rent", "bank_fees"] as const;
@@ -120,6 +135,9 @@ export interface BelowUsual {
 
 export interface DayBudget {
   today: Today;
+  /** Null from a bridge that doesn't say it. */
+  reported: Reported | null;
+  yesterday: Yesterday | null;
   /** Today first, then the days from tomorrow. */
   days: PlanDay[];
   explanation: Message | null;
@@ -163,6 +181,14 @@ function planDay(v: unknown): PlanDay | null {
   };
 }
 
+const reported = (until: unknown, today: string): Reported | null =>
+  isDay(until) ? { until, yesterday: until === addDays(today, -1) } : null;
+
+function yesterday(v: unknown): Yesterday | null {
+  const y = obj(v);
+  return y && { spent: num(y.spent), budget: numOr(y.budget, null) };
+}
+
 function period(v: unknown): Period | null {
   const p = obj(v);
   if (!p || !isDay(p.start) || !isDay(p.end)) return null;
@@ -190,6 +216,7 @@ function income(v: unknown): Income | null {
     date: str(i.next_date),
     amount: num(i.amount),
     late: i.late === true,
+    expected: i.expected !== false,
   };
 }
 
@@ -288,6 +315,8 @@ export function readDayBudget(attrs: Obj): DayBudget | null {
   };
   return {
     today: t,
+    reported: reported(attrs.reported_until, t.date),
+    yesterday: yesterday(attrs.yesterday),
     days: [
       {
         date: t.date,
@@ -321,7 +350,7 @@ export function readDayBudget(attrs: Obj): DayBudget | null {
   };
 }
 
-/** The next salary, when someone else is paid before payday. */
+/** The next salary to come, when someone else is paid before payday. */
 export function salaryBefore({
   today,
   incomes,
@@ -331,6 +360,7 @@ export function salaryBefore({
   const next = incomes.find(
     (i) =>
       i.kind === "salary" &&
+      i.expected &&
       i.date > today.date &&
       i.date <= (current?.end ?? ""),
   );

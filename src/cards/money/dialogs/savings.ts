@@ -1,5 +1,6 @@
 /* ================================================================== *
- * fibbers-finance-savings — the longer view of the savings: where they end
+ * fibbers-finance-savings — how the balance is known when the bank isn't
+ * read for it, then the longer view of the savings: where they end
  * on the goal date as we spend now, on usual days and by the plan, and what
  * was really saved per payday. Then the money that went in and out, newest
  * first, a section per month with that month's totals. The moves
@@ -74,11 +75,16 @@ export class FibbersFinanceSavings extends DialogBody {
     return ["transactions", { entity_id, limit: PER_ACCOUNT, kind }];
   }
 
-  /** Where it is going, then every month. */
+  /** How the balance is known, where it is going, then every month. */
   protected content(): TemplateResult {
     const st = this.hass?.states[this.entityId()];
-    const goal = st && readSavings(st.state, st.attributes)?.goal;
-    return html`${goal ? this._outlook(goal) : ""} ${this._months()}`;
+    const savings = st && readSavings(st.state, st.attributes);
+    return html`${
+      savings?.fromTransfers
+        ? sectionNote(t(this.hass, "money.moves.from_transfers"))
+        : ""
+    }${savings?.goal ? this._outlook(savings.goal) : ""}
+    ${this._months()}`;
   }
 
   private _outlook({ date, outlook }: Goal): TemplateResult | "" {

@@ -312,6 +312,8 @@
       "week": "Komende 7 dagen",
       "empty": "Het dagbudget heeft nog geen dagen.",
       "of": "van {amount}",
+      "up_to_yesterday": "Betalingen t/m gisteren",
+      "up_to": "Betalingen t/m {day}",
       "today": "Vandaag",
       "until": "{amount} per dag tot {date}",
       "tomorrow": "Vanaf morgen {amount} per dag",
@@ -321,8 +323,8 @@
       "payday_one": "Nog 1 dag tot salaris",
       "spend": "Uitgave berekenen",
       "check": "Controleer het salaris",
-      "salary": "Salaris van {person} over {count} dagen",
-      "salary_one": "Salaris van {person} morgen"
+      "salary": "Salaris van {person} verwacht over {count} dagen",
+      "salary_one": "Salaris van {person} morgen verwacht"
     },
     "calc": {
       "in": "Komt binnen",
@@ -384,7 +386,9 @@
       "title": "Waarom {amount} per dag?",
       "budget": "Budget voor vandaag",
       "spent": "Vandaag uitgegeven",
-      "left": "Vandaag over"
+      "left": "Vandaag over",
+      "yesterday": "Gisteren",
+      "day_after": "Pinbetalingen zie je een dag later."
     },
     "day": {
       "quiet": "Geen inkomen of vaste lasten op deze dag.",
@@ -638,7 +642,8 @@
       "save": "Opslaan",
       "saving": "Opslaan…",
       "saved": "Categorie opgeslagen",
-      "title": "Wat is {shop}?"
+      "title": "Wat is {shop}?",
+      "booked": "Geboekt {day}"
     },
     "questions": {
       "title": "Korte vragen",
@@ -647,7 +652,7 @@
       "why_one": "{amount} in 1 betaling",
       "pick": "Kies een categorie",
       "none": "Niets te vragen: elke betaling van de afgelopen drie maanden heeft een categorie.",
-      "own": "Is “{name}” van jullie?",
+      "own": "“{name}”: is dit je eigen rekening?",
       "salary": "Is dit het salaris van {person}?",
       "one_off": "“{name}”: is dit eenmalig?",
       "yes": "Ja",
@@ -668,7 +673,8 @@
       "kept": "Gebleven {amount}",
       "in_out": "{in} erbij, {out} eraf",
       "taken_out": "{count} keer opgenomen",
-      "taken_out_one": "1 keer opgenomen"
+      "taken_out_one": "1 keer opgenomen",
+      "from_transfers": "Berekend uit je overboekingen, niet gelezen bij de bank."
     },
     "transactions": {
       "title": "Laatste betalingen",

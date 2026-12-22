@@ -23,18 +23,21 @@ const SENSOR = "sensor.household_savings";
 /** Filled: the longer view, then the months; December has a transfer each way. */
 export const Filled = story(SAVINGS, {
   hass: householdHass(),
-  play: shows(
-    "On 30 September 2031",
-    "With your usual day €90.00 a day, €4,921 short of the goal €7,079",
-    "At your pace since payday €92.80 a day, €5,512 short of the goal €6,488",
-    "Keeping to the plan €66.68 a day, exactly on the goal €12,000",
-    "Saved per payday, last six months €483.33",
-    "At that pace the goal is reached on 19 December 2031.",
-    "February 2031 Kept +€1,000.00 €1,000.00 in, €0.00 out",
-    "Trip pot Wed 26 Feb, from Joint +€1,000.00",
-    "December 2030 Kept +€450.00 €650.00 in, €200.00 out, taken out once",
-    "Trip pot Fri 27 Dec, to Joint −€200.00",
-  ),
+  play: async (ctx) => {
+    await shows(
+      "On 30 September 2031",
+      "With your usual day €90.00 a day, €4,921 short of the goal €7,079",
+      "At your pace since payday €92.80 a day, €5,512 short of the goal €6,488",
+      "Keeping to the plan €66.68 a day, exactly on the goal €12,000",
+      "Saved per payday, last six months €483.33",
+      "At that pace the goal is reached on 19 December 2031.",
+      "February 2031 Kept +€1,000.00 €1,000.00 in, €0.00 out",
+      "Trip pot Wed 26 Feb, from Joint +€1,000.00",
+      "December 2030 Kept +€450.00 €650.00 in, €200.00 out, taken out once",
+      "Trip pot Fri 27 Dec, to Joint −€200.00",
+    )(ctx);
+    await expect(deepText(ctx.canvasElement)).not.toContain("Worked out");
+  },
 });
 
 // The answers are shared by command: a story with its own needs a bank
@@ -86,6 +89,22 @@ export const Nothing = story(SAVINGS, {
   play: shows("No money has moved to or from savings yet."),
 });
 
+const sensorWith = (patch) => {
+  const { state, attributes } = householdHass().states[SENSOR];
+  return { [SENSOR]: [state, { ...attributes, ...patch }] };
+};
+
+/** The bank doesn't give the balance of the savings: how it is known. */
+export const FromTransfers = story(SAVINGS, {
+  hass: householdHass(sensorWith({ balance_source: "transfers" })),
+  width: 360,
+  sheet: true,
+  play: fits(
+    "Worked out from your transfers, not read from the bank.",
+    "February 2031",
+  ),
+});
+
 /** Someone who is not an admin sees the totals of the savings sensor. */
 export const NotAdmin = story(SAVINGS, {
   hass: householdHass(syncedAt(3), {
@@ -99,22 +118,23 @@ export const NotAdmin = story(SAVINGS, {
   ),
 });
 
-const { state, attributes } = householdHass().states[SENSOR];
 const older = {
-  ...attributes,
   outlook: undefined,
-  months: attributes.months.map(({ times_out: _, ...month }) => month),
+  balance_source: undefined,
+  months: householdHass().states[SENSOR].attributes.months.map(
+    ({ times_out: _, ...month }) => month,
+  ),
 };
 
 /** A bridge without an outlook: only the months, without how often. */
 export const OlderBridge = story(SAVINGS, {
   hass: householdHass(
-    { ...syncedAt(4), [SENSOR]: [state, older] },
+    { ...syncedAt(4), ...sensorWith(older) },
     { send: answering({ bank_accounts: refused }) },
   ),
   play: async (ctx) => {
     await shows("July 2030 €0.00 in, €200.00 out −€200.00")(ctx);
     const text = deepText(ctx.canvasElement);
-    await expect(text).not.toMatch(/the plan|taken out/);
+    await expect(text).not.toMatch(/the plan|taken out|Worked out/);
   },
 });

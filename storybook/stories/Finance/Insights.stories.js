@@ -178,6 +178,23 @@ export const ShortAndMore = story(INSIGHTS, {
   ),
 });
 
+/** The questions come after two other lines. */
+export const ThreeToWatch = story(INSIGHTS, {
+  hass: withInsights({
+    watch: [
+      line("late", { name: "Blinkfone", days: 2, amount: 24 }, "bills"),
+      line("month_more", { ...FEBRUARY, amount: 43 }, "category"),
+      line("questions", { count: 3 }, "accounts"),
+    ],
+  }),
+  width: 360,
+  play: fits(
+    "Blinkfone, 2 days late",
+    "More than usual on eating out",
+    "Questions to answer 3",
+  ),
+});
+
 /** Taken out of savings, which opens the savings. */
 export const TakenOut = story(INSIGHTS, {
   hass: withInsights({

@@ -45,6 +45,14 @@ describe("readSavings", () => {
     expect(readSavings("7450", older)?.goal?.neededThisPeriod).toBe(0);
   });
 
+  test("whether the balance was worked out from transfers", () => {
+    const from = (balance_source?: string) =>
+      readSavings("7450", { ...ATTRS, balance_source })?.fromTransfers;
+    expect(from("transfers")).toBe(true);
+    expect(from("bank")).toBe(false);
+    expect(from()).toBe(false);
+  });
+
   test("no goal without an amount or a date", () => {
     expect(readSavings("10", { ...ATTRS, goal: null })?.goal).toBeNull();
     expect(readSavings("10", { ...ATTRS, goal: 0 })?.goal).toBeNull();

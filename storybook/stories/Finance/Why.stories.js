@@ -63,6 +63,8 @@ export const Filled = story(WHY, {
       "Goes out −€3,414.95",
       "Rent To pay 7 Mar, in 2 parts −€845.00",
       "Fixed costs ✓ €31.00 paid, €253.99 to pay",
+      "Yesterday of €44.22 €83.30",
+      "Card payments show up the day after.",
       "Your usual: €90.00 a day At that pace it lasts through 10 Mar",
       "Left to spend €756.90",
       "Days until payday, 21 Mar ÷ 18",
@@ -81,6 +83,29 @@ export const NotToday = story(WHY, {
   play: async (ctx) => {
     await shows("Your usual: €90.00 a day")(ctx);
     await expect(deepText(ctx.canvasElement)).not.toContain("At that pace");
+  },
+});
+
+const withAttrs = (patch) => {
+  const [state, attrs] = dayBudget();
+  return withDay([state, { ...attrs, ...patch }]);
+};
+
+/** The budget of yesterday isn't known: only what was spent. */
+export const NoBudgetYesterday = story(WHY, {
+  hass: withAttrs({
+    yesterday: { date: "2031-03-02", spent: 83.3, budget: null },
+  }),
+  play: shows("Yesterday €83.30"),
+});
+
+/** Bridge 0.9.1 says nothing about yesterday. */
+export const WithoutYesterday = story(WHY, {
+  hass: withAttrs({ reported_until: undefined, yesterday: undefined }),
+  play: async (ctx) => {
+    await shows("Your usual")(ctx);
+    const text = deepText(ctx.canvasElement);
+    await expect(text).not.toMatch(/Yesterday|Card payments/);
   },
 });
 

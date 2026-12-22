@@ -96,6 +96,25 @@ describe("lists", () => {
     ]);
   });
 
+  test("a payment without a time comes after those of its day that have one", () => {
+    const list = newestFirst([
+      [
+        tx({ id: "debit", date: "2031-02-10", time: null }),
+        tx({ id: "morning", date: "2031-02-10", time: "08:05" }),
+      ],
+      [
+        tx({ id: "before", date: "2031-02-09", time: "23:59" }),
+        tx({ id: "evening", date: "2031-02-10", time: "21:40" }),
+      ],
+    ]);
+    expect(
+      byDay(list).map((d) => [d.date, ...d.payments.map((t) => t.id)]),
+    ).toEqual([
+      ["2031-02-10", "evening", "morning", "debit"],
+      ["2031-02-09", "before"],
+    ]);
+  });
+
   test("the sensor attribute, malformed items dropped", () => {
     const items = readTxItems([
       tx({ id: "a", title: "" }),
@@ -128,6 +147,29 @@ describe("changing a category", () => {
       transaction_id: "p1",
       category: "groceries",
     });
+  });
+
+  test("the day and time it was made, and the day it was booked", () => {
+    const subtitle = (over: Partial<TxItem>, hl = "en") =>
+      changeCategory(hl, tx({ time: "14:32", ...over })).subtitle;
+    expect(subtitle({ booked: "2031-02-11" })).toBe(
+      "−€11.36, Mon 10 Feb, 14:32, Joint\nBooked Tue 11 Feb",
+    );
+    expect(subtitle({ booked: "2031-02-11" }, "nl")).toEndWith(
+      "ma 10 feb, 14:32, Joint\nGeboekt di 11 feb",
+    );
+    expect(subtitle({ booked: "2031-02-10" })).toBe(
+      "−€11.36, Mon 10 Feb, 14:32, Joint",
+    );
+    expect(subtitle({ booked: "2031-02-10", time: null })).toBe(
+      "−€11.36, Mon 10 Feb, Joint",
+    );
+  });
+
+  test("without a booking date the time may be another day's", () => {
+    expect(changeCategory("en", tx({ time: "14:32" })).subtitle).toBe(
+      "−€11.36, Mon 10 Feb, Joint",
+    );
   });
 });
 

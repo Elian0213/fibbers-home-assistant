@@ -1,9 +1,9 @@
 /* ================================================================== *
  * fibbers-finance-why — the "Why this amount?" window: the bridge's sum
- * from what comes in and goes out this period to what is left, then a usual
- * day next to it, and in the bar below what is left and what that is per
- * day. A line opens what is in it. With a bridge that has no `calculation`, only today and the
- * bridge's explanation in words.
+ * from what comes in and goes out this period to what is left, then what
+ * yesterday cost and a usual day next to it, and in the bar below what is left
+ * and what that is per day. A line opens what is in it. With a bridge that has
+ * no `calculation`, only today and the bridge's explanation in words.
  * ================================================================== */
 import { html, type TemplateResult } from "lit";
 import { customElement } from "lit/decorators.js";
@@ -51,7 +51,7 @@ export class FibbersFinanceWhy extends DialogBody {
       if (!m) return this.empty(t(this.hass, "money.today.empty"));
       if (!m.calculation) return this._today(m);
       return html`${this._section(m, m.calculation, "in")}
-      ${this._section(m, m.calculation, "out")}
+      ${this._section(m, m.calculation, "out")} ${this._yesterday(m)}
       ${m.calculation.remaining > 0 ? this._around(m, m.calculation) : ""}`;
     });
   }
@@ -81,7 +81,8 @@ export class FibbersFinanceWhy extends DialogBody {
   }
 
   // From a bridge without the sum.
-  private _today({ today, explanation }: DayBudget): TemplateResult {
+  private _today(m: DayBudget): TemplateResult {
+    const { today, explanation } = m;
     const hl = this.hass;
     return html`<div class="grid grid-cols-1 gap-2">
         ${sumRow(t(hl, "money.why.budget"), exactEuros(hl, today.budget))}
@@ -101,7 +102,36 @@ export class FibbersFinanceWhy extends DialogBody {
         explanation
           ? this._note(messageText(hl, "explanation", explanation))
           : ""
-      }`;
+      }
+      ${this._yesterday(m)}`;
+  }
+
+  /** What yesterday cost, and why today's card payments aren't there yet. */
+  private _yesterday({
+    yesterday,
+    reported,
+  }: DayBudget): TemplateResult | string {
+    if (!yesterday && !reported) return "";
+    const hl = this.hass;
+    const budget = yesterday?.budget;
+    const sub =
+      budget == null
+        ? ""
+        : t(hl, "money.today.of", { amount: exactEuros(hl, budget) });
+    return html`<div class="grid grid-cols-1 gap-1.5">
+      ${
+        yesterday
+          ? html`<div>
+              ${row(
+                t(hl, "money.why.yesterday"),
+                exactEuros(hl, yesterday.spent),
+                { sub, end: "none" },
+              )}
+            </div>`
+          : ""
+      }
+      ${reported ? this._note(t(hl, "money.why.day_after")) : ""}
+    </div>`;
   }
 
   private _note(text: string): TemplateResult {

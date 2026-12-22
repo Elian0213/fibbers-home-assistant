@@ -63,7 +63,7 @@ export const Filled = story(QUESTIONS, {
   play: async (ctx) => {
     await shows(
       "Quick questions",
-      "Is “Rainy Fund” yours? €240 Yes No",
+      "“Rainy Fund”: is this your own account? €240 Yes No",
       "What is “Corner Kiosk”? €38 Pick a category",
       "Market Stall",
     )(ctx);
@@ -82,7 +82,7 @@ export const EveryKind = story(
     play: async (ctx) => {
       await shows(
         "Is this Robin's salary? €1,960 Yes No",
-        "Is “Rainy Fund” yours? €240 Yes No",
+        "“Rainy Fund”: is this your own account? €240 Yes No",
         "“Sofa Shop”: is this a one-off? €500 Yes No",
         "What is “Corner Kiosk”? €38 Pick a category",
       )(ctx);
@@ -104,6 +104,7 @@ export const EveryKindDutch = {
       width: 320,
       play: fits(
         "Is dit het salaris van Robin?",
+        "“Rainy Fund”: is dit je eigen rekening?",
         "“Sofa Shop”: is dit eenmalig?",
       ),
     },
@@ -200,7 +201,11 @@ export const OnePayment = story(
 export const OlderBridge = story(QUESTIONS, {
   hass: olderBridge(11),
   play: async (ctx) => {
-    await shows("Is “Rainy Fund” yours?", "Corner Kiosk", "Market Stall")(ctx);
+    await shows(
+      "“Rainy Fund”: is this your own account?",
+      "Corner Kiosk",
+      "Market Stall",
+    )(ctx);
     await expect(deepText(ctx.canvasElement)).not.toContain("Webshop 24");
   },
 });
