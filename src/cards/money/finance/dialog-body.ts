@@ -85,8 +85,7 @@ export abstract class DialogBody<
   }
 
   /**
-   * Open `kind` over this dialog: the one exception to "one level deep".
-   * It comes back here when it is done.
+   * Open `kind` over this dialog, one level deep; it leads back here.
    */
   protected openOver(kind: DialogKind, spec: DialogSpec): void {
     openFinanceDialog(this, kind, {
@@ -94,6 +93,9 @@ export abstract class DialogBody<
       params: { ...spec.params, back: this.config.dialog },
     });
   }
+
+  /** Whether a dialog opened over another starts with a way back to it. */
+  protected readonly backButton: boolean = true;
 
   /** Back to the dialog this one was opened over, or else close. */
   protected done(): void {
@@ -104,6 +106,17 @@ export abstract class DialogBody<
 
   render(): TemplateResult {
     if (!this.config) return html``;
-    return html`<div class="grid gap-3">${this.content()}</div>`;
+    const back = this.backButton && this.config.back;
+    return html`<div class="grid gap-3">
+      ${
+        back
+          ? html`<div>
+              ${actionButton(t(this.hass, "money.dialog.back"), () =>
+                this.done(),
+              )}
+            </div>`
+          : ""
+      }${this.content()}
+    </div>`;
   }
 }

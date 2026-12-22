@@ -396,6 +396,7 @@
       "today": "Today"
     },
     "dialog": {
+      "back": "Back",
       "shown": "{shown} of {total}",
       "more": "Load more"
     },
@@ -410,6 +411,50 @@
       "week_hint": "Tap a day for details",
       "day_label": "{day}: {amount}. {note}",
       "empty": "The day budget has no days yet."
+    },
+    "calc": {
+      "in": "What comes in",
+      "total_in": "Total in",
+      "out": "What goes out",
+      "remaining": "Remaining",
+      "today": "Today",
+      "days": "{count} days",
+      "days_one": "1 day",
+      "per_day": "{amount} a day",
+      "until": "until {date}",
+      "until_salary": "until {person}'s salary on {date}",
+      "raise": "{person}'s income of {date} can't be spent before it is in, so there is less a day until then.",
+      "nothing": "More goes out than comes in, so there is nothing free to spend until {date}.",
+      "payments": "Since {date}, bills and today included",
+      "line": {
+        "other_income": "Other income",
+        "opening": "Already on the accounts",
+        "rent": "Rent",
+        "fixed_costs": "Fixed expenses",
+        "savings": "Savings",
+        "spent": "Already spent",
+        "own_accounts": "Other own accounts"
+      },
+      "detail": {
+        "opening": "at the start of {date}",
+        "spent": "from {date} until yesterday",
+        "own_accounts": "net moved since {date}"
+      },
+      "income": {
+        "done": "received {date}",
+        "expected": "expected {date}",
+        "late": "expected {date}, not in yet"
+      },
+      "bill": {
+        "done": "paid, last {date}",
+        "expected": "to pay, next {date}",
+        "late": "to pay, one is late"
+      },
+      "move": {
+        "done": "moved {date}",
+        "back": "taken out {date}",
+        "expected": "to move {date}"
+      }
     },
     "why": {
       "title": "Why {amount} today?",

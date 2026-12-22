@@ -46,7 +46,95 @@ const BILLS = [
   days_late: late,
   amount_changed: false,
   due_month: due.slice(0, 7),
+  rent: name === "Landlord Co",
 }));
+
+const line = (key, section, done, expected = 0, rest = {}) => ({
+  key,
+  section,
+  person: null,
+  name: null,
+  amount: done + expected,
+  done,
+  expected,
+  done_on: done ? "2031-02-28" : null,
+  expected_on: expected ? "2031-03-07" : null,
+  late: false,
+  ...rest,
+});
+
+/**
+ * The day budget's `calculation`: €862 over the 18 days to Sam's salary, in
+ * two parts as Robin's income of the 7th can't be spent before it is in.
+ * `even`: €756, which is the same every day.
+ */
+export function calculationAttrs({ even = false } = {}) {
+  const spent = even ? -1606 : -1500;
+  return {
+    since: "2031-02-21",
+    until: "2031-03-20",
+    days: 18,
+    next_payday: { date: "2031-03-21", person: "Sam" },
+    lines: [
+      line("salary", "in", 0, 1960, { person: "Robin" }),
+      line("salary", "in", 1710, 0, {
+        person: "Sam",
+        done_on: "2031-02-21",
+      }),
+      line("allowance", "in", 87, 87, {
+        person: "Joint",
+        name: "zorgtoeslag",
+        expected_on: "2031-03-02",
+        late: true,
+      }),
+      line("other_income", "in", 40, 0, { done_on: "2031-02-26" }),
+      line("opening", "in", 288, 0, { done_on: "2031-02-21" }),
+      line("rent", "out", 0, -845),
+      line("fixed_costs", "out", -31, -247, {
+        expected_on: "2031-03-01",
+        late: true,
+      }),
+      line("savings", "out", -300, -380),
+      line("spent", "out", spent),
+      line("own_accounts", "out", -7),
+    ],
+    total_in: 4172,
+    total_out: -1810 + spent,
+    remaining: 2362 + spent,
+    parts: even
+      ? [
+          {
+            start: TODAY,
+            end: "2031-03-20",
+            days: 18,
+            per_day: 42,
+            income: null,
+          },
+        ]
+      : [
+          {
+            start: TODAY,
+            end: "2031-03-06",
+            days: 4,
+            per_day: 42,
+            income: {
+              date: "2031-03-07",
+              kind: "salary",
+              person: "Robin",
+              name: null,
+              amount: 1960,
+            },
+          },
+          {
+            start: "2031-03-07",
+            end: "2031-03-20",
+            days: 14,
+            per_day: 49.57,
+            income: null,
+          },
+        ],
+  };
+}
 
 /** `sensor.household_day_budget`'s attributes. */
 export function dayBudgetAttrs({
@@ -115,6 +203,7 @@ export function dayBudgetAttrs({
           per_day: 40.65,
         }
       : undefined,
+    calculation: calculationAttrs(),
     usual_per_day: 90,
     lasts_until: "2031-03-12",
     below_usual: belowUsual,

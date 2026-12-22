@@ -6,6 +6,7 @@
  * ================================================================== */
 import type { Message } from "./labels";
 import { isDay, list, numOr, obj, str, type Obj } from "./attrs";
+import { readCalculation, type Calculation } from "./calculation";
 
 /** One day ahead: what can be spent and why. */
 export interface PlanDay {
@@ -56,6 +57,8 @@ export interface Bill {
   status: BillStatus;
   paidOn: string | null;
   daysLate: number;
+  /** Paid in the housing category; from fibbers-bridge 0.13.0 and up. */
+  rent: boolean;
 }
 
 export interface BillTotals {
@@ -105,6 +108,8 @@ export interface DayBudget {
   nextPeriod: NormalPeriod | null;
   /** From fibbers-bridge 0.12.0 and up; null before, or when it isn't. */
   belowUsual: BelowUsual | null;
+  /** The sum behind the budget, from fibbers-bridge 0.13.0 and up. */
+  calculation: Calculation | null;
 }
 
 // A missing amount is none.
@@ -166,6 +171,7 @@ function bill(v: unknown): Bill | null {
     status,
     paidOn: isDay(b.paid_on) ? b.paid_on : null,
     daysLate: num(b.days_late),
+    rent: b.rent === true,
   };
 }
 
@@ -246,6 +252,7 @@ export function readDayBudget(attrs: Obj): DayBudget | null {
     flow: periodFlow(attrs.period_flow),
     nextPeriod: normalPeriod(attrs.next_period),
     belowUsual: belowUsual(attrs),
+    calculation: readCalculation(attrs.calculation),
   };
 }
 

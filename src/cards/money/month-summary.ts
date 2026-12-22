@@ -5,7 +5,7 @@
  * move the whole page; what came in opens where it came from. Takes over
  * the role of fibbers-bank-periods.
  * ================================================================== */
-import { html, svg, type TemplateResult } from "lit";
+import { html, type TemplateResult } from "lit";
 import { customElement } from "lit/decorators.js";
 
 import { formEditor } from "@core/editor";
@@ -15,7 +15,14 @@ import type { LovelaceCardEditor } from "@/types/home-assistant";
 
 import { openFinanceDialog } from "./finance/dialog-body";
 import { euros, signedEuros } from "./finance/format";
-import { pill, TONE, usualTone, usualWord, type Tone } from "./finance/parts";
+import {
+  chevron,
+  pill,
+  TONE,
+  usualTone,
+  usualWord,
+  type Tone,
+} from "./finance/parts";
 import {
   PastCard,
   type PastCardConfig,
@@ -37,21 +44,6 @@ const VERDICT: Record<string, [string, Tone]> = {
   below: ["money.summary.light", "good"],
   normal: ["money.summary.normal", "plain"],
 };
-
-const chevron = (d: string): TemplateResult =>
-  html`<svg
-    width="18"
-    height="18"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    stroke-width="2.4"
-    stroke-linecap="round"
-    stroke-linejoin="round"
-    aria-hidden="true"
-  >
-    ${svg`<path d=${d}></path>`}
-  </svg>`;
 
 /** One month of the Past page in words and three figures. */
 @customElement("fibbers-month-summary")

@@ -198,6 +198,7 @@ describe("days and bills", () => {
     status,
     paidOn: null,
     daysLate: 0,
+    rent: false,
   });
   const BILLS = [
     bill("Paid early", "paid", "2031-03-01"),

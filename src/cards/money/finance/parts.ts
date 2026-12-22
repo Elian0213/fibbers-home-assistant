@@ -4,7 +4,7 @@
  * Each state keeps the card at its final height, so nothing jumps or
  * collapses to zero while data loads.
  * ================================================================== */
-import { html, nothing, type TemplateResult } from "lit";
+import { html, nothing, svg, type TemplateResult } from "lit";
 
 import { t } from "@shared/i18n";
 import { cx, pressable } from "@shared/variants";
@@ -73,6 +73,22 @@ export const pill = (text: string, tone: Tone): TemplateResult =>
     )}"
     >${text}</span
   >`;
+
+/** A thin arrow drawn as `d`, for a row or button that leads somewhere. */
+export const chevron = (d: string): TemplateResult =>
+  html`<svg
+    width="18"
+    height="18"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2.4"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    ${svg`<path d=${d}></path>`}
+  </svg>`;
 
 /** A secondary action: a real button, 44 px high. */
 export const actionButton = (

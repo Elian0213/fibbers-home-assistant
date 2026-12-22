@@ -17,7 +17,7 @@ import {
   type BillFilter,
   type BillStatus,
 } from "../finance/day-budget";
-import { DialogBody } from "../finance/dialog-body";
+import { DialogBody, type DialogBodyConfig } from "../finance/dialog-body";
 import { date, euros } from "../finance/format";
 import { listRow, subLine, type Tone } from "../finance/parts";
 
@@ -27,20 +27,33 @@ const TONES: Record<BillStatus, Tone> = {
   paid: "plain",
 };
 
+export interface BillsDialogConfig extends DialogBodyConfig {
+  /** The tab to start on (default to pay). */
+  filter?: BillFilter;
+  /** Only the rent, or everything but the rent. */
+  rent?: boolean;
+}
+
 /** This period's bills and where each one stands. */
 @customElement("fibbers-finance-bills")
-export class FibbersFinanceBills extends DialogBody {
+export class FibbersFinanceBills extends DialogBody<BillsDialogConfig> {
   protected readonly defaultEntity = "sensor.household_day_budget";
 
-  @state() private _filter: BillFilter = "to_pay";
+  @state() private _picked?: BillFilter;
+
+  private get _filter(): BillFilter {
+    return this._picked ?? this.config.filter ?? "to_pay";
+  }
 
   /** The tabs, then the tab's bills. */
   protected content(): TemplateResult {
     return this.withSensor((st) => {
       const hl = this.hass;
       const m = readDayBudget(st.attributes);
-      if (!m?.bills.length) return this.empty(t(hl, "money.bills.none"));
-      const shown = billsFor(m.bills, this._filter);
+      const { rent } = this.config;
+      const bills = m?.bills.filter((b) => rent == null || b.rent === rent);
+      if (!m || !bills?.length) return this.empty(t(hl, "money.bills.none"));
+      const shown = billsFor(bills, this._filter);
       return html`${segmented<BillFilter>({
         options: BILL_FILTERS.map((f) => ({
           value: f,
@@ -48,7 +61,7 @@ export class FibbersFinanceBills extends DialogBody {
         })),
         value: this._filter,
         onSelect: (f) => {
-          this._filter = f;
+          this._picked = f;
           this.pages = 0;
         },
         label: t(hl, "money.bills.filter_label"),

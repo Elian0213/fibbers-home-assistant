@@ -33,6 +33,9 @@ export interface ChangeCategoryConfig extends DialogBodyConfig {
 /** Pick a category for a payment or a shop. */
 @customElement("fibbers-finance-change-category")
 export class FibbersFinanceChangeCategory extends DialogBody<ChangeCategoryConfig> {
+  // Cancel already leads back.
+  protected readonly backButton = false;
+
   @state() private _picked = "";
 
   @state() private _everywhere = false;

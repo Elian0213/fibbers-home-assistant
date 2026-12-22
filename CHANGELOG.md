@@ -3,6 +3,17 @@
 All notable changes to this project are documented here. This project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- **"Why this amount?"** shows the whole sum, from what comes in this period to the
+  amount per day, each line with what is done and what is still expected. A line
+  opens its bills or payments. When a later income can't be spent before it is in,
+  both amounts show with their dates and the reason. Needs fibbers-bridge 0.13.0;
+  with an older one the dialog is as it was.
+- A dialog opened from another one starts with a way back.
+
 ## [2.6.0] — 2026-12-22
 
 The Today card says when the budget is far below what a day usually costs. Pairs

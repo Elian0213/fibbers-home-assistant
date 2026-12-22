@@ -396,6 +396,7 @@
       "today": "Vandaag"
     },
     "dialog": {
+      "back": "Terug",
       "shown": "{shown} van {total}",
       "more": "Meer laden"
     },
@@ -410,6 +411,50 @@
       "week_hint": "Tik op een dag voor details",
       "day_label": "{day}: {amount}. {note}",
       "empty": "Het dagbudget heeft nog geen dagen."
+    },
+    "calc": {
+      "in": "Wat komt er binnen",
+      "total_in": "Totaal binnen",
+      "out": "Wat gaat eruit",
+      "remaining": "Blijft over",
+      "today": "Vandaag",
+      "days": "{count} dagen",
+      "days_one": "1 dag",
+      "per_day": "{amount} per dag",
+      "until": "tot {date}",
+      "until_salary": "tot het salaris van {person} op {date}",
+      "raise": "Het inkomen van {person} van {date} kan niet uitgegeven worden voordat het binnen is, dus tot dan is er minder per dag.",
+      "nothing": "Er gaat meer uit dan er binnenkomt, dus tot {date} is er niets vrij te besteden.",
+      "payments": "Sinds {date}, met rekeningen en vandaag",
+      "line": {
+        "other_income": "Overig inkomen",
+        "opening": "Stond al op de rekeningen",
+        "rent": "Huur",
+        "fixed_costs": "Vaste lasten",
+        "savings": "Sparen",
+        "spent": "Al uitgegeven",
+        "own_accounts": "Andere eigen rekeningen"
+      },
+      "detail": {
+        "opening": "aan het begin van {date}",
+        "spent": "van {date} tot en met gisteren",
+        "own_accounts": "per saldo verplaatst sinds {date}"
+      },
+      "income": {
+        "done": "ontvangen {date}",
+        "expected": "verwacht {date}",
+        "late": "verwacht {date}, nog niet binnen"
+      },
+      "bill": {
+        "done": "betaald, laatste {date}",
+        "expected": "te betalen, volgende {date}",
+        "late": "te betalen, een is te laat"
+      },
+      "move": {
+        "done": "opzijgezet {date}",
+        "back": "opgenomen {date}",
+        "expected": "nog opzij te zetten {date}"
+      }
     },
     "why": {
       "title": "Waarom {amount} vandaag?",
