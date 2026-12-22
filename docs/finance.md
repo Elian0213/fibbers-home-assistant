@@ -1,7 +1,7 @@
 # Finance
 
 Four pages, **Today**, **Plan**, **Past** and **Accounts**, with the household's
-money from [fibbers-bridge](https://github.com/Elian0213/fibbers-bridge) 0.9.
+money from [fibbers-bridge](https://github.com/Elian0213/fibbers-bridge) 0.9.1.
 The [README](../README.md#finance) has the YAML of each page.
 
 A page shows numbers: short titles, amounts and bars. Every amount, day, bill and
@@ -38,11 +38,11 @@ the date, the days to the goal, or when the bank was last read. `page`: `today`,
 
 | Card | Shows | Opens |
 | --- | --- | --- |
-| `fibbers-today` | A ring with what is left of today's budget, and the days to payday. Amber under 60% of a usual day, red when over. | Why this amount; Calculate a spend |
-| `fibbers-insights` | The last seven days next to a usual day, what goes well and what to watch | The window behind each line; the questions open its `tap_action` |
+| `fibbers-today` | A ring with what is left of today's budget, the days to payday, and another salary before it. Amber under 60% of a usual day, red when over. | Why this amount; Calculate a spend; "Check the salary" its `tap_action` |
+| `fibbers-insights` | How far the spending since payday is over or under the plan, the days that kept to it, what goes well and what to watch | The window behind each line; the questions open its `tap_action` |
 | `fibbers-week` | The next seven days with their budget, the usual day as a dashed line, and the income, bills, transfers and holidays | The day |
-| `fibbers-money-flow` | What is available until payday, in bills, savings and free to spend | The bills, the amount to save, why this amount |
-| `fibbers-goal` | What is saved, the goal, and whether the pace gets there | Savings in and out; with `variant: compact` its `tap_action` |
+| `fibbers-money-flow` | What is available until payday, in fixed costs, savings and free to spend | The fixed costs, the amount to save, why this amount |
+| `fibbers-goal` | What is saved and the goal. With `variant: full`, where the pace since payday ends and what a day may cost at most. | Savings in and out; with `variant: compact` its `tap_action` |
 
 `fibbers-next-steps` (two or three steps, the most money at stake first) is not on
 the page, but can be added to it.
@@ -53,8 +53,8 @@ the page, but can be added to it.
 | --- | --- | --- |
 | `fibbers-transfer-plan` | Every transfer to savings until the goal date, and what is saved after it | The amount to save this period |
 | `fibbers-period-math` | A normal pay period: in, bills, savings, free, and per day next to a usual day | |
-| `fibbers-what-if` | Where the savings end for another daily amount. `per_day`: the amounts to offer. | |
-| `fibbers-bills` | The next five bills. Bills that belong together, such as rent in two parts, are one row. | All bills |
+| `fibbers-what-if` | Where the savings end for another daily amount, from the pace since payday on, with marks for the goal, the pace and a usual day. `per_day`: amounts of your own, without marks. | |
+| `fibbers-bills` | The next five fixed costs. Those that belong together, such as rent in two parts, are one row. | All of them |
 | `fibbers-income` | Every salary and allowance still to come | What came in |
 
 ### Past
@@ -65,7 +65,7 @@ A month picked in the strip, or with the arrows, moves every Past card with the 
 | Card | Shows | Opens |
 | --- | --- | --- |
 | `fibbers-month-strip` | What was spent each month, with an arrow when it was above or below usual | |
-| `fibbers-month-summary` | What came in, was spent, was saved and is left | Its payments |
+| `fibbers-month-summary` | What came in, was spent, was saved and is left | Its payments; what is left as a sum |
 | `fibbers-standouts` | The categories above or below usual | The category |
 | `fibbers-category-list` | Where the money went, largest first | The category; the month table; the payments |
 
@@ -86,19 +86,21 @@ bridge.
 | --- | --- | --- |
 | `fibbers-accounts` | The balances and the savings. `savings`: its sensor, or `false`. | The payments of an account; savings in and out |
 | `fibbers-transactions` | The latest payments, per account or kind, with a search field. `limit`: rows, 1–25. | A payment's category; all payments |
-| `fibbers-questions` | Shops without a category, and accounts that may be your own (admin only). `count`: 1–5. | The payments behind a question |
+| `fibbers-questions` | What only you know: whose an account is, whether a payment is a salary or a one-off, and what a shop sells (admin only). `count`: 1–5. | The payments behind a question |
 | `fibbers-bank-status` | When each bank was last read, the reads used today, and a button to read it now | |
 
 ## The windows
 
 | Window | |
 | --- | --- |
+| Over or under plan | The plan per day against what was spent since payday, and each day's payments |
 | Why this amount | What comes in, what goes out, what is left to spend and the days it has to last |
-| Calculate a spend | What buying something today does to the rest of the pay period. Nothing is saved. |
+| Calculate a spend | What buying something today does to the rest of the pay period, and how many days of budget it is. Nothing is saved. |
 | A day | What comes in and goes out that day |
-| Bills | Late, this week, next week and after that; to pay, paid or all |
+| Fixed costs | Late, this week, next week and after that; to pay, paid or all |
 | Move to savings | How much to save this period, and what that leaves. The bridge keeps the choice until the next pay period. |
-| Savings | Every transfer in and out, per month |
+| Savings | Where they end at a usual day, at your pace and on plan; every transfer, with what each month put in, took out and kept |
+| Left | What a month left on the accounts, as a sum |
 | Came in, a category | Who or where, and the last six months |
 | Payments | Every payment, with a search field and filters |
 | Change a category | For one payment, or for the shop everywhere |

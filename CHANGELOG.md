@@ -3,6 +3,44 @@
 All notable changes to this project are documented here. This project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [2.3.1] — 2026-12-22
+
+The finance pages compare with the right things, and keep their spacing in Home
+Assistant. Pairs with fibbers-bridge 0.9.1; with 0.9.0 the cards leave out what it
+doesn't report.
+
+### Changed
+
+- **`fibbers-insights`** judges the days since payday by the plan of this pay period
+  instead of a usual day: how far the spending is over or under it, and which days
+  kept to it. The title opens the sum.
+- **`fibbers-goal`** shows where the pace since payday ends and what a day may cost
+  at most, instead of the average of six months. "Almost" is new, between on track
+  and behind. The longer view is in the savings window.
+- **`fibbers-what-if`** starts at the pace since payday, with marks for the goal, the
+  pace and a usual day.
+- **Savings** — per month what went in, what was taken out and how often, and what
+  was kept.
+- **`fibbers-questions`** also asks whether a payment is a salary or a one-off.
+- Everything fixed is called "Fixed costs"; a category of the same name shows as
+  "Other bills".
+- Calculate a spend says how many days of budget an amount is.
+- `fibbers-today` names another salary that comes before payday.
+- "Left" on `fibbers-month-summary` opens its sum.
+- The names in the menu bar are 12 px, and the last card keeps 16 px from the bar.
+
+### Fixed
+
+- The finance cards lost the space between their parts in Home Assistant, and were
+  wider than a phone in places. Cards on a finance page are 16 px apart.
+- Buttons and fields in finance cards and windows are 44 px high in Home Assistant
+  too, and so is the close button of every dialog.
+- The next row no longer shows under the bar of a window, its title stands above the
+  content, and no focus ring goes around the whole dialog.
+- "Questions to answer" goes on to the questions card.
+- The money lasts through a day, not until the day after it.
+- Dutch: a daily amount holds until ("tot") the day it changes.
+
 ## [2.3.0] — 2026-12-22
 
 Finance in four pages, a design pass over the room, light and remote cards, and a
