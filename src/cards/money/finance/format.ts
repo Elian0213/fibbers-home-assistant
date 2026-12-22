@@ -21,7 +21,7 @@ const written = (hl: unknown, n: number, decimals: number): string => {
 /** "€1,235" / "−€93": whole euros, for the cards. */
 export const euros = (hl: unknown, n: number): string => written(hl, n, 0);
 
-/** "€11.36": with cents, for the windows. */
+/** "€12.34": with cents, for the windows. */
 export const exactEuros = (hl: unknown, n: number): string => written(hl, n, 2);
 
 /** "2.8k", "171": an amount under a bar, where there is no room for euros. */

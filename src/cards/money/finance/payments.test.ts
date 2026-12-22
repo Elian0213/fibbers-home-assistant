@@ -22,7 +22,7 @@ const tx = (over: Partial<TxItem>): TxItem => ({
   id: "1",
   date: "2031-02-10",
   time: "10:00",
-  amount: -11.36,
+  amount: -12.34,
   currency: "EUR",
   title: "Fresh Corner",
   counterparty: "Fresh Corner",
@@ -72,9 +72,9 @@ describe("search", () => {
     expect(ids("")).toEqual(["a", "b"]);
     expect(ids("fresh")).toEqual(["a"]);
     expect(ids("TRANSPORT")).toEqual(["b"]);
-    expect(ids("11,36")).toEqual(["a"]);
+    expect(ids("12,34")).toEqual(["a"]);
     expect(ids("43.7")).toEqual(["b"]);
-    expect(ids("−11")).toEqual(["a"]);
+    expect(ids("−12")).toEqual(["a"]);
   });
 });
 
@@ -141,7 +141,7 @@ describe("changing a category", () => {
   test("the dialog gets the payment and its shop", () => {
     const spec = changeCategory("en", tx({ id: "p1" }));
     expect(spec.title).toBe("What is Fresh Corner?");
-    expect(spec.subtitle).toBe("−€11.36, Mon 10 Feb, Joint");
+    expect(spec.subtitle).toBe("−€12.34, Mon 10 Feb, Joint");
     expect(spec.params).toEqual({
       shop: "Fresh Corner",
       transaction_id: "p1",
@@ -153,22 +153,22 @@ describe("changing a category", () => {
     const subtitle = (over: Partial<TxItem>, hl = "en") =>
       changeCategory(hl, tx({ time: "14:32", ...over })).subtitle;
     expect(subtitle({ booked: "2031-02-11" })).toBe(
-      "−€11.36, Mon 10 Feb, 14:32, Joint\nBooked Tue 11 Feb",
+      "−€12.34, Mon 10 Feb, 14:32, Joint\nBooked Tue 11 Feb",
     );
     expect(subtitle({ booked: "2031-02-11" }, "nl")).toEndWith(
       "ma 10 feb, 14:32, Joint\nGeboekt di 11 feb",
     );
     expect(subtitle({ booked: "2031-02-10" })).toBe(
-      "−€11.36, Mon 10 Feb, 14:32, Joint",
+      "−€12.34, Mon 10 Feb, 14:32, Joint",
     );
     expect(subtitle({ booked: "2031-02-10", time: null })).toBe(
-      "−€11.36, Mon 10 Feb, Joint",
+      "−€12.34, Mon 10 Feb, Joint",
     );
   });
 
   test("without a booking date the time may be another day's", () => {
     expect(changeCategory("en", tx({ time: "14:32" })).subtitle).toBe(
-      "−€11.36, Mon 10 Feb, Joint",
+      "−€12.34, Mon 10 Feb, Joint",
     );
   });
 });

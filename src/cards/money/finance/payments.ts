@@ -46,7 +46,7 @@ export const byKind = (txs: TxItem[], kind: TxKind): TxItem[] =>
 
 /**
  * The payments matching a search: the words in the name, the shop or the
- * category, or the amount as typed ("11.36", "11,36" or "11").
+ * category, or the amount as typed ("12.34", "12,34" or "12").
  */
 export function search(txs: TxItem[], query: string): TxItem[] {
   const q = query.trim().toLowerCase();
