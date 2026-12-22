@@ -1,0 +1,338 @@
+/* ================================================================== *
+ * fibbers-finance-why — the "Why this amount?" window: the bridge's sum
+ * from what comes in and goes out this period to what is left, and in the
+ * bar below what that is per day, next to a usual day. A line opens what is
+ * in it. With a bridge that has no `calculation`, only today and the
+ * bridge's explanation in words.
+ * ================================================================== */
+import { html, type TemplateResult } from "lit";
+import { customElement } from "lit/decorators.js";
+
+import { t } from "@shared/i18n";
+import { cx } from "@shared/variants";
+
+import {
+  sumLines,
+  type CalcLine,
+  type Calculation,
+  type SumLine,
+} from "../finance/calculation";
+import { readDayBudget, type DayBudget } from "../finance/day-budget";
+import { DialogBody } from "../finance/dialog-body";
+import { date, exactEuros, signedEuros } from "../finance/format";
+import {
+  allowanceName,
+  incomeName,
+  messageText,
+  readable,
+} from "../finance/labels";
+import { row, rowSection, sumRow } from "../finance/parts";
+import { savingsDialog } from "../finance/savings";
+import { billsWindow, incomeWindow } from "../finance/windows";
+
+// How a line says what is done and what is still to come.
+const WORDS: Record<string, "income" | "bill" | "move"> = {
+  salary: "income",
+  allowance: "income",
+  rent: "bill",
+  fixed_costs: "bill",
+  savings: "move",
+};
+
+/** Why today's budget is what it is. */
+@customElement("fibbers-finance-why")
+export class FibbersFinanceWhy extends DialogBody {
+  protected readonly defaultEntity = "sensor.household_day_budget";
+
+  /** What comes in and goes out, or today with the explanation. */
+  protected content(): TemplateResult {
+    return this.withSensor(() => {
+      const m = this._model();
+      if (!m) return this.empty(t(this.hass, "money.today.empty"));
+      if (!m.calculation) return this._today(m);
+      return html`${this._section(m, m.calculation, "in")}
+      ${this._section(m, m.calculation, "out")}`;
+    });
+  }
+
+  /** The result: what is left, over how many days, and what a day gets. */
+  protected footer(): TemplateResult | null {
+    const m = this._model();
+    const c = m?.calculation;
+    if (!m || !c) return null;
+    const hl = this.hass;
+    const left = this._result(
+      t(hl, "money.calc.remaining"),
+      exactEuros(hl, c.remaining),
+      c.remaining < 0 ? "text-red" : "text-ink",
+    );
+    if (c.remaining <= 0)
+      return html`${left}
+      ${this._note(
+        t(hl, "money.calc.nothing", { date: date(hl, c.payday.date) }),
+      )}`;
+    return html`${left}
+    ${c.parts.length > 1 ? this._parts(c, m) : this._perDay(c, m)}`;
+  }
+
+  private _model(): DayBudget | null {
+    const st = this.hass?.states[this.entityId()];
+    return st ? readDayBudget(st.attributes) : null;
+  }
+
+  // From a bridge without the sum.
+  private _today({ today, explanation }: DayBudget): TemplateResult {
+    const hl = this.hass;
+    return html`<div class="grid grid-cols-1 gap-2">
+        ${sumRow(t(hl, "money.why.budget"), exactEuros(hl, today.budget))}
+        ${sumRow(
+          t(hl, "money.why.spent"),
+          signedEuros(hl, -today.spent, true),
+          "over",
+        )}
+        ${sumRow(
+          t(hl, "money.why.left"),
+          exactEuros(hl, today.left),
+          today.left < 0 ? "over" : "good",
+          true,
+        )}
+      </div>
+      ${
+        explanation
+          ? this._note(messageText(hl, "explanation", explanation))
+          : ""
+      }`;
+  }
+
+  private _note(text: string): TemplateResult {
+    return html`<p class="m-0 text-[14px] leading-normal text-ink2">
+      ${text}
+    </p>`;
+  }
+
+  // ---- what comes in and goes out -------------------------------------------
+
+  private _section(
+    m: DayBudget,
+    c: Calculation,
+    section: CalcLine["section"],
+  ): TemplateResult {
+    const hl = this.hass;
+    const rows = sumLines(c, section).map((l) => {
+      const onTap = this._opens(l, m, c);
+      return row(this._label(l), this._amount(l.section, l.amount), {
+        sub: this._detail(l, m, c.since),
+        end: onTap ? "open" : "none",
+        onTap,
+      });
+    });
+    return rowSection(
+      t(hl, `money.calc.${section}`),
+      this._amount(section, section === "in" ? c.totalIn : c.totalOut),
+      rows,
+      { tone: "text-ink", ends: true },
+    );
+  }
+
+  // Everything that goes out has a minus; a plus under "Comes in" says nothing.
+  private _amount(section: CalcLine["section"], n: number): string {
+    return section === "in"
+      ? exactEuros(this.hass, n)
+      : signedEuros(this.hass, n, true);
+  }
+
+  private _label(l: SumLine): string {
+    const hl = this.hass;
+    if (l.key === "salary")
+      return incomeName(hl, {
+        kind: "salary",
+        name: null,
+        person: l.person ?? "",
+      });
+    if (l.key === "allowance") return allowanceName(hl, l.name);
+    const path = `money.calc.line.${l.key}`;
+    const text = t(hl, path);
+    // A newer bridge can have a line without words here; the sum needs it.
+    return text === path ? readable(l.key) : text;
+  }
+
+  /** What is done (✓), what is still to come and when. */
+  private _detail(l: SumLine, m: DayBudget, since: string): string {
+    const hl = this.hass;
+    if (l.key === "other") {
+      const amountOf = (key: string): string =>
+        exactEuros(hl, l.parts.find((p) => p.key === key)?.amount ?? 0);
+      return t(hl, "money.calc.detail.other", {
+        income: amountOf("other_income"),
+        opening: amountOf("opening"),
+      });
+    }
+    const words = WORDS[l.key];
+    if (words) return this._progress(l, m, words);
+    const path = `money.calc.detail.${l.key}`;
+    const text = t(hl, path, { date: date(hl, since) });
+    return text === path ? "" : text;
+  }
+
+  private _progress(
+    l: SumLine,
+    m: DayBudget,
+    words: "income" | "bill" | "move",
+  ): string {
+    const hl = this.hass;
+    const say = (what: string, on: string | null, more = {}): string =>
+      t(hl, `money.calc.${words}.${what}`, {
+        date: on ? date(hl, on) : "",
+        ...more,
+      });
+    // Money out is negative: above zero more came back than went in.
+    const done = say(
+      words === "move" && l.done > 0 ? "back" : "done",
+      l.doneOn,
+    );
+    if (!l.expected) return l.done ? `✓ ${done}` : "";
+    const parts = m.bills.filter((b) => b.rent && b.status !== "paid").length;
+    if (!l.done)
+      return l.key === "rent" && parts > 1
+        ? say("parts", l.expectedOn, { count: parts })
+        : say(l.late ? "late" : "expected", l.expectedOn);
+    if (words === "move" && l.done > 0)
+      return `✓ ${done}, ${say("expected", l.expectedOn)}`;
+    return `✓ ${say("both", l.expectedOn, {
+      done: exactEuros(hl, Math.abs(l.done)),
+      expected: exactEuros(hl, Math.abs(l.expected)),
+    })}`;
+  }
+
+  /** Opens what is in a line; undefined for one a newer bridge added. */
+  private _opens(
+    l: SumLine,
+    m: DayBudget,
+    c: Calculation,
+  ): (() => void) | undefined {
+    const hl = this.hass;
+    const range = { start: c.since, end: m.today.date };
+    if (l.section === "in" && (l.key === "other" || WORDS[l.key]))
+      return () => this.openOver("income", incomeWindow(hl, range));
+    if (WORDS[l.key] === "bill")
+      return () =>
+        this.openOver("bills", {
+          ...billsWindow(hl, m, this.entityId()),
+          title: `${this._label(l)}: ${exactEuros(hl, Math.abs(l.amount))}`,
+          params: {
+            entity: this.entityId(),
+            filter: "all",
+            rent: l.key === "rent",
+          },
+        });
+    if (l.key === "savings")
+      return () => this.openOver("savings", savingsDialog(hl));
+    if (l.key === "spent" || l.key === "own_accounts")
+      return () =>
+        this.openOver("payments", {
+          title: `${this._label(l)}: ${exactEuros(hl, Math.abs(l.amount))}`,
+          subtitle: this._detail(l, m, c.since),
+          params: { ...range, line: l.key, person: l.person, name: l.name },
+        });
+    return undefined;
+  }
+
+  // ---- the result -----------------------------------------------------------
+
+  private _result(label: string, value: string, tone: string): TemplateResult {
+    return html`<div
+      class="${cx("flex items-baseline justify-between gap-3 text-[15px]", tone)}"
+    >
+      <span class="min-w-0 text-ink">${label}</span>
+      <span class="shrink-0 font-semibold tabular-nums">${value}</span>
+    </div>`;
+  }
+
+  /** The same amount every day until payday, next to a usual day. */
+  private _perDay(c: Calculation, m: DayBudget): TemplateResult {
+    const hl = this.hass;
+    const [{ days, perDay }] = c.parts;
+    return html`${this._result(
+        t(hl, "money.calc.days_until", { date: date(hl, c.payday.date) }),
+        `÷ ${days}`,
+        "text-ink",
+      )}
+      <div
+        class="flex items-baseline justify-between gap-3 border-t border-line pt-2.5"
+      >
+        <span class="text-[16px] font-semibold text-ink"
+          >${t(hl, "money.calc.per_day_label")}</span
+        >
+        <span
+          class="text-[28px] font-bold leading-none tabular-nums text-accent"
+          >${exactEuros(hl, perDay)}</span
+        >
+      </div>
+      ${this._spent(m)}
+      ${
+        m.usualPerDay
+          ? html`<div
+              class="flex items-baseline justify-between gap-3 text-[14px] text-ink2"
+            >
+              <span
+                >${`${t(hl, "money.calc.usual")}: ${this._aDay(m.usualPerDay)}`}</span
+              >
+              ${
+                m.belowUsual
+                  ? html`<span class="text-right"
+                      >${t(hl, "money.calc.lasts", {
+                        date: date(hl, m.belowUsual.lastsUntil),
+                      })}</span
+                    >`
+                  : ""
+              }
+            </div>`
+          : ""
+      }`;
+  }
+
+  /** The days before and after an income each have their own amount. */
+  private _parts(c: Calculation, m: DayBudget): TemplateResult {
+    const hl = this.hass;
+    const raise = c.parts.find((p) => p.income)?.income;
+    return html`${c.parts.map((p) =>
+      this._result(
+        t(hl, "money.calc.range", {
+          from: date(hl, p.start),
+          to: date(hl, p.end),
+          count: p.days,
+        }),
+        this._aDay(p.perDay),
+        "text-accent",
+      ),
+    )}
+    ${this._spent(m)}
+    ${
+      raise
+        ? this._note(
+            t(hl, "money.calc.raise", {
+              person: raise.person,
+              date: date(hl, raise.date),
+            }),
+          )
+        : ""
+    }`;
+  }
+
+  private _aDay(amount: number): string {
+    const hl = this.hass;
+    return t(hl, "money.calc.per_day", { amount: exactEuros(hl, amount) });
+  }
+
+  private _spent({ today }: DayBudget): TemplateResult | string {
+    const hl = this.hass;
+    return today.spent > 0
+      ? this._note(
+          t(hl, "money.today.spent_of", {
+            spent: exactEuros(hl, today.spent),
+            budget: exactEuros(hl, today.budget),
+          }),
+        )
+      : "";
+  }
+}

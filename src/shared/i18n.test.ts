@@ -4,6 +4,9 @@
  * en) is covered instead. */
 import { describe, expect, test } from "bun:test";
 
+import en from "../translations/en.json";
+import nl from "../translations/nl.json";
+
 import { langOf, t } from "./i18n";
 
 describe("langOf", () => {
@@ -111,5 +114,38 @@ describe("t — pluralisation", () => {
 
   test("a key without a _one sibling just uses the base key", () => {
     expect(t("en", "presence.count_home", { n: 1, count: 1 })).toBe("1 home");
+  });
+});
+
+describe("counted texts", () => {
+  interface Catalog {
+    [key: string]: string | Catalog;
+  }
+  const texts = (cat: Catalog, path = ""): [string, string][] =>
+    Object.entries(cat).flatMap(([k, v]) =>
+      typeof v === "string"
+        ? [[`${path}${k}`, v] as [string, string]]
+        : texts(v, `${path}${k}.`),
+    );
+
+  test.each([
+    ["en", en],
+    ["nl", nl],
+  ])("%s has a singular for every one", (_, catalog) => {
+    const all = new Map(texts(catalog));
+    const missing = [...all].filter(
+      ([key, text]) =>
+        /\{(count|days)\}/.test(text) &&
+        !key.endsWith("_one") &&
+        !all.has(`${key}_one`),
+    );
+    expect(missing.map(([key]) => key)).toEqual([]);
+  });
+
+  test("one of something is singular", () => {
+    const why = { amount: "€5", count: 1 };
+    expect(t("en", "money.questions.why", why)).toContain("1 payment");
+    expect(t("nl", "money.questions.why", why)).toContain("1 betaling");
+    expect(t("nl", "common.days_ago", { count: 1 })).toBe("1 dag geleden");
   });
 });

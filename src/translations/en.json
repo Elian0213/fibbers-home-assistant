@@ -6,12 +6,18 @@
     "not_available": "Not available",
     "minutes_ago": "{n} min ago",
     "hours_ago": "{n} hr ago",
-    "days_ago": "{n} d ago"
+    "days_ago": "{count} d ago",
+    "days_ago_one": "1 d ago",
+    "undo": "Undo"
   },
   "room": {
     "off": "Off",
     "offline": "Offline",
-    "state_count": "{on} of {total} on"
+    "state_count": "{on} of {total} on",
+    "offline_since": "Offline · since {time}",
+    "power_on": "{name}: all on",
+    "power_off": "{name}: all off",
+    "brightness": "Average brightness"
   },
   "light_row": {
     "unavailable": "Unavailable",
@@ -30,12 +36,29 @@
     "brightness": "Brightness",
     "temperature": "Temperature",
     "colour": "Colour",
-    "white": "White",
-    "warm": "Warm",
-    "neutral": "Neutral",
-    "cool": "Cool",
     "lights": "Lights",
-    "n_lamps": "{n} lamps"
+    "wheel_legend": "Ring = colour · centre = warm ↔ cool white",
+    "favourites": "Favourites",
+    "save_favourite": "Save current colour",
+    "favourite_removed": "Favourite removed",
+    "whole_room": "Whole room",
+    "lamp_brightness": "{name} · brightness",
+    "colour_all": "All this colour",
+    "save_scene": "Save as scene",
+    "scene_saved": "Scene for {room} saved",
+    "n_on": "{on} of {total} on",
+    "c_warm_white": "Warm white",
+    "c_neutral_white": "Neutral white",
+    "c_cool_white": "Cool white",
+    "c_white": "White",
+    "c_red": "Red",
+    "c_orange": "Orange",
+    "c_yellow": "Yellow",
+    "c_green": "Green",
+    "c_cyan": "Cyan",
+    "c_blue": "Blue",
+    "c_purple": "Purple",
+    "c_pink": "Pink"
   },
   "light_group": {
     "default_name": "Lights",
@@ -149,7 +172,20 @@
     "paused": "Paused",
     "idle": "Idle",
     "touchpad_hint": "Touchpad — drag to move, tap to select, hold for options",
-    "volume_via": "Volume via {name}"
+    "volume_via": "Volume via {name}",
+    "nothing_playing": "Nothing playing",
+    "power_on": "Turn on",
+    "power_off": "Turn off",
+    "previous": "Previous",
+    "next": "Next",
+    "play_pause": "Play / pause",
+    "sources": "Sources",
+    "fewer": "Fewer",
+    "volume_down": "Volume down",
+    "volume_up": "Volume up",
+    "channel_down": "Channel down",
+    "channel_up": "Channel up",
+    "dpad": "D-pad"
   },
   "scene": {
     "show_less": "Less",
@@ -199,5 +235,507 @@
   },
   "graph": {
     "no_history": "No history"
+  },
+  "finance": {
+    "cat": {
+      "wonen": "Housing",
+      "vaste_lasten": "Fixed costs",
+      "boodschappen": "Groceries",
+      "eten_buiten": "Eating out",
+      "kleding": "Clothing",
+      "winkelen": "Shopping",
+      "uitjes": "Outings",
+      "vervoer": "Transport",
+      "eenmalig": "One-off",
+      "overig": "Other"
+    },
+    "agreements": "Agreements",
+    "kept": "Kept",
+    "done": "Done",
+    "open": "Open",
+    "mark_done": "Done",
+    "may_buy": "may buy now",
+    "hours_left": "{n} h left",
+    "n_waiting": "{count} waiting",
+    "n_waiting_one": "1 waiting",
+    "add_expense": "Add expense",
+    "today_left": "{amount} left today",
+    "category": "Category",
+    "backspace": "Delete",
+    "save": "Save",
+    "saved_toast": "{amount} saved · {left} left today",
+    "bank": {
+      "unavailable": "Fibbers Bridge (bank) isn't installed.",
+      "error": "Couldn't load bank data: {message}",
+      "loading": "Loading…"
+    }
+  },
+  "money": {
+    "state": {
+      "loading": "Loading…",
+      "retry": "Try again",
+      "missing": "{entity} wasn't found. It comes with Fibbers Bridge.",
+      "no_bridge": "This card needs Fibbers Bridge with a bank connected.",
+      "unknown": "Not known yet",
+      "unknown_hint": "Fibbers Bridge does not report this yet.",
+      "admin_only": "Only a Home Assistant admin can see this."
+    },
+    "explanation": {
+      "until_income": "{per_day} a day for {days} days, until {person}'s income on {date}.",
+      "until_income_one": "{per_day} for today, until {person}'s income on {date}.",
+      "until_period_end": "{per_day} a day for {days} days, until the period ends on {date}.",
+      "until_period_end_one": "{per_day} for today, the last day of the period.",
+      "no_income_known": "No income is known yet, so what is left is spread over the whole period.",
+      "over_budget": "Today went {over} over. From tomorrow that leaves {per_day_from_tomorrow} a day until {date}.",
+      "carried_over": "{amount} was left over and is shared over the coming {days} days: {per_day} a day until {date}.",
+      "carried_over_one": "{amount} was left over and goes to tomorrow: {per_day} until {date}.",
+      "holiday": "{name} is coming up: {per_day} a day for {days} days, until {date}.",
+      "holiday_one": "It is {name}: {per_day} for today, until {date}.",
+      "tight": "Money is tight: {per_day} a day for {days} days, until {date}.",
+      "tight_one": "Money is tight: {per_day} for today, until {date}.",
+      "carried_over_negative": "Yesterday went {amount} over, so the coming {days} days share that: {per_day} a day until {date}.",
+      "carried_over_negative_one": "Yesterday went {amount} over, so tomorrow has less: {per_day} until {date}."
+    },
+    "day_note": {
+      "income_expected": "{person}'s income"
+    },
+    "dialog": {
+      "back": "Back",
+      "shown": "{shown} of {total}",
+      "more": "Load more",
+      "more_n": "Load 25 more"
+    },
+    "today": {
+      "title": "Left today",
+      "spent_of": "{spent} of {budget} spent",
+      "why": "Why this amount?",
+      "week": "Next 7 days",
+      "empty": "The day budget has no days yet.",
+      "of": "of {amount}",
+      "today": "Today",
+      "until": "{amount} a day until {date}",
+      "tomorrow": "From tomorrow {amount} a day",
+      "usual_line": "usual {amount}",
+      "full_bar": "Full bar: usual {amount}",
+      "payday": "{count} days to payday",
+      "payday_one": "1 day to payday",
+      "spend": "Calculate a spend"
+    },
+    "calc": {
+      "in": "Comes in",
+      "total_in": "Total in",
+      "out": "Goes out",
+      "remaining": "Left to spend",
+      "today": "Today",
+      "days": "{count} days",
+      "days_one": "1 day",
+      "per_day": "{amount} a day",
+      "until": "until {date}",
+      "raise": "Less until {date}, because {person}'s income is not in yet.",
+      "nothing": "Nothing is free to spend until {date}.",
+      "payments": "Since {date}, bills and today included",
+      "line": {
+        "other_income": "Other income",
+        "opening": "Already on the accounts",
+        "rent": "Rent",
+        "fixed_costs": "Fixed expenses",
+        "savings": "Savings",
+        "spent": "Already spent",
+        "own_accounts": "Other savings pots",
+        "other": "Other"
+      },
+      "detail": {
+        "opening": "at the start of {date}",
+        "spent": "Since {date}, without bills",
+        "own_accounts": "Moved since {date}",
+        "other": "Income {income}, on the accounts {opening}"
+      },
+      "income": {
+        "done": "Received {date}",
+        "expected": "Expected {date}",
+        "late": "Expected {date}, not in yet",
+        "both": "{done} received, {expected} on {date}"
+      },
+      "bill": {
+        "done": "Paid, last {date}",
+        "expected": "To pay, next {date}",
+        "late": "To pay, one is late",
+        "parts": "To pay {date}, in {count} parts",
+        "parts_one": "To pay {date}, in 1 part",
+        "both": "{done} paid, {expected} to pay"
+      },
+      "move": {
+        "done": "Moved {date}",
+        "back": "Taken out {date}",
+        "expected": "To move {date}",
+        "both": "{done} moved, {expected} on {date}"
+      },
+      "usual": "Your usual",
+      "lasts": "Then it lasts until {date}",
+      "days_until": "Days until payday, {date}",
+      "per_day_label": "Per day",
+      "range": "{from} to {to}, {count} days",
+      "range_one": "{from}, 1 day"
+    },
+    "why": {
+      "title": "Why {amount} a day?",
+      "budget": "Budget for today",
+      "spent": "Spent today",
+      "left": "Left today"
+    },
+    "day": {
+      "quiet": "No income or bills expected on this day.",
+      "unknown": "This day is no longer in the day budget.",
+      "note": "Already taken off your {amount}.",
+      "title": "{amount} on {day}",
+      "savings": "Move to savings"
+    },
+    "goal": {
+      "title": "Savings goal",
+      "on_track": "On track",
+      "behind": "Behind",
+      "of": "of {goal}",
+      "meter": "Saved towards the goal",
+      "short": "{amount} short at this pace",
+      "over": "{amount} over at this pace",
+      "reached": "At this pace we reach it in time.",
+      "no_goal": "No savings goal is set yet."
+    },
+    "flow": {
+      "title": "Until {date}",
+      "bills": "Bills",
+      "bills_hint": "Still to pay this period",
+      "savings": "To savings",
+      "savings_hint": "What the goal asks per payday",
+      "free": "Free to spend",
+      "empty": "No bills are known for this period.",
+      "savings_left": "Still to save this period",
+      "free_hint": "Budget for the next {count} days",
+      "total": "{amount} available",
+      "free_hint_one": "Budget for today"
+    },
+    "bills": {
+      "dialog_title": "{amount} in bills",
+      "none": "No bills this period.",
+      "late": "{count} days late",
+      "late_one": "1 day late",
+      "title": "Upcoming bills",
+      "all_paid": "Every bill of this period is paid.",
+      "filter": {
+        "to_pay": "To pay",
+        "paid": "Paid",
+        "all": "All"
+      },
+      "filter_label": "Which bills",
+      "none_to_pay": "Nothing is left to pay this period.",
+      "none_paid": "No bill is paid yet this period.",
+      "none_all": "No bills this period.",
+      "not_seen": "due {date}, no payment seen yet",
+      "all_n": "All {count} bills",
+      "all_n_one": "1 bill",
+      "dialog_sub": "Still to pay until {date}",
+      "group": {
+        "late": "Late",
+        "this_week": "This week",
+        "range": "{from} to {to}",
+        "after": "After that",
+        "paid": "Paid since {date}"
+      },
+      "parts": "{day}, in {count} parts",
+      "parts_one": "{day}, in 1 part",
+      "payments": "{from} to {to}, {count} payments",
+      "payments_one": "{from} to {to}, 1 payment",
+      "name": {
+        "rent": "Rent",
+        "bank_fees": "Bank fees"
+      }
+    },
+    "steps": {
+      "title": "What should we do next?",
+      "none": "Nothing needs doing right now."
+    },
+    "advice": {
+      "save_this_period": {
+        "title": "Move {amount} to savings this period",
+        "line": "On {date}. The day budget already leaves it out."
+      },
+      "save_on_payday": {
+        "title": "Move {amount} to savings",
+        "line": "On payday, {date}, to stay on track for the goal."
+      },
+      "cover_fixed_costs": {
+        "title": "Add {amount} for the bills",
+        "line": "The accounts are short for the bills still to come."
+      },
+      "max_per_day": {
+        "title": "Spend at most {amount} a day",
+        "line": "Until {date}, so the money lasts."
+      },
+      "stop_savings_withdrawals": {
+        "title": "Leave savings alone",
+        "line": "{amount} came out of savings this period."
+      }
+    },
+    "income": {
+      "title": "Coming in",
+      "salary": "{person}, salary",
+      "allowance": "{name}, {person}",
+      "none": "No income is known yet."
+    },
+    "allowance": {
+      "zorgtoeslag": "Care allowance",
+      "huurtoeslag": "Rent allowance",
+      "kinderopvangtoeslag": "Childcare allowance",
+      "kindgebonden_budget": "Child budget",
+      "voorlopige_teruggaaf": "Tax refund",
+      "toeslag": "Allowance"
+    },
+    "transfers": {
+      "title": "Transfers",
+      "next": "Next",
+      "now": "Now",
+      "none": "No paydays are left before the goal date.",
+      "after": "Saved after",
+      "change": "Change amount",
+      "done": "Moved",
+      "show_all": "Show all {count}",
+      "show_all_one": "Show 1"
+    },
+    "whatif": {
+      "title": "What if?",
+      "label": "We spend per day",
+      "per_day": "{amount} a day",
+      "on": "Saved on {date}",
+      "above": "{amount} above the goal",
+      "short": "{amount} short of the goal",
+      "exact": "Exactly on the goal"
+    },
+    "period": {
+      "title": "Normal pay period",
+      "from": "from {date}",
+      "comes_in": "Comes in",
+      "bills": "Bills",
+      "savings": "To savings",
+      "free": "Free to spend",
+      "the_plan": "Plan",
+      "your_usual": "Usual"
+    },
+    "usual": {
+      "above": "above usual",
+      "below": "below usual",
+      "normal": "about usual",
+      "running": "still running"
+    },
+    "past": {
+      "empty": "There is no spending to show yet.",
+      "period": "From {date}"
+    },
+    "strip": {
+      "title": "Spent per month",
+      "label": "{month}: {spent} spent, {usual}; {saved} to savings",
+      "note": "↑ more, ↓ less than usual",
+      "last_six": "Last six months",
+      "usually": "usually {amount}"
+    },
+    "summary": {
+      "previous": "Previous month",
+      "next": "Next month",
+      "came_in": "Came in",
+      "spent": "Spent",
+      "saved": "Saved",
+      "left": "Left"
+    },
+    "category": {
+      "shops": "Where it went",
+      "no_shops": "No payments in this month.",
+      "payments": "{count} payments",
+      "payments_one": "1 payment",
+      "unknown": "This category is not in the spending table.",
+      "title": "{amount} on {category}",
+      "all": "Show these payments"
+    },
+    "came_in": {
+      "sources": "Who it came from",
+      "payments": "Every payment",
+      "none": "No income in this month.",
+      "title": "{amount} came in",
+      "all": "Show all {count} payments",
+      "all_one": "Show 1 payment"
+    },
+    "standouts": {
+      "title": "Compared with usual",
+      "above": "More than usual on {category}",
+      "none": "Nothing stood out this month.",
+      "running": "This month is still running; it is compared once it is over."
+    },
+    "payments": {
+      "none": "No payments to show.",
+      "older": "Older payments are in your bank's app.",
+      "filter_label": "Show",
+      "filter": {
+        "all": "All",
+        "out": "Money out",
+        "in": "Money in",
+        "transfers": "Transfers"
+      },
+      "kind": {
+        "income": "Income",
+        "reimbursement": "Refund",
+        "transfer": "Transfer"
+      },
+      "no_category": "No category yet"
+    },
+    "table": {
+      "caption": "Spending per category per month, with the usual month",
+      "category": "Category",
+      "usual": "Usual",
+      "total": "Total",
+      "saved": "To savings",
+      "choice": "Which months",
+      "six": "6 months",
+      "all": "{count} months",
+      "all_one": "1 month",
+      "periods": "Pay periods",
+      "title": "Spending by month"
+    },
+    "categories": {
+      "title": "Where it went",
+      "none": "Nothing was spent this month.",
+      "all": "All {count}",
+      "all_one": "1 category",
+      "fewer": "Only the largest",
+      "table": "By month",
+      "payments": "All payments",
+      "pay": "Payments"
+    },
+    "change": {
+      "legend": "Pick a category",
+      "everywhere": "Also for every other payment to {shop}",
+      "rule": "Every payment at {shop} gets this category from now on.",
+      "cancel": "Cancel",
+      "save": "Save",
+      "saving": "Saving…",
+      "saved": "Category saved",
+      "title": "What is {shop}?"
+    },
+    "questions": {
+      "title": "Quick questions",
+      "what": "What is “{shop}”?",
+      "why": "{amount} in {count} payments",
+      "why_one": "{amount} in 1 payment",
+      "pick": "Pick a category",
+      "none": "Nothing to ask: every payment of the last three months has a category.",
+      "own": "Is “{name}” yours?",
+      "yes": "Yes",
+      "no": "No"
+    },
+    "accounts": {
+      "title": "Balances",
+      "none": "No bank accounts found. Name them under `accounts`.",
+      "payments": "Payments",
+      "savings": "Savings"
+    },
+    "moves": {
+      "title": "In and out, month by month",
+      "none": "No money has moved to or from savings yet.",
+      "dialog_title": "{amount} saved",
+      "sub": "{day}, from {account}",
+      "sub_back": "{day}, to {account}"
+    },
+    "transactions": {
+      "title": "Latest payments",
+      "search": "Search",
+      "search_hint": "Search a shop, category or amount",
+      "none": "No payments match.",
+      "all": "Show all payments"
+    },
+    "status": {
+      "title": "Bank updates",
+      "none": "No bank connected to Fibbers Bridge.",
+      "never": "Not read yet",
+      "read": "Read the bank now",
+      "reading": "Reading…",
+      "result": {
+        "read": "read just now.",
+        "skipped_hourly_limit": "read less than an hour ago. Try again in {count} minutes.",
+        "skipped_hourly_limit_one": "read less than an hour ago. Try again in 1 minute.",
+        "refused": "the bank refused: no reads left today.",
+        "error": "the read failed."
+      },
+      "failed_short": "Last try failed",
+      "reads_of": "{used} of {of} today",
+      "name": "{bank}, {person}"
+    },
+    "insights": {
+      "week": "{count} of 7 days under {amount}",
+      "week_one": "1 of 7 days under {amount}",
+      "streak": "{count} days in a row under {amount}",
+      "streak_one": "1 day in a row under {amount}",
+      "good": "Going well",
+      "watch": "Watch out",
+      "saved": "Saved this period",
+      "month_less": "Less on {category} in {month}",
+      "late": "{name}, {count} days late",
+      "late_one": "{name}, 1 day late",
+      "ask": "Questions to answer",
+      "bills_short": "Short for the bills until {date}"
+    },
+    "page": {
+      "plan": "{count} days to go",
+      "plan_one": "1 day to go",
+      "accounts": "Updated {ago}",
+      "title": {
+        "today": "Today",
+        "plan": "Plan",
+        "past": "Past",
+        "accounts": "Accounts"
+      }
+    },
+    "spend": {
+      "yes": "You can buy it. Then {amount} a day until {date}.",
+      "fits": "Fits in today's budget.",
+      "no": "{amount} too much until payday, {date}.",
+      "savings": "Take {amount} from savings. Later paydays: {later} each, not {before}.",
+      "question": "What does it cost?",
+      "less": "10 less",
+      "more": "10 more",
+      "per_day": "Per day from tomorrow",
+      "now": "Now",
+      "after": "After",
+      "rest": "The rest of this period",
+      "until": "{amount} until {date}",
+      "covered": "Covered",
+      "at_risk": "At risk",
+      "saving": "{amount} on {date}",
+      "same": "No change",
+      "options": "What you can do",
+      "wait": "Wait until payday, {date}."
+    },
+    "diff": {
+      "more": "{amount} more than usual",
+      "less": "{amount} less than usual",
+      "usual": "As usual",
+      "short_usual": "as usual"
+    },
+    "save": {
+      "title": "Move to savings",
+      "sub": "Until payday on {date}",
+      "question": "How much do you still want to move?",
+      "plan": "Follow the plan: {amount}",
+      "most": "The most: {amount}",
+      "means": "What that means",
+      "total": "Saved this period",
+      "total_sub": "Now {amount}",
+      "per_day": "Left per day",
+      "later": "Each later payday",
+      "later_sub": "{count} paydays until {date}",
+      "later_sub_one": "1 payday until {date}",
+      "ok": "Your bills are covered.",
+      "short": "{amount} short for the bills until {date}.",
+      "less": "Move less",
+      "more": "Move more",
+      "type": "Amount to move",
+      "failed": "Couldn't save the amount: {message}"
+    }
   }
 }
