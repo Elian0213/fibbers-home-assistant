@@ -49,7 +49,11 @@ const BILLS = [
 }));
 
 /** `sensor.household_day_budget`'s attributes. */
-export function dayBudgetAttrs({ over = false, flow = true } = {}) {
+export function dayBudgetAttrs({
+  over = false,
+  flow = true,
+  belowUsual = false,
+} = {}) {
   const today = over
     ? { date: TODAY, budget: 42, spent: 57, left: -15 }
     : { date: TODAY, budget: 42, spent: 16, left: 26 };
@@ -111,6 +115,9 @@ export function dayBudgetAttrs({ over = false, flow = true } = {}) {
           per_day: 40.65,
         }
       : undefined,
+    usual_per_day: 90,
+    lasts_until: "2031-03-12",
+    below_usual: belowUsual,
     fixed_costs_due: BILLS,
     fixed_costs_summary: {
       paid: { count: 1, total: 31 },

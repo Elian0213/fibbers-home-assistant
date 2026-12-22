@@ -220,3 +220,26 @@ describe("days and bills", () => {
     expect(notSeen(BILLS[0], "2031-03-03")).toBe(false);
   });
 });
+
+describe("usual spending", () => {
+  const usual = (over: object) =>
+    readDayBudget({
+      today: { date: "2031-03-03", budget: 40, spent: 0, left: 40 },
+      week_from_tomorrow: { days: [] },
+      ...over,
+    })?.belowUsual;
+
+  test("only when the bridge says the budget is far below it", () => {
+    const attrs = { usual_per_day: 90, lasts_until: "2031-03-12" };
+    expect(usual({ ...attrs, below_usual: true })).toEqual({
+      perDay: 90,
+      lastsUntil: "2031-03-12",
+    });
+    expect(usual({ ...attrs, below_usual: false })).toBeNull();
+  });
+
+  test("a bridge without it, or without a date", () => {
+    expect(usual({})).toBeNull();
+    expect(usual({ below_usual: true, usual_per_day: 90 })).toBeNull();
+  });
+});

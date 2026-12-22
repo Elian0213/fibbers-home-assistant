@@ -1,8 +1,9 @@
 /* ================================================================== *
  * fibbers-today — "What can we spend today and this week?" From
  * `sensor.household_day_budget`: what is left today, one sentence on what
- * it means, a "Why this amount?" dialog, and the next seven days as a
- * strip; a day opens its own dialog. Takes over fibbers-day-budget and
+ * it means (and how long the money lasts at the usual pace, in amber, when
+ * the budget is far below that), a "Why this amount?" dialog, and the next
+ * seven days as a strip; a day opens its own dialog. Takes over fibbers-day-budget and
  * fibbers-week-budget.
  * ================================================================== */
 import { html, type TemplateResult } from "lit";
@@ -23,7 +24,7 @@ import { openFinanceDialog } from "./finance/dialog-body";
 import { FinanceCard, type FinanceCardConfig } from "./finance/finance-card";
 import { date, day, euros, weekday } from "./finance/format";
 import { messageText } from "./finance/labels";
-import { actionButton, TONE } from "./finance/parts";
+import { actionButton, TONE, type Tone } from "./finance/parts";
 
 const SCHEMA = [{ name: "entity", selector: { entity: { domain: "sensor" } } }];
 
@@ -60,8 +61,10 @@ export class FibbersToday extends FinanceCard {
 
   private _hero(m: DayBudget): TemplateResult {
     const hl = this.hass;
-    const { today } = m;
+    const { today, belowUsual } = m;
     const over = today.left < 0;
+    let tone: Tone = belowUsual ? "reserved" : "good";
+    if (over) tone = "over";
     const fill =
       today.budget > 0
         ? Math.min(100, (today.spent / today.budget) * 100)
@@ -84,7 +87,7 @@ export class FibbersToday extends FinanceCard {
       <div
         class="${cx(
           "text-[64px] font-bold leading-none tracking-[-0.03em] tabular-nums",
-          TONE[over ? "over" : "good"].text,
+          TONE[tone].text,
         )}"
       >
         ${euros(hl, today.left)}
@@ -98,13 +101,25 @@ export class FibbersToday extends FinanceCard {
         aria-valuenow=${Math.round(Math.min(today.spent, today.budget))}
       >
         <div
-          class="${cx("h-full rounded-full", TONE[over ? "over" : "good"].fill)}"
+          class="${cx("h-full rounded-full", TONE[tone].fill)}"
           style="width:${fill}%"
         ></div>
       </div>
       <p class="m-0 max-w-[440px] text-[15px] leading-normal text-ink2">
         ${said}
       </p>
+      ${
+        belowUsual
+          ? html`<p
+              class="m-0 max-w-[440px] text-[15px] leading-normal text-ink"
+            >
+              ${t(hl, "money.today.below_usual", {
+                amount: euros(hl, belowUsual.perDay),
+                date: date(hl, belowUsual.lastsUntil),
+              })}
+            </p>`
+          : ""
+      }
       <div>
         ${actionButton(t(hl, "money.today.why"), () =>
           openFinanceDialog(this, "why", {
