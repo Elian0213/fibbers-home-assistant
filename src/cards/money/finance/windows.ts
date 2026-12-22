@@ -1,0 +1,57 @@
+/* ================================================================== *
+ * windows — how the windows that several cards open are titled and what
+ * they get, so each looks the same from everywhere.
+ * ================================================================== */
+import { t } from "@shared/i18n";
+
+import type { DayBudget } from "./day-budget";
+import type { DialogSpec } from "./dialog";
+import { date, euros, exactEuros } from "./format";
+
+/** `why`: the sum behind today's budget. */
+export const whyWindow = (
+  hl: unknown,
+  { today }: DayBudget,
+  entity: string,
+): DialogSpec => ({
+  title: t(hl, "money.why.title", { amount: euros(hl, today.budget) }),
+  params: { entity },
+});
+
+/** `bills`: what is still to pay this period. */
+export const billsWindow = (
+  hl: unknown,
+  { billTotals, period }: DayBudget,
+  entity: string,
+): DialogSpec => ({
+  title: t(hl, "money.bills.dialog_title", {
+    amount: exactEuros(hl, billTotals?.toKeep ?? 0),
+  }),
+  subtitle: period
+    ? t(hl, "money.bills.dialog_sub", { date: date(hl, period.end) })
+    : undefined,
+  params: { entity },
+});
+
+/** `save-amount`: how much still goes to savings until payday. */
+export const saveAmountWindow = (
+  hl: unknown,
+  { calculation }: DayBudget,
+  entity: string,
+): DialogSpec => ({
+  title: t(hl, "money.save.title"),
+  subtitle: calculation
+    ? t(hl, "money.save.sub", { date: date(hl, calculation.payday.date) })
+    : undefined,
+  params: { entity },
+});
+
+/** `income`: everything that came in between two days of a pay period. */
+export const incomeWindow = (
+  hl: unknown,
+  range: { start: string; end: string },
+): DialogSpec => ({
+  title: t(hl, "money.summary.came_in"),
+  subtitle: t(hl, "money.past.period", { date: date(hl, range.start) }),
+  params: { ...range, basis: "period" },
+});

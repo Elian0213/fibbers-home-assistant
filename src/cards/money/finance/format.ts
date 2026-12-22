@@ -1,0 +1,134 @@
+/* ================================================================== *
+ * format — how the finance cards write money and dates, in the Home
+ * Assistant language: whole euros on the cards, cents in payment lists,
+ * days as "Thu 24 Dec". Every new finance card formats through here.
+ * ================================================================== */
+import { langOf } from "@shared/i18n";
+
+import { monthLabel, parseDay } from "../bank-format";
+import { fmtEuro } from "../model";
+
+// A real minus sign lines up with the plus in tabular figures.
+const MINUS = "\u2212";
+
+// Rounded without its sign, so -422.5 and 422.5 are both 423.
+const written = (hl: unknown, n: number, decimals: number): string => {
+  const size = Math.round(Math.abs(n) * 10 ** decimals) / 10 ** decimals;
+  const amount = fmtEuro(hl, size, decimals);
+  return n < 0 && size > 0 ? `${MINUS}${amount}` : amount;
+};
+
+/** "€1,235" / "−€93": whole euros, for the cards. */
+export const euros = (hl: unknown, n: number): string => written(hl, n, 0);
+
+/** "€11.36": with cents, for the windows. */
+export const exactEuros = (hl: unknown, n: number): string => written(hl, n, 2);
+
+/** "2.8k", "171": an amount under a bar, where there is no room for euros. */
+export const compact = (hl: unknown, n: number): string =>
+  new Intl.NumberFormat(langOf(hl), {
+    notation: "compact",
+    maximumFractionDigits: Math.abs(n) < 1000 ? 0 : 1,
+  })
+    .format(n)
+    .replace("-", MINUS)
+    .toLowerCase();
+
+/**
+ * "+€140" / "−€11": an amount with its sign, money in or out.
+ * @param exact — with cents (payment lists)
+ */
+export function signedEuros(hl: unknown, n: number, exact = false): string {
+  const amount = exact ? exactEuros(hl, n) : euros(hl, n);
+  return Math.round(n * (exact ? 100 : 1)) > 0 ? `+${amount}` : amount;
+}
+
+// The named parts of a day in the reader's language, without the commas and
+// dots some locales add.
+function dayParts(
+  hl: unknown,
+  iso: string,
+  opts: Intl.DateTimeFormatOptions,
+): Partial<Record<Intl.DateTimeFormatPartTypes, string>> {
+  const parts = new Intl.DateTimeFormat(langOf(hl), opts).formatToParts(
+    parseDay(iso),
+  );
+  return Object.fromEntries(
+    parts.map((p) => [p.type, p.value.replace(/\./g, "")]),
+  );
+}
+
+/** "Thu 24 Dec": weekday, day, month in that order in every language. */
+export function day(hl: unknown, iso: string): string {
+  const p = dayParts(hl, iso, {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+  });
+  return `${p.weekday} ${p.day} ${p.month}`;
+}
+
+/** "Thu": the short weekday. */
+export const weekday = (hl: unknown, iso: string): string =>
+  dayParts(hl, iso, { weekday: "short" }).weekday ?? "";
+
+/** "24 Dec". */
+export function date(hl: unknown, iso: string): string {
+  const p = dayParts(hl, iso, { day: "numeric", month: "short" });
+  return `${p.day} ${p.month}`;
+}
+
+const capital = (text: string): string => text[0].toUpperCase() + text.slice(1);
+
+/** "Monday 3 March": a day in full, for the Today page. */
+export function longDay(hl: unknown, iso: string): string {
+  const p = dayParts(hl, iso, {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  });
+  return capital(`${p.weekday} ${p.day} ${p.month}`);
+}
+
+/** "24 December 2031". */
+export function fullDate(hl: unknown, iso: string): string {
+  const p = dayParts(hl, iso, {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+  return `${p.day} ${p.month} ${p.year}`;
+}
+
+/** "Dec 2031" for a "YYYY-MM" key. */
+export const month = monthLabel;
+
+/** "December 2031" for a "YYYY-MM" key: a heading, so with a capital. */
+export const monthLong = (hl: unknown, ym: string): string =>
+  capital(
+    parseDay(`${ym}-01`).toLocaleDateString(langOf(hl), {
+      month: "long",
+      year: "numeric",
+    }),
+  );
+
+/** "December" for a "YYYY-MM" key. */
+export const monthName = (hl: unknown, ym: string): string =>
+  parseDay(`${ym}-01`).toLocaleDateString(langOf(hl), { month: "long" });
+
+/** "Dec" for a "YYYY-MM" key: a month strip's column label. */
+export const monthShort = (hl: unknown, ym: string): string =>
+  parseDay(`${ym}-01`)
+    .toLocaleDateString(langOf(hl), { month: "short" })
+    .replace(/\./g, "");
+
+/** "38 minutes ago", "3 hours ago", "yesterday": how long ago `iso` was. */
+export function ago(hl: unknown, iso: string, now = Date.now()): string {
+  const minutes = Math.max(0, Math.round((now - Date.parse(iso)) / 60_000));
+  const rtf = new Intl.RelativeTimeFormat(langOf(hl), { numeric: "auto" });
+  // "now", not "this minute".
+  if (minutes < 1) return rtf.format(0, "second");
+  if (minutes < 60) return rtf.format(-minutes, "minute");
+  if (minutes < 24 * 60) return rtf.format(-Math.round(minutes / 60), "hour");
+  return rtf.format(-Math.round(minutes / (24 * 60)), "day");
+}
