@@ -1,0 +1,4 @@
+/* Home Assistant's root font size: every rem is smaller than in a bare page. */
+html {
+  font-size: 14px;
+}

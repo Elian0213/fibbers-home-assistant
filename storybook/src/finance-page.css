@@ -1,30 +1,32 @@
-/* A page as Home Assistant's sections view lays it out: one column, or three
+/* A page as Home Assistant's sections view lays it out, with its variables and
+ * their defaults (hui-sections-view, hui-grid-section): one column, or three
  * from 900 px. */
-.page {
-  padding: 12px;
+hui-sections-view {
+  display: block;
+  padding: var(--ha-view-sections-row-gap, 24px) 8px;
 }
-.cols,
-.sec {
+.sections {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
-  min-width: 0;
-}
-.cols {
+  gap: var(--ha-view-sections-row-gap, 24px) 32px;
   align-items: start;
 }
+.section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ha-section-grid-row-gap, 8px);
+  min-width: 0;
+}
 @media (min-width: 900px) {
-  .page {
-    width: 1564px;
+  hui-sections-view {
+    max-width: 1564px;
     margin: 0 auto;
-    padding: 80px 0 86px;
+    padding-inline: 32px;
   }
-  .cols {
+  .sections {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 24px 32px;
   }
-  .sec {
+  .section {
     grid-column: span var(--span, 1);
-    gap: 24px;
   }
 }

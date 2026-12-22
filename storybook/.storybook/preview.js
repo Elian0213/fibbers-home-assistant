@@ -1,4 +1,5 @@
 import "../src/stubs.js"; // ha-icon + loadCardHelpers stubs, then loads the real bundle
+import "./home-assistant.css";
 import theme from "./theme.js";
 import { setPreviewDark, setPreviewLang } from "../src/story.js";
 
@@ -170,7 +171,8 @@ const preview = {
   initialGlobals: {
     // STORYBOOK_THEME=light runs the tests in light.
     theme: import.meta.env.STORYBOOK_THEME === "light" ? "light" : "dark",
-    language: "en",
+    // STORYBOOK_LANG=nl checks the accessibility in Dutch.
+    language: import.meta.env.STORYBOOK_LANG === "nl" ? "nl" : "en",
     frame: "phone",
   },
 };

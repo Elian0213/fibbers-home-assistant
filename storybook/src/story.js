@@ -66,6 +66,8 @@ onLiveUpdate(() => {
 export function renderCard(config, hass = HASS) {
   const el = document.createElement(tagOf(config.type));
   el.setConfig(JSON.parse(JSON.stringify(config)));
+  // As a sections view does; a card must not use this name for itself.
+  el.layout = "grid";
   el.hass = snapshot(hass);
   liveCards.add({ el, base: hass });
   return el;

@@ -1,0 +1,79 @@
+/* The four finance pages as the README lays them out, in a stand-in for Home
+ * Assistant's sections view, with the invented household. */
+import { ACCOUNTS, householdHass } from "./household.js";
+import css from "./finance-page.css?inline";
+import { renderCard } from "./story.js";
+
+const card = (type, config = {}) => ({
+  type: `custom:fibbers-${type}`,
+  ...config,
+});
+
+const title = (page) => card("finance-title", { page });
+const goTo = (page) => ({
+  action: "navigate",
+  navigation_path: `/dashboard-finance/${page}`,
+});
+
+/** Per page its sections: `[column span, cards]`. */
+export const PAGES = {
+  today: [
+    [3, [title("today")]],
+    [1, [card("today"), card("insights", { tap_action: goTo("accounts") })]],
+    [
+      2,
+      [
+        card("week"),
+        card("money-flow"),
+        card("goal", { variant: "compact", tap_action: goTo("plan") }),
+      ],
+    ],
+  ],
+  plan: [
+    [3, [title("plan"), card("goal", { variant: "full" })]],
+    [2, [card("transfer-plan")]],
+    [1, [card("period-math"), card("what-if")]],
+    [2, [card("bills")]],
+    [1, [card("income")]],
+  ],
+  past: [
+    [3, [title("past"), card("month-strip"), card("month-summary")]],
+    [1, [card("standouts")]],
+    [2, [card("category-list")]],
+  ],
+  accounts: [
+    [3, [title("accounts"), card("accounts", { accounts: ACCOUNTS })]],
+    [2, [card("transactions", { accounts: ACCOUNTS })]],
+    [1, [card("questions"), card("bank-status", { accounts: ACCOUNTS })]],
+  ],
+};
+
+const element = (tag, cls, children) => {
+  const el = document.createElement(tag);
+  el.className = cls;
+  el.append(...children);
+  return el;
+};
+
+/** One page, ready to show. */
+export function renderPage(name, hass = householdHass()) {
+  const sections = PAGES[name].map(([span, cards]) => {
+    const section = element(
+      "div",
+      "section",
+      cards.map((c) => renderCard(c, hass)),
+    );
+    section.style.setProperty("--span", span);
+    return section;
+  });
+  // Home Assistant's shell: the cards sit in the shadow root of hui-root.
+  const root = document.createElement("hui-root");
+  const style = document.createElement("style");
+  style.textContent = css;
+  const view = element("div", "", [
+    element("hui-sections-view", "", [element("div", "sections", sections)]),
+  ]);
+  view.id = "view";
+  root.attachShadow({ mode: "open" }).append(style, view);
+  return root;
+}
