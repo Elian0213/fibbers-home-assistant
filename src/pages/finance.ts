@@ -5,14 +5,15 @@
  * feeds every card (entity overrides, categories, agreements), so a page is
  * `type: custom:fibbers-finance` and nothing else.
  *
- * With fibbers-bridge's bank API the page switches to the bank layout: wallet,
- * savings target and accounts on the left, breakdowns on the right (from
- * 1000px), the period table across both.
+ * With fibbers-bridge's bank API the page switches to the bank layout: the
+ * expense button and accounts on the left, the savings goal and where the
+ * money went on the right (from 1000px), the period table across both.
  * ================================================================== */
 import { LitElement, css, html, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 
 import { formEditor } from "@core/editor";
+import { ChildCards } from "@shared/child-cards";
 import { twSheet } from "@shared/tw";
 import { ThemeController } from "@shared/theme-host";
 import type {
@@ -23,19 +24,17 @@ import type {
 
 import "../cards/money/accounts";
 import "../cards/money/agreements";
-import "../cards/money/bank-breakdown";
 import "../cards/money/bank-periods";
 import "../cards/money/budget";
+import "../cards/money/category-list";
 import "../cards/money/expense";
 import "../cards/money/groceries";
 import "../cards/money/overview";
 import "../cards/money/savings-account";
 import "../cards/money/savings-forecast";
 import "../cards/money/savings-goal";
-import "../cards/money/savings-target";
-import "../cards/money/wallet";
+import "../cards/money/goal";
 import { hasBankApi } from "../cards/money/bank-api";
-import { QUERY_KEYS } from "../cards/money/bank-breakdown-query";
 import type { AgreementsConfig } from "../cards/money/agreements";
 import type { BudgetConfig } from "../cards/money/budget";
 import type { GroceriesConfig } from "../cards/money/groceries";
@@ -70,51 +69,14 @@ const LAYOUT: Slot[] = [
 
 // With the bank API: the summary left, the detail right, history across.
 const BANK_LAYOUT: Slot[] = [
-  { tag: "fibbers-wallet", side: "a" },
   { tag: "fibbers-expense", side: "a" },
-  {
-    tag: "fibbers-accounts",
-    side: "a",
-    late: true,
-    config: { limit: 8, show_accounts: true, show_transactions: true },
-  },
-  { tag: "fibbers-savings-target", side: "b", config: { variant: "full" } },
-  {
-    tag: "fibbers-bank-breakdown",
-    side: "b",
-    config: { preset: "deze_periode", compare: "split" },
-  },
-  {
-    tag: "fibbers-bank-breakdown",
-    side: "b",
-    config: { preset: "boodschappen_per_winkel", range: { period: -1 } },
-  },
-  {
-    tag: "fibbers-bank-breakdown",
-    side: "b",
-    config: { preset: "zonder_categorie" },
-  },
+  { tag: "fibbers-accounts", side: "a", late: true },
+  { tag: "fibbers-goal", side: "b", config: { variant: "full" } },
+  { tag: "fibbers-category-list", side: "b" },
   { tag: "fibbers-bank-periods", side: "full", config: { count: 6 } },
   { tag: "fibbers-savings-forecast", side: "full" },
   { tag: "fibbers-agreements", side: "full" },
 ];
-
-/**
- * The page config a child gets. A breakdown reads `categories`, `limit`, … as
- * query filters, so the page's own keys of that name (the flexible categories)
- * must not reach it.
- */
-function shared(tag: string, config: FinancePageConfig): object {
-  if (tag !== "fibbers-bank-breakdown") return config;
-  const out: Record<string, unknown> = { ...config };
-  QUERY_KEYS.forEach((k) => delete out[k]);
-  return out;
-}
-
-type Child = HTMLElement & {
-  hass?: HomeAssistant;
-  setConfig(c: object): void;
-};
 
 /** The finance page: every finance card laid out from one config. */
 @customElement("fibbers-finance")
@@ -125,7 +87,10 @@ export class FibbersFinance extends LitElement implements LovelaceCard {
 
   _theme = new ThemeController(this);
 
-  private _children: { side: Side; el: Child }[] = [];
+  // The layout slots of the children, index for index.
+  private _slots: Slot[] = [];
+
+  private _children = new ChildCards(() => this.requestUpdate());
 
   // Which layout the children were built for; the bank API shows up with hass.
   private _bank?: boolean;
@@ -201,16 +166,16 @@ export class FibbersFinance extends LitElement implements LovelaceCard {
     const config = this._config;
     if (!config) return;
     this._bank = bank;
-    this._children = (bank ? BANK_LAYOUT : LAYOUT)
-      .filter(
-        ({ tag }) => tag !== "fibbers-agreements" || Array.isArray(config.rows),
-      )
-      .map(({ tag, side, late, config: own }) => {
-        const el = document.createElement(tag) as Child;
-        if (late) el.classList.add("late");
-        el.setConfig({ ...shared(tag, config), ...own, type: `custom:${tag}` });
-        return { side, el };
-      });
+    this._slots = (bank ? BANK_LAYOUT : LAYOUT).filter(
+      ({ tag }) => tag !== "fibbers-agreements" || Array.isArray(config.rows),
+    );
+    this._children.build(
+      this._slots.map(({ tag, config: own }) => ({
+        ...config,
+        ...own,
+        type: `custom:${tag}`,
+      })),
+    );
   }
 
   protected willUpdate(changed: PropertyValues): void {
@@ -221,13 +186,16 @@ export class FibbersFinance extends LitElement implements LovelaceCard {
 
   protected updated(changed: PropertyValues): void {
     if (!changed.has("hass") && !changed.has("_config")) return;
-    for (const { el } of this._children) el.hass = this.hass;
+    this._children.hass = this.hass;
   }
 
   render() {
     if (!this._config) return html``;
     const col = (side: Side) =>
-      this._children.filter((c) => c.side === side).map((c) => c.el);
+      this._children.cards.filter((el, i) => {
+        el.classList.toggle("late", !!this._slots[i].late);
+        return this._slots[i].side === side;
+      });
     return html`<div class="cols ${this._bank ? "bank" : ""}">
       <div class="col">${col("a")}</div>
       <div class="col">${col("b")}</div>

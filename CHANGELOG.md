@@ -3,6 +3,66 @@
 All notable changes to this project are documented here. This project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [2.5.0] — 2026-12-22
+
+The finance cards are four pages, Today, Plan, Past and Accounts, each card
+answering one question in words before numbers. **Needs fibbers-bridge 0.11.0**:
+update the bridge first. What the cards still need from it is in
+[docs/bridge-requests.md](docs/bridge-requests.md).
+
+### Added
+
+- **Today** — `fibbers-today` (what is left today, why, the next seven days),
+  `fibbers-next-steps`, `fibbers-goal` (`compact` and `full`),
+  `fibbers-money-flow`.
+- **Plan** — `fibbers-transfer-plan`, `fibbers-period-math`, `fibbers-what-if`,
+  `fibbers-bills` (with the bills dialog: To pay, Paid, All),
+  `fibbers-income`.
+- **Past** — `fibbers-month-strip`, `fibbers-month-summary`,
+  `fibbers-standouts`, `fibbers-category-list`, sharing the month they show.
+- **Accounts** — `fibbers-accounts`, `fibbers-transactions`,
+  `fibbers-questions`, `fibbers-bank-status`.
+- One finance dialog for the why, day, bills, category, income, payments,
+  change-category and month-table views: centred on a wide screen, a bottom
+  sheet on a phone.
+- **`fibbers-collapse`** — a titled card with a one-line summary that opens to show
+  other cards, and remembers whether it was open.
+
+### Changed
+
+- Old names keep working and show the card that replaced them:
+  `day-budget` and `week-budget` (today), `money-health` (next-steps),
+  `savings-target` (goal), `fixed-costs` (bills), `savings-history`
+  (month-strip), `bank-breakdown` (category-list).
+- `fibbers-accounts` shows the balances and the savings; the payments moved to
+  `fibbers-transactions` and the payments dialog.
+- The savings tile on `fibbers-accounts` opens the money that went into and out of
+  savings, newest first, with the total per month.
+- "Came in" on `fibbers-month-summary` opens who the money came from.
+- A long dialog can be scrolled with the keyboard.
+- Payments of an account linked through two banks show once in the lists.
+- `fibbers-next-steps` words the bridge's `save_this_period` advice and leaves out
+  advice it has no words for. `fibbers-goal` and `fibbers-transfer-plan` show what
+  this period still has to save next to the paydays after it.
+- Counted texts have a singular in English and Dutch: "1 payment", "1 day late".
+- Finance cards fill the section they are in; a page gets its layout from its
+  sections.
+
+### Fixed
+
+- `fibbers-nav` and `fibbers-sheet` hide only their own card, not every card in
+  their section.
+
+### Removed
+
+- **Breaking:** `fibbers-wallet`. Use `fibbers-today`.
+
+### Deprecated
+
+- `fibbers-finance`, `finance-overview`, `savings-goal`, `savings-forecast`,
+  `budget`, `groceries`, `savings-account` and `bank-periods`. They keep working
+  until a later release removes them.
+
 ## [2.4.0] — 2026-12-20
 
 The finance page answers "how are we doing against the savings goal, and what

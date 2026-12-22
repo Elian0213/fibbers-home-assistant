@@ -6,7 +6,8 @@
     "not_available": "Niet beschikbaar",
     "minutes_ago": "{n} min geleden",
     "hours_ago": "{n} uur geleden",
-    "days_ago": "{n} dagen geleden",
+    "days_ago": "{count} dagen geleden",
+    "days_ago_one": "1 dag geleden",
     "undo": "Ongedaan"
   },
   "room": {
@@ -278,10 +279,12 @@
     "extra_no": "Nee",
     "milestone_ok": "Top",
     "forecast": "Vooruitblik",
-    "forecast_faster": "Met {plan} lukt dat {n} maanden eerder.",
+    "forecast_faster": "Met {plan} lukt dat {count} maanden eerder.",
+    "forecast_faster_one": "Met {plan} lukt dat 1 maand eerder.",
     "forecast_never": "Met {plan} haal je {name} niet vóór {month}.",
     "budget": "Budget",
-    "days_to_payday": "Nog {n} dagen tot salaris",
+    "days_to_payday": "Nog {count} dagen tot salaris",
+    "days_to_payday_one": "Nog 1 dag tot salaris",
     "fixed_paid": "Vast · betaald",
     "day_budget": "Dagbudget",
     "spent_today": "Vandaag uitgegeven",
@@ -342,104 +345,6 @@
       "pace": "Huidig tempo",
       "average": "Gemiddelde"
     },
-    "wallet": {
-      "title": "Portemonnee",
-      "today": "Vandaag nog te besteden",
-      "spent_of": "{spent} uitgegeven van {budget} dagbudget",
-      "week": "Deze week",
-      "of_week_budget": "over van {budget} weekbudget",
-      "tomorrow": "Dagbudget vanaf morgen",
-      "next_week": "Weekbudget volgende week",
-      "payday": "Volgend salaris",
-      "in_days": "{count} dagen",
-      "in_days_one": "1 dag",
-      "late": "laat",
-      "accounts": "Rekeningen",
-      "chart": "Per dag deze week",
-      "budget_line": "dagbudget {budget}",
-      "outside": "Grijze dagen vallen buiten deze salarisperiode.",
-      "outside_short": "buiten deze periode",
-      "no_budget": "Nog geen budget. Stel een spaardoel of plan in bij Fibbers Bridge."
-    },
-    "goal": {
-      "title": "Spaardoel",
-      "progress": "{pct}% · nog {count} salarissen",
-      "progress_one": "{pct}% · nog 1 salaris",
-      "needed": "Nodig per salaris",
-      "pace": "Verwacht in huidig tempo",
-      "per_day": "bij {amount} per dag",
-      "difference": "Verschil",
-      "whatif": "Uitgeven per dag",
-      "saved_on": "Spaargeld op {date}",
-      "vs_goal": "Ten opzichte van doel",
-      "chart": "Nodig en huidig tempo",
-      "chart_label": "Nodig: {goal} op {date}. Huidig tempo: {pace} op {date}.",
-      "today": "Vandaag",
-      "legend_needed": "Nodig",
-      "legend_pace": "Huidig tempo",
-      "no_goal": "Geen spaardoel ingesteld bij Fibbers Bridge."
-    },
-    "breakdown": {
-      "title": "Uitgaven",
-      "preset": {
-        "deze_periode": "Deze periode",
-        "boodschappen_per_winkel": "Boodschappen per winkel",
-        "top_winkels": "Top winkels",
-        "zonder_categorie": "Nog zonder categorie",
-        "dertien_maanden": "Afgelopen 13 maanden",
-        "laatste_7_dagen": "Afgelopen 7 dagen"
-      },
-      "empty": "Niets gevonden.",
-      "total": "Totaal",
-      "count": "Aantal",
-      "amount": "Bedrag",
-      "times": "{count} keer",
-      "times_one": "1 keer",
-      "week_of": "week van {date}",
-      "period_from": "periode vanaf {date}",
-      "dim": {
-        "day": "Dag",
-        "week": "Week",
-        "month": "Maand",
-        "period": "Periode",
-        "category": "Categorie",
-        "shop": "Winkel",
-        "store": "Winkel",
-        "account": "Rekening",
-        "kind": "Soort"
-      },
-      "kind": {
-        "spend": "Uitgaven",
-        "refund": "Terugbetaald",
-        "own": "Eigen rekening",
-        "savings": "Sparen",
-        "salary": "Salaris",
-        "extra_income": "Extra inkomen"
-      },
-      "more": "{amount} meer dan {span}",
-      "less": "{amount} minder dan {span}",
-      "same": "Evenveel als {span}",
-      "span": {
-        "period": "vorige periode",
-        "period_partial": "vorige periode op dezelfde dag",
-        "days": "de {count} dagen ervoor",
-        "days_one": "de dag ervoor",
-        "months": "de {count} maanden ervoor",
-        "months_one": "de maand ervoor",
-        "range": "de periode ervoor"
-      },
-      "split": {
-        "over": "boven verdeling (gem. {pct}%)",
-        "within": "binnen verdeling (gem. {pct}%)"
-      },
-      "table_label": "Tabel, scrol opzij voor meer",
-      "category_button": "Categorie",
-      "category_for": "Categorie kiezen voor {shop}",
-      "rule_title": "Categorie kiezen",
-      "rule_legend": "Welke categorie hoort bij {shop}?",
-      "rule_hint": "Voortaan krijgt alles met ‘{keyword}’ deze categorie.",
-      "rule_saved": "{shop} valt nu onder {category}"
-    },
     "periods": {
       "title": "Periodes",
       "running": "loopt",
@@ -455,20 +360,339 @@
         "per_day": "Per dag",
         "saved": "Gespaard"
       }
+    }
+  },
+  "money": {
+    "state": {
+      "loading": "Laden…",
+      "retry": "Opnieuw proberen",
+      "missing": "{entity} is niet gevonden. Die komt met Fibbers Bridge.",
+      "no_bridge": "Deze kaart heeft Fibbers Bridge met een gekoppelde bank nodig.",
+      "unknown": "Nog niet bekend",
+      "unknown_hint": "Fibbers Bridge geeft dit nog niet door.",
+      "admin_only": "Alleen een Home Assistant-beheerder kan dit zien."
+    },
+    "explanation": {
+      "until_income": "{per_day} per dag, {days} dagen lang, tot het inkomen van {person} op {date}.",
+      "until_income_one": "{per_day} voor vandaag, tot het inkomen van {person} op {date}.",
+      "until_period_end": "{per_day} per dag, {days} dagen lang, tot de periode op {date} eindigt.",
+      "until_period_end_one": "{per_day} voor vandaag, de laatste dag van de periode.",
+      "no_income_known": "Er is nog geen inkomen bekend, dus wat over is wordt over de hele periode verdeeld.",
+      "over_budget": "Vandaag ging {over} over het budget. Vanaf morgen blijft er {per_day_from_tomorrow} per dag over tot {date}.",
+      "carried_over": "Er bleef {amount} over; dat gaat naar de komende {days} dagen: {per_day} per dag tot {date}.",
+      "carried_over_one": "Er bleef {amount} over; dat gaat naar morgen: {per_day} tot {date}.",
+      "holiday": "{name} komt eraan: {per_day} per dag, {days} dagen lang, tot {date}.",
+      "holiday_one": "Het is {name}: {per_day} voor vandaag, tot {date}.",
+      "tight": "Het is krap: {per_day} per dag, {days} dagen lang, tot {date}.",
+      "tight_one": "Het is krap: {per_day} voor vandaag, tot {date}.",
+      "carried_over_negative": "Gisteren ging {amount} over het budget, dus de komende {days} dagen delen dat: {per_day} per dag tot {date}.",
+      "carried_over_negative_one": "Gisteren ging {amount} over het budget, dus morgen is er minder: {per_day} tot {date}."
+    },
+    "day_note": {
+      "income_expected": "Inkomen {person}",
+      "tight": "Krap",
+      "holiday": "{name}",
+      "normal": "",
+      "today": "Vandaag"
+    },
+    "dialog": {
+      "shown": "{shown} van {total}",
+      "more": "Meer laden"
+    },
+    "today": {
+      "title": "Hoeveel kunnen we vandaag uitgeven?",
+      "meter": "Uitgegeven van het budget van vandaag",
+      "spent_of": "{spent} van de {budget} van vandaag is uitgegeven.",
+      "over": "Vandaag is {amount} over het budget.",
+      "why": "Waarom dit bedrag?",
+      "week": "De komende zeven dagen",
+      "week_hint": "Tik op een dag voor details",
+      "day_label": "{day}: {amount}. {note}",
+      "empty": "Het dagbudget heeft nog geen dagen."
+    },
+    "why": {
+      "title": "Waarom {amount} vandaag?",
+      "budget": "Budget voor vandaag",
+      "spent": "Vandaag uitgegeven",
+      "left": "Vandaag over"
+    },
+    "day": {
+      "to_spend": "Te besteden",
+      "income": "Inkomen {person} verwacht",
+      "quiet": "Geen inkomen of rekeningen op deze dag.",
+      "unknown": "Deze dag staat niet meer in het dagbudget."
+    },
+    "goal": {
+      "title": "Halen we ons spaardoel?",
+      "on_track": "Op schema",
+      "behind": "Achter",
+      "of": "van {goal} op {date}",
+      "meter": "Gespaard voor het doel",
+      "short": "In dit tempo komen we {amount} tekort.",
+      "reached": "In dit tempo halen we het op tijd.",
+      "see_plan": "Bekijk het plan",
+      "no_goal": "Er is nog geen spaardoel ingesteld.",
+      "saved": "Tot nu toe gespaard",
+      "plan": "Zet op elk van de {count} betaaldagen tot {date} {amount} opzij om het te halen.",
+      "plan_one": "Zet op de laatste betaaldag tot {date} {amount} opzij om het te halen.",
+      "plan_now": "Zet deze periode {now} opzij, en op elk van de {count} betaaldagen tot {date} {amount}, om het te halen.",
+      "plan_now_one": "Zet deze periode {now} opzij, en op de laatste betaaldag tot {date} {amount}, om het te halen.",
+      "pace_short": "In het huidige tempo halen we het niet op tijd.",
+      "pace_ok": "In het huidige tempo halen we het op tijd."
+    },
+    "flow": {
+      "title": "Waar gaat het geld heen tot de betaaldag?",
+      "until": "tot {date}",
+      "bills": "Rekeningen",
+      "bills_hint": "Deze periode nog te betalen",
+      "savings": "Naar sparen",
+      "savings_hint": "Wat het doel per betaaldag vraagt",
+      "free": "Vrij te besteden",
+      "empty": "Er zijn geen rekeningen bekend voor deze periode.",
+      "savings_left": "Nog te sparen deze periode",
+      "free_hint": "Voor vandaag en de dagen tot dan"
+    },
+    "bills": {
+      "dialog_title": "{amount} voor rekeningen",
+      "none": "Geen rekeningen deze periode.",
+      "late": "{count} dagen te laat",
+      "late_one": "1 dag te laat",
+      "due": "vervalt {date}",
+      "paid": "betaald {date}",
+      "title": "Welke rekeningen komen eraan?",
+      "until": "{amount} tot {date}",
+      "all_paid": "Alle rekeningen van deze periode zijn betaald.",
+      "all": "Alle {count} rekeningen",
+      "all_one": "1 rekening",
+      "filter": {
+        "to_pay": "Te betalen",
+        "paid": "Betaald",
+        "all": "Alles"
+      },
+      "filter_label": "Welke rekeningen",
+      "none_to_pay": "Deze periode hoeft niets meer betaald te worden.",
+      "none_paid": "Deze periode is nog geen rekening betaald.",
+      "none_all": "Geen rekeningen deze periode.",
+      "not_seen": "verwacht {date}, nog geen betaling gezien",
+      "not_seen_short": "nog geen betaling gezien"
+    },
+    "steps": {
+      "title": "Wat moeten we nu doen?",
+      "none": "Er hoeft nu niets te gebeuren."
+    },
+    "advice": {
+      "save_this_period": {
+        "title": "Zet deze periode {amount} op de spaarrekening",
+        "line": "Op {date}. Het dagbudget telt dit al niet mee."
+      },
+      "save_on_payday": {
+        "title": "Zet {amount} op de spaarrekening",
+        "line": "Op de betaaldag, {date}, om op schema te blijven."
+      },
+      "cover_fixed_costs": {
+        "title": "Vul {amount} aan voor de rekeningen",
+        "line": "Er staat te weinig voor de rekeningen die nog komen."
+      },
+      "max_per_day": {
+        "title": "Geef hooguit {amount} per dag uit",
+        "line": "Tot {date}, zodat het geld genoeg is."
+      },
+      "stop_savings_withdrawals": {
+        "title": "Laat het spaargeld staan",
+        "line": "Er ging deze periode {amount} van de spaarrekening af."
+      }
+    },
+    "income": {
+      "title": "Wat komt er nog binnen?",
+      "salary": "{person}, salaris",
+      "allowance": "{name}, {person}",
+      "late": "Later dan verwacht",
+      "none": "Er is nog geen inkomen bekend."
+    },
+    "allowance": {
+      "zorgtoeslag": "Zorgtoeslag",
+      "huurtoeslag": "Huurtoeslag",
+      "kinderopvangtoeslag": "Kinderopvangtoeslag",
+      "kindgebonden_budget": "Kindgebonden budget",
+      "voorlopige_teruggaaf": "Voorlopige teruggaaf",
+      "toeslag": "Toeslag"
+    },
+    "transfers": {
+      "title": "Wanneer zetten we hoeveel opzij?",
+      "hint": "Wat het doel per betaaldag vraagt",
+      "move": "Zet {amount} opzij",
+      "next": "Volgende",
+      "now": "Nu",
+      "from": "{day}, van het salaris van {person}",
+      "last": "De laatste voor de doeldatum",
+      "none": "Er zijn geen betaaldagen meer voor de doeldatum."
+    },
+    "whatif": {
+      "title": "Wat als we meer of minder uitgeven?",
+      "label": "Uitgaven per dag vanaf vandaag:",
+      "per_day": "{amount} per dag",
+      "on": "Spaargeld op {date}",
+      "above": "{amount} boven het doel",
+      "short": "{amount} onder het doel",
+      "exact": "Precies op het doel"
+    },
+    "period": {
+      "title": "Wat houden we over in een gewone periode?",
+      "from": "vanaf {date}",
+      "comes_in": "Komt binnen",
+      "bills": "Rekeningen",
+      "savings": "Naar sparen",
+      "free": "Vrij te besteden"
+    },
+    "usual": {
+      "above": "meer dan normaal",
+      "below": "minder dan normaal",
+      "normal": "zoals normaal",
+      "running": "loopt nog"
+    },
+    "past": {
+      "empty": "Er zijn nog geen uitgaven om te laten zien.",
+      "period": "Vanaf {date}"
+    },
+    "strip": {
+      "title": "Welke maanden waren zwaar?",
+      "usual": "Een normale maand is ongeveer {amount}",
+      "label": "{month}: {spent} uitgegeven, {usual}; {saved} naar sparen",
+      "key_usual": "Uitgegeven, een normale maand",
+      "key_above": "Meer dan normaal",
+      "key_below": "Minder dan normaal",
+      "key_saved": "Getal bovenaan: naar sparen"
+    },
+    "summary": {
+      "title": "Wat gebeurde er in {month}?",
+      "heavy": "Een zware maand",
+      "light": "Een lichte maand",
+      "normal": "Een normale maand",
+      "previous": "Vorige maand",
+      "next": "Volgende maand",
+      "came_in": "Binnengekomen",
+      "spent": "Uitgegeven",
+      "saved": "Gespaard"
+    },
+    "category": {
+      "shops": "Waar het heen ging",
+      "months": "Per maand · normaal {usual}",
+      "no_shops": "Geen betalingen in deze maand.",
+      "payments": "{count} betalingen",
+      "payments_one": "1 betaling",
+      "unknown": "Deze categorie staat niet in het uitgavenoverzicht."
+    },
+    "came_in": {
+      "sources": "Van wie het kwam",
+      "payments": "Elke betaling",
+      "none": "Geen inkomsten in deze maand."
+    },
+    "standouts": {
+      "title": "Wat was anders dan normaal?",
+      "above": "Meer dan normaal aan {category}",
+      "below": "Minder dan normaal aan {category}",
+      "amount": "{amount} deze maand",
+      "none": "Niets viel op in {month}.",
+      "running": "Deze maand loopt nog; hij wordt vergeleken als hij voorbij is."
+    },
+    "payments": {
+      "none": "Geen betalingen om te tonen.",
+      "older": "Oudere betalingen staan in de app van je bank.",
+      "filter_label": "Toon",
+      "filter": {
+        "all": "Alles",
+        "out": "Uit",
+        "in": "In",
+        "transfers": "Overboekingen"
+      },
+      "kind": {
+        "income": "Inkomen",
+        "reimbursement": "Terugbetaling",
+        "transfer": "Overboeking"
+      },
+      "no_category": "Nog geen categorie",
+      "change": "tik om te wijzigen"
+    },
+    "table": {
+      "caption": "Uitgaven per categorie per maand, met de normale maand",
+      "category": "Categorie",
+      "usual": "Normaal",
+      "total": "Totaal",
+      "saved": "Naar sparen"
+    },
+    "categories": {
+      "title": "Waar ging het heen?",
+      "none": "Er is niets uitgegeven in {month}.",
+      "all": "Alle {count} categorieën",
+      "all_one": "1 categorie",
+      "fewer": "Alleen de grootste",
+      "table": "Tabel per maand",
+      "payments": "Alle betalingen"
+    },
+    "change": {
+      "legend": "Categorie",
+      "everywhere": "Gebruik dit voor elke betaling bij {shop}",
+      "rule": "Elke betaling bij {shop} krijgt vanaf nu deze categorie.",
+      "cancel": "Annuleren",
+      "save": "Opslaan",
+      "saving": "Opslaan…",
+      "saved": "Categorie opgeslagen",
+      "title": "Categorie wijzigen",
+      "now": "Nu: {category}"
+    },
+    "questions": {
+      "title": "Wat weet het systeem nog niet?",
+      "what": "Wat is “{shop}”?",
+      "why": "{amount} in {count} betalingen, nog zonder categorie.",
+      "why_one": "{amount} in 1 betaling, nog zonder categorie.",
+      "pick": "Kies een categorie",
+      "none": "Niets te vragen: elke betaling van de afgelopen drie maanden heeft een categorie."
     },
     "accounts": {
-      "title": "Rekeningen",
-      "unlinked": "niet gekoppeld",
-      "goal_account": "Spaarrekening voor het spaardoel",
-      "goal_hint": "Het saldo van deze rekening telt als je spaargeld voor het doel.",
-      "goal_saved": "{name} is nu de spaarrekening voor het doel",
-      "transactions": "Laatste transacties",
-      "all": "Alle",
-      "filter": "Rekening",
-      "no_transactions": "Geen transacties.",
-      "spent": "uitgegeven",
-      "today": "Vandaag",
-      "yesterday": "Gisteren"
+      "title": "Wat staat er op elke rekening?",
+      "none": "Geen bankrekeningen gevonden. Noem ze onder `accounts`.",
+      "payments": "Betalingen",
+      "savings": "Sparen",
+      "savings_count": "Doelrekening, {count} spaarrekeningen",
+      "savings_count_one": "Doelrekening, 1 spaarrekening",
+      "type": {
+        "CACC": "Betaalrekening",
+        "SVGS": "Spaarrekening",
+        "CARD": "Creditcard",
+        "other": "Rekening"
+      }
+    },
+    "moves": {
+      "title": "Erbij en eraf, per maand",
+      "none": "Er is nog geen geld van of naar de spaarrekening gegaan.",
+      "in_out": "{in} erbij, {out} eraf",
+      "to": "Naar {account}",
+      "from": "Van {account}"
+    },
+    "transactions": {
+      "title": "Wat is er laatst betaald?",
+      "search": "Zoeken",
+      "search_hint": "Zoek een winkel, categorie of bedrag",
+      "none": "Geen betalingen gevonden.",
+      "all": "Toon alle betalingen"
+    },
+    "status": {
+      "title": "Zijn de bankgegevens actueel?",
+      "none": "Geen bank gekoppeld aan Fibbers Bridge.",
+      "read_ago": "Opgehaald {ago}",
+      "never": "Nog niet opgehaald",
+      "failed": "De laatste poging mislukte: {message}",
+      "reads": "Keer opgehaald vandaag: {used} van {of}",
+      "note": "De bank staat ongeveer vier keer per dag ophalen toe, dus de bedragen kunnen een paar uur oud zijn.",
+      "read": "Haal de bank nu op",
+      "reading": "Ophalen…",
+      "result": {
+        "read": "zojuist opgehaald.",
+        "skipped_hourly_limit": "minder dan een uur geleden opgehaald. Probeer het over {count} minuten opnieuw.",
+        "skipped_hourly_limit_one": "minder dan een uur geleden opgehaald. Probeer het over 1 minuut opnieuw.",
+        "refused": "de bank weigerde: vandaag geen keer meer over.",
+        "error": "het ophalen mislukte."
+      }
     }
   }
 }

@@ -1,19 +1,11 @@
 /* ================================================================== *
- * bank-api — a typed client for fibbers-bridge's bank websocket commands
- * (`fibbers_bridge/bank_*`, admin only) and a Lit controller that runs one of
- * them for a card: cached by command + params, deduped while in flight, and
- * refetched when the bridge's wallet / payday sensors change (a bank sync).
- *
- *   private _week = new BankQuery(this, () => [
- *     "bank_query",
- *     { range: { period: 0 }, group_by: ["day"] },
- *   ]);
- *   …  this._week.value?.rows
+ * bank-api — a typed client for fibbers-bridge's websocket commands
+ * (`fibbers_bridge/<command>`; the `bank_*` ones and the writes are admin
+ * only). Cards run them through finance/store.ts, which caches and shares
+ * the results.
  *
  * All wire types live in this file so a contract change is one edit.
  * ================================================================== */
-import type { ReactiveController, ReactiveControllerHost } from "lit";
-
 import { t } from "@shared/i18n";
 import type { HomeAssistant } from "@/types/home-assistant";
 
@@ -76,7 +68,6 @@ export interface BankQueryResult {
 export interface BankBudgetRequest extends WithEntry {
   goal_amount?: number;
   goal_date?: string;
-  plan?: string;
   /** What-if daily budgets to project. */
   per_day?: number[];
 }
@@ -90,23 +81,6 @@ export interface BankPeriodInfo {
   late: boolean;
   override: boolean;
   from_salary: boolean;
-}
-
-export interface WalletToday {
-  wallet: number;
-  daily_budget: number;
-  spent_today: number;
-  daily_budget_tomorrow: number;
-  days_left: number;
-}
-
-export interface WalletWeek {
-  wallet: number;
-  week_budget: number;
-  spent_week: number;
-  week_start: string;
-  week_end: string;
-  next_week_budget: number | null;
 }
 
 export interface BankGoal {
@@ -136,9 +110,6 @@ export interface WhatIf {
 
 export interface BankBudgetResult {
   period: BankPeriodInfo;
-  mode: "goal" | "plan" | null;
-  wallet_today: WalletToday | null;
-  wallet_week: WalletWeek | null;
   goal: BankGoal | null;
   what_if: WhatIf[];
 }
@@ -170,28 +141,8 @@ export interface BankTransactionsRequest extends WithEntry {
   end_date?: string;
   account?: string;
   limit?: number;
-}
-
-export interface BankTransaction {
-  date: string;
-  /** "HH:MM" when the bank reports it. */
-  time: string | null;
-  /** Negative = money out. */
-  amount: number;
-  shop: string;
-  name: string;
-  description: string;
-  kind: BankKind;
-  /** Only spending and refunds carry one. */
-  category: string | null;
-  /** Masked, e.g. "···1234". */
-  account: string;
-  account_name: string;
-}
-
-/** Newest first. */
-export interface BankTransactionsResult {
-  transactions: BankTransaction[];
+  /** A date or a transaction id: page back from there. */
+  before?: string;
 }
 
 export interface BankAccount {
@@ -215,13 +166,148 @@ export interface BankAccountsResult {
   }[];
 }
 
+// ---- household commands (any user unless noted) -----------------------------
+
+/** A category the bridge knows: built-in or added in its options. */
+export interface Category {
+  key: string;
+  label: string;
+  icon: string;
+  order: number;
+  builtin: boolean;
+}
+
+export interface CategoriesResult {
+  categories: Category[];
+}
+
+/** How a cell compares with that row's usual; null for the running column. */
+export type UsualFlag = "above" | "below" | "normal" | null;
+
+export interface SpendingTableRequest {
+  /** 1 … 13 calendar months (default 6), or `periods` pay periods instead. */
+  months?: number;
+  periods?: number;
+  month_basis?: "paid" | "due";
+}
+
+export interface SpendingColumn {
+  /** "YYYY-MM" for a month, the start date for a pay period. */
+  key: string;
+  start: string;
+  end: string;
+  /** The running month or period. */
+  partial: boolean;
+}
+
+/** One line of the table: a value and a flag per column. */
+export interface SpendingLine {
+  values: number[];
+  flags: UsualFlag[];
+  total: number;
+  total_with_partial: number;
+  /** The usual column: the average of the complete columns. */
+  average: number;
+}
+
+export interface SpendingRow extends SpendingLine {
+  category: string;
+  label: string;
+  icon: string;
+}
+
+export interface SpendingTableResult {
+  basis: "month" | "period";
+  columns: SpendingColumn[];
+  rows: SpendingRow[];
+  total: SpendingLine;
+  /** Salary and extra income per column; fibbers-bridge 0.11.0 and up. */
+  income?: SpendingLine;
+  savings: SpendingLine & { in: number[]; out: number[] };
+  threshold: { pct: number; min: number };
+}
+
+export type TxKind = "expense" | "income" | "transfer" | "reimbursement";
+
+/** One payment, as `transactions` and `bank_transactions` return it. */
+export interface TxItem {
+  id: string;
+  date: string;
+  time: string | null;
+  /** Negative = money out. */
+  amount: number;
+  currency: string;
+  /** A clean name for the payment, at most 40 characters. */
+  title: string;
+  counterparty: string;
+  description: string;
+  note: string | null;
+  category: string | null;
+  category_label: string | null;
+  category_source: "rule" | "override" | null;
+  kind: TxKind;
+  transfer_account: string | null;
+  account: string;
+}
+
+export interface TxPageResult {
+  transactions: TxItem[];
+  has_more: boolean;
+}
+
+export interface TransactionsRequest {
+  /** The account's balance sensor. */
+  entity_id: string;
+  limit?: number;
+  /** A date or a transaction id: page back from there. */
+  before?: string;
+  kind?: TxKind;
+}
+
+export interface SavingsAccount {
+  id: string;
+  name: string;
+  /** Masked. */
+  number: string;
+  linked: boolean;
+  renamed: boolean;
+}
+
+export interface SavingsAccountsResult {
+  accounts: SavingsAccount[];
+}
+
+/** Admin: read the bank now (costs one of the day's reads). */
+export interface BankRefreshResult {
+  results: {
+    entry_id: string;
+    title: string;
+    status: "read" | "skipped_hourly_limit" | "refused" | "error";
+    retry_in_min?: number;
+    message: string | null;
+    reads_today: Record<string, number>;
+  }[];
+}
+
+/** Admin: a category for one payment; null goes back to the rules. */
+export interface SetCategoryRequest {
+  transaction_id: string;
+  category: string | null;
+}
+
 /** Command name → [request, response]. */
 export interface BankCommands {
   bank_query: [BankQueryRequest, BankQueryResult];
   bank_budget: [BankBudgetRequest, BankBudgetResult];
   bank_periods: [BankPeriodsRequest, BankPeriodsResult];
-  bank_transactions: [BankTransactionsRequest, BankTransactionsResult];
+  bank_transactions: [BankTransactionsRequest, TxPageResult];
   bank_accounts: [WithEntry, BankAccountsResult];
+  bank_refresh: [WithEntry, BankRefreshResult];
+  categories: [object, CategoriesResult];
+  spending_table: [SpendingTableRequest, SpendingTableResult];
+  transactions: [TransactionsRequest, TxPageResult];
+  savings_accounts: [object, SavingsAccountsResult];
+  set_category: [SetCategoryRequest, { id: string; category: string | null }];
 }
 
 export type BankCommand = keyof BankCommands;
@@ -238,12 +324,23 @@ export function hasBankApi(hass: HomeAssistant | undefined): boolean {
   );
 }
 
-// HA rejects ws calls with `{ code, message }`, not an Error.
-function errorText(e: unknown): string {
+/** The message of a failed call; HA rejects with `{ code, message }`, not an Error. */
+export function errorText(e: unknown): string {
   if (e instanceof Error) return e.message;
   if (e && typeof e === "object" && "message" in e) return String(e.message);
   return String(e);
 }
+
+/** Whether a failed call was refused because the user is not an admin. */
+export const isUnauthorized = (e: unknown): boolean => {
+  const cause = e instanceof Error ? e.cause : e;
+  return (
+    !!cause &&
+    typeof cause === "object" &&
+    "code" in cause &&
+    cause.code === "unauthorized"
+  );
+};
 
 /** Run one bank command; rejects with a readable, translated Error. */
 export async function bankCall<C extends BankCommand>(
@@ -261,244 +358,5 @@ export async function bankCall<C extends BankCommand>(
     throw new Error(t(hass, "finance.bank.error", { message: errorText(e) }), {
       cause: e,
     });
-  }
-}
-
-/** Totals of transactions, filtered and grouped (`fibbers_bridge/bank_query`). */
-export const bankQuery = (h: HomeAssistant, p: BankQueryRequest = {}) =>
-  bankCall(h, "bank_query", p);
-/** Pay period, wallets, goal and what-if projections. */
-export const bankBudget = (h: HomeAssistant, p: BankBudgetRequest = {}) =>
-  bankCall(h, "bank_budget", p);
-/** The last N salary periods, oldest first. */
-export const bankPeriods = (h: HomeAssistant, p: BankPeriodsRequest = {}) =>
-  bankCall(h, "bank_periods", p);
-/** Transactions, newest first. */
-export const bankTransactions = (
-  h: HomeAssistant,
-  p: BankTransactionsRequest = {},
-) => bankCall(h, "bank_transactions", p);
-/** Accounts per bank with balances and the savings-goal flag. */
-export const bankAccounts = (h: HomeAssistant, p: WithEntry = {}) =>
-  bankCall(h, "bank_accounts", p);
-
-// Shared by every BankQuery on the page.
-const CACHE = new Map<string, CacheEntry>();
-
-/** Fired on window after a bank rule or setting changed; every BankQuery refetches. */
-const BANK_CHANGED = "fibbers-bank-changed";
-
-async function bankService(
-  hass: HomeAssistant,
-  service: string,
-  data: Record<string, unknown>,
-): Promise<void> {
-  try {
-    await hass.callService("fibbers_bridge", service, data);
-  } catch (e) {
-    throw new Error(t(hass, "finance.bank.error", { message: errorText(e) }), {
-      cause: e,
-    });
-  }
-  CACHE.clear();
-  window.dispatchEvent(new CustomEvent(BANK_CHANGED));
-}
-
-/** Make `account` (an account key) the savings-goal account. */
-export const setSavingsAccount = (hass: HomeAssistant, account: string) =>
-  bankService(hass, "bank_set_savings_account", { account });
-
-/** Teach the bridge that `keyword` in a payee means `category`. */
-export const addBankRule = (
-  hass: HomeAssistant,
-  category: string,
-  keyword: string,
-) => bankService(hass, "bank_add_rule", { category, keyword });
-
-// ---- cache ----------------------------------------------------------------
-
-/** JSON with sorted object keys, so `{a,b}` and `{b,a}` give the same key. */
-function stableJson(v: unknown): string {
-  if (Array.isArray(v)) return `[${v.map(stableJson).join(",")}]`;
-  if (v && typeof v === "object")
-    return `{${Object.keys(v)
-      .filter((k) => (v as Record<string, unknown>)[k] !== undefined)
-      .sort()
-      .map(
-        (k) =>
-          `${JSON.stringify(k)}:${stableJson((v as Record<string, unknown>)[k])}`,
-      )
-      .join(",")}}`;
-  return JSON.stringify(v ?? null);
-}
-
-/** The cache key of one call: command + params, independent of key order. */
-export const cacheKey = (command: string, params: object = {}): string =>
-  `${command}:${stableJson(params)}`;
-
-/** The watched entities' states in one string; it changes when any of them does. */
-export const watchSignature = (
-  states: Record<string, { state: string } | undefined> | undefined,
-  ids: string[],
-): string => ids.map((id) => states?.[id]?.state ?? "").join("|");
-
-export interface CacheEntry {
-  at: number;
-  sig: string;
-  promise: Promise<unknown>;
-  settled: boolean;
-  value?: unknown;
-  error?: Error;
-}
-
-/**
- * Whether a cached call can be reused: same sensor signature (no bank sync since)
- * and either still in flight or younger than `ttl`.
- */
-export const isFresh = (
-  e: CacheEntry | undefined,
-  sig: string,
-  now: number,
-  ttl: number,
-): e is CacheEntry => !!e && e.sig === sig && (!e.settled || now - e.at < ttl);
-
-function cachedCall(
-  hass: HomeAssistant,
-  command: BankCommand,
-  params: object,
-  sig: string,
-  ttl: number,
-): CacheEntry {
-  const key = cacheKey(command, params);
-  const hit = CACHE.get(key);
-  if (isFresh(hit, sig, Date.now(), ttl)) return hit;
-  const entry: CacheEntry = {
-    at: Date.now(),
-    sig,
-    settled: false,
-    promise: Promise.resolve(),
-  };
-  entry.promise = bankCall(hass, command, params as BankRequest<typeof command>)
-    .then((v) => {
-      entry.value = v;
-    })
-    .catch((e: unknown) => {
-      entry.error = e instanceof Error ? e : new Error(errorText(e));
-    })
-    .finally(() => {
-      entry.settled = true;
-      entry.at = Date.now();
-    });
-  CACHE.set(key, entry);
-  return entry;
-}
-
-// ---- controller -----------------------------------------------------------
-
-export interface BankQueryOptions {
-  /** Entities whose state change means new bank data (a sync). */
-  watch?: string[];
-  /** How long a result is reused without a sync, in ms. */
-  ttl?: number;
-}
-
-const DEFAULT_WATCH = ["sensor.bank_wallet_today", "sensor.bank_next_payday"];
-
-const DEFAULT_TTL = 30e3;
-
-type Host = ReactiveControllerHost & { hass?: HomeAssistant };
-
-/**
- * Runs one bank command for a card. `args` returns `[command, params]`, or null
- * to skip; it is re-read on every host update, so params may come from config or
- * state. The previous value stays visible while a refetch runs.
- */
-export class BankQuery<C extends BankCommand> implements ReactiveController {
-  value?: BankResult<C>;
-
-  error?: Error;
-
-  loading = false;
-
-  private _key = "";
-
-  private _sig = "";
-
-  private _entry?: CacheEntry;
-
-  constructor(
-    private host: Host,
-    private args: () => [C, BankRequest<C>] | null,
-    private opts: BankQueryOptions = {},
-  ) {
-    host.addController(this);
-  }
-
-  /** False when fibbers-bridge's bank API isn't there (nothing will load). */
-  get available(): boolean {
-    return hasBankApi(this.host.hass);
-  }
-
-  private _onChanged = (): void => this.refresh();
-
-  /** Re-check on the next update after reconnecting. */
-  hostConnected(): void {
-    this._key = "";
-    window.addEventListener(BANK_CHANGED, this._onChanged);
-  }
-
-  /** Stop listening for bank changes. */
-  hostDisconnected(): void {
-    window.removeEventListener(BANK_CHANGED, this._onChanged);
-  }
-
-  /** Fetch before render when the params, a watched sensor or the ttl say so. */
-  hostUpdate(): void {
-    const { hass } = this.host;
-    const a = this.args();
-    if (!hass || !a || !hasBankApi(hass)) return;
-    const [command, params] = a;
-    const key = cacheKey(command, params);
-    const sig = watchSignature(hass.states, this.opts.watch || DEFAULT_WATCH);
-    const ttl = this.opts.ttl ?? DEFAULT_TTL;
-    if (
-      key === this._key &&
-      sig === this._sig &&
-      isFresh(this._entry, sig, Date.now(), ttl)
-    )
-      return;
-    this._key = key;
-    this._sig = sig;
-    this._track(cachedCall(hass, command, params, sig, ttl));
-  }
-
-  /** Fetch again now, past the cache. */
-  refresh(): void {
-    const { hass } = this.host;
-    const a = this.args();
-    if (!hass || !a || !hasBankApi(hass)) return;
-    CACHE.delete(cacheKey(a[0], a[1]));
-    this._key = "";
-    this.host.requestUpdate();
-  }
-
-  private _track(entry: CacheEntry): void {
-    this._entry = entry;
-    if (entry.settled) {
-      this._apply(entry);
-      return;
-    }
-    this.loading = true;
-    entry.promise.then(() => {
-      if (this._entry !== entry) return; // params changed meanwhile
-      this._apply(entry);
-      this.host.requestUpdate();
-    });
-  }
-
-  private _apply(entry: CacheEntry): void {
-    this.loading = false;
-    this.error = entry.error;
-    if (!entry.error) this.value = entry.value as BankResult<C>;
   }
 }

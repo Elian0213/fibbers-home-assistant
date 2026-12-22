@@ -3,6 +3,8 @@
  * relative to today so the pay period, "today" and the 7-day bars always have
  * something to show. */
 
+import { spendingTable } from "./household-bank.js";
+
 const DAY = 86400e3;
 const PAYDAY = 25;
 
@@ -221,7 +223,6 @@ const ACCOUNTS = [
     linked: false,
   },
 ];
-let savingsGoalAccount = "savings_9012";
 
 const parseIso = (s) => {
   const [y, m, d] = s.split("-").map(Number);
@@ -321,7 +322,7 @@ function makeTransactions() {
       },
     );
     if (i === PERIOD_STARTS.length - 1) {
-      // The running period, by hand so today's wallet is easy to check.
+      // The running period, by hand so today's spending is easy to check.
       tx("2026-12-19", -34.85, "Versmarkt 1234", "boodschappen", "spend", {
         time: "18:42",
       });
@@ -530,46 +531,20 @@ const variableSince = (from) =>
     (t) => t.date >= from && spendy(t) && !FIXED_CATS.includes(t.category),
   ).reduce((a, t) => a + signed(t), 0);
 
-function walletNumbers() {
+/** The running pay period, as `bank_budget` reports it. */
+function currentPeriod() {
   const start = PERIOD_STARTS[PERIOD_STARTS.length - 1];
   const days = daysFrom(start, NEXT_PAYDAY);
   const day = daysFrom(start, BANK_TODAY) + 1;
-  const daysLeft = days - day + 1;
-  const spentToday = TXS.filter(
-    (t) => t.date === BANK_TODAY && t.kind === "spend",
-  ).reduce((a, t) => a - t.amount, 0);
-  const tomorrow =
-    (GOAL.perDay * days - variableSince(start)) / Math.max(1, daysLeft - 1);
-  const weekStart = isoMonday(BANK_TODAY);
-  const weekFrom = weekStart < start ? start : weekStart;
-  const weekBudget = GOAL.perDay * (daysFrom(weekFrom, BANK_TODAY) + 1);
-  const spentWeek = variableSince(weekFrom);
   return {
-    period: {
-      start,
-      next_payday: NEXT_PAYDAY,
-      days,
-      day,
-      days_left: daysLeft,
-      late: false,
-      override: false,
-      from_salary: true,
-    },
-    wallet_today: {
-      wallet: round2(GOAL.perDay - spentToday),
-      daily_budget: GOAL.perDay,
-      spent_today: round2(spentToday),
-      daily_budget_tomorrow: round2(tomorrow),
-      days_left: daysLeft,
-    },
-    wallet_week: {
-      wallet: round2(weekBudget - spentWeek),
-      week_budget: weekBudget,
-      spent_week: round2(spentWeek),
-      week_start: weekStart,
-      week_end: addDays(weekStart, 6),
-      next_week_budget: round2(tomorrow * 7),
-    },
+    start,
+    next_payday: NEXT_PAYDAY,
+    days,
+    day,
+    days_left: days - day + 1,
+    late: false,
+    override: false,
+    from_salary: true,
   };
 }
 
@@ -588,8 +563,7 @@ function bankBudget(o = {}) {
   const avg = round2(six.reduce((a, p) => a + p.per_day, 0) / six.length);
   const perDay = o.per_day || [GOAL.perDay, 30, 45, 60];
   return {
-    ...walletNumbers(),
-    mode: "goal",
+    period: currentPeriod(),
     goal: {
       balance: GOAL.balance,
       goal: amount,
@@ -616,42 +590,11 @@ function bankBudget(o = {}) {
   };
 }
 
-// ---- bank_transactions / bank_accounts ---------------------------------------
-
-const publicTx = ({ acct: _acct, ...t }) => t;
-
-const bankTransactions = (q = {}) => ({
-  transactions: TXS.filter(
-    (t) =>
-      (!q.start_date || t.date >= q.start_date) &&
-      (!q.end_date || t.date <= q.end_date) &&
-      (!q.account || matchesAccount(t, [q.account])),
-  )
-    .slice(0, q.limit || 50)
-    .map(publicTx),
-});
-
-const bankAccounts = () => ({
-  banks: [
-    {
-      entry_id: "demo_bank_entry",
-      bank: "Voorbeeldbank",
-      accounts: ACCOUNTS.map((a) => ({
-        ...a,
-        currency: a.balance == null ? null : "EUR",
-        savings_goal: a.key === savingsGoalAccount,
-      })),
-      last_sync: LAST_SYNC,
-    },
-  ],
-});
-
 const BANK_WS = {
   bank_query: bankQuery,
   bank_budget: bankBudget,
   bank_periods: bankPeriods,
-  bank_transactions: bankTransactions,
-  bank_accounts: bankAccounts,
+  spending_table: spendingTable,
 };
 
 /** `hass.services.fibbers_bridge` entries of the bank API (what cards feature-detect). */
@@ -682,7 +625,6 @@ export function bankWs(msg) {
 
 /** The bank services, changing the fake data the way the bridge would. */
 export function bankService(service, data = {}) {
-  if (service === "bank_set_savings_account") savingsGoalAccount = data.account;
   if (service === "bank_add_rule" && data.keyword) {
     const kw = String(data.keyword).toLowerCase();
     TXS.forEach((t) => {
@@ -694,12 +636,7 @@ export function bankService(service, data = {}) {
 
 /** fibbers-bridge's bank sensors, matching what the fake websocket returns. */
 export function addFinanceBridge(add) {
-  const {
-    period: p,
-    wallet_today: wt,
-    wallet_week: ww,
-    goal: g,
-  } = bankBudget();
+  const p = currentPeriod();
   add("sensor.bank_next_payday", NEXT_PAYDAY, {
     friendly_name: "Volgend salaris",
     device_class: "date",
@@ -711,33 +648,6 @@ export function addFinanceBridge(add) {
     override: false,
     late: false,
     from_salary: true,
-  });
-  add("sensor.bank_wallet_today", String(wt.wallet), {
-    friendly_name: "Vandaag nog te besteden",
-    unit_of_measurement: "€",
-    daily_budget: wt.daily_budget,
-    spent_today: wt.spent_today,
-    daily_budget_tomorrow: wt.daily_budget_tomorrow,
-    days_left: wt.days_left,
-  });
-  add("sensor.bank_wallet_week", String(ww.wallet), {
-    friendly_name: "Deze week nog te besteden",
-    unit_of_measurement: "€",
-    week_budget: ww.week_budget,
-    spent_week: ww.spent_week,
-    week_start: ww.week_start,
-    week_end: ww.week_end,
-    next_week_budget: ww.next_week_budget,
-  });
-  add("sensor.bank_savings_goal", String(g.progress_pct), {
-    friendly_name: "Spaarrekening",
-    unit_of_measurement: "%",
-    balance: g.balance,
-    goal: g.goal,
-    goal_date: g.goal_date,
-    needed_per_payday: g.needed_per_payday,
-    projected_at_current_pace: g.projected_at_current_pace,
-    difference: g.difference,
   });
   add("sensor.voorbeeldbank_last_sync", LAST_SYNC, {
     friendly_name: "Voorbeeldbank laatste synchronisatie",

@@ -29,7 +29,7 @@ const preview = {
           "Cards",
           [
             "Shell & Navigation",
-            ["Nav", "Back", "Section", "Sheet", "Greeting"],
+            ["Nav", "Back", "Section", "Sheet", "Collapse", "Greeting"],
             "Rooms, Lights & Scenes",
             [
               "Room",

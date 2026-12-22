@@ -179,7 +179,7 @@ export class FibbersBudget extends MoneyCard<BudgetConfig> {
         statusChip(hl, m.status),
       )}
       <div class="text-[12px] text-ink2">
-        ${t(hl, "finance.days_to_payday", { n: m.period.daysLeft })}
+        ${t(hl, "finance.days_to_payday", { count: m.period.daysLeft })}
       </div>
       <div class="grid gap-1">${rows.map((c) => this._row(m, c))}</div>
       <div

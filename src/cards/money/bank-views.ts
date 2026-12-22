@@ -10,7 +10,8 @@ import { t } from "@shared/i18n";
 import { cx } from "@shared/variants";
 import type { HomeAssistant } from "@/types/home-assistant";
 
-import type { BankCommand, BankQuery } from "./bank-api";
+import type { BankCommand } from "./bank-api";
+import type { BridgeQuery } from "./finance/store";
 import { fmtEuro } from "./model";
 
 type Hl = HomeAssistant | undefined;
@@ -22,7 +23,7 @@ export const bankNotice = (text: string): TemplateResult =>
 /** The notice for a query without a value yet (no bridge, failed, loading); null once it has one. */
 export function queryNotice<C extends BankCommand>(
   hl: Hl,
-  q: BankQuery<C>,
+  q: BridgeQuery<C>,
 ): TemplateResult | null {
   if (!q.available) return bankNotice(t(hl, "finance.bank.unavailable"));
   if (q.value) return null;
@@ -35,7 +36,7 @@ export const amountCls = (n: number | null | undefined): string =>
   n != null && n < 0 ? "text-red" : "";
 
 /** "+€ 120" / "−€ 120" / "€ 0". */
-export function signedEuro(hl: Hl, n: number, decimals = 0): string {
+function signedEuro(hl: Hl, n: number, decimals = 0): string {
   const text = fmtEuro(hl, Math.abs(n), decimals);
   if (Number(Math.abs(n).toFixed(decimals)) === 0) return text;
   return n > 0 ? `+${text}` : `−${text}`;
@@ -44,10 +45,6 @@ export function signedEuro(hl: Hl, n: number, decimals = 0): string {
 /** "€ 120", or "−€ 120" for a negative amount (no plus sign). */
 export const fmtAmount = (hl: Hl, n: number, decimals = 0): string =>
   n < 0 ? signedEuro(hl, n, decimals) : fmtEuro(hl, n, decimals);
-
-/** Rows under each other with hairline dividers. */
-export const listGroup = (items: unknown[]): TemplateResult =>
-  html`<div class="grid divide-y divide-line">${items}</div>`;
 
 /** A label (with an optional muted second line) and a value on the right. */
 export function listRow(
@@ -67,28 +64,6 @@ export function listRow(
     <div class="${cx("flex-none text-right tabular-nums text-ink", valueCls)}">
       ${value}
     </div>
-  </div>`;
-}
-
-/** A thin bar filled to `frac` (0–1); red when the amount behind it is negative. */
-export function thinBar(
-  frac: number,
-  label: string,
-  { negative = false }: { negative?: boolean } = {},
-): TemplateResult {
-  const pct = Math.round(Math.max(0, Math.min(1, frac)) * 100);
-  return html`<div
-    class="h-1.5 w-full overflow-hidden rounded-full bg-track"
-    role="meter"
-    aria-label=${label}
-    aria-valuemin="0"
-    aria-valuemax="100"
-    aria-valuenow=${pct}
-  >
-    <div
-      class="${cx("h-full rounded-full", negative ? "bg-red" : "bg-accent")}"
-      style="width:${pct}%"
-    ></div>
   </div>`;
 }
 

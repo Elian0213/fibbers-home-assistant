@@ -1,0 +1,118 @@
+/* ================================================================== *
+ * bank-sensors — finding fibbers-bridge's bank sensors. Their entity ids
+ * come from names in the Home Assistant language ("…_last_sync",
+ * "…_laatst_opgehaald"), so they are found in the entity registry by the
+ * bridge's translation key instead, with the English id as a fallback for
+ * a frontend without the registry.
+ * ================================================================== */
+
+const PLATFORM = "fibbers_bridge";
+
+/** The bridge's translation keys of the bank sensors the cards read. */
+export type BankSensorKey = "balance" | "last_sync" | "reads_today";
+
+const ENGLISH_ID: Record<BankSensorKey, RegExp> = {
+  balance: /^sensor\..+_balance(_\d+)?$/,
+  last_sync: /^sensor\..+_last_sync(_\d+)?$/,
+  reads_today: /^sensor\..+_reads_today(_\d+)?$/,
+};
+
+interface RegistryEntry {
+  platform?: string;
+  translation_key?: string | null;
+  device_id?: string | null;
+}
+
+/** The parts of hass this module reads. */
+export interface Registries {
+  states: Record<string, unknown>;
+  entities?: Record<string, RegistryEntry | undefined>;
+  devices?: Record<
+    string,
+    { name?: string | null; name_by_user?: string | null } | undefined
+  >;
+}
+
+/** The bridge's sensors with translation key `key`, sorted by entity id. */
+export function bankSensors(
+  hass: Registries | undefined,
+  key: BankSensorKey,
+): string[] {
+  if (!hass) return [];
+  const reg = hass.entities;
+  const ids = reg
+    ? Object.keys(reg).filter(
+        (id) =>
+          reg[id]?.platform === PLATFORM && reg[id]?.translation_key === key,
+      )
+    : Object.keys(hass.states).filter((id) => ENGLISH_ID[key].test(id));
+  return ids.filter((id) => id in hass.states).sort();
+}
+
+/** The name of the device (the bank) an entity belongs to, or "". */
+export function deviceName(hass: Registries | undefined, id: string): string {
+  const device = hass?.devices?.[hass.entities?.[id]?.device_id ?? ""];
+  return device?.name_by_user || device?.name || "";
+}
+
+/** Whether two entities belong to the same bank connection (device). */
+const sameDevice = (hass: Registries | undefined, a: string, b: string) => {
+  const device = hass?.entities?.[a]?.device_id;
+  return !!device && device === hass?.entities?.[b]?.device_id;
+};
+
+/** A bank account the cards show: its name and its balance sensor. */
+export interface AccountRef {
+  name: string;
+  entity: string;
+}
+
+const isRef = (a: unknown): a is AccountRef =>
+  !!a &&
+  typeof a === "object" &&
+  typeof (a as AccountRef).entity === "string" &&
+  typeof (a as AccountRef).name === "string";
+
+/**
+ * The accounts a card shows: the configured ones, or else every balance
+ * sensor of the bridge, named as Home Assistant names it without the bank
+ * in front ("Joint balance").
+ */
+export function accountRefs(
+  hass: Registries | undefined,
+  configured: unknown,
+): AccountRef[] {
+  if (Array.isArray(configured) && configured.length)
+    return configured.filter(isRef);
+  return bankSensors(hass, "balance").map((entity) => {
+    const st = hass?.states[entity] as
+      { attributes?: { friendly_name?: string } } | undefined;
+    const full = st?.attributes?.friendly_name || entity;
+    const bank = deviceName(hass, entity);
+    return {
+      entity,
+      name:
+        bank && full.startsWith(`${bank} `)
+          ? full.slice(bank.length + 1)
+          : full,
+    };
+  });
+}
+
+/** Why `accounts` can't be a card's list of accounts, or null when it can. */
+export const accountsProblem = (accounts: unknown): string | null =>
+  accounts != null && !Array.isArray(accounts)
+    ? "`accounts` must be a list of { name, entity }"
+    : null;
+
+/**
+ * The names of the accounts read through the same bank connection as
+ * `id`: two connections to one bank have the same name, and these tell
+ * them apart.
+ */
+export const accountsOf = (
+  hass: Registries | undefined,
+  id: string,
+  accounts: AccountRef[],
+): string[] =>
+  accounts.filter((a) => sameDevice(hass, a.entity, id)).map((a) => a.name);

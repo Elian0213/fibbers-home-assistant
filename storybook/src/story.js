@@ -76,10 +76,21 @@ const toYaml = (config) =>
     noRefs: true,
   });
 
-/** Build a story: renders the card, and shows its YAML config in Docs. */
+/** Build a story: renders the card, and shows its YAML config in Docs.
+ *  `opts.play` runs after it renders (a test in the vitest run);
+ *  `opts.width` renders it in a column that many pixels wide. */
 export function story(config, opts = {}) {
   return {
-    render: () => renderCard(config, opts.hass),
+    render: () => {
+      const card = renderCard(config, opts.hass);
+      if (!opts.width) return card;
+      // A column as narrow as Home Assistant's narrowest section.
+      const column = document.createElement("div");
+      column.style.width = `${opts.width}px`;
+      column.append(card);
+      return column;
+    },
+    ...(opts.play ? { play: opts.play } : {}),
     parameters: {
       docs: { source: { code: toYaml(config), language: "yaml" } },
       ...(opts.parameters || {}),

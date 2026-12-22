@@ -1,60 +1,68 @@
 /* ================================================================== *
- * fibbers-accounts — fibbers-bridge's accounts: balances per bank, the radio
- * group that picks the savings-goal account (`bank_set_savings_account`) and
- * the latest transactions per day with an account filter.
+ * fibbers-accounts — "What is on each account?" A tile per bank account
+ * with its balance, from the bridge's balance sensors; a tile opens the
+ * account's payments. Then the savings, from the household savings sensor,
+ * with how many savings accounts the bridge knows (savings_accounts); its
+ * tile opens the money that went in and out.
  *
  *   type: custom:fibbers-accounts
- *   limit: 20
- *   show_accounts: true
- *   show_transactions: true
- *
- * Pure helpers: accounts-model.ts; templates: accounts-views.ts.
+ *   accounts:              # optional; else every balance sensor
+ *     - { name: Joint, entity: sensor.examplebank_joint_balance }
  * ================================================================== */
 import { html, nothing, type TemplateResult } from "lit";
-import { customElement, state } from "lit/decorators.js";
+import { customElement } from "lit/decorators.js";
 
 import { formEditor } from "@core/editor";
-import { showToast } from "@core/toast";
 import { t } from "@shared/i18n";
+import { cx, pressable } from "@shared/variants";
 import type { LovelaceCardEditor } from "@/types/home-assistant";
 
+import { numOr } from "./finance/attrs";
 import {
-  accountFilter,
-  allAccounts,
-  goalKey,
-  groupByDay,
-  savingsChoices,
-  txLimit,
-} from "./accounts-model";
-import {
-  accountsList,
-  goalRadios,
-  transactionsSection,
-} from "./accounts-views";
-import { BankQuery, setSavingsAccount } from "./bank-api";
-import { BankCard, type BankCardConfig } from "./bank-card";
-import { queryNotice } from "./bank-views";
-import { isoDay } from "./model";
-import { heading } from "./money-card";
+  accountRefs,
+  accountsProblem,
+  type AccountRef,
+} from "./finance/bank-sensors";
+import { openFinanceDialog } from "./finance/dialog-body";
+import { FinanceCard, type FinanceCardConfig } from "./finance/finance-card";
+import { euros } from "./finance/format";
+import { cardTitle, TONE, type Tone } from "./finance/parts";
+import { BridgeQuery } from "./finance/store";
 
-export interface AccountsConfig extends BankCardConfig {
-  title?: string;
-  /** Transactions shown (default 20). */
-  limit?: number;
-  show_accounts?: boolean;
-  show_transactions?: boolean;
+export interface AccountsConfig extends FinanceCardConfig {
+  accounts?: AccountRef[];
+  /** The savings sensor; false leaves the savings out. */
+  savings?: string | false;
 }
 
 const SCHEMA = [
-  { name: "title", selector: { text: {} } },
-  { name: "limit", selector: { number: { min: 5, max: 100, mode: "box" } } },
-  { name: "show_accounts", selector: { boolean: {} } },
-  { name: "show_transactions", selector: { boolean: {} } },
+  { name: "accounts", selector: { object: {} } },
+  { name: "savings", selector: { entity: { domain: "sensor" } } },
 ];
 
-/** Balances, the savings-goal account and the latest transactions. */
+const SAVINGS = "sensor.household_savings";
+
+// ISO 20022 cash account types, as the bank reports them.
+const TYPES = new Set(["CACC", "SVGS", "CARD"]);
+
+/** "JO" for Joint, "RS" for Robin Smith. */
+const initials = (name: string): string =>
+  name
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((w) => w[0] ?? "")
+    .join("")
+    .toUpperCase();
+
+/** A tile per account and the savings. */
 @customElement("fibbers-accounts")
-export class FibbersAccounts extends BankCard<AccountsConfig> {
+export class FibbersAccounts extends FinanceCard<AccountsConfig> {
+  protected readonly grid = { rows: 3 };
+
+  private _savingsAccounts = new BridgeQuery(this, () =>
+    this.config && this._savings() ? ["savings_accounts", {}] : null,
+  );
+
   static getStubConfig(): AccountsConfig {
     return { type: "custom:fibbers-accounts" };
   }
@@ -63,112 +71,122 @@ export class FibbersAccounts extends BankCard<AccountsConfig> {
     return formEditor(SCHEMA);
   }
 
-  @state() private _account = "all";
-
-  /** The goal account picked here, shown while the bridge saves it. */
-  @state() private _picked = "";
-
-  @state() private _busy = false;
-
-  private _accounts = new BankQuery(
-    this,
-    () => (this.config ? ["bank_accounts", this.entry()] : null),
-    this.bankOpts(),
-  );
-
-  private _tx = new BankQuery(
-    this,
-    () =>
-      this.config && this.config.show_transactions !== false
-        ? [
-            "bank_transactions",
-            {
-              ...this.entry(),
-              limit: txLimit(this.config.limit),
-              account: this._account === "all" ? undefined : this._account,
-            },
-          ]
-        : null,
-    this.bankOpts(),
-  );
-
-  private async _pickGoal(key: string): Promise<void> {
-    const hl = this.hass;
-    if (!hl || this._busy || !this._accounts.value) return;
-    const name =
-      allAccounts(this._accounts.value).find((a) => a.key === key)?.name ?? key;
-    this._picked = key;
-    this._busy = true;
-    try {
-      await setSavingsAccount(hl, key);
-      showToast({
-        hass: hl,
-        message: t(hl, "finance.accounts.goal_saved", { name }),
-      });
-    } catch (e) {
-      showToast({
-        hass: hl,
-        message: e instanceof Error ? e.message : String(e),
-      });
-    } finally {
-      this._busy = false;
-    }
+  /** `accounts` must be a list of names and balance sensors. */
+  protected configProblem(config: AccountsConfig): string | null {
+    return accountsProblem(config.accounts);
   }
 
-  private _goal(): TemplateResult | typeof nothing {
-    const r = this._accounts.value!;
-    const choices = savingsChoices(r);
-    if (!choices.length) return nothing;
-    // While saving (and until the refetch lands) show the pick, not the old flag.
-    const selected =
-      this._busy || this._accounts.loading ? this._picked : goalKey(r);
-    return goalRadios(this.hass, {
-      choices,
-      selected: selected || goalKey(r),
-      busy: this._busy,
-      onPick: (key) => {
-        this._pickGoal(key);
-      },
-    });
+  private _accounts(): AccountRef[] {
+    return accountRefs(this.hass, this.config.accounts);
   }
 
-  private _transactions(): TemplateResult {
-    const hl = this.hass;
-    const txs = this._tx.value?.transactions;
-    return transactionsSection(hl, {
-      filter: accountFilter(
-        this._accounts.value!,
-        t(hl, "finance.accounts.all"),
-      ),
-      account: this._account,
-      onFilter: (key) => {
-        this._account = key;
-      },
-      days: txs ? groupByDay(txs) : null,
-      notice: queryNotice(hl, this._tx),
-      today: isoDay(new Date()),
-    });
+  private _savings(): string {
+    return this.config.savings === false ? "" : this.config.savings || SAVINGS;
   }
 
-  private _body(): unknown {
-    const c = this.config;
-    const hl = this.hass;
-    const notice = queryNotice(hl, this._accounts);
-    if (notice) return notice;
-    return html`${
-      c.show_accounts !== false
-        ? html`${accountsList(hl, this._accounts.value!)} ${this._goal()}`
-        : nothing
-    }
-    ${c.show_transactions !== false ? this._transactions() : nothing}`;
+  /** The balance sensors and the savings sensor. */
+  protected watched(): string[] {
+    return [...this._accounts().map((a) => a.entity), this._savings()].filter(
+      Boolean,
+    );
   }
 
-  /** The heading and the card body. */
+  /** The question, then the tiles. */
   protected content(): TemplateResult {
-    return html`${heading(
-      "solar:card-bold-duotone",
-      this.config.title || t(this.hass, "finance.accounts.title"),
-    )}
-    ${this._body()}`;
+    const accounts = this._accounts();
+    return this.withAccounts(
+      accounts,
+      () =>
+        html`${cardTitle(t(this.hass, "money.accounts.title"))}
+          <ul
+            class="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-2.5 p-0"
+          >
+            ${accounts.map((a) => html`<li>${this._account(a)}</li>`)}
+            ${this._savingsTile()}
+          </ul>`,
+    );
+  }
+
+  private _tile(
+    name: string,
+    balance: number,
+    sub: string,
+    tone: Tone,
+  ): TemplateResult {
+    const hl = this.hass;
+    return html`<span
+        class="${cx(
+          "grid size-9 place-items-center rounded-full text-[13px] font-bold",
+          TONE[tone].soft,
+        )}"
+        aria-hidden="true"
+        >${initials(name)}</span
+      >
+      <span class="block truncate text-[14px] text-ink2">${name}</span>
+      <span
+        class="${cx(
+          "block text-[22px] font-bold tabular-nums",
+          balance < 0 ? TONE.over.text : "text-ink",
+        )}"
+        >${euros(hl, balance)}</span
+      >
+      <span class="block text-[13px] text-ink2">${sub}</span>`;
+  }
+
+  private _account(a: AccountRef): TemplateResult {
+    const hl = this.hass;
+    const st = hl?.states[a.entity];
+    const balance = numOr(st?.state, null);
+    if (balance == null)
+      return html`<div class="rounded-[14px] border border-line p-3.5">
+        <span class="block text-[14px] text-ink2">${a.name}</span>
+        <span class="block text-[14px] text-ink2"
+          >${t(hl, "money.state.unknown")}</span
+        >
+      </div>`;
+    const type = String(st?.attributes.account_type ?? "");
+    const sub = t(
+      hl,
+      `money.accounts.type.${TYPES.has(type) ? type : "other"}`,
+    );
+    return this._button(this._tile(a.name, balance, sub, "plain"), () =>
+      openFinanceDialog(this, "payments", {
+        title: `${a.name}: ${euros(hl, balance)}`,
+        subtitle: t(hl, "money.accounts.payments"),
+        params: { accounts: [a.entity] },
+      }),
+    );
+  }
+
+  private _button(tile: TemplateResult, onTap: () => void): TemplateResult {
+    return html`<button
+      type="button"
+      class="${cx(
+        "grid w-full min-w-0 gap-1 rounded-[14px] border border-line bg-card2 p-3.5 text-left",
+        pressable({ hover: "bright" }),
+      )}"
+      @click=${onTap}
+    >
+      ${tile}
+    </button>`;
+  }
+
+  private _savingsTile(): TemplateResult | typeof nothing {
+    const hl = this.hass;
+    const id = this._savings();
+    const balance = numOr(hl?.states[id]?.state, null);
+    if (!id || balance == null) return nothing;
+    const n = this._savingsAccounts.value?.accounts?.length;
+    const name = t(hl, "money.accounts.savings");
+    const sub = n ? t(hl, "money.accounts.savings_count", { count: n }) : "";
+    return html`<li>
+      ${this._button(this._tile(name, balance, sub, "savings"), () =>
+        openFinanceDialog(this, "savings", {
+          title: `${name}: ${euros(hl, balance)}`,
+          subtitle: t(hl, "money.moves.title"),
+          params: { entity: id },
+        }),
+      )}
+    </li>`;
   }
 }

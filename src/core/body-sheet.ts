@@ -5,6 +5,7 @@
  * ================================================================== */
 import { render, html } from "lit";
 
+import { ChildCards } from "@shared/child-cards";
 import { t } from "@shared/i18n";
 import { reflectTheme } from "@shared/theme-host";
 import { T } from "@shared/tokens";
@@ -24,18 +25,16 @@ interface SheetConfig {
   cards?: unknown[];
 }
 
-/** A card element the modal creates and pumps hass into. */
-type ChildCard = HTMLElement & { hass?: HomeAssistant };
-
 /**
  * A registered sheet card (fibbers-sheet) or the synthetic card an ad-hoc modal
- * builds. Both expose the config, current hass and their created child elements.
+ * builds. Both expose the config and current hass; the sheet keeps the child
+ * cards it built on the first open in `_children`, for every later open.
  */
 export interface SheetCard {
   _config: SheetConfig;
   _hass?: HomeAssistant;
   _entityId?: string;
-  _children: ChildCard[];
+  _children?: ChildCards;
 }
 
 /** An in-flight drag of the sheet (touch drag-to-dismiss). */
@@ -312,6 +311,38 @@ const SHEET_CSS = `
 const sheetSheet = new CSSStyleSheet();
 sheetSheet.replaceSync(SHEET_CSS);
 
+// Built-in children (markdown, tile, …) read the connection, states and the
+// rest from Lit contexts that Home Assistant provides inside the dashboard
+// tree. The sheet lives in document.body, outside that tree, so a context
+// request from inside it is sent again from the open fibbers-sheet card (which
+// sits in the dashboard), or from HA's root element for an ad-hoc modal.
+type ContextRequest = Event & {
+  context: unknown;
+  callback: unknown;
+  subscribe?: boolean;
+  contextTarget?: EventTarget;
+};
+
+function forwardContext(e: Event): void {
+  const card = layer.openId != null ? layer.sheets.get(layer.openId) : null;
+  const anchor =
+    card instanceof Element ? card : document.querySelector("home-assistant");
+  if (!anchor) return;
+  e.stopPropagation();
+  const req = e as ContextRequest;
+  anchor.dispatchEvent(
+    Object.assign(
+      new Event("context-request", { bubbles: true, composed: true }),
+      {
+        context: req.context,
+        callback: req.callback,
+        subscribe: req.subscribe,
+        contextTarget: req.contextTarget ?? e.composedPath()[0],
+      },
+    ),
+  );
+}
+
 function bindDrag(handle: HTMLElement, sheet: HTMLElement): void {
   const el = sheet;
   handle.addEventListener("pointerdown", (e) => {
@@ -361,12 +392,14 @@ function build(): void {
   head.className = "head";
   const body = document.createElement("div");
   body.className = "body";
+  body.setAttribute("tabindex", "0"); // so the keyboard can scroll a long body
 
   sheet.append(grab, head, body);
   shadow.append(backdrop, sheet);
   document.body.appendChild(host);
 
   backdrop.addEventListener("click", () => closeSheet());
+  host.addEventListener("context-request", forwardContext);
   bindDrag(grab, sheet);
   bindDrag(head, sheet);
 
@@ -422,29 +455,25 @@ async function renderContent(card: SheetCard): Promise<void> {
 
   const body = layer.bodyEl!;
   body.textContent = "";
-  c0._children = [];
   const configs = Array.isArray(cfg.cards) ? cfg.cards : [];
   if (!configs.length) return;
+  // Built on the first open and kept: a later open re-attaches the same cards.
+  if (!c0._children) {
+    c0._children = new ChildCards();
+    c0._children.build(configs);
+  }
+  const children = c0._children;
+  children.hass = c0._hass;
   try {
-    // The hash can change to another sheet while loadCardHelpers() is in flight;
-    // `layer.bodyEl` is shared, so bail if this open was superseded rather than
-    // appending #a's cards into #b's body (and leaking detached #a children).
+    // The hash can change to another sheet while the cards load; `layer.bodyEl`
+    // is shared, so bail if this open was superseded rather than appending
+    // #a's cards into #b's body.
     const gen = layer.openId;
-    const helpers = await (
-      window as unknown as {
-        loadCardHelpers: () => Promise<{
-          createCardElement: (c: unknown) => ChildCard;
-        }>;
-      }
-    ).loadCardHelpers();
+    const cards = await children.ready;
     if (layer.openId !== gen) return;
-    for (const c of configs) {
-      const el = helpers.createCardElement(c);
-      if (c0._hass) el.hass = c0._hass;
-      c0._children.push(el);
-      body.appendChild(el);
-    }
+    body.append(...cards);
   } catch (_) {
+    c0._children = undefined; // try again on the next open
     const msg = document.createElement("div");
     msg.className = "px-2 py-2 text-[12px] text-muted";
     msg.textContent = t(c0._hass, "sheet.load_error");
@@ -544,7 +573,6 @@ export function openModal({
     _config: { title: title || undefined, icon, subtitle, cards },
     _hass: hass,
     _entityId: entityId,
-    _children: [],
   };
   layer.modalCard = card;
   layer.openId = MODAL_ID;
@@ -586,10 +614,7 @@ export function reflectSheetTheme(hass: unknown): void {
 export function updateOpenModalHass(hass: HomeAssistant): void {
   if (layer.openId !== MODAL_ID || !layer.modalCard) return;
   layer.modalCard._hass = hass;
-  (layer.modalCard._children || []).forEach((el) => {
-    const node = el;
-    node.hass = hass;
-  });
+  if (layer.modalCard._children) layer.modalCard._children.hass = hass;
 }
 
 /** Close the ad-hoc modal if one is open (no-op otherwise). */
@@ -597,13 +622,11 @@ export function closeModal(): void {
   if (layer.openId === MODAL_ID) closeSheet();
 }
 
-/**
- * Tear the shared host + listeners down if nothing needs them (no registered
- * sheets, nothing open) — called when the more-info feature disables and no
- * fibbers-sheet is keeping the host alive.
- */
-export function teardownIfIdle(): void {
-  if (layer.sheets.size !== 0 || layer.openId != null || !layer.host) return;
+// Remove the shared host and listeners. A queued close is cancelled, so its
+// tail runs now (focus still returns to the opener before the host goes away);
+// then every ref is cleared.
+function teardown(): void {
+  if (!layer.host) return;
   if (layer.closeTimer) clearTimeout(layer.closeTimer);
   finishClose();
   layer.host.remove();
@@ -615,6 +638,15 @@ export function teardownIfIdle(): void {
   layer.headEl = null;
   layer.bodyEl = null;
   removeSheetListeners();
+}
+
+/**
+ * Tear the shared host + listeners down if nothing needs them (no registered
+ * sheets, nothing open) — called when the more-info feature disables and no
+ * fibbers-sheet is keeping the host alive.
+ */
+export function teardownIfIdle(): void {
+  if (layer.sheets.size === 0 && layer.openId == null) teardown();
 }
 
 /**
@@ -640,21 +672,7 @@ export function registerSheet(id: string, card: SheetCard): void {
 export function unregisterSheet(id: string, card: SheetCard): void {
   if (layer.sheets.get(id) === card) layer.sheets.delete(id);
   if (layer.openId === id) closeSheet();
-  if (layer.sheets.size === 0 && layer.host) {
-    // The queued close (if any) is cancelled — run its tail now so focus still
-    // returns to the opener before the host goes away — then null every ref.
-    if (layer.closeTimer) clearTimeout(layer.closeTimer);
-    finishClose();
-    layer.host.remove();
-    layer.built = false;
-    layer.host = null;
-    layer.shadow = null;
-    layer.backdrop = null;
-    layer.panel = null;
-    layer.headEl = null;
-    layer.bodyEl = null;
-    removeSheetListeners();
-  }
+  if (layer.sheets.size === 0) teardown();
 }
 
 /**
@@ -665,10 +683,6 @@ export function unregisterSheet(id: string, card: SheetCard): void {
  */
 export function updateSheetHass(id: string, hass: HomeAssistant): void {
   if (layer.openId !== id) return;
-  const card = layer.sheets.get(id);
-  if (card && card._children)
-    card._children.forEach((el) => {
-      const node = el;
-      node.hass = hass;
-    });
+  const children = layer.sheets.get(id)?._children;
+  if (children) children.hass = hass;
 }
