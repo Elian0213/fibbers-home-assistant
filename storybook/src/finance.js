@@ -3,6 +3,8 @@
  * relative to today so the pay period, "today" and the 7-day bars always have
  * something to show. */
 
+import { spendingTable } from "./household-bank.js";
+
 const DAY = 86400e3;
 const PAYDAY = 25;
 
@@ -592,6 +594,7 @@ const BANK_WS = {
   bank_query: bankQuery,
   bank_budget: bankBudget,
   bank_periods: bankPeriods,
+  spending_table: spendingTable,
 };
 
 /** `hass.services.fibbers_bridge` entries of the bank API (what cards feature-detect). */

@@ -81,7 +81,8 @@ function flagged(values, partial) {
   };
 }
 
-function spendingTable(q = {}) {
+/** The Past page's table: `q.periods` columns per pay period, else per month. */
+export function spendingTable(q = {}) {
   const columns = q.periods ? PERIODS : MONTHS;
   const partial = columns.map((c) => c.partial);
   const rows = CATEGORIES.map(([key, label, base], c) => {
