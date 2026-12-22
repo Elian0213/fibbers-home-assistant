@@ -11,7 +11,8 @@ an older bridge doesn't report is left out.
 
 ## Setup
 
-1. Install fibbers-bridge from HACS (custom repository, category *Integration*) and
+1. Install fibbers-bridge under **Settings → Marketplace → Add from link**, or before
+   Home Assistant 2026.11 in HACS (custom repository, category *Integration*), and
    restart.
 2. **Settings → Devices & services → Add integration → Fibbers Bridge → Bank**:
    connect the bank as described in the bridge's README.

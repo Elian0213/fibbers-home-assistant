@@ -6,7 +6,7 @@
 
 A bottom navigation bar that stays pinned to the screen, modal sheets you drag up from the bottom,
 and 40+ cards that read their own entities and follow your light/dark theme. One file, installed
-through HACS. It changes nothing else about your Home Assistant.
+through the Marketplace (HACS before Home Assistant 2026.11). It changes nothing else about your Home Assistant.
 
 [![Validate](https://github.com/Elian0213/fibbers-home-assistant/actions/workflows/validate.yml/badge.svg)](https://github.com/Elian0213/fibbers-home-assistant/actions/workflows/validate.yml)
 [![CI](https://github.com/Elian0213/fibbers-home-assistant/actions/workflows/ci.yml/badge.svg)](https://github.com/Elian0213/fibbers-home-assistant/actions/workflows/ci.yml)
@@ -45,10 +45,12 @@ Tested on Home Assistant 2026.9.
 
 ## Install
 
-1. **[Open this repository in HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=Elian0213&repository=fibbers-home-assistant&category=plugin)**,
-   or add it under **HACS → ⋮ → Custom repositories** with category **Dashboard**.
-2. **Download** Fibbers in HACS.
-3. HACS normally adds the resource. If not: **Settings → Dashboards → ⋮ → Resources → Add**, URL
+1. Add `https://github.com/Elian0213/fibbers-home-assistant` as a custom repository:
+   - Home Assistant 2026.11 and later has HACS built in: **Settings → Marketplace → Add from link**.
+   - Before that, with category **Dashboard**: **HACS → ⋮ → Custom repositories**, or
+     [open this repository in HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=Elian0213&repository=fibbers-home-assistant&category=plugin).
+2. Install Fibbers there.
+3. The resource is normally added for you. If not: **Settings → Dashboards → ⋮ → Resources → Add**, URL
    `/hacsfiles/fibbers-home-assistant/fibbers.js`, type **JavaScript module**.
 4. Hard-refresh the browser (Ctrl/Cmd-Shift-R).
 
@@ -239,7 +241,8 @@ configure on the cards.
   report a timeline and does nothing on apps that don't. Opt a device out with
   `touchpad: { native_touch: false }`.
 
-Install: add `https://github.com/Elian0213/fibbers-bridge` in HACS as a custom repository (category
+Install: add `https://github.com/Elian0213/fibbers-bridge` under **Settings → Marketplace → Add
+from link**, or before Home Assistant 2026.11 in HACS as a custom repository (category
 **Integration**), restart, and add the integration. The bridge's README has the bank setup.
 
 ## Theming
