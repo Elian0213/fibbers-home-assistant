@@ -7,16 +7,16 @@ export default {
     docs: {
       description: {
         component:
-          "Master light control — group slider with expandable member rows.",
+          "Master light control — power toggle and one 44px brightness bar for the whole group.",
       },
     },
   },
 };
 
-/** A room master: 2 of 4 on at mixed brightness (striped fill), one bulb
- * offline, and a stale ghost id skipped from the count. The top-right toggle
- * switches every member; tapping the tile (anywhere but the slider or the
- * toggle) opens the multi-lamp light-detail sheet. */
+/** A room master: 2 of 4 on at mixed brightness (a tick per lamp, the spread on
+ * the right), one bulb offline, and a stale ghost id skipped from the count. The
+ * toggle switches every member; dragging the bar sets them all to one level;
+ * tapping the tile or holding the bar opens the multi-lamp light-detail sheet. */
 export const Mixed = story({
   type: "custom:fibbers-light-group",
   entity: "light.woonkamer_lampen",
@@ -24,7 +24,7 @@ export const Mixed = story({
   icon: "solar:sofa-2-bold-duotone",
 });
 
-/** All members on at the same brightness — solid fill, no stripe. */
+/** All members on at the same brightness — no ticks, no spread. */
 export const AllOn = story({
   type: "custom:fibbers-light-group",
   entity: "light.keuken_spots",
@@ -39,7 +39,7 @@ export const AllOff = story({
   name: "Hal",
 });
 
-/** All members unavailable — dimmed, red secondary, slider disabled. */
+/** All members unavailable — red secondary, bar disabled. */
 export const AllOffline = story({
   type: "custom:fibbers-light-group",
   entity: "light.schuur_lampen",

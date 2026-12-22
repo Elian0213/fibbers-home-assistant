@@ -17,16 +17,16 @@ export default {
 /** Time-of-day header with a lights / presence / temperature subline. */
 export const Header = story({
   type: "custom:fibbers-greeting",
-  name_from: "person.elian",
+  name_from: "person.sam",
   lights: "light.all_color_lights",
   sensors: ["sensor.hue_motion_sensor_1_temperature"],
 });
 
-/** Same header with someone home (", Elian" title + "Elian thuis"). */
+/** Same header with someone home (", Sam" title + "Sam thuis"). */
 export const Thuis = story(
   {
     type: "custom:fibbers-greeting",
-    name_from: "person.elian",
+    name_from: "person.sam",
     lights: "light.all_color_lights",
     sensors: ["sensor.hue_motion_sensor_1_temperature"],
   },
