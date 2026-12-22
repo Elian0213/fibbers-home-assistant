@@ -113,7 +113,7 @@ All tags start with `custom:fibbers-`.
 Four pages: **Today** (what can we spend), **Plan** (do we reach the goal), **Past** (where did it
 go) and **Accounts** (what is on each account). A page shows numbers; every amount, day, bill and
 category opens a window with the detail. They need
-[Fibbers Bridge](https://github.com/Elian0213/fibbers-bridge) 0.9.1 with its bank and household
+[Fibbers Bridge](https://github.com/Elian0213/fibbers-bridge) 0.10 with its bank and household
 setup. The card reference is in **[docs/finance.md](docs/finance.md)**.
 
 <img src="docs/images/finance/today.png" alt="The Today page" width="200"> <img src="docs/images/finance/plan.png" alt="The Plan page" width="200"> <img src="docs/images/finance/past.png" alt="The Past page" width="200"> <img src="docs/images/finance/accounts.png" alt="The Accounts page" width="200">

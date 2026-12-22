@@ -1,13 +1,16 @@
 # Finance
 
 Four pages, **Today**, **Plan**, **Past** and **Accounts**, with the household's
-money from [fibbers-bridge](https://github.com/Elian0213/fibbers-bridge) 0.9.1.
+money from [fibbers-bridge](https://github.com/Elian0213/fibbers-bridge) 0.10.
 The [README](../README.md#finance) has the YAML of each page.
 
 A page shows numbers: short titles, amounts and bars. Every amount, day, bill and
 category opens a window with the full detail. Pages show whole euros, windows
 cents. Every figure comes from the bridge; the cards add up nothing themselves. What
 an older bridge doesn't report is left out.
+
+The bank books a card payment a day or more after it was made. With bridge 0.10 a
+payment counts on the day it was made, and today's card payments show up tomorrow.
 
 ## Setup
 
@@ -38,7 +41,7 @@ the date, the days to the goal, or when the bank was last read. `page`: `today`,
 
 | Card | Shows | Opens |
 | --- | --- | --- |
-| `fibbers-today` | A ring with what is left of today's budget, the days to payday, and another salary before it. Amber under 60% of a usual day, red when over. | Why this amount; Calculate a spend; "Check the salary" its `tap_action` |
+| `fibbers-today` | A ring with what is left of today's budget and up to which day the payments are in, the days to payday, and another salary expected before it. Amber under 60% of a usual day, red when over. | Why this amount; Calculate a spend; "Check the salary" its `tap_action` |
 | `fibbers-insights` | How far the spending since payday is over or under the plan, the days that kept to it, what goes well and what to watch | The window behind each line; the questions open its `tap_action` |
 | `fibbers-week` | The next seven days with their budget, the usual day as a dashed line, and the income, bills, transfers and holidays | The day |
 | `fibbers-money-flow` | What is available until payday, in fixed costs, savings and free to spend | The fixed costs, the amount to save, why this amount |
@@ -94,16 +97,16 @@ bridge.
 | Window | |
 | --- | --- |
 | Over or under plan | The plan per day against what was spent since payday, and each day's payments |
-| Why this amount | What comes in, what goes out, what is left to spend and the days it has to last |
+| Why this amount | What comes in, what goes out, what yesterday cost, what is left to spend and the days it has to last |
 | Calculate a spend | What buying something today does to the rest of the pay period, and how many days of budget it is. Nothing is saved. |
 | A day | What comes in and goes out that day |
 | Fixed costs | Late, this week, next week and after that; to pay, paid or all |
 | Move to savings | How much to save this period, and what that leaves. The bridge keeps the choice until the next pay period. |
-| Savings | Where they end at a usual day, at your pace and on plan; every transfer, with what each month put in, took out and kept |
+| Savings | Where they end at a usual day, at your pace and on plan; every transfer, with what each month put in, took out and kept. It says so when the balance is worked out from your transfers, because the bank isn't read for it: interest is missing until you set the balance again. |
 | Left | What a month left on the accounts, as a sum |
 | Came in, a category | Who or where, and the last six months |
 | Payments | Every payment, with a search field and filters |
-| Change a category | For one payment, or for the shop everywhere |
+| Change a category | For one payment, with the day and time it was made and the day it was booked, or for the shop everywhere |
 | Spending by month | One month on a phone, the table of 6 or 13 months or pay periods on a wide screen |
 
 ## Queries from your own cards or scripts

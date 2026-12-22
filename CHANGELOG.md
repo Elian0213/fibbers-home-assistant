@@ -3,6 +3,30 @@
 All notable changes to this project are documented here. This project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [2.4.0] — 2026-12-22
+
+A payment counts on the day it was made, not the day the bank booked it. Pairs with
+fibbers-bridge 0.10.0; with 0.9.1 the cards leave out what it doesn't report.
+
+### Added
+
+- `fibbers-today` says up to which day the payments are in, and Why this amount what
+  yesterday cost next to its budget.
+- The window of a payment has the time it was made, and the day it was booked when
+  that is another one.
+- The savings window says when the balance is worked out from your transfers instead
+  of read from the bank.
+
+### Changed
+
+- Payments are listed by the day and time they were made; one without a time comes
+  last on its day.
+- `fibbers-today` calls another salary before payday expected, and leaves it out once
+  it is in.
+- `fibbers-questions` asks "is this your own account?", also about money that came in
+  and a wallet you top up.
+- `fibbers-insights` shows the questions to answer after two other things to watch.
+
 ## [2.3.1] — 2026-12-22
 
 The finance pages compare with the right things, and keep their spacing in Home
