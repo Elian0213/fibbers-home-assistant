@@ -12,7 +12,7 @@ export const T = {
   line: "#333E41",
   ink: "#EDF1F1",
   ink2: "#A9B6B9",
-  muted: "#7D8B8E",
+  muted: "#8B999C",
   // brand accent — soft forest-leaf green
   accent: "#74B98A",
   accentSoft: "rgba(116,185,138,.10)", // green wash used by the nav bar

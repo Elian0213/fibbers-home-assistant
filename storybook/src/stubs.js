@@ -86,7 +86,7 @@ window.loadCardHelpers =
       }
       const el = document.createElement("div");
       el.style.cssText =
-        "color:#7d8b8e;font:12px ui-monospace,Menlo,monospace;padding:8px";
+        "color:#8b999c;font:12px ui-monospace,Menlo,monospace;padding:8px";
       el.textContent = "[stub card: " + ((cfg && cfg.type) || "") + "]";
       return el;
     },

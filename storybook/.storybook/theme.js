@@ -23,7 +23,7 @@ export default create({
   // text
   textColor: "#EDF1F1",
   textInverseColor: "#111516",
-  textMutedColor: "#7D8B8E",
+  textMutedColor: "#8B999C",
 
   // toolbar / sidebar
   barBg: "#161C1E",
