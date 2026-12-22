@@ -3,7 +3,10 @@
 All notable changes to this project are documented here. This project adheres to
 [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [2.7.0] — 2026-12-22
+
+"Why this amount?" explains the amount from the top. Pairs with fibbers-bridge
+0.13.0; everything else keeps working with 0.11.0 and up.
 
 ### Added
 
