@@ -4,6 +4,7 @@
  * ================================================================== */
 import { html, type TemplateResult } from "lit";
 import { formEditor } from "@core/editor";
+import type { ChildCards } from "@shared/child-cards";
 import { customElement, state } from "lit/decorators.js";
 
 import {
@@ -53,6 +54,9 @@ export class FibbersSheet extends InvisibleCard implements LovelaceCard {
   // Read by the body-sheet singleton off the card instance, so not `private`.
   _hass?: HomeAssistant;
 
+  // The child cards, built by the sheet layer on the first open and kept.
+  _children?: ChildCards;
+
   static getConfigElement(): LovelaceCardEditor {
     return formEditor(EDITOR_SCHEMA);
   }
@@ -85,6 +89,7 @@ export class FibbersSheet extends InvisibleCard implements LovelaceCard {
       unregisterSheet(this._config.id, this as unknown as SheetCard);
     }
     this._config = config;
+    this._children = undefined; // rebuilt from the new config on the next open
     if (this.isConnected && !this.preview)
       registerSheet(config.id, this as unknown as SheetCard);
   }
