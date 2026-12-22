@@ -1,7 +1,7 @@
 # Accessibility
 
 Fibbers aims to be fully operable by keyboard and legible to a screen reader.
-This page states what's supported as of 2.3.0; if you hit a gap, please open an
+This page states what's supported as of 2.3.1; if you hit a gap, please open an
 issue — it's treated as a bug, not a nice-to-have.
 
 ## Keyboard
@@ -73,6 +73,30 @@ focus onto the selected tab instead, which screen readers voice natively.
 - `prefers-reduced-motion: reduce` is honoured: card transitions, the sheet
   slide, the nav-bar animation, and the remote's device-page swipe are suppressed
   for users who ask for it (the swipe becomes an instant device switch).
+
+## What is tested
+
+Every story runs in Chromium with [axe](https://github.com/dequelabs/axe-core): the
+WCAG 2.0 to 2.2 A and AA rules and its best practices, contrast included, in dark, in
+light and in Dutch. The stories look like Home Assistant: its 14 px root font, and the
+`layout` a sections view sets on every card.
+
+The four finance pages are also checked at 390 and 1920 px, in English and Dutch:
+
+- the parts of a card are at least 8 px apart, and cards 16 px;
+- nothing sticks out of its card and the page doesn't scroll sideways;
+- buttons and fields are at least 44 × 44 px (a day of the week card is 43 px wide on
+  a phone);
+- text is at least 12 px.
+
+The finance windows are checked for the keyboard: the focus stays inside, Escape closes
+and gives the focus back, and the bar at the bottom covers no row. The menu bar is
+checked at 360 px: every name on one line, and room between the last card and the bar.
+
+Some stories outside finance are marked `a11yTodo`: axe reports them without failing.
+They have faded text for something unavailable (alarm, climate, collapse, light row,
+number, sheet), a switch lower than 24 px (alarm, light detail, light group, gallery)
+or small grey text (light group, editors).
 
 ## Known limitations
 

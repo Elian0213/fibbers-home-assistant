@@ -37,7 +37,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        theme: [dark, light]
+        include:
+          - { theme: dark, lang: en }
+          - { theme: light, lang: en }
+          - { theme: dark, lang: nl }
     steps:
       - uses: actions/checkout@v4
       # the stories import the built bundle
@@ -64,4 +67,5 @@ jobs:
         working-directory: storybook
         env:
           STORYBOOK_THEME: ${{ matrix.theme }}
+          STORYBOOK_LANG: ${{ matrix.lang }}
         run: npm run test-storybook

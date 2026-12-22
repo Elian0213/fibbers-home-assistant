@@ -55,9 +55,24 @@ const element = (tag, cls, children) => {
   return el;
 };
 
-/** One page, ready to show. */
-export function renderPage(name, hass = householdHass()) {
-  const sections = PAGES[name].map(([span, cards]) => {
+/** The menu every page has. */
+export const NAV = card("nav", {
+  tabs: [
+    ["Today", "sun"],
+    ["Plan", "wallet-money"],
+    ["Past", "calendar"],
+    ["Accounts", "card"],
+    ["Home", "home-2"],
+  ].map(([name, icon]) => ({
+    name,
+    icon: `solar:${icon}-bold-duotone`,
+    path: `/dashboard-finance/${name.toLowerCase()}`,
+  })),
+});
+
+/** One page, ready to show; `extra` are sections below it. */
+export function renderPage(name, { hass = householdHass(), extra = [] } = {}) {
+  const sections = [...PAGES[name], ...extra].map(([span, cards]) => {
     const section = element(
       "div",
       "section",

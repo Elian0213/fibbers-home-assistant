@@ -3,7 +3,7 @@
  * to read. */
 import { expect, waitFor } from "storybook/test";
 
-import { deepAll } from "./shows.js";
+import { deepAll, menu } from "./shows.js";
 
 const GAP = 8;
 // Between the cards of a page, and under its title.
@@ -132,4 +132,15 @@ export async function tidy({ canvasElement }) {
     faults: cards.flatMap(faults),
     scrollsSideways: page.scrollWidth > page.clientWidth,
   }).toEqual({ faults: [], scrollsSideways: false });
+}
+
+/** A play function: at the end of the page the menu is clear of the cards. */
+export async function clearsMenu({ canvasElement }) {
+  await waitFor(() => {
+    window.scrollTo(0, document.documentElement.scrollHeight);
+    const cards = deepAll(canvasElement, ".section > *").filter(visible);
+    const end = Math.max(...cards.map((c) => c.getBoundingClientRect().bottom));
+    const bar = menu().querySelector(".bar");
+    expect(bar.getBoundingClientRect().top - end).toBeGreaterThanOrEqual(16);
+  });
 }

@@ -1,4 +1,4 @@
-import { expect, waitFor } from "storybook/test";
+import { expect, userEvent, waitFor } from "storybook/test";
 
 import {
   ACCOUNTS,
@@ -139,5 +139,34 @@ export const LongList = story(CARD, {
     }
     await expect(inWindow(".sticky")).toHaveLength(0);
     await shows("−€12,345.67")({ canvasElement: document.body });
+  },
+});
+
+/** The bar closes off the bottom, the title stands above the content. */
+export const Edges = story(CARD, {
+  hass: manyPayments,
+  play: async (ctx) => {
+    const { dialog } = await openPayments(ctx, "Robin");
+    const [body] = inWindow(".body");
+    const [bar] = inWindow(".sticky");
+    const box = (el) => el.getBoundingClientRect();
+    // No strip of the next row under the bar.
+    await expect(box(bar).bottom).toBeGreaterThanOrEqual(
+      box(body).bottom - 0.5,
+    );
+
+    const [title] = inWindow(".head .text-ink");
+    const [heading] = inWindow("section h3");
+    await expect(box(title).left).toBe(box(heading).left);
+
+    const [close] = inWindow(".head button");
+    await expect([box(close).width, box(close).height]).toEqual([44, 44]);
+
+    // The focus is on the dialog, without a ring around the whole window.
+    await userEvent.keyboard("{Shift}");
+    dialog.focus();
+    await expect(getComputedStyle(dialog).outlineStyle).toBe("none");
+    close.focus();
+    await expect(getComputedStyle(close).outlineStyle).toBe("solid");
   },
 });

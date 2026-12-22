@@ -1,3 +1,6 @@
+import { expect, waitFor } from "storybook/test";
+
+import { menu } from "../src/shows.js";
 import { story } from "../src/story.js";
 
 export default {
@@ -79,3 +82,63 @@ export const GlobalTheme = story({ ...NAV, theme: "fibbers-global" });
  * media players, climate, lights and numeric sensors (24h history); other domains
  * fall through to HA's dialog. */
 export const MoreInfoModals = story({ ...NAV, more_info: true });
+
+const FINANCE_ICONS = ["sun", "wallet-money", "calendar", "card", "home-2"];
+
+/** Five tabs at 360 px: every name readable, on one line, inside its tab. */
+const fiveNames = (names) => ({
+  ...story({
+    type: "custom:fibbers-nav",
+    tabs: names.map((name, i) => ({
+      name,
+      icon: `solar:${FINANCE_ICONS[i]}-bold-duotone`,
+      path: `/finance/${i}`,
+    })),
+  }),
+  parameters: {
+    viewport: {
+      options: {
+        small: { name: "360 px", styles: { width: "360px", height: "740px" } },
+      },
+    },
+  },
+  globals: { viewport: { value: "small" } },
+  play: async () => {
+    let labels;
+    await waitFor(() => {
+      labels = [...menu().querySelectorAll(".tabc > span")];
+      expect(labels).toHaveLength(names.length);
+    });
+    const wrong = labels.filter((label) => {
+      const text = document.createRange();
+      text.selectNodeContents(label);
+      const box = text.getBoundingClientRect();
+      const tab = label.closest("button").getBoundingClientRect();
+      return (
+        parseFloat(getComputedStyle(label).fontSize) < 12 ||
+        text.getClientRects().length > 1 ||
+        box.left < tab.left ||
+        box.right > tab.right
+      );
+    });
+    await expect(wrong.map((label) => label.textContent)).toEqual([]);
+  },
+});
+
+/** The finance pages in English. */
+export const FinanceNames = fiveNames([
+  "Today",
+  "Plan",
+  "Past",
+  "Accounts",
+  "Home",
+]);
+
+/** And in Dutch, with the longest name. */
+export const FinanceNamesDutch = fiveNames([
+  "Vandaag",
+  "Plan",
+  "Verleden",
+  "Rekeningen",
+  "Thuis",
+]);

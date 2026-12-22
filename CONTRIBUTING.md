@@ -27,6 +27,7 @@ bun run build         # src/ -> dist/fibbers.js
 bun run watch         # rebuild on change (unminified, with a source map)
 bun run check         # prettier + typecheck + eslint + unit tests + build + icon/i18n guards + parse
 bun run test:stories  # every story as a browser test + an axe a11y pass
+                      # (STORYBOOK_THEME=light, STORYBOOK_LANG=nl)
 bun run storybook     # Storybook on :6009 with live rebuild
 ```
 

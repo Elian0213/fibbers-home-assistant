@@ -88,3 +88,8 @@ export async function closeDialog() {
   deepAll(document.body, "[role=dialog] button")[0].click();
   await wentBack;
 }
+
+/** The shadow root of the menu bar, which hangs in the body. */
+export const menu = () =>
+  document.querySelector("#fibbers-nav")?.shadowRoot ??
+  document.createDocumentFragment();
