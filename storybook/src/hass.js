@@ -1,6 +1,8 @@
 /* A stubbed `hass` for the stories. `makeHass` takes flags so stories can show
  * lit / offline / low-battery / all-clear states. */
 
+import addFinance from "./finance.js";
+
 const NOW = "2026-08-31T15:00:00+00:00";
 
 // Self-contained SVG "cover art" (data URIs) so the remote's header badge + speaker
@@ -220,9 +222,30 @@ export function makeHass(flags = {}) {
     friendly_name: "Keuken spots",
     entity_id: ["light.spot_1", "light.spot_2", "light.spot_3"],
   });
-  add("light.spot_1", "on", { friendly_name: "Spot 1", brightness: 191 });
-  add("light.spot_2", "on", { friendly_name: "Spot 2", brightness: 191 });
-  add("light.spot_3", "on", { friendly_name: "Spot 3", brightness: 191 });
+  add("light.spot_1", "on", {
+    friendly_name: "Spot 1",
+    brightness: 191,
+    color_mode: "color_temp",
+    color_temp_kelvin: 2700,
+    rgb_color: [255, 167, 87],
+    supported_color_modes: ["color_temp"],
+  });
+  add("light.spot_2", "on", {
+    friendly_name: "Spot 2",
+    brightness: 191,
+    color_mode: "color_temp",
+    color_temp_kelvin: 2700,
+    rgb_color: [255, 167, 87],
+    supported_color_modes: ["color_temp"],
+  });
+  add("light.spot_3", "on", {
+    friendly_name: "Spot 3",
+    brightness: 191,
+    color_mode: "color_temp",
+    color_temp_kelvin: 2700,
+    rgb_color: [255, 167, 87],
+    supported_color_modes: ["color_temp"],
+  });
   add("light.hal_lampen", "off", {
     friendly_name: "Hal",
     entity_id: ["light.hal_1", "light.hal_2"],
@@ -241,6 +264,11 @@ export function makeHass(flags = {}) {
     friendly_name: "Temperatuur woonkamer",
     unit_of_measurement: "°C",
     device_class: "temperature",
+  });
+  add("sensor.woonkamer_luchtvochtigheid", "54", {
+    friendly_name: "Luchtvochtigheid woonkamer",
+    unit_of_measurement: "%",
+    device_class: "humidity",
   });
   add("sensor.hue_motion_sensor_1_battery", f.battLow ? "8" : "92", {
     friendly_name: "Batterij bewegingssensor",
@@ -272,8 +300,8 @@ export function makeHass(flags = {}) {
   add("scene.nacht", "2026-08-31T01:15:00+00:00", { friendly_name: "Nacht" });
 
   // presence
-  add("person.elian", f.home ? "home" : "not_home", { friendly_name: "Elian" });
-  add("person.chelsea", "not_home", { friendly_name: "Chelsea" });
+  add("person.sam", f.home ? "home" : "not_home", { friendly_name: "Sam" });
+  add("person.alex", "not_home", { friendly_name: "Alex" });
 
   // backup (last run + next scheduled)
   add("sensor.backup_last", "2026-08-31T02:55:00+00:00", {
@@ -755,6 +783,20 @@ export function makeHass(flags = {}) {
     supported_color_modes: ["color_temp"],
   });
 
+  addFinance(add);
+
+  // fibbers-bridge's Apple TV touch commands.
+  const sendMessagePromise = async (msg) => {
+    if (msg && msg.type === "fibbers_bridge/atv_touch") {
+      const rec = { mode: msg.mode, x: msg.x, y: msg.y };
+      console.log("[ws] fibbers_bridge/atv_touch", rec);
+      if (typeof window !== "undefined")
+        (window.__fibbersNativeTouch ||= []).push(rec);
+      return { ok: true };
+    }
+    return {};
+  };
+
   return {
     states: S,
     language: "nl",
@@ -785,9 +827,8 @@ export function makeHass(flags = {}) {
       "media_player.appletv": { device_id: "atv_device" },
       "media_player.appletv_netflix": { device_id: "atv_device" },
     },
-    // Fibbers Bridge backend present (`bridge: true`) → advertise the ws command so
-    // the touchpad picks the native-touch transport; absent → the card degrades to
-    // the seek-scrub / inert fallback (no `services.fibbers_bridge`).
+    // Fibbers Bridge backend present → advertise its ws commands so cards pick the
+    // bridge path; absent → they degrade (no `services.fibbers_bridge`).
     ...(f.bridge
       ? {
           services: {
@@ -804,20 +845,7 @@ export function makeHass(flags = {}) {
           cb({ forecast: synthForecast(msg.forecast_type === "hourly") });
         return Promise.resolve(() => {});
       },
-      ...(f.bridge
-        ? {
-            sendMessagePromise: async (msg) => {
-              if (msg && msg.type === "fibbers_bridge/atv_touch") {
-                const rec = { mode: msg.mode, x: msg.x, y: msg.y };
-                console.log("[ws] fibbers_bridge/atv_touch", rec);
-                if (typeof window !== "undefined")
-                  (window.__fibbersNativeTouch ||= []).push(rec);
-                return { ok: true };
-              }
-              return {};
-            },
-          }
-        : {}),
+      ...(f.bridge ? { sendMessagePromise } : {}),
     },
     localize: (k) => k,
     // A minimal stand-in for HA's own localiser, enough for the stories to show
@@ -843,7 +871,7 @@ export function makeHass(flags = {}) {
       return st.state;
     },
     themes: { darkMode: true },
-    user: { name: "Elian", is_admin: true },
+    user: { name: "Sam", is_admin: true },
   };
 }
 
@@ -854,4 +882,4 @@ export const HASS_ALL_CLEAR = makeHass({
   battLow: false,
 });
 export const HASS_BATT_LOW = makeHass({ battLow: true });
-export const HASS_HOME = makeHass({ home: true }); // Elian thuis
+export const HASS_HOME = makeHass({ home: true }); // someone home

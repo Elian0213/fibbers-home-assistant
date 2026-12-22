@@ -1,0 +1,1071 @@
+{
+  "today": "2031-03-03",
+  "last7": [
+    {
+      "date": "2031-02-24",
+      "spent": 91.45
+    },
+    {
+      "date": "2031-02-25",
+      "spent": 139.55
+    },
+    {
+      "date": "2031-02-26",
+      "spent": 28.75
+    },
+    {
+      "date": "2031-02-27",
+      "spent": 38.4
+    },
+    {
+      "date": "2031-02-28",
+      "spent": 46.18
+    },
+    {
+      "date": "2031-03-01",
+      "spent": 50.9
+    },
+    {
+      "date": "2031-03-02",
+      "spent": 83.3
+    }
+  ],
+  "income": {
+    "sam": 1710,
+    "robin": 1960,
+    "allowDone": 87,
+    "allowDue": 87,
+    "other": 36.5,
+    "opening": 291.35
+  },
+  "bills": [
+    {
+      "name": "Polder Water",
+      "owner": "Sam",
+      "date": "2031-02-28",
+      "amount": 31,
+      "status": "paid"
+    },
+    {
+      "name": "Blinkfone",
+      "owner": "Robin",
+      "date": "2031-03-01",
+      "amount": 24,
+      "status": "late",
+      "days": 2
+    },
+    {
+      "name": "Haven Insurance",
+      "owner": "Joint",
+      "date": "2031-03-05",
+      "amount": 118.4,
+      "status": "open"
+    },
+    {
+      "name": "Landlord Co",
+      "owner": "Joint",
+      "date": "2031-03-07",
+      "amount": 422.5,
+      "status": "open",
+      "group": "rent"
+    },
+    {
+      "name": "Landlord Co",
+      "owner": "Joint",
+      "date": "2031-03-07",
+      "amount": 422.5,
+      "status": "open",
+      "group": "rent"
+    },
+    {
+      "name": "Gridline Energy",
+      "owner": "Joint",
+      "date": "2031-03-12",
+      "amount": 96.2,
+      "status": "open"
+    },
+    {
+      "name": "Streamly",
+      "owner": "Sam",
+      "date": "2031-03-16",
+      "amount": 8.99,
+      "status": "open"
+    },
+    {
+      "name": "Example Bank",
+      "owner": "Joint",
+      "date": "2031-03-17",
+      "amount": 3.45,
+      "status": "open",
+      "group": "bank_fees"
+    },
+    {
+      "name": "Example Bank",
+      "owner": "Sam",
+      "date": "2031-03-18",
+      "amount": 2.95,
+      "status": "open",
+      "group": "bank_fees"
+    }
+  ],
+  "toPay": [
+    {
+      "name": "Blinkfone",
+      "owner": "Robin",
+      "date": "2031-03-01",
+      "amount": 24,
+      "status": "late",
+      "days": 2
+    },
+    {
+      "name": "Haven Insurance",
+      "owner": "Joint",
+      "date": "2031-03-05",
+      "amount": 118.4,
+      "status": "open"
+    },
+    {
+      "name": "Landlord Co",
+      "owner": "Joint",
+      "date": "2031-03-07",
+      "amount": 422.5,
+      "status": "open",
+      "group": "rent"
+    },
+    {
+      "name": "Landlord Co",
+      "owner": "Joint",
+      "date": "2031-03-07",
+      "amount": 422.5,
+      "status": "open",
+      "group": "rent"
+    },
+    {
+      "name": "Gridline Energy",
+      "owner": "Joint",
+      "date": "2031-03-12",
+      "amount": 96.2,
+      "status": "open"
+    },
+    {
+      "name": "Streamly",
+      "owner": "Sam",
+      "date": "2031-03-16",
+      "amount": 8.99,
+      "status": "open"
+    },
+    {
+      "name": "Example Bank",
+      "owner": "Joint",
+      "date": "2031-03-17",
+      "amount": 3.45,
+      "status": "open",
+      "group": "bank_fees"
+    },
+    {
+      "name": "Example Bank",
+      "owner": "Sam",
+      "date": "2031-03-18",
+      "amount": 2.95,
+      "status": "open",
+      "group": "bank_fees"
+    }
+  ],
+  "paid": [
+    {
+      "name": "Polder Water",
+      "owner": "Sam",
+      "date": "2031-02-28",
+      "amount": 31,
+      "status": "paid"
+    }
+  ],
+  "rent": 845,
+  "billsTotal": 1098.99,
+  "paidTotal": 31,
+  "start": "2031-02-21",
+  "end": "2031-03-20",
+  "payday": "2031-03-21",
+  "days": 18,
+  "savingsDone": 1000,
+  "savingsDue": 350,
+  "moveOn": "2031-03-07",
+  "pots": 7,
+  "spent": 927.96,
+  "usual": 90,
+  "lasts": "2031-03-11",
+  "fixed": 284.99,
+  "fixedDue": 253.99,
+  "allowance": 174,
+  "otherIn": 327.85,
+  "totalIn": 4171.85,
+  "savings": 1350,
+  "totalOut": 3414.95,
+  "left": 756.9,
+  "perDay": 42.05,
+  "goal": {
+    "saved": 7450,
+    "amount": 12000,
+    "date": "2031-09-30",
+    "per": 600,
+    "count": 7,
+    "first": "2031-03-21",
+    "last": "2031-09-19",
+    "short": 1167
+  },
+  "next": {
+    "start": "2031-03-21",
+    "days": 31,
+    "income": 3844,
+    "bills": 1129.99,
+    "savings": 600,
+    "free": 2114.01
+  },
+  "accounts": [
+    [
+      "Joint",
+      1412.3,
+      "CACC"
+    ],
+    [
+      "Sam",
+      236.15,
+      "CACC"
+    ],
+    [
+      "Robin",
+      470.44,
+      "CACC"
+    ]
+  ],
+  "whatif": {
+    "per": 60,
+    "end": 13409
+  },
+  "max": 1106.9,
+  "months": [
+    "2030-03",
+    "2030-04",
+    "2030-05",
+    "2030-06",
+    "2030-07",
+    "2030-08",
+    "2030-09",
+    "2030-10",
+    "2030-11",
+    "2030-12",
+    "2031-01",
+    "2031-02",
+    "2031-03"
+  ],
+  "cats": [
+    {
+      "name": "Groceries",
+      "v": [
+        410,
+        370,
+        452,
+        595,
+        441,
+        537,
+        246,
+        303,
+        443,
+        623,
+        234,
+        485.92,
+        84.6
+      ],
+      "usual": 428.33,
+      "flags": [
+        "normal",
+        "normal",
+        "normal",
+        "above",
+        "normal",
+        "above",
+        "below",
+        "below",
+        "normal",
+        "above",
+        "below",
+        "normal",
+        null
+      ]
+    },
+    {
+      "name": "Rent",
+      "v": [
+        845,
+        845,
+        845,
+        845,
+        845,
+        845,
+        845,
+        845,
+        845,
+        845,
+        845,
+        845,
+        0
+      ],
+      "usual": 845,
+      "flags": [
+        "normal",
+        "normal",
+        "normal",
+        "normal",
+        "normal",
+        "normal",
+        "normal",
+        "normal",
+        "normal",
+        "normal",
+        "normal",
+        "normal",
+        null
+      ]
+    },
+    {
+      "name": "Utilities",
+      "v": [
+        136,
+        172,
+        151,
+        200,
+        179,
+        148,
+        85,
+        194,
+        152,
+        166,
+        96,
+        151.1,
+        24
+      ],
+      "usual": 152.51,
+      "flags": [
+        "normal",
+        "normal",
+        "normal",
+        "above",
+        "normal",
+        "normal",
+        "below",
+        "above",
+        "normal",
+        "normal",
+        "below",
+        "normal",
+        null
+      ]
+    },
+    {
+      "name": "Shopping",
+      "v": [
+        165,
+        154,
+        220,
+        239,
+        137,
+        173,
+        99,
+        152,
+        204,
+        251,
+        95,
+        263.85,
+        0
+      ],
+      "usual": 179.4,
+      "flags": [
+        "normal",
+        "normal",
+        "normal",
+        "above",
+        "normal",
+        "normal",
+        "below",
+        "normal",
+        "normal",
+        "above",
+        "below",
+        "above",
+        null
+      ]
+    },
+    {
+      "name": "Transport",
+      "v": [
+        147,
+        136,
+        131,
+        244,
+        157,
+        130,
+        91,
+        140,
+        138,
+        279,
+        87,
+        132.25,
+        18.4
+      ],
+      "usual": 151.02,
+      "flags": [
+        "normal",
+        "normal",
+        "normal",
+        "above",
+        "normal",
+        "normal",
+        "below",
+        "normal",
+        "normal",
+        "above",
+        "below",
+        "normal",
+        null
+      ]
+    },
+    {
+      "name": "Eating out",
+      "v": [
+        110,
+        124,
+        120,
+        164,
+        173,
+        118,
+        52,
+        124,
+        122,
+        165,
+        88,
+        171.35,
+        31.2
+      ],
+      "usual": 127.61,
+      "flags": [
+        "normal",
+        "normal",
+        "normal",
+        "above",
+        "above",
+        "normal",
+        "below",
+        "normal",
+        "normal",
+        "above",
+        "below",
+        "above",
+        null
+      ]
+    },
+    {
+      "name": "Hobbies",
+      "v": [
+        72,
+        52,
+        77,
+        104,
+        74,
+        86,
+        43,
+        67,
+        80,
+        109,
+        43,
+        44.9,
+        0
+      ],
+      "usual": 70.99,
+      "flags": [
+        "normal",
+        "below",
+        "normal",
+        "above",
+        "normal",
+        "normal",
+        "below",
+        "normal",
+        "normal",
+        "above",
+        "below",
+        "below",
+        null
+      ]
+    },
+    {
+      "name": "Other",
+      "v": [
+        73,
+        59,
+        58,
+        96,
+        68,
+        59,
+        48,
+        61,
+        46,
+        97,
+        38,
+        57.8,
+        0
+      ],
+      "usual": 63.4,
+      "flags": [
+        "normal",
+        "normal",
+        "normal",
+        "above",
+        "normal",
+        "normal",
+        "normal",
+        "normal",
+        "below",
+        "above",
+        "below",
+        "normal",
+        null
+      ]
+    }
+  ],
+  "total": {
+    "name": "total",
+    "v": [
+      1958,
+      1912,
+      2054,
+      2487,
+      2074,
+      2096,
+      1509,
+      1886,
+      2030,
+      2535,
+      1526,
+      2152.17,
+      158.2
+    ],
+    "usual": 2018.26,
+    "flags": [
+      "normal",
+      "normal",
+      "normal",
+      "above",
+      "normal",
+      "normal",
+      "below",
+      "normal",
+      "normal",
+      "above",
+      "below",
+      "normal",
+      null
+    ]
+  },
+  "cameIn": {
+    "name": "in",
+    "v": [
+      4104,
+      3844,
+      3844,
+      3844,
+      4104,
+      3844,
+      3844,
+      3844,
+      4104,
+      3844,
+      3844,
+      3880.5,
+      0
+    ],
+    "usual": 3912.04,
+    "flags": [
+      "normal",
+      "normal",
+      "normal",
+      "normal",
+      "normal",
+      "normal",
+      "normal",
+      "normal",
+      "normal",
+      "normal",
+      "normal",
+      "normal",
+      null
+    ]
+  },
+  "savedIn": [
+    300,
+    450,
+    400,
+    300,
+    0,
+    300,
+    400,
+    300,
+    500,
+    650,
+    250,
+    1000,
+    0
+  ],
+  "savedOut": [
+    0,
+    0,
+    400,
+    0,
+    200,
+    0,
+    0,
+    0,
+    0,
+    200,
+    0,
+    0,
+    0
+  ],
+  "savedLine": {
+    "name": "saved",
+    "v": [
+      300,
+      450,
+      0,
+      300,
+      -200,
+      300,
+      400,
+      300,
+      500,
+      450,
+      250,
+      1000,
+      0
+    ],
+    "usual": 337.5,
+    "flags": [
+      "normal",
+      "above",
+      "below",
+      "normal",
+      "below",
+      "normal",
+      "normal",
+      "normal",
+      "above",
+      "above",
+      "below",
+      "above",
+      null
+    ]
+  },
+  "febi": 11,
+  "sources": [
+    [
+      "Northwind Ltd",
+      "2031-02-28",
+      "Robin",
+      [
+        1960
+      ]
+    ],
+    [
+      "Harbor Café",
+      "2031-02-21",
+      "Sam",
+      [
+        1710
+      ]
+    ],
+    [
+      "Tax Office",
+      "2031-02-20",
+      "Sam, Robin",
+      [
+        87,
+        87
+      ]
+    ],
+    [
+      "Riverside Thrift",
+      "2031-02-26",
+      "Joint",
+      [
+        36.5
+      ]
+    ]
+  ],
+  "shops": [
+    [
+      "Noodle Bar",
+      5,
+      78.2
+    ],
+    [
+      "Pizza Planet",
+      3,
+      52.65
+    ],
+    [
+      "Taco Stand",
+      2,
+      40.5
+    ]
+  ],
+  "pay": [
+    {
+      "d": "2031-02-28",
+      "title": "Northwind Ltd",
+      "cat": null,
+      "acc": "Robin",
+      "amt": 1960,
+      "kind": "income"
+    },
+    {
+      "d": "2031-02-28",
+      "title": "Polder Water",
+      "cat": "Utilities",
+      "acc": "Sam",
+      "amt": -31,
+      "kind": "expense"
+    },
+    {
+      "d": "2031-02-28",
+      "title": "Fresh Corner",
+      "cat": "Groceries",
+      "acc": "Joint",
+      "amt": -46.18,
+      "kind": "expense"
+    },
+    {
+      "d": "2031-02-27",
+      "title": "Noodle Bar",
+      "cat": "Eating out",
+      "acc": "Sam",
+      "amt": -18.4,
+      "kind": "expense"
+    },
+    {
+      "d": "2031-02-27",
+      "title": "Metro Card",
+      "cat": "Transport",
+      "acc": "Robin",
+      "amt": -20,
+      "kind": "expense"
+    },
+    {
+      "d": "2031-02-26",
+      "title": "To Trip pot",
+      "cat": null,
+      "acc": "Joint",
+      "amt": -1000,
+      "kind": "transfer"
+    },
+    {
+      "d": "2031-02-26",
+      "title": "Riverside Thrift",
+      "cat": null,
+      "acc": "Joint",
+      "amt": 36.5,
+      "kind": "income"
+    },
+    {
+      "d": "2031-02-26",
+      "title": "Daily Basket",
+      "cat": "Groceries",
+      "acc": "Joint",
+      "amt": -28.75,
+      "kind": "expense"
+    },
+    {
+      "d": "2031-02-25",
+      "title": "Gadget Hub",
+      "cat": "Shopping",
+      "acc": "Robin",
+      "amt": -129.95,
+      "kind": "expense"
+    },
+    {
+      "d": "2031-02-25",
+      "title": "Corner Kiosk",
+      "cat": null,
+      "acc": "Sam",
+      "amt": -9.6,
+      "kind": "expense"
+    },
+    {
+      "d": "2031-02-24",
+      "title": "Pizza Planet",
+      "cat": "Eating out",
+      "acc": "Joint",
+      "amt": -21.3,
+      "kind": "expense"
+    },
+    {
+      "d": "2031-02-24",
+      "title": "Fuel Stop",
+      "cat": "Transport",
+      "acc": "Sam",
+      "amt": -52.25,
+      "kind": "expense"
+    },
+    {
+      "d": "2031-02-24",
+      "title": "Bookworm",
+      "cat": "Shopping",
+      "acc": "Sam",
+      "amt": -17.9,
+      "kind": "expense"
+    },
+    {
+      "d": "2031-02-23",
+      "title": "Fresh Corner",
+      "cat": "Groceries",
+      "acc": "Joint",
+      "amt": -61.4,
+      "kind": "expense"
+    },
+    {
+      "d": "2031-02-23",
+      "title": "Climb Hall",
+      "cat": "Hobbies",
+      "acc": "Robin",
+      "amt": -22.45,
+      "kind": "expense"
+    },
+    {
+      "d": "2031-02-22",
+      "title": "Gadget Hub",
+      "cat": null,
+      "acc": "Robin",
+      "amt": 24.95,
+      "kind": "reimbursement"
+    },
+    {
+      "d": "2031-02-22",
+      "title": "Taco Stand",
+      "cat": "Eating out",
+      "acc": "Robin",
+      "amt": -19.8,
+      "kind": "expense"
+    },
+    {
+      "d": "2031-02-22",
+      "title": "Market Stall",
+      "cat": null,
+      "acc": "Joint",
+      "amt": -12.5,
+      "kind": "expense"
+    },
+    {
+      "d": "2031-02-21",
+      "title": "Harbor Café",
+      "cat": null,
+      "acc": "Sam",
+      "amt": 1710,
+      "kind": "income"
+    },
+    {
+      "d": "2031-02-21",
+      "title": "Daily Basket",
+      "cat": "Groceries",
+      "acc": "Joint",
+      "amt": -33.05,
+      "kind": "expense"
+    },
+    {
+      "d": "2031-02-21",
+      "title": "Noodle Bar",
+      "cat": "Eating out",
+      "acc": "Robin",
+      "amt": -14.2,
+      "kind": "expense"
+    },
+    {
+      "d": "2031-02-20",
+      "title": "Tax Office",
+      "cat": null,
+      "acc": "Sam",
+      "amt": 87,
+      "kind": "income"
+    },
+    {
+      "d": "2031-02-20",
+      "title": "Tax Office",
+      "cat": null,
+      "acc": "Robin",
+      "amt": 87,
+      "kind": "income"
+    },
+    {
+      "d": "2031-02-20",
+      "title": "Fresh Corner",
+      "cat": "Groceries",
+      "acc": "Joint",
+      "amt": -38.6,
+      "kind": "expense"
+    },
+    {
+      "d": "2031-02-19",
+      "title": "Metro Card",
+      "cat": "Transport",
+      "acc": "Sam",
+      "amt": -20,
+      "kind": "expense"
+    }
+  ],
+  "latest": [
+    {
+      "d": "2031-03-02",
+      "title": "Fresh Corner",
+      "cat": "Groceries",
+      "acc": "Joint",
+      "amt": -52.1,
+      "kind": "expense"
+    },
+    {
+      "d": "2031-03-02",
+      "title": "Noodle Bar",
+      "cat": "Eating out",
+      "acc": "Sam",
+      "amt": -31.2,
+      "kind": "expense"
+    },
+    {
+      "d": "2031-03-01",
+      "title": "Daily Basket",
+      "cat": "Groceries",
+      "acc": "Joint",
+      "amt": -32.5,
+      "kind": "expense"
+    },
+    {
+      "d": "2031-03-01",
+      "title": "Metro Card",
+      "cat": "Transport",
+      "acc": "Robin",
+      "amt": -18.4,
+      "kind": "expense"
+    },
+    {
+      "d": "2031-03-01",
+      "title": "Gridline Energy",
+      "cat": "Utilities",
+      "acc": "Joint",
+      "amt": -24,
+      "kind": "expense"
+    },
+    {
+      "d": "2031-02-28",
+      "title": "Northwind Ltd",
+      "cat": null,
+      "acc": "Robin",
+      "amt": 1960,
+      "kind": "income"
+    },
+    {
+      "d": "2031-02-28",
+      "title": "Polder Water",
+      "cat": "Utilities",
+      "acc": "Sam",
+      "amt": -31,
+      "kind": "expense"
+    },
+    {
+      "d": "2031-02-28",
+      "title": "Fresh Corner",
+      "cat": "Groceries",
+      "acc": "Joint",
+      "amt": -46.18,
+      "kind": "expense"
+    }
+  ],
+  "robin": [
+    {
+      "d": "2031-02-28",
+      "title": "Northwind Ltd",
+      "cat": null,
+      "acc": "Robin",
+      "amt": 1960,
+      "kind": "income"
+    },
+    {
+      "d": "2031-02-27",
+      "title": "Metro Card",
+      "cat": "Transport",
+      "acc": "Robin",
+      "amt": -20,
+      "kind": "expense"
+    },
+    {
+      "d": "2031-02-25",
+      "title": "Gadget Hub",
+      "cat": "Shopping",
+      "acc": "Robin",
+      "amt": -129.95,
+      "kind": "expense"
+    },
+    {
+      "d": "2031-02-23",
+      "title": "Climb Hall",
+      "cat": "Hobbies",
+      "acc": "Robin",
+      "amt": -22.45,
+      "kind": "expense"
+    },
+    {
+      "d": "2031-02-22",
+      "title": "Gadget Hub",
+      "cat": null,
+      "acc": "Robin",
+      "amt": 24.95,
+      "kind": "reimbursement"
+    },
+    {
+      "d": "2031-02-22",
+      "title": "Taco Stand",
+      "cat": "Eating out",
+      "acc": "Robin",
+      "amt": -19.8,
+      "kind": "expense"
+    },
+    {
+      "d": "2031-02-21",
+      "title": "Noodle Bar",
+      "cat": "Eating out",
+      "acc": "Robin",
+      "amt": -14.2,
+      "kind": "expense"
+    },
+    {
+      "d": "2031-02-20",
+      "title": "Tax Office",
+      "cat": null,
+      "acc": "Robin",
+      "amt": 87,
+      "kind": "income"
+    }
+  ],
+  "ask": [
+    [
+      "Corner Kiosk",
+      38.4,
+      4
+    ],
+    [
+      "Market Stall",
+      25,
+      2
+    ],
+    [
+      "Webshop 24",
+      19.95,
+      1
+    ]
+  ]
+}

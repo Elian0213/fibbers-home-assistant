@@ -1,0 +1,30 @@
+/* A page as Home Assistant's sections view lays it out: one column, or three
+ * from 900 px. */
+.page {
+  padding: 12px;
+}
+.cols,
+.sec {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+}
+.cols {
+  align-items: start;
+}
+@media (min-width: 900px) {
+  .page {
+    width: 1564px;
+    margin: 0 auto;
+    padding: 80px 0 86px;
+  }
+  .cols {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px 32px;
+  }
+  .sec {
+    grid-column: span var(--span, 1);
+    gap: 24px;
+  }
+}
