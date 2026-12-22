@@ -51,9 +51,18 @@ export function search(txs: TxItem[], query: string): TxItem[] {
 
 const when = (tx: TxItem): string => `${tx.date} ${tx.time ?? ""}`;
 
-/** Several accounts' payments as one list, newest first. */
-export const newestFirst = (lists: TxItem[][]): TxItem[] =>
-  lists.flat().sort((a, b) => when(b).localeCompare(when(a)));
+/**
+ * Several lists of payments as one, newest first. An account linked through
+ * two banks sends its payments twice, with the same id: each shows once.
+ */
+export const newestFirst = (lists: TxItem[][]): TxItem[] => [
+  ...new Map(
+    lists
+      .flat()
+      .sort((a, b) => when(b).localeCompare(when(a)))
+      .map((tx) => [`${tx.account} ${tx.id}`, tx]),
+  ).values(),
+];
 
 /** Whether a payment is the first of its day in a newest-first list. */
 export const firstOfDay = (txs: TxItem[], i: number): boolean =>

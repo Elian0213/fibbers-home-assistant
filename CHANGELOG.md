@@ -34,6 +34,7 @@ answering one question in words before numbers. Pairs with fibbers-bridge
   (month-strip), `bank-breakdown` (category-list).
 - `fibbers-accounts` shows the balances and the savings; the payments moved to
   `fibbers-transactions` and the payments dialog.
+- Payments of an account linked through two banks show once in the lists.
 - Finance cards fill the section they are in; a page gets its layout from its
   sections.
 

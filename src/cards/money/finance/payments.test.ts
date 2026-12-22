@@ -122,3 +122,18 @@ describe("changing a category", () => {
     });
   });
 });
+
+describe("newestFirst", () => {
+  test("an account linked through two banks shows each payment once", () => {
+    const a = tx({ id: "a" });
+    const list = newestFirst([[a, tx({ id: "b" })], [{ ...a }]]);
+    expect(list.map((x) => x.id)).toEqual(["a", "b"]);
+  });
+
+  test("equal payments with their own id both stay", () => {
+    const rent = { date: "2031-02-05", amount: -400, title: "Rent" };
+    expect(
+      newestFirst([[tx({ id: "a", ...rent }), tx({ id: "b", ...rent })]]),
+    ).toHaveLength(2);
+  });
+});
