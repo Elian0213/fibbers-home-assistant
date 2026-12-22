@@ -95,3 +95,21 @@ Helpers for `input_number` / `input_select` / `input_boolean` / `input_datetime`
 <td></td>
 </tr>
 </table>
+
+## Finance
+
+The four finance pages with an invented household; the cards and windows are in
+[finance.md](finance.md).
+
+<table>
+<tr>
+<td width="33%" align="center"><img src="images/finance/today.png" width="240" alt="The Today page"><br><sub>Today</sub></td>
+<td width="33%" align="center"><img src="images/finance/plan.png" width="240" alt="The Plan page"><br><sub>Plan</sub></td>
+<td width="33%" align="center"><img src="images/finance/past.png" width="240" alt="The Past page"><br><sub>Past</sub></td>
+</tr>
+<tr>
+<td width="33%" align="center"><img src="images/finance/accounts.png" width="240" alt="The Accounts page"><br><sub>Accounts</sub></td>
+<td width="33%" align="center"><img src="images/cards/agreements.png" width="240" alt="fibbers-agreements"><br><code>fibbers-agreements</code><br><sub>agreements</sub></td>
+<td width="33%" align="center"><img src="images/cards/expense.png" width="240" alt="fibbers-expense"><br><code>fibbers-expense</code><br><sub>keypad sheet</sub></td>
+</tr>
+</table>

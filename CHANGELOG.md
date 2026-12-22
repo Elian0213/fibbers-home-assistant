@@ -3,6 +3,77 @@
 All notable changes to this project are documented here. This project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [2.3.0] — 2026-12-22
+
+Finance in four pages, a design pass over the room, light and remote cards, and a
+visual editor for every card. The finance cards need fibbers-bridge 0.9.0; update
+the bridge first.
+
+### Added
+
+- **Finance** — the pages Today, Plan, Past and Accounts. A page shows numbers, and
+  every amount, day, bill and category opens a window with the detail. The cards
+  and windows are in [docs/finance.md](docs/finance.md), the views in the
+  [README](README.md#finance).
+  - Today: `fibbers-finance-title`, `fibbers-today`, `fibbers-insights`,
+    `fibbers-week`, `fibbers-money-flow`, `fibbers-goal`, `fibbers-next-steps`.
+  - Plan: `fibbers-transfer-plan`, `fibbers-period-math`, `fibbers-what-if`,
+    `fibbers-bills`, `fibbers-income`.
+  - Past: `fibbers-month-strip`, `fibbers-month-summary`, `fibbers-standouts`,
+    `fibbers-category-list`.
+  - Accounts: `fibbers-accounts`, `fibbers-transactions`, `fibbers-questions`,
+    `fibbers-bank-status`.
+  - Calculate a spend: what buying something does to the rest of the pay period.
+  - Choose how much to save this period, with what that leaves.
+- **`fibbers-agreements`** and **`fibbers-expense`** — money agreements and a keypad
+  for cash expenses, from the helpers in `packages/finance.yaml`.
+- **`fibbers-collapse`** — a titled card with a one-line summary that opens to show
+  other cards, and remembers whether it was open.
+- **Room** — a 44px power key for the whole room, the average brightness as a
+  bar along the bottom edge, and an optional climate chip
+  (`temperature_entity`, `humidity_entity`).
+- **Light group** — a 44px master bar with the icon and level inside it, a tick
+  per lamp at its own level and the spread on the right; hold the bar for the
+  lamps.
+- **Remote** — a now-playing strip (artwork, title, episode, time, progress; tap
+  for more-info), a neutral 60px power key, loose transport keys with a larger
+  play/pause, and source tiles (picture, icon or letter) ending in "Alle N".
+- **Light detail** — the brightness bar is filled in the lamp's colour, the
+  header icon glows in it, a legend under the wheel, and shared favourites
+  (`favourites_entity`, else `input_text.fibbers_light_favourites`, else this
+  browser) replace the fixed swatches. In a room: a "Hele kamer" bar, named
+  markers on the wheel (linked lamps share one), a lamp list, a bar for the
+  selected lamp, "Alles deze kleur" and "Bewaar als scène"; two columns from
+  700px.
+- **Visual editors** for sheet, alert, chips, scene, entities, sysmon, scheduler,
+  alarm, remote and light-detail — every card can now be set up from the GUI.
+
+### Changed
+
+- Offline rooms and light groups no longer fade out (contrast dropped below
+  3:1); they say so with a badge or red text instead.
+- Touch targets in the remote are at least 44px with a mouse too (were 38px).
+- Cards don't change the URL, open sheets or start navigation while shown in
+  Home Assistant's dashboard editor; the nav and sheet previews follow the HA
+  theme.
+- The remote reads a device's integration from `hass.entities` instead of a
+  WebSocket call per device, and cards charting the same entity share one
+  history query.
+- Sheets and dialogs: a larger title and close button, the scrollbar at the edge,
+  and a long one scrolls with the keyboard.
+- Muted text on dark, and amber, red and blue on light, are a little stronger, so
+  text on them has enough contrast. The story tests check contrast, in both themes.
+
+### Fixed
+
+- `fibbers-nav` and `fibbers-sheet` hide only their own card, not every card in
+  their section.
+- **Weather** — changing the card config without changing the entity no longer
+  blanks the forecast until Home Assistant pushes again; card and sheet share one
+  forecast subscription.
+- **Build** — `gen-tw` runs the pinned Tailwind CLI instead of whatever `bunx`
+  downloads, so `dist` stays reproducible.
+
 ## [2.2.0] — 2026-10-11
 
 The power button wakes the Apple TV the way the iOS remote does, and the touchpad

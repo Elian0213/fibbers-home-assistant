@@ -1,0 +1,166 @@
+# Finance
+
+Four pages, **Today**, **Plan**, **Past** and **Accounts**, with the household's
+money from [fibbers-bridge](https://github.com/Elian0213/fibbers-bridge) 0.9.
+The [README](../README.md#finance) has the YAML of each page.
+
+A page shows numbers: short titles, amounts and bars. Every amount, day, bill and
+category opens a window with the full detail. Pages show whole euros, windows
+cents. Every figure comes from the bridge; the cards add up nothing themselves. What
+an older bridge doesn't report is left out.
+
+## Setup
+
+1. Install fibbers-bridge from HACS (custom repository, category *Integration*) and
+   restart.
+2. **Settings → Devices & services → Add integration → Fibbers Bridge → Bank**:
+   connect the bank as described in the bridge's README.
+3. Set up the household part of the bridge: the payday, the category rules, the
+   savings account and a savings goal. It provides `sensor.household_day_budget`,
+   `sensor.household_savings` and `sensor.household_money_health`.
+4. Add the four views from the [README](../README.md#finance).
+
+Some commands are admin only: payments by date, a category change, the what-if, the
+questions and reading the bank now. Another user sees that an admin is needed;
+everything else works.
+
+## The cards
+
+Every card fills the section it is in and has a loading, an empty and an error
+state. The cards of the household sensors take `entity` to read another one.
+
+**`fibbers-finance-title`** is the heading of a page, with one short fact beside it:
+the date, the days to the goal, or when the bank was last read. `page`: `today`,
+`plan`, `past` or `accounts`.
+
+### Today
+
+| Card | Shows | Opens |
+| --- | --- | --- |
+| `fibbers-today` | A ring with what is left of today's budget, and the days to payday. Amber under 60% of a usual day, red when over. | Why this amount; Calculate a spend |
+| `fibbers-insights` | The last seven days next to a usual day, what goes well and what to watch | The window behind each line; the questions open its `tap_action` |
+| `fibbers-week` | The next seven days with their budget, the usual day as a dashed line, and the income, bills, transfers and holidays | The day |
+| `fibbers-money-flow` | What is available until payday, in bills, savings and free to spend | The bills, the amount to save, why this amount |
+| `fibbers-goal` | What is saved, the goal, and whether the pace gets there | Savings in and out; with `variant: compact` its `tap_action` |
+
+`fibbers-next-steps` (two or three steps, the most money at stake first) is not on
+the page, but can be added to it.
+
+### Plan
+
+| Card | Shows | Opens |
+| --- | --- | --- |
+| `fibbers-transfer-plan` | Every transfer to savings until the goal date, and what is saved after it | The amount to save this period |
+| `fibbers-period-math` | A normal pay period: in, bills, savings, free, and per day next to a usual day | |
+| `fibbers-what-if` | Where the savings end for another daily amount. `per_day`: the amounts to offer. | |
+| `fibbers-bills` | The next five bills. Bills that belong together, such as rent in two parts, are one row. | All bills |
+| `fibbers-income` | Every salary and allowance still to come | What came in |
+
+### Past
+
+A month picked in the strip, or with the arrows, moves every Past card with the same
+`group`.
+
+| Card | Shows | Opens |
+| --- | --- | --- |
+| `fibbers-month-strip` | What was spent each month, with an arrow when it was above or below usual | |
+| `fibbers-month-summary` | What came in, was spent, was saved and is left | Its payments |
+| `fibbers-standouts` | The categories above or below usual | The category |
+| `fibbers-category-list` | Where the money went, largest first | The category; the month table; the payments |
+
+| Key | Default | |
+| --- | --- | --- |
+| `basis` | `month` | `period`: pay periods instead of calendar months |
+| `count` | `13` | months asked for, 1–13 |
+| `group` | `past` | Past cards with the same group show the same month |
+
+### Accounts
+
+`accounts` (on `fibbers-accounts`, `fibbers-transactions` and
+`fibbers-bank-status`) names the bank accounts: `[{ name, entity }]` with each
+account's balance sensor. Without it the cards take every balance sensor of the
+bridge.
+
+| Card | Shows | Opens |
+| --- | --- | --- |
+| `fibbers-accounts` | The balances and the savings. `savings`: its sensor, or `false`. | The payments of an account; savings in and out |
+| `fibbers-transactions` | The latest payments, per account or kind, with a search field. `limit`: rows, 1–25. | A payment's category; all payments |
+| `fibbers-questions` | Shops without a category, and accounts that may be your own (admin only). `count`: 1–5. | The payments behind a question |
+| `fibbers-bank-status` | When each bank was last read, the reads used today, and a button to read it now | |
+
+## The windows
+
+| Window | |
+| --- | --- |
+| Why this amount | What comes in, what goes out, what is left to spend and the days it has to last |
+| Calculate a spend | What buying something today does to the rest of the pay period. Nothing is saved. |
+| A day | What comes in and goes out that day |
+| Bills | Late, this week, next week and after that; to pay, paid or all |
+| Move to savings | How much to save this period, and what that leaves. The bridge keeps the choice until the next pay period. |
+| Savings | Every transfer in and out, per month |
+| Came in, a category | Who or where, and the last six months |
+| Payments | Every payment, with a search field and filters |
+| Change a category | For one payment, or for the shop everywhere |
+| Spending by month | One month on a phone, the table of 6 or 13 months or pay periods on a wide screen |
+
+## Queries from your own cards or scripts
+
+The cards call these websocket commands; the same names are admin-only services
+(`fibbers_bridge.bank_query`, …) for scripts and automations. The full reference is
+in the bridge's `docs/API.md`.
+
+```js
+// Groceries per store, previous pay period
+await hass.connection.sendMessagePromise({
+  type: "fibbers_bridge/bank_query",
+  range: { period: -1 },
+  categories: ["boodschappen"],
+  group_by: ["store"],
+});
+// → { range: { start, end }, total, count, rows: [{ key: { store }, total, count }] }
+```
+
+```yaml
+# Spending per week over the last 30 days, without fixed costs
+action: fibbers_bridge.bank_query
+data:
+  range: { days: 30 }
+  group_by: [week]
+  order: key
+  exclude_categories: [wonen, vaste_lasten]
+response_variable: weeks
+```
+
+`bank_preview` (`spend` or `save`: what an amount would do), `bank_budget` (period,
+goal, `per_day` what-ifs), `bank_transactions` (dates, `search`, `category`, `kind`)
+and `bank_accounts` are the ones you will want most; `src/cards/money/bank-api.ts` has the types.
+
+## Agreements and expenses by hand
+
+`fibbers-agreements` (caps, counters, a 48-hour waiting list, rules, tasks) and
+`fibbers-expense` (a keypad for a cash expense) work without the bridge, from
+helpers. Copy [`packages/finance.yaml`](../packages/finance.yaml) into your Home
+Assistant `packages/` folder (`homeassistant: packages: !include_dir_named packages`),
+restart, and fill in the helpers.
+
+```yaml
+type: custom:fibbers-agreements
+rows:
+  - { type: cap, name: Uitjes, category: uitjes }
+  - { type: counter, name: Karaoke-avond 1× per maand, entity: counter.afspraak_per_maand, max: 1 }
+  - { type: waitlist, name: Online aankopen wachten 48 uur, entity: input_text.wachtlijst }
+  - { type: rule, name: Geen nieuwe kamerplanten, category: eenmalig }
+  - { type: task, name: Oude racefiets verkopen, entity: input_boolean.afspraak_taak }
+```
+
+| Key | Default |
+| --- | --- |
+| `plan_entity` | `input_select.financieel_plan`: which set of budgets applies |
+| `payday_entity` | `input_datetime.salarisdag` (or an `input_number` 1–31); with the bridge, `sensor.bank_next_payday` wins |
+| `today_entity` | none: today's spending is summed from the transactions |
+| `categories` | the flexible categories |
+
+Budgets are `input_number.budget_<categorie>_<plan>`, with the plan in lower case and
+underscores (`Zoals nu` → `zoals_nu`). Spending is
+`sensor.uitgaven_<categorie>_periode`, with a `transactions: [{ date, amount, shop }]`
+attribute.

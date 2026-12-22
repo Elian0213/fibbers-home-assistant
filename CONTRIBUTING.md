@@ -1,49 +1,45 @@
 # Contributing to Fibbers
 
-Thanks for taking a look. This is a single Home Assistant HACS **Dashboard (plugin)**
-repository — one JS bundle that ships custom cards _and_ automatic light/dark theming for
-an app-like dashboard.
+Fibbers is a Home Assistant HACS **Dashboard (plugin)** repository: one JS bundle with the
+custom cards and the optional per-dashboard theming.
 
-## Architecture at a glance
+## Architecture
 
-- **Lit web components** — Lit is the one runtime dependency; styling is Tailwind utilities
-  compiled into a shared adopted stylesheet. Source lives in `src/` as small ES modules and is
-  bundled into a single committed IIFE at `dist/fibbers.js` by `bun build` (production Lit, no
-  minify, no polyfills).
-- **`src/` layout**: `index.ts` (the card registry) · `cards/<domain>/` (cards by domain:
-  `lights`, `media`, `climate`, `sensors`, `inputs`, `layout`) · `core/` (body-portal singletons,
-  theming, navigation) · `shared/` (widgets + helpers cards import — `ui`, `util`, `i18n`, `icon`,
-  `actions`, `tw`, `tokens`) · `generated/` (`tailwind.gen.js`, `icons.core.gen.js`) ·
-  `translations/`.
-- **Everything a user loads ships from `dist/fibbers.js`.** It's a generated artifact but is
-  committed on purpose (HACS serves it). **Edit `src/`, run `bun run build`; never hand-edit
-  the bundle.**
-- Anything that must pin to the viewport (nav bar, sheet, backdrop) renders into
-  `document.body`, because inside a Lovelace view `position: fixed` resolves against the
-  scrolling content box, not the window. Body-rendered elements are singletons with reference
-  counting so multiple card instances (one per view) never stack duplicates.
+- **Lit web components.** Lit is the runtime dependency (plus `class-variance-authority` for
+  variants); styling is Tailwind utilities compiled into a shared adopted stylesheet. Vite bundles
+  `src/` into one minified IIFE at `dist/fibbers.js`.
+- **`src/` layout**: `index.ts` (the card registry) · `cards/<domain>/` (`lights`, `media`,
+  `climate`, `sensors`, `inputs`, `layout`, `money`) · `core/` (body-portal singletons, theming, navigation, the form editor)
+  · `shared/` (widgets and helpers: `ui`, `util`, `i18n`, `icon`, `actions`, `history`, `time`,
+  `tw`, `tokens`) · `generated/` (`tailwind.gen.js`, `icons.core.gen.js`) · `translations/`.
+- **`dist/fibbers.js` is committed** because HACS serves it. Edit `src/`, run `bun run build`;
+  never hand-edit the bundle.
+- Anything that must pin to the viewport (nav bar, sheet, backdrop) renders into `document.body`,
+  because inside a Lovelace view `position: fixed` resolves against the scrolling content box, not
+  the window. These body-rendered elements are reference-counted singletons, so several card
+  instances (one per view) never stack duplicates.
 
-## Build & test
+## Build and test
 
 ```bash
 bun install
-bun run gen-icons   # only when adding icons — regenerates src/generated/icons.core.gen.js from Solar
-bun run build       # src/ -> dist/fibbers.js (IIFE)
-bun run watch       # rebuild on change
-bun run check       # prettier --check + build + parse
+bun run build         # src/ -> dist/fibbers.js
+bun run watch         # rebuild on change (unminified, with a source map)
+bun run check         # prettier + typecheck + eslint + unit tests + build + icon/i18n guards + parse
+bun run test:stories  # every story as a browser test + an axe a11y pass
+bun run storybook     # Storybook on :6009 with live rebuild
 ```
 
-There is no Home Assistant instance required to develop. **Storybook** (`cd storybook && npm i &&
-npm run storybook`) is the primary tool — every card, each state as its own story, YAML under
-**Show code**. Two standalone harnesses cover behaviour Storybook can't (they load
-`../../dist/fibbers.js` against a stubbed `hass`, no network):
+No Home Assistant instance is needed. **Storybook** is the main tool: every card against a stubbed
+`hass`, each state its own story, YAML under **Show code**. Two standalone harnesses cover what
+Storybook can't (they load `../../dist/fibbers.js` against a stubbed `hass`, no network):
 
-- **`test/fixtures/fixture.html`** — proves the nav bar pins by reproducing Lovelace's containing block
-  (a transformed ancestor), with a deliberately-naive in-tree control that _must_ fail.
-- **`test/fixtures/hatabs-fixture.html`** — asserts the six `hide_ha_tabs` acceptance criteria.
+- **`test/fixtures/fixture.html`** proves the nav bar pins by reproducing Lovelace's containing
+  block (a transformed ancestor), with a naive in-tree control that _must_ fail.
+- **`test/fixtures/hatabs-fixture.html`** asserts the six `hide_ha_tabs` acceptance criteria.
 
-CI runs prettier, the build, a **"dist is in sync with src"** check (`git diff --exit-code
-dist/fibbers.js`), and a parse check — so always `bun run build` and commit `dist/` with your
+CI runs `bun run check`, a "dist is in sync with src" check (`git diff --exit-code` on `dist/` and
+`src/generated/`) and the story tests, so always `bun run build` and commit `dist/` with your
 `src/` change.
 
 ## Design tokens
@@ -57,7 +53,7 @@ Semantics: **green** = brand / active / positive, **amber** = attention/warning 
 only), **red** = error, **blue** = info. Lit rooms/scenes glow
 `linear-gradient(145deg,#1E3427,#132016)` with a `#2E5238` border.
 
-## Home Assistant gotchas (learned the hard way)
+## Home Assistant gotchas
 
 - **`position: fixed` doesn't pin to the viewport inside a view** — render viewport-pinned
   chrome into `document.body`. This is the single most important constraint here.
@@ -81,14 +77,14 @@ real bold-duotone icon (or a non-duotone Solar style). Any `mdi:` / `hass:` icon
 ## Releasing
 
 1. Bump `version` in `package.json` (the bundle banner and `window.FIBBERS.VERSION` read it) and update `CHANGELOG.md`.
-2. `bun run check` (prettier + eslint + build + icon guard + parse), commit, push to `main` — CI +
-   HACS validation run.
-3. Tag and push: `git tag v0.4.0 && git push origin v0.4.0` (the **release** workflow also accepts a
-   bare `0.4.0` tag). It cuts a GitHub Release (what HACS reads).
+2. `bun run check`, commit, push to `main`; CI and HACS validation run.
+3. Tag and push: `git tag 2.3.0 && git push origin 2.3.0` (a `v2.3.0` tag works too). The
+   **release** workflow cuts a GitHub Release with `fibbers.js` and `icons.full.json` (what HACS
+   reads).
 4. Set the repo description + topics (required by HACS), once:
    ```bash
    gh repo edit Elian0213/fibbers-home-assistant \
-     --description "A phone-first, bottom-nav dashboard for Home Assistant: a pinned bottom bar, drag-away sheets, and 25+ self-computing cards that match your light/dark theme. One file, no card-mod, no kiosk-mode. Lit + Tailwind." \
+     --description "A phone-first, bottom-nav dashboard for Home Assistant: a pinned bottom bar, drag-away sheets, and 40+ self-computing cards that match your light/dark theme. One file, no card-mod, no kiosk-mode. Lit + Tailwind." \
      --add-topic home-assistant --add-topic lovelace --add-topic hacs --add-topic custom-card
    ```
 5. **Default HACS store** (optional, one-time, manual): open a PR adding the repo to
