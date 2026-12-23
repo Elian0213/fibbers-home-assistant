@@ -25,7 +25,13 @@ import {
 } from "./finance/goal-circle";
 import { icon } from "./finance/icons";
 import { actionButton, bigTitle } from "./finance/parts";
-import { placeLabels, ring, type Stage } from "./finance/ring";
+import {
+  placeLabels,
+  ring,
+  type Arc,
+  type Label,
+  type Stage,
+} from "./finance/ring";
 import { readSavings, savingsDialog, type Goal } from "./finance/savings";
 import { saveAmountWindow } from "./finance/windows";
 
@@ -38,8 +44,16 @@ const DAY_BUDGET = "sensor.household_day_budget";
 // than this on a phone wait behind a button.
 const MOST = 8;
 
-// The padding and the border of a narrow card.
-const EDGES = 34;
+/** When each of the `STAGES` shows; the room it gets is on the box around it. */
+const SHOWN: Record<number, string> = {
+  900: "hidden @[900px]:block",
+  358: "hidden @[358px]:block @[900px]:hidden",
+  302: "hidden @[302px]:block @[358px]:hidden",
+  284: "@[302px]:hidden",
+};
+
+// A card narrower than this has the circle, without the dates.
+const NARROWEST = 284;
 
 const SAVED = "var(--color-blue)";
 const REACHED = "var(--color-accent)";
@@ -61,18 +75,7 @@ export class FibbersSavingsCircle extends FinanceCard {
 
   @state() private _all = false;
 
-  @state() private _stage: Stage = STAGES[1][1];
-
   @query("ol") private _list?: HTMLOListElement;
-
-  private _resized = new ResizeObserver(([entry]) => {
-    const { width } = entry.contentRect;
-    const found = STAGES.find(([from]) => width >= from);
-    if (!width || !found) return;
-    const [, stage] = found;
-    const room = Math.min(stage.width, width - EDGES);
-    if (room !== this._stage.width) this._stage = { ...stage, width: room };
-  });
 
   static getStubConfig(): FinanceCardConfig {
     return { type: "custom:fibbers-savings-circle" };
@@ -80,16 +83,6 @@ export class FibbersSavingsCircle extends FinanceCard {
 
   static getConfigElement(): LovelaceCardEditor {
     return formEditor(SCHEMA);
-  }
-
-  connectedCallback(): void {
-    super.connectedCallback();
-    this._resized.observe(this);
-  }
-
-  disconnectedCallback(): void {
-    super.disconnectedCallback();
-    this._resized.disconnect();
   }
 
   /** The savings, and the day budget for the choice of this period. */
@@ -123,33 +116,67 @@ export class FibbersSavingsCircle extends FinanceCard {
 
   private _circle(balance: number, goal: Goal, parts: Slice[]): TemplateResult {
     const hl = this.hass;
-    const stage = this._stage;
     const full = balance >= goal.amount;
     const saved = Math.min(1, Math.max(0, balance / goal.amount));
     const drawn = parts.filter((p) => p.to > p.from);
-    const labels = placeLabels(
-      drawn.map((p) => ({
-        text: date(hl, p.move.date),
-        at: (p.from + p.to) / 2,
-      })),
-      stage,
-      MOST,
-    );
-    const hole = stage.size - 2 * stage.stroke - 8;
+    const arcs = [
+      { from: 0, to: saved, color: full ? REACHED : SAVED },
+      ...drawn.map((p) => ({ ...p, color: COLOR[p.kind] })),
+    ];
+    const labels = drawn.map((p) => ({
+      text: date(hl, p.move.date),
+      at: (p.from + p.to) / 2,
+    }));
     return html`<div
-      class="relative mx-auto shrink-0 @[900px]:col-start-1 @[900px]:row-span-2 @[900px]:row-start-1"
-      style="width: ${stage.width}px; height: ${stage.height}px"
+      class="relative mx-auto h-[188px] w-[250px] max-w-full shrink-0 @[302px]:h-[206px] @[302px]:w-[268px] @[358px]:h-[272px] @[358px]:w-[324px] @[900px]:col-start-1 @[900px]:row-span-2 @[900px]:row-start-1 @[900px]:h-[392px] @[900px]:w-[480px]"
+    >
+      ${STAGES.map(([from, stage]) => this._drawing(from, stage, arcs, labels))}
+      <button
+        type="button"
+        class="${cx(
+          "absolute left-1/2 top-1/2 flex size-[80px] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full border-0 bg-transparent p-0 text-ink @[302px]:size-[94px] @[358px]:size-[134px] @[900px]:size-[230px]",
+          pressable({ hover: "bright" }),
+        )}"
+        @click=${() =>
+          openFinanceDialog(
+            this,
+            "savings",
+            savingsDialog(hl, this.entityId()),
+          )}
+      >
+        <span
+          class="text-[20px] font-bold leading-[1.1] tabular-nums @[302px]:text-[22px] @[358px]:text-[29px] @[900px]:text-[42px]"
+          >${euros(hl, balance)}</span
+        >
+        <span class="text-[14px] text-ink2 @[900px]:text-[17px]"
+          >${t(hl, "money.goal.of", { goal: euros(hl, goal.amount) })}</span
+        >
+        <span class="sr-only">, ${t(hl, "money.moves.title")}</span>
+      </button>
+    </div>`;
+  }
+
+  /**
+   * The circle for one card width. Every width has its own and CSS shows the
+   * one that fits, so the first paint is right and nothing has to be measured.
+   */
+  private _drawing(
+    from: number,
+    stage: Stage,
+    arcs: Arc[],
+    labels: Label[],
+  ): TemplateResult {
+    return html`<div
+      class="${cx("absolute inset-0", SHOWN[from])}"
+      aria-hidden="true"
     >
       ${ring(
-        [
-          { from: 0, to: saved, color: full ? REACHED : SAVED },
-          ...drawn.map((p) => ({ ...p, color: COLOR[p.kind] })),
-        ],
+        arcs,
         stage,
         "absolute left-1/2 top-1/2 block -translate-x-1/2 -translate-y-1/2",
       )}
-      <div aria-hidden="true">
-        ${labels.map(
+      <div class="${from === NARROWEST ? "hidden @[284px]:block" : ""}">
+        ${placeLabels(labels, stage, MOST).map(
           (l) =>
             html`<span
               class="absolute whitespace-nowrap text-center text-[14px] leading-[20px] text-ink"
@@ -159,29 +186,6 @@ export class FibbersSavingsCircle extends FinanceCard {
             >`,
         )}
       </div>
-      <button
-        type="button"
-        class="${cx(
-          "absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full border-0 bg-transparent p-0 text-ink",
-          pressable({ hover: "bright" }),
-        )}"
-        style="width: ${hole}px; height: ${hole}px"
-        @click=${() =>
-          openFinanceDialog(
-            this,
-            "savings",
-            savingsDialog(hl, this.entityId()),
-          )}
-      >
-        <span
-          class="text-[22px] font-bold leading-[1.1] tabular-nums @[358px]:text-[29px] @[900px]:text-[42px]"
-          >${euros(hl, balance)}</span
-        >
-        <span class="text-[14px] text-ink2 @[900px]:text-[17px]"
-          >${t(hl, "money.goal.of", { goal: euros(hl, goal.amount) })}</span
-        >
-        <span class="sr-only">, ${t(hl, "money.moves.title")}</span>
-      </button>
     </div>`;
   }
 
