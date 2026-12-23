@@ -3,6 +3,23 @@
 All notable changes to this project are documented here. This project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [2.4.1] — 2026-12-23
+
+What you paid today shows before the bank has booked it. Pairs with fibbers-bridge 0.10.1;
+with 0.10.0 the cards stay as they were.
+
+### Added
+
+- `fibbers-today` counts what left the balance today, and says how much isn't booked yet
+  in place of up to when the payments are in.
+- Why this amount has a line for what is paid before today and not booked yet.
+- `fibbers-transactions` starts with a row for it, with the amount per account.
+
+### Fixed
+
+- A category called "Bills" is "Other bills" everywhere, also in the category picker and in
+  "More than usual on other bills".
+
 ## [2.4.0] — 2026-12-22
 
 A payment counts on the day it was made, not the day the bank booked it. Pairs with
