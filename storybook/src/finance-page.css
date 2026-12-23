@@ -1,6 +1,6 @@
 /* A page as Home Assistant's sections view lays it out, with its variables and
- * their defaults (hui-sections-view, hui-grid-section): one column, or three
- * from 900 px. */
+ * their defaults (hui-sections-view, hui-grid-section): one column, or from
+ * 900 px three, or two on the Plan page. */
 hui-sections-view {
   display: block;
   padding: var(--ha-view-sections-row-gap, 24px) 8px;
@@ -24,9 +24,17 @@ hui-sections-view {
     padding-inline: 32px;
   }
   .sections {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(var(--columns, 3), minmax(0, 1fr));
   }
   .section {
     grid-column: span var(--span, 1);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 16px;
+  }
+  .section > * {
+    grid-column: 1 / -1;
+  }
+  .section > .half {
+    grid-column: span 1;
   }
 }

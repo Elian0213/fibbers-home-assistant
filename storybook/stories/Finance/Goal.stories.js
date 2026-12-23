@@ -180,7 +180,7 @@ export const OpensSavings = story(FULL, {
     await press(ctx.canvasElement, "In and out, month by month");
     await shows(
       "€7,450.00 saved",
-      "Keeping to the plan",
+      "To end exactly on the goal",
     )({ canvasElement: document.body });
   },
 });

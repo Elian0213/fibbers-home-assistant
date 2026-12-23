@@ -98,7 +98,7 @@ export class FibbersFinanceSavings extends DialogBody {
         "",
         html`${usual ? this._outcome("money.goal.usual", usual) : ""}
         ${pace ? this._outcome(`money.goal.pace.${pace.since}`, pace) : ""}
-        ${plan ? this._outcome("money.goal.plan", plan) : ""}
+        ${plan ? this._planned(plan) : ""}
         ${
           sixMonths
             ? row(
@@ -116,6 +116,18 @@ export class FibbersFinanceSavings extends DialogBody {
           : ""
       }
     </div>`;
+  }
+
+  // The plan ends on the goal, unless more is saved than is missing or it can't be reached.
+  private _planned(plan: WhatIf): TemplateResult {
+    const hl = this.hass;
+    if (Math.round(plan.difference))
+      return this._outcome("money.goal.plan", plan);
+    return row(t(hl, "money.savings_window.exact"), euros(hl, plan.projected), {
+      sub: t(hl, "money.savings_window.exact_hint", {
+        amount: exactEuros(hl, plan.per_day),
+      }),
+    });
   }
 
   private _outcome(

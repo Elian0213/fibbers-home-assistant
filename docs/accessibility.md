@@ -1,7 +1,7 @@
 # Accessibility
 
 Fibbers aims to be fully operable by keyboard and legible to a screen reader.
-This page states what's supported as of 2.5.0; if you hit a gap, please open an
+This page states what's supported as of 2.8.0; if you hit a gap, please open an
 issue — it's treated as a bug, not a nice-to-have.
 
 ## Keyboard
@@ -81,7 +81,7 @@ WCAG 2.0 to 2.2 A and AA rules and its best practices, contrast included, in dar
 light and in Dutch. The stories look like Home Assistant: its 14 px root font, and the
 `layout` a sections view sets on every card.
 
-The four finance pages are also checked at 390 and 1920 px, in English and Dutch:
+The four finance pages are also checked at 390 and 1920 px, in English and Dutch, and Plan at 320 px too:
 
 - the parts of a card are at least 8 px apart, and cards 16 px;
 - nothing sticks out of its card and the page doesn't scroll sideways;

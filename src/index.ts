@@ -28,6 +28,7 @@ import { FibbersLightRow } from "./cards/lights/light-row";
 import { FibbersMedia } from "./cards/media/media";
 import { FibbersAccounts } from "./cards/money/accounts";
 import { FibbersAgreements } from "./cards/money/agreements";
+import { FibbersDayPace } from "./cards/money/day-pace";
 import { FibbersExpense } from "./cards/money/expense";
 import { FibbersBankStatus } from "./cards/money/bank-status";
 import { FibbersBills } from "./cards/money/bills";
@@ -37,9 +38,12 @@ import { FibbersIncome } from "./cards/money/income";
 import { FibbersMoneyFlow } from "./cards/money/money-flow";
 import { FibbersMonthStrip } from "./cards/money/month-strip";
 import { FibbersMonthSummary } from "./cards/money/month-summary";
+import { FibbersMoveNext } from "./cards/money/move-next";
 import { FibbersNextSteps } from "./cards/money/next-steps";
 import { FibbersPeriodMath } from "./cards/money/period-math";
+import { FibbersPlanLinks } from "./cards/money/plan-links";
 import { FibbersQuestions } from "./cards/money/questions";
+import { FibbersSavingsCircle } from "./cards/money/savings-circle";
 import { FibbersStandouts } from "./cards/money/standouts";
 import { FibbersFinanceTitle } from "./cards/money/finance-title";
 import { FibbersInsights } from "./cards/money/insights";
@@ -51,6 +55,7 @@ import { FibbersWhatIf } from "./cards/money/what-if";
 import "./cards/money/dialogs/bills";
 import "./cards/money/dialogs/category";
 import "./cards/money/dialogs/change-category";
+import "./cards/money/dialogs/coming-in";
 import "./cards/money/dialogs/day";
 import "./cards/money/dialogs/income";
 import "./cards/money/dialogs/left";
@@ -324,6 +329,30 @@ const CARDS: CardEntry[] = [
     FibbersNextSteps,
     "Fibbers Next Steps",
     "Two or three steps in words, the largest amount at stake first. Needs Fibbers Bridge.",
+  ],
+  [
+    "fibbers-savings-circle",
+    FibbersSavingsCircle,
+    "Fibbers Savings Circle",
+    "The savings goal as a circle, with a slice and a row for every transfer until it is full. Needs Fibbers Bridge 0.14.",
+  ],
+  [
+    "fibbers-move-next",
+    FibbersMoveNext,
+    "Fibbers Move Next",
+    "What to move next, when and where: to savings, or to an account that can't pay its fixed costs. Needs Fibbers Bridge 0.14.",
+  ],
+  [
+    "fibbers-day-pace",
+    FibbersDayPace,
+    "Fibbers Day Pace",
+    "What to spend a day, and where the savings end with that, as now and as usual. Needs Fibbers Bridge 0.14.",
+  ],
+  [
+    "fibbers-plan-links",
+    FibbersPlanLinks,
+    "Fibbers Plan Links",
+    "Opens the savings in and out, the fixed costs and what is still coming in. Needs Fibbers Bridge.",
   ],
   [
     "fibbers-bills",

@@ -7,6 +7,8 @@
 
 /* Scan the card sources so only used utilities are emitted. */
 @source "../src/**/*.{js,ts}";
+/* Its own output is in there: scanned, a class nobody uses any more would stay. */
+@source not "../src/generated";
 
 /* Fibbers palette → Tailwind theme, so `bg-card`, `text-accent`, `border-line`
    etc. resolve. Kept in sync with `T` in src/shared/tokens.ts and DARK_VARS in

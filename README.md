@@ -105,7 +105,7 @@ All tags start with `custom:fibbers-`.
 | Status and data | `alert`, `stat`, `graph`, `entities`, `presence`, `backup`, `weather`, `sysmon` |
 | Devices | `media`, `climate`, `remote` ([docs/remote.md](docs/remote.md)), `scheduler`, `alarm` |
 | Inputs | `number`, `select`, `toggle`, `datetime` |
-| Finance, with Fibbers Bridge | `finance-title` · Today: `today`, `insights`, `week`, `money-flow`, `goal`, `next-steps` · Plan: `transfer-plan`, `period-math`, `what-if`, `bills`, `income` · Past: `month-strip`, `month-summary`, `standouts`, `category-list` · Accounts: `accounts`, `transactions`, `questions`, `bank-status` |
+| Finance, with Fibbers Bridge | `finance-title` · Today: `today`, `insights`, `week`, `money-flow`, `goal`, `next-steps` · Plan: `savings-circle`, `move-next`, `day-pace`, `plan-links`, and to add yourself `transfer-plan`, `period-math`, `what-if`, `bills`, `income` · Past: `month-strip`, `month-summary`, `standouts`, `category-list` · Accounts: `accounts`, `transactions`, `questions`, `bank-status` |
 | Finance, from helpers | `agreements`, `expense` |
 
 ## Finance
@@ -113,7 +113,7 @@ All tags start with `custom:fibbers-`.
 Four pages: **Today** (what can we spend), **Plan** (do we reach the goal), **Past** (where did it
 go) and **Accounts** (what is on each account). A page shows numbers; every amount, day, bill and
 category opens a window with the detail. They need
-[Fibbers Bridge](https://github.com/Elian0213/fibbers-bridge) 0.10 with its bank and household
+[Fibbers Bridge](https://github.com/Elian0213/fibbers-bridge) 0.14 with its bank and household
 setup. The card reference is in **[docs/finance.md](docs/finance.md)**.
 
 <img src="docs/images/finance/today.png" alt="The Today page" width="200"> <img src="docs/images/finance/plan.png" alt="The Plan page" width="200"> <img src="docs/images/finance/past.png" alt="The Past page" width="200"> <img src="docs/images/finance/accounts.png" alt="The Accounts page" width="200">
@@ -159,31 +159,20 @@ views:
   - title: Plan
     path: plan
     type: sections
-    max_columns: 3
+    # Two columns, so the two cards of 12 stand beside each other when there is room.
+    max_columns: 2
     sections:
       - type: grid
-        column_span: 3
+        column_span: 2
         cards:
           - { type: custom:fibbers-finance-title, page: plan }
-          - { type: custom:fibbers-goal, variant: full }
+          - type: custom:fibbers-savings-circle
+          - type: custom:fibbers-move-next
+            grid_options: { columns: 12 }
+          - type: custom:fibbers-day-pace
+            grid_options: { columns: 12 }
+          - type: custom:fibbers-plan-links
           - { type: custom:fibbers-nav, hide_ha_tabs: true, tabs: *tabs }
-      - type: grid
-        column_span: 2
-        cards:
-          - type: custom:fibbers-transfer-plan
-      - type: grid
-        column_span: 1
-        cards:
-          - type: custom:fibbers-period-math
-          - type: custom:fibbers-what-if
-      - type: grid
-        column_span: 2
-        cards:
-          - type: custom:fibbers-bills
-      - type: grid
-        column_span: 1
-        cards:
-          - type: custom:fibbers-income
   - title: Past
     path: past
     type: sections

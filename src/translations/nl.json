@@ -809,6 +809,41 @@
       "budget": "{amount} per dag aan het begin, nu {now} per dag",
       "days": "Laatste {count} dagen",
       "days_one": "Gisteren"
+    },
+    "circle": {
+      "to_go": "Nog {amount}",
+      "halfway": "Op de helft!",
+      "past_halfway": "Over de helft!",
+      "almost": "Bijna!",
+      "reached": "Gelukt!",
+      "list": "Overboekingen naar sparen"
+    },
+    "move": {
+      "title": "Zet dit over",
+      "today": "Vandaag",
+      "tomorrow": "Morgen",
+      "savings": "Sparen",
+      "for_bills": "voor lasten",
+      "to": "naar",
+      "none": "Je hoeft nu niets over te zetten."
+    },
+    "pace": {
+      "title": "Geef {amount} per dag uit",
+      "plan": "ons plan",
+      "now": "nu",
+      "usual": "normaal",
+      "short": "{amount} tekort",
+      "reached": "haalt het doel"
+    },
+    "links": {
+      "label": "Meer over het plan",
+      "savings": "Sparen, in en uit",
+      "bills": "Vaste lasten",
+      "coming_in": "Komt binnen"
+    },
+    "savings_window": {
+      "exact": "Om precies op het doel uit te komen",
+      "exact_hint": "gemiddeld {amount} per dag"
     }
   }
 }

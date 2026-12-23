@@ -809,6 +809,41 @@
       "budget": "{amount} a day at the start, {now} a day now",
       "days": "Last {count} days",
       "days_one": "Yesterday"
+    },
+    "circle": {
+      "to_go": "{amount} to go",
+      "halfway": "Halfway!",
+      "past_halfway": "Past halfway!",
+      "almost": "Almost there!",
+      "reached": "We made it!",
+      "list": "Transfers to savings"
+    },
+    "move": {
+      "title": "Move this next",
+      "today": "Today",
+      "tomorrow": "Tomorrow",
+      "savings": "Savings",
+      "for_bills": "for bills",
+      "to": "to",
+      "none": "Nothing to move right now."
+    },
+    "pace": {
+      "title": "Spend {amount} a day",
+      "plan": "our plan",
+      "now": "now",
+      "usual": "as usual",
+      "short": "{amount} short",
+      "reached": "reaches the goal"
+    },
+    "links": {
+      "label": "More about the plan",
+      "savings": "Savings, in and out",
+      "bills": "Fixed costs",
+      "coming_in": "Coming in"
+    },
+    "savings_window": {
+      "exact": "To end exactly on the goal",
+      "exact_hint": "{amount} a day on average"
     }
   }
 }

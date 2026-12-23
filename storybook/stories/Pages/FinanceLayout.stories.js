@@ -5,7 +5,7 @@ import { expect, waitFor } from "storybook/test";
 import { NAV, renderPage } from "../../src/finance-pages.js";
 import { dayBudget, householdHass } from "../../src/household.js";
 import { clearsMenu, tidy } from "../../src/layout-check.js";
-import { deepAll } from "../../src/shows.js";
+import { deepAll, deepText } from "../../src/shows.js";
 
 const size = (width, height) => ({
   name: `${width} px`,
@@ -17,7 +17,11 @@ export default {
   parameters: {
     layout: "fullscreen",
     viewport: {
-      options: { phone: size(390, 844), desktop: size(1920, 1080) },
+      options: {
+        narrow: size(320, 844),
+        phone: size(390, 844),
+        desktop: size(1920, 1080),
+      },
     },
   },
 };
@@ -35,8 +39,53 @@ export const TodayDesktopDutch = check("today", "desktop", "nl");
 
 export const PlanPhone = check("plan", "phone", "en");
 export const PlanPhoneDutch = check("plan", "phone", "nl");
-export const PlanDesktop = check("plan", "desktop", "en");
-export const PlanDesktopDutch = check("plan", "desktop", "nl");
+
+const besideEachOther = {
+  play: async (ctx) => {
+    await tidy(ctx);
+    const [move, pace] = ["fibbers-move-next", "fibbers-day-pace"].map((tag) =>
+      deepAll(ctx.canvasElement, tag)[0].getBoundingClientRect(),
+    );
+    await expect([move.top, move.height, move.width]).toEqual([
+      pace.top,
+      pace.height,
+      pace.width,
+    ]);
+    await expect(move.right).toBeLessThan(pace.left);
+  },
+};
+export const PlanDesktop = {
+  ...check("plan", "desktop", "en"),
+  ...besideEachOther,
+};
+export const PlanDesktopDutch = {
+  ...check("plan", "desktop", "nl"),
+  ...besideEachOther,
+};
+export const PlanNarrowest = check("plan", "narrow", "en");
+export const PlanNarrowestDutch = check("plan", "narrow", "nl");
+export const PlanPhoneLight = {
+  ...check("plan", "phone", "en"),
+  globals: { viewport: { value: "phone" }, theme: "light" },
+};
+
+/** The day budget is the lower one: Plan and Today say the same amount. */
+export const SameAmountAsToday = {
+  render: () => {
+    const both = document.createElement("div");
+    both.append(renderPage("plan"), renderPage("today"));
+    return both;
+  },
+  globals: { viewport: { value: "phone" }, language: "en" },
+  play: async ({ canvasElement }) => {
+    await waitFor(() => {
+      const [pace] = deepAll(canvasElement, "fibbers-day-pace");
+      const [today] = deepAll(canvasElement, "fibbers-today");
+      expect(deepText(pace)).toContain("Spend €42 a day");
+      expect(deepText(today)).toContain("€42");
+    });
+  },
+};
 
 export const PastPhone = check("past", "phone", "en");
 export const PastPhoneDutch = check("past", "phone", "nl");
