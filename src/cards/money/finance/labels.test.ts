@@ -108,3 +108,9 @@ test("a category named like everything fixed becomes the other bills", () => {
   expect(categoryName("nl", "Vaste lasten")).toBe("Overige rekeningen");
   expect(categoryName("en", "Groceries")).toBe("Groceries");
 });
+
+test("and so does one the bridge calls bills, in either language", () => {
+  expect(categoryName("en", "Bills")).toBe("Other bills");
+  expect(categoryName("nl", "Bills")).toBe("Overige rekeningen");
+  expect(categoryName("nl", "Rekeningen")).toBe("Overige rekeningen");
+});

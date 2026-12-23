@@ -632,6 +632,7 @@
       "table": "By month",
       "payments": "All payments",
       "pay": "Payments",
+      "bills": "Bills",
       "other_bills": "Other bills"
     },
     "change": {

@@ -221,6 +221,20 @@ export const OtherBills = story(INSIGHTS, {
   play: shows("More than usual on other bills +€60"),
 });
 
+/** One the bridge itself calls "Bills". */
+export const OtherBillsByLabel = story(INSIGHTS, {
+  hass: withInsights({
+    watch: [
+      line(
+        "month_more",
+        { ...FEBRUARY, label: "Bills", amount: 60 },
+        "category",
+      ),
+    ],
+  }),
+  play: shows("More than usual on other bills +€60"),
+});
+
 /** A new household on payday: nothing to say yet. */
 export const Empty = story(INSIGHTS, {
   hass: withInsights({ plan: null, days: [], good: [], watch: [] }),
