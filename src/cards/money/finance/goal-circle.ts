@@ -9,7 +9,8 @@ import type { PlannedMove } from "./savings";
 export const STAGES: [number, Stage][] = [
   [900, { width: 480, height: 392, size: 330, stroke: 46 }],
   [358, { width: 324, height: 272, size: 206, stroke: 32 }],
-  [0, { width: 268, height: 206, size: 150, stroke: 24 }],
+  [302, { width: 268, height: 206, size: 150, stroke: 24 }],
+  [284, { width: 250, height: 188, size: 132, stroke: 22 }],
 ];
 
 export type SliceKind = "next" | "later" | "reaches";

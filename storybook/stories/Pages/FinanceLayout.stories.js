@@ -69,6 +69,66 @@ export const PlanPhoneLight = {
   globals: { viewport: { value: "phone" }, theme: "light" },
 };
 
+const NEW_CARDS = ["savings-circle", "move-next", "day-pace", "plan-links"];
+
+/**
+ * The page is put in place here, to see it from its first layout on: a resize
+ * observer is told before the first paint and at every change after it.
+ */
+const doesNotJump = (viewport) => ({
+  render: () => document.createElement("div"),
+  globals: { viewport: { value: viewport }, language: "en" },
+  play: async ({ canvasElement }) => {
+    const page = document.documentElement;
+    const seen = new Map();
+    const observer = new ResizeObserver((entries) =>
+      entries.forEach(({ target }) => {
+        const { height, right } = target.getBoundingClientRect();
+        const outside = deepAll(target, "svg, span, button").some(
+          (el) => el.getBoundingClientRect().right > right,
+        );
+        const found = seen.get(target.localName) ?? [];
+        seen.set(target.localName, [
+          ...found,
+          { height, outside, sideways: page.scrollWidth > page.clientWidth },
+        ]);
+      }),
+    );
+    canvasElement.firstElementChild.append(renderPage("plan"));
+    const cards = NEW_CARDS.map(
+      (name) => deepAll(canvasElement, `fibbers-${name}`)[0],
+    );
+    cards.forEach((card) => observer.observe(card));
+    await waitFor(() => expect(seen.size).toBe(NEW_CARDS.length));
+    // New data draws every card again, with all that it knows by then.
+    await Promise.all(
+      cards.map((card) => {
+        card.hass = { ...card.hass };
+        card.requestUpdate();
+        return card.updateComplete;
+      }),
+    );
+    await document.fonts.ready;
+    const after = cards.map((card) => card.getBoundingClientRect().height);
+    observer.disconnect();
+    cards.forEach((card, i) => {
+      expect(after[i]).toBeGreaterThan(50);
+      seen.get(card.localName).forEach((moment) =>
+        expect({ card: card.localName, ...moment }).toEqual({
+          card: card.localName,
+          height: after[i],
+          outside: false,
+          sideways: false,
+        }),
+      );
+    });
+    await tidy({ canvasElement });
+  },
+});
+export const PlanDoesNotJumpNarrowest = doesNotJump("narrow");
+export const PlanDoesNotJumpPhone = doesNotJump("phone");
+export const PlanDoesNotJumpDesktop = doesNotJump("desktop");
+
 /** The day budget is the lower one: Plan and Today say the same amount. */
 export const SameAmountAsToday = {
   render: () => {

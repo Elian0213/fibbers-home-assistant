@@ -46,9 +46,11 @@ const inSlices = (count, balance = 4000, end = GOAL) => {
   });
 };
 
-const dates = (canvas) => deepAll(canvas, "[data-label]");
-const rows = (canvas) =>
-  deepAll(canvas, "li").filter((li) => li.getClientRects().length);
+// There is a circle for every card width; one shows.
+const shown = (canvas, selector) =>
+  deepAll(canvas, selector).filter((el) => el.getClientRects().length);
+const dates = (canvas) => shown(canvas, "[data-label]");
+const rows = (canvas) => shown(canvas, "li");
 
 /** The dates are inside the card and none covers another. */
 async function datesAreClear(canvas, count) {
@@ -106,7 +108,7 @@ export const Wide = story(CIRCLE, {
   width: 1200,
   play: async ({ canvasElement }) => {
     await datesAreClear(canvasElement, 8);
-    const [svg] = deepAll(canvasElement, "svg");
+    const [svg] = shown(canvasElement, "svg");
     const [list] = deepAll(canvasElement, "ol");
     expect(svg.getBoundingClientRect().right).toBeLessThan(
       list.getBoundingClientRect().left,
@@ -121,6 +123,21 @@ export const Narrow = story(CIRCLE, {
   play: async (ctx) => {
     await fits("Past halfway!")(ctx);
     await datesAreClear(ctx.canvasElement, 8);
+  },
+});
+
+/** Narrower than any phone: the circle without its dates. */
+export const Narrower = story(CIRCLE, {
+  hass: householdHass(),
+  width: 240,
+  play: async (ctx) => {
+    await shows("Past halfway!")(ctx);
+    expect(dates(ctx.canvasElement)).toHaveLength(0);
+    const card = ctx.canvasElement.querySelector("fibbers-savings-circle");
+    const [circle] = shown(ctx.canvasElement, "svg");
+    expect(circle.getBoundingClientRect().right).toBeLessThan(
+      card.getBoundingClientRect().right,
+    );
   },
 });
 
@@ -179,7 +196,7 @@ export const Reached = story(CIRCLE, {
   width: 360,
   play: async ({ canvasElement }) => {
     await shows("We made it!", "€12,000 of €12,000")({ canvasElement });
-    expect(deepAll(canvasElement, "svg circle")).toHaveLength(1);
+    expect(shown(canvasElement, "svg circle")).toHaveLength(1);
     expect(deepAll(canvasElement, "ol")).toHaveLength(0);
   },
 });

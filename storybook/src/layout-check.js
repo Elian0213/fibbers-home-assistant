@@ -128,10 +128,6 @@ export async function tidy({ canvasElement }) {
       expect(card.shadowRoot.querySelector("[aria-busy=true]")).toBeNull(),
     );
   });
-  // A card that measures itself draws again in the next frame.
-  await new Promise((done) => {
-    requestAnimationFrame(() => requestAnimationFrame(done));
-  });
   const page = document.documentElement;
   await waitFor(() => expect(unevenly(cards)).toEqual([]));
   expect({

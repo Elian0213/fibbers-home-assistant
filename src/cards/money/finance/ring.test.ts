@@ -75,7 +75,7 @@ describe("the dates around the circle", () => {
             8,
           ).length,
       );
-      expect(found).toEqual([8, 8, lang === "en" ? 2 : 8]);
+      expect(found).toEqual(lang === "en" ? [8, 8, 2, 2] : [8, 8, 8, 8]);
     });
   });
 
