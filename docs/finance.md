@@ -10,7 +10,8 @@ cents. Every figure comes from the bridge; the cards add up nothing themselves. 
 an older bridge doesn't report is left out.
 
 The bank books a card payment a day or more after it was made. With bridge 0.10 a
-payment counts on the day it was made, and today's card payments show up tomorrow.
+payment counts on the day it was made, and today's card payments show up tomorrow. Fibbers Bridge 0.10.1 knows from the
+balance what they come to before that.
 
 ## Setup
 
@@ -41,7 +42,7 @@ the date, the days to the goal, or when the bank was last read. `page`: `today`,
 
 | Card | Shows | Opens |
 | --- | --- | --- |
-| `fibbers-today` | A ring with what is left of today's budget and up to which day the payments are in, the days to payday, and another salary expected before it. Amber under 60% of a usual day, red when over. | Why this amount; Calculate a spend; "Check the salary" its `tap_action` |
+| `fibbers-today` | A ring with what is left of today's budget and what is paid but not booked yet, or else up to which day the payments are in, the days to payday, and another salary expected before it. Amber under 60% of a usual day, red when over. | Why this amount; Calculate a spend; "Check the salary" its `tap_action` |
 | `fibbers-insights` | How far the spending since payday is over or under the plan, the days that kept to it, what goes well and what to watch | The window behind each line; the questions open its `tap_action` |
 | `fibbers-week` | The next seven days with their budget, the usual day as a dashed line, and the income, bills, transfers and holidays | The day |
 | `fibbers-money-flow` | What is available until payday, in fixed costs, savings and free to spend | The fixed costs, the amount to save, why this amount |
@@ -88,7 +89,7 @@ bridge.
 | Card | Shows | Opens |
 | --- | --- | --- |
 | `fibbers-accounts` | The balances and the savings. `savings`: its sensor, or `false`. | The payments of an account; savings in and out |
-| `fibbers-transactions` | The latest payments, per account or kind, with a search field. `limit`: rows, 1–25. | A payment's category; all payments |
+| `fibbers-transactions` | The latest payments, per account or kind, with a search field. On top what is paid but not booked yet, per account. `limit`: rows, 1–25. | A payment's category; all payments |
 | `fibbers-questions` | What only you know: whose an account is, whether a payment is a salary or a one-off, and what a shop sells (admin only). `count`: 1–5. | The payments behind a question |
 | `fibbers-bank-status` | When each bank was last read, the reads used today, and a button to read it now | |
 

@@ -324,6 +324,17 @@ export function dayBudget({
   ];
 }
 
+/** What is paid and not booked: `{ Joint: 37 }`, `today` of it spent today. */
+export const unbooked = (amounts, today = 0) => ({
+  total: cents(Object.values(amounts).reduce((a, b) => a + b, 0)),
+  today,
+  accounts: Object.entries(amounts).map(([account, amount]) => ({
+    account,
+    amount,
+    entity: `sensor.examplebank_${slug(account)}_balance`,
+  })),
+});
+
 /** The states the today and why screens show. */
 export const DAYS = {
   spent: dayBudget({ spent: 16.2 }),

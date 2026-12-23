@@ -314,6 +314,7 @@
       "of": "of {amount}",
       "up_to_yesterday": "Payments up to yesterday",
       "up_to": "Payments up to {day}",
+      "unbooked": "{amount} not booked yet",
       "today": "Today",
       "until": "{amount} a day until {date}",
       "tomorrow": "From tomorrow {amount} a day",
@@ -346,12 +347,14 @@
         "fixed_costs": "Fixed costs",
         "savings": "Savings",
         "spent": "Already spent",
+        "unbooked": "Paid, not booked yet",
         "own_accounts": "Other savings pots",
         "other": "Other"
       },
       "detail": {
         "opening": "at the start of {date}",
         "spent": "Since {date}, without fixed costs",
+        "unbooked": "Not counting today",
         "own_accounts": "Moved since {date}",
         "other": "Income {income}, on the accounts {opening}"
       },
@@ -632,6 +635,7 @@
       "table": "By month",
       "payments": "All payments",
       "pay": "Payments",
+      "bills": "Bills",
       "other_bills": "Other bills"
     },
     "change": {

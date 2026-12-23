@@ -165,6 +165,31 @@ export const NotAdmin = story(PAYMENT, {
   play: shows("Only a Home Assistant admin can see this."),
 });
 
+/** A category the bridge calls "Bills" isn't every bill there is. */
+export const OtherBills = story(PAYMENT, {
+  hass: householdHass(
+    { "sensor.examplebank_sam_last_sync": sync("Sam", 2, 51) },
+    {
+      send: answering({
+        categories: (_, usual) => ({
+          ...usual,
+          categories: [
+            ...usual.categories,
+            { ...usual.categories[0], key: "bills", label: "Bills" },
+          ],
+        }),
+      }),
+    },
+  ),
+  play: async (ctx) => {
+    await shows("Pick a category", "Other bills")(ctx);
+    const labels = deepAll(ctx.canvasElement, "label").map((el) =>
+      deepText(el).trim(),
+    );
+    await expect(labels).not.toContain("Bills");
+  },
+});
+
 /** The bridge refuses the change: the window stays, with the reason. */
 export const NotSaved = story(PAYMENT, {
   hass: {

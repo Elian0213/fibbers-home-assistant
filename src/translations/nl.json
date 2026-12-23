@@ -314,6 +314,7 @@
       "of": "van {amount}",
       "up_to_yesterday": "Betalingen t/m gisteren",
       "up_to": "Betalingen t/m {day}",
+      "unbooked": "{amount} nog niet geboekt",
       "today": "Vandaag",
       "until": "{amount} per dag tot {date}",
       "tomorrow": "Vanaf morgen {amount} per dag",
@@ -346,12 +347,14 @@
         "fixed_costs": "Vaste lasten",
         "savings": "Sparen",
         "spent": "Al uitgegeven",
+        "unbooked": "Betaald, nog niet geboekt",
         "own_accounts": "Andere spaarpotjes",
         "other": "Overig"
       },
       "detail": {
         "opening": "aan het begin van {date}",
         "spent": "Sinds {date}, zonder vaste lasten",
+        "unbooked": "Vandaag niet meegeteld",
         "own_accounts": "Overgezet sinds {date}",
         "other": "Inkomen {income}, op de rekeningen {opening}"
       },
@@ -632,6 +635,7 @@
       "table": "Per maand",
       "payments": "Alle betalingen",
       "pay": "Betalingen",
+      "bills": "Rekeningen",
       "other_bills": "Overige rekeningen"
     },
     "change": {

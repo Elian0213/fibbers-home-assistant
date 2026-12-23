@@ -91,6 +91,55 @@ const withAttrs = (patch) => {
   return withDay([state, { ...attrs, ...patch }]);
 };
 
+// 37 of the days before is open: it was in what the accounts held.
+const OPEN = (() => {
+  const { calculation } = dayBudget()[1];
+  const at = calculation.lines.findIndex((l) => l.key === "spent") + 1;
+  const line = {
+    ...calculation.lines[at - 1],
+    key: "unbooked",
+    amount: -37,
+    done: -37,
+    done_on: null,
+  };
+  return withAttrs({
+    calculation: {
+      ...calculation,
+      lines: calculation.lines.toSpliced(at, 0, line),
+      total_out: calculation.total_out - 37,
+    },
+  });
+})();
+
+/** Paid and not booked yet: a line under what is spent, with nothing to open. */
+export const NotBooked = story(WHY, {
+  hass: OPEN,
+  play: async (ctx) => {
+    await shows("Already spent", "Paid, not booked yet", "−€37.00")(ctx);
+    const buttons = deepAll(ctx.canvasElement, "button").map(deepText);
+    await expect(buttons.join()).not.toContain("not booked");
+  },
+});
+
+/** The first three days with bridge 0.10.1 it isn't known: no line for it. */
+export const NotKnownYet = story(WHY, {
+  hass: withAttrs({ unbooked: null }),
+  play: async (ctx) => {
+    await shows("Already spent")(ctx);
+    await expect(deepText(ctx.canvasElement)).not.toMatch(/not booked|€0/);
+  },
+});
+
+/** Not booked yet in Dutch and light, at 360 px. */
+export const NotBookedDutch = {
+  ...story(WHY, {
+    hass: OPEN,
+    width: 360,
+    play: fits("Al uitgegeven", "Betaald, nog niet geboekt"),
+  }),
+  globals: { language: "nl", theme: "light" },
+};
+
 /** The budget of yesterday isn't known: only what was spent. */
 export const NoBudgetYesterday = story(WHY, {
   hass: withAttrs({
