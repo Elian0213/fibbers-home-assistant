@@ -4,9 +4,10 @@
  * ================================================================== */
 import { t } from "@shared/i18n";
 
+import type { PastDayResult } from "../bank-api";
 import type { DayBudget } from "./day-budget";
 import type { DialogSpec } from "./dialog";
-import { date, euros, exactEuros } from "./format";
+import { date, day, euros, exactEuros } from "./format";
 import { verdict, type Plan } from "./insights";
 
 /** `why`: the sum behind today's budget. */
@@ -65,6 +66,18 @@ export const saveAmountWindow = (
     ? t(hl, "money.save.sub", { date: date(hl, calculation.payday.date) })
     : undefined,
   params: { entity },
+});
+
+/** `day`, for one that is over: what it spent, next to its budget. */
+export const pastDayWindow = (hl: unknown, d: PastDayResult): DialogSpec => ({
+  title: t(hl, `money.week.${d.complete ? "spent_on" : "so_far_on"}`, {
+    amount: euros(hl, d.spent),
+    day: day(hl, d.date),
+  }),
+  subtitle: d.budget
+    ? t(hl, "money.week.budget", { amount: euros(hl, d.budget) })
+    : t(hl, "money.week.no_budget"),
+  params: { date: d.date, past: true },
 });
 
 /** `income`: everything that came in between two days of a pay period. */

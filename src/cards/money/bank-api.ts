@@ -405,6 +405,38 @@ export interface QuestionAnswer {
 }
 
 /** Command name → [request, response]. */
+// ---- past days --------------------------------------------------------------
+
+/** Both included, at most 31 days, up to today. */
+export interface DaysRequest {
+  start: string;
+  end: string;
+}
+
+/** What one day spent, next to the plan of its pay period. */
+export interface PastDayResult {
+  date: string;
+  spent: number;
+  /** Whether every bank has reported it. */
+  complete: boolean;
+  /** Null when no plan was kept. */
+  budget: number | null;
+  within: boolean | null;
+  /** Largest first; with `unbooked` they add up to `spent`. */
+  categories: { category: string; label: string; amount: number }[];
+  unbooked: number;
+}
+
+export interface DaysResult {
+  days: PastDayResult[];
+  /** The first day with payments, null without any. */
+  first_day: string | null;
+  currency: string;
+  /** Of a single day: the payments that count, and the fixed costs. */
+  payments?: TxItem[];
+  fixed_costs?: TxItem[];
+}
+
 export interface BankCommands {
   bank_query: [BankQueryRequest, BankQueryResult];
   bank_budget: [BankBudgetRequest, BankBudgetResult];
@@ -413,6 +445,7 @@ export interface BankCommands {
   bank_accounts: [WithEntry, BankAccountsResult];
   bank_refresh: [WithEntry, BankRefreshResult];
   categories: [object, CategoriesResult];
+  days: [DaysRequest, DaysResult];
   spending_table: [SpendingTableRequest, SpendingTableResult];
   transactions: [TransactionsRequest, TxPageResult];
   savings_accounts: [object, SavingsAccountsResult];

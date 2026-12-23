@@ -34,6 +34,17 @@ export const compact = (hl: unknown, n: number): string =>
     .replace("-", MINUS)
     .toLowerCase();
 
+// What fits in a column: "€123", "−€12".
+const MAX_CHARS = 5;
+
+/** An amount in a narrow column; a long one short and without its euro sign. */
+export function columnEuros(hl: unknown, n: number): string {
+  const amount = euros(hl, n);
+  if (amount.length <= MAX_CHARS) return amount;
+  // "12.3k" is still too wide with a minus.
+  return compact(hl, Math.abs(n) < 10_000 ? n : Math.round(n / 1000) * 1000);
+}
+
 /**
  * "+€140" / "−€11": an amount with its sign, money in or out.
  * @param exact — with cents (payment lists)
@@ -72,13 +83,17 @@ export function day(hl: unknown, iso: string): string {
 export const weekday = (hl: unknown, iso: string): string =>
   dayParts(hl, iso, { weekday: "short" }).weekday ?? "";
 
+const capital = (text: string): string => text[0].toUpperCase() + text.slice(1);
+
+/** "Thursday". */
+export const longWeekday = (hl: unknown, iso: string): string =>
+  capital(dayParts(hl, iso, { weekday: "long" }).weekday ?? "");
+
 /** "24 Dec". */
 export function date(hl: unknown, iso: string): string {
   const p = dayParts(hl, iso, { day: "numeric", month: "short" });
   return `${p.day} ${p.month}`;
 }
-
-const capital = (text: string): string => text[0].toUpperCase() + text.slice(1);
 
 /** "Monday 3 March": a day in full, for the Today page. */
 export function longDay(hl: unknown, iso: string): string {

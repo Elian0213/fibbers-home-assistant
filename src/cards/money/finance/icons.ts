@@ -8,6 +8,7 @@ import { cx } from "@shared/variants";
 
 export const ICON = {
   open: "M9 6l6 6-6 6",
+  forward: "M5 6l6 6-6 6M12 6l6 6-6 6",
   back: "M15 6l-6 6 6 6",
   fold: "M6 15l6-6 6 6",
   unfold: "M6 9l6 6 6-6",
@@ -16,6 +17,7 @@ export const ICON = {
   down: "M12 5v14M6 13l6 6 6-6",
   toSavings: "M12 3v12M7 10l5 5 5-5M4 20h16",
   fromSavings: "M12 15V3M7 8l5-5 5 5M4 20h16",
+  clock: "M12 4a8 8 0 1 1 0 16a8 8 0 0 1 0-16M12 8v4l2.5 2",
   warning: "M12 4l9 16H3zM12 10v4M12 17v.01",
   question:
     "M9 9a3 3 0 1 1 4 2.8c-.7.3-1 .9-1 1.7M12 17v.01M12 3a9 9 0 1 1 0 18a9 9 0 0 1 0-18",

@@ -364,3 +364,29 @@ export const OpensQuestions = {
     });
   }),
 };
+
+const SO_FAR = {
+  days: dayBudget()[1].insights.days.map((d) =>
+    d.date === "2031-03-02"
+      ? { ...d, spent: 37, known: false, within: null }
+      : d,
+  ),
+};
+
+/** The bank isn't done with yesterday: what is known, on stripes. */
+export const DaySoFar = story(INSIGHTS, {
+  hass: withInsights(SO_FAR),
+  play: shows("€37 Sunday, €37 so far, not complete"),
+});
+
+/** The same in Dutch and light, with a large amount, at 320 px. */
+export const DaySoFarDutch = {
+  ...story(INSIGHTS, {
+    hass: withInsights({
+      days: SO_FAR.days.map((d) => (d.known ? d : { ...d, spent: 1234 })),
+    }),
+    width: 320,
+    play: fits("tot nu toe, niet compleet"),
+  }),
+  globals: { language: "nl", theme: "light" },
+};

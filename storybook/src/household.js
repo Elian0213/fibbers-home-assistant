@@ -685,6 +685,93 @@ function transactions(q) {
   };
 }
 
+// ---- past days --------------------------------------------------------------
+
+/** The first day with payments: in the view five steps back. */
+export const FIRST_DAY = "2031-01-28";
+
+const OLDER = [41, 0, 87.2, 133, 22, 58.4, 36];
+const SPLIT = [
+  ["Fresh Corner", "Groceries"],
+  ["Noodle Bar", "Eating out"],
+  ["Metro Card", "Transport"],
+];
+
+/** A day as `days` has it. `amounts` per category, `open` isn't booked yet. */
+export function pastDay(
+  date,
+  amounts,
+  { budget = 45, complete = true, open = 0 } = {},
+) {
+  const spent = cents(Object.values(amounts).reduce((a, b) => a + b, 0) + open);
+  return {
+    date,
+    spent,
+    complete,
+    budget,
+    budget_source: budget ? "plan" : null,
+    within: complete && budget ? Math.round(spent) <= Math.round(budget) : null,
+    categories: Object.entries(amounts)
+      .map(([label, amount]) => ({ category: slug(label), label, amount }))
+      .sort((a, b) => b.amount - a.amount),
+    unbooked: open,
+  };
+}
+
+const spentOn = (date) => {
+  const known = data.last7.find((d) => d.date === date);
+  if (known) return known.spent;
+  const day = Date.parse(`${date}T00:00:00Z`) / 86_400_000;
+  return OLDER[day % OLDER.length];
+};
+
+function usualDay(date) {
+  const spent = spentOn(date);
+  const first = spent < 45 ? spent : cents(spent * 0.6);
+  const [a, b] = [Number(date.slice(9)) % 3, (Number(date.slice(9)) + 1) % 3];
+  const amounts = [
+    [SPLIT[a][1], first],
+    [SPLIT[b][1], cents(spent - first)],
+  ].filter(([, amount]) => amount);
+  return pastDay(date, Object.fromEntries(amounts), {
+    budget: date < data.start ? 45 : dayBudget()[1].insights.plan.per_day,
+  });
+}
+
+/** The payments behind a day's categories. */
+const behind = (d) =>
+  d.categories.map(({ label, amount }, i) => ({
+    ...payment(
+      {
+        d: d.date,
+        title: SPLIT.find(([, cat]) => cat === label)?.[0] ?? label,
+        cat: label,
+        acc: "Joint",
+        amt: -amount,
+        kind: "expense",
+      },
+      i,
+    ),
+    time: `1${8 - i}:42`,
+  }));
+
+/** `days`, with some days of its own: `{ "2031-03-02": pastDay(…) }`. */
+export const pastDays =
+  (own = {}, { first = FIRST_DAY, fixed = [] } = {}) =>
+  ({ start, end }) => {
+    const days = [];
+    for (let d = start; d <= end; d = addDays(d, 1))
+      if (d >= first) days.push(own[d] ?? usualDay(d));
+    return {
+      days,
+      first_day: first,
+      currency: "EUR",
+      ...(start === end && days.length
+        ? { payments: behind(days[0]), fixed_costs: fixed }
+        : {}),
+    };
+  };
+
 // ---- the spending table -----------------------------------------------------
 
 const monthEnd = (ym) => {
@@ -849,6 +936,7 @@ const bankBudget = (q) => ({
 });
 
 const COMMANDS = {
+  days: pastDays(),
   spending_table: spendingTable,
   bank_transactions: bankTransactions,
   transactions,
