@@ -3,6 +3,23 @@
 All notable changes to this project are documented here. This project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [2.5.0] — 2026-12-23
+
+The week card goes back in time. Needs fibbers-bridge 0.11.0.
+
+### Added
+
+- **`fibbers-week` goes back seven days at a time**, with arrows, a swipe or one tap back to
+  the next seven days: what each day spent, on what, and whether it stayed within the plan of
+  its pay period.
+- A past day opens its payments, with the fixed costs that don't count apart.
+- `fibbers-insights` shows what is known so far of a day the bank isn't done with, on stripes
+  instead of an empty circle; the window behind it lists it too, outside the sum.
+
+### Removed
+
+- Everything that kept older versions of fibbers-bridge working. Update the bridge first.
+
 ## [2.4.1] — 2026-12-23
 
 What you paid today shows before the bank has booked it. Pairs with fibbers-bridge 0.10.1;
