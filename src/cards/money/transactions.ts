@@ -3,7 +3,8 @@
  * day, from the payments each balance sensor carries
  * (`recent_transactions`, the newest 25 per account), with chips for one
  * account, money in or transfers. The search also asks the bridge, which
- * looks further back. An admin can tap a payment to change its category;
+ * looks further back. Above them what is paid and not booked yet, which can't
+ * be opened. An admin can tap a payment to change its category;
  * "Show all payments" opens the payments dialog for the same accounts.
  *
  *   type: custom:fibbers-transactions
@@ -24,13 +25,16 @@ import {
   accountsProblem,
   type AccountRef,
 } from "./finance/bank-sensors";
+import { readUnbooked } from "./finance/day-budget";
 import { openFinanceDialog } from "./finance/dialog-body";
 import { FinanceCard, type FinanceCardConfig } from "./finance/finance-card";
+import { exactEuros, signedEuros } from "./finance/format";
 import {
   actionButton,
   cardTitle,
   chips,
   paymentList,
+  row,
   searchField,
   type Chip,
 } from "./finance/parts";
@@ -57,6 +61,8 @@ const SCHEMA = [
 
 // What one balance sensor carries; older configs may ask for more.
 const MOST = 25;
+
+const DAY_BUDGET = "sensor.household_day_budget";
 
 /** Every account, one account (by index), money in or transfers. */
 type Choice = "all" | "in" | "transfers" | `account-${number}`;
@@ -94,9 +100,9 @@ export class FibbersTransactions extends FinanceCard<TransactionsConfig> {
     return accountRefs(this.hass, this.config.accounts);
   }
 
-  /** The balance sensors: they carry the payments. */
+  /** The balance sensors carry the payments, the day budget what isn't booked. */
   protected watched(): string[] {
-    return this._accounts().map((a) => a.entity);
+    return [...this._accounts().map((a) => a.entity), DAY_BUDGET];
   }
 
   // The chosen accounts, and the kind filter the choice stands for.
@@ -137,6 +143,7 @@ export class FibbersTransactions extends FinanceCard<TransactionsConfig> {
       return html`${cardTitle(t(hl, "money.transactions.title"))}
         ${this._chips(accounts)}
         ${searchField(hl, this._search.text, (text) => this._search.look(text))}
+        ${this._unbooked(picked.accounts, picked.filter)}
         ${
           shown.length
             ? paymentList(hl, shown, (tx) =>
@@ -156,6 +163,32 @@ export class FibbersTransactions extends FinanceCard<TransactionsConfig> {
           )}
         </div>`;
     });
+  }
+
+  /** Not a payment yet: no shop to search or open, only an amount per account. */
+  private _unbooked(
+    accounts: AccountRef[],
+    filter: PaymentFilter,
+  ): TemplateResult | string {
+    if (filter !== "all" || this._search.text.trim()) return "";
+    const hl = this.hass;
+    const found = readUnbooked(hl?.states[DAY_BUDGET]?.attributes.unbooked);
+    const open = accounts.flatMap(({ name, entity }) => {
+      const amount = found?.accounts.find((a) => a.entity === entity)?.amount;
+      return amount ? [{ name, amount }] : [];
+    });
+    if (!open.length) return "";
+    const total = open.reduce((sum, { amount }) => sum + amount, 0);
+    return html`<div>
+      ${row(t(hl, "money.calc.line.unbooked"), signedEuros(hl, -total, true), {
+        sub: open
+          .map(({ name, amount }) =>
+            open.length > 1 ? `${name} ${exactEuros(hl, amount)}` : name,
+          )
+          .join(", "),
+        end: "none",
+      })}
+    </div>`;
   }
 
   private _chips(accounts: AccountRef[]): TemplateResult {

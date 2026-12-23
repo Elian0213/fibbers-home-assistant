@@ -1,7 +1,8 @@
 /* ================================================================== *
  * fibbers-today — "What can we spend today?" From
  * `sensor.household_day_budget`: a ring with what is left of today's
- * budget and up to when the payments are in, which opens the sum behind it,
+ * budget and what isn't booked yet, or else up to when the payments are in,
+ * which opens the sum behind it,
  * the days to payday, whether an income still has to be recognised as the
  * salary, and a button to see what buying something would do.
  * ================================================================== */
@@ -142,24 +143,39 @@ export class FibbersToday extends FinanceCard<TodayConfig> {
           <span class="mt-2 block text-[14px] text-ink2"
             >${t(hl, "money.today.of", { amount: euros(hl, budget) })}</span
           >
-          ${this._reported(m)}
+          ${this._bank(m)}
           <span class="sr-only">${t(hl, "money.today.why")}</span>
         </div>
       </div>
     </button>`;
   }
 
-  /** The bank reports a day later: up to when the payments are in. */
-  private _reported({ reported }: DayBudget): TemplateResult | string {
+  /**
+   * The bank reports a day later: what is paid and not booked yet, or up to
+   * when the payments are in.
+   */
+  private _bank(m: DayBudget): TemplateResult | string {
+    const text = this._unbooked(m) || this._reported(m);
+    return text
+      ? html`<span class="mt-1 block text-[12px] text-ink2">${text}</span>`
+      : "";
+  }
+
+  // Cents alone would be "€0 not booked yet".
+  private _unbooked({ unbooked }: DayBudget): string {
+    return unbooked && Math.round(unbooked.total) > 0
+      ? t(this.hass, "money.today.unbooked", {
+          amount: euros(this.hass, unbooked.total),
+        })
+      : "";
+  }
+
+  private _reported({ reported }: DayBudget): string {
     if (!reported) return "";
     const hl = this.hass;
-    return html`<span class="mt-1 block text-[12px] text-ink2"
-      >${
-        reported.yesterday
-          ? t(hl, "money.today.up_to_yesterday")
-          : t(hl, "money.today.up_to", { day: day(hl, reported.until) })
-      }</span
-    >`;
+    return reported.yesterday
+      ? t(hl, "money.today.up_to_yesterday")
+      : t(hl, "money.today.up_to", { day: day(hl, reported.until) });
   }
 
   /** What is left as a part of the ring; all of it, in red, when over. */

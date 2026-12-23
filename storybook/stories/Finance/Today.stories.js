@@ -1,6 +1,11 @@
 import { expect } from "storybook/test";
 
-import { DAYS, dayBudget, householdHass } from "../../src/household.js";
+import {
+  DAYS,
+  dayBudget,
+  householdHass,
+  unbooked,
+} from "../../src/household.js";
 import {
   closeDialog,
   deepAll,
@@ -120,6 +125,61 @@ export const NotReadTodayDutch = {
   }),
   globals: { language: "nl" },
 };
+
+const notBooked = (budget, amounts, today) =>
+  withDay([budget[0], { ...budget[1], unbooked: unbooked(amounts, today) }]);
+
+/** Off the balance and not booked yet: in the ring, with how much it is. */
+export const NotBooked = story(TODAY, {
+  hass: notBooked(dayBudget({ spent: 16 }), { Joint: 16 }, 16),
+  play: async (ctx) => {
+    await shows("€26 of €42 €16 not booked yet")(ctx);
+    await expect(deepText(ctx.canvasElement)).not.toContain("Payments up to");
+  },
+});
+
+/** In light: spent yesterday evening, so it isn't in the ring. */
+export const NotBookedYesterday = {
+  ...story(TODAY, {
+    hass: notBooked(dayBudget(), { Joint: 28, Robin: 9 }),
+    play: shows("€42 of €42 €37 not booked yet"),
+  }),
+  globals: { theme: "light" },
+};
+
+/** More than the budget of today. */
+export const NotBookedOver = story(TODAY, {
+  hass: notBooked(DAYS.over, { Joint: 57 }, 57),
+  play: async (ctx) => {
+    await shows("−€15 of €42 €57 not booked yet", "From tomorrow €41")(ctx);
+    await expect(ringColour(ctx.canvasElement)).toBe("var(--color-red)");
+  },
+});
+
+/** In Dutch, at 360 px, with a large amount. */
+export const NotBookedDutch = {
+  ...story(TODAY, {
+    hass: notBooked(dayBudget(), { Joint: 1237 }),
+    width: 360,
+    play: fits("van € 42 € 1.237 nog niet geboekt"),
+  }),
+  globals: { language: "nl" },
+};
+
+/** Nothing open: the line about the payments stays. */
+export const NothingOpen = story(TODAY, {
+  hass: notBooked(dayBudget(), {}),
+  play: shows("Payments up to yesterday"),
+});
+
+/** The first three days with bridge 0.10.1 it isn't known: no line, and no €0. */
+export const NotKnownYet = story(TODAY, {
+  hass: withAttrs({ unbooked: null }),
+  play: async (ctx) => {
+    await shows("€42 of €42 Payments up to yesterday")(ctx);
+    await expect(deepText(ctx.canvasElement)).not.toMatch(/not booked|€0/);
+  },
+});
 
 const CHECK = { income_check: { question: "q0", person: "Robin" } };
 

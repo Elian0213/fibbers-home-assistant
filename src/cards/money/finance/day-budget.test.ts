@@ -358,6 +358,23 @@ describe("another salary before payday", () => {
   });
 });
 
+test("what is not booked yet, per balance sensor", () => {
+  const read = (unbooked: unknown) =>
+    readDayBudget({ ...ATTRS, unbooked })!.unbooked;
+  const accounts = [
+    { account: "Joint", amount: 37, entity: "sensor.joint" },
+    { account: "Robin", amount: 20, entity: null },
+  ];
+  expect(read({ total: 57, today: 37, accounts })).toEqual({
+    total: 57,
+    accounts: [{ entity: "sensor.joint", amount: 37 }],
+  });
+  expect(read({ total: 0, today: 0, accounts: [] })).toBeNull();
+  expect(read(null)).toBeNull();
+  // A bridge before 0.10.1.
+  expect(read(undefined)).toBeNull();
+});
+
 describe("what the bank has reported", () => {
   const read = (attrs: object) => readDayBudget({ ...ATTRS, ...attrs })!;
 

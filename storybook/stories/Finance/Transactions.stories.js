@@ -3,8 +3,10 @@ import { expect, waitFor } from "storybook/test";
 import {
   ACCOUNTS,
   answering,
+  dayBudget,
   householdHass,
   sync,
+  unbooked,
 } from "../../src/household.js";
 import {
   closeDialog,
@@ -69,6 +71,60 @@ export const OneAccount = story(CARD, {
     await press(ctx.canvasElement, "Robin");
     await shows("Metro Card Transport, Robin")(ctx);
     await expect(deepText(ctx.canvasElement)).not.toContain("Fresh Corner");
+  },
+});
+
+const notBooked = (amounts) => {
+  const [state, attrs] = dayBudget();
+  return householdHass({
+    "sensor.household_day_budget": [
+      state,
+      { ...attrs, unbooked: unbooked(amounts) },
+    ],
+  });
+};
+
+/** Paid and not booked yet: one row on top, per account, that opens nothing. */
+export const NotBooked = story(CARD, {
+  hass: notBooked({ Joint: 28, Robin: 9 }),
+  play: async (ctx) => {
+    const { canvasElement } = ctx;
+    await shows(
+      "Paid, not booked yet Joint €28.00, Robin €9.00 −€37.00 Sun 2 Mar",
+    )(ctx);
+    const buttons = deepAll(canvasElement, "button").map(deepText);
+    await expect(buttons.join()).not.toContain("not booked");
+    // One account has its own amount; money in has none.
+    await press(canvasElement, "Robin");
+    await shows("Paid, not booked yet Robin −€9.00")(ctx);
+    await press(canvasElement, "Money in");
+    await waitFor(() =>
+      expect(deepText(canvasElement)).not.toContain("not booked"),
+    );
+  },
+});
+
+/** Not booked yet in Dutch and light, at 360 px. */
+export const NotBookedDutch = {
+  ...story(CARD, {
+    hass: notBooked({ Joint: 1228, Robin: 9 }),
+    width: 360,
+    play: fits("Betaald, nog niet geboekt"),
+  }),
+  globals: { language: "nl", theme: "light" },
+};
+
+/** The first three days with bridge 0.10.1 it isn't known: no row for it. */
+export const NotKnownYet = story(CARD, {
+  hass: (() => {
+    const [state, attrs] = dayBudget();
+    return householdHass({
+      "sensor.household_day_budget": [state, { ...attrs, unbooked: null }],
+    });
+  })(),
+  play: async (ctx) => {
+    await shows("Latest payments", "Sun 2 Mar")(ctx);
+    await expect(deepText(ctx.canvasElement)).not.toMatch(/not booked|€0/);
   },
 });
 

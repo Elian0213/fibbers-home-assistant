@@ -133,8 +133,17 @@ export interface BelowUsual {
   lastsUntil: string;
 }
 
+/** Paid, but not on a statement yet. */
+export interface Unbooked {
+  total: number;
+  /** Per balance sensor. */
+  accounts: { entity: string; amount: number }[];
+}
+
 export interface DayBudget {
   today: Today;
+  /** Null when there is none, or it isn't known. */
+  unbooked: Unbooked | null;
   /** Null from a bridge that doesn't say it. */
   reported: Reported | null;
   yesterday: Yesterday | null;
@@ -183,6 +192,22 @@ function planDay(v: unknown): PlanDay | null {
 
 const reported = (until: unknown, today: string): Reported | null =>
   isDay(until) ? { until, yesterday: until === addDays(today, -1) } : null;
+
+/** What is paid and not booked; also for a card that shows only that. */
+export function readUnbooked(v: unknown): Unbooked | null {
+  const u = obj(v);
+  const total = num(u?.total);
+  if (!u || total <= 0) return null;
+  return {
+    total,
+    accounts: list(u.accounts, (one) => {
+      const a = obj(one);
+      return a && str(a.entity)
+        ? { entity: str(a.entity), amount: num(a.amount) }
+        : null;
+    }),
+  };
+}
 
 function yesterday(v: unknown): Yesterday | null {
   const y = obj(v);
@@ -315,6 +340,7 @@ export function readDayBudget(attrs: Obj): DayBudget | null {
   };
   return {
     today: t,
+    unbooked: readUnbooked(attrs.unbooked),
     reported: reported(attrs.reported_until, t.date),
     yesterday: yesterday(attrs.yesterday),
     days: [
