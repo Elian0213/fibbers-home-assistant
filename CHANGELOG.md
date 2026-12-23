@@ -3,6 +3,29 @@
 All notable changes to this project are documented here. This project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [2.8.0] — 2026-12-23
+
+A new Plan page: what to move, when, and what to spend a day. Needs fibbers-bridge 0.14.0:
+update that first. 2.6.0 and 2.7.0 are skipped: those numbers were used before.
+
+### Added
+
+- **`fibbers-savings-circle`**: the savings goal as a circle, with a slice and a row for
+  every transfer until it is full.
+- **`fibbers-move-next`**: what to move next, to savings or to an account that can't pay its
+  fixed costs until payday.
+- **`fibbers-day-pace`**: what to spend a day, the same amount as on Today, and where the
+  savings end with that, as now and as usual.
+- **`fibbers-plan-links`**: opens the savings in and out, the fixed costs and what is still
+  coming in, a new window.
+
+### Changed
+
+- The Plan view in the [README](README.md#finance) has these four cards. Replace yours to get
+  it; the cards that were on it keep working.
+- The savings window says "To end exactly on the goal, €66.68 a day on average" in place of
+  "Keeping to the plan".
+
 ## [2.5.0] — 2026-12-23
 
 The week card goes back in time. Needs fibbers-bridge 0.11.0.
