@@ -48,10 +48,12 @@ import {
   dayLabel,
   daysOf,
   dayState,
+  scaleOf,
   swipeStep,
   weekRange,
   weekTitle,
   type DayState,
+  type Scale,
 } from "./finance/weeks";
 import { pastDayWindow } from "./finance/windows";
 
@@ -61,6 +63,15 @@ const SCHEMA = [{ name: "entity", selector: { entity: { domain: "sensor" } } }];
 // row, so the dashed line of a usual day is never at the very end.
 const COLUMN_PCT = 66;
 const ROW_PCT = 92;
+
+// Two slanted lines through a column or a bar whose amount goes past the scale.
+const COLUMN_CUT = "M0 7L40 1M0 11L40 5";
+const BAR_CUT = "M2 12L7 0M8 12L13 0";
+const CUT = "fill-none stroke-card stroke-2 [vector-effect:non-scaling-stroke]";
+
+/** How much of the room an amount fills, up to all of it. */
+const share = (amount: number, { top }: Scale, room: number): number =>
+  (room * Math.min(amount, top)) / top;
 
 // What fits under a column, and in a row of a past day.
 const MAX_DOTS = 4;
@@ -363,16 +374,19 @@ export class FibbersWeek extends FinanceCard {
   private _next(m: DayBudget): TemplateResult {
     const usual = m.usualPerDay;
     const days = m.days.slice(0, 7).map((d, i) => this._view(m, d, i === 0));
-    const top = Math.max(1, usual ?? 0, ...days.map((d) => d.day.budget));
+    const scale = scaleOf(
+      days.map((d) => d.day.budget),
+      usual,
+    );
     return html`<ol
         class="m-0 grid list-none grid-cols-7 gap-1.5 p-0 @[800px]:hidden"
       >
-        ${days.map((d) => this._column(d, top, usual))}
+        ${days.map((d) => this._column(d, scale, usual))}
       </ol>
       <ol
         class="m-0 hidden list-none grid-cols-1 border-t border-line p-0 @[800px]:grid"
       >
-        ${days.map((d) => this._row(d, top, usual))}
+        ${days.map((d) => this._row(d, scale, usual))}
       </ol>`;
   }
 
@@ -400,7 +414,7 @@ export class FibbersWeek extends FinanceCard {
 
   private _column(
     { day: d, today, tone, events, open }: DayView,
-    top: number,
+    scale: Scale,
     usual: number | null,
   ): TemplateResult {
     const { fill, soft } = TONE[tone];
@@ -415,7 +429,7 @@ export class FibbersWeek extends FinanceCard {
           fill: today ? cx(fill, "text-bg") : soft,
           amount: d.budget,
         },
-        top,
+        scale,
         usual,
         html`<span class="flex gap-0.5"
           >${events
@@ -459,7 +473,7 @@ export class FibbersWeek extends FinanceCard {
       style?: string;
       amount: number;
     },
-    top: number,
+    scale: Scale,
     usual: number | null,
     below: unknown,
   ): TemplateResult {
@@ -478,10 +492,24 @@ export class FibbersWeek extends FinanceCard {
       >
         <span
           class="${cx("absolute inset-x-0 bottom-0", c.fill)}"
-          style="height: max(34px, ${(COLUMN_PCT * c.amount) / top}%); ${c.style ?? ""}"
+          style="height: max(34px, ${share(c.amount, scale, COLUMN_PCT)}%); ${c.style ?? ""}"
         >
+          ${
+            scale.cut(c.amount)
+              ? html`<svg
+                  class="absolute inset-x-0 top-2 h-3 w-full"
+                  viewBox="0 0 40 12"
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                  data-cut
+                >
+                  <path d=${COLUMN_CUT} class="${CUT}"></path>
+                </svg>`
+              : ""
+          }
           <span
             class="absolute inset-x-0 bottom-2.5 text-center text-[13px] font-bold tracking-[-0.02em] tabular-nums"
+            data-amount
             >${columnEuros(hl, c.amount)}</span
           >
         </span>
@@ -489,8 +517,9 @@ export class FibbersWeek extends FinanceCard {
           usual
             ? html`<span
                 class="absolute inset-x-0 border-t-2 border-dashed border-muted"
-                style="bottom: ${(COLUMN_PCT * usual) / top}%"
+                style="bottom: ${share(usual, scale, COLUMN_PCT)}%"
                 aria-hidden="true"
+                data-usual
               ></span>`
             : ""
         }
@@ -519,7 +548,7 @@ export class FibbersWeek extends FinanceCard {
 
   private _row(
     { day: d, today, tone, events, open }: DayView,
-    top: number,
+    scale: Scale,
     usual: number | null,
   ): TemplateResult {
     const hl = this.hass;
@@ -532,9 +561,10 @@ export class FibbersWeek extends FinanceCard {
           today,
           label: this._nextLabel(d, this._eventWords(events)),
           open,
-          width: Math.max(4, (full * d.budget) / top),
+          width: Math.max(4, share(d.budget, scale, full)),
           fill: TONE[tone].fill,
-          usualAt: usual ? (full * usual) / top : null,
+          usualAt: usual ? share(usual, scale, full) : null,
+          cut: scale.cut(d.budget),
           amount: d.budget,
           tone: tone === "over" ? "text-red" : "",
         },
@@ -561,6 +591,8 @@ export class FibbersWeek extends FinanceCard {
       fill: string;
       style?: string;
       usualAt: number | null;
+      /** The amount goes past the end of the bar. */
+      cut: boolean;
       amount: number;
       tone?: string;
     },
@@ -582,6 +614,19 @@ export class FibbersWeek extends FinanceCard {
             class="${cx("block h-full rounded-full", r.fill)}"
             style="width: ${r.width}%; ${r.style ?? ""}"
           ></span>
+          ${
+            r.cut
+              ? html`<svg
+                  class="absolute top-0 h-3 w-4 -translate-x-[26px]"
+                  style="left: ${r.width}%"
+                  viewBox="0 0 16 12"
+                  aria-hidden="true"
+                  data-cut
+                >
+                  <path d=${BAR_CUT} class="${CUT}"></path>
+                </svg>`
+              : ""
+          }
           ${
             r.usualAt == null
               ? ""
@@ -609,7 +654,10 @@ export class FibbersWeek extends FinanceCard {
     { days }: DaysResult,
   ): TemplateResult {
     const usual = m.usualPerDay;
-    const top = Math.max(1, usual ?? 0, ...days.map((d) => d.spent));
+    const scale = scaleOf(
+      days.map((d) => d.spent),
+      usual,
+    );
     const found = new Map(days.map((d) => [d.date, d]));
     const all = daysOf(weekRange(m.today.date, back));
     // A day before the first payments stays empty.
@@ -619,7 +667,7 @@ export class FibbersWeek extends FinanceCard {
         ${all.map((iso) => {
           const d = found.get(iso);
           return html`<li class="min-w-0">
-            ${d ? this._pastColumn(d, top, usual) : this._emptyColumn(iso)}
+            ${d ? this._pastColumn(d, scale, usual) : this._emptyColumn(iso)}
           </li>`;
         })}
       </ol>
@@ -629,7 +677,7 @@ export class FibbersWeek extends FinanceCard {
         ${all.map((iso) => {
           const d = found.get(iso);
           return html`<li class="border-b border-line last:border-b-0">
-            ${d ? this._pastRow(d, top, usual) : this._emptyRow(iso)}
+            ${d ? this._pastRow(d, scale, usual) : this._emptyRow(iso)}
           </li>`;
         })}
       </ol>`;
@@ -646,7 +694,7 @@ export class FibbersWeek extends FinanceCard {
 
   private _pastColumn(
     d: PastDayResult,
-    top: number,
+    scale: Scale,
     usual: number | null,
   ): TemplateResult {
     const state = dayState(d);
@@ -659,7 +707,7 @@ export class FibbersWeek extends FinanceCard {
         style: state === "open" ? stripes(5) : "",
         amount: d.spent,
       },
-      top,
+      scale,
       usual,
       this._sign(state, 16),
     );
@@ -675,7 +723,7 @@ export class FibbersWeek extends FinanceCard {
 
   private _pastRow(
     d: PastDayResult,
-    top: number,
+    scale: Scale,
     usual: number | null,
   ): TemplateResult {
     const hl = this.hass;
@@ -686,13 +734,14 @@ export class FibbersWeek extends FinanceCard {
         name: this._rowName(d.date),
         label: dayLabel(hl, longDay(hl, d.date), d),
         open: () => this._openPast(d),
-        width: d.spent > 0 ? Math.max(3, (full * d.spent) / top) : 0,
+        width: d.spent > 0 ? Math.max(3, share(d.spent, scale, full)) : 0,
         fill: PAST[state].bar,
         style:
           state === "open"
             ? stripes(4, "var(--color-ink2)", "var(--color-line)")
             : "",
-        usualAt: usual ? (full * usual) / top : null,
+        usualAt: usual ? share(usual, scale, full) : null,
+        cut: scale.cut(d.spent),
         amount: d.spent,
       },
       this._sign(state, 20),
