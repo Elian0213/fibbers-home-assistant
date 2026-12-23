@@ -46,13 +46,10 @@ export interface Goal {
   date: string;
   /** 0 … 100. */
   progressPct: number;
-  /** Still to save before the next payday; 0 from a bridge without it. */
-  neededThisPeriod: number;
   /** What each payday after this period adds. */
   neededPerPayday: number;
   paydaysLeft: number;
   paydays: Payday[];
-  /** Null from a bridge without it. */
   outlook: Outlook | null;
 }
 
@@ -74,7 +71,7 @@ export interface Savings {
   /** The average moved to savings per payday, lately. */
   avgPerPayday: number;
   goal: Goal | null;
-  /** Every transfer to the goal; empty from a bridge without it. */
+  /** Every transfer to the goal; empty without one. */
   plan: PlannedMove[];
 }
 
@@ -150,7 +147,6 @@ export function readSavings(state: string, attrs: Obj): Savings | null {
             amount,
             date: str(attrs.goal_date),
             progressPct: Math.min(100, Math.max(0, num(attrs.progress_pct))),
-            neededThisPeriod: num(attrs.needed_this_period),
             neededPerPayday: num(attrs.needed_per_payday),
             paydaysLeft: num(attrs.paydays_left),
             paydays: list(attrs.paydays_remaining, payday),
@@ -201,8 +197,8 @@ export interface SavingsMonth {
   out: number;
   /** What went in, minus what came out. */
   kept: number;
-  /** How often something was taken out; null from a bridge that doesn't count it. */
-  timesOut: number | null;
+  /** How often something was taken out. */
+  timesOut: number;
 }
 
 /**
@@ -296,7 +292,7 @@ export const savingsTotals = (raw: unknown): SavingsMonth[] =>
       in: into,
       out,
       kept: into - out,
-      timesOut: numOr(m.times_out, null),
+      timesOut: num(m.times_out),
     };
   }).reverse();
 

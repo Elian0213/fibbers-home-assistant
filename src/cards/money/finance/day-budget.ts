@@ -81,7 +81,7 @@ export interface Bill {
   daysLate: number;
   /** Paid in the housing category. */
   rent: boolean;
-  /** Bills shown as one, from a bridge that groups them. */
+  /** Bills shown as one; null for one on its own. */
   group: BillGroup | null;
 }
 
@@ -144,7 +144,7 @@ export interface DayBudget {
   today: Today;
   /** Null when there is none, or it isn't known. */
   unbooked: Unbooked | null;
-  /** Null from a bridge that doesn't say it. */
+  /** Null while a bank isn't loaded. */
   reported: Reported | null;
   yesterday: Yesterday | null;
   /** Today first, then the days from tomorrow. */
@@ -175,10 +175,6 @@ const num = (v: unknown): number => numOr(v, 0);
 
 const params = (v: unknown): Record<string, unknown> => obj(v) ?? {};
 
-// A bridge without `holiday` only names one when nothing else is noted.
-const holidayNote = (d: Obj): string | null =>
-  d.note_key === "holiday" ? str(params(d.note_params).name) || null : null;
-
 function planDay(v: unknown): PlanDay | null {
   const d = obj(v);
   if (!d || !isDay(d.date)) return null;
@@ -186,7 +182,7 @@ function planDay(v: unknown): PlanDay | null {
     date: str(d.date),
     budget: num(d.budget),
     note: { key: str(d.note_key) || "normal", params: params(d.note_params) },
-    holiday: str(d.holiday) || holidayNote(d),
+    holiday: str(d.holiday) || null,
   };
 }
 
@@ -304,12 +300,8 @@ function normalPeriod(v: unknown): NormalPeriod | null {
   };
 }
 
-// A bridge without `income_check` means the first day without money by
-// `lasts_until`, not the last day with it: rather no date than a wrong one.
 function belowUsual(attrs: Obj): BelowUsual | null {
-  return attrs.below_usual === true &&
-    "income_check" in attrs &&
-    isDay(attrs.lasts_until)
+  return attrs.below_usual === true && isDay(attrs.lasts_until)
     ? { perDay: num(attrs.usual_per_day), lastsUntil: str(attrs.lasts_until) }
     : null;
 }

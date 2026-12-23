@@ -99,7 +99,7 @@ export const Narrow = {
   globals: { language: "nl" },
 };
 
-/** Payday itself, or a bridge without the plan. */
+/** Payday itself: no plan yet. */
 export const Empty = story(PROGRESS, {
   hass: withInsights({ plan: undefined }),
   play: shows("Not known yet"),

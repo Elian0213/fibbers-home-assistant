@@ -250,23 +250,9 @@ export const NewerBridge = story(INSIGHTS, {
   },
 });
 
-/** Bridge 0.9.0 has no plan: no title and circles, nor its old lines. */
-export const OlderBridge = story(INSIGHTS, {
-  hass: withInsights({
-    plan: undefined,
-    streak: 5,
-    good: [line("saved", { amount: 1000 }, "savings")],
-  }),
-  play: async (ctx) => {
-    await shows("Questions to answer")(ctx);
-    await noTitle(ctx.canvasElement);
-    await expect(deepText(ctx.canvasElement)).not.toContain("Going well");
-  },
-});
-
-/** A bridge without insights. */
+/** No payments yet. */
 export const NoInsights = story(INSIGHTS, {
-  hass: withDay([dayBudget()[0], { ...dayBudget()[1], insights: undefined }]),
+  hass: withDay([dayBudget()[0], { ...dayBudget()[1], insights: null }]),
   play: shows("Not known yet"),
 });
 

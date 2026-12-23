@@ -121,7 +121,7 @@ export const NotBooked = story(WHY, {
   },
 });
 
-/** The first three days with bridge 0.10.1 it isn't known: no line for it. */
+/** The first three days it isn't known: no line for it. */
 export const NotKnownYet = story(WHY, {
   hass: withAttrs({ unbooked: null }),
   play: async (ctx) => {
@@ -148,9 +148,9 @@ export const NoBudgetYesterday = story(WHY, {
   play: shows("Yesterday €83.30"),
 });
 
-/** Bridge 0.9.1 says nothing about yesterday. */
+/** A bank isn't loaded: nothing to say about yesterday. */
 export const WithoutYesterday = story(WHY, {
-  hass: withAttrs({ reported_until: undefined, yesterday: undefined }),
+  hass: withAttrs({ reported_until: null, yesterday: null }),
   play: async (ctx) => {
     await shows("Your usual")(ctx);
     const text = deepText(ctx.canvasElement);
@@ -238,11 +238,11 @@ export const Narrow = {
   globals: { language: "nl" },
 };
 
-/** Without the sum behind the budget: today, and the reason in words. */
-export const OlderBridge = story(WHY, {
+/** No income is known yet, so no sum: today, and the reason in words. */
+export const NoIncomeKnown = story(WHY, {
   hass: (() => {
     const [state, attrs] = DAYS.spent;
-    return withDay([state, { ...attrs, calculation: undefined }]);
+    return withDay([state, { ...attrs, calculation: null }]);
   })(),
   play: async (ctx) => {
     await shows("Budget for today €42.05", "until the period ends")(ctx);

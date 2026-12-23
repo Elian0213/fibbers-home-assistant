@@ -65,12 +65,6 @@ export const NoUsual = story(MATH, {
   },
 });
 
-/** An older bridge doesn't report the next period. */
-export const OlderBridge = story(MATH, {
-  hass: withDay({ next_period: undefined }),
-  play: shows("Fibbers Bridge does not report this yet."),
-});
-
 /** Loading. */
 export const Loading = story(MATH, {
   hass: householdHass({ [ID]: ["unknown", {}] }),

@@ -62,18 +62,14 @@ export class FibbersFinanceLeft extends DialogBody<LeftDialogConfig> {
       const month = readMonths(table).find(
         (m) => m.start === this.config.start,
       );
-      return month?.leftSum
-        ? this._sum(month, month.leftSum)
+      return month
+        ? this._sum(month)
         : this.empty(t(this.hass, "money.past.empty"));
     });
   }
 
-  private _sum(
-    { spent, left }: SpendingMonth,
-    sum: Record<LeftPart, number>,
-  ): TemplateResult {
+  private _sum({ spent, left, leftSum: sum }: SpendingMonth): TemplateResult {
     const hl = this.hass;
-    const total = left ?? 0;
     // Elsewhere on the page a bill counts in the month it was for.
     const otherDays = Math.round(spent) !== Math.round(-sum.spent);
     return html`<div class="grid grid-cols-1 gap-3">
@@ -84,8 +80,8 @@ export class FibbersFinanceLeft extends DialogBody<LeftDialogConfig> {
         )}
         ${sumRow(
           t(hl, "money.summary.left"),
-          exactEuros(hl, total),
-          total < 0 ? "over" : "good",
+          exactEuros(hl, left),
+          left < 0 ? "over" : "good",
           true,
         )}
       </div>

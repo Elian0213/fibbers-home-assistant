@@ -102,7 +102,7 @@ export const accountCall = (entity: string): PaymentCall => [
 /**
  * A search field's text and what it finds: at once in the payments that are
  * loaded, and after a pause in the typing at the bridge, which looks further
- * back. A bridge that can't search leaves it at the loaded ones.
+ * back.
  */
 export class PaymentSearch implements ReactiveController {
   text = "";
@@ -239,16 +239,15 @@ export const canChange = (
 
 /**
  * "−€18.40, Thu 27 Feb, 14:32, Sam", and on a second line the day it was
- * booked when that is another one. Without `booked` the date is the booking
- * date, and the time may be that of another day.
+ * booked when that is another one.
  */
 function paidWhen(hl: unknown, tx: TxItem): string {
   const { date, booked, account } = tx;
   const amount = signedEuros(hl, tx.amount, true);
-  const paid = [amount, day(hl, date), booked && tx.time, account]
+  const paid = [amount, day(hl, date), tx.time, account]
     .filter(Boolean)
     .join(", ");
-  return booked && booked !== date
+  return booked !== date
     ? `${paid}\n${t(hl, "money.change.booked", { day: day(hl, booked) })}`
     : paid;
 }

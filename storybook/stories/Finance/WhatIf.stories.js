@@ -11,7 +11,7 @@ export default {
     docs: {
       description: {
         component:
-          "What if we spend more or less? A slider over every whole euro a day; Fibbers Bridge's `bank_budget` says where the savings end on the goal date for each. It starts at the pace since payday, with marks for that pace, what the goal allows and a usual day. With `per_day`, or a bridge without an outlook, it has a few amounts and starts on the most that still reaches the goal. Admin only, as the bridge's command is. Invented household.",
+          "What if we spend more or less? A slider over every whole euro a day; Fibbers Bridge's `bank_budget` says where the savings end on the goal date for each. It starts at the pace since payday, with marks for that pace, what the goal allows and a usual day. With `per_day` it has only those amounts and starts on the most that still reaches the goal. Admin only, as the bridge's command is. Invented household.",
       },
     },
   },
@@ -95,25 +95,6 @@ export const HighAmounts = {
   }),
   globals: { language: "nl" },
 };
-
-/** A bridge without an outlook: ten amounts, from the most that still fits. */
-export const OlderBridge = story(WHAT_IF, {
-  hass: withOutlook(null),
-  play: async (ctx) => {
-    await shows(
-      "What if?",
-      "We spend per day",
-      "Saved on 30 Sep",
-      "above the goal",
-    )(ctx);
-    const [slider] = deepAll(ctx.canvasElement, "input[type=range]");
-    slideTo(slider, slider.max);
-    await shows("€110", "short of the goal")(ctx);
-    await waitFor(() =>
-      expect(slider.getAttribute("aria-valuetext")).toBe("€110 a day"),
-    );
-  },
-});
 
 /** Far too much a day, on the narrowest phone. */
 export const FarShort = story(amounts(1234), {

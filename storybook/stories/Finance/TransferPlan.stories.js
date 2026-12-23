@@ -73,17 +73,6 @@ export const ChangeAmount = story(PLAN, {
   },
 });
 
-/** An older bridge: what the goal needs per payday, and nothing to change. */
-export const OlderBridge = story(PLAN, {
-  hass: withSavings({ plan: undefined }, { services: {} }),
-  play: async (ctx) => {
-    await shows("Now", "+€350", "21 Mar", "+€600")(ctx);
-    const text = deepText(ctx.canvasElement);
-    expect(text).not.toContain("Saved after");
-    expect(text).not.toContain("Change amount");
-  },
-});
-
 /** Some of what was moved is taken out again. */
 export const PartlyTakenOut = story(PLAN, {
   hass: withSavings({

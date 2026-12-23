@@ -71,14 +71,6 @@ export const Opens = story(BILLS, {
   },
 });
 
-/** An older bridge doesn't say which bills belong together. */
-export const OlderBridge = story(BILLS, {
-  hass: withBills(
-    ATTRS.fixed_costs_due.map(({ group, rent, ...bill }) => bill),
-  ),
-  play: shows("7 Mar Landlord Co €423 7 Mar Landlord Co €423"),
-});
-
 /** A long name and a large amount, on the narrowest phone. */
 export const Narrow = story(BILLS, {
   hass: withBills(long),

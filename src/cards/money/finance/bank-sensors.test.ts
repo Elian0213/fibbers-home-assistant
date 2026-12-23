@@ -126,8 +126,6 @@ describe("connections", () => {
   const entities = {
     "sensor.a_last_sync": entity("last_sync", "d1"),
     "sensor.b_last_sync": entity("last_sync", "d2"),
-    "sensor.a_reads_today": entity("reads_today", "d1"),
-    "sensor.b_reads_today": entity("reads_today", "d2"),
     "sensor.joint_balance": entity("balance", "d1"),
   };
 
@@ -167,7 +165,12 @@ describe("connections", () => {
     const hass = {
       entities,
       devices,
-      states: { "sensor.a_last_sync": sensor("unknown") },
+      states: {
+        "sensor.a_last_sync": sensor("unknown", {
+          bank: "Example Bank",
+          person: null,
+        }),
+      },
     };
     const accounts = [{ name: "Joint", entity: "sensor.joint_balance" }];
     expect(connections(hass, accounts)).toEqual([
@@ -184,24 +187,5 @@ describe("connections", () => {
       used: 3,
       of: 5,
     });
-  });
-
-  test("an older bridge counts them in its own sensors, or not at all", () => {
-    const counted = {
-      "sensor.a_last_sync": sensor(""),
-      "sensor.a_reads_today": sensor("2"),
-      "sensor.b_reads_today": sensor("0"),
-    };
-    expect(readsUsed({ entities, devices, states: counted })).toEqual({
-      used: 2,
-      of: 4,
-    });
-    expect(
-      readsUsed({
-        entities,
-        devices,
-        states: { "sensor.a_last_sync": sensor("") },
-      }),
-    ).toBeNull();
   });
 });

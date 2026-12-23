@@ -38,7 +38,7 @@ test("reads the plan, days and lines, malformed ones left out", () => {
   expect(i.watch).toEqual([]);
 });
 
-test("no plan on payday itself, or from a bridge without one", () => {
+test("no plan on payday itself", () => {
   expect(readInsights({ plan: null, days: [] })?.plan).toBeNull();
   expect(readInsights({ per_day: 90, streak: 5, days: DAYS })?.plan).toBeNull();
   expect(readInsights(undefined)).toBeNull();

@@ -95,22 +95,3 @@ export const NotAdmin = story(
     play: shows("Only a Home Assistant admin can see this.", "Last six months"),
   },
 );
-
-/** An older bridge has no income per month: no bars. */
-export const OlderBridge = story(
-  { ...INCOME, count: 10 },
-  {
-    hass: householdHass(
-      {},
-      {
-        send: answering({
-          spending_table: (_, { income, left, ...table }) => table,
-        }),
-      },
-    ),
-    play: async (ctx) => {
-      await shows("Northwind Ltd")(ctx);
-      expect(deepText(ctx.canvasElement)).not.toContain("Last six months");
-    },
-  },
-);

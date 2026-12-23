@@ -114,7 +114,7 @@ export const NotBookedDutch = {
   globals: { language: "nl", theme: "light" },
 };
 
-/** The first three days with bridge 0.10.1 it isn't known: no row for it. */
+/** The first three days it isn't known: no row for it. */
 export const NotKnownYet = story(CARD, {
   hass: (() => {
     const [state, attrs] = dayBudget();
@@ -141,24 +141,6 @@ export const Search = story(CARD, {
     await searchFor(ctx.canvasElement, "metro");
     await shows("Metro Card")(ctx);
     await shows("Sat 1 Jun Metro Museum")(ctx);
-  },
-});
-
-/** An older bridge can't search: what is loaded stays, without an error. */
-export const SearchOlderBridge = story(CARD, {
-  hass: bridge(2, () => {
-    throw new globalThis.Error("extra keys not allowed @ data['search']");
-  }),
-  play: async (ctx) => {
-    await searchFor(ctx.canvasElement, "noodle");
-    // Past the pause in the typing.
-    await new Promise((done) => {
-      setTimeout(done, 500);
-    });
-    await shows("Noodle Bar")(ctx);
-    const text = deepText(ctx.canvasElement);
-    await expect(text).not.toContain("Fresh Corner");
-    await expect(text).not.toContain("extra keys");
   },
 });
 
@@ -194,12 +176,6 @@ export const OpensAll = story(CARD, {
     });
   },
 });
-
-/** An older config (limit 50, a table view) still works. */
-export const OlderConfig = story(
-  { ...CARD, limit: 50, default_view: "table", title: "Payments" },
-  { hass: householdHass(), play: shows("Latest payments") },
-);
 
 const large = {
   id: "large",

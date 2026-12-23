@@ -94,7 +94,7 @@ export class FibbersGoal extends FinanceCard<GoalConfig> {
     return this.config?.variant === "compact";
   }
 
-  /** How it is going; nothing from a bridge without an outlook. */
+  /** How it is going. */
   private _pill({ outlook }: Goal): TemplateResult | "" {
     return outlook
       ? pill(

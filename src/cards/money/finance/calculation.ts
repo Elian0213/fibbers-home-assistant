@@ -96,7 +96,7 @@ export const joinParts = <P extends { start: string; days: number }>(
       : [...joined, p];
   }, []);
 
-/** The sum, or null from a bridge without one. */
+/** The sum, or null while no income is known. */
 export function readCalculation(v: unknown): Calculation | null {
   const c = obj(v);
   const payday = obj(c?.next_payday);

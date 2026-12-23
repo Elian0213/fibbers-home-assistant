@@ -107,29 +107,6 @@ export const DirectDebit = story(FEBRUARY, {
   },
 });
 
-/** Bridge 0.9.1 knows only the booking date: a day, and no time beside it. */
-export const OlderBridge = story(FEBRUARY, {
-  hass: householdHass(
-    { "sensor.examplebank_sam_last_sync": sync("Sam", 3, 2) },
-    {
-      send: answering({
-        bank_transactions: (_, answer) => ({
-          ...answer,
-          transactions: answer.transactions.map(({ booked: __, ...tx }) => tx),
-        }),
-      }),
-    },
-  ),
-  play: async ({ canvasElement }) => {
-    const text = await opened(
-      canvasElement,
-      "Fresh Corner",
-      "−€46.18, Fri 28 Feb, Joint",
-    );
-    await expect(text).not.toContain("Booked");
-  },
-});
-
 /** Only this payment, and its own category: nothing to save. */
 export const Unchanged = story(PAYMENT, {
   hass: householdHass(),

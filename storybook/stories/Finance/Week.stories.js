@@ -102,21 +102,6 @@ export const NoUsualDay = story(WEEK, {
   },
 });
 
-/** A bridge without groups, savings and holidays: only what it says. */
-export const OlderBridge = story(WEEK, {
-  hass: patched({
-    saving: undefined,
-    fixed_costs_due: dayBudget()[1].fixed_costs_due.map((b) => ({
-      ...b,
-      group: undefined,
-    })),
-  }),
-  play: async (ctx) => {
-    await shows("Landlord Co −€423")(ctx);
-    await expect(deepText(ctx.canvasElement)).not.toContain("To savings");
-  },
-});
-
 /** Large amounts and a hundred bills on one day, at 320 px. */
 export const Narrow = story(WEEK, {
   hass: patched(manyBills, { spent: 12387.72, week: Array(7).fill(12345.67) }),

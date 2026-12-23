@@ -33,7 +33,7 @@ export interface InsightLine {
 }
 
 export interface Insights {
-  /** Null on payday itself, and from a bridge that compares with usual. */
+  /** Null on payday itself, and until its first day is in. */
   plan: Plan | null;
   /** The last full days since payday, at most seven. */
   days: PastDay[];
@@ -61,7 +61,7 @@ function pastDay(v: unknown): PastDay | null {
   return {
     date: str(d.date),
     spent: num(d.spent),
-    known: d.known !== false,
+    known: d.known === true,
     within: d.within === true,
   };
 }
@@ -79,7 +79,7 @@ function line(v: unknown): InsightLine | null {
 // Praise for the spending itself, which doesn't go with "over plan".
 const PRAISE = ["streak", "month_less"];
 
-/** The insights, or null from a bridge without them. */
+/** The insights, or null while there are no payments. */
 export function readInsights(v: unknown): Insights | null {
   const o = obj(v);
   if (!o) return null;

@@ -15,7 +15,6 @@ import { t } from "@shared/i18n";
 import { cx, pressable } from "@shared/variants";
 import type { LovelaceCardEditor } from "@/types/home-assistant";
 
-import { canPreview } from "./bank-api";
 import {
   budgetTone,
   readDayBudget,
@@ -78,24 +77,20 @@ export class FibbersToday extends FinanceCard<TodayConfig> {
       if (!m) return this.empty(t(hl, "money.today.empty"));
       return html`<div class="flex flex-col items-center gap-4">
         ${this._ring(m)} ${this._payday(m)} ${this._check(m)}
-        ${
-          canPreview(hl)
-            ? html`<button
-                type="button"
-                class="${cx(
-                  "min-h-[48px] w-full whitespace-nowrap rounded-[14px] border-0 bg-accent px-6 text-[15px] font-semibold text-bg",
-                  pressable({ hover: "bright" }),
-                )}"
-                @click=${() =>
-                  openFinanceDialog(this, "spend", {
-                    title: t(hl, "money.today.spend"),
-                    params: { entity: this.entityId() },
-                  })}
-              >
-                ${t(hl, "money.today.spend")}
-              </button>`
-            : ""
-        }
+        <button
+          type="button"
+          class="${cx(
+            "min-h-[48px] w-full whitespace-nowrap rounded-[14px] border-0 bg-accent px-6 text-[15px] font-semibold text-bg",
+            pressable({ hover: "bright" }),
+          )}"
+          @click=${() =>
+            openFinanceDialog(this, "spend", {
+              title: t(hl, "money.today.spend"),
+              params: { entity: this.entityId() },
+            })}
+        >
+          ${t(hl, "money.today.spend")}
+        </button>
       </div>`;
     });
   }

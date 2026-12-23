@@ -945,8 +945,6 @@ const COMMANDS = {
   bank_preview: preview,
   questions: () => ({ questions: QUESTIONS }),
   answer_question: ({ question, yes }) => ({ question, yes }),
-  account_questions: () => ({ questions: [RAINY] }),
-  answer_account_question: ({ question, own }) => ({ question, own }),
   categories: () => ({
     categories: data.cats.map((c, order) => ({
       key: slug(c.name),
@@ -1054,9 +1052,6 @@ export function householdHass(patch = {}, { send = answer, services } = {}) {
     services: services ?? {
       fibbers_bridge: {
         bank_query: {},
-        bank_preview: {},
-        bank_account_questions: {},
-        bank_questions: {},
       },
     },
     connection: { ...hass.connection, sendMessagePromise: send },

@@ -12,14 +12,13 @@ import { t } from "@shared/i18n";
 import { cx } from "@shared/variants";
 import type { LovelaceCardEditor } from "@/types/home-assistant";
 
-import { canPreview } from "./bank-api";
 import { readDayBudget, type DayBudget } from "./finance/day-budget";
 import { openFinanceDialog } from "./finance/dialog-body";
 import { FinanceCard, type FinanceCardConfig } from "./finance/finance-card";
 import { date, euros, signedEuros } from "./finance/format";
 import { icon } from "./finance/icons";
 import { actionButton, cardTitle } from "./finance/parts";
-import { readSavings, type Savings } from "./finance/savings";
+import { readSavings, type PlannedMove } from "./finance/savings";
 import { saveAmountWindow } from "./finance/windows";
 
 const SCHEMA = [{ name: "entity", selector: { entity: { domain: "sensor" } } }];
@@ -29,32 +28,6 @@ const DAY_BUDGET = "sensor.household_day_budget";
 
 // On a phone; the button shows the rest.
 const SHOWN = 4;
-
-interface Transfer {
-  /** Null for what this period still has to save, whenever that is. */
-  date: string | null;
-  amount: number;
-  takenOut: number;
-  done: boolean;
-  /** The savings once it is moved; null when the bridge doesn't say. */
-  after: number | null;
-}
-
-/** The plan; from a bridge without one, what the goal needs per payday. */
-function transfers({ plan, goal }: Savings): Transfer[] {
-  if (plan.length || !goal) return plan;
-  const move = (day: string | null, amount: number): Transfer => ({
-    date: day,
-    amount,
-    takenOut: 0,
-    done: false,
-    after: null,
-  });
-  return [
-    ...(goal.neededThisPeriod > 0 ? [move(null, goal.neededThisPeriod)] : []),
-    ...goal.paydays.map((p) => move(p.date, goal.neededPerPayday)),
-  ];
-}
 
 /** The transfers to savings, payday by payday. */
 @customElement("fibbers-transfer-plan")
@@ -86,14 +59,12 @@ export class FibbersTransferPlan extends FinanceCard {
       const hl = this.hass;
       const savings = readSavings(st.state, st.attributes);
       if (!savings?.goal) return this.empty(t(hl, "money.goal.no_goal"));
-      const moves = transfers(savings);
+      const moves = savings.plan;
       if (!moves.length) return this.empty(t(hl, "money.transfers.none"));
       const next = moves.findIndex((m) => !m.done);
       return html`${cardTitle(
           t(hl, "money.transfers.title"),
-          moves.some((m) => m.after != null)
-            ? t(hl, "money.transfers.after")
-            : nothing,
+          t(hl, "money.transfers.after"),
         )}
         <ol
           class="m-0 grid list-none grid-cols-1 gap-0.5 p-0 outline-none"
@@ -105,7 +76,7 @@ export class FibbersTransferPlan extends FinanceCard {
     });
   }
 
-  private _row(m: Transfer, next: boolean, late: boolean): TemplateResult {
+  private _row(m: PlannedMove, next: boolean, late: boolean): TemplateResult {
     const hl = this.hass;
     let ring = "border-muted";
     if (m.done) ring = "border-accent bg-accent text-bg";
@@ -129,7 +100,7 @@ export class FibbersTransferPlan extends FinanceCard {
         ${says ? html`<span class="sr-only">${says}</span>` : nothing}</span
       >
       <span class="w-14 shrink-0 text-[14px] text-ink2"
-        >${m.date ? date(hl, m.date) : t(hl, "money.transfers.now")}</span
+        >${date(hl, m.date)}</span
       >
       <span
         class="min-w-0 flex-1 text-[15px] font-semibold tabular-nums text-ink"
@@ -144,14 +115,10 @@ export class FibbersTransferPlan extends FinanceCard {
             : nothing
         }</span
       >
-      ${
-        m.after == null
-          ? nothing
-          : html`<span class="shrink-0 text-[15px] tabular-nums text-ink2"
-              ><span class="sr-only">${t(hl, "money.transfers.after")} </span
-              ><span>${euros(hl, m.after)}</span></span
-            >`
-      }
+      <span class="shrink-0 text-[15px] tabular-nums text-ink2"
+        ><span class="sr-only">${t(hl, "money.transfers.after")} </span
+        ><span>${euros(hl, m.after)}</span></span
+      >
     </li>`;
   }
 
@@ -159,7 +126,7 @@ export class FibbersTransferPlan extends FinanceCard {
     const hl = this.hass;
     const more = count > SHOWN && !this._all;
     const budget = readDayBudget(hl?.states[DAY_BUDGET]?.attributes ?? {});
-    const change = canPreview(hl) && budget?.saving ? budget : null;
+    const change = budget?.saving ? budget : null;
     if (!more && !change) return html``;
     return html`<div
       class="${cx("flex gap-2.5", !change && "@[600px]:hidden")}"

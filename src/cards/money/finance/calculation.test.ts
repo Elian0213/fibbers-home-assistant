@@ -51,7 +51,7 @@ describe("readCalculation", () => {
     expect(c.parts[0]).toMatchObject({ days: 18, perDay: 83.33, income: null });
   });
 
-  test("null from a bridge without it, or with a part missing", () => {
+  test("null without it, or with a part missing", () => {
     expect(readCalculation(undefined)).toBeNull();
     expect(readCalculation(null)).toBeNull();
     expect(readCalculation({ ...CALC, lines: [] })).toBeNull();

@@ -136,13 +136,11 @@ export class FibbersFinanceIncome extends DialogBody<IncomeDialogConfig> {
     return this.withQuery(this._table, (table) => {
       const { basis = "month", start } = this.config;
       const months = readMonths(table);
-      // An older bridge doesn't say what came in.
-      if (!table.income) return html``;
       return monthBars(
         this.hass,
         table.income.average,
         lastSix(this.hass, basis, months, start, (i) => ({
-          value: months[i].cameIn ?? 0,
+          value: months[i].cameIn,
           flag: months[i].cameInFlag,
         })),
         true,

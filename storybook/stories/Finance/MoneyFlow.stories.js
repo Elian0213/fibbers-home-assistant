@@ -89,11 +89,11 @@ export const NoSaveAmount = story(FLOW, {
   },
 });
 
-const OLD_BRIDGE = patched({ period_flow: undefined, saving: undefined });
+const NO_INCOME = patched({ period_flow: null, saving: null });
 
-/** Without the flow until payday: the fixed costs, and what the goal asks per payday. */
-export const OlderBridge = story(FLOW, {
-  hass: withDay(OLD_BRIDGE),
+/** No income is known yet: the fixed costs, and what the goal asks per payday. */
+export const NoIncomeKnown = story(FLOW, {
+  hass: withDay(NO_INCOME),
   play: async (ctx) => {
     await shows(
       "Until 7 Mar",
@@ -104,9 +104,9 @@ export const OlderBridge = story(FLOW, {
   },
 });
 
-/** 0.10.0 without a savings goal: only the fixed costs. */
+/** And without a savings goal: only the fixed costs. */
 export const NoSavings = story(FLOW, {
-  hass: withDay(OLD_BRIDGE, { "sensor.household_savings": ["0", {}] }),
+  hass: withDay(NO_INCOME, { "sensor.household_savings": ["0", {}] }),
   play: async (ctx) => {
     await shows("€1,099")(ctx);
     await expect(deepAll(ctx.canvasElement, "li")).toHaveLength(1);

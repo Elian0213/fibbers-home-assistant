@@ -2,8 +2,8 @@
  * fibbers-money-flow — "Where does the money go until payday?" What the
  * bills still need, what goes to savings and what is free to spend, as one
  * bar and three rows that open what is behind them: the day budget
- * sensor's `period_flow`. From a bridge without it, only the bills and,
- * from `sensor.household_savings`, what the goal asks per payday.
+ * sensor's `period_flow`. While no income is known, only the bills and, from
+ * `sensor.household_savings`, what the goal asks per payday.
  * ================================================================== */
 import { html, type TemplateResult } from "lit";
 import { customElement } from "lit/decorators.js";
@@ -13,7 +13,6 @@ import { t } from "@shared/i18n";
 import { cx, pressable } from "@shared/variants";
 import type { LovelaceCardEditor } from "@/types/home-assistant";
 
-import { canPreview } from "./bank-api";
 import {
   readDayBudget,
   type DayBudget,
@@ -133,15 +132,14 @@ export class FibbersMoneyFlow extends FinanceCard<MoneyFlowConfig> {
         hint: t(hl, "money.flow.savings_left"),
         amount: flow.toSavings,
         fill: TONE.savings.fill,
-        open:
-          m.saving && canPreview(hl)
-            ? () =>
-                openFinanceDialog(
-                  this,
-                  "save-amount",
-                  saveAmountWindow(hl, m, this.entityId()),
-                )
-            : undefined,
+        open: m.saving
+          ? () =>
+              openFinanceDialog(
+                this,
+                "save-amount",
+                saveAmountWindow(hl, m, this.entityId()),
+              )
+          : undefined,
       },
       {
         label: t(hl, "money.flow.free"),
@@ -154,7 +152,7 @@ export class FibbersMoneyFlow extends FinanceCard<MoneyFlowConfig> {
     ];
   }
 
-  /** What a bridge without `period_flow` still says. */
+  /** What there is to say while no income is known. */
   private _known(m: DayBudget): Part[] {
     const hl = this.hass;
     const bills = this._bills(m, m.billTotals?.toKeep ?? 0);
