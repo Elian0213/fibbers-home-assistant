@@ -6,12 +6,11 @@ The [README](../README.md#finance) has the YAML of each page.
 
 A page shows numbers: short titles, amounts and bars. Every amount, day, bill and
 category opens a window with the full detail. Pages show whole euros, windows
-cents. Every figure comes from the bridge; the cards add up nothing themselves. What
-an older bridge doesn't report is left out.
+cents. Every figure comes from the bridge; the cards add up nothing themselves.
 
-The bank books a card payment a day or more after it was made. With bridge 0.10 a
-payment counts on the day it was made, and today's card payments show up tomorrow. Fibbers Bridge 0.10.1 knows from the
-balance what they come to before that.
+The bank books a card payment a day or more after it was made. A payment
+counts on the day it was made, and today's card payments show up tomorrow. What they come to
+is known from the balance before that.
 
 ## Setup
 
