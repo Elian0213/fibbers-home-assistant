@@ -3,7 +3,7 @@
 All notable changes to this project are documented here. This project adheres to
 [Semantic Versioning](https://semver.org/).
 
-## [2.9.0] — 2026-12-23
+## [2.9.0] — 2026-12-24
 
 What is set aside for fixed costs, and a week that stays readable. The first needs
 fibbers-bridge 0.15.0; with 0.14.0 everything looks as it did.
