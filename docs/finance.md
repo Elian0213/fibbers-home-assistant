@@ -1,7 +1,7 @@
 # Finance
 
 Four pages, **Today**, **Plan**, **Past** and **Accounts**, with the household's
-money from [fibbers-bridge](https://github.com/Elian0213/fibbers-bridge) 0.10.
+money from [fibbers-bridge](https://github.com/Elian0213/fibbers-bridge) 0.11.
 The [README](../README.md#finance) has the YAML of each page.
 
 A page shows numbers: short titles, amounts and bars. Every amount, day, bill and
@@ -44,7 +44,7 @@ the date, the days to the goal, or when the bank was last read. `page`: `today`,
 | --- | --- | --- |
 | `fibbers-today` | A ring with what is left of today's budget and what is paid but not booked yet, or else up to which day the payments are in, the days to payday, and another salary expected before it. Amber under 60% of a usual day, red when over. | Why this amount; Calculate a spend; "Check the salary" its `tap_action` |
 | `fibbers-insights` | How far the spending since payday is over or under the plan, the days that kept to it, what goes well and what to watch | The window behind each line; the questions open its `tap_action` |
-| `fibbers-week` | The next seven days with their budget, the usual day as a dashed line, and the income, bills, transfers and holidays | The day |
+| `fibbers-week` | The budget of the next seven days against a usual day, with the income, bills, savings and holidays on each. The arrows, or a swipe on a phone, go back seven days at a time to what was spent, next to the plan per day of that pay period: green within it, red over it, grey when no plan was kept, striped while the bank isn't done with the day. | What a day holds; of a past day its payments |
 | `fibbers-money-flow` | What is available until payday, in fixed costs, savings and free to spend | The fixed costs, the amount to save, why this amount |
 | `fibbers-goal` | What is saved and the goal. With `variant: full`, where the pace since payday ends and what a day may cost at most. | Savings in and out; with `variant: compact` its `tap_action` |
 
