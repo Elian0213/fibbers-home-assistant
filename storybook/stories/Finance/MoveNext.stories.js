@@ -1,6 +1,6 @@
 import { expect, waitFor } from "storybook/test";
 
-import { householdHass, NEXT_MOVES } from "../../src/household.js";
+import { householdHass, NEXT_MOVES, setAside } from "../../src/household.js";
 import { deepAll, deepText, fits, shows } from "../../src/shows.js";
 import { story } from "../../src/story.js";
 
@@ -128,3 +128,52 @@ export const Error = story(MOVE, {
   hass: householdHass({ [ID]: ["unavailable", {}] }),
   play: shows("Try again"),
 });
+
+// ---- back from the account set aside for the rent ----------------------------
+
+/** The rent is ready in Buffer: blue, as nothing runs short; the bills after it do. */
+export const FromBuffer = story(MOVE, {
+  hass: householdHass(setAside("all")),
+  width: 360,
+  play: async (ctx) => {
+    await fits(
+      "6 Mar €845 to Joint from Buffer",
+      "7 Mar €350 to Savings",
+      "16 Mar €10 to Joint for bills",
+    )(ctx);
+    const [back, , short] = deepAll(ctx.canvasElement, "li");
+    expect(back.className).toContain("border-blue");
+    expect(deepAll(short, ".text-amber").length).toBeGreaterThan(0);
+  },
+});
+
+/** A part of the rent. */
+export const FromBufferPart = story(MOVE, {
+  hass: householdHass(setAside("part")),
+  width: 360,
+  play: fits("€500 to Joint from Buffer"),
+});
+
+/** More than the rent, and the joint account runs short on the same day. */
+export const FromBufferAndShort = story(MOVE, {
+  hass: householdHass(setAside("more")),
+  width: 320,
+  play: fits(
+    "6 Mar €845 to Joint from Buffer",
+    "6 Mar €160 to Joint for bills",
+  ),
+});
+
+export const FromBufferDutch = {
+  ...story(MOVE, {
+    hass: householdHass(setAside("all")),
+    width: 320,
+    play: fits("€ 845 naar Joint van Buffer", "voor lasten"),
+  }),
+  globals: { language: "nl" },
+};
+
+export const FromBufferLight = {
+  ...story(MOVE, { hass: householdHass(setAside("more")), width: 360 }),
+  globals: { theme: "light" },
+};

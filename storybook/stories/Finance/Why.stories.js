@@ -1,6 +1,11 @@
-import { expect } from "storybook/test";
+import { expect, waitFor } from "storybook/test";
 
-import { DAYS, dayBudget, householdHass } from "../../src/household.js";
+import {
+  DAYS,
+  dayBudget,
+  householdHass,
+  setAside,
+} from "../../src/household.js";
 import {
   closeDialog,
   deepAll,
@@ -277,3 +282,83 @@ export const OpensBills = story(
     },
   },
 );
+
+// ---- money set aside for the rent --------------------------------------------
+
+/** All of the rent is in Buffer: the line is 0 and still there. */
+export const SetAside = story(WHY, {
+  hass: householdHass(setAside("all")),
+  width: 360,
+  sheet: true,
+  play: async (ctx) => {
+    await fits(
+      "Rent To pay 7 Mar, in 2 parts −€845.00",
+      "Set aside in Buffer €845 for the rent €0.00",
+      "Left to spend €756.90",
+      "Per day €42.05",
+    )(ctx);
+    await press(ctx.canvasElement, "Set aside in Buffer");
+    await waitFor(() =>
+      expect(deepText(document.body)).toContain("Set aside in Buffer: €845.00"),
+    );
+  },
+});
+
+/** A part of it. */
+export const SetAsidePart = story(WHY, {
+  hass: householdHass(setAside("part")),
+  width: 360,
+  sheet: true,
+  play: fits("Set aside in Buffer €500 for the rent €0.00"),
+});
+
+/** More than the rent: what is over isn't left to spend. */
+export const SetAsideMore = story(WHY, {
+  hass: householdHass(setAside("more")),
+  width: 320,
+  sheet: true,
+  play: fits(
+    "Set aside in Buffer €845 for the rent −€155.00",
+    "Left to spend €601.90",
+    "Per day €33.44",
+  ),
+});
+
+/** It moved there, and nothing is left to pay. */
+export const SetAsideNothingToPay = story(WHY, {
+  hass: withDay(
+    (() => {
+      const [state, attrs] = setAside("all")[ID];
+      const { calculation: sum } = attrs;
+      const lines = sum.lines.map((l) =>
+        l.key === "set_aside" ? { ...l, expected: 0, amount: -845 } : l,
+      );
+      return [state, { ...attrs, calculation: { ...sum, lines } }];
+    })(),
+  ),
+  width: 360,
+  sheet: true,
+  play: async ({ canvasElement }) => {
+    await shows("Set aside in Buffer", "−€845.00")({ canvasElement });
+    expect(deepText(canvasElement)).not.toContain("for the rent");
+  },
+});
+
+export const SetAsideDutch = {
+  ...story(WHY, {
+    hass: householdHass(setAside("all")),
+    width: 320,
+    sheet: true,
+    play: fits("Apart gezet op Buffer € 845 voor de huur € 0,00"),
+  }),
+  globals: { language: "nl" },
+};
+
+export const SetAsideLight = {
+  ...story(WHY, {
+    hass: householdHass(setAside("more")),
+    width: 360,
+    sheet: true,
+  }),
+  globals: { theme: "light" },
+};

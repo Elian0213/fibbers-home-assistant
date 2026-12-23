@@ -1,7 +1,8 @@
 # Finance
 
 Four pages, **Today**, **Plan**, **Past** and **Accounts**, with the household's
-money from [fibbers-bridge](https://github.com/Elian0213/fibbers-bridge) 0.14.
+money from [fibbers-bridge](https://github.com/Elian0213/fibbers-bridge) 0.14; what is set
+aside for fixed costs needs 0.15.
 The [README](../README.md#finance) has the YAML of each page.
 
 A page shows numbers: short titles, amounts and bars. Every amount, day, bill and
@@ -55,7 +56,7 @@ the page, but can be added to it.
 | Card | Shows | Opens |
 | --- | --- | --- |
 | `fibbers-savings-circle` | The goal as a circle: what is saved, and a slice for each transfer until it is full, with its date. The same transfers as a list, with what is saved after each. | The middle: savings in and out; the next transfer: the amount to save this period |
-| `fibbers-move-next` | What to move next: to savings, or in amber to an account that can't pay its fixed costs until payday | |
+| `fibbers-move-next` | What to move next: to savings, back from the account set aside for fixed costs, or in amber to an account that can't pay them until payday | |
 | `fibbers-day-pace` | What to spend a day, and where the savings end on the goal date with that, as you spend now and as usual. A full circle is the goal, amber is what you'd be short. | |
 | `fibbers-plan-links` | | Savings in and out; the fixed costs; what is still coming in |
 
@@ -72,6 +73,16 @@ These are not on the page, but can be added to it:
 | `fibbers-what-if` | Where the savings end for another daily amount, from the pace since payday on, with marks for the goal, the pace and a usual day. `per_day`: amounts of your own, without marks. | |
 | `fibbers-bills` | The next five fixed costs. Those that belong together, such as rent in two parts, are one row. | All of them |
 | `fibbers-income` | Every salary and allowance still to come | What came in |
+
+### Set aside for fixed costs
+
+A savings account can be set aside for the rent or for all fixed costs, in the bridge: **Fibbers
+Bridge → Household → Savings account**. What is in it pays those costs, so moving the money
+there doesn't change what a day can cost.
+
+- `fibbers-move-next` says when to move it back, in blue: the money is ready.
+- *Why this amount?* has a line for it, also when that comes to 0.
+- The fixed costs window says of each cost what is ready for it.
 
 ### Past
 

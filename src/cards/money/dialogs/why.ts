@@ -19,7 +19,7 @@ import {
 } from "../finance/calculation";
 import { readDayBudget, type DayBudget } from "../finance/day-budget";
 import { DialogBody } from "../finance/dialog-body";
-import { date, exactEuros, signedEuros } from "../finance/format";
+import { date, exactEuros, plainEuros, signedEuros } from "../finance/format";
 import {
   allowanceName,
   incomeName,
@@ -181,7 +181,7 @@ export class FibbersFinanceWhy extends DialogBody {
       });
     if (l.key === "allowance") return allowanceName(hl, l.name);
     const path = `money.calc.line.${l.key}`;
-    const text = t(hl, path);
+    const text = t(hl, path, { account: l.name ?? "" });
     // The sum needs every line, also one without words here.
     return text === path ? readable(l.key) : text;
   }
@@ -197,6 +197,12 @@ export class FibbersFinanceWhy extends DialogBody {
         opening: amountOf("opening"),
       });
     }
+    if (l.key === "set_aside")
+      return l.expected && l.purpose
+        ? t(hl, `money.calc.set_aside.${l.purpose}`, {
+            amount: plainEuros(hl, l.expected),
+          })
+        : "";
     const words = WORDS[l.key];
     if (words) return this._progress(l, m, words);
     const path = `money.calc.detail.${l.key}`;
@@ -257,10 +263,12 @@ export class FibbersFinanceWhy extends DialogBody {
         });
     if (l.key === "savings")
       return () => this.openOver("savings", savingsDialog(hl));
-    if (l.key === "spent" || l.key === "own_accounts")
+    // Its amount can be 0: what moved there is what is behind it.
+    const moved = l.key === "set_aside" ? l.done : l.amount;
+    if (["spent", "own_accounts", "set_aside"].includes(l.key) && moved)
       return () =>
         this.openOver("payments", {
-          title: `${this._label(l)}: ${exactEuros(hl, Math.abs(l.amount))}`,
+          title: `${this._label(l)}: ${exactEuros(hl, Math.abs(moved))}`,
           subtitle: this._detail(l, m, c.since),
           params: { ...range, line: l.key, person: l.person, name: l.name },
         });

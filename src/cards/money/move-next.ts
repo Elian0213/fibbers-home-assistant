@@ -1,6 +1,7 @@
 /* ================================================================== *
- * fibbers-move-next — the next transfers, from the bridge: to savings, or to
- * an account that can't pay its fixed costs until payday. The first one is
+ * fibbers-move-next — the next transfers, from the bridge: to savings, to an
+ * account that can't pay its fixed costs until payday, or back to it from the
+ * account set aside for those. The first one is
  * large.
  * ================================================================== */
 import { html, type TemplateResult } from "lit";
@@ -25,6 +26,9 @@ const SCHEMA = [{ name: "entity", selector: { entity: { domain: "sensor" } } }];
 const DAY_BUDGET = "sensor.household_day_budget";
 
 const NEAR = ["today", "tomorrow"];
+
+/** The money for it is there: nothing runs short. */
+const isReady = (m: NextMove): boolean => m.to === "savings" || !!m.from;
 
 /** What to move, when and where to. */
 @customElement("fibbers-move-next")
@@ -90,18 +94,22 @@ export class FibbersMoveNext extends FinanceCard {
     return html`<span class="min-w-0 break-words"
       >${m.account}
       <span class="${cx("whitespace-nowrap font-normal text-ink2", small)}"
-        >${t(hl, "money.move.for_bills")}</span
+        >${
+          m.from
+            ? t(hl, "money.move.from", { account: m.from })
+            : t(hl, "money.move.for_bills")
+        }</span
       ></span
     >`;
   }
 
   private _first(m: NextMove): TemplateResult {
-    const savings = m.to === "savings";
-    const tone = savings ? "text-blueink" : "text-amber";
+    const ready = isReady(m);
+    const tone = ready ? "text-blueink" : "text-amber";
     return html`<li
       class="${cx(
         "mb-2 rounded-[16px] border-2 px-4 py-3.5",
-        savings ? "border-blue bg-bluebg" : "border-amber bg-amberbg",
+        ready ? "border-blue bg-bluebg" : "border-amber bg-amberbg",
       )}"
     >
       <span class="block text-[15px] text-ink">${this._when(m)}</span>
@@ -117,7 +125,7 @@ export class FibbersMoveNext extends FinanceCard {
   }
 
   private _row(m: NextMove, i: number): TemplateResult {
-    const tone = m.to === "savings" ? "text-blueink" : "text-amber";
+    const tone = isReady(m) ? "text-blueink" : "text-amber";
     return html`<li
       class="${cx(
         "grid min-h-[48px] grid-cols-[66px_62px_20px_minmax(0,1fr)] items-center gap-x-2.5 py-1 text-[16px] text-ink",

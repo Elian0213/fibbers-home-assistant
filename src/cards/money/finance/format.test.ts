@@ -11,6 +11,7 @@ import {
   monthShort,
   signedEuros,
   weekday,
+  plainEuros,
 } from "./format";
 
 // Intl puts a (narrow) no-break space between € and the number in Dutch.
@@ -41,6 +42,17 @@ describe("money", () => {
   test("a minus but no plus for what is left", () => {
     expect(euros("en", 728.33)).toBe("€728");
     expect(exactEuros("en", -93.1)).toBe("\u2212€93.10");
+  });
+});
+
+describe("an amount in a sentence", () => {
+  test("has cents only when there are any", () => {
+    expect([845, 77.5, 0, 422.004].map((n) => plainEuros("en", n))).toEqual([
+      "€845",
+      "€77.50",
+      "€0",
+      "€422",
+    ]);
   });
 });
 
