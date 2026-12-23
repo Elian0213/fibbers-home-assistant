@@ -58,6 +58,17 @@ const TABLE: SpendingTableResult = {
     in: [200, 0, 0],
     out: [0, 50, 0],
   },
+  income: line([3000, 3900, 1500], ["normal", "above", null]),
+  left: {
+    values: [310, 365, -45],
+    lines: {
+      income: [900, 800, 0],
+      reimbursed: [0, 25, 0],
+      spent: [-390, -500, -45],
+      savings: [-200, 50, 0],
+      other_pots: [0, -10, 0],
+    },
+  },
   threshold: { pct: 25, min: 10 },
 };
 
@@ -79,39 +90,19 @@ describe("spending", () => {
     expect(m[2].partial).toBe(true);
   });
 
-  test("what came in, when the bridge reports it", () => {
-    expect(readMonths(TABLE)[0]).toMatchObject({
-      cameIn: null,
-      cameInFlag: null,
-    });
-    const income = line([3000, 3900, 1500], ["normal", "above", null]);
-    expect(readMonths({ ...TABLE, income })[1]).toMatchObject({
+  test("what came in, and the sum of what was left", () => {
+    expect(readMonths(TABLE)[1]).toMatchObject({
       cameIn: 3900,
       cameInFlag: "above",
+      left: 365,
+      leftSum: {
+        income: 800,
+        reimbursed: 25,
+        spent: -500,
+        savings: 50,
+        other_pots: -10,
+      },
     });
-  });
-
-  test("the sum of what was left, per month", () => {
-    const lines = {
-      income: [900, 800, 0],
-      reimbursed: [0, 25, 0],
-      spent: [-390, -500, -45],
-      savings: [-200, 50, 0],
-      other_pots: [0, -10, 0],
-    };
-    const months = readMonths({
-      ...TABLE,
-      left: { values: [310, 365, -45], lines },
-    });
-    expect(months[1].leftSum).toEqual({
-      income: 800,
-      reimbursed: 25,
-      spent: -500,
-      savings: 50,
-      other_pots: -10,
-    });
-    const older = readMonths({ ...TABLE, left: { values: [310, 365, -45] } });
-    expect(older[1]).toMatchObject({ left: 365, leftSum: null });
   });
 
   test("shows the selected month, else the last complete one", () => {
@@ -136,7 +127,6 @@ describe("spending", () => {
     expect(shares({ cameIn: 500, saved: 200, left: -90 })).toBe(false);
     expect(shares({ cameIn: 900, saved: -50, left: 560 })).toBe(false);
     expect(shares({ cameIn: 0, saved: 0, left: 0 })).toBe(false);
-    expect(shares({ cameIn: null, left: null })).toBe(false);
     const fromPots = { cameIn: 900, saved: 200, left: 410 };
     expect(shares({ ...fromPots, leftSum: { other_pots: 100 } })).toBe(false);
     expect(shares({ ...fromPots, leftSum: { other_pots: -100 } })).toBe(true);

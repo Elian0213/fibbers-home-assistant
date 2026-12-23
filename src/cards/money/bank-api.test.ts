@@ -2,12 +2,7 @@ import { describe, expect, test } from "bun:test";
 
 import type { HomeAssistant } from "@/types/home-assistant";
 
-import {
-  asksQuestions,
-  bankCall,
-  hasBankApi,
-  isUnauthorized,
-} from "./bank-api";
+import { bankCall, hasBankApi, isUnauthorized } from "./bank-api";
 
 const hassWith = (
   send?: (msg: Record<string, unknown>) => Promise<unknown>,
@@ -25,15 +20,6 @@ describe("client", () => {
     expect(hasBankApi(hassWith())).toBe(false);
     expect(hasBankApi(hassWith(async () => ({}), {} as never))).toBe(false);
     expect(hasBankApi(undefined)).toBe(false);
-  });
-
-  test("a bridge asks the questions itself when it has the service", () => {
-    const send = async () => ({});
-    const withService = {
-      fibbers_bridge: { bank_query: {}, bank_questions: {} },
-    };
-    expect(asksQuestions(hassWith(send, withService))).toBe(true);
-    expect(asksQuestions(hassWith(send))).toBe(false);
   });
 
   test("sends the command type with the params", async () => {

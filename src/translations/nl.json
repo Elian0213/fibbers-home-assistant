@@ -277,7 +277,6 @@
       "missing": "{entity} is niet gevonden. Die komt met Fibbers Bridge.",
       "no_bridge": "Deze kaart heeft Fibbers Bridge met een gekoppelde bank nodig.",
       "unknown": "Nog niet bekend",
-      "unknown_hint": "Fibbers Bridge geeft dit nog niet door.",
       "admin_only": "Alleen een Home Assistant-beheerder kan dit zien."
     },
     "explanation": {
@@ -392,6 +391,26 @@
       "left": "Vandaag over",
       "yesterday": "Gisteren",
       "day_after": "Pinbetalingen zie je een dag later."
+    },
+    "week": {
+      "last": "Afgelopen 7 dagen",
+      "spent": "{amount} uitgegeven",
+      "earlier": "Zeven dagen eerder",
+      "later": "Zeven dagen later",
+      "so_far": "Tot nu toe",
+      "within": "binnen budget",
+      "over": "boven budget",
+      "open": "niet compleet",
+      "failed": "Deze dagen konden niet worden geladen",
+      "spent_on": "{amount} uitgegeven op {day}",
+      "so_far_on": "{amount} tot nu toe op {day}",
+      "amount_so_far": "{amount} tot nu toe",
+      "budget": "Budget {amount}",
+      "no_budget": "Voor die dag is geen budget bekend",
+      "fixed_costs": "Vaste lasten, niet meegeteld",
+      "more": "Er kunnen nog betalingen bijkomen.",
+      "nothing": "Niets uitgegeven.",
+      "day_so_far": "{day}, {amount} tot nu toe, niet compleet"
     },
     "day": {
       "quiet": "Geen inkomen of vaste lasten op deze dag.",

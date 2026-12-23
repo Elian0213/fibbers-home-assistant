@@ -2,10 +2,11 @@
  * fibbers-week — "What do the next days look like?" The budget of the
  * next seven days from `sensor.household_day_budget`, today first, against
  * a usual day (the dashed line), with the income, bills, savings and
- * holidays on each. Columns on a phone, a list once the card is wide; a
- * day opens its window.
+ * holidays on each. The arrows, and a swipe on a phone, go back seven days
+ * at a time to what was spent (`days`), next to the plan of the pay period.
+ * Columns on a phone, a list once the card is wide; a day opens its window.
  * ================================================================== */
-import { html, type TemplateResult } from "lit";
+import { html, nothing, type TemplateResult } from "lit";
 import { customElement } from "lit/decorators.js";
 
 import { formEditor } from "@core/editor";
@@ -13,6 +14,7 @@ import { t } from "@shared/i18n";
 import { cx, pressable } from "@shared/variants";
 import type { LovelaceCardEditor } from "@/types/home-assistant";
 
+import type { DaysResult, PastDayResult } from "./bank-api";
 import { billRowName } from "./finance/bill-groups";
 import {
   budgetTone,
@@ -21,11 +23,37 @@ import {
   type PlanDay,
 } from "./finance/day-budget";
 import { dayEvents, type DayEvent } from "./finance/day-events";
+import type { DialogKind, DialogSpec } from "./finance/dialog";
 import { openFinanceDialog } from "./finance/dialog-body";
 import { FinanceCard, type FinanceCardConfig } from "./finance/finance-card";
-import { compact, day, euros, signedEuros, weekday } from "./finance/format";
-import { icon } from "./finance/icons";
-import { cardTitle, TONE, type Tone } from "./finance/parts";
+import {
+  columnEuros,
+  day,
+  euros,
+  longDay,
+  signedEuros,
+  weekday,
+} from "./finance/format";
+import { icon, type IconName } from "./finance/icons";
+import { categoryName } from "./finance/labels";
+import {
+  actionButton,
+  iconButton,
+  stripes,
+  TONE,
+  type Tone,
+} from "./finance/parts";
+import { PastWeeks, type WeekView } from "./finance/past-weeks";
+import {
+  dayLabel,
+  daysOf,
+  dayState,
+  swipeStep,
+  weekRange,
+  weekTitle,
+  type DayState,
+} from "./finance/weeks";
+import { pastDayWindow } from "./finance/windows";
 
 const SCHEMA = [{ name: "entity", selector: { entity: { domain: "sensor" } } }];
 
@@ -34,9 +62,18 @@ const SCHEMA = [{ name: "entity", selector: { entity: { domain: "sensor" } } }];
 const COLUMN_PCT = 66;
 const ROW_PCT = 92;
 
-// What fits in a column, in dots and in characters of an amount.
+// What fits under a column, and in a row of a past day.
 const MAX_DOTS = 4;
-const MAX_CHARS = 5;
+const MAX_PILLS = 2;
+
+// The columns of a row, from 800 px: day, bar, amount, sign, pills, arrow.
+const ROW =
+  "grid min-h-[66px] w-full grid-cols-[84px_minmax(0,1fr)_80px_24px_400px_20px] items-center gap-x-5 border-0 bg-transparent px-2 py-2 text-left text-ink";
+
+// The click a browser may still send after a swipe.
+const AFTER_SWIPE_MS = 400;
+
+type OpenArgs = [kind: DialogKind, spec: DialogSpec];
 
 const EVENT: Record<DayEvent["kind"], { dot: string; pill: string }> = {
   income: { dot: "bg-accent", pill: TONE.good.soft },
@@ -45,15 +82,28 @@ const EVENT: Record<DayEvent["kind"], { dot: string; pill: string }> = {
   holiday: { dot: "bg-muted", pill: "bg-hover text-ink" },
 };
 
-const dayOfMonth = (d: PlanDay): number => Number(d.date.slice(8, 10));
+/** How a past day looks: its column, its bar, and the sign that says the same. */
+const PAST: Record<
+  DayState,
+  { column: string; bar: string; sign: IconName | null; mark: string }
+> = {
+  within: {
+    column: "bg-accentline text-ink",
+    bar: "bg-accent",
+    sign: "check",
+    mark: "text-accent",
+  },
+  over: {
+    column: "bg-redline text-ink",
+    bar: "bg-red",
+    sign: "up",
+    mark: "text-red",
+  },
+  open: { column: "text-ink", bar: "", sign: "clock", mark: "text-ink2" },
+  quiet: { column: "bg-line text-ink", bar: "bg-muted", sign: null, mark: "" },
+};
 
-/** The amount in a column; a long one short and without its euro sign. */
-function columnAmount(hl: unknown, n: number): string {
-  const amount = euros(hl, n);
-  if (amount.length <= MAX_CHARS) return amount;
-  // "12.3k" is still too wide with a minus.
-  return compact(hl, Math.abs(n) < 10_000 ? n : Math.round(n / 1000) * 1000);
-}
+const dayOfMonth = (iso: string): number => Number(iso.slice(8, 10));
 
 /** One day, ready to draw. */
 interface DayView {
@@ -81,38 +131,249 @@ export class FibbersWeek extends FinanceCard {
     return formEditor(SCHEMA);
   }
 
-  /** The heading with a usual day, then the days in both layouts. */
+  private _weeks = new PastWeeks(this, () => {
+    const sensor = this.hass?.states[this.entityId()];
+    const today = sensor && readDayBudget(sensor.attributes)?.today.date;
+    return sensor && today ? { sensor, today } : null;
+  });
+
+  // Where a touch started; none once a second finger came or it scrolled.
+  private _touch: { x: number; y: number } | null = null;
+
+  private _swipedAt = 0;
+
+  /** The heading, then the days in both layouts. */
   protected content(): TemplateResult {
     return this.withSensor((st) => {
-      const hl = this.hass;
       const m = readDayBudget(st.attributes);
-      if (!m) return this.empty(t(hl, "money.today.empty"));
-      const usual = m.usualPerDay;
-      const days = m.days.slice(0, 7).map((d, i) => this._view(m, d, i === 0));
-      const top = Math.max(1, usual ?? 0, ...days.map((d) => d.day.budget));
-      return html`${cardTitle(
-          t(hl, "money.today.week"),
-          usual
-            ? html`<span class="flex items-center gap-2 text-[14px] text-ink2"
-                ><span
-                  class="w-5 border-t-2 border-dashed border-muted"
-                  aria-hidden="true"
-                ></span
-                >${t(hl, "money.today.usual_line", {
-                  amount: euros(hl, usual),
-                })}</span
-              >`
-            : "",
-        )}
-        <ol
-          class="m-0 mt-3 grid list-none grid-cols-7 gap-1.5 p-0 @[800px]:hidden"
-        >
-          ${days.map((d) => this._column(d, top, usual))}
-        </ol>
-        <ol class="m-0 mt-3 hidden list-none grid-cols-1 p-0 @[800px]:grid">
-          ${days.map((d) => this._row(d, top, usual))}
-        </ol>`;
+      if (!m) return this.empty(t(this.hass, "money.today.empty"));
+      return this._content(m);
     });
+  }
+
+  // ---- back in time ---------------------------------------------------------
+
+  private _content(m: DayBudget): TemplateResult {
+    const hl = this.hass;
+    const { view } = this._weeks;
+    const { back } = view;
+    const result = view.state === "ready" ? view.result : null;
+    const { title, sub } = weekTitle(
+      hl,
+      m.today.date,
+      back,
+      result && result.days.reduce((sum, d) => sum + d.spent, 0),
+    );
+    return html`<div
+        class="flex items-center justify-between gap-3 @[800px]:min-h-12"
+      >
+        <div class="min-w-0" aria-live="polite">
+          <h2
+            class="m-0 text-[18px] font-semibold leading-tight text-ink @[800px]:text-[20px]"
+          >
+            ${title}
+          </h2>
+          <div
+            class="${cx(
+              "mt-0.5 text-[14px] leading-5 text-ink2 tabular-nums",
+              this._subHeight(m.today.date),
+            )}"
+          >
+            ${sub}
+          </div>
+        </div>
+        <div class="flex shrink-0 items-center gap-2">
+          <div class="mr-4 hidden @[800px]:block">
+            ${this._usual(m.usualPerDay)}
+          </div>
+          <div class="hidden @[800px]:block">${this._home(back)}</div>
+          ${iconButton(
+            "back",
+            t(hl, "money.week.earlier"),
+            this._weeks.oldest ? null : () => this._weeks.go(back + 1),
+          )}
+          ${iconButton(
+            "open",
+            t(hl, "money.week.later"),
+            back ? () => this._weeks.go(back - 1) : null,
+          )}
+        </div>
+      </div>
+      <div
+        class="mt-3.5 grid grid-cols-1 [touch-action:pan-y_pinch-zoom]"
+        @touchstart=${this._touchStart}
+        @touchend=${this._touchEnd}
+        @touchcancel=${this._touchCancel}
+      >
+        <div
+          class="${cx("[grid-area:1/1]", this._covers(view) && "invisible")}"
+        >
+          ${this._next(m)}
+        </div>
+        ${this._past(m, view)}
+      </div>
+      <div
+        class="mt-3.5 flex h-11 items-center justify-between gap-3 @[800px]:hidden"
+      >
+        <div>${this._usual(m.usualPerDay)}</div>
+        ${this._home(back)}
+      </div>`;
+  }
+
+  // Two lines where the longest one doesn't fit on one, so that every view
+  // is as high: a narrow card, and the days a range has a year in it.
+  private _subHeight(today: string): string {
+    const { start } = weekRange(today, 1);
+    return start.slice(0, 4) === today.slice(0, 4)
+      ? "min-h-10 @[330px]:min-h-5"
+      : "min-h-10 @[500px]:min-h-5";
+  }
+
+  // The next seven days stay below what is shown instead, unseen, so the
+  // card keeps their height.
+  private _covers(view: WeekView): boolean {
+    return view.state === "loading" ? view.old?.back !== 0 : view.back > 0;
+  }
+
+  /** What is shown over the next seven days. */
+  private _past(m: DayBudget, view: WeekView): TemplateResult | string {
+    if (view.state === "failed") return this._failed();
+    if (view.state === "loading") {
+      const { old } = view;
+      if (!old) return this._over(this._grey());
+      return old.result
+        ? this._over(this._days(m, old.back, old.result), true)
+        : this._over("", true);
+    }
+    return view.result ? this._over(this._days(m, view.back, view.result)) : "";
+  }
+
+  // `busy` dims what is there and takes the taps.
+  private _over(days: TemplateResult | string, busy = false): TemplateResult {
+    return html`<div
+      class="${cx(
+        "relative grid grid-cols-1 [grid-area:1/1]",
+        busy && "after:absolute after:inset-0 after:bg-card/50",
+      )}"
+      aria-busy=${busy ? "true" : nothing}
+      ?inert=${busy}
+    >
+      ${days}
+    </div>`;
+  }
+
+  private _failed(): TemplateResult {
+    const hl = this.hass;
+    return html`<div
+      class="flex flex-col items-center justify-center gap-3 text-center [grid-area:1/1]"
+      role="status"
+    >
+      <p class="m-0 text-[15px] text-ink">${t(hl, "money.week.failed")}</p>
+      ${actionButton(t(hl, "money.state.retry"), () => this._weeks.retry())}
+    </div>`;
+  }
+
+  // Seven columns or rows without anything in them.
+  private _grey(): TemplateResult {
+    const block =
+      "animate-pulse rounded-[14px] bg-card2 motion-reduce:animate-none";
+    const seven = Array.from({ length: 7 });
+    return html`<span class="sr-only" role="status"
+        >${t(this.hass, "money.state.loading")}</span
+      >
+      <div class="grid grid-cols-7 gap-1.5 @[800px]:hidden" aria-hidden="true">
+        ${seven.map(() => html`<div class="${cx(block, "h-[170px]")}"></div>`)}
+      </div>
+      <div
+        class="hidden auto-rows-fr grid-cols-1 gap-2 @[800px]:grid"
+        aria-hidden="true"
+      >
+        ${seven.map(() => html`<div class="${block}"></div>`)}
+      </div>`;
+  }
+
+  private _usual(usual: number | null): TemplateResult | string {
+    const hl = this.hass;
+    return usual
+      ? html`<span class="flex items-center gap-2 text-[14px] text-ink2"
+          ><span
+            class="w-5 border-t-2 border-dashed border-muted"
+            aria-hidden="true"
+          ></span
+          >${t(hl, "money.today.usual_line", { amount: euros(hl, usual) })}</span
+        >`
+      : "";
+  }
+
+  private _home(back: number): TemplateResult | string {
+    if (!back) return "";
+    return html`<button
+      type="button"
+      class="${cx(
+        "flex h-11 items-center gap-1.5 whitespace-nowrap rounded-full border border-accentline bg-accentbg pl-4 pr-3.5 text-[14px] font-semibold text-accenttx",
+        pressable({ hover: "bright" }),
+      )}"
+      @click=${this._goHome}
+    >
+      ${t(this.hass, "money.today.week")} ${icon("forward")}
+    </button>`;
+  }
+
+  // The button is gone after it: the focus goes to the way back.
+  private async _goHome(): Promise<void> {
+    this._weeks.go(0);
+    await this.updateComplete;
+    this.renderRoot
+      .querySelector<HTMLElement>(
+        `button[aria-label="${t(this.hass, "money.week.earlier")}"]`,
+      )
+      ?.focus();
+  }
+
+  // Lit calls these with the card as `this`.
+  private _touchStart(e: TouchEvent): void {
+    const [touch] = e.touches;
+    this._touch =
+      e.touches.length === 1 ? { x: touch.clientX, y: touch.clientY } : null;
+  }
+
+  private _touchEnd(e: TouchEvent): void {
+    const from = this._touch;
+    this._touch = null;
+    if (!from) return;
+    const [touch] = e.changedTouches;
+    const step = swipeStep(touch.clientX - from.x, touch.clientY - from.y);
+    if (!step) return;
+    this._swipedAt = Date.now();
+    this._weeks.go(this._weeks.back + step);
+  }
+
+  private _touchCancel(): void {
+    this._touch = null;
+  }
+
+  // A swipe that ends on a day doesn't open it.
+  private _open(...[kind, spec]: OpenArgs): void {
+    if (Date.now() - this._swipedAt > AFTER_SWIPE_MS)
+      openFinanceDialog(this, kind, spec);
+  }
+
+  // ---- the next seven days --------------------------------------------------
+
+  private _next(m: DayBudget): TemplateResult {
+    const usual = m.usualPerDay;
+    const days = m.days.slice(0, 7).map((d, i) => this._view(m, d, i === 0));
+    const top = Math.max(1, usual ?? 0, ...days.map((d) => d.day.budget));
+    return html`<ol
+        class="m-0 grid list-none grid-cols-7 gap-1.5 p-0 @[800px]:hidden"
+      >
+        ${days.map((d) => this._column(d, top, usual))}
+      </ol>
+      <ol
+        class="m-0 hidden list-none grid-cols-1 border-t border-line p-0 @[800px]:grid"
+      >
+        ${days.map((d) => this._row(d, top, usual))}
+      </ol>`;
   }
 
   private _view(m: DayBudget, d: PlanDay, today: boolean): DayView {
@@ -126,7 +387,7 @@ export class FibbersWeek extends FinanceCard {
         : budgetTone(d.budget, m.usualPerDay),
       events: dayEvents(m, d),
       open: () =>
-        openFinanceDialog(this, "day", {
+        this._open("day", {
           title: t(hl, "money.day.title", {
             amount: euros(hl, d.budget),
             day: day(hl, d.date),
@@ -142,53 +403,21 @@ export class FibbersWeek extends FinanceCard {
     top: number,
     usual: number | null,
   ): TemplateResult {
-    const hl = this.hass;
     const { fill, soft } = TONE[tone];
+    const words = this._eventWords(events);
     return html`<li class="min-w-0">
-      <button
-        type="button"
-        class="${cx(
-          "flex w-full flex-col gap-2 border-0 bg-transparent p-0 text-ink",
-          pressable({ hover: "bright" }),
-        )}"
-        @click=${open}
-      >
-        <span
-          class="relative flex h-[170px] w-full flex-col items-center overflow-hidden rounded-[14px] bg-card2 pt-2"
-        >
-          <span
-            class="${cx(
-              "absolute inset-x-0 bottom-0",
-              today ? cx(fill, "text-bg") : soft,
-            )}"
-            style="height: max(34px, ${(COLUMN_PCT * d.budget) / top}%)"
-          >
-            <span
-              class="absolute inset-x-0 bottom-2.5 text-center text-[13px] font-bold tracking-[-0.02em] tabular-nums"
-              >${columnAmount(hl, d.budget)}</span
-            >
-          </span>
-          ${
-            usual
-              ? html`<span
-                  class="absolute inset-x-0 border-t-2 border-dashed border-muted"
-                  style="bottom: ${(COLUMN_PCT * usual) / top}%"
-                  aria-hidden="true"
-                ></span>`
-              : ""
-          }
-          <span
-            class="${cx(
-              "relative text-[13px]",
-              today ? "font-semibold text-accent" : "text-ink2",
-            )}"
-            >${weekday(hl, d.date)}</span
-          >
-          <span class="relative text-[15px] font-semibold leading-tight"
-            >${dayOfMonth(d)}</span
-          >
-        </span>
-        <span class="flex h-2 gap-0.5 self-center" aria-hidden="true"
+      ${this._columnButton(
+        {
+          date: d.date,
+          today,
+          label: this._nextLabel(d, words),
+          open,
+          fill: today ? cx(fill, "text-bg") : soft,
+          amount: d.budget,
+        },
+        top,
+        usual,
+        html`<span class="flex gap-0.5"
           >${events
             .slice(0, MAX_DOTS)
             .map(
@@ -197,21 +426,95 @@ export class FibbersWeek extends FinanceCard {
                   class="${cx("size-1.5 rounded-full", EVENT[e.kind].dot)}"
                 ></span>`,
             )}</span
+        >`,
+      )}
+    </li>`;
+  }
+
+  // "Friday 7 March, €42, Rent −€845".
+  private _nextLabel(d: PlanDay, words: string): string {
+    const hl = this.hass;
+    return [longDay(hl, d.date), euros(hl, d.budget), words]
+      .filter(Boolean)
+      .join(", ");
+  }
+
+  private _eventWords(events: DayEvent[]): string {
+    return events
+      .map((e) => {
+        const { name, amount } = this._words(e);
+        return `${name} ${amount}`.trim();
+      })
+      .join(", ");
+  }
+
+  /** A day as a column: filled up to its amount, with `below` under it. */
+  private _columnButton(
+    c: {
+      date: string;
+      today?: boolean;
+      label: string;
+      open: () => void;
+      fill: string;
+      style?: string;
+      amount: number;
+    },
+    top: number,
+    usual: number | null,
+    below: unknown,
+  ): TemplateResult {
+    const hl = this.hass;
+    return html`<button
+      type="button"
+      class="${cx(
+        "flex w-full flex-col gap-2 border-0 bg-transparent p-0 text-ink",
+        pressable({ hover: "bright" }),
+      )}"
+      aria-label=${c.label}
+      @click=${c.open}
+    >
+      <span
+        class="relative flex h-[170px] w-full flex-col items-center overflow-hidden rounded-[14px] bg-card2 pt-2"
+      >
+        <span
+          class="${cx("absolute inset-x-0 bottom-0", c.fill)}"
+          style="height: max(34px, ${(COLUMN_PCT * c.amount) / top}%); ${c.style ?? ""}"
         >
+          <span
+            class="absolute inset-x-0 bottom-2.5 text-center text-[13px] font-bold tracking-[-0.02em] tabular-nums"
+            >${columnEuros(hl, c.amount)}</span
+          >
+        </span>
         ${
-          events.length
-            ? html`<span class="sr-only"
-                >${events
-                  .map((e) => {
-                    const { name, amount: sum } = this._words(e);
-                    return `${name} ${sum}`.trim();
-                  })
-                  .join(", ")}</span
-              >`
+          usual
+            ? html`<span
+                class="absolute inset-x-0 border-t-2 border-dashed border-muted"
+                style="bottom: ${(COLUMN_PCT * usual) / top}%"
+                aria-hidden="true"
+              ></span>`
             : ""
         }
-      </button>
-    </li>`;
+        ${this._columnName(c.date, c.today)}
+      </span>
+      <span
+        class="flex h-4 items-center justify-center self-center"
+        aria-hidden="true"
+        >${below}</span
+      >
+    </button>`;
+  }
+
+  private _columnName(iso: string, today = false): TemplateResult {
+    return html`<span
+        class="${cx(
+          "relative text-[13px]",
+          today ? "font-semibold text-accent" : "text-ink2",
+        )}"
+        >${weekday(this.hass, iso)}</span
+      >
+      <span class="relative text-[15px] font-semibold leading-tight"
+        >${dayOfMonth(iso)}</span
+      >`;
   }
 
   private _row(
@@ -223,53 +526,218 @@ export class FibbersWeek extends FinanceCard {
     // Without the line of a usual day the highest day fills its bar.
     const full = usual ? ROW_PCT : 100;
     return html`<li class="border-b border-line last:border-b-0">
-      <button
-        type="button"
-        class="${cx(
-          "grid min-h-[62px] w-full grid-cols-[96px_minmax(0,1fr)_64px_440px_20px] items-center gap-x-5 border-0 bg-transparent px-0 py-2 text-left text-ink",
-          pressable({ hover: "bright" }),
-        )}"
-        @click=${open}
-      >
-        <span class="${cx("text-[15px] font-semibold", today && "text-accent")}"
-          >${
-            today
-              ? t(hl, "money.today.today")
-              : `${weekday(hl, d.date)} ${dayOfMonth(d)}`
-          }</span
-        >
-        <span class="min-w-0">
-          <span
-            class="relative block h-3 rounded-full bg-track"
-            aria-hidden="true"
-          >
-            <span
-              class="${cx("block h-full rounded-full", TONE[tone].fill)}"
-              style="width: ${Math.max(4, (full * d.budget) / top)}%"
-            ></span>
-            ${
-              usual
-                ? html`<span
-                    class="absolute -inset-y-1 border-l-2 border-dashed border-muted"
-                    style="left: ${(full * usual) / top}%"
-                  ></span>`
-                : ""
-            }
-          </span>
-        </span>
-        <span
-          class="${cx(
-            "text-right text-[22px] font-bold tabular-nums",
-            tone === "over" && "text-red",
-          )}"
-          >${euros(hl, d.budget)}</span
-        >
-        <span class="flex flex-wrap gap-1.5"
+      ${this._rowButton(
+        {
+          name: today ? t(hl, "money.today.today") : this._rowName(d.date),
+          today,
+          label: this._nextLabel(d, this._eventWords(events)),
+          open,
+          width: Math.max(4, (full * d.budget) / top),
+          fill: TONE[tone].fill,
+          usualAt: usual ? (full * usual) / top : null,
+          amount: d.budget,
+          tone: tone === "over" ? "text-red" : "",
+        },
+        "",
+        html`<span class="flex flex-wrap gap-1.5"
           >${events.map((e) => this._pill(e))}</span
-        >
-        ${icon("open", { cls: "text-ink2" })}
-      </button>
+        >`,
+      )}
     </li>`;
+  }
+
+  private _rowName(iso: string): string {
+    return `${weekday(this.hass, iso)} ${dayOfMonth(iso)}`;
+  }
+
+  /** A day as a row: its bar, the amount, a sign and the pills. */
+  private _rowButton(
+    r: {
+      name: string;
+      today?: boolean;
+      label: string;
+      open: () => void;
+      width: number;
+      fill: string;
+      style?: string;
+      usualAt: number | null;
+      amount: number;
+      tone?: string;
+    },
+    sign: unknown,
+    pills: unknown,
+  ): TemplateResult {
+    return html`<button
+      type="button"
+      class="${cx(ROW, pressable({ hover: "bright" }))}"
+      aria-label=${r.label}
+      @click=${r.open}
+    >
+      <span class="${cx("text-[15px] font-semibold", r.today && "text-accent")}"
+        >${r.name}</span
+      >
+      <span class="min-w-0">
+        <span class="relative block h-3 rounded-full bg-track">
+          <span
+            class="${cx("block h-full rounded-full", r.fill)}"
+            style="width: ${r.width}%; ${r.style ?? ""}"
+          ></span>
+          ${
+            r.usualAt == null
+              ? ""
+              : html`<span
+                  class="absolute -inset-y-1 border-l-2 border-dashed border-muted"
+                  style="left: ${r.usualAt}%"
+                ></span>`
+          }
+        </span>
+      </span>
+      <span
+        class="${cx("text-right text-[22px] font-bold tabular-nums", r.tone)}"
+        >${euros(this.hass, r.amount)}</span
+      >
+      <span class="grid place-items-center">${sign}</span>
+      ${pills} ${icon("open", { cls: "text-ink2" })}
+    </button>`;
+  }
+
+  // ---- seven past days ------------------------------------------------------
+
+  private _days(
+    m: DayBudget,
+    back: number,
+    { days }: DaysResult,
+  ): TemplateResult {
+    const usual = m.usualPerDay;
+    const top = Math.max(1, usual ?? 0, ...days.map((d) => d.spent));
+    const found = new Map(days.map((d) => [d.date, d]));
+    const all = daysOf(weekRange(m.today.date, back));
+    // A day before the first payments stays empty.
+    return html`<ol
+        class="m-0 grid list-none grid-cols-7 content-start gap-1.5 p-0 @[800px]:hidden"
+      >
+        ${all.map((iso) => {
+          const d = found.get(iso);
+          return html`<li class="min-w-0">
+            ${d ? this._pastColumn(d, top, usual) : this._emptyColumn(iso)}
+          </li>`;
+        })}
+      </ol>
+      <ol
+        class="m-0 hidden list-none grid-cols-1 content-start border-t border-line p-0 @[800px]:grid"
+      >
+        ${all.map((iso) => {
+          const d = found.get(iso);
+          return html`<li class="border-b border-line last:border-b-0">
+            ${d ? this._pastRow(d, top, usual) : this._emptyRow(iso)}
+          </li>`;
+        })}
+      </ol>`;
+  }
+
+  private _openPast(d: PastDayResult): void {
+    this._open("day", pastDayWindow(this.hass, d));
+  }
+
+  private _sign(state: DayState, size: number): TemplateResult | string {
+    const { sign, mark } = PAST[state];
+    return sign ? icon(sign, { size, stroke: 2.75, cls: mark }) : "";
+  }
+
+  private _pastColumn(
+    d: PastDayResult,
+    top: number,
+    usual: number | null,
+  ): TemplateResult {
+    const state = dayState(d);
+    return this._columnButton(
+      {
+        date: d.date,
+        label: dayLabel(this.hass, longDay(this.hass, d.date), d),
+        open: () => this._openPast(d),
+        fill: d.spent < 0 ? "" : PAST[state].column,
+        style: state === "open" ? stripes(5) : "",
+        amount: d.spent,
+      },
+      top,
+      usual,
+      this._sign(state, 16),
+    );
+  }
+
+  private _emptyColumn(iso: string): TemplateResult {
+    return html`<div
+      class="flex h-[170px] flex-col items-center rounded-[14px] bg-card2 pt-2"
+    >
+      ${this._columnName(iso)}
+    </div>`;
+  }
+
+  private _pastRow(
+    d: PastDayResult,
+    top: number,
+    usual: number | null,
+  ): TemplateResult {
+    const hl = this.hass;
+    const state = dayState(d);
+    const full = usual ? ROW_PCT : 100;
+    return this._rowButton(
+      {
+        name: this._rowName(d.date),
+        label: dayLabel(hl, longDay(hl, d.date), d),
+        open: () => this._openPast(d),
+        width: d.spent > 0 ? Math.max(3, (full * d.spent) / top) : 0,
+        fill: PAST[state].bar,
+        style:
+          state === "open"
+            ? stripes(4, "var(--color-ink2)", "var(--color-line)")
+            : "",
+        usualAt: usual ? (full * usual) / top : null,
+        amount: d.spent,
+      },
+      this._sign(state, 20),
+      this._categories(d),
+    );
+  }
+
+  private _emptyRow(iso: string): TemplateResult {
+    return html`<div class="${ROW}">
+      <span class="text-[15px] font-semibold text-ink2"
+        >${this._rowName(iso)}</span
+      >
+    </div>`;
+  }
+
+  // The largest categories; one line, or the row would grow.
+  private _categories({ categories, complete }: PastDayResult): TemplateResult {
+    const hl = this.hass;
+    const more = categories.length - MAX_PILLS;
+    const cls = "rounded-full bg-hover px-2.5 py-1 text-[13px] text-ink";
+    return html`<span class="flex min-w-0 items-center gap-1.5"
+      >${categories
+        .slice(0, MAX_PILLS)
+        .map(
+          (c) =>
+            html`<span class="${cx(cls, "min-w-0 truncate")}"
+              >${categoryName(hl, c.label)}
+              <b class="font-semibold tabular-nums"
+                >${euros(hl, c.amount)}</b
+              ></span
+            >`,
+        )}${
+        more > 0
+          ? html`<span class="${cx(cls, "shrink-0 tabular-nums")}"
+              >${`+${more}`}</span
+            >`
+          : ""
+      }${
+        complete
+          ? ""
+          : html`<span class="shrink-0 pl-1 text-[13px] text-ink2"
+              >${t(hl, "money.week.so_far")}</span
+            >`
+      }</span
+    >`;
   }
 
   private _pill(e: DayEvent): TemplateResult {

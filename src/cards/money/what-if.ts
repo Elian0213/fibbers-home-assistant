@@ -1,10 +1,10 @@
 /* ================================================================== *
  * fibbers-what-if — what if we spend more or less? A slider over daily
  * amounts; for each, Fibbers Bridge's `bank_budget` says where the savings
- * end on the goal date and how far that is from the goal. With the outlook
- * of the savings sensor it has every whole euro, starts at the pace since
- * payday and marks what the goal allows, the pace and a usual day; without
- * it, or with `per_day` set, a few amounts. All are asked in one call.
+ * end on the goal date and how far that is from the goal. It has every
+ * whole euro, starts at the pace since payday and marks what the goal allows,
+ * the pace and a usual day; with `per_day` set, only those amounts. All are
+ * asked in one call.
  * Admin only, as the bridge's command is.
  * ================================================================== */
 import { html, type TemplateResult } from "lit";
@@ -26,8 +26,6 @@ export interface WhatIfConfig extends FinanceCardConfig {
   /** The daily amounts the slider offers, 1 to 10, in place of every euro. */
   per_day?: number[];
 }
-
-const PER_DAY = [20, 30, 40, 50, 60, 70, 80, 90, 100, 110];
 
 /** An amount on the slider that means something. */
 interface Mark {
@@ -66,7 +64,9 @@ export class FibbersWhatIf extends FinanceCard<WhatIfConfig> {
   @state() private _index?: number;
 
   private _query = new BridgeQuery(this, () =>
-    this.config ? ["bank_budget", { per_day: this._amounts() }] : null,
+    this.config && this._amounts().length
+      ? ["bank_budget", { per_day: this._amounts() }]
+      : null,
   );
 
   static getStubConfig(): WhatIfConfig {
@@ -89,7 +89,7 @@ export class FibbersWhatIf extends FinanceCard<WhatIfConfig> {
     return ok ? null : "per_day must be 1 to 10 amounts above zero";
   }
 
-  /** The amounts to mark; none without an outlook or with its own amounts. */
+  /** The amounts to mark; none without a goal or with its own amounts. */
   private _marks(): Mark[] {
     const st = this.hass?.states[this.entityId()];
     const outlook = st && readSavings(st.state, st.attributes)?.goal?.outlook;
@@ -103,18 +103,19 @@ export class FibbersWhatIf extends FinanceCard<WhatIfConfig> {
   }
 
   private _amounts(): number[] {
+    const own = this.config.per_day;
+    if (own) return [...own].sort((a, b) => a - b);
     const marks = this._marks();
-    return marks.length
-      ? sliderAmounts(marks.map((m) => m.perDay))
-      : [...(this.config.per_day ?? PER_DAY)].sort((a, b) => a - b);
+    return marks.length ? sliderAmounts(marks.map((m) => m.perDay)) : [];
   }
 
   /** The slider and where the savings end. */
   protected content(): TemplateResult {
+    const noGoal = (): TemplateResult =>
+      this.empty(t(this.hass, "money.goal.no_goal"));
+    if (!this._amounts().length) return this.withSensor(noGoal);
     return this.withQuery(this._query, (r) =>
-      r.goal && r.what_if.length
-        ? this._whatIf(r)
-        : this.empty(t(this.hass, "money.goal.no_goal")),
+      r.goal && r.what_if.length ? this._whatIf(r) : noGoal(),
     );
   }
 

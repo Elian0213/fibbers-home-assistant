@@ -90,51 +90,6 @@ export const TakenFromSavings = story(
   },
 );
 
-/** An older bridge doesn't report what came in, nor what was left. */
-export const OlderBridge = story(
-  { ...SUMMARY, count: 10, group: "summary-older" },
-  {
-    hass: householdHass(
-      {},
-      {
-        send: answering({
-          spending_table: (_, { income, left, ...table }) => table,
-        }),
-      },
-    ),
-    play: async (ctx) => {
-      await shows("Spent €2,152", "Saved €1,000")(ctx);
-      const text = deepText(ctx.canvasElement);
-      expect(text).not.toContain("Came in");
-      expect(text).not.toContain("Left");
-    },
-  },
-);
-
-/** A bridge that doesn't say what adds up to Left: it is no button. */
-export const LeftWithoutSum = story(
-  { ...SUMMARY, count: 9, group: "summary-no-sum" },
-  {
-    hass: householdHass(
-      {},
-      {
-        send: answering({
-          spending_table: (_, { left, ...table }) => ({
-            ...table,
-            left: { values: left.values },
-          }),
-        }),
-      },
-    ),
-    play: async (ctx) => {
-      await shows("Left €746")(ctx);
-      const buttons = deepAll(ctx.canvasElement, "li button").map(deepText);
-      expect(buttons).toHaveLength(3);
-      expect(buttons.join()).not.toContain("Left");
-    },
-  },
-);
-
 /** Money that went to other pots is the empty end of the bar. */
 export const ToOtherPots = story(
   { ...SUMMARY, count: 8, group: "summary-pots" },

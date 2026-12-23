@@ -67,7 +67,7 @@ export class FibbersMonthSummary extends PastCard {
           ? shareBar([
               { value: m.spent, fill: FILL.spent },
               { value: m.saved, fill: FILL.saved },
-              { value: m.left ?? 0, fill: FILL.left },
+              { value: m.left, fill: FILL.left },
               { value: elsewhere(m), fill: FILL.elsewhere },
             ])
           : ""
@@ -86,8 +86,12 @@ export class FibbersMonthSummary extends PastCard {
     dots: boolean,
   ): Figure[] {
     const hl = this.hass;
-    const { cameIn, left } = m;
-    const items: Figure[] = [
+    return [
+      {
+        label: t(hl, "money.summary.came_in"),
+        value: euros(hl, m.cameIn),
+        onTap: () => this._openIncome(m, table.income.average),
+      },
       {
         label: t(hl, "money.summary.spent"),
         value: euros(hl, m.spent),
@@ -100,32 +104,22 @@ export class FibbersMonthSummary extends PastCard {
         dot: dots ? FILL.saved : undefined,
         onTap: () => openFinanceDialog(this, "savings", savingsDialog(hl)),
       },
-    ];
-    // An older bridge doesn't say what came in, nor what was left.
-    if (cameIn != null)
-      items.unshift({
-        label: t(hl, "money.summary.came_in"),
-        value: euros(hl, cameIn),
-        onTap: () => this._openIncome(m, cameIn, table.income?.average ?? 0),
-      });
-    if (left != null)
-      items.push({
+      {
         label: t(hl, "money.summary.left"),
-        value: euros(hl, left),
-        tone: left < 0 ? TONE.over.text : undefined,
+        value: euros(hl, m.left),
+        tone: m.left < 0 ? TONE.over.text : undefined,
         dot: dots ? FILL.left : undefined,
-        // An older bridge doesn't say what adds up to it.
-        onTap: m.leftSum ? () => this._openLeft(m, left) : undefined,
-      });
-    return items;
+        onTap: () => this._openLeft(m),
+      },
+    ];
   }
 
-  private _openIncome(m: SpendingMonth, value: number, usual: number): void {
+  private _openIncome(m: SpendingMonth, usual: number): void {
     const hl = this.hass;
     openFinanceDialog(this, "income", {
-      title: t(hl, "money.came_in.title", { amount: exactEuros(hl, value) }),
+      title: t(hl, "money.came_in.title", { amount: exactEuros(hl, m.cameIn) }),
       subtitle: comparedMonth(hl, this.monthName(m), {
-        value,
+        value: m.cameIn,
         usual,
         flag: m.cameInFlag,
       }),
@@ -133,10 +127,10 @@ export class FibbersMonthSummary extends PastCard {
     });
   }
 
-  private _openLeft(m: SpendingMonth, value: number): void {
+  private _openLeft(m: SpendingMonth): void {
     const hl = this.hass;
     openFinanceDialog(this, "left", {
-      title: `${t(hl, "money.summary.left")}: ${exactEuros(hl, value)}`,
+      title: `${t(hl, "money.summary.left")}: ${exactEuros(hl, m.left)}`,
       subtitle: this.monthName(m),
       params: this.monthParams(m),
     });

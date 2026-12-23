@@ -99,7 +99,7 @@ export const Narrow = {
   globals: { language: "nl" },
 };
 
-/** Payday itself, or a bridge without the plan. */
+/** Payday itself: no plan yet. */
 export const Empty = story(PROGRESS, {
   hass: withInsights({ plan: undefined }),
   play: shows("Not known yet"),
@@ -133,3 +133,11 @@ export const OpensDay = story(
     },
   },
 );
+
+/** A day that isn't complete is in the list, not in the sum. */
+export const DaySoFar = story(PROGRESS, {
+  hass: withInsights({
+    days: [{ date: "2031-03-02", spent: 37, known: false, within: null }],
+  }),
+  play: shows("Spent −€927.96", "Sun 2 Mar €37.00 so far"),
+});

@@ -125,16 +125,3 @@ const older = {
     ({ times_out: _, ...month }) => month,
   ),
 };
-
-/** A bridge without an outlook: only the months, without how often. */
-export const OlderBridge = story(SAVINGS, {
-  hass: householdHass(
-    { ...syncedAt(4), ...sensorWith(older) },
-    { send: answering({ bank_accounts: refused }) },
-  ),
-  play: async (ctx) => {
-    await shows("July 2030 €0.00 in, €200.00 out −€200.00")(ctx);
-    const text = deepText(ctx.canvasElement);
-    await expect(text).not.toMatch(/the plan|taken out|Worked out/);
-  },
-});

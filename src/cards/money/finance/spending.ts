@@ -36,16 +36,15 @@ export interface SpendingMonth {
   partial: boolean;
   spent: number;
   spentFlag: UsualFlag;
-  /** What came in; null from a bridge that doesn't report it. */
-  cameIn: number | null;
+  cameIn: number;
   cameInFlag: UsualFlag;
   /** Net into savings; negative when more came out than went in. */
   saved: number;
   savedFlag: UsualFlag;
-  /** What the current accounts gained or lost; null from a bridge that doesn't report it. */
-  left: number | null;
-  /** What adds up to `left`; null from a bridge that doesn't report it. */
-  leftSum: Record<LeftPart, number> | null;
+  /** What the current accounts gained or lost. */
+  left: number;
+  /** What adds up to `left`. */
+  leftSum: Record<LeftPart, number>;
 }
 
 /** How many months fit beside each other on a phone. */
@@ -64,15 +63,11 @@ export const phoneStart = (count: number, index: number): number =>
  * pot.
  */
 export const hasShares = (m: SpendingMonth): boolean =>
-  !!m.cameIn &&
-  m.left != null &&
-  m.left >= 0 &&
-  m.saved >= 0 &&
-  (m.leftSum?.other_pots ?? 0) <= 0;
+  !!m.cameIn && m.left >= 0 && m.saved >= 0 && m.leftSum.other_pots <= 0;
 
 /** What came in and went elsewhere than to spent, saved and left. */
 export const elsewhere = (m: SpendingMonth): number =>
-  Math.max(0, (m.cameIn ?? 0) - m.spent - m.saved - (m.left ?? 0));
+  Math.max(0, m.cameIn - m.spent - m.saved - m.left);
 
 /** How far an amount is from usual, in the whole euros both are shown in. */
 export const fromUsual = (value: number, usual: number): number =>
@@ -100,11 +95,9 @@ export interface CategoryMonth {
 }
 
 function leftSum(
-  { left }: SpendingTableResult,
+  { left: { lines } }: SpendingTableResult,
   i: number,
 ): SpendingMonth["leftSum"] {
-  const { lines } = left ?? {};
-  if (!lines) return null;
   return {
     income: lines.income[i] ?? 0,
     reimbursed: lines.reimbursed[i] ?? 0,
@@ -123,11 +116,11 @@ export const readMonths = (r: SpendingTableResult): SpendingMonth[] =>
     partial: c.partial,
     spent: r.total.values[i] ?? 0,
     spentFlag: flagAt(r.total, i),
-    cameIn: r.income?.values[i] ?? null,
-    cameInFlag: r.income ? flagAt(r.income, i) : null,
+    cameIn: r.income.values[i] ?? 0,
+    cameInFlag: flagAt(r.income, i),
     saved: r.savings.values[i] ?? 0,
     savedFlag: flagAt(r.savings, i),
-    left: r.left?.values[i] ?? null,
+    left: r.left.values[i] ?? 0,
     leftSum: leftSum(r, i),
   }));
 

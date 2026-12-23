@@ -68,7 +68,7 @@ export interface BankQueryResult {
 export interface BankBudgetRequest extends WithEntry {
   goal_amount?: number;
   goal_date?: string;
-  /** What-if daily budgets to project: up to 200, or 10 before bridge 0.9.1. */
+  /** What-if daily budgets to project: up to 200. */
   per_day?: number[];
 }
 
@@ -236,7 +236,7 @@ export interface SpendingTableResult {
   rows: SpendingRow[];
   total: SpendingLine;
   /** Salary and extra income per column. */
-  income?: SpendingLine;
+  income: SpendingLine;
   savings: SpendingLine & { in: number[]; out: number[] };
   /** What was paid back per column. */
   reimbursed?: { values: number[] };
@@ -246,7 +246,7 @@ export interface SpendingTableResult {
    * What the current accounts gained or lost. The `lines` have their sign
    * and add up to `values`; a payment counts on the day it was made.
    */
-  left?: { values: number[]; lines?: Record<LeftPart, number[]> };
+  left: { values: number[]; lines: Record<LeftPart, number[]> };
   /** `total_pct` flags the total row. */
   threshold: { pct: number; min: number; total_pct?: number };
 }
@@ -256,12 +256,12 @@ export type TxKind = "expense" | "income" | "transfer" | "reimbursement";
 /** One payment, as `transactions` and `bank_transactions` return it. */
 export interface TxItem {
   id: string;
-  /** The day it was made; the booking date from a bridge without `booked`. */
+  /** The day it was made. */
   date: string;
   /** "HH:MM"; null when the bank gives none. */
   time: string | null;
   /** The day the bank booked it. */
-  booked?: string;
+  booked: string;
   /** Negative = money out. */
   amount: number;
   currency: string;
@@ -364,20 +364,6 @@ export interface PreviewResult {
   goal_date: string | null;
 }
 
-/** An account that may be the household's own. `id` is opaque. */
-export interface AccountQuestion {
-  id: string;
-  name: string;
-  total: number;
-  count: number;
-}
-
-export interface AccountAnswer {
-  /** The question's id. */
-  question: string;
-  own: boolean;
-}
-
 interface Asked {
   /** Opaque. */
   id: string;
@@ -404,6 +390,38 @@ export interface QuestionAnswer {
   yes: boolean;
 }
 
+// ---- past days --------------------------------------------------------------
+
+/** Both included, at most 31 days, up to today. */
+export interface DaysRequest {
+  start: string;
+  end: string;
+}
+
+/** What one day spent, next to the plan of its pay period. */
+export interface PastDayResult {
+  date: string;
+  spent: number;
+  /** Whether every bank has reported it. */
+  complete: boolean;
+  /** Null when no plan was kept. */
+  budget: number | null;
+  within: boolean | null;
+  /** Largest first; with `unbooked` they add up to `spent`. */
+  categories: { category: string; label: string; amount: number }[];
+  unbooked: number;
+}
+
+export interface DaysResult {
+  days: PastDayResult[];
+  /** The first day with payments, null without any. */
+  first_day: string | null;
+  currency: string;
+  /** Of a single day: the payments that count, and the fixed costs. */
+  payments?: TxItem[];
+  fixed_costs?: TxItem[];
+}
+
 /** Command name → [request, response]. */
 export interface BankCommands {
   bank_query: [BankQueryRequest, BankQueryResult];
@@ -413,12 +431,11 @@ export interface BankCommands {
   bank_accounts: [WithEntry, BankAccountsResult];
   bank_refresh: [WithEntry, BankRefreshResult];
   categories: [object, CategoriesResult];
+  days: [DaysRequest, DaysResult];
   spending_table: [SpendingTableRequest, SpendingTableResult];
   transactions: [TransactionsRequest, TxPageResult];
   savings_accounts: [object, SavingsAccountsResult];
   bank_preview: [PreviewRequest, PreviewResult];
-  account_questions: [object, { questions: AccountQuestion[] }];
-  answer_account_question: [AccountAnswer, AccountAnswer];
   questions: [object, { questions: Question[] }];
   answer_question: [QuestionAnswer, QuestionAnswer];
   set_category: [SetCategoryRequest, { id: string; category: string | null }];
@@ -437,18 +454,6 @@ export function hasBankApi(hass: HomeAssistant | undefined): boolean {
     typeof hass.connection?.sendMessagePromise === "function"
   );
 }
-
-/** True when the bridge can work out what an amount would do. */
-export const canPreview = (hass: HomeAssistant | undefined): boolean =>
-  hasBankApi(hass) && !!hass?.services?.fibbers_bridge?.bank_preview;
-
-/** True when the bridge asks whose an account is. */
-export const asksAccounts = (hass: HomeAssistant | undefined): boolean =>
-  !!hass?.services?.fibbers_bridge?.bank_account_questions;
-
-/** True when the bridge has every question in one list. */
-export const asksQuestions = (hass: HomeAssistant | undefined): boolean =>
-  !!hass?.services?.fibbers_bridge?.bank_questions;
 
 /** The message of a failed call; HA rejects with `{ code, message }`, not an Error. */
 export function errorText(e: unknown): string {

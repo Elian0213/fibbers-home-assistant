@@ -2,9 +2,7 @@
  * fibbers-questions — what the bridge doesn't know yet, a few at a time
  * and in its order: whether money that came in is a salary, an account is
  * the household's own, a large payment is a one-off, and which category a
- * shop has. The amount opens the payments behind the question. A bridge
- * without `questions` has the accounts (account_questions) and the shops
- * whose payments of the last three months have no category (bank_query).
+ * shop has. The amount opens the payments behind the question.
  * Admin only.
  * ================================================================== */
 import { html, nothing, type TemplateResult } from "lit";
@@ -15,21 +13,13 @@ import { t } from "@shared/i18n";
 import { cx, pressable } from "@shared/variants";
 import type { LovelaceCardEditor } from "@/types/home-assistant";
 
-import {
-  asksAccounts,
-  asksQuestions,
-  errorText,
-  type BankQueryResult,
-  type BankQueryRow,
-  type Question,
-} from "./bank-api";
+import { errorText, type Question } from "./bank-api";
 import type { DialogSpec } from "./finance/dialog";
 import { openFinanceDialog } from "./finance/dialog-body";
 import { FinanceCard, type FinanceCardConfig } from "./finance/finance-card";
 import { euros, exactEuros } from "./finance/format";
 import { icon } from "./finance/icons";
 import { actionButton, cardTitle } from "./finance/parts";
-import { CATCH_ALL } from "./finance/payments";
 import { BridgeQuery, bridgeWrite } from "./finance/store";
 
 export interface QuestionsConfig extends FinanceCardConfig {
@@ -57,30 +47,7 @@ export class FibbersQuestions extends FinanceCard<QuestionsConfig> {
 
   @state() private _problem = "";
 
-  private _questions = new BridgeQuery(this, () =>
-    asksQuestions(this.hass) ? ["questions", {}] : null,
-  );
-
-  private _own = new BridgeQuery(this, () =>
-    asksAccounts(this.hass) && !asksQuestions(this.hass)
-      ? ["account_questions", {}]
-      : null,
-  );
-
-  private _shops = new BridgeQuery(this, () =>
-    this.config && !asksQuestions(this.hass)
-      ? [
-          "bank_query",
-          {
-            range: { months: 3 },
-            categories: [CATCH_ALL],
-            group_by: ["shop"],
-            order: "total",
-            limit: this._count,
-          },
-        ]
-      : null,
-  );
+  private _questions = new BridgeQuery(this, () => ["questions", {}]);
 
   static getStubConfig(): QuestionsConfig {
     return { type: "custom:fibbers-questions" };
@@ -113,13 +80,7 @@ export class FibbersQuestions extends FinanceCard<QuestionsConfig> {
     this._busy = true;
     this._problem = "";
     try {
-      if (asksQuestions(hl))
-        await bridgeWrite(hl, "answer_question", { question, yes });
-      else
-        await bridgeWrite(hl, "answer_account_question", {
-          question,
-          own: yes,
-        });
+      await bridgeWrite(hl, "answer_question", { question, yes });
     } catch (e) {
       this._problem = errorText(e);
     } finally {
@@ -127,32 +88,15 @@ export class FibbersQuestions extends FinanceCard<QuestionsConfig> {
     }
   }
 
-  /** The bridge's questions, or else the accounts and then the shops. */
+  /** The bridge's questions, as many as asked. */
   protected content(): TemplateResult {
-    const hl = this.hass;
     // The insights card leads here and moves the focus along.
-    return html`${cardTitle(t(hl, "money.questions.title"), nothing, {
+    return html`${cardTitle(t(this.hass, "money.questions.title"), nothing, {
       focusable: true,
     })}
-    ${
-      asksQuestions(hl)
-        ? this.withQuery(this._questions, ({ questions }) =>
-            this._list(questions.map((q) => this._asked(q))),
-          )
-        : this.withQuery(this._shops, (shops) => this._older(shops))
-    }`;
-  }
-
-  private _older(shops: BankQueryResult): TemplateResult {
-    // Together, or the shops move down when the accounts come in.
-    if (this._own.loading && !this._own.value) return this.loading();
-    const own = asksAccounts(this.hass)
-      ? (this._own.value?.questions ?? [])
-      : [];
-    return this._list([
-      ...own.map((q) => this._asked({ ...q, kind: "own_account" })),
-      ...shops.rows.map((r) => this._shop(r, shops.range)),
-    ]);
+    ${this.withQuery(this._questions, ({ questions }) =>
+      this._list(questions.map((q) => this._asked(q))),
+    )}`;
   }
 
   private _list(questions: (TemplateResult | null)[]): TemplateResult {
@@ -170,7 +114,7 @@ export class FibbersQuestions extends FinanceCard<QuestionsConfig> {
       }`;
   }
 
-  /** One of the bridge's questions; null for a kind only a newer card knows. */
+  /** One of the bridge's questions; null for a kind without words here. */
   private _asked(q: Question): TemplateResult | null {
     const hl = this.hass;
     const payments = {
@@ -200,17 +144,6 @@ export class FibbersQuestions extends FinanceCard<QuestionsConfig> {
       default:
         return null;
     }
-  }
-
-  private _shop(
-    { key, total, count }: BankQueryRow,
-    { start, end }: BankQueryResult["range"],
-  ): TemplateResult {
-    const shop = key.shop ?? "";
-    return this._what(shop, total, {
-      ...this._behind(shop, total, count),
-      params: { start, end, category: CATCH_ALL, search: shop },
-    });
   }
 
   private _what(

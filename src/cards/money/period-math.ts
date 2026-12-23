@@ -41,7 +41,7 @@ export class FibbersPeriodMath extends FinanceCard {
       const hl = this.hass;
       const m = readDayBudget(st.attributes);
       const p = m?.nextPeriod;
-      if (!p) return this.empty(t(hl, "money.state.unknown_hint"));
+      if (!p) return this.empty(t(hl, "money.state.unknown"));
       return html`${cardTitle(t(hl, "money.period.title"))} ${this._sum(p)}
       ${p.perDay == null ? nothing : this._perDay(p.perDay, m.usualPerDay)}`;
     });

@@ -50,6 +50,17 @@ export const TONE: Record<Tone, { text: string; fill: string; soft: string }> =
   };
 
 /**
+ * The stripes of a day that isn't complete, `width` pixels each. In CSS
+ * colours, as Tailwind has no gradient like it.
+ */
+export const stripes = (
+  width: number,
+  light = "color-mix(in srgb, var(--color-muted) 40%, var(--color-card))",
+  dark = "var(--color-line)",
+): string =>
+  `background: repeating-linear-gradient(135deg, ${light} 0 ${width}px, ${dark} ${width}px ${2 * width}px)`;
+
+/**
  * The card's heading, with one short fact or a pill on the right.
  * `focusable` lets a link to the card move the focus here.
  */

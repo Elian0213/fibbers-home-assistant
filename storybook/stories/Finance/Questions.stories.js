@@ -50,13 +50,6 @@ const asks =
 
 const KIOSK = OPEN.find((q) => q.name === "Corner Kiosk");
 
-/** A bridge that asks about accounts and leaves the shops to the card. */
-const olderBridge = (minutes, changes = {}) => {
-  const hass = bridge(minutes, changes);
-  delete hass.services.fibbers_bridge.bank_questions;
-  return hass;
-};
-
 /** Filled: an account first, then two shops. */
 export const Filled = story(QUESTIONS, {
   hass: householdHass(),
@@ -196,50 +189,6 @@ export const OnePayment = story(
     },
   },
 );
-
-/** An older bridge: its accounts first, then the shops of the card's own. */
-export const OlderBridge = story(QUESTIONS, {
-  hass: olderBridge(11),
-  play: async (ctx) => {
-    await shows(
-      "“Rainy Fund”: is this your own account?",
-      "Corner Kiosk",
-      "Market Stall",
-    )(ctx);
-    await expect(deepText(ctx.canvasElement)).not.toContain("Webshop 24");
-  },
-});
-
-let accounts = [{ id: "q1", name: "Rainy Fund", total: 240, count: 4 }];
-const olderAnswered = olderBridge(12, {
-  account_questions: () => ({ questions: accounts }),
-  answer_account_question: (answer) => {
-    accounts = [];
-    return answer;
-  },
-});
-
-/** Its accounts are answered as before; the next shop takes the place. */
-export const OlderBridgeAnswered = story(QUESTIONS, {
-  hass: olderAnswered,
-  play: async (ctx) => {
-    await press(ctx.canvasElement, "No");
-    await shows("Corner Kiosk", "Webshop 24")(ctx);
-    await expect(deepText(ctx.canvasElement)).not.toContain("Rainy Fund");
-  },
-});
-
-const shopsOnly = olderBridge(13);
-delete shopsOnly.services.fibbers_bridge.bank_account_questions;
-
-/** Before that, a bridge only knew the shops. */
-export const OldestBridge = story(QUESTIONS, {
-  hass: shopsOnly,
-  play: async (ctx) => {
-    await shows("Corner Kiosk", "Market Stall", "Webshop 24")(ctx);
-    await expect(deepText(ctx.canvasElement)).not.toContain("Rainy Fund");
-  },
-});
 
 /** Long names and a large amount, at 320 px. */
 export const Narrow = story(QUESTIONS, {

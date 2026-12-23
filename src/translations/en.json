@@ -277,7 +277,6 @@
       "missing": "{entity} wasn't found. It comes with Fibbers Bridge.",
       "no_bridge": "This card needs Fibbers Bridge with a bank connected.",
       "unknown": "Not known yet",
-      "unknown_hint": "Fibbers Bridge does not report this yet.",
       "admin_only": "Only a Home Assistant admin can see this."
     },
     "explanation": {
@@ -392,6 +391,26 @@
       "left": "Left today",
       "yesterday": "Yesterday",
       "day_after": "Card payments show up the day after."
+    },
+    "week": {
+      "last": "Last 7 days",
+      "spent": "{amount} spent",
+      "earlier": "Seven days earlier",
+      "later": "Seven days later",
+      "so_far": "So far",
+      "within": "within budget",
+      "over": "over budget",
+      "open": "not complete",
+      "failed": "Couldn't load these days",
+      "spent_on": "{amount} spent on {day}",
+      "so_far_on": "{amount} so far on {day}",
+      "amount_so_far": "{amount} so far",
+      "budget": "Budget {amount}",
+      "no_budget": "No budget known for that day",
+      "fixed_costs": "Fixed costs, not counted",
+      "more": "More payments can still come in.",
+      "nothing": "Nothing spent.",
+      "day_so_far": "{day}, {amount} so far, not complete"
     },
     "day": {
       "quiet": "No income or fixed costs expected on this day.",

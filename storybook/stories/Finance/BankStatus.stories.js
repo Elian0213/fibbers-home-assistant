@@ -94,21 +94,6 @@ export const NotAdmin = story(STATUS, {
   },
 });
 
-/** An older bridge: the connections by their accounts, and no reads. */
-export const OlderBridge = story(STATUS, {
-  hass: householdHass({
-    [SAM]: [new Date().toISOString(), {}],
-    [ROBIN]: ["unknown", {}],
-  }),
-  play: async (ctx) => {
-    await shows(
-      "Example Bank, Joint, Sam now",
-      "Example Bank, Robin Not read yet",
-    )(ctx);
-    await expect(deepText(ctx.canvasElement)).not.toContain("today");
-  },
-});
-
 /** A long name and a failed read, at 320 px. */
 export const Narrow = story(STATUS, {
   hass: householdHass({

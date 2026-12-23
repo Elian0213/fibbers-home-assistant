@@ -59,7 +59,7 @@ const SCHEMA = [
   { name: "limit", selector: { number: { min: 1, max: 25, mode: "box" } } },
 ];
 
-// What one balance sensor carries; older configs may ask for more.
+// What one balance sensor carries.
 const MOST = 25;
 
 const DAY_BUDGET = "sensor.household_day_budget";

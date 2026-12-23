@@ -2,8 +2,8 @@
  * fibbers-finance-why — the "Why this amount?" window: the bridge's sum
  * from what comes in and goes out this period to what is left, then what
  * yesterday cost and a usual day next to it, and in the bar below what is left
- * and what that is per day. A line opens what is in it. With a bridge that has
- * no `calculation`, only today and the bridge's explanation in words.
+ * and what that is per day. A line opens what is in it. While no
+ * income is known there is no sum, only today and the bridge's explanation in words.
  * ================================================================== */
 import { html, type TemplateResult } from "lit";
 import { customElement } from "lit/decorators.js";
@@ -80,7 +80,7 @@ export class FibbersFinanceWhy extends DialogBody {
     return st ? readDayBudget(st.attributes) : null;
   }
 
-  // From a bridge without the sum.
+  // While no income is known.
   private _today(m: DayBudget): TemplateResult {
     const { today, explanation } = m;
     const hl = this.hass;
@@ -182,7 +182,7 @@ export class FibbersFinanceWhy extends DialogBody {
     if (l.key === "allowance") return allowanceName(hl, l.name);
     const path = `money.calc.line.${l.key}`;
     const text = t(hl, path);
-    // A newer bridge can have a line without words here; the sum needs it.
+    // The sum needs every line, also one without words here.
     return text === path ? readable(l.key) : text;
   }
 
@@ -234,7 +234,7 @@ export class FibbersFinanceWhy extends DialogBody {
     })}`;
   }
 
-  /** Opens what is in a line; undefined for one a newer bridge added. */
+  /** Opens what is in a line; undefined when there is nothing behind it. */
   private _opens(
     l: SumLine,
     m: DayBudget,

@@ -78,17 +78,24 @@ export class FibbersFinanceProgress extends DialogBody {
   private _day(d: PastDay): TemplateResult {
     const hl = this.hass;
     const name = day(hl, d.date);
-    if (!d.known)
+    if (!d.known && d.spent <= 0)
       return row(name, t(hl, "money.state.unknown"), {
         tone: "text-ink2",
         end: "none",
       });
+    // What isn't complete is not in the sum above.
     const amount = exactEuros(hl, d.spent);
-    return row(name, amount, {
+    const said = d.known
+      ? amount
+      : t(hl, "money.week.amount_so_far", { amount });
+    return row(name, said, {
       end: "open",
       onTap: () =>
         this.openOver("payments", {
-          title: t(hl, "money.day.title", { amount, day: name }),
+          title: t(hl, d.known ? "money.day.title" : "money.week.so_far_on", {
+            amount,
+            day: name,
+          }),
           params: { start: d.date, end: d.date, line: "spent" },
         }),
     });

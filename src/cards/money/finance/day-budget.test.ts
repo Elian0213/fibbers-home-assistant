@@ -78,7 +78,7 @@ const ATTRS = {
 };
 
 describe("readDayBudget", () => {
-  test("the period's flow and the next period, from a newer bridge", () => {
+  test("the period's flow and the next period", () => {
     expect(readDayBudget(ATTRS)).toMatchObject({
       flow: null,
       nextPeriod: null,
@@ -250,7 +250,6 @@ describe("usual spending", () => {
     const attrs = {
       usual_per_day: 90,
       lasts_until: "2031-03-12",
-      income_check: null,
     };
     expect(usual({ ...attrs, below_usual: true })).toEqual({
       perDay: 90,
@@ -259,18 +258,13 @@ describe("usual spending", () => {
     expect(usual({ ...attrs, below_usual: false })).toBeNull();
   });
 
-  test("a bridge without it, or without a date", () => {
+  test("without it, or without a date", () => {
     expect(usual({})).toBeNull();
     expect(usual({ below_usual: true, usual_per_day: 90 })).toBeNull();
   });
-
-  test("an older bridge means another day by its date, so it isn't shown", () => {
-    const older = { usual_per_day: 90, lasts_until: "2031-03-12" };
-    expect(usual({ ...older, below_usual: true })).toBeNull();
-  });
 });
 
-describe("from a bridge with a savings choice, groups and insights", () => {
+describe("a savings choice, groups and insights", () => {
   const m = readDayBudget({
     ...ATTRS,
     saving: {
@@ -311,7 +305,7 @@ describe("from a bridge with a savings choice, groups and insights", () => {
     expect(m.insights?.watch).toEqual([]);
   });
 
-  test("an older bridge has none of it", () => {
+  test("without a goal, payments or a usual day there is none of it", () => {
     const old = readDayBudget(ATTRS)!;
     expect([old.saving, old.insights, old.usualPerDay]).toEqual([
       null,

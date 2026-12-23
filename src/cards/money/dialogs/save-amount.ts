@@ -9,7 +9,7 @@ import { customElement, state } from "lit/decorators.js";
 
 import { t } from "@shared/i18n";
 
-import { canPreview, errorText, type PreviewResult } from "../bank-api";
+import { errorText, type PreviewResult } from "../bank-api";
 import { readDayBudget, type Saving } from "../finance/day-budget";
 import { DialogBody } from "../finance/dialog-body";
 import { date, exactEuros, fullDate } from "../finance/format";
@@ -62,7 +62,6 @@ export class FibbersFinanceSaveAmount extends DialogBody {
   protected willUpdate(): void {
     const amount = this._amount;
     if (!this.config || amount == null || amount === this._asked) return;
-    if (!canPreview(this.hass)) return;
     this._preview.ask({ save: amount }, this._asked == null ? 0 : TYPING_MS);
     this._asked = amount;
   }
@@ -83,7 +82,6 @@ export class FibbersFinanceSaveAmount extends DialogBody {
       const hl = this.hass;
       const saving = this._saving;
       const amount = this._amount;
-      if (!canPreview(hl)) return this.empty(t(hl, "money.state.no_bridge"));
       if (!saving || amount == null)
         return this.empty(t(hl, "money.goal.no_goal"));
       const { value, error } = this._preview;

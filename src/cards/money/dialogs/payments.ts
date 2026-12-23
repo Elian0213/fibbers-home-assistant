@@ -24,7 +24,6 @@ import {
 import {
   accountCall,
   byFilter,
-  byKind,
   changeCategory,
   newestFirst,
   PAYMENT_FILTERS,
@@ -67,11 +66,20 @@ export class FibbersFinancePayments extends DialogBody<PaymentsDialogConfig> {
   private _calls(): PaymentCall[] {
     const c = this.config;
     if (c.accounts?.length) return c.accounts.map(accountCall);
-    const { start, end, line, person, name, question } = c;
+    const { start, end, category, kind, line, person, name, question } = c;
     return [
       [
         "bank_transactions",
-        { start_date: start, end_date: end, line, person, name, question },
+        {
+          start_date: start,
+          end_date: end,
+          category,
+          kind,
+          line,
+          person,
+          name,
+          question,
+        },
       ],
     ];
   }
@@ -94,13 +102,6 @@ export class FibbersFinancePayments extends DialogBody<PaymentsDialogConfig> {
     return [];
   }
 
-  // The category and kind are picked here: not every bridge can.
-  private _ofConfig(txs: TxItem[]): TxItem[] {
-    const { category, kind } = this.config;
-    const one = kind ? byKind(txs, kind) : txs;
-    return category ? one.filter((tx) => tx.category === category) : one;
-  }
-
   private _loaded(): TxItem[] {
     const pages = this._payments.values ?? [];
     return newestFirst(pages.map((p) => p.transactions));
@@ -111,7 +112,7 @@ export class FibbersFinancePayments extends DialogBody<PaymentsDialogConfig> {
   }
 
   private _page(): { shown: TxItem[]; more: boolean } {
-    const found = this._ofConfig(this._search.matches(this._loaded()));
+    const found = this._search.matches(this._loaded());
     return page(byFilter(found, this._chip), this.pages);
   }
 
@@ -139,7 +140,7 @@ export class FibbersFinancePayments extends DialogBody<PaymentsDialogConfig> {
 
   // A list of one page is read faster than it is searched.
   private _searchField(): TemplateResult | typeof nothing {
-    const long = this._ofConfig(this._loaded()).length > PAGE_SIZE;
+    const long = this._loaded().length > PAGE_SIZE;
     if (!long && !this._search.text) return nothing;
     return searchField(this.hass, this._search.text, (text) => {
       this._search.look(text);

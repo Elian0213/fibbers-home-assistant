@@ -15,7 +15,6 @@ const ATTRS = {
   goal: 12000,
   goal_date: "2031-09-30",
   progress_pct: 140,
-  needed_this_period: 380,
   needed_per_payday: 760,
   paydays_left: 6,
   paydays_remaining: [
@@ -34,15 +33,9 @@ describe("readSavings", () => {
       amount: 12000,
       date: "2031-09-30",
       progressPct: 100,
-      neededThisPeriod: 380,
       neededPerPayday: 760,
     });
     expect(s.goal?.paydays).toEqual([{ date: "2031-03-07", person: "Robin" }]);
-  });
-
-  test("a bridge without needed_this_period: nothing to say about it", () => {
-    const older = { ...ATTRS, needed_this_period: undefined };
-    expect(readSavings("7450", older)?.goal?.neededThisPeriod).toBe(0);
   });
 
   test("whether the balance was worked out from transfers", () => {
@@ -101,7 +94,7 @@ describe("the outlook", () => {
     ).toMatchObject({ sixMonths: { perPayday: 0, reachedOn: null } });
   });
 
-  test("a bridge without it, or with a status these cards don't know", () => {
+  test("without it, or with a status these cards don't know", () => {
     expect(readSavings("7450", ATTRS)?.goal?.outlook).toBeNull();
     expect(outlookOf({ status: "splendid" })).toBeNull();
   });
@@ -209,13 +202,13 @@ describe("money into and out of savings", () => {
   test("the sensor's months, newest first, without the empty ones", () => {
     const months = [
       { month: "2030-12", in: 0, out: 0 },
-      { month: "2031-01", in: 70, out: 0 },
+      { month: "2031-01", in: 70, out: 0, times_out: 0 },
       { month: "2031-02", in: 300, out: 50, times_out: 2 },
       { month: 3 },
     ];
     expect(savingsTotals(months)).toEqual([
       { month: "2031-02", in: 300, out: 50, kept: 250, timesOut: 2 },
-      { month: "2031-01", in: 70, out: 0, kept: 70, timesOut: null },
+      { month: "2031-01", in: 70, out: 0, kept: 70, timesOut: 0 },
     ]);
     expect(savingsTotals(undefined)).toEqual([]);
   });

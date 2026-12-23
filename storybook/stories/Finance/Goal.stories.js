@@ -75,16 +75,6 @@ export const Behind = story(COMPACT, {
   play: shows("Behind"),
 });
 
-/** A bridge without an outlook says nothing about how it goes. */
-export const OlderBridge = story(COMPACT, {
-  hass: withSavings({ outlook: undefined }),
-  play: async (ctx) => {
-    await shows("€7,450 of €12,000")(ctx);
-    const text = deepText(ctx.canvasElement);
-    await expect(text).not.toMatch(/Behind|Almost|On track/);
-  },
-});
-
 /** Without `tap_action` it is no button. */
 export const NoAction = story(
   { type: "custom:fibbers-goal", variant: "compact" },
@@ -151,16 +141,6 @@ export const FullNoPace = story(FULL, {
   play: async (ctx) => {
     await shows("Goal: at most €66 a day")(ctx);
     await expect(deepText(ctx.canvasElement)).not.toContain("At your pace");
-  },
-});
-
-/** A bridge without an outlook: no pace, and nothing in its place. */
-export const FullOlderBridge = story(FULL, {
-  hass: withSavings({ outlook: undefined }),
-  play: async (ctx) => {
-    await shows("€7,450 of €12,000", "30 September 2031")(ctx);
-    const text = deepText(ctx.canvasElement);
-    await expect(text).not.toMatch(/pace|at most|Behind/);
   },
 });
 

@@ -22,6 +22,7 @@ const tx = (over: Partial<TxItem>): TxItem => ({
   id: "1",
   date: "2031-02-10",
   time: "10:00",
+  booked: "2031-02-10",
   amount: -12.34,
   currency: "EUR",
   title: "Fresh Corner",
@@ -141,7 +142,7 @@ describe("changing a category", () => {
   test("the dialog gets the payment and its shop", () => {
     const spec = changeCategory("en", tx({ id: "p1" }));
     expect(spec.title).toBe("What is Fresh Corner?");
-    expect(spec.subtitle).toBe("−€12.34, Mon 10 Feb, Joint");
+    expect(spec.subtitle).toBe("−€12.34, Mon 10 Feb, 10:00, Joint");
     expect(spec.params).toEqual({
       shop: "Fresh Corner",
       transaction_id: "p1",
@@ -162,12 +163,6 @@ describe("changing a category", () => {
       "−€12.34, Mon 10 Feb, 14:32, Joint",
     );
     expect(subtitle({ booked: "2031-02-10", time: null })).toBe(
-      "−€12.34, Mon 10 Feb, Joint",
-    );
-  });
-
-  test("without a booking date the time may be another day's", () => {
-    expect(changeCategory("en", tx({ time: "14:32" })).subtitle).toBe(
       "−€12.34, Mon 10 Feb, Joint",
     );
   });

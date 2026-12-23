@@ -121,6 +121,12 @@ function cachedCall(
   return entry;
 }
 
+/** Run `drop` after every write, for what a card keeps itself; returns how to stop. */
+export function onInvalidated(drop: () => void): () => void {
+  bus.addEventListener(INVALIDATED, drop);
+  return () => bus.removeEventListener(INVALIDATED, drop);
+}
+
 /** Drop every cached result and tell every query to fetch again. */
 export function invalidate(): void {
   CACHE.clear();

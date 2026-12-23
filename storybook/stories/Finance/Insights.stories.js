@@ -250,23 +250,9 @@ export const NewerBridge = story(INSIGHTS, {
   },
 });
 
-/** Bridge 0.9.0 has no plan: no title and circles, nor its old lines. */
-export const OlderBridge = story(INSIGHTS, {
-  hass: withInsights({
-    plan: undefined,
-    streak: 5,
-    good: [line("saved", { amount: 1000 }, "savings")],
-  }),
-  play: async (ctx) => {
-    await shows("Questions to answer")(ctx);
-    await noTitle(ctx.canvasElement);
-    await expect(deepText(ctx.canvasElement)).not.toContain("Going well");
-  },
-});
-
-/** A bridge without insights. */
+/** No payments yet. */
 export const NoInsights = story(INSIGHTS, {
-  hass: withDay([dayBudget()[0], { ...dayBudget()[1], insights: undefined }]),
+  hass: withDay([dayBudget()[0], { ...dayBudget()[1], insights: null }]),
   play: shows("Not known yet"),
 });
 
@@ -363,4 +349,30 @@ export const OpensQuestions = {
       expect(top).toBeLessThan(window.innerHeight);
     });
   }),
+};
+
+const SO_FAR = {
+  days: dayBudget()[1].insights.days.map((d) =>
+    d.date === "2031-03-02"
+      ? { ...d, spent: 37, known: false, within: null }
+      : d,
+  ),
+};
+
+/** The bank isn't done with yesterday: what is known, on stripes. */
+export const DaySoFar = story(INSIGHTS, {
+  hass: withInsights(SO_FAR),
+  play: shows("€37 Sunday, €37 so far, not complete"),
+});
+
+/** The same in Dutch and light, with a large amount, at 320 px. */
+export const DaySoFarDutch = {
+  ...story(INSIGHTS, {
+    hass: withInsights({
+      days: SO_FAR.days.map((d) => (d.known ? d : { ...d, spent: 1234 })),
+    }),
+    width: 320,
+    play: fits("tot nu toe, niet compleet"),
+  }),
+  globals: { language: "nl", theme: "light" },
 };

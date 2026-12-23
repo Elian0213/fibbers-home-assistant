@@ -123,7 +123,7 @@ export const accountsOf = (
 /** A connection to a bank: one login, that reads one or more accounts. */
 export interface Connection {
   bank: string;
-  /** Whose it is, or the accounts it reads when the bridge doesn't say. */
+  /** Whose it is, or the accounts it reads when it has no name. */
   who: string;
   /** When it was last read; "" when it never was. */
   readAt: string;
@@ -147,7 +147,7 @@ export const connections = (
       const a = attributes(hass, id);
       const readAt = str(obj(hass.states[id])?.state);
       return {
-        bank: str(a.bank) || deviceName(hass, id) || str(a.friendly_name) || id,
+        bank: str(a.bank),
         who: str(a.person) || accountsOf(hass, id, accounts).join(", "),
         readAt: Number.isFinite(Date.parse(readAt)) ? readAt : "",
         error: str(a.last_error),
@@ -155,23 +155,16 @@ export const connections = (
     })
     .sort((a, b) => (Date.parse(b.readAt) || 0) - (Date.parse(a.readAt) || 0));
 
-// What a bank allows, for a bridge that doesn't say.
-const READS_PER_DAY = 4;
-
-/** Today's reads of the most used connection; null when nothing counts them. */
+/** Today's reads of the most used connection; null without one. */
 export function readsUsed(
   hass: Registries,
 ): { used: number; of: number } | null {
-  const reported = bankSensors(hass, "last_sync").map((id) => {
-    const a = attributes(hass, id);
-    return { used: numOr(a.reads_used, -1), of: numOr(a.reads_per_day, 0) };
-  });
-  const counted = bankSensors(hass, "reads_today").map((id) => ({
-    used: numOr(obj(hass.states[id])?.state, -1),
-    of: 0,
-  }));
-  const [most] = [...reported, ...counted]
+  const [most] = bankSensors(hass, "last_sync")
+    .map((id) => {
+      const a = attributes(hass, id);
+      return { used: numOr(a.reads_used, -1), of: numOr(a.reads_per_day, 0) };
+    })
     .filter((r) => r.used >= 0)
     .sort((a, b) => b.used - a.used);
-  return most ? { used: most.used, of: most.of || READS_PER_DAY } : null;
+  return most ?? null;
 }

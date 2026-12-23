@@ -172,7 +172,7 @@ export const NothingOpen = story(TODAY, {
   play: shows("Payments up to yesterday"),
 });
 
-/** The first three days with bridge 0.10.1 it isn't known: no line, and no €0. */
+/** The first three days it isn't known: no line, and no €0. */
 export const NotKnownYet = story(TODAY, {
   hass: withAttrs({ unbooked: null }),
   play: async (ctx) => {
@@ -207,26 +207,6 @@ export const CheckSalaryNoAction = story(TODAY, {
     await shows("Check the salary")(ctx);
     const buttons = deepAll(ctx.canvasElement, "button").map(deepText);
     await expect(buttons.join()).not.toContain("salary");
-  },
-});
-
-/**
- * A bridge that can't calculate a spend, nor say up to when the bank has
- * reported: no button and no line for it.
- */
-export const OlderBridge = story(TODAY, {
-  hass: withDay(
-    [
-      dayBudget()[0],
-      { ...dayBudget()[1], reported_until: undefined, yesterday: undefined },
-    ],
-    { services: { fibbers_bridge: { bank_query: {} } } },
-  ),
-  play: async (ctx) => {
-    await shows("18 days to payday")(ctx);
-    const text = deepText(ctx.canvasElement);
-    await expect(text).not.toContain("Calculate");
-    await expect(text).not.toContain("Payments up to");
   },
 });
 

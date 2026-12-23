@@ -18,8 +18,10 @@ import { readDayBudget, type DayBudget } from "./finance/day-budget";
 import { openFinanceDialog } from "./finance/dialog-body";
 import { FinanceCard, type FinanceCardConfig } from "./finance/finance-card";
 import {
+  columnEuros,
   date,
   euros,
+  longWeekday,
   monthLong,
   monthName,
   signedEuros,
@@ -34,7 +36,7 @@ import {
   type Plan,
 } from "./finance/insights";
 import { categoryName, midSentence } from "./finance/labels";
-import { TONE, type Tone } from "./finance/parts";
+import { stripes, TONE, type Tone } from "./finance/parts";
 import { openQuestions } from "./finance/questions-focus";
 import { savingsDialog } from "./finance/savings";
 import { billsWindow, planTitle, progressWindow } from "./finance/windows";
@@ -120,6 +122,7 @@ export class FibbersInsights extends FinanceCard<InsightsConfig> {
 
   private _day(d: PastDay): TemplateResult {
     const hl = this.hass;
+    if (!d.known && d.spent > 0) return this._soFar(d);
     const within = d.known && d.within;
     const mark = within
       ? icon("check", { size: 16, stroke: 3 })
@@ -139,6 +142,26 @@ export class FibbersInsights extends FinanceCard<InsightsConfig> {
           >${d.known ? euros(hl, d.spent) : t(hl, "money.state.unknown")}</span
         ></span
       >${weekday(hl, d.date)}
+    </li>`;
+  }
+
+  // A day the bank isn't done with: what is known, instead of an empty circle.
+  private _soFar(d: PastDay): TemplateResult {
+    const hl = this.hass;
+    return html`<li
+      class="flex flex-col items-center gap-1.5 text-[13px] text-ink2"
+    >
+      <span
+        class="grid h-8 w-11 max-w-full place-items-center rounded-full font-bold tracking-[-0.02em] text-ink tabular-nums"
+        style=${stripes(5)}
+        aria-hidden="true"
+        >${columnEuros(hl, d.spent)}</span
+      ><span class="sr-only"
+        >${t(hl, "money.week.day_so_far", {
+          day: longWeekday(hl, d.date),
+          amount: euros(hl, d.spent),
+        })}</span
+      ><span aria-hidden="true">${weekday(hl, d.date)}</span>
     </li>`;
   }
 
