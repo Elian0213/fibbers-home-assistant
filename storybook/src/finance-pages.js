@@ -15,6 +15,12 @@ const goTo = (page) => ({
   navigation_path: `/dashboard-finance/${page}`,
 });
 
+// Half of a section of two columns, all of one.
+const HALF = { grid_options: { columns: 12 } };
+
+/** The pages that don't have three columns. */
+const COLUMNS = { plan: 2 };
+
 /** Per page its sections: `[column span, cards]`. */
 export const PAGES = {
   today: [
@@ -36,11 +42,16 @@ export const PAGES = {
     ],
   ],
   plan: [
-    [3, [title("plan"), card("goal", { variant: "full" })]],
-    [2, [card("transfer-plan")]],
-    [1, [card("period-math"), card("what-if")]],
-    [2, [card("bills")]],
-    [1, [card("income")]],
+    [
+      2,
+      [
+        title("plan"),
+        card("savings-circle"),
+        card("move-next", HALF),
+        card("day-pace", HALF),
+        card("plan-links"),
+      ],
+    ],
   ],
   past: [
     [3, [title("past"), card("month-strip"), card("month-summary")]],
@@ -82,13 +93,18 @@ export function renderPage(name, { hass = householdHass(), extra = [] } = {}) {
     const section = element(
       "div",
       "section",
-      cards.map((c) => renderCard(c, hass)),
+      cards.map((c) => {
+        const el = renderCard(c, hass);
+        el.classList.toggle("half", c.grid_options?.columns === 12);
+        return el;
+      }),
     );
     section.style.setProperty("--span", span);
     return section;
   });
   // Home Assistant's shell: the cards sit in the shadow root of hui-root.
   const root = document.createElement("hui-root");
+  root.style.setProperty("--columns", COLUMNS[name] ?? 3);
   const style = document.createElement("style");
   style.textContent = css;
   const view = element("div", "", [

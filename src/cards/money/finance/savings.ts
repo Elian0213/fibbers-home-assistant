@@ -31,6 +31,8 @@ export interface Outlook {
   status: (typeof STATUSES)[number];
   /** The most a day that still reaches the goal, in whole euros. */
   maxPerDay: number;
+  /** What to spend a day; it agrees with today's budget. */
+  keepTo: WhatIf | null;
   /** Null until there is a pace to go by. */
   pace: Pace | null;
   /** Spending as on a usual day. */
@@ -121,6 +123,7 @@ function outlook(v: unknown): Outlook | null {
   return {
     status,
     maxPerDay: num(o.max_per_day),
+    keepTo: whatIf(o.keep_to),
     pace: pace(o.pace),
     usual: whatIf(o.usual),
     plan: whatIf(o.plan),
@@ -130,6 +133,35 @@ function outlook(v: unknown): Outlook | null {
     },
   };
 }
+
+/** A transfer to do. */
+export interface NextMove {
+  date: string;
+  amount: number;
+  to: "savings" | "account";
+  /** The account that runs short. */
+  account: string;
+}
+
+function nextMove(v: unknown): NextMove | null {
+  const m = obj(v);
+  if (!m || !isDay(m.date) || (m.to !== "savings" && m.to !== "account"))
+    return null;
+  return {
+    date: str(m.date),
+    amount: num(m.amount),
+    to: m.to,
+    account: str(m.account),
+  };
+}
+
+/** The next transfers, soonest first. */
+export const readMoves = (attrs: Obj): NextMove[] =>
+  list(attrs.moves, nextMove);
+
+/** Whether an outcome ends on the goal, or above it, in whole euros. */
+export const reachesGoal = ({ difference }: WhatIf): boolean =>
+  Math.round(difference) >= 0;
 
 /** The savings, or null when the balance is not a number. */
 export function readSavings(state: string, attrs: Obj): Savings | null {

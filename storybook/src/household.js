@@ -411,6 +411,9 @@ const perPayday = cents(
 const outlook = {
   status: "almost",
   max_per_day: Math.floor(goalPerDay),
+  keep_to: whatIf(
+    Math.min(Math.floor(goalPerDay), dayBudget()[1].today.budget),
+  ),
   pace: { ...whatIf(cents(data.spent / FULL_DAYS)), since: "payday" },
   usual: whatIf(data.usual),
   plan: {
@@ -425,6 +428,27 @@ const outlook = {
     reached_on: "2031-12-19",
   },
 };
+
+const toSavings = ({ date, amount }) => ({
+  date,
+  amount,
+  to: "savings",
+  account: null,
+  entity: null,
+});
+
+/** What the bridge says to move: the plan, and the joint account that runs short. */
+export const NEXT_MOVES = [
+  toSavings(plan()[1]),
+  {
+    date: "2031-03-16",
+    amount: 10,
+    to: "account",
+    account: "Joint",
+    entity: "sensor.examplebank_joint_balance",
+  },
+  ...plan().slice(2, 4).map(toSavings),
+];
 
 const savings = [
   String(data.goal.saved),
@@ -446,6 +470,7 @@ const savings = [
       times_out: data.savedOut[i] ? 1 : 0,
     })),
     outlook,
+    moves: NEXT_MOVES,
     balance_source: "bank",
   },
 ];

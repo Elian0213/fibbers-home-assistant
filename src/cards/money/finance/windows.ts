@@ -80,6 +80,12 @@ export const pastDayWindow = (hl: unknown, d: PastDayResult): DialogSpec => ({
   params: { date: d.date, past: true },
 });
 
+/** `coming-in`: every salary and allowance still to come. */
+export const comingInWindow = (hl: unknown, entity: string): DialogSpec => ({
+  title: t(hl, "money.links.coming_in"),
+  params: { entity },
+});
+
 /** `income`: everything that came in between two days of a pay period. */
 export const incomeWindow = (
   hl: unknown,

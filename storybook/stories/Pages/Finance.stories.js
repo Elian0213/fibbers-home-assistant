@@ -8,7 +8,7 @@ export default {
 /** What can be spent, how it goes, and the days until payday. */
 export const Today = { render: () => renderPage("today") };
 
-/** The goal, the transfers to it, and what is still to come. */
+/** The goal, what to move and what to spend a day. */
 export const Plan = { render: () => renderPage("plan") };
 
 /** Month by month: what came in, was spent and was saved. */

@@ -1,0 +1,218 @@
+{
+ "note": "The invented household on 3 March 2031, with the right answers. `lowest` is only here to check the sum.",
+ "household": {
+  "today": "2031-03-03",
+  "period_end": "2031-03-20",
+  "accounts": {
+   "Joint": 1412.3,
+   "Sam": 236.15,
+   "Robin": 470.44
+  },
+  "unpaid_fixed_costs": [
+   {
+    "account": "Robin",
+    "date": "2031-03-01",
+    "amount": 24,
+    "status": "late"
+   },
+   {
+    "account": "Joint",
+    "date": "2031-03-05",
+    "amount": 118.4,
+    "status": "open"
+   },
+   {
+    "account": "Joint",
+    "date": "2031-03-07",
+    "amount": 422.5,
+    "status": "open"
+   },
+   {
+    "account": "Joint",
+    "date": "2031-03-07",
+    "amount": 422.5,
+    "status": "open"
+   },
+   {
+    "account": "Joint",
+    "date": "2031-03-12",
+    "amount": 96.2,
+    "status": "open"
+   },
+   {
+    "account": "Sam",
+    "date": "2031-03-16",
+    "amount": 8.99,
+    "status": "open"
+   },
+   {
+    "account": "Joint",
+    "date": "2031-03-17",
+    "amount": 3.45,
+    "status": "open"
+   },
+   {
+    "account": "Sam",
+    "date": "2031-03-18",
+    "amount": 2.95,
+    "status": "open"
+   }
+  ],
+  "still_to_save": {
+   "account": "Joint",
+   "date": "2031-03-07",
+   "amount": 350
+  },
+  "expected_income": [
+   {
+    "account": "Robin",
+    "date": "2031-03-07",
+    "amount": 87
+   }
+  ]
+ },
+ "savings": {
+  "balance": 7450,
+  "goal": 12000,
+  "share_pct": 62.1,
+  "title": "past_halfway",
+  "plan": [
+   {
+    "date": "2031-03-07",
+    "amount": 350,
+    "after": 7800
+   },
+   {
+    "date": "2031-03-21",
+    "amount": 600,
+    "after": 8400
+   },
+   {
+    "date": "2031-04-21",
+    "amount": 600,
+    "after": 9000
+   },
+   {
+    "date": "2031-05-21",
+    "amount": 600,
+    "after": 9600
+   },
+   {
+    "date": "2031-06-20",
+    "amount": 600,
+    "after": 10200
+   },
+   {
+    "date": "2031-07-21",
+    "amount": 600,
+    "after": 10800
+   },
+   {
+    "date": "2031-08-21",
+    "amount": 600,
+    "after": 11400
+   },
+   {
+    "date": "2031-09-19",
+    "amount": 600,
+    "after": 12000
+   }
+  ]
+ },
+ "outlook": {
+  "max_per_day": 66,
+  "todays_budget": 42.05,
+  "keep_to": {
+   "per_day": 42.05,
+   "projected": 17196.45,
+   "difference": 5196.45
+  },
+  "pace": {
+   "per_day": 92.8,
+   "projected": 6488.2,
+   "difference": -5511.8
+  },
+  "usual": {
+   "per_day": 90,
+   "projected": 7079.0,
+   "difference": -4921.0
+  }
+ },
+ "moves": [
+  {
+   "date": "2031-03-07",
+   "amount": 350,
+   "to": "savings",
+   "account": null
+  },
+  {
+   "date": "2031-03-16",
+   "amount": 10,
+   "to": "account",
+   "account": "Joint",
+   "lowest": -0.75
+  },
+  {
+   "date": "2031-03-21",
+   "amount": 600,
+   "to": "savings",
+   "account": null
+  },
+  {
+   "date": "2031-04-21",
+   "amount": 600,
+   "to": "savings",
+   "account": null
+  }
+ ],
+ "moves_when_robin_has_10": [
+  {
+   "date": "2031-03-03",
+   "amount": 20,
+   "to": "account",
+   "account": "Robin",
+   "lowest": -14.0
+  },
+  {
+   "date": "2031-03-07",
+   "amount": 350,
+   "to": "savings",
+   "account": null
+  },
+  {
+   "date": "2031-03-16",
+   "amount": 10,
+   "to": "account",
+   "account": "Joint",
+   "lowest": -0.75
+  },
+  {
+   "date": "2031-03-21",
+   "amount": 600,
+   "to": "savings",
+   "account": null
+  }
+ ],
+ "more_keep_to": [
+  {
+   "max_per_day": 66,
+   "todays_budget": 80,
+   "keep_to": 66
+  },
+  {
+   "max_per_day": 66,
+   "todays_budget": 0,
+   "keep_to": 0
+  },
+  {
+   "max_per_day": 66,
+   "todays_budget": -15,
+   "keep_to": 0
+  },
+  {
+   "max_per_day": 66,
+   "todays_budget": null,
+   "keep_to": 66
+  }
+ ]
+}

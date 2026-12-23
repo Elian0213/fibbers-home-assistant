@@ -46,6 +46,9 @@ export class FibbersFinanceTitle extends LitElement {
 
   @state() private _config?: FinanceTitleConfig;
 
+  /** The page it spaced, to undo the same. */
+  private _spaced?: FinanceTitleConfig["page"];
+
   _theme = new ThemeController(this);
 
   static styles = [
@@ -59,12 +62,13 @@ export class FibbersFinanceTitle extends LitElement {
 
   connectedCallback(): void {
     super.connectedCallback();
-    spacePage();
+    this._spaced = this._config?.page;
+    spacePage(this._spaced);
   }
 
   disconnectedCallback(): void {
     super.disconnectedCallback();
-    releasePage();
+    releasePage(this._spaced);
   }
 
   static getStubConfig(): FinanceTitleConfig {
@@ -81,6 +85,11 @@ export class FibbersFinanceTitle extends LitElement {
       : "page is required";
     if (problem) throw new Error(`fibbers-finance-title: ${problem}`);
     this._config = config;
+    // The editor changes the page of a title that is there already.
+    if (!this.isConnected || this._spaced === config.page) return;
+    spacePage(config.page);
+    releasePage(this._spaced);
+    this._spaced = config.page;
   }
 
   /** Re-render when a sensor behind the fact changes. */

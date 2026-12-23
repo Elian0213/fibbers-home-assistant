@@ -15,6 +15,7 @@ export const DIALOG_KINDS = [
   "bills",
   "category",
   "income",
+  "coming-in",
   "left",
   "payments",
   "savings",

@@ -12,6 +12,7 @@ export const ICON = {
   back: "M15 6l-6 6 6 6",
   fold: "M6 15l6-6 6 6",
   unfold: "M6 9l6 6 6-6",
+  arrow: "M4 12h15M13 6l6 6-6 6",
   check: "M5 12l5 5 9-10",
   up: "M12 19V5M6 11l6-6 6 6",
   down: "M12 5v14M6 13l6 6 6-6",

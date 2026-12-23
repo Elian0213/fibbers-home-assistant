@@ -85,6 +85,14 @@ export const cardTitle = (
     }
   </div>`;
 
+/** The large heading of a card that says its news in it. */
+export const bigTitle = (text: string): TemplateResult =>
+  html`<h2
+    class="m-0 text-[24px] font-bold leading-[1.2] text-ink @[400px]:text-[26px]"
+  >
+    ${text}
+  </h2>`;
+
 /** The heading of a section inside a dialog. */
 export const sectionTitle = (text: string): TemplateResult =>
   html`<h3 class="m-0 text-[15px] font-semibold text-ink">${text}</h3>`;

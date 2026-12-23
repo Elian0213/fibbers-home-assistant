@@ -3,24 +3,18 @@
  * next, from `sensor.household_day_budget`. One that is overdue is marked
  * late. A row opens what came in this pay period.
  * ================================================================== */
-import { html, nothing, type TemplateResult } from "lit";
+import { html, type TemplateResult } from "lit";
 import { customElement } from "lit/decorators.js";
 
 import { formEditor } from "@core/editor";
 import { t } from "@shared/i18n";
 import type { LovelaceCardEditor } from "@/types/home-assistant";
 
-import {
-  readDayBudget,
-  type DayBudget,
-  type Income,
-} from "./finance/day-budget";
+import { readDayBudget } from "./finance/day-budget";
 import { openFinanceDialog } from "./finance/dialog-body";
 import { FinanceCard, type FinanceCardConfig } from "./finance/finance-card";
-import { date, signedEuros } from "./finance/format";
-import { incomeName } from "./finance/labels";
-import { cardTitle, lineRow, pill, TONE } from "./finance/parts";
-import { incomeWindow } from "./finance/windows";
+import { incomeRows } from "./finance/income-rows";
+import { cardTitle } from "./finance/parts";
 
 const SCHEMA = [{ name: "entity", selector: { entity: { domain: "sensor" } } }];
 
@@ -46,36 +40,9 @@ export class FibbersIncome extends FinanceCard {
       if (!m?.incomes.length)
         return this.empty(t(this.hass, "money.income.none"));
       return html`${cardTitle(t(this.hass, "money.income.title"))}
-        <ul class="m-0 list-none p-0">
-          ${m.incomes.map((i) => this._row(i, () => this._open(m)))}
-        </ul>`;
+      ${incomeRows(this.hass, m, (window) =>
+        openFinanceDialog(this, "income", window),
+      )}`;
     });
-  }
-
-  private _row(i: Income, open: () => void): TemplateResult {
-    const hl = this.hass;
-    return lineRow(
-      date(hl, i.date),
-      incomeName(hl, i),
-      signedEuros(hl, i.amount),
-      open,
-      {
-        tone: TONE.good.text,
-        mark: i.late
-          ? pill(t(hl, "money.bills.group.late"), "reserved")
-          : nothing,
-      },
-    );
-  }
-
-  private _open({ period, today }: DayBudget): void {
-    openFinanceDialog(
-      this,
-      "income",
-      incomeWindow(this.hass, {
-        start: period?.start ?? today.date,
-        end: period?.end ?? today.date,
-      }),
-    );
   }
 }

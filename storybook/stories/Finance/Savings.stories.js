@@ -28,7 +28,7 @@ export const Filled = story(SAVINGS, {
       "On 30 September 2031",
       "With your usual day €90.00 a day, €4,921 short of the goal €7,079",
       "At your pace since payday €92.80 a day, €5,512 short of the goal €6,488",
-      "Keeping to the plan €66.68 a day, exactly on the goal €12,000",
+      "To end exactly on the goal €66.68 a day on average €12,000",
       "Saved per payday, last six months €483.33",
       "At that pace the goal is reached on 19 December 2031.",
       "February 2031 Kept +€1,000.00 €1,000.00 in, €0.00 out",
@@ -105,6 +105,19 @@ export const FromTransfers = story(SAVINGS, {
   ),
 });
 
+/** More is saved than is missing: the plan ends above the goal. */
+export const PlanAboveTheGoal = story(SAVINGS, {
+  hass: householdHass(
+    sensorWith({
+      outlook: {
+        ...householdHass().states[SENSOR].attributes.outlook,
+        plan: { per_day: 50, projected: 12500, difference: 500 },
+      },
+    }),
+  ),
+  play: shows("Keeping to the plan €50.00 a day, €500 above the goal €12,500"),
+});
+
 /** Someone who is not an admin sees the totals of the savings sensor. */
 export const NotAdmin = story(SAVINGS, {
   hass: householdHass(syncedAt(3), {
@@ -112,7 +125,7 @@ export const NotAdmin = story(SAVINGS, {
   }),
   play: shows(
     "Only a Home Assistant admin can see this.",
-    "Keeping to the plan",
+    "To end exactly on the goal",
     "February 2031 €1,000.00 in, €0.00 out +€1,000.00",
     "July 2030 €0.00 in, €200.00 out, taken out once −€200.00",
   ),

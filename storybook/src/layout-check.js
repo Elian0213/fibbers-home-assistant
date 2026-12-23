@@ -35,12 +35,14 @@ const name = (el) =>
     .trim()
     .slice(0, 40)}"`;
 
-/** Parts of a card less than 8 px apart, top to bottom. */
+/** Parts of a card less than 8 px apart, top to bottom; not those beside each other. */
 function tooClose(surface) {
   const parts = [...surface.children].filter(visible);
   return parts.slice(1).flatMap((el, i) => {
-    const above = parts[i].getBoundingClientRect().bottom;
-    const gap = Math.round(el.getBoundingClientRect().top - above);
+    const above = parts[i].getBoundingClientRect();
+    const box = el.getBoundingClientRect();
+    if (box.left >= above.right || above.left >= box.right) return [];
+    const gap = Math.round(box.top - above.bottom);
     return gap < GAP ? [`${gap} px above ${name(el)}`] : [];
   });
 }
@@ -125,6 +127,10 @@ export async function tidy({ canvasElement }) {
     cards.forEach((card) =>
       expect(card.shadowRoot.querySelector("[aria-busy=true]")).toBeNull(),
     );
+  });
+  // A card that measures itself draws again in the next frame.
+  await new Promise((done) => {
+    requestAnimationFrame(() => requestAnimationFrame(done));
   });
   const page = document.documentElement;
   await waitFor(() => expect(unevenly(cards)).toEqual([]));

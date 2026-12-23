@@ -9,6 +9,8 @@ import {
   savingsMoves,
   savingsTotals,
   sliderAmounts,
+  reachesGoal,
+  readMoves,
 } from "./savings";
 
 const ATTRS = {
@@ -60,6 +62,7 @@ describe("readSavings", () => {
 const OUTLOOK = {
   status: "almost",
   max_per_day: 66,
+  keep_to: { per_day: 42.05, projected: 17196.45, difference: 5196.45 },
   pace: { per_day: 80, since: "payday", projected: 9000, difference: -3000 },
   usual: { per_day: 90, projected: 7000, difference: -5000 },
   plan: { per_day: 66.5, projected: 12000, difference: 0 },
@@ -78,6 +81,7 @@ describe("the outlook", () => {
     expect(outlookOf({})).toEqual({
       status: "almost",
       maxPerDay: 66,
+      keepTo: OUTLOOK.keep_to,
       pace: OUTLOOK.pace as never,
       usual: OUTLOOK.usual,
       plan: OUTLOOK.plan,
@@ -92,6 +96,17 @@ describe("the outlook", () => {
     expect(
       outlookOf({ six_months: { per_payday: 0, reached_on: null } }),
     ).toMatchObject({ sixMonths: { perPayday: 0, reachedOn: null } });
+  });
+
+  test("an older bridge has no amount to keep to", () => {
+    expect(outlookOf({ keep_to: undefined })?.keepTo).toBeNull();
+  });
+
+  test("reaches the goal in whole euros", () => {
+    const ends = (difference: number) =>
+      reachesGoal({ per_day: 1, projected: 1, difference });
+    expect([0, 12, -0.4].map(ends)).toEqual([true, true, true]);
+    expect([-0.6, -500].map(ends)).toEqual([false, false]);
   });
 
   test("without it, or with a status these cards don't know", () => {
@@ -211,5 +226,29 @@ describe("money into and out of savings", () => {
       { month: "2031-01", in: 70, out: 0, kept: 70, timesOut: 0 },
     ]);
     expect(savingsTotals(undefined)).toEqual([]);
+  });
+});
+
+describe("the next moves", () => {
+  test("reads the bridge's, without what it can't show", () => {
+    const joint = {
+      date: "2031-03-16",
+      amount: 10,
+      to: "account",
+      account: "Joint",
+      entity: "sensor.joint_balance",
+    };
+    const moves = [
+      { date: "2031-03-07", amount: 350, to: "savings", account: null },
+      joint,
+      { ...joint, to: "the moon" },
+      { ...joint, date: null },
+      "nonsense",
+    ];
+    expect(readMoves({ moves })).toEqual([
+      { date: "2031-03-07", amount: 350, to: "savings", account: "" },
+      { date: "2031-03-16", amount: 10, to: "account", account: "Joint" },
+    ]);
+    expect(readMoves({})).toEqual([]);
   });
 });

@@ -1,7 +1,7 @@
 # Finance
 
 Four pages, **Today**, **Plan**, **Past** and **Accounts**, with the household's
-money from [fibbers-bridge](https://github.com/Elian0213/fibbers-bridge) 0.11.
+money from [fibbers-bridge](https://github.com/Elian0213/fibbers-bridge) 0.14.
 The [README](../README.md#finance) has the YAML of each page.
 
 A page shows numbers: short titles, amounts and bars. Every amount, day, bill and
@@ -51,6 +51,19 @@ the date, the days to the goal, or when the bank was last read. `page`: `today`,
 the page, but can be added to it.
 
 ### Plan
+
+| Card | Shows | Opens |
+| --- | --- | --- |
+| `fibbers-savings-circle` | The goal as a circle: what is saved, and a slice for each transfer until it is full, with its date. The same transfers as a list, with what is saved after each. | The middle: savings in and out; the next transfer: the amount to save this period |
+| `fibbers-move-next` | What to move next: to savings, or in amber to an account that can't pay its fixed costs until payday | |
+| `fibbers-day-pace` | What to spend a day, and where the savings end on the goal date with that, as you spend now and as usual. A full circle is the goal, amber is what you'd be short. | |
+| `fibbers-plan-links` | | Savings in and out; the fixed costs; what is still coming in |
+
+The view has two columns. `fibbers-move-next` and `fibbers-day-pace` have
+`grid_options: { columns: 12 }`, half of it, so they stand beside each other on a wide
+screen and below each other on a phone.
+
+These are not on the page, but can be added to it:
 
 | Card | Shows | Opens |
 | --- | --- | --- |
