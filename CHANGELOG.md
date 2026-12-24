@@ -3,6 +3,19 @@
 All notable changes to this project are documented here. This project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [2.10.1] — Unreleased
+
+Two small fixes on Past and Accounts.
+
+### Fixed
+
+- `fibbers-questions` with `categories: false` left out every shop without a category, also those
+  the money list can't show because their payments are from before this pay period. It asks about
+  those now, and says "Nothing to ask right now." when nothing is left.
+- The dates on `fibbers-period` have no year any more, so a pay period over New Year fits on one
+  line on a phone. Only the older of two periods with the same months has one. A screen reader
+  keeps the full dates.
+
 ## [2.10.0] — 2026-12-24
 
 Past by pay period, and Accounts with what came in, went out and was moved. Needs
