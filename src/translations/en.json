@@ -578,7 +578,8 @@
       "ago_one": "1 pay period ago",
       "earlier": "Earlier pay period",
       "later": "Later pay period",
-      "came_in": "Came in"
+      "came_in": "Came in",
+      "dates": "{from} to {until}"
     },
     "usual": {
       "above": "above usual",
@@ -702,6 +703,7 @@
       "why_one": "{amount} in 1 payment",
       "pick": "Pick a category",
       "none": "Nothing to ask: every payment of the last three months has a category.",
+      "none_now": "Nothing to ask right now.",
       "own": "“{name}”: is this your own account?",
       "salary": "Is this {person}'s salary?",
       "one_off": "“{name}”: is this a one-off?",

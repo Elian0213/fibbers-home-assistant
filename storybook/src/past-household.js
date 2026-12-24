@@ -106,7 +106,7 @@ function periodTable({ periods: count = 13 }) {
 const KEYS = Object.fromEntries(
   Object.entries(CATEGORIES).map(([label, [key]]) => [label, key]),
 );
-const KIOSK = { id: "shop-kiosk", name: "Corner Kiosk" };
+export const KIOSK = { id: "shop-kiosk", name: "Corner Kiosk" };
 
 /** The pictures have the company's full name. */
 const TITLES = { Northwind: "Northwind Ltd" };
@@ -283,3 +283,55 @@ export const pastHass = (change, patch = {}, more = {}) =>
 /** A hass whose `money_flow` has other rows. */
 export const flowHass = (change, more = {}) =>
   pastHass(undefined, {}, { money_flow: moneyFlow(change), ...more });
+
+/** The same household on 24 December 2031, in a pay period over New Year. */
+export function newYearHass() {
+  const [state, attributes] = dayBudget();
+  const today = "2031-12-24";
+  const starts = [
+    "2031-03-24",
+    "2031-04-24",
+    "2031-05-23",
+    "2031-06-24",
+    "2031-07-24",
+    "2031-08-22",
+    "2031-09-24",
+    "2031-10-24",
+    "2031-11-24",
+    "2031-12-18",
+  ];
+  const dayBefore = (iso) => {
+    const d = new Date(`${iso}T12:00:00Z`);
+    d.setUTCDate(d.getUTCDate() - 1);
+    return d.toISOString().slice(0, 10);
+  };
+  return pastHass(
+    (table) => ({
+      ...table,
+      columns: starts.map((start, i) => ({
+        key: start,
+        start,
+        end: starts[i + 1] ? dayBefore(starts[i + 1]) : today,
+        partial: !starts[i + 1],
+      })),
+    }),
+    {
+      "sensor.household_day_budget": [
+        state,
+        {
+          ...attributes,
+          today: { ...attributes.today, date: today },
+          period: {
+            ...attributes.period,
+            start: "2031-12-18",
+            end: "2032-01-24",
+          },
+          calculation: {
+            ...attributes.calculation,
+            next_payday: { date: "2032-01-25", person: "Sam" },
+          },
+        },
+      ],
+    },
+  );
+}

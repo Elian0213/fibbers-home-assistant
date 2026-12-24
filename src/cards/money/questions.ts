@@ -19,13 +19,17 @@ import { openFinanceDialog } from "./finance/dialog-body";
 import { FinanceCard, type FinanceCardConfig } from "./finance/finance-card";
 import { euros, exactEuros } from "./finance/format";
 import { icon } from "./finance/icons";
+import { askedHere } from "./finance/open-questions";
 import { actionButton, cardTitle } from "./finance/parts";
 import { BridgeQuery, bridgeWrite } from "./finance/store";
 
 export interface QuestionsConfig extends FinanceCardConfig {
   /** How many questions at most, 1–5 (default 3). */
   count?: number;
-  /** False leaves out which category a shop has: the money list asks those. */
+  /**
+   * False leaves out which category a shop has when the money list asks it: a
+   * shop with only payments from before this pay period is still asked here.
+   */
   categories?: boolean;
 }
 
@@ -35,6 +39,9 @@ const SCHEMA = [
 ];
 
 const DEFAULT_COUNT = 3;
+
+// The most payments the bridge gives at once: more than a pay period has.
+const MOST = 500;
 
 interface Answer {
   label: string;
@@ -53,6 +60,15 @@ export class FibbersQuestions extends FinanceCard<QuestionsConfig> {
   @state() private _problem = "";
 
   private _questions = new BridgeQuery(this, () => ["questions", {}]);
+
+  // What the money list next to this card has, to know which shops it asks about.
+  private _payments = new BridgeQuery(this, () =>
+    this._besideList ? ["money_flow", { flow: "out", limit: MOST }] : null,
+  );
+
+  private get _besideList(): boolean {
+    return this.config?.categories === false;
+  }
 
   static getStubConfig(): QuestionsConfig {
     return { type: "custom:fibbers-questions" };
@@ -99,20 +115,28 @@ export class FibbersQuestions extends FinanceCard<QuestionsConfig> {
     return html`${cardTitle(t(this.hass, "money.questions.title"), nothing, {
       focusable: true,
     })}
-    ${this.withQuery(this._questions, ({ questions }) =>
-      this._list(
-        questions
-          .filter(
-            (q) => q.kind !== "category" || this.config.categories !== false,
-          )
-          .map((q) => this._asked(q)),
-      ),
-    )}`;
+    ${this.withQuery(this._questions, ({ questions }) => this._open(questions))}`;
+  }
+
+  private _open(questions: Question[]): TemplateResult {
+    const { value, error } = this._payments;
+    if (this._besideList && !value && !error) return this.loading();
+    // When the payments can't be read every question is here, so none is lost.
+    const open = this._besideList
+      ? askedHere(questions, value?.transactions ?? [])
+      : questions;
+    return this._list(open.map((q) => this._asked(q)));
   }
 
   private _list(questions: (TemplateResult | null)[]): TemplateResult {
     const shown = questions.filter((q) => q != null).slice(0, this._count);
-    if (!shown.length) return this.empty(t(this.hass, "money.questions.none"));
+    if (!shown.length)
+      return this.empty(
+        t(
+          this.hass,
+          `money.questions.${this._besideList ? "none_now" : "none"}`,
+        ),
+      );
     return html`<ul class="m-0 grid list-none grid-cols-1 p-0">
         ${shown}
       </ul>

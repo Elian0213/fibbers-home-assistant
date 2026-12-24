@@ -9,11 +9,12 @@ import type { HomeAssistant } from "@/types/home-assistant";
 import { daysBetween } from "../bank-format";
 import { readDayBudget } from "./day-budget";
 import type { PeriodBar } from "./figures";
-import { date, dateRange, monthLong, monthShort } from "./format";
+import { date, fullDate, monthLong, monthShort } from "./format";
 import {
   barLabels,
   periodsAgo,
   TREND_PERIODS,
+  yearNeeded,
   type UnpaidCost,
 } from "./pay-periods";
 import type { Basis, SpendingMonth } from "./spending";
@@ -34,7 +35,7 @@ export function lastDay(hass: Hass, m: SpendingMonth): string {
   return period?.start === m.start && period.end > m.end ? period.end : m.end;
 }
 
-/** "21 Feb – 20 Mar", or "February 2031" for a month. */
+/** "21 Feb – 20 Mar", with a year when another one has the same months, or "February 2031" for a month. */
 export function periodDates(
   hass: Hass,
   basis: Basis,
@@ -42,10 +43,25 @@ export function periodDates(
   months: SpendingMonth[],
 ): string {
   if (basis === "month") return monthLong(hass, m.key);
-  // The table ends today.
-  const thisYear = months[months.length - 1].end.slice(0, 4);
-  return dateRange(hass, m.start, lastDay(hass, m), thisYear);
+  const spans = months.map((p) => ({ start: p.start, end: lastDay(hass, p) }));
+  const { start, end } = spans[months.indexOf(m)];
+  const year = yearNeeded(spans, months.indexOf(m));
+  const dates = `${date(hass, start)} \u2013 ${date(hass, end)}`;
+  return year ? `${dates} ${year}` : dates;
 }
+
+/** "18 December 2031 to 24 January 2032": what is read out, always with the years. */
+export const fullPeriodDates = (
+  hass: Hass,
+  basis: Basis,
+  m: SpendingMonth,
+): string =>
+  basis === "month"
+    ? monthLong(hass, m.key)
+    : t(hass, "money.period.dates", {
+        from: fullDate(hass, m.start),
+        until: fullDate(hass, lastDay(hass, m)),
+      });
 
 /** "This pay period, 18 days to payday" (`short` without the days), "Last pay period" or "7 pay periods ago". */
 export function whichPeriod(

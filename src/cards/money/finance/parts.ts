@@ -229,27 +229,33 @@ export const periodStepper = (
   hl: unknown,
   {
     dates,
+    fullDates,
     which,
     earlier,
     later,
   }: {
     dates: string;
+    /** The same with the years, for a screen reader. */
+    fullDates: string;
     which: string;
     earlier: (() => void) | null;
     later: (() => void) | null;
   },
 ): TemplateResult =>
-  html`<div class="flex items-center gap-3">
+  html`<div class="flex items-center gap-2 @[400px]:gap-3">
     ${periodArrow(hl, "back", "money.period.earlier", earlier)}
     <div class="min-w-0 flex-1 text-center" aria-live="polite">
       <h2
         class="m-0 text-[18px] font-bold leading-tight text-ink @[340px]:text-[20px] @[720px]:text-[24px]"
       >
-        ${dates}
+        <span class="block" aria-hidden="true">${dates}</span>
+        <span class="sr-only">${fullDates}</span>
       </h2>
       ${
         which
-          ? html`<p class="m-0 mt-0.5 text-[14px] leading-5 text-ink2">
+          ? html`<p
+              class="m-0 mt-0.5 text-[13px] leading-5 text-ink2 @[400px]:text-[14px]"
+            >
               ${which}
             </p>`
           : ""

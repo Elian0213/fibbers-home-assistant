@@ -1,6 +1,6 @@
 import { expect } from "storybook/test";
 import { householdHass, never } from "../../src/household.js";
-import { pastHass } from "../../src/past-household.js";
+import { newYearHass, pastHass } from "../../src/past-household.js";
 import { deepAll, fits, shows } from "../../src/shows.js";
 import { story } from "../../src/story.js";
 
@@ -55,11 +55,7 @@ export const TakenOut = story(
     hass: pastHass(),
     play: async (ctx) => {
       await back(7)(ctx);
-      await shows(
-        "21 Jul – 20 Aug 2030",
-        "7 pay periods ago",
-        "Saved −€200",
-      )(ctx);
+      await shows("21 Jul – 20 Aug", "7 pay periods ago", "Saved −€200")(ctx);
       // The focus stays on the arrow that was pressed.
       const [earlier] = arrows(ctx.canvasElement);
       expect(earlier.getRootNode().activeElement).toBe(earlier);
@@ -86,10 +82,47 @@ export const Oldest = story(
     hass: pastHass(),
     play: async (ctx) => {
       await back(13)(ctx);
+      // The running one has the same months, so this one has its year.
       await shows("21 Feb – 20 Mar 2030", "12 pay periods ago")(ctx);
       const [earlier] = arrows(ctx.canvasElement);
       expect(earlier.ariaDisabled).toBe("true");
       expect(earlier.getRootNode().activeElement).toBe(earlier);
+    },
+  },
+);
+
+const oneLine = (el, text) => {
+  const line = deepAll(el, "h2 span, p").find(
+    (p) => p.textContent.trim() === text,
+  );
+  expect(line, text).toBeTruthy();
+  expect({
+    text,
+    lines: Math.round(
+      line.getBoundingClientRect().height /
+        parseFloat(getComputedStyle(line).lineHeight),
+    ),
+    fits: line.scrollWidth <= line.parentElement.clientWidth + 1,
+  }).toEqual({ text, lines: 1, fits: true });
+};
+
+/** Over New Year on a phone of 390 px: both lines are one line, and the years are only read out. */
+export const NewYear = story(
+  { ...PERIOD, count: 10 },
+  {
+    hass: newYearHass(),
+    width: 374,
+    parameters: { frameWidth: "410px" },
+    play: async (ctx) => {
+      await shows("18 Dec – 24 Jan", "This pay period, 32 days to payday")(ctx);
+      oneLine(ctx.canvasElement, "18 Dec – 24 Jan");
+      oneLine(ctx.canvasElement, "This pay period, 32 days to payday");
+      const [heading] = deepAll(ctx.canvasElement, "h2");
+      expect(heading.querySelector(".sr-only").textContent.trim()).toBe(
+        "18 December 2031 to 24 January 2032",
+      );
+      const seen = heading.querySelector("[aria-hidden=true]").textContent;
+      expect(seen).not.toMatch(/\d{4}/);
     },
   },
 );
