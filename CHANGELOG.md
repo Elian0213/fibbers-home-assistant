@@ -3,7 +3,7 @@
 All notable changes to this project are documented here. This project adheres to
 [Semantic Versioning](https://semver.org/).
 
-## [2.10.1] — Unreleased
+## [2.10.1] — 2026-12-24
 
 Two small fixes on Past and Accounts.
 
