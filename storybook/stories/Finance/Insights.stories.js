@@ -1,12 +1,7 @@
 import { expect, waitFor } from "storybook/test";
 
-import {
-  DAYS,
-  dayBudget,
-  householdHass,
-  QUESTIONS,
-} from "../../src/household.js";
-import { pastHass } from "../../src/past-household.js";
+import { DAYS, dayBudget, householdHass } from "../../src/household.js";
+import { KIOSK, pastHass } from "../../src/past-household.js";
 import {
   closeDialog,
   deepAll,
@@ -370,7 +365,7 @@ export const OpensFirstPick = {
       {},
       {
         questions: () => ({
-          questions: QUESTIONS.filter((q) => q.kind === "category"),
+          questions: [{ ...KIOSK, kind: "category", total: 38.4, count: 4 }],
         }),
       },
     );

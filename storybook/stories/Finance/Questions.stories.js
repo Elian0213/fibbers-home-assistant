@@ -10,6 +10,7 @@ import {
   SALARY_QUESTION as SALARY,
   sync,
 } from "../../src/household.js";
+import { KIOSK as IN_LIST, pastHass } from "../../src/past-household.js";
 import {
   closeDialog,
   deepAll,
@@ -218,15 +219,57 @@ export const Empty = story(QUESTIONS, {
   play: shows("Nothing to ask"),
 });
 
-/** Without the questions about a category: the money list asks those. */
-export const WithoutCategories = story(
-  { ...QUESTIONS, categories: false },
+// The money list has a payment of this shop.
+const kiosk = { ...KIOSK, id: IN_LIST.id };
+const stall = {
+  id: "shop-stall",
+  name: "Market Stall",
+  kind: "category",
+  total: 27.5,
+  count: 2,
+};
+const besideList = (minutes, questions, more = {}) =>
+  pastHass(
+    undefined,
+    { "sensor.examplebank_sam_last_sync": sync("Sam", 2, minutes) },
+    { questions: asks(...questions), ...more },
+  );
+const BESIDE = { ...QUESTIONS, categories: false };
+
+/**
+ * Next to the money list: a shop with a payment in this pay period is asked
+ * there, one with only older payments still here.
+ */
+export const BesideTheMoneyList = story(BESIDE, {
+  hass: besideList(11, [OPEN[0], kiosk, stall]),
+  play: async (ctx) => {
+    await shows(
+      "Rainy Fund",
+      "What is “Market Stall”?",
+      "Pick a category",
+    )(ctx);
+    expect(deepText(ctx.canvasElement)).not.toContain("Corner Kiosk");
+  },
+});
+
+/** Everything that is open is asked in the money list: nothing here, for now. */
+export const NothingBesideTheList = story(
+  { ...BESIDE, count: 2 },
   {
-    hass: householdHass(),
+    hass: besideList(12, [kiosk]),
     play: async (ctx) => {
-      await shows("Rainy Fund")(ctx);
-      expect(deepText(ctx.canvasElement)).not.toContain("Pick a category");
+      await shows("Nothing to ask right now.")(ctx);
+      expect(deepText(ctx.canvasElement)).not.toContain("every payment");
     },
+  },
+);
+
+/** The payments can't be asked for: every question is here, so none is lost. */
+export const BesideAListThatFails = story(
+  { ...BESIDE, count: 4 },
+  {
+    hass: besideList(13, [kiosk], { money_flow: refused }),
+    play: shows("What is “Corner Kiosk”?"),
   },
 );
 

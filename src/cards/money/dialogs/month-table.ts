@@ -17,6 +17,7 @@ import { againstText, againstTone } from "../finance/against";
 import { categoryName } from "../finance/labels";
 import { trendRows } from "../finance/pay-periods";
 import {
+  fullPeriodDates,
   periodDates,
   periodLabels,
   unpaidRent,
@@ -173,6 +174,7 @@ export class FibbersFinanceMonthTable extends DialogBody<MonthTableConfig> {
     const rows = trendRows(table, i, unpaidRent(hl));
     return html`${periodStepper(hl, {
       dates: periodDates(hl, table.basis, months[i], months),
+      fullDates: fullPeriodDates(hl, table.basis, months[i]),
       which: whichPeriod(hl, table.basis, months, i),
       earlier: show(months[i - 1]),
       later: show(months[i + 1]),

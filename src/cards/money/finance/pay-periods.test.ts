@@ -10,6 +10,7 @@ import {
   periodsAgo,
   shownPeriods,
   trendRows,
+  yearNeeded,
   type Against,
 } from "./pay-periods";
 import { readMonths } from "./spending";
@@ -237,6 +238,47 @@ describe("the savings per pay period", () => {
     });
     // Nothing is known before the first drawing.
     expect(form(["+€1,000"], 0)).toEqual({ size: 13, short: false });
+  });
+
+  describe("a year with the dates", () => {
+    const span = (start: string, end: string) => ({ start, end });
+
+    test("never, not even over New Year", () => {
+      const periods = [
+        span("2031-10-24", "2031-11-24"),
+        span("2031-11-25", "2031-12-17"),
+        span("2031-12-18", "2032-01-24"),
+      ];
+      expect(periods.map((_, i) => yearNeeded(periods, i))).toEqual([
+        null,
+        null,
+        null,
+      ]);
+    });
+
+    test("only on the older one of two with the same months", () => {
+      const periods = PERIODS.map((p) => span(p.start, p.end));
+      const years = periods.map((_, i) => yearNeeded(periods, i));
+      expect(years).toEqual(["2030", ...Array(LAST).fill(null)]);
+    });
+
+    test("over New Year the one it ends in, on the older one", () => {
+      const periods = [
+        span("2030-12-18", "2031-01-24"),
+        span("2031-01-25", "2031-02-24"),
+        span("2031-12-19", "2032-01-23"),
+      ];
+      expect(yearNeeded(periods, 0)).toBe("2031");
+      expect(yearNeeded(periods, 2)).toBeNull();
+    });
+
+    test("the same start month alone is no reason", () => {
+      const periods = [
+        span("2031-01-01", "2031-01-30"),
+        span("2031-01-31", "2031-02-27"),
+      ];
+      expect(yearNeeded(periods, 0)).toBeNull();
+    });
   });
 
   test("how many pay periods ago", () => {

@@ -578,7 +578,8 @@
       "ago_one": "1 loonperiode geleden",
       "earlier": "Eerdere loonperiode",
       "later": "Latere loonperiode",
-      "came_in": "Binnengekomen"
+      "came_in": "Binnengekomen",
+      "dates": "{from} tot en met {until}"
     },
     "usual": {
       "above": "meer dan normaal",
@@ -702,6 +703,7 @@
       "why_one": "{amount} in 1 betaling",
       "pick": "Kies een categorie",
       "none": "Niets te vragen: elke betaling van de afgelopen drie maanden heeft een categorie.",
+      "none_now": "Er is nu niets te vragen.",
       "own": "“{name}”: is dit je eigen rekening?",
       "salary": "Is dit het salaris van {person}?",
       "one_off": "“{name}”: is dit eenmalig?",

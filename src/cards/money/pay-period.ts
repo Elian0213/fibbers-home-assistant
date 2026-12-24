@@ -16,6 +16,7 @@ import { periodStepper } from "./finance/parts";
 import type { PastCardConfig, PastView } from "./finance/past-card";
 import { cameIn } from "./finance/pay-periods";
 import { PeriodCard } from "./finance/period-card";
+import { fullPeriodDates } from "./finance/period-names";
 import { savingsDialog } from "./finance/savings";
 import type { SpendingMonth } from "./finance/spending";
 
@@ -36,6 +37,7 @@ export class FibbersPayPeriod extends PeriodCard {
     const m = months[index];
     return html`${periodStepper(hl, {
         dates: this.datesOf(m, months),
+        fullDates: fullPeriodDates(hl, this.basis(), m),
         which: this.whichPeriod(months, index),
         earlier: this._show(months[index - 1]),
         later: this._show(months[index + 1]),

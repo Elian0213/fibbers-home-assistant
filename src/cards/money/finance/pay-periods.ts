@@ -198,6 +198,22 @@ export const barLabels = (
     day: starts.filter((s) => s.slice(0, 7) === start.slice(0, 7)).length > 1,
   }));
 
+/**
+ * The year to show with the dates of period `i`: only when a later one starts
+ * and ends in the same months, so there is something to mix it up with. Of a
+ * period over New Year it's the year it ends in.
+ */
+export function yearNeeded(
+  periods: { start: string; end: string }[],
+  i: number,
+): string | null {
+  const months = ({ start, end }: { start: string; end: string }): string =>
+    `${start.slice(5, 7)} ${end.slice(5, 7)}`;
+  const { [i]: period } = periods;
+  const again = periods.slice(i + 1).some((p) => months(p) === months(period));
+  return again ? period.end.slice(0, 4) : null;
+}
+
 /** 0 for the running pay period, 1 for the one before it. */
 export const periodsAgo = (periods: SpendingMonth[], index: number): number =>
   periods.length - 1 - index;
