@@ -3,7 +3,7 @@
 All notable changes to this project are documented here. This project adheres to
 [Semantic Versioning](https://semver.org/).
 
-## [2.10.0] — Unreleased
+## [2.10.0] — 2026-12-24
 
 Past by pay period, and Accounts with what came in, went out and was moved. Needs
 fibbers-bridge 0.16.0: update that first.
