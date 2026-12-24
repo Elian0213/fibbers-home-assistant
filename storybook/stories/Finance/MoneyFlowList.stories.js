@@ -9,7 +9,7 @@ import {
   press,
   shows,
 } from "../../src/shows.js";
-import { story } from "../../src/story.js";
+import { inEnglish, renderCard, story } from "../../src/story.js";
 
 export default {
   title: "Cards/Finance/Money Flow List",
@@ -291,6 +291,71 @@ export const OlderBridge = story(LIST, {
   ),
   play: shows("Update Fibbers Bridge to see this."),
 });
+
+const asked = [];
+const counting = () =>
+  pastHass(
+    undefined,
+    {},
+    {
+      money_flow: (q) => {
+        asked.push(q.flow);
+        return moneyFlow()(q);
+      },
+      questions: () => {
+        asked.push("questions");
+        return { questions: [] };
+      },
+    },
+  );
+
+/**
+ * A view can have a section for phones and one for desktops. The cards of the
+ * one that doesn't show wait: they draw and ask nothing until they do.
+ */
+export const WaitsUntilShown = {
+  render: () => {
+    asked.length = 0;
+    const hass = counting();
+    const section = (name, ...cards) => {
+      const el = document.createElement("div");
+      el.className = name;
+      el.append(...cards.map((c) => renderCard(c, hass)));
+      return el;
+    };
+    const page = document.createElement("div");
+    const questions = { type: "custom:fibbers-questions", count: 4 };
+    page.append(
+      section("one", LIST),
+      section(
+        "other",
+        { ...LIST, flow: "in" },
+        { ...LIST, flow: "moved" },
+        questions,
+        { type: "custom:fibbers-bank-status" },
+      ),
+    );
+    page.lastChild.style.display = "none";
+    return page;
+  },
+  ...inEnglish(async (ctx) => {
+    const { canvasElement } = ctx;
+    await shows("Noodle Bar")(ctx);
+    const other = canvasElement.querySelector(".other");
+    const drawn = () =>
+      [...other.children].filter((c) => c.shadowRoot.childElementCount).length;
+    expect({ asked, drawn: drawn() }).toEqual({ asked: ["out"], drawn: 0 });
+    canvasElement.querySelector(".one").style.display = "none";
+    other.style.display = "";
+    await shows("Harbor Café", "Robin to Joint", "Bank updates")(ctx);
+    expect(drawn()).toBe(4);
+    expect(asked.toSorted()).toEqual(["in", "moved", "out", "questions"]);
+    // What is hidden again stays as it is, also when a category changes.
+    canvasElement.querySelector(".one").style.display = "";
+    await shows("Noodle Bar")(ctx);
+    expect(asked).toHaveLength(4);
+  }),
+};
 
 let failed = false;
 

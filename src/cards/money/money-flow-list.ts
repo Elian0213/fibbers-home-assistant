@@ -77,6 +77,8 @@ const TOTAL: Record<Flow, { text: string; fill: string; line: string }> = {
 export class FibbersMoneyFlowList extends FinanceCard<MoneyFlowListConfig> {
   protected readonly grid = { rows: 10 };
 
+  protected readonly waits = true;
+
   @state() private _picked: Flow = "out";
 
   /** The row that is open, by its id. */

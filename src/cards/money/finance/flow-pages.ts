@@ -40,6 +40,9 @@ export class FlowPages implements ReactiveController {
 
   private _sig = "";
 
+  // A category changed; read again at the next update, once the host is shown.
+  private _stale = false;
+
   // Only the answer to the last question counts.
   private _turn = 0;
 
@@ -56,7 +59,10 @@ export class FlowPages implements ReactiveController {
 
   /** A changed category changes the rows. */
   hostConnected(): void {
-    this._stop = onInvalidated(() => this._again());
+    this._stop = onInvalidated(() => {
+      this._stale = true;
+      this.host.requestUpdate();
+    });
   }
 
   /** Nothing counts any more once the host is gone. */
@@ -76,20 +82,18 @@ export class FlowPages implements ReactiveController {
     if (key !== this._key) {
       this._key = key;
       this._sig = sig;
+      this._stale = false;
       this.rows = null;
       this._load(this.first);
-    } else if (sig !== this._sig) {
+    } else if (sig !== this._sig || this._stale) {
       this._sig = sig;
+      this._stale = false;
       this._load(this._shown);
     }
   }
 
   private get _shown(): number {
     return Math.min(MOST, Math.max(this.first, this.rows?.length ?? 0));
-  }
-
-  private _again(): void {
-    if (this._key) this._load(this._shown);
   }
 
   /** The next page. */

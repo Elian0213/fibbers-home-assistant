@@ -46,6 +46,8 @@ interface Answer {
 export class FibbersQuestions extends FinanceCard<QuestionsConfig> {
   protected readonly grid = { rows: 5 };
 
+  protected readonly waits = true;
+
   @state() private _busy = false;
 
   @state() private _problem = "";

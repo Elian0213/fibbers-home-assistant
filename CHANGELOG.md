@@ -17,6 +17,8 @@ fibbers-bridge 0.16.0: update that first.
 - `variant: compact` on `fibbers-accounts`: small tiles, also on a phone.
 - `categories: false` on `fibbers-questions`, for a page with the money list.
 - The windows from Past show the pay period of the page.
+- The money list, the questions and the bank updates wait while their section is hidden, so a view
+  can have them once for phones and once for desktops.
 
 ### Changed
 
