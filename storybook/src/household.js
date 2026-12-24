@@ -38,7 +38,7 @@ const translated = (name) =>
   previewLanguage() === "nl" ? (DUTCH[name] ?? name) : name;
 
 /** A copy with the categories and accounts named in the household's language. */
-const named = (value) =>
+export const named = (value) =>
   JSON.parse(JSON.stringify(value), (key, v) =>
     TRANSLATED.includes(key) ? translated(v) : v,
   );

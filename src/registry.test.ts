@@ -41,7 +41,7 @@ describe("card registry", () => {
   registered.forEach(({ tag, cls }) => {
     test(`${tag} has a stub config and a GUI editor`, () => {
       const own = fileOf(cls);
-      const src = own.includes("extends PastCard") ? own + pastCard : own;
+      const src = /extends (Past|Period)Card/.test(own) ? own + pastCard : own;
       expect(src).toContain("static getStubConfig(");
       expect(src).toContain("static getConfigElement(");
     });

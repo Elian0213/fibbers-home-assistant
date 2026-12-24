@@ -277,7 +277,8 @@
       "missing": "{entity} is niet gevonden. Die komt met Fibbers Bridge.",
       "no_bridge": "Deze kaart heeft Fibbers Bridge met een gekoppelde bank nodig.",
       "unknown": "Nog niet bekend",
-      "admin_only": "Alleen een Home Assistant-beheerder kan dit zien."
+      "admin_only": "Alleen een Home Assistant-beheerder kan dit zien.",
+      "old_bridge": "Werk Fibbers Bridge bij om dit te zien."
     },
     "explanation": {
       "until_income": "{per_day} per dag, {days} dagen lang, tot het inkomen van {person} op {date}.",
@@ -883,7 +884,8 @@
       "over": "{amount} boven normaal",
       "more": "{amount} meer",
       "less": "{amount} minder",
-      "table": "Per loonperiode"
+      "table": "Per loonperiode",
+      "none": "Er is in deze loonperiode niets uitgegeven."
     },
     "flow_list": {
       "in": "In",

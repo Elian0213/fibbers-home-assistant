@@ -33,6 +33,7 @@ import { FibbersExpense } from "./cards/money/expense";
 import { FibbersBankStatus } from "./cards/money/bank-status";
 import { FibbersBills } from "./cards/money/bills";
 import { FibbersCategoryList } from "./cards/money/category-list";
+import { FibbersCategoryTrend } from "./cards/money/category-trend";
 import { FibbersGoal } from "./cards/money/goal";
 import { FibbersIncome } from "./cards/money/income";
 import { FibbersMoneyFlow } from "./cards/money/money-flow";
@@ -40,10 +41,12 @@ import { FibbersMonthStrip } from "./cards/money/month-strip";
 import { FibbersMonthSummary } from "./cards/money/month-summary";
 import { FibbersMoveNext } from "./cards/money/move-next";
 import { FibbersNextSteps } from "./cards/money/next-steps";
+import { FibbersPayPeriod } from "./cards/money/pay-period";
 import { FibbersPeriodMath } from "./cards/money/period-math";
 import { FibbersPlanLinks } from "./cards/money/plan-links";
 import { FibbersQuestions } from "./cards/money/questions";
 import { FibbersSavingsCircle } from "./cards/money/savings-circle";
+import { FibbersSavingsGrowth } from "./cards/money/savings-growth";
 import { FibbersStandouts } from "./cards/money/standouts";
 import { FibbersFinanceTitle } from "./cards/money/finance-title";
 import { FibbersInsights } from "./cards/money/insights";
@@ -401,6 +404,24 @@ const CARDS: CardEntry[] = [
     FibbersStandouts,
     "Fibbers Standouts",
     "The categories above or below usual in the month shown. Needs Fibbers Bridge.",
+  ],
+  [
+    "fibbers-period",
+    FibbersPayPeriod,
+    "Fibbers Period",
+    "One pay period: its dates, what came in, was spent and was saved, with arrows to the others.",
+  ],
+  [
+    "fibbers-savings-growth",
+    FibbersSavingsGrowth,
+    "Fibbers Savings Growth",
+    "The savings after each pay period, and what was added or taken out.",
+  ],
+  [
+    "fibbers-category-trend",
+    FibbersCategoryTrend,
+    "Fibbers Category Trend",
+    "What each category took in a pay period, next to usual and to the six before it.",
   ],
   [
     "fibbers-category-list",

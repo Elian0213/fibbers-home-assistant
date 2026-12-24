@@ -99,6 +99,24 @@ export function date(hl: unknown, iso: string): string {
   return `${p.day} ${p.month}`;
 }
 
+/**
+ * "21 Feb – 20 Mar": two days of a pay period, with a year when it isn't
+ * `thisYear`. Days in two years both have theirs.
+ */
+export function dateRange(
+  hl: unknown,
+  start: string,
+  end: string,
+  thisYear: string,
+): string {
+  const [from, until] = [start.slice(0, 4), end.slice(0, 4)];
+  const year = from !== until || until !== thisYear;
+  return [
+    from === until ? date(hl, start) : `${date(hl, start)} ${from}`,
+    year ? `${date(hl, end)} ${until}` : date(hl, end),
+  ].join(" \u2013 ");
+}
+
 /** "Monday 3 March": a day in full, for the Today page. */
 export function longDay(hl: unknown, iso: string): string {
   const p = dayParts(hl, iso, {

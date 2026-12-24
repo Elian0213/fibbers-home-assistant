@@ -2,6 +2,7 @@
  * Assistant's sections view, with the invented household. */
 import { ACCOUNTS, householdHass } from "./household.js";
 import css from "./finance-page.css?inline";
+import { pastHass } from "./past-household.js";
 import { renderCard } from "./story.js";
 
 const card = (type, config = {}) => ({
@@ -19,7 +20,7 @@ const goTo = (page) => ({
 const HALF = { grid_options: { columns: 12 } };
 
 /** The pages that don't have three columns. */
-const COLUMNS = { plan: 2 };
+const COLUMNS = { plan: 2, past: 2 };
 
 /** Per page its sections: `[column span, cards]`. */
 export const PAGES = {
@@ -54,9 +55,15 @@ export const PAGES = {
     ],
   ],
   past: [
-    [3, [title("past"), card("month-strip"), card("month-summary")]],
-    [1, [card("standouts")]],
-    [2, [card("category-list")]],
+    [
+      2,
+      [
+        title("past"),
+        card("period"),
+        card("savings-growth"),
+        card("category-trend"),
+      ],
+    ],
   ],
   accounts: [
     [3, [title("accounts"), card("accounts", { accounts: ACCOUNTS })]],
@@ -88,7 +95,10 @@ export const NAV = card("nav", {
 });
 
 /** One page, ready to show; `extra` are sections below it. */
-export function renderPage(name, { hass = householdHass(), extra = [] } = {}) {
+export function renderPage(
+  name,
+  { hass = name === "past" ? pastHass() : householdHass(), extra = [] } = {},
+) {
   const sections = [...PAGES[name], ...extra].map(([span, cards]) => {
     const section = element(
       "div",

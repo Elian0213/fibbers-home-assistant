@@ -24,11 +24,16 @@ export function selectMonth(group: string, key: string): void {
   bus.dispatchEvent(new CustomEvent(MONTH_CHANGED, { detail: group }));
 }
 
+// How many cards of a group are on the page, for the groups that forget.
+const SHOWN = new Map<string, number>();
+
 /** Re-renders its host when the month of the host's group changes. */
 export class MonthSelection implements ReactiveController {
   constructor(
     private host: ReactiveControllerHost,
     private group: () => string,
+    /** Forget the month once the last card of the group left the page. */
+    private forgets = false,
   ) {
     host.addController(this);
   }
@@ -43,6 +48,8 @@ export class MonthSelection implements ReactiveController {
     selectMonth(this.group(), key);
   }
 
+  private _joined?: string;
+
   private _onChange = (e: Event): void => {
     if ((e as CustomEvent<string>).detail === this.group())
       this.host.requestUpdate();
@@ -51,10 +58,18 @@ export class MonthSelection implements ReactiveController {
   /** Listen while the card is on the page. */
   hostConnected(): void {
     bus.addEventListener(MONTH_CHANGED, this._onChange);
+    if (!this.forgets) return;
+    this._joined = this.group();
+    SHOWN.set(this._joined, (SHOWN.get(this._joined) ?? 0) + 1);
   }
 
   /** Stop listening when the card leaves. */
   hostDisconnected(): void {
     bus.removeEventListener(MONTH_CHANGED, this._onChange);
+    if (this._joined == null) return;
+    const left = (SHOWN.get(this._joined) ?? 1) - 1;
+    SHOWN.set(this._joined, left);
+    if (!left) MONTHS.delete(this._joined);
+    this._joined = undefined;
   }
 }

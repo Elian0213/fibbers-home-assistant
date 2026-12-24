@@ -277,7 +277,8 @@
       "missing": "{entity} wasn't found. It comes with Fibbers Bridge.",
       "no_bridge": "This card needs Fibbers Bridge with a bank connected.",
       "unknown": "Not known yet",
-      "admin_only": "Only a Home Assistant admin can see this."
+      "admin_only": "Only a Home Assistant admin can see this.",
+      "old_bridge": "Update Fibbers Bridge to see this."
     },
     "explanation": {
       "until_income": "{per_day} a day for {days} days, until {person}'s income on {date}.",
@@ -883,7 +884,8 @@
       "over": "{amount} over usual",
       "more": "{amount} more",
       "less": "{amount} less",
-      "table": "By pay period"
+      "table": "By pay period",
+      "none": "Nothing was spent in this pay period."
     },
     "flow_list": {
       "in": "In",

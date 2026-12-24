@@ -85,6 +85,22 @@ export const cardTitle = (
     }
   </div>`;
 
+/** The heading of a card that is a page's main part, with a fact or an amount on the right. */
+export const bigHeading = (
+  text: string,
+  right: string | TemplateResult = "",
+): TemplateResult =>
+  html`<div
+    class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5"
+  >
+    <h2 class="m-0 text-[18px] font-bold leading-tight text-ink">${text}</h2>
+    ${
+      typeof right === "string" && right
+        ? html`<span class="text-[14px] text-ink2">${right}</span>`
+        : right
+    }
+  </div>`;
+
 /** The large heading of a card that says its news in it. */
 export const bigTitle = (text: string): TemplateResult =>
   html`<h2

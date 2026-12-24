@@ -171,9 +171,14 @@ export abstract class PastCard<
       return this.past({
         table,
         months,
-        index: monthIndex(months, this.month.value),
+        index: this.monthShown(months),
       });
     });
+  }
+
+  /** The month picked, else the one the page opens on. */
+  protected monthShown(months: SpendingMonth[]): number {
+    return monthIndex(months, this.month.value);
   }
 
   /** "February 2031", or "From 25 Jan" for a pay period. */
