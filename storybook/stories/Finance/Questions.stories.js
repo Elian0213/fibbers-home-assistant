@@ -218,6 +218,18 @@ export const Empty = story(QUESTIONS, {
   play: shows("Nothing to ask"),
 });
 
+/** Without the questions about a category: the money list asks those. */
+export const WithoutCategories = story(
+  { ...QUESTIONS, categories: false },
+  {
+    hass: householdHass(),
+    play: async (ctx) => {
+      await shows("Rainy Fund")(ctx);
+      expect(deepText(ctx.canvasElement)).not.toContain("Pick a category");
+    },
+  },
+);
+
 /** Someone who is not an admin. */
 export const NotAdmin = story(QUESTIONS, {
   hass: bridge(7, { questions: refused }),

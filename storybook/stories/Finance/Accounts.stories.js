@@ -1,4 +1,4 @@
-import { expect } from "storybook/test";
+import { expect, waitFor } from "storybook/test";
 
 import { ACCOUNTS, householdHass } from "../../src/household.js";
 import { closeDialog, deepAll, fits, press, shows } from "../../src/shows.js";
@@ -114,3 +114,75 @@ export const Error = story(
     play: shows("sensor.examplebank_old_balance wasn't found"),
   },
 );
+
+const COMPACT = { ...CARD, variant: "compact" };
+const perRow = (el) => {
+  const tops = deepAll(el, "li[data-name]").map(
+    (li) => li.getBoundingClientRect().top,
+  );
+  return tops.filter((top) => top === tops[0]).length;
+};
+const inRows = (count, ...texts) => ({
+  play: async (ctx) => {
+    await shows(...texts)(ctx);
+    await waitFor(() => expect(perRow(ctx.canvasElement)).toBe(count));
+    await fits(...texts)(ctx);
+  },
+});
+
+/** Compact: four small tiles beside each other, also on a phone. */
+export const Compact = story(COMPACT, {
+  hass: householdHass(),
+  width: 374,
+  parameters: { frameWidth: "410px" },
+  ...inRows(4, "Joint €1,412", "Savings €7,450"),
+});
+
+/** A tile opens the same window. */
+export const CompactOpens = story(COMPACT, {
+  hass: householdHass(),
+  play: async (ctx) => {
+    await press(ctx.canvasElement, "Robin");
+    await shows("Robin: €470.44 Payments")({ canvasElement: document.body });
+  },
+});
+
+/** A name that doesn't fit: two per row, never cut off. */
+export const CompactLongName = story(
+  {
+    ...COMPACT,
+    accounts: [
+      { name: "Gezamenlijk", entity: ACCOUNTS[0].entity },
+      ...ACCOUNTS.slice(1),
+    ],
+  },
+  { hass: householdHass(), width: 304, ...inRows(2, "Gezamenlijk €1,412") },
+);
+
+/** More than four: two per row. */
+export const CompactFive = story(
+  {
+    ...COMPACT,
+    accounts: [...ACCOUNTS, { name: "Pot", entity: ACCOUNTS[0].entity }],
+  },
+  {
+    hass: householdHass(),
+    width: 374,
+    parameters: { frameWidth: "410px" },
+    ...inRows(2, "Pot €1,412"),
+  },
+);
+
+/** Five digits don't fit four in a row either. */
+export const CompactFiveDigits = story(COMPACT, {
+  hass: householdHass(everyBalance("12345.67")),
+  width: 304,
+  ...inRows(2, "€12,346"),
+});
+
+/** Compact on a desktop. */
+export const CompactWide = story(COMPACT, {
+  hass: householdHass(),
+  parameters: { frameWidth: "1100px" },
+  ...inRows(4, "Joint €1,412"),
+});

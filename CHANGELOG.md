@@ -3,6 +3,30 @@
 All notable changes to this project are documented here. This project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [2.10.0] — Unreleased
+
+Past by pay period, and Accounts with what came in, went out and was moved. Needs
+fibbers-bridge 0.16.0: update that first.
+
+### Added
+
+- **`fibbers-period`**, **`fibbers-savings-growth`** and **`fibbers-category-trend`**: one pay
+  period for the whole Past page, the savings after each one, and every category next to usual.
+- **`fibbers-money-flow-list`**: the payments since payday in three flows, with a search, what the
+  bank says about each, and "Pick a category" where the bridge needs one.
+- `variant: compact` on `fibbers-accounts`: small tiles, also on a phone.
+- `categories: false` on `fibbers-questions`, for a page with the money list.
+- The windows from Past show the pay period of the page.
+- The money list, the questions and the bank updates wait while their section is hidden, so a view
+  can have them once for phones and once for desktops.
+
+### Changed
+
+- The Past and Accounts views in the [README](README.md#finance) have these cards. Replace yours
+  to get them; the cards that were on them keep working.
+- The link from Today to the questions goes on to the first "Pick a category" when there is
+  nothing else to answer.
+
 ## [2.9.0] — 2026-12-24
 
 What is set aside for fixed costs, and a week that stays readable. The first needs

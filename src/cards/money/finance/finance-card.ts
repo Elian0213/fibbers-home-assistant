@@ -75,6 +75,33 @@ export abstract class FinanceCard<
   protected readonly surfaceClass: string =
     "grid grid-cols-1 content-start gap-3.5";
 
+  /**
+   * Whether the card waits while it isn't shown: it draws and asks nothing.
+   * For a card that a view has once for phones and once for desktops, as Home
+   * Assistant makes the cards of a hidden section too.
+   */
+  protected readonly waits: boolean = false;
+
+  private _waiting = false;
+
+  private _appears = new ResizeObserver(() => {
+    if (this._waiting && this._isShown) this.requestUpdate();
+  });
+
+  private get _isShown(): boolean {
+    return this.getClientRects().length > 0;
+  }
+
+  connectedCallback(): void {
+    super.connectedCallback();
+    if (this.waits) this._appears.observe(this);
+  }
+
+  disconnectedCallback(): void {
+    super.disconnectedCallback();
+    this._appears.disconnect();
+  }
+
   /** The card's content, once the shell is drawn. */
   protected abstract content(): TemplateResult;
 
@@ -105,7 +132,11 @@ export abstract class FinanceCard<
 
   /** Re-render for the card's own sensors, a bank sync or its data. */
   protected shouldUpdate(changed: PropertyValues): boolean {
+    const waited = this._waiting;
+    this._waiting = this.waits && !this._isShown;
+    if (this._waiting) return false;
     return (
+      waited ||
       hassChanged(changed, this.hass, this.watched()) ||
       syncChanged(changed.get("hass") as HomeAssistant | undefined, this.hass)
     );

@@ -9,6 +9,7 @@ import {
   exactEuros,
   monthLong,
   monthShort,
+  shortEuros,
   signedEuros,
   weekday,
   plainEuros,
@@ -96,5 +97,22 @@ describe("ago", () => {
     expect(ago({ language: "nl" }, "2031-03-03T09:22:00Z", now)).not.toBe(
       "38 minutes ago",
     );
+  });
+});
+
+describe("shortEuros", () => {
+  test("one decimal, unless it is a round thousand", () => {
+    const short = (n: number) => shortEuros("en", n);
+    expect([3250, -1200, 1000, 250, 0, -200].map(short)).toEqual([
+      "+3.3k",
+      "\u22121.2k",
+      "+1k",
+      "+250",
+      "0",
+      "\u2212200",
+    ]);
+    // 1.0k isn't a round thousand, and says so.
+    expect([1020, 12500, 999.6].map(short)).toEqual(["+1.0k", "+12.5k", "+1k"]);
+    expect(shortEuros("nl", 3250)).toBe("+3,3k");
   });
 });

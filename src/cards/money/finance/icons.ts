@@ -22,6 +22,7 @@ export const ICON = {
   warning: "M12 4l9 16H3zM12 10v4M12 17v.01",
   question:
     "M9 9a3 3 0 1 1 4 2.8c-.7.3-1 .9-1 1.7M12 17v.01M12 3a9 9 0 1 1 0 18a9 9 0 0 1 0-18",
+  search: "M11 4a7 7 0 1 1 0 14a7 7 0 0 1 0-14M16.5 16.5L21 21",
   minus: "M6 12h12",
   plus: "M6 12h12M12 6v12",
 } as const;

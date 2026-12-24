@@ -56,6 +56,17 @@ export function deepFind(localName: string): Element | null {
   return null;
 }
 
+/** Every open-shadow descendant with this localName, as `deepFind` looks for one. */
+export function deepFindAll(localName: string): Element[] {
+  const found: Element[] = [];
+  const look = (el: Element): void => {
+    if (el.localName === localName) found.push(el);
+    [...(el.shadowRoot?.children ?? []), ...el.children].forEach(look);
+  };
+  look(document.documentElement);
+  return found;
+}
+
 /* ------------------------------------------------------------------ *
  * Shared card helpers (kept dependency-free so any card can import).
  * ------------------------------------------------------------------ */

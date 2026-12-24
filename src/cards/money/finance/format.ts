@@ -38,6 +38,23 @@ export const compact = (hl: unknown, n: number): string =>
     .replace("-", MINUS)
     .toLowerCase();
 
+/**
+ * "+3.3k", "−1.2k", "+1k", "+250": an amount with its sign where a full one
+ * doesn't fit. One decimal, unless it is a round thousand.
+ */
+export function shortEuros(hl: unknown, n: number): string {
+  const size = Math.round(Math.abs(n));
+  const amount = new Intl.NumberFormat(langOf(hl), {
+    notation: "compact",
+    minimumFractionDigits: size % 1000 && size >= 1000 ? 1 : 0,
+    maximumFractionDigits: size >= 1000 ? 1 : 0,
+  })
+    .format(size)
+    .toLowerCase();
+  if (!size) return amount;
+  return `${n < 0 ? MINUS : "+"}${amount}`;
+}
+
 // What fits in a column: "€123", "−€12".
 const MAX_CHARS = 5;
 
@@ -97,6 +114,24 @@ export const longWeekday = (hl: unknown, iso: string): string =>
 export function date(hl: unknown, iso: string): string {
   const p = dayParts(hl, iso, { day: "numeric", month: "short" });
   return `${p.day} ${p.month}`;
+}
+
+/**
+ * "21 Feb – 20 Mar": two days of a pay period, with a year when it isn't
+ * `thisYear`. Days in two years both have theirs.
+ */
+export function dateRange(
+  hl: unknown,
+  start: string,
+  end: string,
+  thisYear: string,
+): string {
+  const [from, until] = [start.slice(0, 4), end.slice(0, 4)];
+  const year = from !== until || until !== thisYear;
+  return [
+    from === until ? date(hl, start) : `${date(hl, start)} ${from}`,
+    year ? `${date(hl, end)} ${until}` : date(hl, end),
+  ].join(" \u2013 ");
 }
 
 /** "Monday 3 March": a day in full, for the Today page. */

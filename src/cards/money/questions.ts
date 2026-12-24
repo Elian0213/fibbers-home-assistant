@@ -25,10 +25,13 @@ import { BridgeQuery, bridgeWrite } from "./finance/store";
 export interface QuestionsConfig extends FinanceCardConfig {
   /** How many questions at most, 1–5 (default 3). */
   count?: number;
+  /** False leaves out which category a shop has: the money list asks those. */
+  categories?: boolean;
 }
 
 const SCHEMA = [
   { name: "count", selector: { number: { min: 1, max: 5, mode: "box" } } },
+  { name: "categories", selector: { boolean: {} } },
 ];
 
 const DEFAULT_COUNT = 3;
@@ -42,6 +45,8 @@ interface Answer {
 @customElement("fibbers-questions")
 export class FibbersQuestions extends FinanceCard<QuestionsConfig> {
   protected readonly grid = { rows: 5 };
+
+  protected readonly waits = true;
 
   @state() private _busy = false;
 
@@ -95,7 +100,13 @@ export class FibbersQuestions extends FinanceCard<QuestionsConfig> {
       focusable: true,
     })}
     ${this.withQuery(this._questions, ({ questions }) =>
-      this._list(questions.map((q) => this._asked(q))),
+      this._list(
+        questions
+          .filter(
+            (q) => q.kind !== "category" || this.config.categories !== false,
+          )
+          .map((q) => this._asked(q)),
+      ),
     )}`;
   }
 

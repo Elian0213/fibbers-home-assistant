@@ -15,7 +15,7 @@ import { t } from "@shared/i18n";
 
 import type { BankRequest, WhatIf } from "../bank-api";
 import { bankSensors } from "../finance/bank-sensors";
-import { DialogBody } from "../finance/dialog-body";
+import { DialogBody, type DialogBodyConfig } from "../finance/dialog-body";
 import {
   day,
   euros,
@@ -51,9 +51,15 @@ const PER_ACCOUNT = 500;
 const keptTone = (kept: number): string =>
   TONE[kept < 0 ? "over" : "savings"].text;
 
+/** `start` and `end`: only what was moved from the one day to the other. */
+export interface SavingsDialogConfig extends DialogBodyConfig {
+  start?: string;
+  end?: string;
+}
+
 /** Money into and out of savings, month by month. */
 @customElement("fibbers-finance-savings")
-export class FibbersFinanceSavings extends DialogBody {
+export class FibbersFinanceSavings extends DialogBody<SavingsDialogConfig> {
   protected readonly defaultEntity = "sensor.household_savings";
 
   private _known = new BridgeQuery(this, () => ["savings_accounts", {}]);
@@ -77,6 +83,7 @@ export class FibbersFinanceSavings extends DialogBody {
 
   /** How the balance is known, where it is going, then every month. */
   protected content(): TemplateResult {
+    if (this.config.start) return this._months();
     const st = this.hass?.states[this.entityId()];
     const savings = st && readSavings(st.state, st.attributes);
     return html`${
@@ -152,11 +159,13 @@ export class FibbersFinanceSavings extends DialogBody {
     const banks = this._banks.value?.banks;
     const pages = this._payments.values;
     if (!accounts || !banks || !pages)
-      return html`${sectionState(hl, error)} ${error ? this._totals() : ""}`;
+      return html`${sectionState(hl, error)}
+      ${error && !this.config.start ? this._totals() : ""}`;
     const goal = banks
       .flatMap((b) => b.accounts)
       .find((a) => a.savings_goal)?.key;
     const moves = savingsMoves(pages, countedSavings(accounts, goal));
+    if (this.config.start) return this._between(moves);
     if (!moves.length) return sectionNote(t(hl, "money.moves.none"));
     return html`${this.paged(savingsByMonth(moves), (m) =>
       rowSection(
@@ -172,6 +181,22 @@ export class FibbersFinanceSavings extends DialogBody {
         ? sectionNote(t(hl, "money.payments.older"))
         : ""
     }`;
+  }
+
+  /** One pay period: how much in and out, and each move. */
+  private _between(all: SavingsMove[]): TemplateResult {
+    const { start = "", end = "" } = this.config;
+    const moves = all.filter((m) => m.date >= start && m.date <= end);
+    if (!moves.length) return sectionNote(t(this.hass, "money.moves.none"));
+    const into = moves.reduce((sum, m) => sum + Math.max(0, m.amount), 0);
+    const out = moves.reduce((sum, m) => sum + Math.max(0, -m.amount), 0);
+    const timesOut = moves.filter((m) => m.amount < 0).length;
+    return html`<div>
+      ${sectionNote(
+        this._inOut({ month: "", in: into, out, kept: into - out, timesOut }),
+      )}
+      ${this.paged(moves, (m) => this._move(m))}
+    </div>`;
   }
 
   // "€650.00 in, €200.00 out, taken out once".

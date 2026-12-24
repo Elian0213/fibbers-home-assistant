@@ -5,11 +5,12 @@
  * that went in and out.
  *
  *   type: custom:fibbers-accounts
+ *   variant: compact       # small tiles in one row, or two per row
  *   accounts:              # optional; else every balance sensor
  *     - { name: Joint, entity: sensor.examplebank_joint_balance }
  * ================================================================== */
 import { html, type TemplateResult } from "lit";
-import { customElement } from "lit/decorators.js";
+import { customElement, state } from "lit/decorators.js";
 
 import { formEditor } from "@core/editor";
 import { t } from "@shared/i18n";
@@ -25,21 +26,36 @@ import {
 import { openFinanceDialog } from "./finance/dialog-body";
 import { FinanceCard, type FinanceCardConfig } from "./finance/finance-card";
 import { euros, exactEuros } from "./finance/format";
+import { choiceProblem } from "./finance/grid";
 import { icon } from "./finance/icons";
+import { textWidth } from "./finance/measure";
 import { cardTitle, TONE } from "./finance/parts";
 
 export interface AccountsConfig extends FinanceCardConfig {
   accounts?: AccountRef[];
+  /** `compact`: small tiles beside each other, also on a phone. */
+  variant?: "full" | "compact";
   /** The savings sensor; false leaves the savings out. */
   savings?: string | false;
 }
 
+const VARIANTS = ["full", "compact"] as const;
+
 const SCHEMA = [
+  {
+    name: "variant",
+    selector: { select: { options: VARIANTS, mode: "dropdown" } },
+  },
   { name: "accounts", selector: { object: {} } },
   { name: "savings", selector: { entity: { domain: "sensor" } } },
 ];
 
 const SAVINGS = "sensor.household_savings";
+
+// Of a small tile: the space between two, and its padding and border.
+const TILE_GAP = 6;
+const TILE_PADDING = 28;
+const WIDE_PX = 720;
 
 // Beside each other on a wide card, at most four in a row.
 const PER_ROW = 4;
@@ -52,6 +68,7 @@ const COLUMNS = [
 
 /** One amount of the card; without `onTap` there is nothing to open. */
 interface Balance {
+  savings?: boolean;
   name: string;
   text: string;
   tone: string;
@@ -63,6 +80,105 @@ interface Balance {
 export class FibbersAccounts extends FinanceCard<AccountsConfig> {
   protected readonly grid = { rows: 3 };
 
+  /** Whether every tile fits beside the others in one row. */
+  @state() private _oneRow = true;
+
+  // Another width can make room for one row, or take it.
+  private _resized = new ResizeObserver(() =>
+    requestAnimationFrame(() => this._fit()),
+  );
+
+  connectedCallback(): void {
+    super.connectedCallback();
+    this._resized.observe(this);
+  }
+
+  disconnectedCallback(): void {
+    super.disconnectedCallback();
+    this._resized.disconnect();
+  }
+
+  /** A name or an amount can be longer now. */
+  protected updated(): void {
+    this._fit();
+  }
+
+  private get _compact(): boolean {
+    return this.config?.variant === "compact";
+  }
+
+  // No name is ever cut off: when one doesn't fit there are two per row.
+  private _fit(): void {
+    if (!this._compact || !this.clientWidth) return;
+    const tiles = [
+      ...(this.shadowRoot?.querySelectorAll<HTMLElement>("[data-name]") ?? []),
+    ];
+    if (!tiles.length) return;
+    const count = Math.min(PER_ROW, tiles.length);
+    const room =
+      (this.clientWidth - TILE_GAP * (count - 1)) / count - TILE_PADDING;
+    const wide = this.clientWidth >= WIDE_PX;
+    const fits = tiles.every(
+      ({ dataset: { name = "", amount = "" } }) =>
+        textWidth(this, name, 14, 400) <= room &&
+        textWidth(this, amount, wide ? 24 : 18) <= room,
+    );
+    this._oneRow = fits && (wide || tiles.length <= PER_ROW);
+  }
+
+  /** The tiles are the card: each has a surface of its own. */
+  render(): TemplateResult {
+    if (!this.config || !this._compact) return super.render();
+    return html`<div class="h-full">${this.content()}</div>`;
+  }
+
+  private _tiles(balances: Balance[]): TemplateResult {
+    const count = this._oneRow ? Math.min(PER_ROW, balances.length) : 2;
+    return html`<ul
+      class="m-0 grid list-none gap-1.5 p-0 @[720px]:gap-4"
+      aria-label=${t(this.hass, "money.accounts.title")}
+      style="grid-template-columns: repeat(${count}, minmax(0, 1fr))"
+    >
+      ${balances.map((b) => this._tile(b))}
+    </ul>`;
+  }
+
+  private _tile(b: Balance): TemplateResult {
+    const cls = cx(
+      "block h-full min-h-[64px] w-full rounded-[16px] border px-3 py-2.5 text-left @[720px]:min-h-[76px] @[720px]:px-4",
+      b.savings ? "border-bluebg bg-bluebg" : "border-line bg-card",
+    );
+    const inner = html`<span class="block"
+      ><span
+        class="block text-[14px] leading-5 text-ink [overflow-wrap:anywhere]"
+        >${b.name}</span
+      >
+      <span
+        class="${cx(
+          "block font-bold leading-tight tabular-nums",
+          b.onTap
+            ? "whitespace-nowrap text-[18px] @[720px]:text-[24px]"
+            : "text-[14px]",
+          b.savings ? "text-blueink" : b.tone,
+        )}"
+        >${b.text}</span
+      ></span
+    >`;
+    return html`<li class="min-w-0" data-name=${b.name} data-amount=${b.text}>
+      ${
+        b.onTap
+          ? html`<button
+              type="button"
+              class="${cx(cls, pressable({ hover: "bright" }))}"
+              @click=${b.onTap}
+            >
+              ${inner}
+            </button>`
+          : html`<div class="${cls}">${inner}</div>`
+      }
+    </li>`;
+  }
+
   static getStubConfig(): AccountsConfig {
     return { type: "custom:fibbers-accounts" };
   }
@@ -73,7 +189,10 @@ export class FibbersAccounts extends FinanceCard<AccountsConfig> {
 
   /** `accounts` must be a list of names and balance sensors. */
   protected configProblem(config: AccountsConfig): string | null {
-    return accountsProblem(config.accounts);
+    return (
+      accountsProblem(config.accounts) ??
+      choiceProblem("variant", config.variant, VARIANTS)
+    );
   }
 
   private _accounts(): AccountRef[] {
@@ -99,6 +218,7 @@ export class FibbersAccounts extends FinanceCard<AccountsConfig> {
         ...accounts.map((a) => this._account(a)),
         ...this._saved(),
       ];
+      if (this._compact) return this._tiles(balances);
       return html`${cardTitle(t(this.hass, "money.accounts.title"))}
         <ul
           class="${cx(
@@ -141,6 +261,7 @@ export class FibbersAccounts extends FinanceCard<AccountsConfig> {
     if (!id || balance == null) return [];
     return [
       {
+        savings: true,
         name: t(hl, "money.accounts.savings"),
         text: euros(hl, balance),
         tone: TONE.savings.text,

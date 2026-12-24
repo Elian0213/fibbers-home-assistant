@@ -1,0 +1,743 @@
+{
+  "note": "An invented household on 3 March 2031, thirteen pay periods. The running one started on 21 February. `says` is how a category compares with `usual`, in whole euros.",
+  "pay_periods": [
+    {
+      "start": "2030-02-21",
+      "end": "2030-03-20",
+      "came_in": 3880,
+      "spent": 2152.12,
+      "saved": 1000,
+      "savings_after": 3400,
+      "categories": [
+        {"category": "Rent", "amount": 845, "says": "as usual"},
+        {"category": "Groceries", "amount": 485.96, "says": "as usual"},
+        {"category": "Shopping", "amount": 263.8, "says": "€84 more"},
+        {"category": "Eating out", "amount": 171.32, "says": "€44 more"},
+        {"category": "Utilities", "amount": 151.12, "says": "as usual"},
+        {"category": "Transport", "amount": 132.24, "says": "as usual"},
+        {"category": "Other", "amount": 57.8, "says": "as usual"},
+        {"category": "Hobbies", "amount": 44.88, "says": "€26 less"}
+      ]
+    },
+    {
+      "start": "2030-03-21",
+      "end": "2030-04-20",
+      "came_in": 4104,
+      "spent": 1958,
+      "saved": 300,
+      "savings_after": 3700,
+      "categories": [
+        {"category": "Rent", "amount": 845, "says": "as usual"},
+        {"category": "Groceries", "amount": 410, "says": "as usual"},
+        {"category": "Shopping", "amount": 165, "says": "as usual"},
+        {"category": "Transport", "amount": 147, "says": "as usual"},
+        {"category": "Utilities", "amount": 136, "says": "as usual"},
+        {"category": "Eating out", "amount": 110, "says": "as usual"},
+        {"category": "Other", "amount": 73, "says": "as usual"},
+        {"category": "Hobbies", "amount": 72, "says": "as usual"}
+      ]
+    },
+    {
+      "start": "2030-04-21",
+      "end": "2030-05-20",
+      "came_in": 3844,
+      "spent": 1912,
+      "saved": 450,
+      "savings_after": 4150,
+      "categories": [
+        {"category": "Rent", "amount": 845, "says": "as usual"},
+        {"category": "Groceries", "amount": 370, "says": "as usual"},
+        {"category": "Utilities", "amount": 172, "says": "as usual"},
+        {"category": "Shopping", "amount": 154, "says": "as usual"},
+        {"category": "Transport", "amount": 136, "says": "as usual"},
+        {"category": "Eating out", "amount": 124, "says": "as usual"},
+        {"category": "Other", "amount": 59, "says": "as usual"},
+        {"category": "Hobbies", "amount": 52, "says": "€19 less"}
+      ]
+    },
+    {
+      "start": "2030-05-21",
+      "end": "2030-06-20",
+      "came_in": 3844,
+      "spent": 2054,
+      "saved": 0,
+      "savings_after": 4150,
+      "categories": [
+        {"category": "Rent", "amount": 845, "says": "as usual"},
+        {"category": "Groceries", "amount": 452, "says": "as usual"},
+        {"category": "Shopping", "amount": 220, "says": "as usual"},
+        {"category": "Utilities", "amount": 151, "says": "as usual"},
+        {"category": "Transport", "amount": 131, "says": "as usual"},
+        {"category": "Eating out", "amount": 120, "says": "as usual"},
+        {"category": "Hobbies", "amount": 77, "says": "as usual"},
+        {"category": "Other", "amount": 58, "says": "as usual"}
+      ]
+    },
+    {
+      "start": "2030-06-21",
+      "end": "2030-07-20",
+      "came_in": 3844,
+      "spent": 2487,
+      "saved": 300,
+      "savings_after": 4450,
+      "categories": [
+        {"category": "Rent", "amount": 845, "says": "as usual"},
+        {"category": "Groceries", "amount": 595, "says": "€167 more"},
+        {"category": "Transport", "amount": 244, "says": "€93 more"},
+        {"category": "Shopping", "amount": 239, "says": "€60 more"},
+        {"category": "Utilities", "amount": 200, "says": "€47 more"},
+        {"category": "Eating out", "amount": 164, "says": "€36 more"},
+        {"category": "Hobbies", "amount": 104, "says": "€33 more"},
+        {"category": "Other", "amount": 96, "says": "€33 more"}
+      ]
+    },
+    {
+      "start": "2030-07-21",
+      "end": "2030-08-20",
+      "came_in": 4104,
+      "spent": 2074,
+      "saved": -200,
+      "savings_after": 4250,
+      "categories": [
+        {"category": "Rent", "amount": 845, "says": "as usual"},
+        {"category": "Groceries", "amount": 441, "says": "as usual"},
+        {"category": "Utilities", "amount": 179, "says": "as usual"},
+        {"category": "Eating out", "amount": 173, "says": "€45 more"},
+        {"category": "Transport", "amount": 157, "says": "as usual"},
+        {"category": "Shopping", "amount": 137, "says": "as usual"},
+        {"category": "Hobbies", "amount": 74, "says": "as usual"},
+        {"category": "Other", "amount": 68, "says": "as usual"}
+      ]
+    },
+    {
+      "start": "2030-08-21",
+      "end": "2030-09-20",
+      "came_in": 3844,
+      "spent": 2096,
+      "saved": 300,
+      "savings_after": 4550,
+      "categories": [
+        {"category": "Rent", "amount": 845, "says": "as usual"},
+        {"category": "Groceries", "amount": 537, "says": "€109 more"},
+        {"category": "Shopping", "amount": 173, "says": "as usual"},
+        {"category": "Utilities", "amount": 148, "says": "as usual"},
+        {"category": "Transport", "amount": 130, "says": "as usual"},
+        {"category": "Eating out", "amount": 118, "says": "as usual"},
+        {"category": "Hobbies", "amount": 86, "says": "as usual"},
+        {"category": "Other", "amount": 59, "says": "as usual"}
+      ]
+    },
+    {
+      "start": "2030-09-21",
+      "end": "2030-10-20",
+      "came_in": 3844,
+      "spent": 1509,
+      "saved": 400,
+      "savings_after": 4950,
+      "categories": [
+        {"category": "Rent", "amount": 845, "says": "as usual"},
+        {"category": "Groceries", "amount": 246, "says": "€182 less"},
+        {"category": "Shopping", "amount": 99, "says": "€80 less"},
+        {"category": "Transport", "amount": 91, "says": "€60 less"},
+        {"category": "Utilities", "amount": 85, "says": "€68 less"},
+        {"category": "Eating out", "amount": 52, "says": "€76 less"},
+        {"category": "Other", "amount": 48, "says": "as usual"},
+        {"category": "Hobbies", "amount": 43, "says": "€28 less"}
+      ]
+    },
+    {
+      "start": "2030-10-21",
+      "end": "2030-11-20",
+      "came_in": 3844,
+      "spent": 1886,
+      "saved": 300,
+      "savings_after": 5250,
+      "categories": [
+        {"category": "Rent", "amount": 845, "says": "as usual"},
+        {"category": "Groceries", "amount": 303, "says": "€125 less"},
+        {"category": "Utilities", "amount": 194, "says": "€41 more"},
+        {"category": "Shopping", "amount": 152, "says": "as usual"},
+        {"category": "Transport", "amount": 140, "says": "as usual"},
+        {"category": "Eating out", "amount": 124, "says": "as usual"},
+        {"category": "Hobbies", "amount": 67, "says": "as usual"},
+        {"category": "Other", "amount": 61, "says": "as usual"}
+      ]
+    },
+    {
+      "start": "2030-11-21",
+      "end": "2030-12-20",
+      "came_in": 4104,
+      "spent": 2030,
+      "saved": 500,
+      "savings_after": 5750,
+      "categories": [
+        {"category": "Rent", "amount": 845, "says": "as usual"},
+        {"category": "Groceries", "amount": 443, "says": "as usual"},
+        {"category": "Shopping", "amount": 204, "says": "as usual"},
+        {"category": "Utilities", "amount": 152, "says": "as usual"},
+        {"category": "Transport", "amount": 138, "says": "as usual"},
+        {"category": "Eating out", "amount": 122, "says": "as usual"},
+        {"category": "Hobbies", "amount": 80, "says": "as usual"},
+        {"category": "Other", "amount": 46, "says": "€17 less"}
+      ]
+    },
+    {
+      "start": "2030-12-21",
+      "end": "2031-01-20",
+      "came_in": 3844,
+      "spent": 2535,
+      "saved": 450,
+      "savings_after": 6200,
+      "categories": [
+        {"category": "Rent", "amount": 845, "says": "as usual"},
+        {"category": "Groceries", "amount": 623, "says": "€195 more"},
+        {"category": "Transport", "amount": 279, "says": "€128 more"},
+        {"category": "Shopping", "amount": 251, "says": "€72 more"},
+        {"category": "Utilities", "amount": 166, "says": "as usual"},
+        {"category": "Eating out", "amount": 165, "says": "€37 more"},
+        {"category": "Hobbies", "amount": 109, "says": "€38 more"},
+        {"category": "Other", "amount": 97, "says": "€34 more"}
+      ]
+    },
+    {
+      "start": "2031-01-21",
+      "end": "2031-02-20",
+      "came_in": 3844,
+      "spent": 1526,
+      "saved": 250,
+      "savings_after": 6450,
+      "categories": [
+        {"category": "Rent", "amount": 845, "says": "as usual"},
+        {"category": "Groceries", "amount": 234, "says": "€194 less"},
+        {"category": "Utilities", "amount": 96, "says": "€57 less"},
+        {"category": "Shopping", "amount": 95, "says": "€84 less"},
+        {"category": "Eating out", "amount": 88, "says": "€40 less"},
+        {"category": "Transport", "amount": 87, "says": "€64 less"},
+        {"category": "Hobbies", "amount": 43, "says": "€28 less"},
+        {"category": "Other", "amount": 38, "says": "€25 less"}
+      ]
+    },
+    {
+      "start": "2031-02-21",
+      "end": "2031-03-20",
+      "came_in": 3793.5,
+      "spent": 958.96,
+      "saved": 1000,
+      "savings_after": 7450,
+      "categories": [
+        {"category": "Groceries", "amount": 371.4, "says": "€57 left of €428"},
+        {"category": "Shopping", "amount": 214.85, "says": "€35 over usual"},
+        {"category": "Eating out", "amount": 136.35, "says": "€9 over usual"},
+        {"category": "Transport", "amount": 98.8, "says": "€52 left of €151"},
+        {"category": "Other", "amount": 61.66, "says": "€2 left of €63"},
+        {"category": "Hobbies", "amount": 44.9, "says": "€26 left of €71"},
+        {"category": "Utilities", "amount": 31, "says": "€122 left of €153"},
+        {"category": "Rent", "amount": 0, "says": "€845 on 7 Mar"}
+      ]
+    }
+  ],
+  "usual": {
+    "Groceries": 428.33,
+    "Rent": 845,
+    "Utilities": 152.51,
+    "Shopping": 179.4,
+    "Transport": 151.02,
+    "Eating out": 127.61,
+    "Hobbies": 70.99,
+    "Other": 63.4
+  },
+  "money_flow": {
+    "since": "2031-02-21",
+    "totals": {"in": 3793.5, "out": -958.96, "moved": 1200.0},
+    "rows": {
+      "in": [
+        {
+          "date": "2031-02-28",
+          "time": "08:12",
+          "title": "Northwind",
+          "detail": "Salary February",
+          "account": "Robin",
+          "amount": 1960.0,
+          "income": "salary",
+          "shop": "Northwind Ltd",
+          "text": "Naam: Northwind Ltd Omschrijving: Salary February IBAN: NL00TEST0000000111",
+          "method": null
+        },
+        {
+          "date": "2031-02-26",
+          "time": "20:33",
+          "title": "Riverside Thrift",
+          "detail": "old bike lamp, thanks!",
+          "account": "Joint",
+          "amount": 36.5,
+          "income": "extra",
+          "shop": "Riverside Thrift",
+          "text": "Naam: Riverside Thrift Omschrijving: old bike lamp, thanks! IBAN: NL00TEST0000000106",
+          "method": null
+        },
+        {
+          "date": "2031-02-21",
+          "time": "09:05",
+          "title": "Harbor Café",
+          "detail": "Salary February",
+          "account": "Sam",
+          "amount": 1710.0,
+          "income": "salary",
+          "shop": "Harbor Café",
+          "text": "Naam: Harbor Café Omschrijving: Salary February IBAN: NL00TEST0000000112",
+          "method": null
+        },
+        {
+          "date": "2031-02-21",
+          "time": null,
+          "title": "Tax Office",
+          "detail": "Care allowance March",
+          "account": "Sam",
+          "amount": 87.0,
+          "income": "allowance",
+          "shop": "Tax Office",
+          "text": "Naam: Tax Office Omschrijving: Care allowance March IBAN: NL00TEST0000000113",
+          "method": null
+        }
+      ],
+      "out": [
+        {
+          "date": "2031-03-02",
+          "time": "21:01",
+          "title": "Noodle Bar",
+          "detail": null,
+          "account": "Sam",
+          "amount": -31.2,
+          "category": "Eating out",
+          "shop": "Noodle Bar",
+          "text": "Noodle Bar ELMSIDE NLD 12** Apple Pay",
+          "method": "card"
+        },
+        {
+          "date": "2031-03-02",
+          "time": "17:42",
+          "title": "Fresh Corner",
+          "detail": null,
+          "account": "Joint",
+          "amount": -52.1,
+          "category": "Groceries",
+          "shop": "Fresh Corner",
+          "text": "Fresh Corner ELMSIDE NLD 12** Apple Pay",
+          "method": "card"
+        },
+        {
+          "date": "2031-03-01",
+          "time": "11:20",
+          "title": "Daily Basket",
+          "detail": null,
+          "account": "Joint",
+          "amount": -32.5,
+          "category": "Groceries",
+          "shop": "Daily Basket",
+          "text": "Daily Basket ELMSIDE NLD 12** Apple Pay",
+          "method": "card"
+        },
+        {
+          "date": "2031-03-01",
+          "time": null,
+          "title": "Metro Card",
+          "detail": "Trips 22 to 28 Feb",
+          "account": "Robin",
+          "amount": -18.4,
+          "category": "Transport",
+          "shop": "Metro Card",
+          "text": "Naam: Metro Card Omschrijving: Trips 22 to 28 Feb Machtiging ID: MC550123",
+          "method": "debit"
+        },
+        {
+          "date": "2031-03-01",
+          "time": null,
+          "title": "Gridline Energy",
+          "detail": "Meter service March",
+          "account": "Joint",
+          "amount": -24.0,
+          "category": "Utilities",
+          "shop": "Gridline Energy",
+          "text": "Naam: Gridline Energy Omschrijving: Meter service March IBAN: NL00TEST0000000105 Machtiging ID: GE550123 Valutadatum: 01-03-2031",
+          "method": "debit"
+        },
+        {
+          "date": "2031-02-28",
+          "time": "18:03",
+          "title": "Fresh Corner",
+          "detail": null,
+          "account": "Joint",
+          "amount": -46.18,
+          "category": "Groceries",
+          "shop": "Fresh Corner",
+          "text": "Fresh Corner ELMSIDE NLD 12** Apple Pay",
+          "method": "card"
+        },
+        {
+          "date": "2031-02-28",
+          "time": null,
+          "title": "Polder Water",
+          "detail": "February",
+          "account": "Sam",
+          "amount": -31.0,
+          "category": "Utilities",
+          "shop": "Polder Water",
+          "text": "Naam: Polder Water Omschrijving: February Machtiging ID: PW550123",
+          "method": "debit"
+        },
+        {
+          "date": "2031-02-27",
+          "time": "17:55",
+          "title": "Metro Card",
+          "detail": null,
+          "account": "Robin",
+          "amount": -20.0,
+          "category": "Transport",
+          "shop": "Metro Card",
+          "text": "Metro Card ELMSIDE NLD 12** Apple Pay",
+          "method": "card"
+        },
+        {
+          "date": "2031-02-27",
+          "time": "12:51",
+          "title": "Noodle Bar",
+          "detail": null,
+          "account": "Sam",
+          "amount": -18.4,
+          "category": "Eating out",
+          "shop": "Noodle Bar",
+          "text": "Noodle Bar ELMSIDE NLD 12** Apple Pay",
+          "method": "card"
+        },
+        {
+          "date": "2031-02-26",
+          "time": "17:10",
+          "title": "Daily Basket",
+          "detail": null,
+          "account": "Joint",
+          "amount": -28.75,
+          "category": "Groceries",
+          "shop": "Daily Basket",
+          "text": "Daily Basket ELMSIDE NLD 12** Apple Pay",
+          "method": "card"
+        },
+        {
+          "date": "2031-02-25",
+          "time": "21:16",
+          "title": "Gadget Hub",
+          "detail": "Online order 1042, headphones",
+          "account": "Robin",
+          "amount": -129.95,
+          "category": "Shopping",
+          "shop": "Gadget Hub",
+          "text": "Naam: Gadget Hub Omschrijving: Online order 1042, headphones",
+          "method": null
+        },
+        {
+          "date": "2031-02-25",
+          "time": "08:27",
+          "title": "Corner Kiosk",
+          "detail": null,
+          "account": "Sam",
+          "amount": -9.6,
+          "category": "Other",
+          "shop": "Corner Kiosk",
+          "text": "Corner Kiosk ELMSIDE NLD 12** Apple Pay",
+          "method": "card"
+        },
+        {
+          "date": "2031-02-24",
+          "time": "20:12",
+          "title": "Bookworm",
+          "detail": "Online order 88, paperback",
+          "account": "Sam",
+          "amount": -17.9,
+          "category": "Shopping",
+          "shop": "Bookworm",
+          "text": "Naam: Bookworm Omschrijving: Online order 88, paperback",
+          "method": null
+        },
+        {
+          "date": "2031-02-24",
+          "time": "07:48",
+          "title": "Fuel Stop",
+          "detail": null,
+          "account": "Sam",
+          "amount": -52.25,
+          "category": "Transport",
+          "shop": "Fuel Stop",
+          "text": "Fuel Stop ELMSIDE NLD 12** Apple Pay",
+          "method": "card"
+        },
+        {
+          "date": "2031-02-23",
+          "time": "14:20",
+          "title": "Climb Hall",
+          "detail": null,
+          "account": "Robin",
+          "amount": -22.45,
+          "category": "Hobbies",
+          "shop": "Climb Hall",
+          "text": "Climb Hall ELMSIDE NLD 12** Apple Pay",
+          "method": "card"
+        },
+        {
+          "date": "2031-02-23",
+          "time": "13:05",
+          "title": "Fresh Corner",
+          "account": "Joint",
+          "amount": -61.4,
+          "category": "Groceries",
+          "shop": "Fresh Corner",
+          "text": "Fresh Corner ELMSIDE NLD 12** Apple Pay",
+          "method": "card",
+          "detail": null
+        },
+        {
+          "date": "2031-02-23",
+          "time": "12:40",
+          "title": "Pizza Planet",
+          "account": "Joint",
+          "amount": -31.45,
+          "category": "Eating out",
+          "shop": "Pizza Planet",
+          "text": "Pizza Planet ELMSIDE NLD 12** Apple Pay",
+          "method": "card",
+          "detail": null
+        },
+        {
+          "date": "2031-02-22",
+          "time": "19:12",
+          "title": "Taco Stand",
+          "account": "Robin",
+          "amount": -19.8,
+          "category": "Eating out",
+          "shop": "Taco Stand",
+          "text": "Taco Stand ELMSIDE NLD 12** Apple Pay",
+          "method": "card",
+          "detail": null
+        },
+        {
+          "date": "2031-02-22",
+          "time": "18:20",
+          "title": "Pizza Planet",
+          "account": "Joint",
+          "amount": -21.3,
+          "category": "Eating out",
+          "shop": "Pizza Planet",
+          "text": "Pizza Planet ELMSIDE NLD 12** Apple Pay",
+          "method": "card",
+          "detail": null
+        },
+        {
+          "date": "2031-02-22",
+          "time": "15:44",
+          "title": "Gadget Hub",
+          "account": "Robin",
+          "amount": 24.95,
+          "category": "Shopping",
+          "shop": "Gadget Hub",
+          "text": "Gadget Hub ELMSIDE NLD 12** Apple Pay",
+          "method": "card",
+          "detail": null
+        },
+        {
+          "date": "2031-02-22",
+          "time": "11:31",
+          "title": "Market Stall",
+          "account": "Joint",
+          "amount": -52.06,
+          "category": "Other",
+          "shop": "Market Stall",
+          "text": "Market Stall ELMSIDE NLD 12** Apple Pay",
+          "method": "card",
+          "detail": null
+        },
+        {
+          "date": "2031-02-22",
+          "time": "10:02",
+          "title": "Climb Hall",
+          "account": "Robin",
+          "amount": -22.45,
+          "category": "Hobbies",
+          "shop": "Climb Hall",
+          "text": "Climb Hall ELMSIDE NLD 12** Apple Pay",
+          "method": "card",
+          "detail": null
+        },
+        {
+          "date": "2031-02-21",
+          "time": "19:30",
+          "title": "Daily Basket",
+          "account": "Joint",
+          "amount": -150.47,
+          "category": "Groceries",
+          "shop": "Daily Basket",
+          "text": "Daily Basket ELMSIDE NLD 12** Apple Pay",
+          "method": "card",
+          "detail": null
+        },
+        {
+          "date": "2031-02-21",
+          "time": "18:47",
+          "title": "Noodle Bar",
+          "account": "Robin",
+          "amount": -14.2,
+          "category": "Eating out",
+          "shop": "Noodle Bar",
+          "text": "Noodle Bar ELMSIDE NLD 12** Apple Pay",
+          "method": "card",
+          "detail": null
+        },
+        {
+          "date": "2031-02-21",
+          "time": "13:15",
+          "title": "Gadget Hub",
+          "account": "Robin",
+          "amount": -91.95,
+          "category": "Shopping",
+          "shop": "Gadget Hub",
+          "text": "Gadget Hub ELMSIDE NLD 12** Apple Pay",
+          "method": "card",
+          "detail": null
+        },
+        {
+          "date": "2031-02-21",
+          "time": "09:10",
+          "title": "Gridline Energy",
+          "account": "Joint",
+          "amount": 24.0,
+          "category": "Utilities",
+          "shop": "Gridline Energy",
+          "text": "Gridline Energy ELMSIDE NLD 12** Apple Pay",
+          "method": "card",
+          "detail": null
+        },
+        {
+          "date": "2031-02-21",
+          "time": "08:01",
+          "title": "Metro Card",
+          "account": "Robin",
+          "amount": -8.15,
+          "category": "Transport",
+          "shop": "Metro Card",
+          "text": "Metro Card ELMSIDE NLD 12** Apple Pay",
+          "method": "card",
+          "detail": null
+        }
+      ],
+      "moved": [
+        {
+          "date": "2031-02-27",
+          "time": "09:30",
+          "detail": "for the groceries",
+          "amount": 200.0,
+          "from": "Robin",
+          "to": "Joint",
+          "text": "Naam: Joint Omschrijving: for the groceries",
+          "method": null
+        },
+        {
+          "date": "2031-02-26",
+          "time": "09:14",
+          "detail": "monthly transfer",
+          "amount": 1000.0,
+          "from": "Joint",
+          "to": "Trip pot",
+          "text": "Naam: Trip pot Omschrijving: monthly transfer",
+          "method": null
+        }
+      ]
+    }
+  },
+  "one_row_per_move": [
+    {"listed": [["Robin", -200.0, "2031-02-27"], ["Joint", 200.0, "2031-02-27"]], "rows": 1, "total": 200.0, "what": "both sides"},
+    {"listed": [["Robin", -200.0, "2031-02-27"]], "rows": 1, "total": 200.0, "what": "one side"},
+    {"listed": [["Joint", -1000.0, "2031-02-26"]], "rows": 1, "total": 1000.0, "what": "savings that aren't linked"},
+    {
+      "listed": [["Sam", -0.4, "2031-02-24"], ["Sam", -0.75, "2031-02-24"], ["Sam", -0.1, "2031-02-24"]],
+      "rows": 1,
+      "count": 3,
+      "total": 1.25,
+      "what": "rounding off"
+    },
+    {
+      "listed": [["Robin", -50.0, "2031-02-24"], ["Joint", 50.0, "2031-02-24"], ["Robin", -50.0, "2031-02-24"], ["Joint", 50.0, "2031-02-24"]],
+      "rows": 2,
+      "total": 100.0,
+      "what": "the same amount twice"
+    }
+  ],
+  "detail": [
+    {
+      "title": "Gridline Energy",
+      "description": "Naam: Gridline Energy Omschrijving: Meter service March IBAN: NL..0105 Valutadatum: 01-03-2031",
+      "detail": "Meter service March",
+      "method": null
+    },
+    {
+      "title": "Riverside Thrift",
+      "description": "Naam: Riverside Thrift Omschrijving: old bike lamp, thanks! IBAN: NL..0106 Datum/Tijd: 26-02-2031 20:33:10 Valutadatum: 26-02-2031",
+      "detail": "old bike lamp, thanks!",
+      "method": null
+    },
+    {
+      "title": "Robin",
+      "description": "Naam: Robin Omschrijving: IBAN: NL..0103 Datum/Tijd: 27-02-2031 09:30:04 Valutadatum: 27-02-2031",
+      "detail": null,
+      "method": null
+    },
+    {"title": "Fresh Corner", "description": "Fresh Corner ELMSIDE", "detail": null, "method": "card", "mcc": "5411"},
+    {
+      "title": "Gadget Hub",
+      "description": "Naam: Gadget Hub Omschrijving: 88120042 IBAN: NL..0107 Valutadatum: 26-02-2031",
+      "detail": null,
+      "method": null
+    },
+    {
+      "title": "Alex",
+      "note": "noodles, your half",
+      "description": "Naam: Payment Request Omschrijving: noodles, your half IBAN: NL..0108 Valutadatum: 02-03-2031",
+      "detail": "noodles, your half",
+      "method": "request"
+    },
+    {"description": "Fresh Corner 12 ELMSIDE NLD 01-03-2031 16:52 Apple Pay Valutadatum: 02-03-2031", "method": "card", "detail": null},
+    {"description": "Fresh Corner ELMSIDE GLD NLD 12** Datum: 01-03-2031 Tijd: 12:44 Valutadatum: 02-03-2031", "method": "card", "detail": null},
+    {
+      "shop": "Bookworm",
+      "description": "Naam: Bookworm Omschrijving: P bookworm.example BUN IBAN: NL..0109 24-02-2031 20:12",
+      "method": null,
+      "detail": null
+    },
+    {
+      "shop": "Gadget Hub",
+      "description": "Naam: Gadget Hub Omschrijving: SW1KZH1 a01-5550123-7788990 Gadget Hub IBAN: NL..0107",
+      "method": null,
+      "detail": null
+    },
+    {
+      "shop": "Blinkfone",
+      "description": "Naam: Blinkfone Omschrijving: Monthly top-up HN-PN-5550123 IBAN: NL..0110",
+      "method": null,
+      "detail": "Monthly top-up"
+    },
+    {
+      "shop": "Northwind Ltd",
+      "description": "Naam: Northwind Ltd Omschrijving: L55501 - Expenses travel IBAN: NL..0111",
+      "method": null,
+      "detail": "Expenses travel"
+    },
+    {
+      "shop": "Alex",
+      "description": "Naam: Alex Omschrijving: Betaling van Alex NL..0112 Streamly IBAN: NL..0112",
+      "method": null,
+      "detail": "Streamly"
+    },
+    {"shop": "Polder Water", "description": "Naam: Polder Water Omschrijving: I IBAN: NL..0113", "method": null, "detail": null},
+    {
+      "description": "Example Bank fee 1 feb t/m 28 feb 2031 EXAMPLE BANK N.V. Valutadatum: 11-03-2031",
+      "method": null,
+      "detail": "1 feb t/m 28 feb 2031"
+    }
+  ]
+}

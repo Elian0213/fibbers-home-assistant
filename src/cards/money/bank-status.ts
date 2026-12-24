@@ -47,6 +47,8 @@ const SCHEMA = [{ name: "accounts", selector: { object: {} } }];
 export class FibbersBankStatus extends FinanceCard<BankStatusConfig> {
   protected readonly grid = { rows: 4 };
 
+  protected readonly waits = true;
+
   @state() private _busy = false;
 
   /** What the last "Read the bank now" did, per bank. */

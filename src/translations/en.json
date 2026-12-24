@@ -277,7 +277,8 @@
       "missing": "{entity} wasn't found. It comes with Fibbers Bridge.",
       "no_bridge": "This card needs Fibbers Bridge with a bank connected.",
       "unknown": "Not known yet",
-      "admin_only": "Only a Home Assistant admin can see this."
+      "admin_only": "Only a Home Assistant admin can see this.",
+      "old_bridge": "Update Fibbers Bridge to see this."
     },
     "explanation": {
       "until_income": "{per_day} a day for {days} days, until {person}'s income on {date}.",
@@ -568,7 +569,16 @@
       "savings": "To savings",
       "free": "Free to spend",
       "the_plan": "Plan",
-      "your_usual": "Usual"
+      "your_usual": "Usual",
+      "now": "This pay period",
+      "now_days": "This pay period, {count} days to payday",
+      "now_days_one": "This pay period, {count} day to payday",
+      "last": "Last pay period",
+      "ago": "{count} pay periods ago",
+      "ago_one": "1 pay period ago",
+      "earlier": "Earlier pay period",
+      "later": "Later pay period",
+      "came_in": "Came in"
     },
     "usual": {
       "above": "above usual",
@@ -585,7 +595,8 @@
       "label": "{month}: {spent} spent, {usual}; {saved} to savings",
       "note": "↑ more, ↓ less than usual",
       "last_six": "Last six months",
-      "usually": "usually {amount}"
+      "usually": "usually {amount}",
+      "last_six_period": "Last six pay periods"
     },
     "summary": {
       "previous": "Previous month",
@@ -602,7 +613,8 @@
       "payments_one": "1 payment",
       "unknown": "This category is not in the spending table.",
       "title": "{amount} on {category}",
-      "all": "Show these payments"
+      "all": "Show these payments",
+      "no_shops_period": "No payments in this pay period."
     },
     "left": {
       "paid_back": "Paid back",
@@ -614,7 +626,8 @@
       "none": "No income in this month.",
       "title": "{amount} came in",
       "all": "Show all {count} payments",
-      "all_one": "Show 1 payment"
+      "all_one": "Show 1 payment",
+      "none_period": "Nothing came in during this pay period."
     },
     "standouts": {
       "title": "Compared with usual",
@@ -650,7 +663,14 @@
       "all": "{count} months",
       "all_one": "1 month",
       "periods": "Pay periods",
-      "title": "Spending by month"
+      "title": "Spending by month",
+      "title_period": "Spending by pay period",
+      "six_period": "6 pay periods",
+      "all_period": "{count} pay periods",
+      "all_period_one": "1 pay period",
+      "months": "Months",
+      "choice_period": "Which pay periods",
+      "caption_period": "Spending per category per pay period, with the usual one"
     },
     "categories": {
       "title": "Where it went",
@@ -852,6 +872,48 @@
     "savings_window": {
       "exact": "To end exactly on the goal",
       "exact_hint": "{amount} a day on average"
+    },
+    "growth": {
+      "title": "Savings",
+      "added": "{amount} {name}, added to savings, {from} to {until}, {after} after it",
+      "taken": "{amount} {name}, taken out of savings, {from} to {until}, {after} after it"
+    },
+    "trend": {
+      "six": "last 6 pay periods",
+      "left": "{amount} left of {usual}",
+      "over": "{amount} over usual",
+      "more": "{amount} more",
+      "less": "{amount} less",
+      "table": "By pay period",
+      "none": "Nothing was spent in this pay period."
+    },
+    "flow_list": {
+      "in": "In",
+      "out": "Out",
+      "moved": "Moved",
+      "title_in": "Money in",
+      "title_out": "Money out",
+      "title_moved": "Moved between accounts",
+      "since": "since {date}",
+      "since_title": "Since {date}",
+      "from_to": "{from} to {to}",
+      "to_savings": "To savings",
+      "from_savings": "From savings",
+      "times": "{count} times",
+      "times_one": "1 time",
+      "salary": "Salary",
+      "extra": "Extra income",
+      "savings": "Savings",
+      "card": "Card payment",
+      "debit": "Direct debit",
+      "request": "Payment request",
+      "bank_transfer": "Bank transfer",
+      "change": "Change category",
+      "search": "Shop, category or amount",
+      "none": "Nothing found.",
+      "empty": "Nothing yet in this pay period.",
+      "more": "Show more",
+      "older": "Older payments"
     }
   }
 }

@@ -11,7 +11,7 @@ import { t } from "@shared/i18n";
 
 import type { TxItem } from "../bank-api";
 import { DialogBody, type DialogBodyConfig } from "../finance/dialog-body";
-import { monthBars } from "../finance/figures";
+import { monthBars, periodBars } from "../finance/figures";
 import { day, exactEuros } from "../finance/format";
 import {
   actionButton,
@@ -21,6 +21,8 @@ import {
   sectionState,
 } from "../finance/parts";
 import { lastSix } from "../finance/past-card";
+import { cameIn } from "../finance/pay-periods";
+import { sixPeriods } from "../finance/period-names";
 import {
   byKind,
   incomeSources,
@@ -36,6 +38,8 @@ export interface IncomeDialogConfig extends DialogBodyConfig {
   end: string;
   basis?: Basis;
   count?: number;
+  /** Which pay period of the Past page this is: 0 the running one, -1 the one before. */
+  period?: number;
 }
 
 /** Where the income of one month came from, and the months next to it. */
@@ -54,13 +58,24 @@ export class FibbersFinanceIncome extends DialogBody<IncomeDialogConfig> {
   );
 
   private _payments = new BridgeQuery(this, () =>
-    this.config
+    this.config && !this._ofPeriod
       ? [
           "bank_transactions",
           { start_date: this.config.start, end_date: this.config.end },
         ]
       : null,
   );
+
+  // Of a pay period, with what was paid back: the numbers of the Past page.
+  private _flow = new BridgeQuery(this, () =>
+    this._ofPeriod
+      ? ["money_flow", { flow: "in", period: this.config.period, limit: 500 }]
+      : null,
+  );
+
+  private get _ofPeriod(): boolean {
+    return this.config?.period != null;
+  }
 
   /** None: the window follows its queries. */
   protected watched(): string[] {
@@ -80,7 +95,7 @@ export class FibbersFinanceIncome extends DialogBody<IncomeDialogConfig> {
   protected footer(): TemplateResult | null {
     const hl = this.hass;
     const count = this._income()?.length ?? 0;
-    if (count <= this._sources().length) return null;
+    if (this._ofPeriod ? !count : count <= this._sources().length) return null;
     return actionButton(
       this._each
         ? t(hl, "money.came_in.sources")
@@ -94,6 +109,7 @@ export class FibbersFinanceIncome extends DialogBody<IncomeDialogConfig> {
   }
 
   private _income(): TxItem[] | null {
+    if (this._ofPeriod) return this._flow.value?.transactions ?? null;
     const { value } = this._payments;
     return value ? byKind(newestFirst([value.transactions]), "income") : null;
   }
@@ -105,15 +121,36 @@ export class FibbersFinanceIncome extends DialogBody<IncomeDialogConfig> {
   private _rows(): TemplateResult {
     const hl = this.hass;
     const income = this._income();
-    if (!income) return sectionState(hl, this._payments.error);
-    if (!income.length) return sectionNote(t(hl, "money.came_in.none"));
+    if (!income)
+      return sectionState(hl, this._flow.error ?? this._payments.error);
+    if (!income.length)
+      return sectionNote(
+        t(hl, `money.came_in.none${this._ofPeriod ? "_period" : ""}`),
+      );
     return this._each
       ? this.paged(income, (tx) =>
           row(tx.counterparty || tx.title, exactEuros(hl, tx.amount), {
             sub: `${day(hl, tx.date)}, ${tx.account}`,
           }),
         )
-      : this.paged(this._sources(), (s) => this._source(s));
+      : html`${this.paged(this._sources(), (s) => this._source(s))}
+        ${this._paidBack(income)}`;
+  }
+
+  /** What others paid back, as one line: it is no income. */
+  private _paidBack(income: TxItem[]): TemplateResult | "" {
+    const back = byKind(income, "reimbursement");
+    if (!back.length) return "";
+    const hl = this.hass;
+    const names = [...new Set(back.map((tx) => tx.counterparty || tx.title))];
+    return row(
+      t(hl, "money.left.paid_back"),
+      exactEuros(
+        hl,
+        back.reduce((sum, tx) => sum + tx.amount, 0),
+      ),
+      { sub: names.join(", ") },
+    );
   }
 
   private _source({
@@ -136,6 +173,15 @@ export class FibbersFinanceIncome extends DialogBody<IncomeDialogConfig> {
     return this.withQuery(this._table, (table) => {
       const { basis = "month", start } = this.config;
       const months = readMonths(table);
+      if (this._ofPeriod)
+        return periodBars(
+          this.hass,
+          (table.came_in ?? table.income).average || null,
+          sixPeriods(this.hass, months, start, (i) => ({
+            value: cameIn(table, i),
+            over: false,
+          })),
+        );
       return monthBars(
         this.hass,
         table.income.average,

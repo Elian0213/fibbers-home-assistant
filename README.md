@@ -105,7 +105,7 @@ All tags start with `custom:fibbers-`.
 | Status and data | `alert`, `stat`, `graph`, `entities`, `presence`, `backup`, `weather`, `sysmon` |
 | Devices | `media`, `climate`, `remote` ([docs/remote.md](docs/remote.md)), `scheduler`, `alarm` |
 | Inputs | `number`, `select`, `toggle`, `datetime` |
-| Finance, with Fibbers Bridge | `finance-title` · Today: `today`, `insights`, `week`, `money-flow`, `goal`, `next-steps` · Plan: `savings-circle`, `move-next`, `day-pace`, `plan-links`, and to add yourself `transfer-plan`, `period-math`, `what-if`, `bills`, `income` · Past: `month-strip`, `month-summary`, `standouts`, `category-list` · Accounts: `accounts`, `transactions`, `questions`, `bank-status` |
+| Finance, with Fibbers Bridge | `finance-title` · Today: `today`, `insights`, `week`, `money-flow`, `goal`, `next-steps` · Plan: `savings-circle`, `move-next`, `day-pace`, `plan-links`, and to add yourself `transfer-plan`, `period-math`, `what-if`, `bills`, `income` · Past: `period`, `savings-growth`, `category-trend`, and to add yourself `month-strip`, `month-summary`, `standouts`, `category-list` · Accounts: `accounts`, `money-flow-list`, `questions`, `bank-status`, and to add yourself `transactions` |
 | Finance, from helpers | `agreements`, `expense` |
 
 ## Finance
@@ -113,7 +113,7 @@ All tags start with `custom:fibbers-`.
 Four pages: **Today** (what can we spend), **Plan** (do we reach the goal), **Past** (where did it
 go) and **Accounts** (what is on each account). A page shows numbers; every amount, day, bill and
 category opens a window with the detail. They need
-[Fibbers Bridge](https://github.com/Elian0213/fibbers-bridge) 0.14 with its bank and household
+[Fibbers Bridge](https://github.com/Elian0213/fibbers-bridge) 0.16 with its bank and household
 setup. The card reference is in **[docs/finance.md](docs/finance.md)**.
 
 <img src="docs/images/finance/today.png" alt="The Today page" width="200"> <img src="docs/images/finance/plan.png" alt="The Plan page" width="200"> <img src="docs/images/finance/past.png" alt="The Past page" width="200"> <img src="docs/images/finance/accounts.png" alt="The Accounts page" width="200">
@@ -176,47 +176,54 @@ views:
   - title: Past
     path: past
     type: sections
-    max_columns: 3
+    max_columns: 2
     sections:
-      - type: grid
-        column_span: 3
-        cards:
-          - { type: custom:fibbers-finance-title, page: past }
-          - type: custom:fibbers-month-strip
-          - type: custom:fibbers-month-summary
-          - { type: custom:fibbers-nav, hide_ha_tabs: true, tabs: *tabs }
-      - type: grid
-        column_span: 1
-        cards:
-          - type: custom:fibbers-standouts
       - type: grid
         column_span: 2
         cards:
-          - type: custom:fibbers-category-list
+          - { type: custom:fibbers-finance-title, page: past }
+          - type: custom:fibbers-period
+          - type: custom:fibbers-savings-growth
+          - type: custom:fibbers-category-trend
+          - { type: custom:fibbers-nav, hide_ha_tabs: true, tabs: *tabs }
   - title: Accounts
     path: accounts
     type: sections
-    max_columns: 3
+    max_columns: 2
     sections:
       - type: grid
-        column_span: 3
+        column_span: 2
         cards:
           - { type: custom:fibbers-finance-title, page: accounts }
           - type: custom:fibbers-accounts
+            variant: compact
             accounts: &accounts
               - { name: Joint, entity: sensor.examplebank_joint_balance }
               - { name: Sam, entity: sensor.examplebank_sam_balance }
               - { name: Robin, entity: sensor.examplebank_robin_balance }
           - { type: custom:fibbers-nav, hide_ha_tabs: true, tabs: *tabs }
+      # A phone: one list with three buttons.
       - type: grid
         column_span: 2
+        visibility:
+          - { condition: screen, media_query: "(max-width: 899px)" }
         cards:
-          - { type: custom:fibbers-transactions, accounts: *accounts }
-      - type: grid
-        column_span: 1
-        cards:
-          - type: custom:fibbers-questions
+          - { type: custom:fibbers-money-flow-list, flow: all }
+          - { type: custom:fibbers-questions, categories: false }
           - { type: custom:fibbers-bank-status, accounts: *accounts }
+      # A desktop: the lists beside each other.
+      - type: grid
+        visibility: &desktop
+          - { condition: screen, media_query: "(min-width: 900px)" }
+        cards:
+          - { type: custom:fibbers-money-flow-list, flow: in }
+          - { type: custom:fibbers-money-flow-list, flow: moved }
+          - { type: custom:fibbers-questions, categories: false }
+          - { type: custom:fibbers-bank-status, accounts: *accounts }
+      - type: grid
+        visibility: *desktop
+        cards:
+          - { type: custom:fibbers-money-flow-list, flow: out }
 ```
 
 ## Fibbers Bridge (optional)

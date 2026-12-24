@@ -85,6 +85,22 @@ export const cardTitle = (
     }
   </div>`;
 
+/** The heading of a card that is a page's main part, with a fact or an amount on the right. */
+export const bigHeading = (
+  text: string,
+  right: string | TemplateResult = "",
+): TemplateResult =>
+  html`<div
+    class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5"
+  >
+    <h2 class="m-0 text-[18px] font-bold leading-tight text-ink">${text}</h2>
+    ${
+      typeof right === "string" && right
+        ? html`<span class="text-[14px] text-ink2">${right}</span>`
+        : right
+    }
+  </div>`;
+
 /** The large heading of a card that says its news in it. */
 export const bigTitle = (text: string): TemplateResult =>
   html`<h2
@@ -186,6 +202,62 @@ export const monthStepper = (
     ${iconButton("open", t(hl, "money.summary.next"), next)}
   </div>`;
 
+// Never `disabled`: that would take the focus away at the last one.
+const periodArrow = (
+  hl: unknown,
+  name: IconName,
+  label: string,
+  onClick: (() => void) | null,
+): TemplateResult =>
+  html`<button
+    type="button"
+    aria-label=${t(hl, label)}
+    aria-disabled=${onClick ? "false" : "true"}
+    class="${cx(
+      "grid size-12 shrink-0 place-items-center rounded-[14px] border border-line",
+      onClick
+        ? cx("bg-card2 text-ink", pressable({ hover: "bright" }))
+        : "cursor-default bg-transparent text-line",
+    )}"
+    @click=${() => onClick?.()}
+  >
+    ${icon(name)}
+  </button>`;
+
+/** One pay period between two arrows: its dates and how long ago; null is the end. */
+export const periodStepper = (
+  hl: unknown,
+  {
+    dates,
+    which,
+    earlier,
+    later,
+  }: {
+    dates: string;
+    which: string;
+    earlier: (() => void) | null;
+    later: (() => void) | null;
+  },
+): TemplateResult =>
+  html`<div class="flex items-center gap-3">
+    ${periodArrow(hl, "back", "money.period.earlier", earlier)}
+    <div class="min-w-0 flex-1 text-center" aria-live="polite">
+      <h2
+        class="m-0 text-[18px] font-bold leading-tight text-ink @[340px]:text-[20px] @[720px]:text-[24px]"
+      >
+        ${dates}
+      </h2>
+      ${
+        which
+          ? html`<p class="m-0 mt-0.5 text-[14px] leading-5 text-ink2">
+              ${which}
+            </p>`
+          : ""
+      }
+    </div>
+    ${periodArrow(hl, "open", "money.period.later", later)}
+  </div>`;
+
 export interface Chip<T extends string> {
   value: T;
   label: string;
@@ -229,6 +301,26 @@ export const searchField = (
       type="search"
       class="h-11 w-full min-w-0 rounded-[12px] border border-muted bg-card2 px-3 text-[15px] text-ink placeholder:text-ink2"
       placeholder=${t(hl, "money.transactions.search_hint")}
+      .value=${value}
+      @input=${(e: Event) => onInput((e.target as HTMLInputElement).value)}
+    />
+  </label>`;
+
+/** The search field of the payments since payday, with its icon. */
+export const iconSearch = (
+  hl: unknown,
+  value: string,
+  onInput: (text: string) => void,
+): TemplateResult =>
+  html`<label class="relative block">
+    <span class="sr-only">${t(hl, "money.transactions.search")}</span>
+    <span class="pointer-events-none absolute left-3.5 top-[15px] text-ink2"
+      >${icon("search")}</span
+    >
+    <input
+      type="search"
+      class="h-12 w-full min-w-0 rounded-[14px] border border-muted bg-card pl-11 pr-3 text-[16px] text-ink placeholder:text-ink2"
+      placeholder=${t(hl, "money.flow_list.search")}
       .value=${value}
       @input=${(e: Event) => onInput((e.target as HTMLInputElement).value)}
     />
