@@ -237,7 +237,14 @@ export interface SpendingTableResult {
   total: SpendingLine;
   /** Salary and extra income per column. */
   income: SpendingLine;
-  savings: SpendingLine & { in: number[]; out: number[] };
+  /** The income and what was paid back (fibbers-bridge 0.16.0). */
+  came_in?: SpendingLine;
+  savings: SpendingLine & {
+    in: number[];
+    out: number[];
+    /** What was in savings at the end of each column (0.16.0). */
+    after?: (number | null)[];
+  };
   /** What was paid back per column. */
   reimbursed?: { values: number[] };
   /** Net into other savings pots per column. */
@@ -270,16 +277,59 @@ export interface TxItem {
   counterparty: string;
   description: string;
   note: string | null;
+  /** What the bank says about it, short; null when nothing is worth reading (0.16.0). */
+  detail?: string | null;
+  /** How it was paid, when the bank says so (0.16.0). */
+  method?: "card" | "debit" | "request" | "transfer" | null;
   category: string | null;
   category_label: string | null;
   category_source: "rule" | "override" | null;
   kind: TxKind;
+  /** Which income it is; null for any other kind (0.16.0). */
+  income?: "salary" | "allowance" | "extra" | null;
   transfer_account: string | null;
   account: string;
 }
 
 export interface TxPageResult {
   transactions: TxItem[];
+  has_more: boolean;
+}
+
+/** The three flows of the current accounts; every payment is in one. */
+export type Flow = "in" | "out" | "moved";
+
+export interface MoneyFlowRequest {
+  flow: Flow | "all";
+  /** 0 is the running pay period, -1 the one before, back to -12. */
+  period?: number;
+  limit?: number;
+  /** A date or a row's id: page back from there. */
+  before?: string;
+  /** A shop, a category, an account of a move or an amount. */
+  search?: string;
+}
+
+/** A payment, or a move between two accounts as one row. */
+export interface FlowItem extends TxItem {
+  flow: Flow;
+  /** The bridge asks which category this shop has. */
+  question: { id: string; name: string } | null;
+  /** Of a move, whose `amount` is always positive: between which accounts. */
+  from?: string | null;
+  to?: string | null;
+  /** Into or out of the savings that count. */
+  savings?: "in" | "out" | null;
+  /** How many small moves of one day this row is. */
+  count?: number;
+}
+
+export interface MoneyFlowResult {
+  /** The first day of the pay period. */
+  since: string;
+  /** Of the whole pay period, whatever is asked. */
+  totals: Record<Flow, number>;
+  transactions: FlowItem[];
   has_more: boolean;
 }
 
@@ -433,6 +483,7 @@ export interface BankCommands {
   categories: [object, CategoriesResult];
   days: [DaysRequest, DaysResult];
   spending_table: [SpendingTableRequest, SpendingTableResult];
+  money_flow: [MoneyFlowRequest, MoneyFlowResult];
   transactions: [TransactionsRequest, TxPageResult];
   savings_accounts: [object, SavingsAccountsResult];
   bank_preview: [PreviewRequest, PreviewResult];

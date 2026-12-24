@@ -568,7 +568,16 @@
       "savings": "Naar sparen",
       "free": "Vrij te besteden",
       "the_plan": "Plan",
-      "your_usual": "Normaal"
+      "your_usual": "Normaal",
+      "now": "Deze loonperiode",
+      "now_days": "Deze loonperiode, nog {count} dagen",
+      "now_days_one": "Deze loonperiode, nog {count} dag",
+      "last": "Vorige loonperiode",
+      "ago": "{count} loonperiodes geleden",
+      "ago_one": "1 loonperiode geleden",
+      "earlier": "Eerdere loonperiode",
+      "later": "Latere loonperiode",
+      "came_in": "Binnengekomen"
     },
     "usual": {
       "above": "meer dan normaal",
@@ -585,7 +594,8 @@
       "label": "{month}: {spent} uitgegeven, {usual}; {saved} naar sparen",
       "note": "↑ meer, ↓ minder dan normaal",
       "last_six": "Laatste zes maanden",
-      "usually": "normaal {amount}"
+      "usually": "normaal {amount}",
+      "last_six_period": "Laatste zes loonperiodes"
     },
     "summary": {
       "previous": "Vorige maand",
@@ -602,7 +612,8 @@
       "payments_one": "1 betaling",
       "unknown": "Deze categorie staat niet in het uitgavenoverzicht.",
       "title": "{amount} aan {category}",
-      "all": "Toon deze betalingen"
+      "all": "Toon deze betalingen",
+      "no_shops_period": "Geen betalingen in deze loonperiode."
     },
     "left": {
       "paid_back": "Terugbetaald",
@@ -614,7 +625,8 @@
       "none": "Geen inkomsten in deze maand.",
       "title": "{amount} kwam binnen",
       "all": "Toon alle {count} betalingen",
-      "all_one": "Toon 1 betaling"
+      "all_one": "Toon 1 betaling",
+      "none_period": "Er kwam niets binnen in deze loonperiode."
     },
     "standouts": {
       "title": "Vergeleken met normaal",
@@ -650,7 +662,14 @@
       "all": "{count} maanden",
       "all_one": "1 maand",
       "periods": "Periodes",
-      "title": "Uitgaven per maand"
+      "title": "Uitgaven per maand",
+      "title_period": "Uitgaven per loonperiode",
+      "six_period": "6 loonperiodes",
+      "all_period": "{count} loonperiodes",
+      "all_period_one": "1 loonperiode",
+      "months": "Maanden",
+      "choice_period": "Welke loonperiodes",
+      "caption_period": "Uitgaven per categorie per loonperiode, met de normale"
     },
     "categories": {
       "title": "Waar het heen ging",
@@ -852,6 +871,47 @@
     "savings_window": {
       "exact": "Om precies op het doel uit te komen",
       "exact_hint": "gemiddeld {amount} per dag"
+    },
+    "growth": {
+      "title": "Spaargeld",
+      "added": "{amount} {name}, gespaard, {from} tot en met {until}, daarna {after}",
+      "taken": "{amount} {name}, van het spaargeld gehaald, {from} tot en met {until}, daarna {after}"
+    },
+    "trend": {
+      "six": "laatste 6 loonperiodes",
+      "left": "nog {amount} van {usual}",
+      "over": "{amount} boven normaal",
+      "more": "{amount} meer",
+      "less": "{amount} minder",
+      "table": "Per loonperiode"
+    },
+    "flow_list": {
+      "in": "In",
+      "out": "Uit",
+      "moved": "Verplaatst",
+      "title_in": "Geld erbij",
+      "title_out": "Geld eraf",
+      "title_moved": "Verplaatst tussen rekeningen",
+      "since": "sinds {date}",
+      "since_title": "Sinds {date}",
+      "from_to": "{from} naar {to}",
+      "to_savings": "Naar spaargeld",
+      "from_savings": "Van spaargeld",
+      "times": "{count} keer",
+      "times_one": "1 keer",
+      "salary": "Salaris",
+      "extra": "Extra inkomsten",
+      "savings": "Spaargeld",
+      "card": "Pinbetaling",
+      "debit": "Incasso",
+      "request": "Betaalverzoek",
+      "bank_transfer": "Overboeking",
+      "change": "Categorie wijzigen",
+      "search": "Winkel, categorie of bedrag",
+      "none": "Niets gevonden.",
+      "empty": "Nog niets in deze loonperiode.",
+      "more": "Meer tonen",
+      "older": "Oudere betalingen"
     }
   }
 }
