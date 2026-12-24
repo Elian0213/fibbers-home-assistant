@@ -246,9 +246,24 @@ describe("the next moves", () => {
       "nonsense",
     ];
     expect(readMoves({ moves })).toEqual([
-      { date: "2031-03-07", amount: 350, to: "savings", account: "" },
-      { date: "2031-03-16", amount: 10, to: "account", account: "Joint" },
+      {
+        date: "2031-03-07",
+        amount: 350,
+        to: "savings",
+        account: "",
+        from: "",
+      },
+      {
+        date: "2031-03-16",
+        amount: 10,
+        to: "account",
+        account: "Joint",
+        from: "",
+      },
     ]);
+    expect(readMoves({ moves: [{ ...joint, from: "Buffer" }] })[0].from).toBe(
+      "Buffer",
+    );
     expect(readMoves({})).toEqual([]);
   });
 });

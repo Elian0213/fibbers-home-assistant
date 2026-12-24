@@ -10,8 +10,10 @@ export interface CalcLine {
   key: string;
   section: "in" | "out";
   person: string | null;
-  /** An allowance's key. */
+  /** An allowance's key, or what the account set aside is called. */
   name: string | null;
+  /** What that account is set aside for. */
+  purpose: "rent" | "fixed_costs" | null;
   amount: number;
   done: number;
   expected: number;
@@ -44,6 +46,8 @@ export interface Calculation {
 
 const day = (v: unknown): string | null => (isDay(v) ? v : null);
 
+const PURPOSES = ["rent", "fixed_costs"] as const;
+
 const num = (v: unknown): number => numOr(v, 0);
 
 function line(v: unknown): CalcLine | null {
@@ -54,6 +58,7 @@ function line(v: unknown): CalcLine | null {
     section: l.section === "out" ? "out" : "in",
     person: str(l.person) || null,
     name: str(l.name) || null,
+    purpose: PURPOSES.find((p) => p === l.for) ?? null,
     amount: num(l.amount),
     done: num(l.done),
     expected: num(l.expected),

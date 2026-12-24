@@ -348,7 +348,8 @@
         "spent": "Al uitgegeven",
         "unbooked": "Betaald, nog niet geboekt",
         "own_accounts": "Andere spaarpotjes",
-        "other": "Overig"
+        "other": "Overig",
+        "set_aside": "Apart gezet op {account}"
       },
       "detail": {
         "opening": "aan het begin van {date}",
@@ -382,7 +383,11 @@
       "days_until": "Dagen tot de betaaldag, {date}",
       "per_day_label": "Per dag",
       "range": "{from} tot en met {to}, {count} dagen",
-      "range_one": "{from}, 1 dag"
+      "range_one": "{from}, 1 dag",
+      "set_aside": {
+        "rent": "{amount} voor de huur",
+        "fixed_costs": "{amount} voor vaste lasten"
+      }
     },
     "why": {
       "title": "Waarom {amount} per dag?",
@@ -485,7 +490,9 @@
       "name": {
         "rent": "Huur",
         "bank_fees": "Bankkosten"
-      }
+      },
+      "ready": "staat klaar op {account}",
+      "ready_part": "{amount} staat klaar op {account}"
     },
     "steps": {
       "title": "Wat moeten we nu doen?",
@@ -825,7 +832,8 @@
       "savings": "Sparen",
       "for_bills": "voor lasten",
       "to": "naar",
-      "none": "Je hoeft nu niets over te zetten."
+      "none": "Je hoeft nu niets over te zetten.",
+      "from": "van {account}"
     },
     "pace": {
       "title": "Geef {amount} per dag uit",

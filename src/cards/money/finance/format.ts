@@ -21,6 +21,10 @@ const written = (hl: unknown, n: number, decimals: number): string => {
 /** "€1,235" / "−€93": whole euros, for the cards. */
 export const euros = (hl: unknown, n: number): string => written(hl, n, 0);
 
+/** "€845" or "€77.50": cents only when there are any, for an amount in a sentence. */
+export const plainEuros = (hl: unknown, n: number): string =>
+  written(hl, n, Number.isInteger(Math.round(n * 100) / 100) ? 0 : 2);
+
 /** "€12.34": with cents, for the windows. */
 export const exactEuros = (hl: unknown, n: number): string => written(hl, n, 2);
 

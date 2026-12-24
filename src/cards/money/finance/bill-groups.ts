@@ -6,7 +6,7 @@
 import { t } from "@shared/i18n";
 
 import { addDays, parseDay } from "../bank-format";
-import type { Bill, BillGroup } from "./day-budget";
+import type { Bill, BillGroup, Ready } from "./day-budget";
 
 /** One bill, or the bills of one group. */
 export interface BillRow {
@@ -54,6 +54,20 @@ export function groupBills(bills: Bill[], { sameDay = false } = {}): BillRow[] {
 /** "Rent" for the bills of a group, else the bill's own name. */
 export const billRowName = (hl: unknown, row: BillRow): string =>
   row.group ? t(hl, `money.bills.name.${row.group}`) : row.name;
+
+/**
+ * What is ready for a row in the account set aside, as the bridge has it: the
+ * bill's own, or its group's when the row is all of that group.
+ */
+export function readyFor({
+  parts,
+}: BillRow): (Ready & { account: string }) | null {
+  const found = parts.find((b) => b.setAside)?.setAside;
+  if (!found) return null;
+  const { account, own, group, groupCount } = found;
+  if (parts.length === 1) return { account, ...own };
+  return parts.length === groupCount ? { account, ...group } : null;
+}
 
 // ---- the sections of the bills window ---------------------------------------
 

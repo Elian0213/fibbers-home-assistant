@@ -215,6 +215,7 @@ describe("days and bills", () => {
     daysLate: 0,
     rent: false,
     group: null,
+    setAside: null,
   });
   const BILLS = [
     bill("Paid early", "paid", "2031-03-01"),

@@ -139,8 +139,10 @@ export interface NextMove {
   date: string;
   amount: number;
   to: "savings" | "account";
-  /** The account that runs short. */
+  /** The account it goes to; empty for savings. */
   account: string;
+  /** The account set aside for fixed costs it comes from; empty for any other. */
+  from: string;
 }
 
 function nextMove(v: unknown): NextMove | null {
@@ -152,6 +154,7 @@ function nextMove(v: unknown): NextMove | null {
     amount: num(m.amount),
     to: m.to,
     account: str(m.account),
+    from: str(m.from),
   };
 }
 

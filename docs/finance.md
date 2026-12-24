@@ -1,7 +1,8 @@
 # Finance
 
 Four pages, **Today**, **Plan**, **Past** and **Accounts**, with the household's
-money from [fibbers-bridge](https://github.com/Elian0213/fibbers-bridge) 0.14.
+money from [fibbers-bridge](https://github.com/Elian0213/fibbers-bridge) 0.14; what is set
+aside for fixed costs needs 0.15.
 The [README](../README.md#finance) has the YAML of each page.
 
 A page shows numbers: short titles, amounts and bars. Every amount, day, bill and
@@ -43,7 +44,7 @@ the date, the days to the goal, or when the bank was last read. `page`: `today`,
 | --- | --- | --- |
 | `fibbers-today` | A ring with what is left of today's budget and what is paid but not booked yet, or else up to which day the payments are in, the days to payday, and another salary expected before it. Amber under 60% of a usual day, red when over. | Why this amount; Calculate a spend; "Check the salary" its `tap_action` |
 | `fibbers-insights` | How far the spending since payday is over or under the plan, the days that kept to it, what goes well and what to watch | The window behind each line; the questions open its `tap_action` |
-| `fibbers-week` | The budget of the next seven days against a usual day, with the income, bills, savings and holidays on each. The arrows, or a swipe on a phone, go back seven days at a time to what was spent, next to the plan per day of that pay period: green within it, red over it, grey when no plan was kept, striped while the bank isn't done with the day. | What a day holds; of a past day its payments |
+| `fibbers-week` | The budget of the next seven days against a usual day (a day above three usual ones is cut off, with a break), with the income, bills, savings and holidays on each. The arrows, or a swipe on a phone, go back seven days at a time to what was spent, next to the plan per day of that pay period: green within it, red over it, grey when no plan was kept, striped while the bank isn't done with the day. | What a day holds; of a past day its payments |
 | `fibbers-money-flow` | What is available until payday, in fixed costs, savings and free to spend | The fixed costs, the amount to save, why this amount |
 | `fibbers-goal` | What is saved and the goal. With `variant: full`, where the pace since payday ends and what a day may cost at most. | Savings in and out; with `variant: compact` its `tap_action` |
 
@@ -55,7 +56,7 @@ the page, but can be added to it.
 | Card | Shows | Opens |
 | --- | --- | --- |
 | `fibbers-savings-circle` | The goal as a circle: what is saved, and a slice for each transfer until it is full, with its date. The same transfers as a list, with what is saved after each. | The middle: savings in and out; the next transfer: the amount to save this period |
-| `fibbers-move-next` | What to move next: to savings, or in amber to an account that can't pay its fixed costs until payday | |
+| `fibbers-move-next` | What to move next: to savings, back from the account set aside for fixed costs, or in amber to an account that can't pay them until payday | |
 | `fibbers-day-pace` | What to spend a day, and where the savings end on the goal date with that, as you spend now and as usual. A full circle is the goal, amber is what you'd be short. | |
 | `fibbers-plan-links` | | Savings in and out; the fixed costs; what is still coming in |
 
@@ -72,6 +73,16 @@ These are not on the page, but can be added to it:
 | `fibbers-what-if` | Where the savings end for another daily amount, from the pace since payday on, with marks for the goal, the pace and a usual day. `per_day`: amounts of your own, without marks. | |
 | `fibbers-bills` | The next five fixed costs. Those that belong together, such as rent in two parts, are one row. | All of them |
 | `fibbers-income` | Every salary and allowance still to come | What came in |
+
+### Set aside for fixed costs
+
+A savings account can be set aside for the rent or for all fixed costs, in the bridge: **Fibbers
+Bridge → Household → Savings account**. What is in it pays those costs, so moving the money
+there doesn't change what a day can cost.
+
+- `fibbers-move-next` says when to move it back, in blue: the money is ready.
+- *Why this amount?* has a line for it, also when that comes to 0.
+- The fixed costs window says of each cost what is ready for it.
 
 ### Past
 

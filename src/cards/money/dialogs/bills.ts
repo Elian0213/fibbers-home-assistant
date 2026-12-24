@@ -12,6 +12,7 @@ import {
   billRowName,
   billSections,
   nextWeek,
+  readyFor,
   type BillRow,
   type BillSection,
 } from "../finance/bill-groups";
@@ -25,7 +26,7 @@ import {
   type DayBudget,
 } from "../finance/day-budget";
 import { DialogBody, type DialogBodyConfig } from "../finance/dialog-body";
-import { date, day, exactEuros } from "../finance/format";
+import { date, day, exactEuros, plainEuros } from "../finance/format";
 import { chips, row, rowSection, sectionNote, subLine } from "../finance/parts";
 
 export interface BillsDialogConfig extends DialogBodyConfig {
@@ -138,7 +139,10 @@ export class FibbersFinanceBills extends DialogBody<BillsDialogConfig> {
             count,
           });
     return html`${row(billRowName(hl, r), exactEuros(hl, r.total), {
-      sub: r.parts[0].status === "paid" ? `\u2713 ${when}` : when,
+      sub:
+        r.parts[0].status === "paid"
+          ? `\u2713 ${when}`
+          : this._withReady(when, r),
       end: open ? "fold" : "unfold",
       onTap: () => {
         this._unfolded = { ...this._unfolded, [key]: !open };
@@ -155,9 +159,34 @@ export class FibbersFinanceBills extends DialogBody<BillsDialogConfig> {
 
   private _bill(b: Bill, today: string): TemplateResult {
     return row(b.name, exactEuros(this.hass, b.amount), {
-      sub: this._standing(b, today),
+      sub: this._withReady(this._standing(b, today), {
+        name: b.name,
+        group: null,
+        start: b.date,
+        end: b.date,
+        total: b.amount,
+        parts: [b],
+      }),
       end: "none",
     });
+  }
+
+  // "Fri 7 Mar, ready in Buffer": what the account set aside has for it.
+  private _withReady(
+    standing: string | TemplateResult,
+    r: BillRow,
+  ): string | TemplateResult {
+    const ready = readyFor(r);
+    if (!ready) return standing;
+    const text = t(
+      this.hass,
+      `money.bills.${ready.all ? "ready" : "ready_part"}`,
+      {
+        account: ready.account,
+        amount: plainEuros(this.hass, ready.amount),
+      },
+    );
+    return html`${standing}, <span class="text-blueink">${text}</span>`;
   }
 
   // Where a bill stands, in colour only when it asks for attention.

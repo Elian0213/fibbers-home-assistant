@@ -3,6 +3,22 @@
 All notable changes to this project are documented here. This project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [2.9.0] — 2026-12-24
+
+What is set aside for fixed costs, and a week that stays readable. The first needs
+fibbers-bridge 0.15.0; with 0.14.0 everything looks as it did.
+
+### Added
+
+- **A savings account set aside for the rent or all fixed costs** shows where it matters:
+  `fibbers-move-next` says when to move the money back and from where, "Why this amount?" has
+  a line for it, and the fixed costs window says what is ready for each cost.
+
+### Fixed
+
+- One expensive day in `fibbers-week` no longer pushes the line of a usual day down onto the
+  amounts. The scale stops at three usual days; a day above that has a small break.
+
 ## [2.8.0] — 2026-12-23
 
 A new Plan page: what to move, when, and what to spend a day. Needs fibbers-bridge 0.14.0:

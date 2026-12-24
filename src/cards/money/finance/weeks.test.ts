@@ -7,6 +7,7 @@ import {
   dayState,
   isOldest,
   rangeText,
+  scaleOf,
   swipeStep,
   weekRange,
   weekTitle,
@@ -117,4 +118,35 @@ test("a swipe is far enough, and more sideways than up or down", () => {
   expect(swipeStep(60, 60)).toBe(0);
   expect(swipeStep(-70, -200)).toBe(0);
   expect(swipeStep(0, 0)).toBe(0);
+});
+
+describe("the scale", () => {
+  const cuts = (amounts: number[], usual: number | null) => {
+    const { top, cut } = scaleOf(amounts, usual);
+    return { top, cut: amounts.filter(cut) };
+  };
+
+  test("one expensive day stops at three usual days", () => {
+    expect(cuts([310, 155, 70, 95, 0, 8, 25], 60)).toEqual({
+      top: 180,
+      cut: [310],
+    });
+  });
+
+  test("exactly three usual days is not cut off, a cent more is", () => {
+    expect(cuts([180, 20], 60)).toEqual({ top: 180, cut: [] });
+    expect(cuts([180.01, 20], 60)).toEqual({ top: 180, cut: [180.01] });
+  });
+
+  test("a small usual day cuts off every day above it", () => {
+    expect(cuts([40, 16, 15, 3], 5)).toEqual({ top: 15, cut: [40, 16] });
+    expect(cuts([0, 0], 0.1)).toEqual({ top: 1, cut: [] });
+  });
+
+  test("nothing changes below the limit, or without a usual day", () => {
+    expect(cuts([140, 29], 90)).toEqual({ top: 140, cut: [] });
+    expect(cuts([20, 29], 90)).toEqual({ top: 90, cut: [] });
+    expect(cuts([310, 8], null)).toEqual({ top: 310, cut: [] });
+    expect(cuts([0, -5], null)).toEqual({ top: 1, cut: [] });
+  });
 });

@@ -1,6 +1,6 @@
 import { expect, waitFor } from "storybook/test";
 
-import { dayBudget, householdHass } from "../../src/household.js";
+import { dayBudget, householdHass, setAside } from "../../src/household.js";
 import { deepAll, deepText, fits, press, shows } from "../../src/shows.js";
 import { story } from "../../src/story.js";
 
@@ -157,3 +157,48 @@ export const WindowHundred = story(WINDOW, {
   hass: withBills(hundred),
   play: shows("Bill 1 ", "Bill 100"),
 });
+
+// ---- ready in the account set aside for the rent -----------------------------
+
+// The text is read with a space before what has its own colour.
+
+const ready = (name, text, width = 360) =>
+  story(WINDOW, {
+    hass: householdHass(setAside(name)),
+    width,
+    sheet: true,
+    play: fits(...text),
+  });
+
+/** The rent is ready, together and per part. */
+export const Ready = ready("all", [
+  "Rent Fri 7 Mar, in 2 parts , ready in Buffer €845.00",
+  "Landlord Co Fri 7 Mar, Joint , ready in Buffer €422.50",
+]);
+
+/** A part of it: the first part is, of the second only some. */
+export const ReadyPart = ready(
+  "part",
+  [
+    "Rent Fri 7 Mar, in 2 parts , €500 ready in Buffer €845.00",
+    "Landlord Co Fri 7 Mar, Joint , ready in Buffer €422.50",
+    "Landlord Co Fri 7 Mar, Joint , €77.50 ready in Buffer €422.50",
+  ],
+  320,
+);
+
+export const ReadyMore = ready("more", ["2 parts , ready in Buffer"]);
+
+export const ReadyDutch = {
+  ...ready(
+    "part",
+    ["€ 500 staat klaar op Buffer", "staat klaar op Buffer"],
+    320,
+  ),
+  globals: { language: "nl" },
+};
+
+export const ReadyLight = {
+  ...ready("part", ["€500 ready in Buffer"]),
+  globals: { theme: "light" },
+};

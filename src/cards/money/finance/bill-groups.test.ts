@@ -1,6 +1,12 @@
 import { describe, expect, test } from "bun:test";
 
-import { billRowName, billSections, groupBills, nextWeek } from "./bill-groups";
+import {
+  billRowName,
+  billSections,
+  groupBills,
+  nextWeek,
+  readyFor,
+} from "./bill-groups";
 import type { Bill } from "./day-budget";
 
 const bill = (name: string, date: string, rest: Partial<Bill> = {}): Bill => ({
@@ -13,6 +19,7 @@ const bill = (name: string, date: string, rest: Partial<Bill> = {}): Bill => ({
   daysLate: 0,
   rent: false,
   group: null,
+  setAside: null,
   ...rest,
 });
 
@@ -20,6 +27,42 @@ const rent = (date: string, rest: Partial<Bill> = {}) =>
   bill("Landlord Co", date, { group: "rent", amount: 422.5, ...rest });
 const fee = (date: string) =>
   bill("Example Bank", date, { group: "bank_fees", amount: 3 });
+
+describe("what is ready for a row", () => {
+  const ready = (amount: number, all: boolean) => ({
+    account: "Buffer",
+    own: { amount, all },
+    group: { amount: 500, all: false },
+    groupCount: 2,
+  });
+  const [first, second] = [ready(422.5, true), ready(77.5, false)].map((s) =>
+    rent("2031-03-07", { setAside: s }),
+  );
+
+  test("the group's own amount, when the row is all of it", () => {
+    const [row] = groupBills([first, second]);
+    expect(readyFor(row)).toEqual({
+      account: "Buffer",
+      amount: 500,
+      all: false,
+    });
+  });
+
+  test("of one bill its own", () => {
+    const [row] = groupBills([second]);
+    expect(readyFor(row)).toEqual({
+      account: "Buffer",
+      amount: 77.5,
+      all: false,
+    });
+  });
+
+  test("nothing when it isn't set aside, or the group is more than the row", () => {
+    expect(readyFor(groupBills([rent("2031-03-07")])[0])).toBeNull();
+    const [row] = groupBills([first, second, rent("2031-03-07")]);
+    expect(readyFor(row)).toBeNull();
+  });
+});
 
 describe("groupBills", () => {
   test("one row per group, in the place of its first bill", () => {

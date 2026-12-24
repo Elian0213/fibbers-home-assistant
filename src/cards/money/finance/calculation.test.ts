@@ -51,6 +51,24 @@ describe("readCalculation", () => {
     expect(c.parts[0]).toMatchObject({ days: 18, perDay: 83.33, income: null });
   });
 
+  test("the account set aside has its name and what it is for", () => {
+    const row = {
+      key: "set_aside",
+      section: "out",
+      name: "Buffer",
+      for: "rent",
+      amount: 0,
+      done: -845,
+      expected: 845,
+    };
+    const c = readCalculation({ ...CALC, lines: [row] })!;
+    expect(sumLines(c, "out")).toMatchObject([
+      { name: "Buffer", purpose: "rent", amount: 0, done: -845, expected: 845 },
+    ]);
+    const other = readCalculation({ ...CALC, lines: [{ ...row, for: "fun" }] });
+    expect(other?.lines[0].purpose).toBeNull();
+  });
+
   test("null without it, or with a part missing", () => {
     expect(readCalculation(undefined)).toBeNull();
     expect(readCalculation(null)).toBeNull();

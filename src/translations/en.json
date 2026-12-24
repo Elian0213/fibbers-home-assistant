@@ -348,7 +348,8 @@
         "spent": "Already spent",
         "unbooked": "Paid, not booked yet",
         "own_accounts": "Other savings pots",
-        "other": "Other"
+        "other": "Other",
+        "set_aside": "Set aside in {account}"
       },
       "detail": {
         "opening": "at the start of {date}",
@@ -382,7 +383,11 @@
       "days_until": "Days until payday, {date}",
       "per_day_label": "Per day",
       "range": "{from} to {to}, {count} days",
-      "range_one": "{from}, 1 day"
+      "range_one": "{from}, 1 day",
+      "set_aside": {
+        "rent": "{amount} for the rent",
+        "fixed_costs": "{amount} for fixed costs"
+      }
     },
     "why": {
       "title": "Why {amount} a day?",
@@ -485,7 +490,9 @@
       "name": {
         "rent": "Rent",
         "bank_fees": "Bank fees"
-      }
+      },
+      "ready": "ready in {account}",
+      "ready_part": "{amount} ready in {account}"
     },
     "steps": {
       "title": "What should we do next?",
@@ -825,7 +832,8 @@
       "savings": "Savings",
       "for_bills": "for bills",
       "to": "to",
-      "none": "Nothing to move right now."
+      "none": "Nothing to move right now.",
+      "from": "from {account}"
     },
     "pace": {
       "title": "Spend {amount} a day",

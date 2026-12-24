@@ -28,6 +28,27 @@ export function weekRange(today: string, back: number): DayRange {
   return { start, end: addDays(start, WEEK - 1) };
 }
 
+/** What the highest amount can be, in usual days, before it is cut off. */
+const MOST_USUAL = 3;
+
+/** How amounts are drawn: `top` fills a column or a bar, more than that is cut off. */
+export interface Scale {
+  top: number;
+  cut: (amount: number) => boolean;
+}
+
+/**
+ * The scale of seven amounts next to a usual day. One very high amount would push the line of
+ * the usual day down to the amounts, so the scale stops at three usual days.
+ */
+export function scaleOf(amounts: number[], usual: number | null): Scale {
+  const highest = Math.max(1, usual ?? 0, ...amounts);
+  const top = usual
+    ? Math.max(1, Math.min(highest, MOST_USUAL * usual))
+    : highest;
+  return { top, cut: (amount) => amount > top };
+}
+
 /** The seven days of a range. */
 export const daysOf = ({ start }: DayRange): string[] =>
   Array.from({ length: WEEK }, (_, i) => addDays(start, i));

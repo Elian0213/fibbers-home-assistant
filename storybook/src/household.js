@@ -475,6 +475,92 @@ const savings = [
   },
 ];
 
+// ---- money set aside for the rent ------------------------------------------
+
+/** What Buffer has, what it covers and what a day gets, as the bridge says it. */
+const SET_ASIDE = {
+  all: { moved: 845, covered: 845, perDay: 42.05, parts: [422.5, 422.5] },
+  part: { moved: 500, covered: 500, perDay: 42.05, parts: [422.5, 77.5] },
+  more: { moved: 1000, covered: 845, perDay: 33.44, parts: [422.5, 422.5] },
+};
+
+const toJoint = (date, amount, from) => ({
+  date,
+  amount,
+  to: "account",
+  account: "Joint",
+  from,
+  entity: "sensor.examplebank_joint_balance",
+});
+
+/**
+ * The two sensors with money for the rent in a savings account set aside for
+ * it: `all` of the rent, a `part`, or `more` than the rent.
+ */
+export function setAside(name) {
+  const { moved, covered, perDay, parts } = SET_ASIDE[name];
+  const [state, attrs] = dayBudget({
+    budget: perDay,
+    week: Array(7).fill(perDay),
+    sum: { parts: [{ ...EVEN[0], per_day: perDay }] },
+  });
+  const { calculation: sum } = attrs;
+  const change = covered - moved;
+  const lines = [...sum.lines];
+  lines.splice(lines.findIndex((l) => l.key === "fixed_costs") + 1, 0, {
+    ...line("set_aside", "out", -moved, covered, {
+      name: "Buffer",
+      done_on: "2031-02-27",
+      expected_on: "2031-03-07",
+    }),
+    for: "rent",
+  });
+  const group = { group_amount: covered, group_all: covered === data.rent };
+  let part = 0;
+  const due = attrs.fixed_costs_due.map((b) => {
+    if (!b.rent) return { ...b, set_aside: null };
+    const amount = parts[part];
+    part += 1;
+    return {
+      ...b,
+      set_aside: {
+        account: "Buffer",
+        amount,
+        all: amount === b.amount,
+        ...group,
+        group_count: 2,
+      },
+    };
+  });
+  const [toSave, short, ...later] = NEXT_MOVES;
+  const back = toJoint("2031-03-06", covered, "Buffer");
+  return {
+    "sensor.household_day_budget": [
+      state,
+      {
+        ...attrs,
+        fixed_costs_due: due,
+        calculation: {
+          ...sum,
+          lines,
+          total_out: cents(sum.total_out + change),
+          remaining: cents(sum.remaining + change),
+        },
+      },
+    ],
+    "sensor.household_savings": [
+      savings[0],
+      {
+        ...savings[1],
+        moves:
+          name === "more"
+            ? [back, toJoint("2031-03-06", 160, null), toSave, later[0]]
+            : [back, toSave, short, later[0]],
+      },
+    ],
+  };
+}
+
 /** The last sync of one of the two connections to Example Bank. */
 export const sync = (person, used, minutes, error = null) => [
   minutesAgo(minutes),

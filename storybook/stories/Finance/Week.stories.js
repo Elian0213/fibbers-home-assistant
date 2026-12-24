@@ -619,3 +619,76 @@ export const PastDayNoAdmin = story(
     },
   },
 );
+
+// ---- a day that goes past the scale -----------------------------------------
+
+/** The last seven days with these amounts, and what a day usually costs. */
+const spentIn = (amounts, usual) => {
+  const [state, attrs] = dayBudget();
+  const own = Object.fromEntries(
+    amounts.map((amount, i) => {
+      const date = `2031-0${i < 5 ? 2 : 3}-${String(i < 5 ? 24 + i : i - 4).padStart(2, "0")}`;
+      return [date, pastDay(date, { Groceries: amount }, { budget: 60.17 })];
+    }),
+  );
+  return householdHass(
+    { [ID]: [state, { ...attrs, usual_per_day: usual }] },
+    { send: answering({ days: pastDays(own) }) },
+  );
+};
+
+const shown = (canvas, selector) =>
+  deepAll(canvas, selector).filter((el) => {
+    const { width, height } = el.getBoundingClientRect();
+    return width && height && getComputedStyle(el).visibility === "visible";
+  });
+
+/** The line of a usual day is above every amount, and `cut` days are cut off. */
+const lineIsClear =
+  (cut) =>
+  async ({ canvasElement }) => {
+    await waitFor(() => {
+      expect(heading(canvasElement)).toContain("spent");
+      expect(shown(canvasElement, "[data-cut]")).toHaveLength(cut);
+    });
+    const bottoms = shown(canvasElement, "[data-usual]").map(
+      (el) => el.getBoundingClientRect().bottom,
+    );
+    const tops = shown(canvasElement, "[data-amount]").map((el) => {
+      const text = document.createRange();
+      text.selectNodeContents(el);
+      return text.getBoundingClientRect().top;
+    });
+    if (bottoms.length)
+      expect(Math.max(...bottoms)).toBeLessThan(Math.min(...tops));
+  };
+
+const EXPENSIVE = [310, 155, 70, 95, 0, 8, 25];
+const expensive = (width, amounts = EXPENSIVE, usual = 60, cut = 1) =>
+  at(1, { hass: spentIn(amounts, usual), width }, lineIsClear(cut));
+
+/** One expensive day: cut off at three usual days, so the line stays clear. */
+export const ExpensiveDay = expensive(360);
+export const ExpensiveDayNarrow = expensive(320);
+export const ExpensiveDayPhone = expensive(390);
+/** On a desktop: the bar has the same break at its end. */
+export const ExpensiveDayWide = expensive(1100);
+export const ExpensiveDayLight = {
+  ...expensive(360),
+  globals: { theme: "light" },
+};
+
+/** Exactly three usual days fits, a cent more doesn't. */
+export const ThreeUsualDays = expensive(
+  360,
+  [180, 20, 0, 60, 8, 25, 31],
+  60,
+  0,
+);
+export const JustOver = expensive(360, [180.01, 20, 0, 60, 8, 25, 31]);
+
+/** A small usual day: every day far above it is cut off. */
+export const SmallUsualDay = expensive(320, [40, 16, 15, 3, 0, 22, 9], 5, 3);
+
+/** Nobody knows what is usual: the highest day fills the scale. */
+export const ExpensiveWithoutUsual = expensive(360, EXPENSIVE, null, 0);

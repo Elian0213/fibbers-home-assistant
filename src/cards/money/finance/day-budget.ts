@@ -71,6 +71,21 @@ export type BillGroup = (typeof BILL_GROUPS)[number];
 
 export type BillStatus = "paid" | "open" | "late";
 
+/** An amount that is ready, and whether that is all of the bill. */
+export interface Ready {
+  amount: number;
+  all: boolean;
+}
+
+/** What the account set aside for fixed costs has for a bill. */
+export interface SetAside {
+  account: string;
+  own: Ready;
+  /** For the unpaid bills of its group together, and how many those are. */
+  group: Ready;
+  groupCount: number;
+}
+
 export interface Bill {
   name: string;
   owner: string | null;
@@ -83,6 +98,8 @@ export interface Bill {
   rent: boolean;
   /** Bills shown as one; null for one on its own. */
   group: BillGroup | null;
+  /** What is ready for it in the account set aside; null when nothing is. */
+  setAside: SetAside | null;
 }
 
 export interface BillTotals {
@@ -243,6 +260,17 @@ function income(v: unknown): Income | null {
 
 const STATUSES: BillStatus[] = ["paid", "open", "late"];
 
+function setAside(v: unknown): SetAside | null {
+  const s = obj(v);
+  if (!s || !str(s.account)) return null;
+  return {
+    account: str(s.account),
+    own: { amount: num(s.amount), all: s.all === true },
+    group: { amount: num(s.group_amount), all: s.group_all === true },
+    groupCount: num(s.group_count),
+  };
+}
+
 function bill(v: unknown): Bill | null {
   const b = obj(v);
   if (!b || !str(b.name) || !isDay(b.due_date)) return null;
@@ -257,6 +285,7 @@ function bill(v: unknown): Bill | null {
     daysLate: num(b.days_late),
     rent: b.rent === true,
     group: BILL_GROUPS.find((g) => g === b.group) ?? null,
+    setAside: setAside(b.set_aside),
   };
 }
 
