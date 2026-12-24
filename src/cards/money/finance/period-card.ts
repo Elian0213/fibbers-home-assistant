@@ -5,21 +5,14 @@
  * ================================================================== */
 import { t } from "@shared/i18n";
 
-import type { SpendingTableResult } from "../bank-api";
-import { daysBetween } from "../bank-format";
-import { readDayBudget } from "./day-budget";
 import type { DialogSpec } from "./dialog";
 import { openFinanceDialog } from "./dialog-body";
-import { dateRange, exactEuros, monthLong } from "./format";
+import { exactEuros } from "./format";
 import { MonthSelection } from "./month";
 import { PastCard } from "./past-card";
-import { periodsAgo, type UnpaidCost } from "./pay-periods";
+import { periodsAgo } from "./pay-periods";
+import { DAY_BUDGET, lastDay, periodDates, whichPeriod } from "./period-names";
 import type { Basis, SpendingMonth } from "./spending";
-
-const DAY_BUDGET = "sensor.household_day_budget";
-
-/** The bridge's category for rent (fibbers-bridge finance/rules.py, HOUSING_CATEGORY). */
-const HOUSING = "wonen";
 
 /** Base of the cards that show one pay period. */
 export abstract class PeriodCard extends PastCard {
@@ -45,51 +38,36 @@ export abstract class PeriodCard extends PastCard {
     return picked >= 0 ? picked : months.length - 1;
   }
 
-  private get _budget() {
-    return readDayBudget(this.hass?.states[DAY_BUDGET]?.attributes ?? {});
-  }
-
   /** The last day; of the running period the one before payday. */
   protected lastDay(m: SpendingMonth): string {
-    const period = m.partial ? this._budget?.period : null;
-    return period?.start === m.start && period.end > m.end ? period.end : m.end;
+    return lastDay(this.hass, m);
   }
 
   /** "21 Feb – 20 Mar", or "February 2031" for a month. */
   protected datesOf(m: SpendingMonth, months: SpendingMonth[]): string {
-    if (this.basis() === "month") return monthLong(this.hass, m.key);
-    // The table ends today.
-    const thisYear = months[months.length - 1].end.slice(0, 4);
-    return dateRange(this.hass, m.start, this.lastDay(m), thisYear);
+    return periodDates(this.hass, this.basis(), m, months);
   }
 
-  /** "This pay period, 18 days to payday", "Last pay period" or "7 pay periods ago". */
+  /** "This pay period, 18 days to payday" and so on. */
   protected whichPeriod(
     months: SpendingMonth[],
     index: number,
     short = false,
   ): string {
-    const hl = this.hass;
-    if (this.basis() === "month") return "";
-    const ago = periodsAgo(months, index);
-    if (ago === 1) return t(hl, "money.period.last");
-    if (ago > 1) return t(hl, "money.period.ago", { count: ago });
-    const budget = this._budget;
-    const payday = budget?.calculation?.payday.date;
-    const count = payday ? daysBetween(budget.today.date, payday) : 0;
-    return !short && count > 0
-      ? t(hl, "money.period.now_days", { count })
-      : t(hl, "money.period.now");
+    return whichPeriod(this.hass, this.basis(), months, index, short);
   }
 
-  /** The rent while it isn't paid, with its first day. */
-  protected unpaid(): UnpaidCost[] {
-    const open = (this._budget?.bills ?? [])
-      .filter((b) => b.group === "rent" && b.status !== "paid")
-      .sort((a, b) => a.date.localeCompare(b.date));
-    if (!open.length) return [];
-    const amount = open.reduce((sum, b) => sum + b.amount, 0);
-    return [{ category: HOUSING, amount, date: open[0].date }];
+  /** What the windows need: the days, and which pay period it is (0 the running one). */
+  protected periodParams(
+    m: SpendingMonth,
+    months: SpendingMonth[],
+  ): NonNullable<DialogSpec["params"]> {
+    return {
+      ...this.monthParams(m),
+      ...(this.basis() === "period"
+        ? { period: -periodsAgo(months, months.indexOf(m)) }
+        : {}),
+    };
   }
 
   /** Every payment of the period, or only what was spent. */
@@ -102,7 +80,7 @@ export abstract class PeriodCard extends PastCard {
     openFinanceDialog(this, "payments", {
       title,
       subtitle: this.under(months, months.indexOf(m)),
-      params: { start: m.start, end: m.end, ...more },
+      params: { ...this.periodParams(m, months), ...more },
     });
   }
 
@@ -121,8 +99,3 @@ export abstract class PeriodCard extends PastCard {
     return `${t(this.hass, name)}: ${exactEuros(this.hass, amount)}`;
   }
 }
-
-/** What came in, also from a bridge that doesn't add it up itself. */
-export const cameIn = (table: SpendingTableResult, i: number): number =>
-  table.came_in?.values[i] ??
-  (table.income.values[i] ?? 0) + (table.reimbursed?.values[i] ?? 0);

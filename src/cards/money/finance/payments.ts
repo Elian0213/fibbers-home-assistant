@@ -77,8 +77,10 @@ export const newestFirst = (lists: TxItem[][]): TxItem[] => [
 ];
 
 /** A newest-first list per day. */
-export function byDay(txs: TxItem[]): { date: string; payments: TxItem[] }[] {
-  const days = new Map<string, TxItem[]>();
+export function byDay<T extends TxItem>(
+  txs: T[],
+): { date: string; payments: T[] }[] {
+  const days = new Map<string, T[]>();
   txs.forEach((tx) => days.set(tx.date, [...(days.get(tx.date) ?? []), tx]));
   return [...days].map(([date, payments]) => ({ date, payments }));
 }

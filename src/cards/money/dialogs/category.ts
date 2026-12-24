@@ -9,8 +9,9 @@ import { customElement } from "lit/decorators.js";
 
 import { t } from "@shared/i18n";
 
+import type { SpendingTableResult } from "../bank-api";
 import { DialogBody, type DialogBodyConfig } from "../finance/dialog-body";
-import { monthBars } from "../finance/figures";
+import { monthBars, periodBars } from "../finance/figures";
 import { exactEuros } from "../finance/format";
 import {
   actionButton,
@@ -20,11 +21,14 @@ import {
   sectionState,
 } from "../finance/parts";
 import { lastSix } from "../finance/past-card";
+import { againstUsual } from "../finance/pay-periods";
+import { sixPeriods } from "../finance/period-names";
 import {
   categoryMonths,
   readMonths,
   spendingRequest,
   type Basis,
+  type CategoryMonth,
 } from "../finance/spending";
 import { BridgeQuery } from "../finance/store";
 
@@ -35,6 +39,8 @@ export interface CategoryDialogConfig extends DialogBodyConfig {
   end: string;
   basis?: Basis;
   count?: number;
+  /** Which pay period of the Past page this is: 0 the running one, -1 the one before. */
+  period?: number;
 }
 
 const SHOPS = 10;
@@ -82,12 +88,37 @@ export class FibbersFinanceCategory extends DialogBody<CategoryDialogConfig> {
         "",
         this._shopRows(),
       )}
-      ${monthBars(
-        hl,
-        values[0].average,
-        lastSix(hl, basis, readMonths(table), start, (i) => values[i]),
-      )}`;
+      ${
+        this.config.period == null
+          ? monthBars(
+              hl,
+              values[0].average,
+              lastSix(hl, basis, readMonths(table), start, (i) => values[i]),
+            )
+          : this._periods(table, values)
+      }`;
     });
+  }
+
+  private _periods(
+    table: SpendingTableResult,
+    values: CategoryMonth[],
+  ): TemplateResult {
+    const months = readMonths(table);
+    return periodBars(
+      this.hass,
+      values[0].average || null,
+      sixPeriods(this.hass, months, this.config.start, (i) => {
+        const against = againstUsual({
+          ...values[i],
+          partial: months[i].partial,
+        });
+        return {
+          value: values[i].value,
+          over: against?.is === "over" || against?.is === "more",
+        };
+      }),
+    );
   }
 
   /** The payments themselves, for who may see them. */
@@ -111,7 +142,12 @@ export class FibbersFinanceCategory extends DialogBody<CategoryDialogConfig> {
     const { value, error } = this._shops;
     if (!value) return sectionState(hl, error);
     if (!value.rows.length)
-      return sectionNote(t(hl, "money.category.no_shops"));
+      return sectionNote(
+        t(
+          hl,
+          `money.category.no_shops${this.config.period == null ? "" : "_period"}`,
+        ),
+      );
     return value.rows.map((r) =>
       row(r.key.shop ?? "", exactEuros(hl, r.total), {
         sub: t(hl, "money.category.payments", { count: r.count }),

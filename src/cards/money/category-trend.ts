@@ -11,41 +11,19 @@ import { t } from "@shared/i18n";
 import { cx, pressable } from "@shared/variants";
 
 import { openFinanceDialog } from "./finance/dialog-body";
-import { date, euros, exactEuros } from "./finance/format";
+import { euros, exactEuros } from "./finance/format";
 import { icon } from "./finance/icons";
 import { categoryName, midSentence } from "./finance/labels";
 import { actionButton, bigHeading, sectionNote } from "./finance/parts";
 import type { PastCardConfig, PastView } from "./finance/past-card";
-import { trendRows, type Against, type TrendRow } from "./finance/pay-periods";
+import { againstText, againstTone } from "./finance/against";
+import { trendRows, type TrendRow } from "./finance/pay-periods";
 import { PeriodCard } from "./finance/period-card";
+import { unpaidRent } from "./finance/period-names";
 import type { SpendingMonth } from "./finance/spending";
 
 // The largest few; a button shows the rest in place.
 const SHOWN = 8;
-
-/** "€57 left of €428", "€45 more" or "as usual"; empty without a usual amount. */
-export function againstText(hl: unknown, against: Against | null): string {
-  if (!against) return "";
-  if (against.is === "usual") return t(hl, "money.diff.short_usual");
-  const amount = euros(hl, against.amount);
-  if (against.is === "left")
-    return t(hl, "money.trend.left", {
-      amount,
-      usual: euros(hl, against.usual),
-    });
-  if (against.is === "due")
-    return t(hl, "money.spend.saving", {
-      amount,
-      date: date(hl, against.date),
-    });
-  return t(hl, `money.trend.${against.is}`, { amount });
-}
-
-/** Red for more than usual, green for less. */
-export function againstTone(against: Against | null): string {
-  if (against?.is === "over" || against?.is === "more") return "text-red";
-  return against?.is === "less" ? "text-accent" : "text-ink2";
-}
 
 /** The categories of one pay period, each with its last six. */
 @customElement("fibbers-category-trend")
@@ -63,7 +41,7 @@ export class FibbersCategoryTrend extends PeriodCard {
   protected past({ table, months, index }: PastView): TemplateResult {
     const hl = this.hass;
     const m = months[index];
-    const rows = trendRows(table, index, this.unpaid());
+    const rows = trendRows(table, index, unpaidRent(this.hass));
     const shown = this._all ? rows : rows.slice(0, SHOWN);
     const month = this.basis() === "month";
     return html`${bigHeading(
@@ -73,7 +51,7 @@ export class FibbersCategoryTrend extends PeriodCard {
       ${
         shown.length
           ? html`<ul
-              class="m-0 grid list-none grid-cols-1 p-0 @[900px]:grid-flow-col @[900px]:grid-cols-2 @[900px]:grid-rows-[repeat(var(--rows),auto)] @[900px]:gap-x-14"
+              class="m-0 grid list-none grid-cols-1 p-0 @[900px]:grid-flow-col @[900px]:grid-cols-2 @[900px]:grid-rows-[repeat(var(--rows),auto)] @[900px]:gap-x-8 @[1300px]:gap-x-14"
               style="--rows: ${Math.ceil(shown.length / 2)}"
             >
               ${shown.map((row) => this._row(row, m, months))}
@@ -96,7 +74,7 @@ export class FibbersCategoryTrend extends PeriodCard {
         }
         ${actionButton(
           t(hl, month ? "money.categories.table" : "money.trend.table"),
-          () => this._openTable(m),
+          () => this._openTable(m, months),
           "min-h-12! flex-1 px-2",
         )}
         ${actionButton(
@@ -108,12 +86,12 @@ export class FibbersCategoryTrend extends PeriodCard {
       </div>`;
   }
 
-  private _openTable(m: SpendingMonth): void {
+  private _openTable(m: SpendingMonth, months: SpendingMonth[]): void {
     const month = this.basis() === "month";
     openFinanceDialog(this, "month-table", {
       title: t(this.hass, `money.table.${month ? "title" : "title_period"}`),
       wide: true,
-      params: { basis: this.basis(), count: this.config.count, month: m.key },
+      params: { ...this.periodParams(m, months), month: m.key },
     });
   }
 
@@ -134,7 +112,7 @@ export class FibbersCategoryTrend extends PeriodCard {
       subtitle: [which, againstText(hl, row.against)]
         .filter(Boolean)
         .join(", "),
-      params: { ...this.monthParams(m), category: row.key },
+      params: { ...this.periodParams(m, months), category: row.key },
     });
   }
 
@@ -152,7 +130,8 @@ export class FibbersCategoryTrend extends PeriodCard {
         class="${cx(
           "grid min-h-[70px] w-full grid-cols-[36px_minmax(0,1fr)_40px_minmax(52px,auto)] items-center gap-2 border-0 bg-transparent p-0 text-left text-ink",
           "@[370px]:grid-cols-[44px_minmax(0,1fr)_69px_minmax(58px,auto)] @[370px]:gap-3",
-          "@[900px]:min-h-[72px] @[900px]:grid-cols-[44px_minmax(0,1fr)_172px_minmax(80px,auto)_18px] @[900px]:gap-4",
+          "@[900px]:min-h-[72px] @[900px]:grid-cols-[44px_minmax(0,1fr)_92px_minmax(70px,auto)_18px]",
+          "@[1300px]:grid-cols-[44px_minmax(0,1fr)_172px_minmax(80px,auto)_18px] @[1300px]:gap-4",
           pressable({ hover: "bright" }),
         )}"
         @click=${() => this._open(row, m, months)}
@@ -183,13 +162,13 @@ export class FibbersCategoryTrend extends PeriodCard {
           }
         </span>
         <span
-          class="flex h-9 items-end gap-0.5 @[370px]:gap-[3px] @[900px]:h-11 @[900px]:gap-2"
+          class="flex h-9 items-end gap-0.5 @[370px]:gap-[3px] @[900px]:h-11 @[900px]:gap-1 @[1300px]:gap-2"
           aria-hidden="true"
           >${row.bars.map(
             (value, i) =>
               html`<span
                 class="${cx(
-                  "block min-h-[2px] w-[5px] rounded-[3px] @[370px]:w-[9px] @[900px]:w-[22px]",
+                  "block min-h-[2px] w-[5px] rounded-[3px] @[370px]:w-[9px] @[900px]:w-3 @[1300px]:w-[22px]",
                   this._fill(row, i),
                 )}"
                 style="height: ${(100 * Math.max(0, value)) / top}%"

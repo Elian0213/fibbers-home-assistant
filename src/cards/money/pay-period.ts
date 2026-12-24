@@ -12,9 +12,10 @@ import { cx, pressable } from "@shared/variants";
 import type { SpendingTableResult } from "./bank-api";
 import { openFinanceDialog } from "./finance/dialog-body";
 import { euros, exactEuros } from "./finance/format";
-import { icon, type IconName } from "./finance/icons";
+import { periodStepper } from "./finance/parts";
 import type { PastCardConfig, PastView } from "./finance/past-card";
-import { cameIn, PeriodCard } from "./finance/period-card";
+import { cameIn } from "./finance/pay-periods";
+import { PeriodCard } from "./finance/period-card";
 import { savingsDialog } from "./finance/savings";
 import type { SpendingMonth } from "./finance/spending";
 
@@ -33,19 +34,12 @@ export class FibbersPayPeriod extends PeriodCard {
   protected past({ table, months, index }: PastView): TemplateResult {
     const hl = this.hass;
     const m = months[index];
-    const which = this.whichPeriod(months, index);
-    return html`<div class="flex items-center gap-3">
-        ${this._arrow("back", "money.period.earlier", months[index - 1])}
-        <div class="min-w-0 flex-1 text-center" aria-live="polite">
-          <h2
-            class="m-0 text-[18px] font-bold leading-tight text-ink @[340px]:text-[20px] @[720px]:text-[24px]"
-          >
-            ${this.datesOf(m, months)}
-          </h2>
-          ${which ? html`<p class="m-0 mt-0.5 text-[14px] leading-5 text-ink2">${which}</p>` : ""}
-        </div>
-        ${this._arrow("open", "money.period.later", months[index + 1])}
-      </div>
+    return html`${periodStepper(hl, {
+        dates: this.datesOf(m, months),
+        which: this.whichPeriod(months, index),
+        earlier: this._show(months[index - 1]),
+        later: this._show(months[index + 1]),
+      })}
       <ul class="m-0 grid list-none grid-cols-3 p-0">
         ${this._amount(
           t(hl, "money.period.came_in"),
@@ -63,32 +57,14 @@ export class FibbersPayPeriod extends PeriodCard {
         ${this._amount(
           t(hl, "money.summary.saved"),
           m.saved,
-          () => openFinanceDialog(this, "savings", savingsDialog(hl)),
+          () => this._openSaved(m, months, index),
           m.saved < 0 ? "text-red" : "text-blueink",
         )}
       </ul>`;
   }
 
-  // Never `disabled`: that would take the focus away at the last one.
-  private _arrow(
-    name: IconName,
-    label: string,
-    to: SpendingMonth | undefined,
-  ): TemplateResult {
-    return html`<button
-      type="button"
-      aria-label=${t(this.hass, label)}
-      aria-disabled=${to ? "false" : "true"}
-      class="${cx(
-        "grid size-12 shrink-0 place-items-center rounded-[14px] border border-line",
-        to
-          ? cx("bg-card2 text-ink", pressable({ hover: "bright" }))
-          : "cursor-default bg-transparent text-line",
-      )}"
-      @click=${() => to && this.month.select(to.key)}
-    >
-      ${icon(name)}
-    </button>`;
+  private _show(m: SpendingMonth | undefined): (() => void) | null {
+    return m ? () => this.month.select(m.key) : null;
   }
 
   private _amount(
@@ -121,6 +97,19 @@ export class FibbersPayPeriod extends PeriodCard {
     </li>`;
   }
 
+  private _openSaved(
+    m: SpendingMonth,
+    months: SpendingMonth[],
+    index: number,
+  ): void {
+    const { params } = savingsDialog(this.hass);
+    openFinanceDialog(this, "savings", {
+      title: this.amountTitle("money.summary.saved", m.saved),
+      subtitle: this.under(months, index),
+      params: { ...params, start: m.start, end: m.end },
+    });
+  }
+
   private _openCameIn(
     table: SpendingTableResult,
     months: SpendingMonth[],
@@ -132,7 +121,7 @@ export class FibbersPayPeriod extends PeriodCard {
         amount: exactEuros(hl, cameIn(table, index)),
       }),
       subtitle: this.under(months, index),
-      params: this.monthParams(months[index]),
+      params: this.periodParams(months[index], months),
     });
   }
 }

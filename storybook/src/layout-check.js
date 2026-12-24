@@ -122,7 +122,10 @@ function unevenly(cards) {
 
 /** A play function: passes when no card on the page has a fault. */
 export async function tidy({ canvasElement }) {
-  const cards = deepAll(canvasElement, ".section > *");
+  // The sections for the other kind of screen don't show.
+  const cards = deepAll(canvasElement, ".section > *").filter(
+    (card) => card.getClientRects().length,
+  );
   await waitFor(() => {
     cards.forEach((card) =>
       expect(card.shadowRoot.querySelector("[aria-busy=true]")).toBeNull(),

@@ -1,6 +1,12 @@
 import { expect, waitFor } from "storybook/test";
 
-import { DAYS, dayBudget, householdHass } from "../../src/household.js";
+import {
+  DAYS,
+  dayBudget,
+  householdHass,
+  QUESTIONS,
+} from "../../src/household.js";
+import { pastHass } from "../../src/past-household.js";
 import {
   closeDialog,
   deepAll,
@@ -347,6 +353,48 @@ export const OpensQuestions = {
       const { top } = heading.getBoundingClientRect();
       expect(top).toBeGreaterThanOrEqual(0);
       expect(top).toBeLessThan(window.innerHeight);
+    });
+  }),
+};
+
+/**
+ * With only shops without a category left, it goes on to the first "Pick a
+ * category" of the money list. A view can have a second questions card that
+ * doesn't show.
+ */
+export const OpensFirstPick = {
+  render: () => {
+    const page = document.createElement("div");
+    const hass = pastHass(
+      undefined,
+      {},
+      {
+        questions: () => ({
+          questions: QUESTIONS.filter((q) => q.kind === "category"),
+        }),
+      },
+    );
+    const questions = { type: "custom:fibbers-questions", categories: false };
+    const hidden = document.createElement("div");
+    hidden.style.display = "none";
+    hidden.append(renderCard(questions, hass));
+    page.append(
+      renderCard(INSIGHTS, hass),
+      hidden,
+      renderCard({ type: "custom:fibbers-money-flow-list" }, hass),
+      renderCard(questions, hass),
+    );
+    return page;
+  },
+  ...inEnglish(async ({ canvasElement }) => {
+    const { pathname, search } = window.location;
+    await press(canvasElement, "Questions to answer");
+    window.history.replaceState(null, "", pathname + search);
+    const list = canvasElement.querySelector("fibbers-money-flow-list");
+    await waitFor(() => {
+      const [pick] = deepAll(list, "[data-pick]");
+      expect(pick).toBeTruthy();
+      expect(list.shadowRoot.activeElement).toBe(pick);
     });
   }),
 };

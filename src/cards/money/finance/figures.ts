@@ -166,6 +166,82 @@ function monthBar(
   </div>`;
 }
 
+/** One pay period in a row of bars. */
+export interface PeriodBar {
+  label: string;
+  value: number;
+  /** Above usual: red, with an arrow. */
+  over: boolean;
+  shown: boolean;
+}
+
+// Amounts longer than this don't fit beside each other on a phone.
+const FULL_CHARS = 7;
+
+function periodBar(p: PeriodBar, text: string, top: number): TemplateResult {
+  return html`<li
+    class="${cx(
+      "flex min-w-0 flex-col items-center gap-1.5 rounded-[14px] border px-0.5 py-2 text-ink",
+      p.shown ? "border-blue bg-bluebg" : "border-transparent",
+    )}"
+    aria-current=${p.shown ? "true" : nothing}
+  >
+    <span
+      class="whitespace-nowrap text-[12px] font-semibold tabular-nums @[340px]:text-[13px]"
+      >${text}</span
+    >
+    <span class="flex h-[96px] w-1/2 max-w-[28px] items-end" aria-hidden="true">
+      <span
+        class="${cx("block w-full rounded-md", p.over ? "bg-red" : "bg-muted")}"
+        style="height: ${Math.max(2, (BAR_PX * p.value) / top)}px"
+      ></span>
+    </span>
+    <span
+      class="${cx(
+        "whitespace-nowrap text-[13px]",
+        p.shown ? "font-semibold text-ink" : "text-ink2",
+      )}"
+      >${p.label}</span
+    >
+  </li>`;
+}
+
+/** Six pay periods as bars, the one of the window marked. */
+export function periodBars(
+  hl: unknown,
+  usual: number | null,
+  bars: PeriodBar[],
+): TemplateResult {
+  const top = Math.max(1, ...bars.map((b) => b.value));
+  const arrow = (b: PeriodBar): string => usualArrow(b.over ? "above" : null);
+  const full = bars.map((b) => `${arrow(b)}${euros(hl, b.value)}`);
+  const short = full.some((text) => text.length > FULL_CHARS);
+  return html`<section class="grid grid-cols-1">
+    <div class="flex items-baseline justify-between gap-3">
+      ${sectionTitle(t(hl, "money.strip.last_six_period"))}
+      ${
+        usual == null
+          ? ""
+          : html`<span class="text-[14px] text-ink2"
+              >${t(hl, "money.strip.usually", { amount: euros(hl, usual) })}</span
+            >`
+      }
+    </div>
+    <ol
+      class="m-0 grid list-none gap-1 p-0 pt-2"
+      style="grid-template-columns: repeat(${bars.length}, minmax(0, 1fr))"
+    >
+      ${bars.map((b, i) =>
+        periodBar(
+          b,
+          short ? `${arrow(b)}${compact(hl, b.value)}` : full[i],
+          top,
+        ),
+      )}
+    </ol>
+  </section>`;
+}
+
 /** The last months as bars, next to the usual month. */
 export function monthBars(
   hl: unknown,

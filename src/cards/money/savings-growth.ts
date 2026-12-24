@@ -17,6 +17,7 @@ import {
   shortEuros,
   signedEuros,
 } from "./finance/format";
+import { textWidth } from "./finance/measure";
 import { bigHeading } from "./finance/parts";
 import type { PastCardConfig, PastView } from "./finance/past-card";
 import {
@@ -38,8 +39,6 @@ const WIDE_PX = 720;
 // Room between an amount and the border of its bar, both sides together.
 const MARGIN = 4;
 
-const canvas = document.createElement("canvas").getContext("2d");
-
 /** How much was saved, period by period. */
 @customElement("fibbers-savings-growth")
 export class FibbersSavingsGrowth extends PeriodCard {
@@ -48,7 +47,9 @@ export class FibbersSavingsGrowth extends PeriodCard {
   @state() private _form: AmountForm = { size: 13, short: false };
 
   // Another width can make room for the full amounts, or take it.
-  private _resized = new ResizeObserver(() => this._fit());
+  private _resized = new ResizeObserver(() =>
+    requestAnimationFrame(() => this._fit()),
+  );
 
   connectedCallback(): void {
     super.connectedCallback();
@@ -69,16 +70,12 @@ export class FibbersSavingsGrowth extends PeriodCard {
     const bars = [...(this.shadowRoot?.querySelectorAll("ol button") ?? [])]
       .filter((b): b is HTMLElement => b instanceof HTMLElement)
       .filter((b) => b.clientWidth);
-    if (!bars.length || !canvas) return;
-    const { fontFamily } = getComputedStyle(bars[0]);
+    if (!bars.length) return;
     const form = amountForm(
       bars.map((b) => b.dataset.amount ?? ""),
       bars[0].clientWidth - MARGIN,
       this.clientWidth >= WIDE_PX ? 16 : 13,
-      (text, size) => {
-        canvas.font = `700 ${size}px ${fontFamily}`;
-        return canvas.measureText(text).width;
-      },
+      (text, size) => textWidth(this, text, size),
     );
     if (form.size !== this._form.size || form.short !== this._form.short)
       this._form = form;

@@ -20,9 +20,17 @@ const goTo = (page) => ({
 const HALF = { grid_options: { columns: 12 } };
 
 /** The pages that don't have three columns. */
-const COLUMNS = { plan: 2, past: 2 };
+const COLUMNS = { plan: 2, past: 2, accounts: 2 };
 
-/** Per page its sections: `[column span, cards]`. */
+/** The pages with the household of the pay periods. */
+const BY_PERIOD = ["past", "accounts"];
+
+const ASIDE = [
+  card("questions", { categories: false }),
+  card("bank-status", { accounts: ACCOUNTS }),
+];
+
+/** Per page its sections: `[column span, cards, only on a phone or a desktop]`. */
 export const PAGES = {
   today: [
     [3, [title("today")]],
@@ -66,9 +74,24 @@ export const PAGES = {
     ],
   ],
   accounts: [
-    [3, [title("accounts"), card("accounts", { accounts: ACCOUNTS })]],
-    [2, [card("transactions", { accounts: ACCOUNTS })]],
-    [1, [card("questions"), card("bank-status", { accounts: ACCOUNTS })]],
+    [
+      2,
+      [
+        title("accounts"),
+        card("accounts", { variant: "compact", accounts: ACCOUNTS }),
+      ],
+    ],
+    [2, [card("money-flow-list", { flow: "all" }), ...ASIDE], "phone"],
+    [
+      1,
+      [
+        card("money-flow-list", { flow: "in" }),
+        card("money-flow-list", { flow: "moved" }),
+        ...ASIDE,
+      ],
+      "desktop",
+    ],
+    [1, [card("money-flow-list", { flow: "out" })], "desktop"],
   ],
 };
 
@@ -97,9 +120,12 @@ export const NAV = card("nav", {
 /** One page, ready to show; `extra` are sections below it. */
 export function renderPage(
   name,
-  { hass = name === "past" ? pastHass() : householdHass(), extra = [] } = {},
+  {
+    hass = BY_PERIOD.includes(name) ? pastHass() : householdHass(),
+    extra = [],
+  } = {},
 ) {
-  const sections = [...PAGES[name], ...extra].map(([span, cards]) => {
+  const sections = [...PAGES[name], ...extra].map(([span, cards, only]) => {
     const section = element(
       "div",
       "section",
@@ -110,6 +136,7 @@ export function renderPage(
       }),
     );
     section.style.setProperty("--span", span);
+    if (only) section.classList.add(`only-${only}`);
     return section;
   });
   // Home Assistant's shell: the cards sit in the shadow root of hui-root.

@@ -513,16 +513,23 @@ export function errorText(e: unknown): string {
   return String(e);
 }
 
-/** Whether a failed call was refused because the user is not an admin. */
-export const isUnauthorized = (e: unknown): boolean => {
+const hasCode = (e: unknown, code: string): boolean => {
   const cause = e instanceof Error ? e.cause : e;
   return (
     !!cause &&
     typeof cause === "object" &&
     "code" in cause &&
-    cause.code === "unauthorized"
+    cause.code === code
   );
 };
+
+/** Whether a failed call was refused because the user is not an admin. */
+export const isUnauthorized = (e: unknown): boolean =>
+  hasCode(e, "unauthorized");
+
+/** Whether an older bridge doesn't know the command. */
+export const isUnknownCommand = (e: unknown): boolean =>
+  hasCode(e, "unknown_command");
 
 /** Run one bank command; rejects with a readable, translated Error. */
 export async function bankCall<C extends BankCommand>(

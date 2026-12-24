@@ -101,15 +101,185 @@ function periodTable({ periods: count = 13 }) {
   };
 }
 
-/** The table, or `change(table)` of it. */
-export const pastAnswers = (change = (table) => table) => ({
+// ---- the payments ----------------------------------------------------------
+
+const KEYS = Object.fromEntries(
+  Object.entries(CATEGORIES).map(([label, [key]]) => [label, key]),
+);
+const KIOSK = { id: "shop-kiosk", name: "Corner Kiosk" };
+
+/** The pictures have the company's full name. */
+const TITLES = { Northwind: "Northwind Ltd" };
+
+/** One row of `money_flow`. */
+const flowItem = (flow, row, i) => {
+  const title = TITLES[row.title] ?? row.title ?? row.to;
+  const out = flow === "out";
+  return {
+    id: `${flow}-${i}`,
+    flow,
+    date: row.date,
+    time: row.time,
+    booked: row.date,
+    amount: row.amount,
+    currency: "EUR",
+    title,
+    counterparty: title,
+    description:
+      row.method === "card"
+        ? `${title} ELMSIDE NLD`
+        : row.text.replace(/NL00TEST0*(\d{4})/g, "NL..$1"),
+    note: null,
+    detail: row.detail,
+    method: row.method,
+    category: out ? KEYS[row.category] : null,
+    category_label: out ? row.category : null,
+    category_source: out ? "rule" : null,
+    kind: { in: "income", out: "expense", moved: "transfer" }[flow],
+    income: row.income ?? null,
+    transfer_account: row.to ?? null,
+    account: row.account ?? row.from,
+    question: title === KIOSK.name ? KIOSK : null,
+    ...(flow === "moved"
+      ? {
+          from: row.from,
+          to: row.to,
+          savings: row.to === "Trip pot" ? "in" : null,
+          count: 1,
+        }
+      : {}),
+  };
+};
+
+const ROWS = Object.entries(data.money_flow.rows).flatMap(([flow, rows]) =>
+  rows.map((row, i) => flowItem(flow, row, i)),
+);
+
+const ACCOUNT_FIELDS = ["from", "to", "title"];
+const accountsNamed = (row) =>
+  Object.fromEntries(
+    Object.entries(row).map(([key, value]) => [
+      key,
+      ACCOUNT_FIELDS.includes(key) && value === "Joint"
+        ? named({ account: value }).account
+        : value,
+    ]),
+  );
+
+const newest = (a, b) =>
+  `${b.date} ${b.time ?? ""}`.localeCompare(`${a.date} ${a.time ?? ""}`);
+
+/** An earlier period: what the table says, as one payment each. */
+const earlierRows = (p) => [
+  flowItem(
+    "in",
+    {
+      date: p.start,
+      time: null,
+      title: "Northwind",
+      text: "",
+      detail: "Salary",
+      method: null,
+      account: "Robin",
+      amount: p.came_in,
+      income: "salary",
+    },
+    p.start,
+  ),
+  ...p.categories.map((c, i) =>
+    flowItem(
+      "out",
+      {
+        date: p.end,
+        time: "17:42",
+        title: c.category === "Rent" ? "Landlord Co" : "Fresh Corner",
+        text: "",
+        detail: null,
+        method: "card",
+        account: "Joint",
+        amount: -c.amount,
+        category: c.category,
+      },
+      `${p.start}-${i}`,
+    ),
+  ),
+];
+
+/** `money_flow` of these rows, or of `change(rows)`. */
+export const moneyFlow =
+  (change = (rows) => rows) =>
+  ({ flow, period = 0, limit = 50, before, search = "" }) => {
+    const about = PERIODS[LAST + period];
+    const all = (period ? earlierRows(about) : change(ROWS)).toSorted(newest);
+    const q = search.toLowerCase().replace(",", ".");
+    const found = all.filter(
+      (r) =>
+        (flow === "all" || r.flow === flow) &&
+        [r.title, r.category_label ?? "", Math.abs(r.amount).toFixed(2)].some(
+          (text) => text.toLowerCase().includes(q),
+        ),
+    );
+    const from = before ? found.findIndex((r) => r.id === before) + 1 : 0;
+    const total = (name) =>
+      cents(
+        all
+          .filter((r) => r.flow === name)
+          .reduce((sum, r) => sum + r.amount, 0),
+      );
+    return {
+      since: about.start,
+      totals: { in: total("in"), out: total("out"), moved: total("moved") },
+      transactions: named(found.slice(from, from + limit)).map(accountsNamed),
+      has_more: found.length > from + limit,
+    };
+  };
+
+/** What this household's bridge answers; `change` makes another table. */
+export const pastAnswers = (change = (table) => table, more = {}) => ({
   spending_table: (q, usual) =>
     q.periods ? named(change(periodTable(q))) : usual,
+  money_flow: moneyFlow(),
+  categories: () => ({
+    categories: Object.entries(CATEGORIES).map(
+      ([label, [key, icon]], order) => ({
+        key,
+        label: named({ label }).label,
+        icon: `solar:${icon}-bold-duotone`,
+        order,
+        builtin: true,
+      }),
+    ),
+  }),
+  // The shops of a category since payday.
+  bank_query: ({ categories = [], range }, usual) => {
+    if (range?.start !== PERIODS[LAST].start) return usual;
+    const shops = new Map();
+    ROWS.filter((r) => categories.includes(r.category)).forEach((r) => {
+      const shop = shops.get(r.title) ?? { total: 0, count: 0 };
+      shops.set(r.title, {
+        key: { shop: r.title },
+        total: cents(shop.total - r.amount),
+        count: shop.count + 1,
+      });
+    });
+    const rows = [...shops.values()].sort((a, b) => b.total - a.total);
+    return {
+      range,
+      total: cents(rows.reduce((sum, r) => sum + r.total, 0)),
+      count: rows.length,
+      rows,
+    };
+  },
+  ...more,
 });
 
 /** A hass with this household; `change` makes another table of it. */
-export const pastHass = (change, patch = {}) =>
+export const pastHass = (change, patch = {}, more = {}) =>
   householdHass(
     { "sensor.household_day_budget": dayBudget(), ...patch },
-    { send: answering(pastAnswers(change)) },
+    { send: answering(pastAnswers(change, more)) },
   );
+
+/** A hass whose `money_flow` has other rows. */
+export const flowHass = (change, more = {}) =>
+  pastHass(undefined, {}, { money_flow: moneyFlow(change), ...more });

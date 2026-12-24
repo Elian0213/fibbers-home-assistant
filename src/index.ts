@@ -37,6 +37,7 @@ import { FibbersCategoryTrend } from "./cards/money/category-trend";
 import { FibbersGoal } from "./cards/money/goal";
 import { FibbersIncome } from "./cards/money/income";
 import { FibbersMoneyFlow } from "./cards/money/money-flow";
+import { FibbersMoneyFlowList } from "./cards/money/money-flow-list";
 import { FibbersMonthStrip } from "./cards/money/month-strip";
 import { FibbersMonthSummary } from "./cards/money/month-summary";
 import { FibbersMoveNext } from "./cards/money/move-next";
@@ -434,6 +435,12 @@ const CARDS: CardEntry[] = [
     FibbersQuestions,
     "Fibbers Questions",
     "Shops without a category, and accounts that may be your own. For an admin. Needs Fibbers Bridge.",
+  ],
+  [
+    "fibbers-money-flow-list",
+    FibbersMoneyFlowList,
+    "Fibbers Money Flow List",
+    "What came in, went out and was moved between accounts since payday.",
   ],
   [
     "fibbers-transactions",

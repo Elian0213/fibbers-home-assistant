@@ -17,7 +17,16 @@ hui-sections-view {
   gap: var(--ha-section-grid-row-gap, 8px);
   min-width: 0;
 }
+.only-desktop {
+  display: none;
+}
 @media (min-width: 900px) {
+  .only-phone {
+    display: none;
+  }
+  .only-desktop {
+    display: grid;
+  }
   hui-sections-view {
     max-width: 1564px;
     margin: 0 auto;

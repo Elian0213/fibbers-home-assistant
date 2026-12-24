@@ -201,3 +201,8 @@ export const barLabels = (
 /** 0 for the running pay period, 1 for the one before it. */
 export const periodsAgo = (periods: SpendingMonth[], index: number): number =>
   periods.length - 1 - index;
+
+/** What came in, also from a bridge that doesn't add it up itself. */
+export const cameIn = (table: SpendingTableResult, i: number): number =>
+  table.came_in?.values[i] ??
+  (table.income.values[i] ?? 0) + (table.reimbursed?.values[i] ?? 0);

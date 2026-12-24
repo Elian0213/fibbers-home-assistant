@@ -86,8 +86,23 @@ there doesn't change what a day can cost.
 
 ### Past
 
-A month picked in the strip, or with the arrows, moves every Past card with the same
-`group`.
+One pay period, for the whole page: the arrows or a tap on a bar show another one on every card
+with the same `group`. Every visit opens on the running one.
+
+| Card | Shows | Opens |
+| --- | --- | --- |
+| `fibbers-period` | The pay period: its dates, what came in, was spent and was saved. What came in has what was paid back in it. | Who it came from; its payments; what was moved to and from savings |
+| `fibbers-savings-growth` | The savings after each pay period, with what was added or taken out: six on a phone, twelve on a wide card | |
+| `fibbers-category-trend` | Each category, largest first, next to usual and with six pay periods as bars | The category; every pay period in a table; all payments |
+
+| Key | Default | |
+| --- | --- | --- |
+| `basis` | `period` | `month`: calendar months instead of pay periods |
+| `count` | `13` | pay periods asked for, 1–13 |
+| `group` | `period` | cards with the same group show the same pay period |
+
+These show calendar months. They are not on the page, but can be added to it. A month picked in
+the strip, or with the arrows, moves every one with the same `group`.
 
 | Card | Shows | Opens |
 | --- | --- | --- |
@@ -111,12 +126,19 @@ bridge.
 
 | Card | Shows | Opens |
 | --- | --- | --- |
-| `fibbers-accounts` | The balances and the savings. `savings`: its sensor, or `false`. | The payments of an account; savings in and out |
+| `fibbers-accounts` | The balances and the savings. `savings`: its sensor, or `false`. `variant: compact`: small tiles in one row, or two per row when a name doesn't fit or there are more than four. | The payments of an account; savings in and out |
+| `fibbers-money-flow-list` | The payments since payday. `flow`: `in`, `out` or `moved` is one list with its total, `all` (default) has the three totals as buttons. A tap opens a row in place; the search is on `all` and `out`. A move between two accounts is one row. | A payment's category; at the end older payments |
 | `fibbers-transactions` | The latest payments, per account or kind, with a search field. On top what is paid but not booked yet, per account. `limit`: rows, 1–25. | A payment's category; all payments |
-| `fibbers-questions` | What only you know: whose an account is, whether a payment is a salary or a one-off, and what a shop sells (admin only). `count`: 1–5. | The payments behind a question |
+| `fibbers-questions` | What only you know: whose an account is, whether a payment is a salary or a one-off, and what a shop sells (admin only). `count`: 1–5. `categories: false` leaves out what a shop sells, as `fibbers-money-flow-list` asks that. | The payments behind a question |
 | `fibbers-bank-status` | When each bank was last read, the reads used today, and a button to read it now | |
 
+The view has a section for phones and two for desktops, with a `screen` condition on the section.
+On the cards instead it leaves half the page empty just below 900 px, where Home Assistant has
+two columns already.
+
 ## The windows
+
+From the Past page the windows show the same pay period as the page.
 
 | Window | |
 | --- | --- |

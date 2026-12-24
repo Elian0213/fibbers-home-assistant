@@ -13,10 +13,19 @@ import type { SpendingLine, SpendingTableResult } from "../bank-api";
 import { DialogBody, type DialogBodyConfig } from "../finance/dialog-body";
 import { usualArrow } from "../finance/figures";
 import { euros, exactEuros } from "../finance/format";
+import { againstText, againstTone } from "../finance/against";
 import { categoryName } from "../finance/labels";
+import { trendRows } from "../finance/pay-periods";
+import {
+  periodDates,
+  periodLabels,
+  unpaidRent,
+  whichPeriod,
+} from "../finance/period-names";
 import {
   chips,
   monthStepper,
+  periodStepper,
   row,
   sectionNote,
   subLine,
@@ -42,10 +51,12 @@ export interface MonthTableConfig extends DialogBodyConfig {
   count?: number;
   /** The month to start on, a column's key. */
   month?: string;
+  /** Set when the Past page shows pay periods: then so does this window. */
+  period?: number;
 }
 
 /** Which columns the table shows. */
-type Columns = "six" | "all" | "periods";
+type Columns = "six" | "all" | "periods" | "months";
 
 const SIX = 6;
 
@@ -70,13 +81,7 @@ export class FibbersFinanceMonthTable extends DialogBody<MonthTableConfig> {
 
   private _table = new BridgeQuery(this, () =>
     this.config
-      ? [
-          "spending_table",
-          spendingRequest(
-            this._columns() === "periods" ? "period" : "month",
-            this.config.count,
-          ),
-        ]
+      ? ["spending_table", spendingRequest(this._basis, this.config.count)]
       : null,
   );
 
@@ -95,7 +100,20 @@ export class FibbersFinanceMonthTable extends DialogBody<MonthTableConfig> {
     return [];
   }
 
+  private get _ofPeriod(): boolean {
+    return this.config?.period != null;
+  }
+
+  // On a phone there are no chips: it steps through what the page shows.
+  private get _basis(): Basis {
+    const columns = this._columns();
+    if (this._ofPeriod)
+      return columns === "months" && this._wide.matches ? "month" : "period";
+    return columns === "periods" ? "period" : "month";
+  }
+
   private _columns(): Columns {
+    if (this._ofPeriod) return this._picked ?? "all";
     return this._picked ?? (this.config.basis === "period" ? "periods" : "all");
   }
 
@@ -130,6 +148,7 @@ export class FibbersFinanceMonthTable extends DialogBody<MonthTableConfig> {
         : null;
     const name = columnName(hl, table.basis, months[i]);
     const categories = categoriesIn(table, i);
+    if (this._ofPeriod) return this._periodView(table, months, i, show);
     return html`${monthStepper(
       hl,
       name,
@@ -140,6 +159,38 @@ export class FibbersFinanceMonthTable extends DialogBody<MonthTableConfig> {
       categories.length
         ? html`<div>${categories.map((c) => this._category(c))}</div>`
         : sectionNote(t(hl, "money.categories.none"))
+    }`;
+  }
+
+  /** One pay period, as on the page: what is left of usual, and the rent to come. */
+  private _periodView(
+    table: SpendingTableResult,
+    months: SpendingMonth[],
+    i: number,
+    show: (m?: SpendingMonth) => (() => void) | null,
+  ): TemplateResult {
+    const hl = this.hass;
+    const rows = trendRows(table, i, unpaidRent(hl));
+    return html`${periodStepper(hl, {
+      dates: periodDates(hl, table.basis, months[i], months),
+      which: whichPeriod(hl, table.basis, months, i),
+      earlier: show(months[i - 1]),
+      later: show(months[i + 1]),
+    })}
+    ${
+      rows.length
+        ? html`<div class="border-t border-line">
+            ${rows.map((r) =>
+              row(categoryName(hl, r.label), exactEuros(hl, r.value), {
+                sub: r.against
+                  ? html`<span class="${againstTone(r.against)}"
+                      >${againstText(hl, r.against)}</span
+                    >`
+                  : "",
+              }),
+            )}
+          </div>`
+        : sectionNote(t(hl, "money.trend.none"))
     }`;
   }
 
@@ -184,6 +235,14 @@ export class FibbersFinanceMonthTable extends DialogBody<MonthTableConfig> {
   private _choices(): Chip<Columns>[] {
     const hl = this.hass;
     const count = this.config.count ?? 13;
+    if (this._ofPeriod) {
+      const all: Chip<Columns>[] = [
+        { value: "six", label: t(hl, "money.table.six_period") },
+        { value: "all", label: t(hl, "money.table.all_period", { count }) },
+        { value: "months", label: t(hl, "money.table.months") },
+      ];
+      return count > SIX ? all : all.slice(1);
+    }
     const choices: Chip<Columns>[] = [
       { value: "six", label: t(hl, "money.table.six") },
       { value: "all", label: t(hl, "money.table.all", { count }) },
@@ -198,8 +257,14 @@ export class FibbersFinanceMonthTable extends DialogBody<MonthTableConfig> {
   ): TemplateResult {
     const hl = this.hass;
     // Newest first; the six are part of the whole, so usual stays the same.
+    const byPeriod = this._ofPeriod && table.basis === "period";
+    const names = byPeriod ? periodLabels(hl, months) : [];
     const shown = months
-      .map((m, i) => ({ i, label: columnLabel(hl, table.basis, m) }))
+      .map((m, i) => ({
+        i,
+        label: names[i] ?? columnLabel(hl, table.basis, m),
+        picked: byPeriod && m.key === this.config.month,
+      }))
       .slice(this._columns() === "six" ? -SIX : 0)
       .reverse();
     const columns = shown.map((m) => m.i);
@@ -209,13 +274,13 @@ export class FibbersFinanceMonthTable extends DialogBody<MonthTableConfig> {
         (picked) => {
           this._picked = picked;
         },
-        t(hl, "money.table.choice"),
+        t(hl, `money.table.choice${this._ofPeriod ? "_period" : ""}`),
       )}
       <div
         class="fib-scroll overflow-x-auto"
         tabindex="0"
         role="region"
-        aria-label=${t(hl, "money.table.caption")}
+        aria-label=${t(hl, `money.table.caption${byPeriod ? "_period" : ""}`)}
       >
         <table
           class="w-full border-separate border-spacing-0 text-[14px] text-ink"
@@ -227,12 +292,18 @@ export class FibbersFinanceMonthTable extends DialogBody<MonthTableConfig> {
               </th>
               <th scope="col" class="${HEAD}">${t(hl, "money.table.usual")}</th>
               ${shown.map(
-                (m) => html`<th scope="col" class="${HEAD}">${m.label}</th>`,
+                (m) =>
+                  html`<th
+                    scope="col"
+                    class="${m.picked ? cx(CELL, "font-bold text-ink") : HEAD}"
+                  >
+                    ${m.label}
+                  </th>`,
               )}
             </tr>
           </thead>
           <tbody>
-            ${table.rows.map((r) =>
+            ${this._sorted(table).map((r) =>
               this._line(categoryName(hl, r.label), r, columns),
             )}
             ${this._line(t(hl, "money.table.total"), table.total, columns, {
@@ -249,6 +320,14 @@ export class FibbersFinanceMonthTable extends DialogBody<MonthTableConfig> {
       </p>`;
   }
 
+  // From Past the largest usual amount first, without what is never used.
+  private _sorted(table: SpendingTableResult): SpendingTableResult["rows"] {
+    if (!this._ofPeriod) return table.rows;
+    return table.rows
+      .filter((r) => r.average || r.values.some(Boolean))
+      .sort((a, b) => (b.average ?? 0) - (a.average ?? 0));
+  }
+
   private _line(
     label: string,
     line: SpendingLine,
@@ -258,11 +337,19 @@ export class FibbersFinanceMonthTable extends DialogBody<MonthTableConfig> {
     const hl = this.hass;
     return html`<tr class="${cls}">
       <th scope="row" class="${NAME}">${label}</th>
-      <td class="${cx(CELL, "text-ink2")}">${euros(hl, line.average)}</td>
+      <td class="${cx(CELL, "text-ink2")}">${euros(hl, line.average ?? 0)}</td>
       ${columns.map((i) => {
         const flag = flagAt(line, i);
+        const value = line.values[i] ?? 0;
+        // From Past savings are blue, or red when they were taken from.
+        if (saving && this._ofPeriod)
+          return html`<td
+            class="${cx(CELL, value < 0 ? "text-red" : "text-blueink")}"
+          >
+            ${euros(hl, value)}
+          </td>`;
         return html`<td class="${cx(CELL, TONE[usualTone(flag, saving)].text)}">
-          ${`${usualArrow(flag)}${euros(hl, line.values[i] ?? 0)}`}
+          ${`${usualArrow(flag)}${euros(hl, value)}`}
         </td>`;
       })}
     </tr>`;

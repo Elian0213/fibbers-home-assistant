@@ -1110,8 +1110,13 @@ const answer = async ({ type, ...params }) => {
 export const answering =
   (changes) =>
   async ({ type, ...params }) => {
-    const usual = await answer({ type, ...params });
-    const change = changes[type.replace("fibbers_bridge/", "")];
+    const command = type.replace("fibbers_bridge/", "");
+    const change = changes[command];
+    // A newer command has no usual answer.
+    const usual =
+      command in COMMANDS || !change
+        ? await answer({ type, ...params })
+        : undefined;
     return change ? change(params, usual) : usual;
   };
 
