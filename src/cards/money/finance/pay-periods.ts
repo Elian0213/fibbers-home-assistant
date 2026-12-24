@@ -162,6 +162,33 @@ export function growthBars({
   });
 }
 
+// Sizes of the amounts above the bars, in pixels: smaller comes before short.
+const AMOUNT_SIZES = [16, 13, 12];
+
+/** How the amounts above the bars are written. */
+export interface AmountForm {
+  size: number;
+  /** "+1k" in place of "+€1,000", for all of them. */
+  short: boolean;
+}
+
+/**
+ * The largest form, from `size` down, in which every amount fits in `room`
+ * pixels; when one doesn't, all are short, so they can be compared.
+ */
+export function amountForm(
+  amounts: string[],
+  room: number,
+  size: number,
+  width: (text: string, size: number) => number,
+): AmountForm {
+  const sizes = AMOUNT_SIZES.filter((s) => s <= size);
+  const fits = sizes.find(
+    (s) => !room || amounts.every((text) => width(text, s) <= room),
+  );
+  return { size: fits ?? sizes[sizes.length - 1], short: fits == null };
+}
+
 /** The month under each bar; with the day when two periods start in it. */
 export const barLabels = (
   starts: string[],

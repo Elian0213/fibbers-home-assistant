@@ -71,17 +71,47 @@ export const TakenOut = story(
   },
 );
 
-/** Five digits on the narrowest phone, with short amounts. */
+/** The amounts above the bars that show. */
+const amounts = (el) =>
+  bars(el).map((b) => b.querySelector("[style*=font-size]").textContent.trim());
+
+/** One amount doesn't fit, so all are short; the label keeps the full one. */
 export const FiveDigits = story(
   { ...GROWTH, count: 9 },
   {
     hass: pastHass((table) => {
-      table.savings.values.splice(-2, 2, -12500, 11000);
+      table.savings.values.splice(-3, 3, 3250, -12500, 11000);
       table.savings.after.splice(-3, 3, 28000, 15500, 26500);
       return table;
     }),
     width: 304,
-    play: fits("Savings €26,500", "+11k", "−12.5k"),
+    play: async (ctx) => {
+      await fits("Savings €26,500", "−12.5k")(ctx);
+      expect(amounts(ctx.canvasElement)).toEqual([
+        "+400",
+        "+300",
+        "+500",
+        "+3.3k",
+        "−12.5k",
+        "+11k",
+      ]);
+      await shows("−€12,500 Jan, taken out of savings")(ctx);
+    },
+  },
+);
+
+/** As narrow, with amounts that do fit: they stay full. */
+export const NarrowThatFits = story(
+  { ...GROWTH, count: 11 },
+  {
+    hass: pastHass((table) => {
+      table.savings.values.splice(-1, 1, 100);
+      return table;
+    }),
+    width: 304,
+    play: async (ctx) => {
+      await fits("+€400", "+€100")(ctx);
+    },
   },
 );
 

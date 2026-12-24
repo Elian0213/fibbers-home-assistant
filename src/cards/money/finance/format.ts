@@ -38,6 +38,23 @@ export const compact = (hl: unknown, n: number): string =>
     .replace("-", MINUS)
     .toLowerCase();
 
+/**
+ * "+3.3k", "−1.2k", "+1k", "+250": an amount with its sign where a full one
+ * doesn't fit. One decimal, unless it is a round thousand.
+ */
+export function shortEuros(hl: unknown, n: number): string {
+  const size = Math.round(Math.abs(n));
+  const amount = new Intl.NumberFormat(langOf(hl), {
+    notation: "compact",
+    minimumFractionDigits: size % 1000 && size >= 1000 ? 1 : 0,
+    maximumFractionDigits: size >= 1000 ? 1 : 0,
+  })
+    .format(size)
+    .toLowerCase();
+  if (!size) return amount;
+  return `${n < 0 ? MINUS : "+"}${amount}`;
+}
+
 // What fits in a column: "€123", "−€12".
 const MAX_CHARS = 5;
 

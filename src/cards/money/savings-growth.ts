@@ -5,24 +5,26 @@
  * has room for six, which move along; a wide card for twelve.
  * ================================================================== */
 import { html, type TemplateResult } from "lit";
-import { customElement } from "lit/decorators.js";
+import { customElement, state } from "lit/decorators.js";
 
 import { t } from "@shared/i18n";
 import { cx, pressable } from "@shared/variants";
 
 import {
-  compact,
   date,
   euros,
   monthShort,
+  shortEuros,
   signedEuros,
 } from "./finance/format";
 import { bigHeading } from "./finance/parts";
 import type { PastCardConfig, PastView } from "./finance/past-card";
 import {
+  amountForm,
   barLabels,
   growthBars,
   shownPeriods,
+  type AmountForm,
   type GrowthBar,
 } from "./finance/pay-periods";
 import { PeriodCard } from "./finance/period-card";
@@ -30,13 +32,57 @@ import { PHONE_MONTHS, type SpendingMonth } from "./finance/spending";
 
 const WIDE_PERIODS = 12;
 
-// The longest amount that fits above a bar on a phone: "+€1,000".
-const FITS = 8;
+// From here the amounts are larger, when they fit.
+const WIDE_PX = 720;
+
+// Room between an amount and the border of its bar, both sides together.
+const MARGIN = 4;
+
+const canvas = document.createElement("canvas").getContext("2d");
 
 /** How much was saved, period by period. */
 @customElement("fibbers-savings-growth")
 export class FibbersSavingsGrowth extends PeriodCard {
   protected readonly grid = { rows: 5 };
+
+  @state() private _form: AmountForm = { size: 13, short: false };
+
+  // Another width can make room for the full amounts, or take it.
+  private _resized = new ResizeObserver(() => this._fit());
+
+  connectedCallback(): void {
+    super.connectedCallback();
+    this._resized.observe(this);
+  }
+
+  disconnectedCallback(): void {
+    super.disconnectedCallback();
+    this._resized.disconnect();
+  }
+
+  /** Measure again: another period can be shown. */
+  protected updated(): void {
+    this._fit();
+  }
+
+  private _fit(): void {
+    const bars = [...(this.shadowRoot?.querySelectorAll("ol button") ?? [])]
+      .filter((b): b is HTMLElement => b instanceof HTMLElement)
+      .filter((b) => b.clientWidth);
+    if (!bars.length || !canvas) return;
+    const { fontFamily } = getComputedStyle(bars[0]);
+    const form = amountForm(
+      bars.map((b) => b.dataset.amount ?? ""),
+      bars[0].clientWidth - MARGIN,
+      this.clientWidth >= WIDE_PX ? 16 : 13,
+      (text, size) => {
+        canvas.font = `700 ${size}px ${fontFamily}`;
+        return canvas.measureText(text).width;
+      },
+    );
+    if (form.size !== this._form.size || form.short !== this._form.short)
+      this._form = form;
+  }
 
   static getStubConfig(): PastCardConfig {
     return { type: "custom:fibbers-savings-growth" };
@@ -59,8 +105,6 @@ export class FibbersSavingsGrowth extends PeriodCard {
     const within = (i: number, [first, last]: [number, number]): boolean =>
       i >= first && i <= last;
     const labels = barLabels(bars.map((b) => b.start));
-    const amounts = bars.map((b) => signedEuros(hl, b.change));
-    const short = amounts.some((a) => a.length > FITS);
     return html`${bigHeading(
         title,
         html`<span
@@ -80,13 +124,7 @@ export class FibbersSavingsGrowth extends PeriodCard {
                 within(i, wide) ? "@[720px]:block" : "@[720px]:hidden",
               )}"
             >
-              ${this._bar(b, months[i], i === index, {
-                name: labels[i].day
-                  ? date(hl, b.start)
-                  : monthShort(hl, b.start.slice(0, 7)),
-                amount: amounts[i],
-                short,
-              })}
+              ${this._bar(b, months[i], i === index, labels[i].day ? date(hl, b.start) : monthShort(hl, b.start.slice(0, 7)))}
             </li>`,
         )}
       </ol>`;
@@ -96,11 +134,14 @@ export class FibbersSavingsGrowth extends PeriodCard {
     b: GrowthBar,
     m: SpendingMonth,
     shown: boolean,
-    { name, amount, short }: { name: string; amount: string; short: boolean },
+    name: string,
   ): TemplateResult {
     const hl = this.hass;
+    const amount = signedEuros(hl, b.change);
+    const { size, short } = this._form;
     return html`<button
       type="button"
+      data-amount=${amount}
       aria-pressed=${shown ? "true" : "false"}
       class="${cx(
         "block w-full min-w-0 rounded-[14px] border p-0 text-center",
@@ -124,17 +165,11 @@ export class FibbersSavingsGrowth extends PeriodCard {
         >
           <span
             class="${cx(
-              "mb-1 whitespace-nowrap text-[12px] font-bold leading-5 tabular-nums @[1000px]:text-[16px]",
-              // The longest one that fits is a pixel smaller.
-              amount.length < FITS && "@[370px]:text-[13px]",
+              "mb-1 whitespace-nowrap font-bold leading-5 tabular-nums",
               b.taken ? "text-red" : "text-blueink",
             )}"
-            ><span
-              class="${cx("hidden @[720px]:inline", !short && "@[370px]:inline")}"
-              >${amount}</span
-            ><span class="${cx("@[720px]:hidden", !short && "@[370px]:hidden")}"
-              >${`${b.change > 0 ? "+" : ""}${compact(hl, b.change)}`}</span
-            ></span
+            style="font-size: ${size}px"
+            >${short ? shortEuros(hl, b.change) : amount}</span
           >
           ${
             b.block

@@ -4,6 +4,7 @@ import type { SpendingTableResult, UsualFlag } from "../bank-api";
 import EXAMPLES from "./past-accounts.json";
 import {
   againstUsual,
+  amountForm,
   barLabels,
   growthBars,
   periodsAgo,
@@ -218,6 +219,24 @@ describe("the savings per pay period", () => {
     expect(barLabels(["2030-02-21", "2031-02-21"]).some((b) => b.day)).toBe(
       false,
     );
+  });
+
+  test("the amounts are short only when a full one doesn't fit", () => {
+    // Every character is half as wide as it is high.
+    const wide = (text: string, size: number) => (text.length * size) / 2;
+    const form = (texts: string[], room: number, size = 13) =>
+      amountForm(texts, room, size, wide);
+    expect(form(["+€400", "+€1,000"], 46)).toEqual({ size: 13, short: false });
+    // A little smaller first.
+    expect(form(["+€400", "+€1,000"], 43)).toEqual({ size: 12, short: false });
+    expect(form(["+€400", "+€1,000"], 41)).toEqual({ size: 12, short: true });
+    expect(form(["+€400", "+€450"], 41)).toEqual({ size: 13, short: false });
+    expect(form(["+€400", "+€12,000"], 60, 16)).toEqual({
+      size: 13,
+      short: false,
+    });
+    // Nothing is known before the first drawing.
+    expect(form(["+€1,000"], 0)).toEqual({ size: 13, short: false });
   });
 
   test("how many pay periods ago", () => {
