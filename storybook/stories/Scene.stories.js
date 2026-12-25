@@ -1,3 +1,7 @@
+import { expect, waitFor } from "storybook/test";
+
+import { lightsHass } from "../src/home/lights.js";
+import { deepAll, deepText, fits, press } from "../src/shows.js";
 import { story } from "../src/story.js";
 
 export default {
@@ -6,106 +10,106 @@ export default {
   parameters: {
     docs: {
       description: {
-        component: "Scene tiles that highlight the active scene.",
+        component:
+          "Scenes as tiles, three in a row and six on a wide page. The one turned on last is marked. Invented household.",
       },
     },
   },
 };
 
-/** Three scene tiles; the most recently applied one (Avond, by `last_activated`) is highlighted. */
-export const Default = story({
+const MOODS = [
+  ["Bright", "sun"],
+  ["Romantic", "heart"],
+  ["Cozy fire", "fire"],
+  ["Films", "clapperboard-play"],
+  ["Ocean", "waterdrops"],
+  ["Sunset", "sunset"],
+  ["Relax", "moon-stars"],
+  ["Read", "notebook"],
+  ["Focus", "lightbulb"],
+  ["Night light", "moon"],
+  ["Party", "confetti"],
+].map(([name, icon]) => ({
+  name,
+  icon: `solar:${icon}-bold-duotone`,
+  scene: `scene.${name.toLowerCase().replace(" ", "_")}`,
+}));
+
+const moods = (count, more = {}) => ({
   type: "custom:fibbers-scene",
-  scenes: [
-    { name: "Avond", icon: "solar:moon-bold-duotone", scene: "scene.avond" },
-    { name: "Helder", icon: "solar:sun-bold-duotone", scene: "scene.helder" },
-    {
-      name: "Film",
-      icon: "solar:clapperboard-play-bold-duotone",
-      scene: "scene.film",
-    },
-  ],
+  scenes: MOODS.slice(0, count),
+  ...more,
+});
+const at = (width, config, play) =>
+  story(config, { hass: lightsHass(), width, play });
+
+const tiles = (root) =>
+  deepAll(root, "button[aria-pressed]").filter((el) => !el.hidden);
+const marked = (root) =>
+  tiles(root)
+    .filter((el) => el.getAttribute("aria-pressed") === "true")
+    .map((el) => deepText(el).trim());
+// How many tiles are on the first line.
+const inARow = (root) => {
+  const tops = tiles(root).map((el) => el.getBoundingClientRect().top);
+  return tops.filter((top) => top === tops[0]).length;
+};
+
+/** On a phone: three in a row, the first six, and a button for the rest. */
+export const Phone = at(374, moods(11, { favourites: 6 }), async (ctx) => {
+  await fits("Bright", "Sunset", "All 11 moods")(ctx);
+  const root = ctx.canvasElement;
+  expect(tiles(root)).toHaveLength(6);
+  expect(inARow(root)).toBe(3);
+  expect(tiles(root)[0].getBoundingClientRect().height).toBe(88);
+  expect(marked(root)).toEqual(["Cozy fire"]);
 });
 
-/** Eight scenes, all shown at once (no `favourites`) — the auto-fit grid wraps them. */
-export const Grid = story({
-  type: "custom:fibbers-scene",
-  scenes: [
-    { name: "Avond", icon: "solar:moon-bold-duotone", scene: "scene.avond" },
-    { name: "Helder", icon: "solar:sun-bold-duotone", scene: "scene.helder" },
-    {
-      name: "Film",
-      icon: "solar:clapperboard-play-bold-duotone",
-      scene: "scene.film",
-    },
-    { name: "Eten", icon: "solar:tea-cup-bold-duotone", scene: "scene.eten" },
-    {
-      name: "Ontspannen",
-      icon: "solar:sofa-2-bold-duotone",
-      scene: "scene.ontspannen",
-    },
-    { name: "Lezen", icon: "solar:book-2-bold-duotone", scene: "scene.lezen" },
-    {
-      name: "Feest",
-      icon: "solar:star-fall-bold-duotone",
-      scene: "scene.feest",
-    },
-    {
-      name: "Nacht",
-      icon: "solar:moon-stars-bold-duotone",
-      scene: "scene.nacht",
-    },
-  ],
+/** On a desktop: six in a row. */
+export const Desktop = at(1030, moods(11, { favourites: 6 }), async (ctx) => {
+  await fits("All 11 moods")(ctx);
+  expect(inARow(ctx.canvasElement)).toBe(6);
 });
 
-/** Six favourites up top; the other two collapse behind an "Alle N scènes" drawer. */
-export const Favourites = story({
-  type: "custom:fibbers-scene",
-  favourites: 6,
-  scenes: [
-    { name: "Avond", icon: "solar:moon-bold-duotone", scene: "scene.avond" },
-    { name: "Helder", icon: "solar:sun-bold-duotone", scene: "scene.helder" },
-    {
-      name: "Film",
-      icon: "solar:clapperboard-play-bold-duotone",
-      scene: "scene.film",
-    },
-    { name: "Eten", icon: "solar:tea-cup-bold-duotone", scene: "scene.eten" },
-    {
-      name: "Ontspannen",
-      icon: "solar:sofa-2-bold-duotone",
-      scene: "scene.ontspannen",
-    },
-    { name: "Lezen", icon: "solar:book-2-bold-duotone", scene: "scene.lezen" },
-    {
-      name: "Feest",
-      icon: "solar:star-fall-bold-duotone",
-      scene: "scene.feest",
-    },
-    {
-      name: "Nacht",
-      icon: "solar:moon-stars-bold-duotone",
-      scene: "scene.nacht",
-    },
-  ],
+/** The button shows the rest, and folds them away again. */
+export const All = at(374, moods(11, { favourites: 6 }), async (ctx) => {
+  const root = ctx.canvasElement;
+  await press(root, "All 11 moods");
+  await fits("Party", "Less")(ctx);
+  expect(tiles(root)).toHaveLength(11);
+  await press(root, "Less");
+  await waitFor(() => expect(tiles(root)).toHaveLength(6));
 });
 
-/** A scene without an explicit `icon` falls back to the default palette glyph. */
-export const DefaultIcon = story({
-  type: "custom:fibbers-scene",
-  scenes: [
-    { name: "Avond", scene: "scene.avond" },
-    { name: "Helder", scene: "scene.helder" },
-  ],
+/** A tap turns the scene on, and it's the one that's marked from then on. */
+export const TurnsOn = at(374, moods(6), async (ctx) => {
+  const root = ctx.canvasElement;
+  await fits("Ocean")(ctx);
+  expect(deepText(root)).not.toContain("All 6");
+  await press(root, "Ocean");
+  const { hass } = root.querySelector("fibbers-scene");
+  expect(hass.calls).toEqual([["scene.turn_on", { entity_id: "scene.ocean" }]]);
+  await waitFor(() => expect(marked(root)).toEqual(["Ocean"]));
 });
 
-/** A single scene tile — the smallest valid config the card accepts. */
-export const Single = story({
-  type: "custom:fibbers-scene",
-  scenes: [
-    {
-      name: "Film",
-      icon: "solar:clapperboard-play-bold-duotone",
-      scene: "scene.film",
-    },
-  ],
+/** Without an icon of its own. */
+export const DefaultIcon = at(
+  374,
+  {
+    type: "custom:fibbers-scene",
+    scenes: [
+      { name: "Bright", scene: "scene.bright" },
+      { name: "Films", scene: "scene.films" },
+    ],
+  },
+  fits("Bright", "Films"),
+);
+
+/** One scene. */
+export const Single = at(374, moods(1), fits("Bright"));
+
+/** In half a column: two in a row, and a long name wraps. */
+export const Narrow = at(171, moods(4), async (ctx) => {
+  await fits("Romantic", "Cozy fire")(ctx);
+  expect(inARow(ctx.canvasElement)).toBe(2);
 });

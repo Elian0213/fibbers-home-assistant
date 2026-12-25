@@ -1,11 +1,14 @@
-// The title of a section.
-import { LitElement, html, css, type TemplateResult } from "lit";
-import { state } from "lit/decorators.js";
+// The title of a section, or with `variant: page` that of a page.
+import { LitElement, html, css, nothing, type TemplateResult } from "lit";
+import { property, state } from "lit/decorators.js";
 
 import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
+import { missing } from "@/foundation/states";
 import { type } from "@/foundation/type";
-import { reflectTheme } from "@shared/theme-host";
+import { lampsNow, lampsOf } from "@/cards/lights/room-window";
+import { t } from "@shared/i18n";
+import { ThemeController } from "@shared/theme-host";
 import { twSheet } from "@shared/tw";
 import type {
   HomeAssistant,
@@ -16,12 +19,26 @@ import type {
 
 interface SectionConfig extends LovelaceCardConfig {
   label: string;
+  variant?: "page";
+  /** On a page: the lights whose count is next to the title. */
+  entity?: string;
 }
 
-const EDITOR_SCHEMA = [{ name: "label", selector: { text: {} } }];
+const EDITOR_SCHEMA = [
+  { name: "label", selector: { text: {} } },
+  {
+    name: "variant",
+    selector: { select: { options: [{ value: "page", label: "Page" }] } },
+  },
+  { name: "entity", selector: { entity: { domain: "light" } } },
+];
 
 @registerCard("fibbers-section", "Fibbers Section", "The title of a section.")
 export class FibbersSection extends LitElement implements LovelaceCard {
+  @property({ attribute: false }) hass?: HomeAssistant;
+
+  _theme = new ThemeController(this);
+
   @state() private config!: SectionConfig;
 
   static styles = [
@@ -48,13 +65,34 @@ export class FibbersSection extends LitElement implements LovelaceCard {
     this.config = config;
   }
 
-  /** A static label needs no state — but still follow HA's light/dark mode. */
-  set hass(hass: HomeAssistant | undefined) {
-    reflectTheme(this, hass);
+  private _page(): TemplateResult {
+    const { hass } = this;
+    const { label, entity } = this.config;
+    if (entity && hass && !hass.states[entity])
+      return missing(hass, entity, "entity");
+    const lamps = lampsOf(hass, [entity]);
+    return html`<div
+      class="flex min-h-[44px] flex-wrap items-center justify-between gap-x-[12px] px-[4px]"
+    >
+      <h1 class="${type.title} m-0 text-ink [overflow-wrap:anywhere]">
+        ${label}
+      </h1>
+      ${
+        lamps.length
+          ? html`<span class="${type.small} tabular-nums text-ink2"
+              >${t(hass, "room.state_count", {
+                on: lampsNow(hass, lamps).on,
+                total: lamps.length,
+              })}</span
+            >`
+          : nothing
+      }
+    </div>`;
   }
 
   render(): TemplateResult {
     if (!this.config) return html``;
+    if (this.config.variant === "page") return this._page();
     return html`<h2
       class="${type.heading} m-0 px-0.5 pt-0.5 text-ink [overflow-wrap:anywhere]"
     >

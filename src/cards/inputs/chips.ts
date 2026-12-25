@@ -1,5 +1,4 @@
-/* A pill row; each chip runs an HA action, with an optional `active_when: {entity,
- * state}` blue tint. */
+// A row of chips that each run an action. `active_when: {entity, state}` marks one as on.
 import { LitElement, html, css, type TemplateResult } from "lit";
 import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
@@ -49,10 +48,6 @@ interface ChipsConfig extends LovelaceCardConfig {
   chips: ChipConfig[];
 }
 
-/**
- * fibbers-chips — a pill row; each chip runs an HA action, with an optional
- * `active_when: {entity, state}` blue tint.
- */
 @registerCard("fibbers-chips", "Fibbers Chips", "A row of action pills.")
 export class FibbersChips extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;
@@ -114,7 +109,6 @@ export class FibbersChips extends LitElement implements LovelaceCard {
           name: c.entity || "action",
           icon: c.icon,
           on: c.active_when && this._active(c),
-          tone: "blue",
           onTap: () =>
             this.hass &&
             runAction(c.action || c.tap_action, this.hass, this, c.entity),

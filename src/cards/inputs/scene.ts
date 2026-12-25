@@ -1,19 +1,18 @@
-/* Scene tiles; the most-recently-applied one is highlighted. `favourites: N` shows the
- * first N and collapses the rest behind a drawer. */
+// Scenes as tiles, three in a row and six on a wide page. The one turned on last is marked.
+// `favourites: N` shows the first N, and a button for the rest.
 import { LitElement, html, css, type TemplateResult } from "lit";
 import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { property, state } from "lit/decorators.js";
 
-import { arrowTo } from "@/foundation/row";
 import { type } from "@/foundation/type";
 import { t } from "@shared/i18n";
 import { twSheet } from "@shared/tw";
 import { ThemeController } from "@shared/theme-host";
-import { cx, pressable } from "@shared/variants";
+import { cx } from "@shared/variants";
+import { activatedAt } from "@/cards/lights/room-window";
 import type {
   HomeAssistant,
-  HassEntity,
   LovelaceCard,
   LovelaceCardConfig,
   LovelaceCardEditor,
@@ -42,14 +41,6 @@ const EDITOR_SCHEMA = [
   { name: "favourites", selector: { number: { min: 1, max: 24 } } },
 ];
 
-const activatedAt = (st: HassEntity | null | undefined): number => {
-  if (!st) return 0;
-  const raw =
-    (st.attributes && st.attributes.last_activated) || st.state || null;
-  const ts = raw ? Date.parse(raw) : NaN;
-  return Number.isNaN(ts) ? 0 : ts;
-};
-
 /** A single scene tile in a `fibbers-scene` list. */
 interface SceneConfig {
   scene: string;
@@ -62,10 +53,6 @@ interface ScenesConfig extends LovelaceCardConfig {
   favourites?: number;
 }
 
-/**
- * fibbers-scene — scene tiles; the most-recently-applied one is highlighted.
- * `favourites: N` shows the first N and collapses the rest behind a drawer.
- */
 @registerCard(
   "fibbers-scene",
   "Fibbers Scene",
@@ -85,6 +72,7 @@ export class FibbersScene extends LitElement implements LovelaceCard {
     css`
       :host {
         display: block;
+        container-type: inline-size;
       }
     `,
   ];
@@ -156,7 +144,9 @@ export class FibbersScene extends LitElement implements LovelaceCard {
     const hidden = total - fav;
 
     return html`
-      <div class="grid grid-cols-[repeat(auto-fit,minmax(96px,1fr))] gap-2">
+      <div
+        class="grid grid-cols-3 gap-[8px] @max-[260px]:grid-cols-2 @min-[640px]:grid-cols-6 @min-[640px]:gap-[12px]"
+      >
         ${cfg.scenes.map((s, i) => this._renderTile(s, i, active, fav))}
       </div>
       ${hidden > 0 ? this._renderMore(hl, total) : ""}
@@ -174,11 +164,12 @@ export class FibbersScene extends LitElement implements LovelaceCard {
     return html`<button
       type="button"
       ?hidden=${!show}
-      class="${cx(
-        "flex min-h-[84px] flex-col items-center justify-center gap-2 rounded-[14px] border px-2 py-3 text-ink2 transition-transform active:scale-[.96]",
-        pressable({ hover: "bright" }),
-        isActive ? "fib-lit text-accenttx" : "border-line bg-card",
-      )}"
+      class=${cx(
+        type.small,
+        "flex min-h-[88px] cursor-pointer flex-col items-center justify-center gap-[8px] rounded-[16px] border px-[4px] py-[12px] font-semibold text-ink transition-transform hover:brightness-110 active:scale-[.96]",
+        isActive ? "border-accent bg-accentbg" : "border-line bg-card",
+      )}
+      aria-pressed=${isActive ? "true" : "false"}
       @click=${() =>
         this.hass &&
         this.hass.callService("scene", "turn_on", { entity_id: s.scene })}
@@ -190,8 +181,7 @@ export class FibbersScene extends LitElement implements LovelaceCard {
         )}"
         icon=${s.icon || "solar:palette-bold-duotone"}
       ></fib-icon>
-      <span
-        class="${type.small} max-w-full text-center font-semibold hyphens-auto [overflow-wrap:anywhere]"
+      <span class="max-w-full text-center hyphens-auto [overflow-wrap:anywhere]"
         >${s.name || s.scene}</span
       >
     </button>`;
@@ -200,7 +190,7 @@ export class FibbersScene extends LitElement implements LovelaceCard {
   private _renderMore(hl: unknown, total: number): TemplateResult {
     return html`<button
       type="button"
-      class="${type.small} mt-2 flex min-h-[48px] w-full items-center justify-center gap-2 rounded-[14px] border border-line bg-transparent font-semibold text-ink2 ${pressable({ hover: "tint" })}"
+      class="${type.small} mt-[8px] flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-[14px] border border-line bg-card2 px-4 font-semibold text-ink hover:brightness-110"
       aria-expanded=${this._open ? "true" : "false"}
       @click=${() => {
         this._open = !this._open;
@@ -210,10 +200,9 @@ export class FibbersScene extends LitElement implements LovelaceCard {
         >${
           this._open
             ? t(hl, "scene.show_less")
-            : t(hl, "scene.show_all", { n: total })
+            : t(hl, "scene.all", { n: total })
         }</span
       >
-      ${arrowTo(this._open ? "up" : "down")}
     </button>`;
   }
 
