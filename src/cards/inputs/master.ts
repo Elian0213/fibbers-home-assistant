@@ -7,6 +7,7 @@ import { property, state } from "lit/decorators.js";
 
 import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
+import { type } from "@/foundation/type";
 import { t, langOf } from "@shared/i18n";
 import { twSheet } from "@shared/tw";
 import { ThemeController } from "@shared/theme-host";
@@ -500,7 +501,7 @@ export class FibbersMaster extends LitElement implements LovelaceCard {
       return html`${t(hl, "master.turned_off_at", { time: r.time })} ·
         <button
           type="button"
-          class="font-medium text-ink underline decoration-dotted underline-offset-2"
+          class="fib-hit min-h-[24px] cursor-pointer font-semibold text-ink underline underline-offset-2"
           @click=${(e: Event) => this._undo(e)}
         >
           ${t(hl, "master.undo")}
@@ -520,7 +521,7 @@ export class FibbersMaster extends LitElement implements LovelaceCard {
     const name = cfg.name || "";
     const icon = cfg.icon || DEFAULT_ICON;
     // Literal class strings per tone so Tailwind's scanner emits both palettes.
-    let tile = "bg-card2 text-muted";
+    let tile = "bg-card2 text-ink2";
     if (tone === "red") tile = "bg-redbg text-red";
     else if (on) tile = "bg-accentbg text-accent";
     const cardTone =
@@ -530,7 +531,7 @@ export class FibbersMaster extends LitElement implements LovelaceCard {
 
     return html`<div
       class="${cx(
-        "flex items-center gap-3 rounded-[14px] border px-[15px] py-[14px]",
+        "flex items-center gap-3 rounded-[20px] border px-4 py-[14px]",
         cardTone,
       )}"
       style="--fib-tone: var(--color-${tone})"
@@ -549,18 +550,20 @@ export class FibbersMaster extends LitElement implements LovelaceCard {
     >
       <div
         class="${cx(
-          "flex h-11 w-11 flex-none items-center justify-center rounded-[14px]",
+          "flex h-[44px] w-[44px] flex-none items-center justify-center rounded-[14px]",
           tile,
         )}"
       >
         <fib-icon
-          class="h-[22px] w-[22px] [--mdc-icon-size:22px]"
+          class="h-[24px] w-[24px] [--mdc-icon-size:24px]"
           icon=${icon}
         ></fib-icon>
       </div>
       <div class="min-w-0 flex-1 select-none">
-        <div class="truncate text-[17px] font-semibold text-ink">${name}</div>
-        <div id="sub" class="truncate text-[13px] text-muted">
+        <div class="${type.heading} text-ink [overflow-wrap:anywhere]">
+          ${name}
+        </div>
+        <div id="sub" class="${type.small} text-ink2 [overflow-wrap:anywhere]">
           ${this._subtitle()}
         </div>
       </div>

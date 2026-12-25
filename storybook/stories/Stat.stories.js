@@ -71,7 +71,7 @@ export const AbsoluteTime = story({
   absolute_time: true,
 });
 
-/** An unavailable entity reads "—" on a muted tile. */
+/** An unavailable entity: its name with "Offline". */
 export const Offline = story(
   {
     type: "custom:fibbers-stat",

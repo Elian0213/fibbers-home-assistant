@@ -6,6 +6,7 @@ import { property, state } from "lit/decorators.js";
 
 import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
+import { type } from "@/foundation/type";
 import { t } from "@shared/i18n";
 import { twSheet } from "@shared/tw";
 import { ThemeController } from "@shared/theme-host";
@@ -197,10 +198,12 @@ export class FibbersGreeting extends LitElement implements LovelaceCard {
         icon=${period.icon}
       ></fib-icon>
       <div class="min-w-0">
-        <div class="text-[20px] font-semibold leading-tight text-ink">
+        <h1 class="${type.title} m-0 text-ink [overflow-wrap:anywhere]">
           ${title}
+        </h1>
+        <div class="${type.small} text-ink2 [overflow-wrap:anywhere]">
+          ${this._subline()}
         </div>
-        <div class="truncate text-[12px] text-muted">${this._subline()}</div>
       </div>
     </div>`;
   }

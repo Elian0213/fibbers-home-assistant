@@ -22,8 +22,8 @@ import {
   unpaidRent,
   whichPeriod,
 } from "../finance/period-names";
+import { chips, type Chip } from "../finance/chips";
 import {
-  chips,
   monthStepper,
   periodStepper,
   row,
@@ -31,7 +31,6 @@ import {
   subLine,
   TONE,
   usualTone,
-  type Chip,
 } from "../finance/parts";
 import { columnLabel, columnName, usualDifference } from "../finance/past-card";
 import {
@@ -72,7 +71,7 @@ export class FibbersFinanceMonthTable extends DialogBody<MonthTableConfig> {
   /** The month the arrows moved to. */
   @state() private _month?: string;
 
-  // The width from which the window is a centred, wide one (core/body-sheet).
+  // The width from which the window is a centred, wide one (foundation/window).
   private _wide = window.matchMedia("(min-width: 640px)");
 
   private _onWidth = (): void => this.requestUpdate();
@@ -208,7 +207,7 @@ export class FibbersFinanceMonthTable extends DialogBody<MonthTableConfig> {
     const months = readMonths(value);
     const { spent, saved } = months[this._index(months)];
     return html`<div class="flex items-baseline justify-between gap-3">
-        <span class="text-[16px] font-semibold text-ink"
+        <span class="text-body font-semibold text-ink"
           >${t(hl, "money.table.total")}</span
         >
         <span class="text-[22px] font-bold tabular-nums text-ink"
@@ -280,7 +279,7 @@ export class FibbersFinanceMonthTable extends DialogBody<MonthTableConfig> {
         aria-label=${t(hl, `money.table.caption${byPeriod ? "_period" : ""}`)}
       >
         <table
-          class="w-full border-separate border-spacing-0 text-[14px] text-ink"
+          class="w-full border-separate border-spacing-0 text-small text-ink"
         >
           <thead>
             <tr>
@@ -312,7 +311,7 @@ export class FibbersFinanceMonthTable extends DialogBody<MonthTableConfig> {
           </tbody>
         </table>
       </div>
-      <p class="m-0 text-[14px] leading-normal text-ink2">
+      <p class="m-0 text-small leading-normal text-ink2">
         ${t(hl, "money.strip.note")}
       </p>`;
   }

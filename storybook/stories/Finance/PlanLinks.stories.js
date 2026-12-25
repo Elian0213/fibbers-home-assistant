@@ -80,7 +80,7 @@ export const OpensComingIn = story(LINKS, {
     link.click();
     await waitFor(() => expect(dialogText()).toContain("Sam, salary"));
     await waitFor(() =>
-      expect(document.activeElement?.id).toBe("fibbers-sheet"),
+      expect(document.activeElement?.localName).toBe("fibbers-window"),
     );
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(link.getRootNode().activeElement).toBe(link));

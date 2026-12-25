@@ -24,7 +24,7 @@ const config = {
     const src = (path) => fileURLToPath(new URL(`../../src${path}`, import.meta.url));
     cfg.resolve = {
       ...cfg.resolve,
-      alias: { ...cfg.resolve?.alias, "@shared": src("/shared"), "@core": src("/core"), "@/": src("/") },
+      alias: { ...cfg.resolve?.alias, "@shared": src("/shared"), "@core": src("/core"), "@": src("") },
     };
     return cfg;
   },

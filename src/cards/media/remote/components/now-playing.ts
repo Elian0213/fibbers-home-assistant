@@ -47,7 +47,7 @@ function renderStrip(host: RemoteHost, hl: unknown): TemplateResult {
         np.art && np.active
           ? nothing
           : html`<fib-icon
-              class="h-5 w-5 [--mdc-icon-size:20px]"
+              class="h-[24px] w-[24px] [--mdc-icon-size:24px]"
               icon=${deviceIcon(host.dev(), host.kindOf(host.dev()))}
             ></fib-icon>`
       }
@@ -99,7 +99,7 @@ export function renderNowPlaying(
             @click=${() => host.power()}
           >
             <fib-icon
-              class="h-6 w-6 [--mdc-icon-size:24px]"
+              class="h-[28px] w-[28px] [--mdc-icon-size:28px]"
               icon="solar:power-bold-duotone"
             ></fib-icon>
           </button>`

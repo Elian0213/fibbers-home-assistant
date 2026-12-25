@@ -5,12 +5,12 @@ import { property, state } from "lit/decorators.js";
 
 import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
+import { row, tile } from "@/foundation/row";
+import { type } from "@/foundation/type";
 import { t } from "@shared/i18n";
-import { cardShell } from "@shared/shells";
 import { twSheet } from "@shared/tw";
 import { ThemeController } from "@shared/theme-host";
-import { moreInfo, cssUrl } from "@shared/util";
-import { sectionLabelCls } from "@shared/variants";
+import { moreInfo } from "@shared/util";
 import type {
   HomeAssistant,
   HassEntity,
@@ -86,11 +86,11 @@ export class FibbersPresence extends LitElement implements LovelaceCard {
     return !!st && st.state === "home";
   }
 
-  private _stateLabel(st: HassEntity | undefined): string {
+  private _stateLabel(st: HassEntity): string {
     const hl = this.hass;
-    if (!st) return "—";
     if (st.state === "home") return t(hl, "presence.home");
     if (st.state === "not_home") return t(hl, "presence.away");
+    if (st.state === "unknown") return t(hl, "presence.unknown");
     return st.state;
   }
 
@@ -101,18 +101,17 @@ export class FibbersPresence extends LitElement implements LovelaceCard {
   // --- render helpers ------------------------------------------------
 
   private _renderHeader(hl: unknown, homeCount: number): TemplateResult {
-    return html`<div class="mb-2.5 flex items-baseline justify-between gap-2">
+    return html`<div
+      class="flex min-h-[48px] flex-wrap items-center justify-between gap-x-3"
+    >
       ${
         this.config.title === false
           ? ""
-          : html`<span class="${sectionLabelCls()}"
-              >${t(hl, "presence.title")}</span
-            >`
+          : html`<h2 class="${type.heading} m-0 text-ink">
+              ${t(hl, "presence.title")}
+            </h2>`
       }
-      <span
-        class="text-[12px] font-semibold ${
-          homeCount === 0 ? "text-muted" : "text-ink"
-        }"
+      <span class="${type.small} font-semibold text-ink2"
         >${homeCount === 0 ? t(hl, "presence.nobody_home") : t(hl, "presence.count_home", { n: homeCount })}</span
       >
     </div>`;
@@ -120,42 +119,18 @@ export class FibbersPresence extends LitElement implements LovelaceCard {
 
   private _renderPerson(id: string): TemplateResult {
     const st = this.hass && this.hass.states[id];
-    const home = this._isHome(st);
-    const pic = st && st.attributes && st.attributes.entity_picture;
-    return html`<button
-      type="button"
-      class="flex items-center gap-2 rounded-full border py-[7px] pl-[7px] pr-[11px]
-             ${home ? "border-accentline bg-accentbg" : "border-line bg-card2"}"
-      @click=${() => this._moreInfo(id)}
-    >
-      <div
-        class="flex h-[26px] w-[26px] flex-none items-center justify-center
-               overflow-hidden rounded-full bg-card bg-cover bg-center"
-        style=${pic ? `background-image:${cssUrl(pic)}` : ""}
-      >
-        ${
-          pic
-            ? ""
-            : html`<fib-icon
-                class="h-[15px] w-[15px] [--mdc-icon-size:15px] ${
-                  home ? "text-accent" : "text-muted"
-                }"
-                icon="solar:user-bold-duotone"
-              ></fib-icon>`
-        }
-      </div>
-      <div class="flex flex-col leading-[1.25]">
-        <span class="text-[12px] font-semibold text-ink"
-          >${
-            (st && st.attributes && st.attributes.friendly_name) ||
-            id.split(".")[1]
-          }</span
-        >
-        <span class="text-[10px] ${home ? "text-accenttx" : "text-muted"}"
-          >${this._stateLabel(st)}</span
-        >
-      </div>
-    </button>`;
+    const pic = st?.attributes?.entity_picture;
+    const gone = st ? "common.offline" : "common.not_available";
+    return row({
+      name: st?.attributes?.friendly_name || id.split(".")[1],
+      icon: "solar:user-bold-duotone",
+      picture: pic,
+      lit: this._isHome(st),
+      second: st && this._stateLabel(st),
+      offline:
+        !st || st.state === "unavailable" ? t(this.hass, gone) : undefined,
+      onOpen: () => this._moreInfo(id),
+    });
   }
 
   render(): TemplateResult {
@@ -165,11 +140,11 @@ export class FibbersPresence extends LitElement implements LovelaceCard {
       this._isHome(this.hass && this.hass.states[id]),
     ).length;
 
-    return cardShell(
+    return tile(
       html`${this._renderHeader(hl, homeCount)}
-        <div class="flex flex-wrap gap-2">
+        <ul>
           ${people.map((id) => this._renderPerson(id))}
-        </div>`,
+        </ul>`,
     );
   }
 

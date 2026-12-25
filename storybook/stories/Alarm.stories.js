@@ -1,4 +1,7 @@
-import { a11yTodo, story } from "../src/story.js";
+import { expect } from "storybook/test";
+
+import { deepAll, fits } from "../src/shows.js";
+import { story } from "../src/story.js";
 import { makeHass } from "../src/hass.js";
 
 export default {
@@ -104,4 +107,15 @@ export const SheetRadioOff = story(
   { hass: hassWith({ "input_boolean.wake_radio_enabled": "off" }) },
 );
 
-a11yTodo(Armed, Disarmed, RadioOff, NoRadio, Unavailable, NoReachableLight, FoutStatus, SheetRadioOff);
+/** Half a column on a phone, as it stands on a dashboard: the name stays in one piece. */
+export const HalfColumn = story(ALARM, {
+  width: 171,
+  play: async (ctx) => {
+    await fits("Wekker", "09:00", "Werkdagen")(ctx);
+    const name = deepAll(ctx.canvasElement, "span").find(
+      (el) => el.textContent.trim() === "Wekker" && !el.children.length,
+    );
+    await expect(name.getClientRects()).toHaveLength(1);
+    await expect(name.getBoundingClientRect().height).toBeLessThan(30);
+  },
+});

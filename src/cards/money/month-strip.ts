@@ -94,7 +94,7 @@ export class FibbersMonthStrip extends PastCard {
             style="height: ${100 * Math.max(0, share)}%"
           ></span>
         </span>
-        <span class="whitespace-nowrap text-[14px] font-semibold tabular-nums"
+        <span class="whitespace-nowrap text-small font-semibold tabular-nums"
           >${`${usualArrow(m.spentFlag)}${compact(hl, m.spent)}`}</span
         >
         <span

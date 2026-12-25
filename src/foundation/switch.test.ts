@@ -2,6 +2,8 @@ import { afterEach, beforeAll, expect, jest, test } from "bun:test";
 
 import type { ReactiveControllerHost } from "lit";
 
+import type { HassEntity } from "@/types/home-assistant";
+
 // The stylesheet of the message asks for these when it loads; bun has no document.
 beforeAll(() => {
   Object.assign(globalThis, {
@@ -112,4 +114,71 @@ test("a card that is gone says nothing any more", async () => {
   toggle.hostDisconnected();
   jest.advanceTimersByTime(6000);
   expect([lamp.failed, toggle.busy]).toEqual([0, false]);
+});
+
+/** The switches of a card with these states, and what it asked. */
+const card = async (states: Record<string, string>, ask?: () => boolean) => {
+  const { entityToggles } = await import("./switch");
+  const asked: unknown[] = [];
+  const hass = {
+    states: {} as Record<string, HassEntity>,
+    callService: async (...call: unknown[]) => {
+      asked.push(call);
+    },
+  };
+  const set = (id: string, state: string): void => {
+    hass.states = {
+      ...hass.states,
+      [id]: { entity_id: id, state, attributes: {} } as never,
+    };
+  };
+  Object.entries(states).forEach(([id, state]) => set(id, state));
+  const toggles = entityToggles(Object.assign(host, { hass }) as never, {
+    ask,
+  });
+  return { asked, set, toggles };
+};
+
+test("each entity has a switch of its own, that asks what it always asked", async () => {
+  const { asked, toggles } = await card({
+    "switch.fan": "off",
+    "switch.pump": "on",
+  });
+  const fan = toggles("switch.fan", "Fan");
+  expect([fan.on, toggles("switch.pump", "Pump").on]).toEqual([false, true]);
+  expect(toggles("switch.fan", "Fan")).toBe(fan);
+  fan.press();
+  expect(asked).toEqual([
+    ["homeassistant", "toggle", { entity_id: "switch.fan" }],
+  ]);
+  expect([fan.on, toggles("switch.pump", "Pump").busy]).toEqual([true, false]);
+  fan.hostDisconnected();
+});
+
+test("nothing happens until the question is answered with yes", async () => {
+  let yes = false;
+  const { asked, toggles } = await card({ "switch.fan": "off" }, () => yes);
+  const fan = toggles("switch.fan", "Fan");
+  fan.press();
+  expect([fan.busy, asked.length]).toEqual([false, 0]);
+  yes = true;
+  fan.press();
+  expect([fan.busy, asked.length]).toEqual([true, 1]);
+  fan.hostDisconnected();
+});
+
+// A cover never gets "on", and a script is off again before anybody sees it.
+test.each([
+  ["cover.blind", "closed", "opening"],
+  ["script.night", "off", "off"],
+  ["switch.fan", "off", "unavailable"],
+])("%s: any new state is its answer", async (id, before, after) => {
+  const { set, toggles } = await card({ [id]: before });
+  const it = toggles(id, "It");
+  it.press();
+  it.hostUpdate();
+  expect(it.busy).toBe(true);
+  set(id, after);
+  it.hostUpdate();
+  expect([it.on, it.busy]).toEqual([false, false]);
 });

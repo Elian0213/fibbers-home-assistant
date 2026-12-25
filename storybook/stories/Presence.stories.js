@@ -1,3 +1,4 @@
+import { shows } from "../src/shows.js";
 import { story } from "../src/story.js";
 import { HASS, HASS_HOME } from "../src/hass.js";
 
@@ -13,13 +14,13 @@ export default {
   },
 };
 
-/** No `people` given — auto-collects every `person.*`. Nobody home → muted summary. */
+/** No `people` given — auto-collects every `person.*`. Nobody home. */
 export const NiemandThuis = story(
   { type: "custom:fibbers-presence" },
   { hass: HASS },
 );
 
-/** One of two home — Sam's tile tints green and the summary counts them. */
+/** One of two home — Sam's icon is lit and the summary counts them. */
 export const IemandThuis = story(
   {
     type: "custom:fibbers-presence",
@@ -28,7 +29,7 @@ export const IemandThuis = story(
   { hass: HASS_HOME },
 );
 
-/** Explicit single-person list — a focused tile with no home yet (away state). */
+/** Explicit single-person list — one row, not home yet (away state). */
 export const EnkelePersoon = story(
   {
     type: "custom:fibbers-presence",
@@ -37,7 +38,7 @@ export const EnkelePersoon = story(
   { hass: HASS },
 );
 
-/** `title: false` drops the "Presence" header, leaving only the count + tiles. */
+/** `title: false` drops the "Presence" header, leaving only the count and the rows. */
 export const ZonderTitel = story(
   {
     type: "custom:fibbers-presence",
@@ -45,4 +46,19 @@ export const ZonderTitel = story(
     people: ["person.sam", "person.alex"],
   },
   { hass: HASS_HOME },
+);
+
+/** Home Assistant doesn't know where someone is, e.g. without a phone. That isn't offline. */
+export const Unknown = story(
+  { type: "custom:fibbers-presence", people: ["person.sam"] },
+  {
+    hass: {
+      ...HASS,
+      states: {
+        ...HASS.states,
+        "person.sam": { ...HASS.states["person.sam"], state: "unknown" },
+      },
+    },
+    play: shows("Unknown"),
+  },
 );

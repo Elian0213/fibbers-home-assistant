@@ -5,12 +5,12 @@ import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { property, state } from "lit/decorators.js";
 
+import { row } from "@/foundation/row";
+import { type } from "@/foundation/type";
 import { t } from "@shared/i18n";
 import { twSheet } from "@shared/tw";
 import { ThemeController } from "@shared/theme-host";
-import { activateOnKey } from "@shared/ui";
 import { friendlyName, moreInfo, isUnavail } from "@shared/util";
-import { pressable } from "@shared/variants";
 import type {
   HomeAssistant,
   HassEntity,
@@ -257,45 +257,44 @@ export class FibbersAlert extends LitElement implements LovelaceCard {
     const hl = this.hass;
     const alert = findings.length > 0;
     return html`<div
-      class="rounded-xl border p-3
-             ${alert ? "border-amberline bg-amberbg" : "border-line bg-card"}"
+      class="rounded-[20px] border px-4 py-1 ${
+        alert ? "border-amberline bg-amberbg" : "border-line bg-card"
+      }"
     >
-      <div class="flex items-center gap-2">
+      <div
+        class="flex min-h-[48px] items-center gap-2 ${
+          alert ? "text-amber" : "text-green"
+        }"
+      >
         <fib-icon
-          class="h-4 w-4 [--mdc-icon-size:16px] ${
-            alert ? "text-amber" : "text-green"
-          }"
+          class="h-[24px] w-[24px] flex-none [--mdc-icon-size:24px]"
           icon=${
             alert
               ? "solar:danger-triangle-bold-duotone"
               : "solar:check-circle-bold-duotone"
           }
         ></fib-icon>
-        <span
-          class="text-[12px] font-semibold ${
-            alert ? "text-amber" : "text-green"
-          }"
-          >${alert ? t(hl, "alert.attention_needed") : t(hl, "alert.all_clear")}</span
-        >
+        ${
+          alert
+            ? html`<h2 class="${type.heading} m-0 min-w-0">
+                ${t(hl, "alert.attention_needed")}
+              </h2>`
+            : html`<span class="${type.name} min-w-0"
+                >${t(hl, "alert.all_clear")}</span
+              >`
+        }
       </div>
       ${
         alert
-          ? html`<div class="mt-2 flex flex-col gap-[5px]">
-              ${findings.map(
-                (f) =>
-                  html`<div
-                    role="button"
-                    tabindex="0"
-                    aria-label=${`${f.label} — ${t(hl, "common.more_info")}`}
-                    class="fib-hit text-[11.5px] leading-[1.42] text-ambertx ${pressable({ hover: "bright" })}"
-                    @click=${() => this._moreInfo(f.entity)}
-                    @keydown=${activateOnKey(() => this._moreInfo(f.entity))}
-                  >
-                    <b class="font-semibold text-amber">${f.label}</b> —
-                    ${f.detail}
-                  </div>`,
+          ? html`<ul>
+              ${findings.map((f) =>
+                row({
+                  name: f.label,
+                  second: f.detail,
+                  onOpen: () => this._moreInfo(f.entity),
+                }),
               )}
-            </div>`
+            </ul>`
           : ""
       }
     </div>`;

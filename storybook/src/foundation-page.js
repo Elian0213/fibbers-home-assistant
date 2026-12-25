@@ -183,10 +183,10 @@ class FoundationPage extends LitElement {
     this.heat = this.bar(20.5, { min: 16, max: 24, step: 0.5 });
   }
 
-  bar(start, range = {}) {
+  bar(start, range) {
     let now = start;
     return new SlideBar(this, {
-      ...range,
+      range: range && (() => range),
       current: () => now,
       commit: (value) => {
         now = value;

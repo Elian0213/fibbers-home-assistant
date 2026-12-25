@@ -146,14 +146,14 @@ export class FibbersCategoryTrend extends PeriodCard {
         </span>
         <span class="min-w-0">
           <span
-            class="block text-[15px] font-semibold leading-5 [overflow-wrap:anywhere] @[370px]:text-[16px]"
+            class="block text-[15px] font-semibold leading-5 [overflow-wrap:anywhere] @[370px]:text-body"
             >${categoryName(hl, row.label)}</span
           >
           ${
             says
               ? html`<span
                   class="${cx(
-                    "block text-[13px] leading-[18px] @[370px]:text-[14px]",
+                    "block text-[13px] leading-[18px] @[370px]:text-small",
                     againstTone(row.against),
                   )}"
                   >${says}</span
@@ -176,7 +176,7 @@ export class FibbersCategoryTrend extends PeriodCard {
           )}</span
         >
         <span
-          class="whitespace-nowrap text-right text-[16px] font-bold tabular-nums @[370px]:text-[18px] @[900px]:text-[20px]"
+          class="whitespace-nowrap text-right text-body font-bold tabular-nums @[370px]:text-[18px] @[900px]:text-[20px]"
           >${euros(hl, row.value)}</span
         >
         <span class="hidden text-ink2 @[900px]:block">${icon("open")}</span>

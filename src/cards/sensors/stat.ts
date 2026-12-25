@@ -1,16 +1,17 @@
 /* Value tile: icon, label, value + unit, optional trend. Reads `entity` or a literal
  * `value`; tap runs `tap_action` (default more-info). */
-import { LitElement, html, css, nothing, type TemplateResult } from "lit";
+import { LitElement, html, css, type TemplateResult } from "lit";
 import { property, state } from "lit/decorators.js";
 
 import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
+import { arrow, tile } from "@/foundation/row";
+import { type } from "@/foundation/type";
+import { t } from "@shared/i18n";
 import { runAction, type ActionConfig } from "@shared/actions";
 import { twSheet } from "@shared/tw";
 import { ThemeController } from "@shared/theme-host";
-import { activateOnKey } from "@shared/ui";
 import { fmtNum, fmtState, isUnavail, pickEntity } from "@shared/util";
-import { card, cx, pressable } from "@shared/variants";
 import type {
   HomeAssistant,
   HassEntity,
@@ -34,6 +35,9 @@ interface StatConfig extends LovelaceCardConfig {
   absolute_time?: boolean;
 }
 
+/** The taps that open something: those show an arrow. */
+const OPENS = ["more-info", "navigate", "url"];
+
 const COLORS = ["accent", "amber", "blue", "green", "red"];
 
 /** Icon-box background + foreground per colour — full class strings so Tailwind's scanner keeps them. */
@@ -50,7 +54,7 @@ const TREND_GLYPH: Record<string, string> = { up: "▲", down: "▼", flat: "—
 const TREND_CLS: Record<string, string> = {
   up: "text-red",
   down: "text-accent",
-  flat: "text-muted",
+  flat: "text-ink2",
 };
 
 /** Locale-aware number formatting; leaves non-numeric states intact. */
@@ -103,6 +107,7 @@ export class FibbersStat extends LitElement implements LovelaceCard {
     css`
       :host {
         display: block;
+        container-type: inline-size;
       }
     `,
   ];
@@ -151,11 +156,11 @@ export class FibbersStat extends LitElement implements LovelaceCard {
     return isUnavail(this._st());
   }
 
-  private _tap(): void {
-    const cfg = this.config;
-    const tap = cfg.tap_action || (cfg.entity ? { action: "more-info" } : null);
-    if (tap && tap.action !== "none")
-      runAction(tap, this.hass, this, cfg.entity);
+  /** What a tap does, or null when that is nothing. */
+  private _action(): ActionConfig | null {
+    const { tap_action: tap, entity } = this.config;
+    if (tap) return tap.action === "none" ? null : tap;
+    return entity ? { action: "more-info" } : null;
   }
 
   render(): TemplateResult {
@@ -177,7 +182,7 @@ export class FibbersStat extends LitElement implements LovelaceCard {
     const deviceClass = st && st.attributes && st.attributes.device_class;
     let value = "";
     let valueTpl: TemplateResult | null = null;
-    if (offline) value = "—";
+    if (offline) value = "";
     else if (cfg.value != null) value = fmt(this.hass, cfg.value, cfg.decimals);
     else if (
       deviceClass === "timestamp" &&
@@ -211,58 +216,78 @@ export class FibbersStat extends LitElement implements LovelaceCard {
       ? cfg.trend
       : null;
 
-    const tappable = cfg.tap_action || cfg.entity;
+    const action = this._action();
+    const isNumber = /^[-−\d.,\s\u00a0\u202f]+$/.test(value);
 
-    return html`
-      <div
-        class=${cx(
-          card({ pad: "sm" }),
-          "grid grid-cols-[34px_1fr] items-center gap-x-3 gap-y-0.5 shadow-[0_1px_3px_rgba(0,0,0,.35)]",
-          tappable && pressable({ hover: "tint" }),
-        )}
-        role=${tappable ? "button" : "presentation"}
-        tabindex=${tappable ? 0 : nothing}
-        @click=${() => tappable && this._tap()}
-        @keydown=${tappable ? activateOnKey(() => this._tap()) : nothing}
-      >
-        <div
-          class="row-span-2 flex h-[34px] w-[34px] items-center justify-center rounded-[10px]
-                 ${offline ? "bg-card2 text-muted" : IC[color]}"
-        >
-          <fib-icon
-            class="h-[19px] w-[19px] [--mdc-icon-size:19px]"
+    const inner = html`
+      <!-- Half a column has no room for the icon beside the name. -->
+      <span class="flex flex-none @max-[240px]:hidden">
+        <span
+          class="flex h-[44px] w-[44px] items-center justify-center rounded-[14px]
+                 ${offline ? "bg-card2 text-ink2" : IC[color]}"
+          ><fib-icon
+            class="h-[24px] w-[24px] [--mdc-icon-size:24px]"
             icon=${icon}
-          ></fib-icon>
-        </div>
-
-        <div class="text-[11px] font-medium text-muted">${label}</div>
-
-        <div class="flex items-baseline gap-[5px]">
+          ></fib-icon
+        ></span>
+      </span>
+      <span class="min-w-0 flex-1 hyphens-auto [overflow-wrap:anywhere]">
+        <span class="flex items-center gap-1">
           <span
-            class="text-[22px] font-semibold leading-tight tracking-tight
-                   ${offline ? "text-muted" : "text-ink"}"
-            >${valueTpl || value}</span
-          >
-          <span class="text-[12px] font-medium text-ink2">${unit}</span>
-          ${
-            trend
-              ? html`<span
-                  class="ml-0.5 text-[11px] font-semibold ${TREND_CLS[trend]}"
-                  >${TREND_GLYPH[trend]}</span
-                >`
-              : ""
-          }
-        </div>
-
+            class="min-w-0 ${
+              offline ? `${type.name} text-ink` : `${type.small} text-ink2`
+            }"
+            >${label}</span
+          >${action && OPENS.includes(action.action || "") ? arrow : ""}
+        </span>
+        ${
+          offline
+            ? html`<span class="${type.small} block font-semibold text-amber"
+                >${t(this.hass, st ? "common.offline" : "common.not_available")}</span
+              >`
+            : html`<span class="flex flex-wrap items-baseline gap-x-1.5">
+                <span
+                  class="min-w-0 text-ink ${isNumber ? type.figure : type.heading}"
+                  >${valueTpl || value}</span
+                >
+                ${
+                  unit
+                    ? html`<span class="${type.small} font-semibold text-ink2"
+                        >${unit}</span
+                      >`
+                    : ""
+                }
+                ${
+                  trend
+                    ? html`<span
+                        class="${type.small} font-semibold ${TREND_CLS[trend]}"
+                        >${TREND_GLYPH[trend]}</span
+                      >`
+                    : ""
+                }
+              </span>`
+        }
         ${
           cfg.sub
-            ? html`<div class="col-start-2 text-[10.5px] text-muted">
-                ${cfg.sub}
-              </div>`
+            ? html`<span class="${type.small} block text-ink2"
+                >${cfg.sub}</span
+              >`
             : ""
         }
-      </div>
+      </span>
     `;
+    const look = "flex min-h-[68px] w-full items-center gap-3 py-2 text-left";
+    return tile(
+      action
+        ? html`<button
+            type="button"
+            class="${look} cursor-pointer rounded-[10px]"
+            @click=${() => runAction(action, this.hass, this, cfg.entity)}
+          >
+            ${inner}
+          </button>`
+        : html`<div class=${look}>${inner}</div>`,
+    );
   }
 
   getCardSize(): number {

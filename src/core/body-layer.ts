@@ -3,6 +3,7 @@
  * container. The iOS-tuned container CSS is load-bearing. */
 import { render, html, nothing, type LitElement } from "lit";
 
+import { type } from "@/foundation/type";
 import { reflectTheme } from "@shared/theme-host";
 import { T } from "@shared/tokens";
 import { twSheet } from "@shared/tw";
@@ -371,14 +372,14 @@ function wireSwipe(barDiv: HTMLElement, tabsDiv: HTMLElement): void {
   let swallow = false; // swallow the click that follows a real drag
   let indEl: HTMLElement | null = null; // cached for the hot pointermove path
 
-  // Live-recolour: the tab the pill is over reads accent, the rest muted. Lit
+  // Live-recolour: the tab the pill is over reads accent, the rest ink2. Lit
   // overwrites this on the next renderBar, so it only needs to hold mid-drag.
   const paintActive = (i: number): void => {
     buttonList(tabsDiv).forEach((btn, k) => {
       const sp = btn.querySelector<HTMLElement>(".tabc");
       if (!sp) return;
       sp.classList.toggle("text-accent", k === i);
-      sp.classList.toggle("text-muted", k !== i);
+      sp.classList.toggle("text-ink2", k !== i);
     });
   };
 
@@ -609,11 +610,11 @@ export function renderBar(): void {
              the active green wash now lives on the shared sliding .ind behind it,
              so this only carries text colour (crossfaded as the pill arrives) -->
         <span
-          class="tabc pointer-events-none mx-auto flex w-full max-w-[96px] flex-col items-center
-                 gap-[3px] whitespace-nowrap rounded-[9px] px-[2px] py-1 text-[12px] font-medium leading-[1.1]
+          class="${type.caption} tabc pointer-events-none mx-auto flex w-full max-w-[96px] flex-col items-center
+                 gap-[3px] whitespace-nowrap rounded-[9px] px-[2px] py-1 font-medium leading-[1.1]
                  transition-colors duration-200
                  group-data-[pressed=true]:bg-[rgba(255,255,255,0.06)]
-                 ${i === active ? "text-accent" : "text-muted"}"
+                 ${i === active ? "text-accent" : "text-ink2"}"
         >
           <fib-icon
             class="h-[17px] w-[17px] [--mdc-icon-size:17px]"

@@ -1,30 +1,24 @@
-/* A master light control, heavier than a row: card surface, room icon, a power toggle,
- * and a 44px master bar driving `brightness_pct` on the group (or an `entities` list),
- * with a tick per lit lamp at its own level. Tapping the tile or holding the bar opens
- * the multi-lamp light-detail sheet for the members. */
-import { LitElement, html, css, type TemplateResult } from "lit";
+/* A master light control, heavier than a row: card surface, room icon, a switch, and a
+ * slider for the brightness of the group (or an `entities` list), with a mark per lit lamp
+ * at its own level. The name, or holding the slider, opens the window with the lamps. */
+import { LitElement, html, css, nothing, type TemplateResult } from "lit";
 import { property, state } from "lit/decorators.js";
 
 import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
+import { line } from "@/foundation/row";
+import { SlideBar, slider } from "@/foundation/slider";
+import { noAnswer, onOff, Toggle } from "@/foundation/switch";
 import { setLightBrightness } from "@shared/actions";
 import { t } from "@shared/i18n";
 import { twSheet } from "@shared/tw";
 import { ThemeController } from "@shared/theme-host";
-import {
-  fatSlider,
-  longPress,
-  pillSwitch,
-  setupSlider,
-  stepFromKey,
-  type SliderController,
-} from "@shared/ui";
+import { longPress } from "@shared/ui";
 import {
   isUnavail,
   brightnessPct,
   isLight,
   moreInfo,
-  pctFromX,
   pickEntity,
 } from "@shared/util";
 import { cx } from "@shared/variants";
@@ -34,7 +28,6 @@ import type {
   LovelaceCardConfig,
   LovelaceCardEditor,
 } from "@/types/home-assistant";
-import "@shared/icon";
 
 const EDITOR_SCHEMA = [
   { name: "entity", selector: { entity: { domain: "light" } } },
@@ -70,8 +63,7 @@ interface LightGroupConfig extends LovelaceCardConfig {
 
 /**
  * fibbers-light-group — a master light control, heavier than a row: card surface,
- * room icon, a power toggle, and a taller master slider. Tapping anywhere except
- * the slider or the toggle opens the multi-lamp light-detail sheet.
+ * room icon, a switch and a slider. Tapping the name opens the window with the lamps.
  */
 @registerCard(
   "fibbers-light-group",
@@ -85,13 +77,29 @@ export class FibbersLightGroup extends LitElement implements LovelaceCard {
 
   @state() private config!: LightGroupConfig;
 
-  private _slider?: SliderController;
+  private _bar = new SlideBar(this, {
+    current: () => this._state().pct,
+    commit: (pct) =>
+      setLightBrightness(this.hass, this._target(), Math.round(pct)),
+    keyStep: 5,
+  });
+
+  // Any lamp on: all off. All off: all on.
+  private _power = new Toggle(this, {
+    name: () => t(this.hass, "light_group.toggle"),
+    current: () => this._state().on > 0,
+    set: (on) =>
+      this.hass?.callService("light", on ? "turn_on" : "turn_off", {
+        entity_id: this._target(),
+      }),
+    failed: () => noAnswer(this.hass, this._name()),
+  });
 
   private _loggedGhosts = false;
 
   // Holding the bar still opens the lamp sheet instead of setting a level.
   private _hold = longPress(() => {
-    this._slider?.drag.abort();
+    this._bar.pointer.abort();
     this._moreInfo();
   });
 
@@ -129,33 +137,24 @@ export class FibbersLightGroup extends LitElement implements LovelaceCard {
         "fibbers-light-group: `entity` (a group) or `entities` is required",
       );
     }
+    if (this.config) this._bar.settle();
     this.config = config;
     this._loggedGhosts = false;
-    // Construct the slider control once and reuse it — a fresh SliderHold per
-    // setConfig (HA calls it per editor keystroke) would stack controllers on the
-    // element. The callbacks close over `this`, so a re-config needs no rebuild.
-    if (!this._slider)
-      this._slider = setupSlider({
-        host: this,
-        guard: () => this._state().allOff,
-        read: (e) =>
-          Math.round(pctFromX(e.clientX, e.currentTarget as Element)),
-        base: () => this._displayPct(this._state()),
-        commit: (v) =>
-          setLightBrightness(
-            this.hass,
-            this.config.entity || this._members(),
-            v,
-          ),
-      });
-    else this._slider.hold.clear();
   }
 
-  /** Drop the trailing debounced commit on unmount so a stale value never fires. */
+  /** A bar that was held doesn't open anything any more. */
   disconnectedCallback(): void {
     super.disconnectedCallback();
     this._hold.up();
-    if (this._slider) this._slider.dispose();
+  }
+
+  /** The group entity when there is one, else its lamps. */
+  private _target(): string | string[] {
+    return this.config.entity || this._members();
+  }
+
+  private _name(): string {
+    return this.config.name || t(this.hass, "light_group.default_name");
   }
 
   // Member ids: explicit `members`/`entities`, else the group's own members with
@@ -181,7 +180,7 @@ export class FibbersLightGroup extends LitElement implements LovelaceCard {
   private _state(): GroupState {
     const { hass } = this;
     const members = this._members();
-    if (!hass || !members.length)
+    if (!this.config || !hass || !members.length)
       return {
         on: 0,
         total: 0,
@@ -225,46 +224,17 @@ export class FibbersLightGroup extends LitElement implements LovelaceCard {
 
   private _secondary(s: GroupState): string {
     const hl = this.hass;
-    if (s.allOff) return t(hl, "light_group.offline");
     if (s.on === 0) return t(hl, "light_group.off");
     const base = t(hl, "light_group.state_count", {
       on: s.on,
       total: s.total,
-      pct: s.pct,
+      pct: s.mixed
+        ? `${Math.min(...s.levels)}–${Math.max(...s.levels)}`
+        : s.pct,
     });
     return s.off
       ? `${base} · ${t(hl, "light_group.offline_count", { off: s.off })}`
       : base;
-  }
-
-  // The value the master slider shows: the group average with drag/hold applied.
-  private _displayPct(s: GroupState): number {
-    return Math.round(this._slider!.value(s.pct, s.allOff));
-  }
-
-  // Keyboard control for the master slider (arrows/Home/End/PageUp-Down by 5%).
-  // Steps from the on-screen value (the held/dragged one) — not the raw entity —
-  // so repeated key presses during a hold don't jump back to the stale brightness.
-  private _onKey(e: KeyboardEvent): void {
-    const s = this._state();
-    if (s.allOff) return;
-    const cur = this._displayPct(s);
-    const next = stepFromKey(e.key, { value: cur, min: 0, max: 100, step: 5 });
-    if (next == null) return;
-    e.preventDefault();
-    if (next !== cur) this._slider!.input(next);
-  }
-
-  // The power toggle: any member on → all off; all off → all on. Same target as
-  // the master slider (the group entity when there is one, else the members).
-  private _togglePower(s: GroupState): void {
-    if (!this.hass || s.allOff) return;
-    const target = this.config.entity || this._members();
-    Promise.resolve(
-      this.hass.callService("light", s.on > 0 ? "turn_off" : "turn_on", {
-        entity_id: target,
-      }),
-    ).catch(() => {});
   }
 
   // Tap-through on the tile: open the multi-lamp detail sheet, focused on the
@@ -280,106 +250,37 @@ export class FibbersLightGroup extends LitElement implements LovelaceCard {
     moreInfo(this, id, { siblings: lights, groupName: this.config.name });
   }
 
-  // --- render helpers ------------------------------------------------
-
-  // The header row is inert content over the tap-through underlay
-  // (pointer-events-none on the row, set by render); only the power toggle
-  // re-enables its own pointer events on top.
-  private _renderHeader(
-    hl: unknown,
-    s: GroupState,
-    name: string,
-    icon: string,
-    lit: boolean,
-  ): TemplateResult {
-    return html`<div
-      class="pointer-events-none relative flex items-center gap-3"
-    >
-      <div
-        class="${cx(
-          "flex h-9 w-9 flex-none items-center justify-center rounded-[10px]",
-          lit ? "bg-accentbg" : "bg-card2",
-        )}"
-      >
-        <fib-icon
-          class="${cx(
-            "h-[19px] w-[19px] [--mdc-icon-size:19px]",
-            lit ? "text-accent" : "text-muted",
-          )}"
-          icon=${icon}
-        ></fib-icon>
-      </div>
-      <div class="min-w-0 flex-1 text-left">
-        <div class="truncate text-[13px] font-semibold text-ink">${name}</div>
-        <div
-          class="${cx(
-            "truncate text-[11px]",
-            s.allOff ? "text-red" : "text-muted",
-          )}"
-        >
-          ${this._secondary(s)}
-        </div>
-      </div>
-      <span class="pointer-events-auto flex items-center">
-        ${pillSwitch({
-          on: s.on > 0,
-          label: t(hl, "light_group.toggle"),
-          onClick: () => this._togglePower(s),
-        })}
-      </span>
-    </div>`;
-  }
-
-  private _renderMasterSlider(name: string, s: GroupState): TemplateResult {
-    const slider = this._slider!;
-    const lo = Math.min(...s.levels);
-    const hi = Math.max(...s.levels);
-    return html`<div class="relative mt-2.5">
-      ${fatSlider({
-        pct: this._displayPct(s),
-        label: name,
-        icon: "solar:sun-bold-duotone",
-        drag: slider.drag,
-        onKey: (e) => this._onKey(e),
-        ticks: s.levels.length > 1 ? s.levels : undefined,
-        aside: s.mixed ? `${lo}–${hi}%` : undefined,
-        disabled: s.allOff,
-        onDown: (e) => this._hold.down(e),
-        onMove: (e) => this._hold.move(e),
-        onUp: () => this._hold.up(),
-      })}
-    </div>`;
-  }
-
-  /** Draw the tile: a tap-through underlay (→ the multi-lamp detail sheet) under
-   * the header (icon, name, power toggle) and the master slider. Button-underlay
-   * pattern: a full-size transparent button sits behind pointer-events-none
-   * content, and the toggle/slider re-enable their own pointer events on top —
-   * so nothing is nested inside an interactive element. */
   render(): TemplateResult {
-    const cfg = this.config;
-    if (!cfg) return html``;
+    if (!this.config) return html``;
     const hl = this.hass;
     const s = this._state();
-    const lit = s.on > 0;
-    const name = cfg.name || t(hl, "light_group.default_name");
-    const icon = cfg.icon || "solar:lightbulb-bold-duotone";
-
+    const name = this._name();
     return html`<div
       class="${cx(
-        "relative rounded-[15px] border p-[13px]",
-        lit ? "fib-lit" : "border-line bg-card",
+        "rounded-[20px] border px-4 pt-1",
+        s.allOff ? "pb-1" : "pb-4",
+        s.on > 0 ? "fib-lit" : "border-line bg-card",
       )}"
     >
-      <button
-        type="button"
-        class="absolute inset-0 cursor-pointer rounded-[15px] transition-colors
-               hover:bg-white/[.04]"
-        aria-label=${`${name} — ${t(hl, "common.more_info")}`}
-        @click=${() => this._moreInfo()}
-      ></button>
-      ${this._renderHeader(hl, s, name, icon, lit)}
-      ${this._renderMasterSlider(name, s)}
+      ${line({
+        name,
+        icon: this.config.icon || "solar:lightbulb-bold-duotone",
+        lit: s.on > 0,
+        second: this._secondary(s),
+        offline: s.allOff ? t(hl, "light_group.offline") : undefined,
+        control: onOff(this._power),
+        onOpen: () => this._moreInfo(),
+      })}
+      ${
+        s.allOff
+          ? nothing
+          : slider({
+              bar: this._bar,
+              label: name,
+              marks: s.mixed ? s.levels : [],
+              hold: this._hold,
+            })
+      }
     </div>`;
   }
 

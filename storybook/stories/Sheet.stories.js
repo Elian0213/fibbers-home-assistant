@@ -1,4 +1,7 @@
-import { a11yTodo, story, renderCard } from "../src/story.js";
+import { expect, waitFor } from "storybook/test";
+
+import { closeDialog, deepAll, deepText } from "../src/shows.js";
+import { inEnglish, story, renderCard } from "../src/story.js";
 
 export default {
   title: "Cards/Shell & Navigation/Sheet",
@@ -11,6 +14,8 @@ export default {
       },
     },
   },
+  // The next story starts at the page itself.
+  beforeEach: () => closeDialog,
 };
 
 const ROOM = {
@@ -48,6 +53,14 @@ const EMPTY = {
   cards: [],
 };
 
+const sheet = () => document.querySelector("fibbers-window");
+const step = () => window.history.state?.fibWindow ?? 0;
+const opened = (title) =>
+  waitFor(() => {
+    expect(sheet()?.open).toBe(true);
+    expect(deepText(deepAll(sheet(), "h2")[0]).trim()).toBe(title);
+  });
+
 /** The sheet card is invisible in the view; this story opens the modal via the URL hash,
  * with a section + three light rows rendered inside via `loadCardHelpers()`. */
 export const Open = {
@@ -59,6 +72,7 @@ export const Open = {
     }, 40);
     return el;
   },
+  play: () => opened(ROOM.title),
 };
 
 /** A mixed sheet: sections wrapping a climate card and a media player, showing the
@@ -72,6 +86,7 @@ export const MixedContent = {
     }, 40);
     return el;
   },
+  play: () => opened(MIXED.title),
 };
 
 /** An empty `cards: []` sheet still opens on its hash — the modal shell with its
@@ -85,6 +100,7 @@ export const Empty = {
     }, 40);
     return el;
   },
+  play: () => opened(EMPTY.title),
 };
 
 /** The inert summary tile the card picker shows for the otherwise-invisible sheet:
@@ -98,4 +114,44 @@ export const PickerPreview = {
   },
 };
 
-a11yTodo(Open);
+const closed = (page) =>
+  waitFor(() => {
+    expect(sheet().open).toBe(false);
+    expect([window.location.href, step()]).toEqual([page, 0]);
+  });
+
+/** Its address is the step in the history: back and the close button both lead to the page. A
+ * window on top of it is a level deeper, and another address takes its place. */
+export const ByAddress = {
+  render: () => {
+    const both = document.createElement("div");
+    both.append(renderCard(ROOM), renderCard(EMPTY));
+    return both;
+  },
+  ...inEnglish(async () => {
+    const page = window.location.href;
+    window.location.hash = ROOM.id;
+    await opened("Woonkamer");
+    window.history.back();
+    await closed(page);
+
+    window.location.hash = ROOM.id;
+    await opened("Woonkamer");
+    sheet().show({ heading: "Lamp", content: "" });
+    await opened("Lamp");
+    await waitFor(() => expect(step()).toBe(2));
+    window.history.back();
+    await opened("Woonkamer");
+    expect(window.location.hash).toBe(`#${ROOM.id}`);
+
+    window.location.hash = EMPTY.id;
+    await opened("Leeg");
+    window.history.back();
+    await opened("Woonkamer");
+    deepAll(sheet(), ".close")[0].click();
+    // The browser may tell of an earlier address only now.
+    window.dispatchEvent(new HashChangeEvent("hashchange", { newURL: page }));
+    expect(sheet().open).toBe(false);
+    await closed(page);
+  }),
+};

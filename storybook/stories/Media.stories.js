@@ -48,7 +48,7 @@ export const Idle = story({
   name: "Philips TV",
 });
 
-/** Favourites grid: 4-up preset tiles that call play_media on tap. */
+/** Favourites grid: preset tiles that call play_media on tap. */
 export const Favourites = story({
   type: "custom:fibbers-media",
   entity: "media_player.keuken_sonos",
@@ -96,7 +96,7 @@ export const SpeakerGroup = story({
   ],
 });
 
-/** Unavailable/offline player: idle placeholder, no transport or volume. */
+/** Unavailable player: the name with "Offline", nothing to press. */
 export const Unavailable = story({
   type: "custom:fibbers-media",
   entity: "media_player.zolder",

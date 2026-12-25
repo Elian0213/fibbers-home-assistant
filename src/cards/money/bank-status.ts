@@ -169,7 +169,7 @@ export class FibbersBankStatus extends FinanceCard<BankStatusConfig> {
       </span>
       <span
         class="${cx(
-          "shrink-0 text-right text-[14px]",
+          "shrink-0 text-right text-small",
           stale ? "font-semibold text-ambertx" : "text-ink2",
         )}"
         >${readAt ? ago(hl, readAt) : t(hl, "money.status.never")}</span
@@ -185,7 +185,7 @@ export class FibbersBankStatus extends FinanceCard<BankStatusConfig> {
         () => this._read(),
         "w-full",
       )}
-      <div role="status" class="text-[14px] text-ink2">
+      <div role="status" class="text-small text-ink2">
         ${this._outcome.map((line) => html`<p class="m-0 pt-2.5">${line}</p>`)}
       </div>
     </div>`;

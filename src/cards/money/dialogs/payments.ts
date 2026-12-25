@@ -19,7 +19,11 @@ import {
   type TxKind,
 } from "../bank-api";
 import { page, PAGE_SIZE } from "../finance/dialog";
-import { DialogBody, type DialogBodyConfig } from "../finance/dialog-body";
+import {
+  DialogBody,
+  openFinanceDialog,
+  type DialogBodyConfig,
+} from "../finance/dialog-body";
 import { FlowPages } from "../finance/flow-pages";
 import {
   flowAmount,
@@ -29,9 +33,9 @@ import {
   flowWhere,
 } from "../finance/flows";
 import { day } from "../finance/format";
+import { chips } from "../finance/chips";
 import {
   actionButton,
-  chips,
   iconSearch,
   paymentList,
   row,
@@ -185,12 +189,16 @@ export class FibbersFinancePayments extends DialogBody<PaymentsDialogConfig> {
       return html`${this._searchField()}${this._chips()}${
         shown.length
           ? paymentList(hl, shown, (tx) =>
-              this.openOver("change-category", changeCategory(hl, tx)),
+              openFinanceDialog(
+                this,
+                "change-category",
+                changeCategory(hl, tx),
+              ),
             )
           : this.empty(t(hl, "money.payments.none"))
       }${
         older && !more
-          ? html`<p class="m-0 text-[14px] leading-normal text-ink2">
+          ? html`<p class="m-0 text-small leading-normal text-ink2">
               ${t(hl, "money.payments.older")}
             </p>`
           : nothing
@@ -262,7 +270,8 @@ export class FibbersFinancePayments extends DialogBody<PaymentsDialogConfig> {
       tone: flowTone(item),
       end: change ? "open" : "none",
       onTap: change
-        ? () => this.openOver("change-category", changeCategory(hl, item))
+        ? () =>
+            openFinanceDialog(this, "change-category", changeCategory(hl, item))
         : undefined,
     });
   }

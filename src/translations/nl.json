@@ -4,6 +4,7 @@
     "more_info": "meer info",
     "show_all": "Alle {n}",
     "not_available": "Niet beschikbaar",
+    "offline": "Offline",
     "minutes_ago": "{n} min geleden",
     "hours_ago": "{n} uur geleden",
     "days_ago": "{count} dagen geleden",
@@ -20,7 +21,6 @@
     "brightness": "Gemiddelde helderheid"
   },
   "light_row": {
-    "unavailable": "Onbereikbaar",
     "on": "Aan",
     "off": "Uit",
     "color": "Kleur",
@@ -135,6 +135,7 @@
     "action_off": "Uit"
   },
   "presence": {
+    "unknown": "Onbekend",
     "title": "Aanwezigheid",
     "home": "Thuis",
     "away": "Weg",
@@ -153,7 +154,6 @@
     "undo": "Ongedaan maken"
   },
   "number": {
-    "unavailable": "Onbereikbaar",
     "more": "meer",
     "less": "minder"
   },
@@ -303,7 +303,6 @@
       "income_expected": "Inkomen {person}"
     },
     "dialog": {
-      "back": "Terug",
       "shown": "{shown} van {total}",
       "more": "Meer laden",
       "more_n": "Nog 25 laden"

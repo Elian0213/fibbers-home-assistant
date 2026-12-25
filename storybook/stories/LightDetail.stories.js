@@ -1,4 +1,4 @@
-import { a11yTodo, story } from "../src/story.js";
+import { story } from "../src/story.js";
 
 export default {
   title: "Cards/Rooms, Lights & Scenes/Light Detail",
@@ -111,5 +111,3 @@ export const RoomWide = story(
   },
   { parameters: { frameWidth: "900px" } },
 );
-
-a11yTodo(Room, RoomOffLamp, RoomLinked, RoomManyLamps, RoomWide);

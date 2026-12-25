@@ -5,7 +5,10 @@ import { property, state } from "lit/decorators.js";
 
 import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
-import { cardShell, iconBoxTpl, unavailNotice } from "@shared/shells";
+import { chip, chipRow } from "@/foundation/chip";
+import { arrowTo, line, tile } from "@/foundation/row";
+import { type } from "@/foundation/type";
+import { t } from "@shared/i18n";
 import { twSheet } from "@shared/tw";
 import { ThemeController } from "@shared/theme-host";
 import { pickEntity } from "@shared/util";
@@ -168,74 +171,51 @@ export class FibbersSelect extends LitElement implements LovelaceCard {
   render(): TemplateResult {
     const cfg = this.config;
     if (!cfg) return html``;
-    const hl = this.hass;
     const st = this._st();
-    if (!st) return unavailNotice(hl);
+    const head = {
+      name: cfg.name || st?.attributes.friendly_name || cfg.entity,
+      icon: cfg.icon || st?.attributes.icon || "solar:list-bold-duotone",
+    };
+    if (!st)
+      return tile(
+        line({ ...head, offline: t(this.hass, "common.not_available") }),
+      );
     const options = this._options();
     const current = this._current();
     const max = cfg.chips_max != null ? cfg.chips_max : 6;
     let mode: "chips" | "dropdown";
     if (cfg.mode === "chips" || cfg.mode === "dropdown") mode = cfg.mode;
     else mode = options.length <= max ? "chips" : "dropdown";
-
-    return cardShell(
-      html`${this._renderHeader(st)}${
+    return tile(
+      html`${line({ ...head, lit: true })}
+      ${
         mode === "chips"
-          ? this._renderChips(options, current)
+          ? chipRow(
+              options.map((o) =>
+                chip({
+                  label: o,
+                  on: o === current,
+                  onTap: () => this._select(o),
+                }),
+              ),
+            )
           : this._renderDropdown(options, current)
       }`,
+      { cls: "pb-4" },
     );
-  }
-
-  private _renderHeader(st: HassEntity): TemplateResult {
-    const cfg = this.config;
-    const name = cfg.name || st.attributes.friendly_name || cfg.entity;
-    const icon = cfg.icon || st.attributes.icon || "solar:list-bold-duotone";
-    return html`<div class="mb-2 flex items-center gap-2.5">
-      ${iconBoxTpl(icon, { iconCls: "h-[17px] w-[17px] [--mdc-icon-size:17px]" })}
-      <span class="flex-1 text-[12px] font-medium text-ink">${name}</span>
-    </div>`;
-  }
-
-  private _renderChips(options: string[], current: string): TemplateResult {
-    return html`<div class="flex flex-wrap gap-x-2 gap-y-[18px]">
-      ${options.map((o) => {
-        const active = o === current;
-        return html`<button
-          type="button"
-          class="${cx(
-            "fib-hit rounded-full border px-2.5 py-1 text-[10.5px] font-medium",
-            pressable({ hover: "bright" }),
-            active
-              ? "border-accentline bg-accentbg text-accent"
-              : "border-line bg-card2 text-ink2",
-          )}"
-          @click=${() => this._select(o)}
-        >
-          ${o}
-        </button>`;
-      })}
-    </div>`;
   }
 
   private _renderDropdown(options: string[], current: string): TemplateResult {
     return html`<div class="relative">
       <button
         type="button"
-        class="flex w-full items-center justify-between gap-2 rounded-[10px] border border-line
-               bg-card2 px-3 py-2 text-left text-[12px] font-medium text-ink ${pressable({ hover: "bright" })}"
+        class="${type.body} flex min-h-[48px] w-full items-center justify-between gap-2 rounded-[14px] border border-line bg-card2 px-4 py-2 text-left text-ink ${pressable({ hover: "bright" })}"
         aria-haspopup="listbox"
         aria-expanded=${this._open ? "true" : "false"}
         @click=${() => (this._open ? this._close() : this._openMenu())}
       >
-        <span class="truncate">${current || "—"}</span>
-        <fib-icon
-          class="${cx(
-            "h-4 w-4 flex-none [--mdc-icon-size:16px] text-muted transition-transform",
-            this._open && "rotate-180",
-          )}"
-          icon="solar:alt-arrow-down-bold-duotone"
-        ></fib-icon>
+        <span class="min-w-0 [overflow-wrap:anywhere]">${current || "—"}</span>
+        ${arrowTo(this._open ? "up" : "down")}
       </button>
       ${this._open ? this._renderMenu(options, current) : ""}
     </div>`;
@@ -244,8 +224,8 @@ export class FibbersSelect extends LitElement implements LovelaceCard {
   private _renderMenu(options: string[], current: string): TemplateResult {
     // eslint-disable-next-line lit-a11y/accessible-name -- self-styled menu; the trigger button carries the label
     return html`<div
-      class="absolute left-0 right-0 top-[calc(100%+4px)] z-10 max-h-[220px] overflow-auto overscroll-contain
-           rounded-[10px] border border-line bg-card p-1 shadow-[0_10px_30px_rgba(0,0,0,.5)]"
+      class="absolute left-0 right-0 top-[calc(100%+4px)] z-10 max-h-[300px] overflow-auto overscroll-contain
+           rounded-[14px] border border-line bg-card p-1 shadow-[0_10px_30px_rgba(0,0,0,.5)]"
       role="listbox"
     >
       ${options.map(
@@ -255,17 +235,18 @@ export class FibbersSelect extends LitElement implements LovelaceCard {
             role="option"
             aria-selected=${o === current ? "true" : "false"}
             class="${cx(
-              "flex w-full items-center justify-between gap-2 rounded-[7px] px-2.5 py-2 text-left text-[12px]",
+              type.body,
+              "flex min-h-[48px] w-full items-center justify-between gap-2 rounded-[10px] px-3 py-2 text-left",
               pressable({ hover: "tint" }),
               o === current ? "text-accent" : "text-ink",
             )}"
             @click=${() => this._select(o)}
           >
-            <span class="truncate">${o}</span>
+            <span class="min-w-0 [overflow-wrap:anywhere]">${o}</span>
             ${
               o === current
                 ? html`<fib-icon
-                    class="h-4 w-4 flex-none [--mdc-icon-size:16px] text-accent"
+                    class="h-[20px] w-[20px] flex-none text-accent [--mdc-icon-size:20px]"
                     icon="solar:check-circle-bold-duotone"
                   ></fib-icon>`
                 : ""

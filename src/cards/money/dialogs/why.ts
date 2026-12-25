@@ -15,7 +15,7 @@ import {
   type SumLine,
 } from "../finance/calculation";
 import { readDayBudget, type DayBudget } from "../finance/day-budget";
-import { DialogBody } from "../finance/dialog-body";
+import { DialogBody, openFinanceDialog } from "../finance/dialog-body";
 import { date, exactEuros, plainEuros, signedEuros } from "../finance/format";
 import {
   allowanceName,
@@ -130,9 +130,7 @@ export class FibbersFinanceWhy extends DialogBody {
   }
 
   private _note(text: string): TemplateResult {
-    return html`<p class="m-0 text-[14px] leading-normal text-ink2">
-      ${text}
-    </p>`;
+    return html`<p class="m-0 text-small leading-normal text-ink2">${text}</p>`;
   }
 
   // ---- what comes in and goes out -------------------------------------------
@@ -244,10 +242,10 @@ export class FibbersFinanceWhy extends DialogBody {
     const hl = this.hass;
     const range = { start: c.since, end: m.today.date };
     if (l.section === "in" && (l.key === "other" || WORDS[l.key]))
-      return () => this.openOver("income", incomeWindow(hl, range));
+      return () => openFinanceDialog(this, "income", incomeWindow(hl, range));
     if (WORDS[l.key] === "bill")
       return () =>
-        this.openOver("bills", {
+        openFinanceDialog(this, "bills", {
           ...billsWindow(hl, m, this.entityId()),
           title: `${this._label(l)}: ${exactEuros(hl, Math.abs(l.amount))}`,
           params: {
@@ -257,12 +255,12 @@ export class FibbersFinanceWhy extends DialogBody {
           },
         });
     if (l.key === "savings")
-      return () => this.openOver("savings", savingsDialog(hl));
+      return () => openFinanceDialog(this, "savings", savingsDialog(hl));
     // Its amount can be 0: what moved there is what is behind it.
     const moved = l.key === "set_aside" ? l.done : l.amount;
     if (["spent", "own_accounts", "set_aside"].includes(l.key) && moved)
       return () =>
-        this.openOver("payments", {
+        openFinanceDialog(this, "payments", {
           title: `${this._label(l)}: ${exactEuros(hl, Math.abs(moved))}`,
           subtitle: this._detail(l, m, c.since),
           params: { ...range, line: l.key, person: l.person, name: l.name },
@@ -319,7 +317,7 @@ export class FibbersFinanceWhy extends DialogBody {
       <div
         class="flex items-baseline justify-between gap-3 border-t border-line pt-2.5"
       >
-        <span class="text-[16px] font-semibold text-ink"
+        <span class="text-body font-semibold text-ink"
           >${t(hl, "money.calc.per_day_label")}</span
         >
         <span

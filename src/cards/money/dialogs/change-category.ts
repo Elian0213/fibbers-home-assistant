@@ -27,9 +27,6 @@ interface ChangeCategoryConfig extends DialogBodyConfig {
 
 @registerElement("fibbers-finance-change-category")
 export class FibbersFinanceChangeCategory extends DialogBody<ChangeCategoryConfig> {
-  // Cancel already leads back.
-  protected readonly backButton = false;
-
   @state() private _picked = "";
 
   /** For the shop's other payments too, not just this one. */
@@ -133,7 +130,7 @@ export class FibbersFinanceChangeCategory extends DialogBody<ChangeCategoryConfi
     return html`${
         payment
           ? html`<label
-              class="flex min-h-[var(--fib-hit)] cursor-pointer items-center gap-3 text-[14px] leading-snug text-ink"
+              class="flex min-h-[var(--fib-hit)] cursor-pointer items-center gap-3 text-small leading-snug text-ink"
               ><input
                 type="checkbox"
                 class="size-5 flex-none [accent-color:var(--color-accent)]"
@@ -145,13 +142,13 @@ export class FibbersFinanceChangeCategory extends DialogBody<ChangeCategoryConfi
                 >${t(hl, "money.change.everywhere", { shop })}</span
               ></label
             >`
-          : html`<p class="m-0 text-[14px] leading-normal text-ink2">
+          : html`<p class="m-0 text-small leading-normal text-ink2">
               ${t(hl, "money.change.rule", { shop })}
             </p>`
       }
       ${
         this._problem
-          ? html`<p class="m-0 text-[14px] text-red" role="alert">
+          ? html`<p class="m-0 text-small text-red" role="alert">
               ${this._problem}
             </p>`
           : nothing

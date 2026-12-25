@@ -2,23 +2,22 @@
  * list (select/light/number/toggle/button/scene). Pure view functions over a RemoteHost. */
 import { html, nothing, type TemplateResult } from "lit";
 
+import { line } from "@/foundation/row";
+import { slider } from "@/foundation/slider";
+import { onOff } from "@/foundation/switch";
 import { t } from "@shared/i18n";
-import {
-  overflowChips,
-  pillSwitch,
-  sliderTrack,
-  type ChipItem,
-} from "@shared/ui";
 import { isUnavail, fmtNum } from "@shared/util";
 import type { HassEntity } from "@/types/home-assistant";
 
 import { mpSupports, allSources, favSources } from "../device";
-import { ctlBounds, ctlPct, ctlSnap } from "../ctl-math";
+import { sourceChips } from "../../source-chips";
+import { ctlBounds } from "../ctl-math";
 import { controlKind, type RemoteControl } from "../config";
 import { MF_SELECT_SOURCE } from "../const";
 import type { RemoteHost } from "../host";
+import type { ChipItem } from "../../source-chips";
 
-const SOURCE_TILES = 9; // 2 rows of 5 with the "Alle N" tile
+const SOURCE_TILES = 9; // 10 with the "Alle N" tile
 
 function sourceTile(
   item: ChipItem,
@@ -35,7 +34,7 @@ function sourceTile(
   else if (item.icon)
     face = html`<span class="src-face" aria-hidden="true"
       ><fib-icon
-        class="h-6 w-6 [--mdc-icon-size:24px]"
+        class="h-[24px] w-[24px] [--mdc-icon-size:24px]"
         icon=${item.icon}
       ></fib-icon
     ></span>`;
@@ -94,7 +93,7 @@ export function renderSources(
           >
             <span class="src-face letter" aria-hidden="true"
               ><fib-icon
-                class="h-5 w-5 [--mdc-icon-size:20px]"
+                class="h-[24px] w-[24px] [--mdc-icon-size:24px]"
                 icon=${
                   open
                     ? "solar:alt-arrow-up-bold-duotone"
@@ -130,12 +129,12 @@ function ctlSelect(
   const open = host.ctlOpen(item.entity);
   const dom = item.entity.split(".")[0];
   return html`<div class="ctl">
-    <div class="ctl-lab"><span>${name}</span></div>
-    ${overflowChips({
+    <h3>${name}</h3>
+    ${sourceChips({
       hl,
       all,
       collapsed: all.length > 8 ? all.slice(0, 6) : null,
-      activeValue: st.state,
+      active: st.state,
       open,
       onToggle: () => host.ctlToggle(item.entity),
       onSelect: (s) =>
@@ -147,62 +146,23 @@ function ctlSelect(
   </div>`;
 }
 
-// A light (brightness) or number as a drag slider, reusing the shared track +
-// per-entity hold/drag built in setConfig.
+// A light (brightness) or a number.
 function ctlSlider(
   host: RemoteHost,
-  item: RemoteControl,
-  st: HassEntity,
+  { entity }: RemoteControl,
   name: string,
 ): TemplateResult | typeof nothing {
-  const { entity } = item;
-  const s = host.ctlSlider(entity);
-  if (!s) return nothing;
-  const b = ctlBounds(host.hass, entity);
-  const gone = isUnavail(st);
-  const v = host.ctlValue(entity, s);
-  const valueText =
-    entity.split(".")[0] === "light"
-      ? `${Math.round(v)}%`
-      : fmtNum(host.hass, v, Number.isInteger(b.step) ? 0 : 1);
+  const bar = host.ctlSlider(entity);
+  if (!bar) return nothing;
+  const whole = Number.isInteger(ctlBounds(host.hass, entity).step);
   return html`<div class="ctl">
-    <div class="ctl-lab">
-      <span>${name}</span><span class="ctl-val">${gone ? "" : valueText}</span>
-    </div>
-    ${sliderTrack({
-      pct: ctlPct(host.hass, entity, v),
-      disabled: gone,
-      dragging: s.dragging,
+    <h3>${name}</h3>
+    ${slider({
+      bar,
       label: name,
-      value: v,
-      min: b.min,
-      max: b.max,
-      step: b.step,
-      valueText,
-      onInput: (nv) => s.input(ctlSnap(host.hass, entity, nv)),
-      onDown: s.drag.down,
-      onMove: s.drag.move,
-      onUp: s.drag.up,
-      onCancel: s.drag.cancel,
-      onLost: s.drag.lost,
-    })}
-  </div>`;
-}
-
-// A switch/input_boolean as a labelled pill toggle (screen-off etc.).
-function ctlToggle(
-  host: RemoteHost,
-  item: RemoteControl,
-  st: HassEntity,
-  name: string,
-): TemplateResult {
-  const dom = item.entity.split(".")[0];
-  return html`<div class="ctl ctl-row">
-    <div class="ctl-lab"><span>${name}</span></div>
-    ${pillSwitch({
-      on: st.state === "on",
-      label: name,
-      onClick: () => host.ctlDo(dom, "toggle", { entity_id: item.entity }),
+      text: entity.startsWith("light.")
+        ? undefined
+        : fmtNum(host.hass, bar.value, whole ? 0 : 1),
     })}
   </div>`;
 }
@@ -216,17 +176,17 @@ function ctlButton(
 ): TemplateResult {
   const dom = item.entity.split(".")[0];
   const service = type === "scene" ? "turn_on" : "press";
-  return html`<div class="ctl ctl-row">
-    <div class="ctl-lab"><span>${name}</span></div>
-    <button
+  return line({
+    name,
+    control: html`<button
       type="button"
       class="key"
       aria-label=${name}
       @click=${() => host.ctlDo(dom, service, { entity_id: item.entity })}
     >
       <fib-icon icon=${item.icon || "solar:play-bold-duotone"}></fib-icon>
-    </button>
-  </div>`;
+    </button>`,
+  });
 }
 
 function control(
@@ -239,14 +199,21 @@ function control(
   const type = controlKind(item);
   const name =
     item.name || (st.attributes && st.attributes.friendly_name) || item.entity;
+  const slides = type === "light" || type === "number";
+  // A button that was never pressed is "unknown", and works.
+  if (st.state === "unavailable" || (slides && isUnavail(st)))
+    return line({ name, offline: t(hl, "common.offline") });
   switch (type) {
     case "select":
       return ctlSelect(host, hl, item, st, name);
     case "light":
     case "number":
-      return ctlSlider(host, item, st, name);
+      return ctlSlider(host, item, name);
     case "toggle":
-      return ctlToggle(host, item, st, name);
+      return line({
+        name,
+        control: onOff(host.ctlSwitch(item.entity, name)),
+      });
     case "button":
     case "scene":
       return ctlButton(host, type, item, name);

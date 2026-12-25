@@ -5,17 +5,11 @@
  * implements. */
 import { html, nothing, type TemplateResult } from "lit";
 
-import { closeSheet } from "@core/body-sheet";
+import { type SlideBar, slider } from "@/foundation/slider";
+import { onOff, type Toggle } from "@/foundation/switch";
+import { type } from "@/foundation/type";
 import { t } from "@shared/i18n";
-import {
-  activateOnKey,
-  fatSlider,
-  longPress,
-  pillSwitch,
-  sliderTrack,
-  stepFromKey,
-  type SliderController,
-} from "@shared/ui";
+import { activateOnKey, longPress } from "@shared/ui";
 import { friendlyName } from "@shared/util";
 import { cx, pressable } from "@shared/variants";
 import type { HomeAssistant } from "@/types/home-assistant";
@@ -34,7 +28,7 @@ import {
 import { colourNameKey } from "./light-detail-math";
 import { sameFavourite, type Favourite } from "./light-favourites";
 import type { WheelController } from "./light-detail-wheel";
-import type { LightDetailConfig } from "./light-detail";
+import type { BarKey, LightDetailConfig } from "./light-detail";
 
 /**
  * The element-side contract the view functions read. The element implements it;
@@ -46,14 +40,11 @@ export interface LightDetailHost {
   wheel: WheelController;
   /** The current lamp set (a room's siblings, else just the one light). */
   lamps(): string[];
-  /** The brightness/temp/group slider controller for a key. */
-  slider(key: string): SliderController;
-  pct(key: string): number;
-  /** Active-lamp unavailable? (disables the single-light sliders.) */
+  readonly bars: Record<BarKey, SlideBar>;
+  /** The switch of a lamp. */
+  readonly toggles: (id: string, name: string) => Toggle;
+  /** Active-lamp unavailable? */
   unavail(): boolean;
-  /** Whole room gone? (gates the group slider.) */
-  allUnavail(): boolean;
-  toggle(id?: string): void;
   favourites(): Favourite[];
   /** Apply a favourite to the selected lamp (and its linked lamps). */
   applyFavourite(f: Favourite): void;
@@ -90,86 +81,44 @@ function favCss(f: Favourite): string {
   return "#dce8ff";
 }
 
-/** A labelled slider row — kept for the temperature-only lamp's kelvin slider. */
-export function sliderRow(
+const caption = (label: string): TemplateResult =>
+  html`<div class="${type.small} text-ink2 [overflow-wrap:anywhere]">
+    ${label}
+  </div>`;
+
+/** The warmth of a lamp that only has white. */
+export const temperatureBar = (
   host: LightDetailHost,
-  key: string,
   label: string,
-  valueText: string,
-  opts: { gradient?: string; disabled?: boolean } = {},
-): TemplateResult {
-  const s = host.slider(key);
-  const pct = host.pct(key);
-  // Off is not disabled — parity with light-row. Only an unavailable lamp is
-  // disabled (dragging an off lamp turns it on; drag to zero turns it off).
-  const disabled = opts.disabled ?? host.unavail();
-  return html`<div class="grid gap-1.5">
-    <div class="flex items-center justify-between text-[11px]">
-      <span class="font-medium uppercase tracking-[0.1em] text-muted"
-        >${label}</span
-      >
-      <span class="tabular-nums text-ink2">${disabled ? "" : valueText}</span>
-    </div>
-    ${sliderTrack({
-      pct,
-      disabled,
-      dragging: s.dragging,
-      gradient: opts.gradient,
+  text: string,
+): TemplateResult =>
+  html`<div class="grid gap-1.5">
+    ${caption(label)}
+    ${slider({
+      bar: host.bars.temp,
       label,
-      value: pct,
-      min: 0,
-      max: 100,
-      step: 5,
-      valueText,
-      onInput: (v) => s.input(Math.round(v)),
-      onDown: s.drag.down,
-      onMove: s.drag.move,
-      onUp: s.drag.up,
-      onCancel: s.drag.cancel,
-      onLost: s.drag.lost,
+      text,
+      gradient:
+        "linear-gradient(90deg,#ff9838,#ffd9a0,#fff6ea,#e6efff,#bcd2ff)",
     })}
   </div>`;
-}
 
 /**
- * A 44px brightness bar with a caption above it. With `colourOf` the fill takes
- * that lamp's colour (darkened when needed so the printed value stays readable).
+ * A brightness slider with a caption above it. With `colourOf` the fill takes that lamp's colour
+ * (darkened when needed so the printed value stays readable).
  */
 export function brightnessBar(
   host: LightDetailHost,
   key: "bri" | "grp",
   label: string,
-  opts: { colourOf?: string; disabled?: boolean } = {},
+  colourOf?: string,
 ): TemplateResult {
-  const s = host.slider(key);
-  const pct = host.pct(key);
-  const disabled = opts.disabled ?? host.unavail();
   const tint =
-    opts.colourOf && lampOn(host.hass, opts.colourOf)
-      ? lampFill(host.hass, opts.colourOf)
-      : null;
+    colourOf && lampOn(host.hass, colourOf)
+      ? lampFill(host.hass, colourOf)
+      : {};
   return html`<div class="grid gap-1.5">
-    <div class="truncate text-[11px] font-medium text-muted">${label}</div>
-    ${fatSlider({
-      pct,
-      label,
-      icon: "solar:sun-bold-duotone",
-      drag: s.drag,
-      disabled,
-      fill: tint?.fill,
-      fillInk: tint?.ink,
-      onKey: (e) => {
-        const next = stepFromKey(e.key, {
-          value: pct,
-          min: 0,
-          max: 100,
-          step: 5,
-        });
-        if (next == null) return;
-        e.preventDefault();
-        if (next !== pct) s.input(next);
-      },
-    })}
+    ${caption(label)} ${slider({ bar: host.bars[key], label, ...tint })}
   </div>`;
 }
 
@@ -218,9 +167,7 @@ export function favouritesRow(
       ? `${t(hl, `light_detail.${colourNameKey(f)}`)} · ${f.k} K`
       : t(hl, `light_detail.${colourNameKey(f)}`);
   return html`<div class="grid gap-1.5">
-    <div class="text-[11px] font-medium text-muted">
-      ${t(hl, "light_detail.favourites")}
-    </div>
+    ${caption(t(hl, "light_detail.favourites"))}
     <div class="-mx-1 flex flex-wrap gap-1">
       ${usable.map(({ f, i }) => {
         const on = !!current && sameFavourite(current, f);
@@ -354,7 +301,7 @@ export function wheelDisc(host: LightDetailHost, hl: unknown): TemplateResult {
   </div>`;
   return html`<div class="grid gap-2">
     ${disc}
-    <p class="text-center text-[11px] text-muted">
+    <p class="${type.small} text-center text-ink2">
       ${t(hl, "light_detail.wheel_legend")}
     </p>
   </div>`;
@@ -389,7 +336,7 @@ export function lampList(host: LightDetailHost, hl: unknown): TemplateResult {
       // Button-underlay: the select button fills the row behind pointer-events-none
       // content; the switch re-enables its own pointer events on top.
       return html`<div
-        class="relative flex min-h-[52px] items-center gap-3 rounded-[12px] border px-3 transition-colors ${tone}"
+        class="relative flex min-h-[60px] items-center gap-3 rounded-[12px] border py-1 pl-3 pr-1 transition-colors ${tone}"
         role="listitem"
       >
         <button
@@ -410,13 +357,15 @@ export function lampList(host: LightDetailHost, hl: unknown): TemplateResult {
           style=${on ? `background:${swatchColor(host.hass, id)}` : nothing}
         ></span>
         <span class="pointer-events-none relative min-w-0 flex-1">
-          <span
-            class="block truncate text-[13px] ${
-              isActive ? "font-semibold text-ink" : "text-ink"
-            }"
+          <span class="${type.name} block text-ink [overflow-wrap:anywhere]"
             >${nm}</span
           >
-          <span class="block truncate text-[11px] text-muted"
+          <span
+            class="${cx(
+              type.small,
+              "block",
+              unavail ? "font-semibold text-amber" : "text-ink2",
+            )}"
             >${colourName(host, hl, id)}${pct}</span
           >
         </span>
@@ -424,11 +373,7 @@ export function lampList(host: LightDetailHost, hl: unknown): TemplateResult {
           unavail
             ? nothing
             : html`<span class="relative flex items-center"
-                >${pillSwitch({
-                  on,
-                  label: nm,
-                  onClick: () => host.toggle(id),
-                })}</span
+                >${onOff(host.toggles(id, nm))}</span
               >`
         }
       </div>`;
@@ -444,7 +389,7 @@ export function roomActions(
   const btn = (label: string, icon: string, onClick: () => void) =>
     html`<button
       type="button"
-      class="flex h-11 min-w-0 items-center justify-center gap-1.5 rounded-[12px] border border-line bg-card2 px-2 text-[12.5px] font-medium text-ink ${pressable(
+      class="${type.small} flex min-h-[48px] min-w-0 items-center justify-center gap-1.5 rounded-[14px] border border-line bg-card2 px-2 font-semibold text-ink ${pressable(
         { hover: "bright" },
       )}"
       @click=${onClick}
@@ -453,7 +398,7 @@ export function roomActions(
         class="h-4 w-4 flex-none [--mdc-icon-size:16px]"
         icon=${icon}
       ></fib-icon>
-      <span class="truncate">${label}</span>
+      <span class="min-w-0 [overflow-wrap:anywhere]">${label}</span>
     </button>`;
   const on = lampOn(host.hass, host.config.entity);
   return html`<div class="room-actions">
@@ -493,8 +438,8 @@ export function renderHeader(
   return html`<div class="flex items-center gap-3">
     <div
       class="${cx(
-        "flex h-9 w-9 flex-none items-center justify-center rounded-xl transition-shadow",
-        !glow && "bg-card2 text-muted",
+        "flex h-[44px] w-[44px] flex-none items-center justify-center rounded-[14px] transition-shadow",
+        !glow && "bg-card2 text-ink2",
       )}"
       style=${
         glow
@@ -503,49 +448,44 @@ export function renderHeader(
       }
     >
       <fib-icon
-        class="h-[20px] w-[20px] [--mdc-icon-size:20px]"
+        class="h-[24px] w-[24px] [--mdc-icon-size:24px]"
         icon=${icon}
       ></fib-icon>
     </div>
     <div class="min-w-0 flex-1">
-      <div class="truncate text-[14px] font-semibold text-ink">${title}</div>
-      <div class="text-[11px] text-muted">${subtitle}</div>
+      <div class="${type.name} text-ink [overflow-wrap:anywhere]">${title}</div>
+      <div
+        class="${cx(type.small, unavail ? "font-semibold text-amber" : "text-ink2")}"
+      >
+        ${subtitle}
+      </div>
     </div>
-    ${pillSwitch({
-      on,
-      label: t(hl, "light_detail.power"),
-      onClick: () => host.toggle(),
-    })}
+    ${
+      unavail
+        ? nothing
+        : onOff(host.toggles(cfg.entity, t(hl, "light_detail.power")))
+    }
   </div>`;
 }
 
-/** Room header — back on the left, the room's name and how many lamps are on. */
+/** The room's name and how many lamps are on; in a window its title has the name. */
 export function renderRoomBar(
   host: LightDetailHost,
   hl: unknown,
 ): TemplateResult {
   const cfg = host.config;
-  const title = cfg.groupName || cfg.title || t(hl, "light_detail.lights");
   const lamps = host.lamps();
   const on = lamps.filter((id) => lampOn(host.hass, id)).length;
-  return html`<div class="flex items-center gap-3">
-    <button
-      type="button"
-      class="flex h-11 w-11 flex-none items-center justify-center rounded-[12px]
-             bg-card2 text-ink2 transition-colors ${pressable({ hover: "text" })}"
-      aria-label=${t(hl, "back.back")}
-      @click=${() => closeSheet()}
-    >
-      <fib-icon
-        class="h-[18px] w-[18px] [--mdc-icon-size:18px]"
-        icon="solar:alt-arrow-left-bold-duotone"
-      ></fib-icon>
-    </button>
-    <div class="min-w-0 flex-1">
-      <div class="truncate text-[14px] font-semibold text-ink">${title}</div>
-      <div class="text-[11px] text-muted">
-        ${t(hl, "light_detail.n_on", { on, total: lamps.length })}
-      </div>
+  return html`<div>
+    ${
+      cfg.in_window
+        ? nothing
+        : html`<h2 class="${type.heading} text-ink [overflow-wrap:anywhere]">
+            ${cfg.groupName || cfg.title || t(hl, "light_detail.lights")}
+          </h2>`
+    }
+    <div class="${type.small} text-ink2">
+      ${t(hl, "light_detail.n_on", { on, total: lamps.length })}
     </div>
   </div>`;
 }

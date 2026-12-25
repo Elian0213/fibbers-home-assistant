@@ -160,7 +160,7 @@ export class FibbersGoal extends FinanceCard<GoalConfig> {
           class="text-[52px] font-bold leading-none tracking-[-0.03em] tabular-nums text-blue"
           >${euros(hl, balance)}</span
         >
-        <span class="flex-1 text-[16px] text-ink2">${this._of(goal)}</span>
+        <span class="flex-1 text-body text-ink2">${this._of(goal)}</span>
         <span class="sr-only">${t(hl, "money.moves.title")}</span>
         ${icon("open", { size: 24, cls: "text-ink2" })}
       </button>
@@ -178,7 +178,7 @@ export class FibbersGoal extends FinanceCard<GoalConfig> {
         ></div>
       </div>
       <p
-        class="m-0 flex flex-wrap justify-between gap-x-4 gap-y-1 text-[14px] text-ink2"
+        class="m-0 flex flex-wrap justify-between gap-x-4 gap-y-1 text-small text-ink2"
       >
         ${goal.outlook ? this._outlook(goal.outlook) : ""}
         <span>${fullDate(hl, goal.date)}</span>

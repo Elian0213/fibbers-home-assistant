@@ -27,14 +27,13 @@ import { readUnbooked } from "./finance/day-budget";
 import { openFinanceDialog } from "./finance/dialog-body";
 import { FinanceCard, type FinanceCardConfig } from "./finance/finance-card";
 import { exactEuros, signedEuros } from "./finance/format";
+import { chips, type Chip } from "./finance/chips";
 import {
   actionButton,
   cardTitle,
-  chips,
   paymentList,
   row,
   searchField,
-  type Chip,
 } from "./finance/parts";
 import {
   accountCall,

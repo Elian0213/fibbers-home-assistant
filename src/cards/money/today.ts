@@ -133,7 +133,7 @@ export class FibbersToday extends FinanceCard<TodayConfig> {
             )}"
             >${amount}</span
           >
-          <span class="mt-2 block text-[14px] text-ink2"
+          <span class="mt-2 block text-small text-ink2"
             >${t(hl, "money.today.of", { amount: euros(hl, budget) })}</span
           >
           ${this._bank(m)}
@@ -150,7 +150,7 @@ export class FibbersToday extends FinanceCard<TodayConfig> {
   private _bank(m: DayBudget): TemplateResult | string {
     const text = this._unbooked(m) || this._reported(m);
     return text
-      ? html`<span class="mt-1 block text-[12px] text-ink2">${text}</span>`
+      ? html`<span class="mt-1 block text-caption text-ink2">${text}</span>`
       : "";
   }
 
@@ -202,7 +202,8 @@ export class FibbersToday extends FinanceCard<TodayConfig> {
     >
       ${t(this.hass, "money.today.payday", { count: m.flow.days })}${more.map(
         (line) =>
-          html`<span class="mt-1 block text-[14px] font-normal text-ink2"
+          html`<span
+            class="mt-1 block text-small font-normal leading-tight text-ink2"
             >${line}</span
           >`,
       )}

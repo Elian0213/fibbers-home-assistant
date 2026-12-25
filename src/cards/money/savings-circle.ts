@@ -148,7 +148,7 @@ export class FibbersSavingsCircle extends FinanceCard {
           class="text-[20px] font-bold leading-[1.1] tabular-nums @[302px]:text-[22px] @[358px]:text-[29px] @[900px]:text-[42px]"
           >${euros(hl, balance)}</span
         >
-        <span class="text-[14px] text-ink2 @[900px]:text-[17px]"
+        <span class="text-small leading-normal text-ink2 @[900px]:text-[17px]"
           >${t(hl, "money.goal.of", { goal: euros(hl, goal.amount) })}</span
         >
         <span class="sr-only">, ${t(hl, "money.moves.title")}</span>
@@ -179,7 +179,7 @@ export class FibbersSavingsCircle extends FinanceCard {
         ${placeLabels(labels, stage, MOST).map(
           (l) =>
             html`<span
-              class="absolute whitespace-nowrap text-center text-[14px] leading-[20px] text-ink"
+              class="absolute whitespace-nowrap text-center text-small leading-[20px] text-ink"
               style="left: ${l.left}px; top: ${l.top}px; width: ${l.width}px"
               data-label
               >${l.text}</span
@@ -227,7 +227,7 @@ export class FibbersSavingsCircle extends FinanceCard {
   ): TemplateResult {
     const hl = this.hass;
     const cls =
-      "grid min-h-[46px] w-full grid-cols-[16px_58px_minmax(0,1fr)_auto_18px] items-center gap-2 @[358px]:gap-3 border-0 bg-transparent p-0 text-left text-[16px] tabular-nums";
+      "grid min-h-[46px] w-full grid-cols-[16px_58px_minmax(0,1fr)_auto_18px] items-center gap-2 @[358px]:gap-3 border-0 bg-transparent p-0 text-left text-body tabular-nums";
     const inner = html`<span
         class="size-4 rounded-[5px]"
         style="background: ${COLOR[kind]}"

@@ -97,7 +97,7 @@ export class FibbersPeriodMath extends FinanceCard {
   ): TemplateResult {
     const hl = this.hass;
     return html`<div
-      class="grid grid-cols-[64px_minmax(0,1fr)_auto] items-center gap-3 text-[14px]"
+      class="grid grid-cols-[64px_minmax(0,1fr)_auto] items-center gap-3 text-small"
     >
       <span class="text-ink2">${t(hl, `money.period.${key}`)}</span>
       ${bar(perDay / top, fill)}

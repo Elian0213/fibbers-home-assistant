@@ -2,12 +2,8 @@
  * has a view for. A capture-phase `hass-more-info` listener on window is there before
  * Home Assistant's own. The nav turns it on with `more_info: true`, so it never runs on
  * another dashboard. */
-import {
-  openModal,
-  closeModal,
-  teardownIfIdle,
-  openModalEntity,
-} from "@core/body-sheet";
+import { closeWindow, windowEntity } from "@/foundation/window";
+import { openCards } from "@/foundation/window-cards";
 import { nav } from "@core/nav-stack";
 import type { HomeAssistant } from "@/types/home-assistant";
 
@@ -37,13 +33,6 @@ const sensorCards = (id: string): CardConfig[] => [
     height: 120,
   },
 ];
-
-const DOMAIN_ICON: Record<string, string> = {
-  media_player: "solar:soundwave-bold-duotone",
-  climate: "solar:thermometer-bold-duotone",
-  light: "solar:lightbulb-bolt-bold-duotone",
-  sensor: "solar:graph-new-bold-duotone",
-};
 
 /** <home-assistant> exposes the live hass object as an instance property. */
 type HomeAssistantEl = Element & { hass?: HomeAssistant };
@@ -83,7 +72,7 @@ function handle(e: Event): void {
   if (!cards) return; // unsupported domain → fall through to HA (themed)
   // A card inside the modal (e.g. the stat tile) re-fires more-info for the same
   // entity — swallow it so the modal doesn't close-and-reopen (flash + scroll jump).
-  if (openModalEntity() === id) {
+  if (windowEntity() === id) {
     e.stopImmediatePropagation();
     return;
   }
@@ -99,14 +88,18 @@ function handle(e: Event): void {
   const grouped =
     siblings && siblings.length > 1 && id.split(".")[0] === "light";
   if (grouped)
-    cards[0] = { ...cards[0], siblings, groupName: detail.groupName };
-  openModal({
-    title: (grouped && detail.groupName) || a.friendly_name || id,
-    icon: a.icon || DOMAIN_ICON[id.split(".")[0]],
+    cards[0] = {
+      ...cards[0],
+      siblings,
+      groupName: detail.groupName,
+      in_window: true,
+    };
+  openCards({
+    heading: (grouped && detail.groupName) || a.friendly_name || id,
     cards,
     hass,
-    entityId: id,
-    wide: grouped, // the room picker gets the wider two-column desktop dialog
+    entity: id,
+    wide: !!grouped, // the room picker gets the wider two-column desktop dialog
   });
 }
 
@@ -127,14 +120,12 @@ export function enableMoreInfo(): void {
 }
 
 /**
- * Stop intercepting, close any open Fibbers modal, and release the shared sheet
- * host if nothing else needs it. Called from detach() / when `more_info` is off.
+ * Stop intercepting and close any open window. Called from detach() / when `more_info` is off.
  */
 export function disableMoreInfo(): void {
   if (!state.on) return;
   state.on = false;
   if (state.fn) window.removeEventListener("hass-more-info", state.fn, true);
   state.fn = null;
-  closeModal();
-  teardownIfIdle();
+  closeWindow();
 }

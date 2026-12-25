@@ -99,7 +99,7 @@ export class FibbersTransferPlan extends FinanceCard {
         >${m.done ? icon("check", { size: 14, stroke: 3 }) : nothing}
         ${says ? html`<span class="sr-only">${says}</span>` : nothing}</span
       >
-      <span class="w-14 shrink-0 text-[14px] text-ink2"
+      <span class="w-14 shrink-0 text-small text-ink2"
         >${date(hl, m.date)}</span
       >
       <span

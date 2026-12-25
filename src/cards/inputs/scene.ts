@@ -5,6 +5,8 @@ import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { property, state } from "lit/decorators.js";
 
+import { arrowTo } from "@/foundation/row";
+import { type } from "@/foundation/type";
 import { t } from "@shared/i18n";
 import { twSheet } from "@shared/tw";
 import { ThemeController } from "@shared/theme-host";
@@ -154,7 +156,7 @@ export class FibbersScene extends LitElement implements LovelaceCard {
     const hidden = total - fav;
 
     return html`
-      <div class="grid grid-cols-[repeat(auto-fit,minmax(84px,1fr))] gap-2">
+      <div class="grid grid-cols-[repeat(auto-fit,minmax(96px,1fr))] gap-2">
         ${cfg.scenes.map((s, i) => this._renderTile(s, i, active, fav))}
       </div>
       ${hidden > 0 ? this._renderMore(hl, total) : ""}
@@ -173,7 +175,7 @@ export class FibbersScene extends LitElement implements LovelaceCard {
       type="button"
       ?hidden=${!show}
       class="${cx(
-        "flex flex-col items-center gap-[7px] rounded-[14px] border p-3.5 text-ink2 transition-transform active:scale-[.96]",
+        "flex min-h-[84px] flex-col items-center justify-center gap-2 rounded-[14px] border px-2 py-3 text-ink2 transition-transform active:scale-[.96]",
         pressable({ hover: "bright" }),
         isActive ? "fib-lit text-accenttx" : "border-line bg-card",
       )}"
@@ -183,12 +185,13 @@ export class FibbersScene extends LitElement implements LovelaceCard {
     >
       <fib-icon
         class="${cx(
-          "h-5 w-5 [--mdc-icon-size:20px]",
-          isActive ? "text-accent" : "text-muted",
+          "h-[24px] w-[24px] [--mdc-icon-size:24px]",
+          isActive ? "text-accent" : "text-ink2",
         )}"
         icon=${s.icon || "solar:palette-bold-duotone"}
       ></fib-icon>
-      <span class="text-center text-[11px] font-medium"
+      <span
+        class="${type.small} max-w-full text-center font-semibold hyphens-auto [overflow-wrap:anywhere]"
         >${s.name || s.scene}</span
       >
     </button>`;
@@ -197,8 +200,8 @@ export class FibbersScene extends LitElement implements LovelaceCard {
   private _renderMore(hl: unknown, total: number): TemplateResult {
     return html`<button
       type="button"
-      class="mt-2 flex w-full items-center justify-center gap-1.5 rounded-[11px]
-           border border-line bg-transparent py-[9px] text-[11px] font-medium text-ink2 ${pressable({ hover: "tint" })}"
+      class="${type.small} mt-2 flex min-h-[48px] w-full items-center justify-center gap-2 rounded-[14px] border border-line bg-transparent font-semibold text-ink2 ${pressable({ hover: "tint" })}"
+      aria-expanded=${this._open ? "true" : "false"}
       @click=${() => {
         this._open = !this._open;
       }}
@@ -210,13 +213,7 @@ export class FibbersScene extends LitElement implements LovelaceCard {
             : t(hl, "scene.show_all", { n: total })
         }</span
       >
-      <fib-icon
-        class="${cx(
-          "h-[15px] w-[15px] text-muted transition-transform [--mdc-icon-size:15px]",
-          this._open && "rotate-180",
-        )}"
-        icon="solar:alt-arrow-down-bold-duotone"
-      ></fib-icon>
+      ${arrowTo(this._open ? "up" : "down")}
     </button>`;
   }
 

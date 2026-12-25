@@ -5,8 +5,10 @@ import { property, state } from "lit/decorators.js";
 
 import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
+import { chip, chipRow } from "@/foundation/chip";
+import { line, tile } from "@/foundation/row";
+import { type } from "@/foundation/type";
 import { t } from "@shared/i18n";
-import { cardShell, sectionLabel, unavailNotice } from "@shared/shells";
 import { twSheet } from "@shared/tw";
 import { ThemeController } from "@shared/theme-host";
 import { pickEntity, isUnavail, clamp } from "@shared/util";
@@ -69,6 +71,7 @@ export class FibbersClimate extends LitElement implements LovelaceCard {
     css`
       :host {
         display: block;
+        container-type: inline-size;
       }
     `,
   ];
@@ -123,48 +126,51 @@ export class FibbersClimate extends LitElement implements LovelaceCard {
     });
   }
 
-  /** Current temp + action, the setpoint stepper (inert in range/unavailable) and the mode chips. */
+  /** Current temp + action, the setpoint stepper (inert for a range) and the mode chips. */
   render(): TemplateResult {
     const cfg = this.config;
     if (!cfg) return html``;
     const hl = this.hass;
     const st = this._st();
-    if (!st) return unavailNotice(hl);
-    const unavail = isUnavail(st);
-
-    return cardShell(
-      html`${this._renderHeader(hl, st)}
-      ${this._renderSetpoint(hl, st, unavail)}
-      ${this._renderModes(hl, st, unavail)}`,
-      { cls: cx(unavail && "opacity-50") },
+    const name =
+      cfg.name || st?.attributes.friendly_name || t(hl, "climate.default_name");
+    if (!st || isUnavail(st))
+      return tile(
+        line({
+          name,
+          icon: "solar:temperature-bold-duotone",
+          offline: t(hl, st ? "common.offline" : "common.not_available"),
+        }),
+      );
+    return tile(
+      html`${this._renderHeader(hl, st, name)} ${this._renderSetpoint(hl, st)}
+      ${this._renderModes(hl, st)}`,
+      { cls: "grid gap-3 pb-4 pt-3" },
     );
   }
 
-  private _renderHeader(hl: unknown, st: HassEntity): TemplateResult {
-    const a = st.attributes;
-    const cur = a.current_temperature;
-    const action = a.hvac_action;
-    return html`<div class="mb-3 flex items-baseline justify-between gap-2">
-      <div>
-        ${sectionLabel(
-          this.config.name || a.friendly_name || t(hl, "climate.default_name"),
-          { tracking: "tight" },
-        )}
-        <div class="text-[24px] font-semibold leading-none text-ink">
-          ${cur != null ? cur : "—"}<span class="text-[14px] text-ink2">°</span>
-        </div>
-      </div>
-      <span class="text-[11px] text-muted"
-        >${ACTION_KEY[action] ? t(hl, `climate.${ACTION_KEY[action]}`) : t(hl, st.state !== "off" ? "climate.on" : "climate.off")}</span
+  private _renderHeader(
+    hl: unknown,
+    st: HassEntity,
+    name: string,
+  ): TemplateResult {
+    const { current_temperature: cur, hvac_action: action } = st.attributes;
+    return html`<div>
+      <h2
+        class="${type.heading} text-ink hyphens-auto [overflow-wrap:anywhere]"
       >
+        ${name}
+      </h2>
+      <div class="flex flex-wrap items-baseline justify-between gap-x-2">
+        <div class="${type.figure} text-ink">${cur != null ? cur : "—"}°</div>
+        <span class="${type.small} text-ink2"
+          >${ACTION_KEY[action] ? t(hl, `climate.${ACTION_KEY[action]}`) : t(hl, st.state !== "off" ? "climate.on" : "climate.off")}</span
+        >
+      </div>
     </div>`;
   }
 
-  private _renderSetpoint(
-    hl: unknown,
-    st: HassEntity,
-    unavail: boolean,
-  ): TemplateResult {
+  private _renderSetpoint(hl: unknown, st: HassEntity): TemplateResult {
     const a = st.attributes;
     const target = a.temperature;
     const low = a.target_temp_low;
@@ -172,23 +178,19 @@ export class FibbersClimate extends LitElement implements LovelaceCard {
     // heat_cool / range: no single `temperature`, so the −/+ can't act — show the
     // low–high band and disable the steppers.
     const range = target == null && (low != null || high != null);
-    const canBump = !unavail && !range && target != null;
-    return html`<div class="mb-3 flex items-center justify-center gap-4">
+    const canBump = !range && target != null;
+    // Half a column has no room for it between the buttons: there it's above them.
+    return html`<div
+      class="flex items-center justify-center gap-4 @max-[240px]:flex-wrap @max-[240px]:gap-y-2"
+    >
       ${this._stepBtn(-1, canBump)}
-      <div class="min-w-[68px] text-center">
-        <div class="text-[26px] font-semibold leading-none text-accent">
-          ${
-            // eslint-disable-next-line no-nested-ternary -- preserves the original range/target/fallback display
-            range
-              ? html`${low ?? "—"}–${high ?? "—"}`
-              : target != null
-                ? target
-                : "—"
-          }<span class="text-[14px]">°</span>
+      <div
+        class="min-w-[68px] text-center @max-[240px]:order-first @max-[240px]:basis-full"
+      >
+        <div class="${type.figure} text-accent">
+          ${range ? `${low ?? "—"}–${high ?? "—"}` : (target ?? "—")}°
         </div>
-        <div class="mt-0.5 text-[9.5px] uppercase tracking-[0.08em] text-muted">
-          ${t(hl, "climate.setpoint")}
-        </div>
+        <div class="${type.small} text-ink2">${t(hl, "climate.setpoint")}</div>
       </div>
       ${this._stepBtn(1, canBump)}
     </div>`;
@@ -200,7 +202,7 @@ export class FibbersClimate extends LitElement implements LovelaceCard {
       aria-label=${dir > 0 ? "Raise setpoint" : "Lower setpoint"}
       ?disabled=${!canBump}
       class="${cx(
-        "fib-hit flex h-10 w-10 items-center justify-center rounded-full bg-card2 text-ink transition-transform active:scale-90",
+        "flex h-[56px] w-[56px] flex-none items-center justify-center rounded-full bg-card2 text-ink transition-transform active:scale-90",
         canBump
           ? pressable({ hover: "bright" })
           : "pointer-events-none opacity-40",
@@ -208,7 +210,7 @@ export class FibbersClimate extends LitElement implements LovelaceCard {
       @click=${() => this._bump(dir)}
     >
       <fib-icon
-        class="h-6 w-6 [--mdc-icon-size:24px]"
+        class="h-[28px] w-[28px] [--mdc-icon-size:28px]"
         icon=${
           dir > 0
             ? "solar:add-circle-bold-duotone"
@@ -218,45 +220,25 @@ export class FibbersClimate extends LitElement implements LovelaceCard {
     </button>`;
   }
 
-  private _renderModes(
-    hl: unknown,
-    st: HassEntity,
-    unavail: boolean,
-  ): TemplateResult | string {
+  private _renderModes(hl: unknown, st: HassEntity): TemplateResult | string {
     const modes = ((st.attributes.hvac_modes as string[]) || []).filter(
       (m) => MODE[m],
     );
     if (!modes.length) return "";
-    return html`<div class="flex flex-wrap justify-center gap-[7px]">
-      ${modes.map((m) => {
-        const active = st.state === m;
-        return html`<button
-          type="button"
-          ?disabled=${unavail}
-          class="${cx(
-            "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-[5px] text-[10.5px] font-medium",
-            active
-              ? "border-accentline bg-accentbg text-accent"
-              : "border-line bg-card2 text-ink2",
-            unavail
-              ? "pointer-events-none opacity-40"
-              : pressable({ hover: "bright" }),
-          )}"
-          @click=${() =>
-            this.hass &&
-            this.hass.callService("climate", "set_hvac_mode", {
+    return chipRow(
+      modes.map((m) =>
+        chip({
+          label: t(hl, `climate.${MODE[m].key}`),
+          icon: MODE[m].icon,
+          on: st.state === m,
+          onTap: () =>
+            this.hass?.callService("climate", "set_hvac_mode", {
               entity_id: this.config.entity,
               hvac_mode: m,
-            })}
-        >
-          <fib-icon
-            class="h-[13px] w-[13px] [--mdc-icon-size:13px]"
-            icon=${MODE[m].icon}
-          ></fib-icon>
-          ${t(hl, `climate.${MODE[m].key}`)}
-        </button>`;
-      })}
-    </div>`;
+            }),
+        }),
+      ),
+    );
   }
 
   getCardSize(): number {

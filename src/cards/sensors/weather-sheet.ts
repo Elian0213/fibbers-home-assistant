@@ -1,4 +1,4 @@
-/* The body of the weather detail sheet (opened by fibbers-weather via openModal, in the
+/* The body of the weather detail sheet (opened by fibbers-weather in the
  * shared sheet chrome). Shows the current conditions with feels-like / humidity / wind /
  * pressure / sun times, an hourly strip, and a multi-day list. Not a picker card —
  * defined here and imported for its side effect from fibbers-weather. */
@@ -13,8 +13,9 @@ import { property, state } from "lit/decorators.js";
 import { ref } from "lit/directives/ref.js";
 
 import { registerElement } from "@core/register";
+import { line, tile } from "@/foundation/row";
+import { type } from "@/foundation/type";
 import { t, langOf } from "@shared/i18n";
-import { unavailNotice } from "@shared/shells";
 import { twSheet } from "@shared/tw";
 import { ThemeController } from "@shared/theme-host";
 import { dragScroll } from "@shared/ui";
@@ -38,7 +39,7 @@ import {
 
 /**
  * fibbers-weather-sheet — the weather detail sheet body (current metrics + hourly
- * strip + multi-day list). Rendered inside the shared sheet by openModal.
+ * strip + multi-day list). Shown in the window.
  */
 @registerElement("fibbers-weather-sheet")
 export class FibbersWeatherSheet extends LitElement implements LovelaceCard {
@@ -83,11 +84,9 @@ export class FibbersWeatherSheet extends LitElement implements LovelaceCard {
   // --- render helpers ------------------------------------------------
 
   private _metric(label: string, value: string): TemplateResult {
-    return html`<div class="rounded-[12px] bg-card2 px-3 py-2">
-      <div class="text-[10px] uppercase tracking-[0.06em] text-muted">
-        ${label}
-      </div>
-      <div class="text-[15px] font-semibold text-ink">${value}</div>
+    return html`<div class="rounded-[14px] bg-card2 px-3 py-2">
+      <div class="${type.small} text-ink2">${label}</div>
+      <div class="${type.heading} text-ink">${value}</div>
     </div>`;
   }
 
@@ -136,16 +135,14 @@ export class FibbersWeatherSheet extends LitElement implements LovelaceCard {
   ): TemplateResult {
     return html`<div class="flex items-center gap-4">
       <fib-icon
-        class="h-14 w-14 [--mdc-icon-size:56px] text-accent"
+        class="h-[56px] w-[56px] flex-none [--mdc-icon-size:56px] text-accent"
         icon=${iconFor(st.state)}
       ></fib-icon>
       <div>
         <div class="text-[40px] font-semibold leading-none text-ink">
-          ${round(a.temperature) ?? "—"}<span class="text-[18px] text-ink2"
-            >°</span
-          >
+          ${round(a.temperature) ?? "—"}<span class="text-ink2">°</span>
         </div>
-        <div class="text-[13px] text-ink2">
+        <div class="${type.body} text-ink2">
           ${
             COND_ICON[st.state]
               ? t(hl, `weather.conditions.${st.state}`)
@@ -157,11 +154,7 @@ export class FibbersWeatherSheet extends LitElement implements LovelaceCard {
   }
 
   private _sectionLabel(text: string): TemplateResult {
-    return html`<div
-      class="mb-1.5 text-[10px] font-medium uppercase tracking-[0.08em] text-muted"
-    >
-      ${text}
-    </div>`;
+    return html`<h3 class="${type.heading} m-0 mb-1.5 text-ink">${text}</h3>`;
   }
 
   private _renderHourly(
@@ -173,21 +166,24 @@ export class FibbersWeatherSheet extends LitElement implements LovelaceCard {
       ${this._sectionLabel(t(hl, "weather.hourly"))}
       <div
         class="hstrip flex gap-2 overflow-x-auto pb-1"
+        role="group"
+        aria-label=${t(hl, "weather.hourly")}
+        tabindex="0"
         ${ref((el) => el && dragScroll(el as HTMLElement))}
       >
         ${hours.map(
           (f) =>
             html`<div
-              class="flex w-14 flex-none flex-col items-center gap-1 rounded-[12px] bg-card2 py-2"
+              class="${type.small} flex min-w-[56px] flex-none flex-col items-center gap-1 whitespace-nowrap rounded-[14px] bg-card2 px-2 py-2"
             >
-              <span class="text-[10px] text-muted"
+              <span class="text-ink2"
                 >${f.datetime ? hourLabel(f.datetime, lang) : ""}</span
               >
               <fib-icon
-                class="h-[18px] w-[18px] [--mdc-icon-size:18px] text-ink2"
+                class="h-[24px] w-[24px] [--mdc-icon-size:24px] text-ink2"
                 icon=${iconFor(f.condition)}
               ></fib-icon>
-              <span class="text-[12px] font-semibold text-ink"
+              <span class="font-semibold text-ink"
                 >${round(f.temperature) != null ? `${round(f.temperature)}°` : ""}</span
               >
             </div>`,
@@ -207,19 +203,19 @@ export class FibbersWeatherSheet extends LitElement implements LovelaceCard {
         ${days.map(
           (f) =>
             html`<div
-              class="flex items-center gap-3 border-t border-line py-2 first:border-t-0"
+              class="${type.body} flex min-h-[48px] items-center gap-3 border-t border-line first:border-t-0"
             >
-              <span class="w-12 text-[13px] font-medium capitalize text-ink"
+              <span class="min-w-[48px] font-semibold capitalize text-ink"
                 >${f.datetime ? dayName(f.datetime, lang) : ""}</span
               >
               <fib-icon
-                class="h-[20px] w-[20px] [--mdc-icon-size:20px] text-ink2"
+                class="h-[24px] w-[24px] [--mdc-icon-size:24px] text-ink2"
                 icon=${iconFor(f.condition)}
               ></fib-icon>
-              <span class="ml-auto text-[13px] text-ink">
+              <span class="ml-auto tabular-nums text-ink">
                 <span class="font-semibold"
                   >${round(f.temperature) != null ? `${round(f.temperature)}°` : "—"}</span
-                ><span class="text-muted">
+                ><span class="text-ink2">
                   /
                   ${round(f.templow) != null ? `${round(f.templow)}°` : "—"}</span
                 >
@@ -236,7 +232,17 @@ export class FibbersWeatherSheet extends LitElement implements LovelaceCard {
     const hl = this.hass;
     const lang = langOf(hl);
     const st = this.hass && this.hass.states[cfg.entity];
-    if (!st) return unavailNotice(hl);
+    if (!st || st.state === "unavailable")
+      return tile(
+        line({
+          name:
+            cfg.name ||
+            st?.attributes.friendly_name ||
+            t(hl, "weather.default_name"),
+          icon: iconFor(undefined),
+          offline: t(hl, st ? "common.offline" : "common.not_available"),
+        }),
+      );
     const a = st.attributes || {};
     const metrics = this._metrics(a, hl, lang);
     const hourly = (this._feed.data.hourly || []).slice(0, 24);

@@ -3,6 +3,33 @@
 All notable changes to this project are documented here. This project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [2.11.0] — Unreleased
+
+One look for every card: larger text, larger buttons, and one window for everything that opens.
+Your dashboards don't have to change.
+
+### Changed
+
+- **One window.** Lights, the alarm, the weather, an expense, everything in finance and the sheets
+  with an address open in the same one: at most 80% of the screen high, with an arrow back when it
+  was opened from another one. Back returns to the same place, with what you typed still there.
+- **Sizes.** Text is at least 12 px and mostly 14 or 16, buttons are at least 44 px, and section
+  titles are real headings without small capitals. The finance pages look the same.
+- **Sliders** are 48 px high with the value in them. A lamp no longer changes while you scroll over
+  its slider.
+- **Switches** move at once. One that gets no answer goes back and says so.
+- **Offline** is that word, in amber, with the name. No faded cards, and no slider or switch that
+  does nothing.
+- `fibbers-alert`, `fibbers-entities` and `fibbers-presence` are rows with an arrow.
+
+### Fixed
+
+- After a category was saved from a list of payments, the list lost its search and its place.
+- The page behind an open window no longer scrolls.
+- With reduced motion the ring on the color wheel and the blocks of a card that is loading kept
+  moving. Nothing does now.
+- The alarm and the finance windows hear of changes on a page without `fibbers-nav`.
+
 ## [2.10.1] — 2026-12-24
 
 Two small fixes on Past and Accounts.

@@ -427,17 +427,15 @@ export const AnotherPageFromAWindow = test(
     deepAll(shown, "a")[0].click();
     await there(shown);
 
-    // Two levels deep, and closed first, as the window of the alarm does.
-    const { navigate } = await import("../../../src/shared/util.ts");
-    const plan = `${window.location.pathname}${window.location.search}#plan`;
+    // Two levels deep: the page takes the place of both.
     shown = await open(page, "Long");
     buttonOf(shown, "Station 1").click();
     await waitFor(() => expect(titles(shown)).toEqual(["Station 1"]));
-    navigate(plan);
+    const link = document.createElement("a");
+    link.href = `${window.location.pathname}${window.location.search}#plan`;
+    shown.shadowRoot.querySelector(".level:not([hidden]) .content").append(link);
+    link.click();
     await there(shown);
-    shown = await open(page, "Long");
-    shown.close();
-    navigate(plan);
-    await there(shown);
+    link.remove();
   }),
 );

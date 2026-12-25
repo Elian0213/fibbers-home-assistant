@@ -2,7 +2,8 @@
  * `FibbersRemote` element implements it and passes `this` to each view fn (mirrors
  * `LightDetailHost`). Its own file so components never import the element module — no
  * import cycles. */
-import type { SliderController } from "@shared/ui";
+import type { SliderBar } from "@/foundation/slider";
+import type { Toggle } from "@/foundation/switch";
 import type { HomeAssistant, HassEntity } from "@/types/home-assistant";
 
 import type { RemoteDevice } from "./config";
@@ -18,7 +19,7 @@ export interface RemoteHost {
   readonly sel: number;
   readonly flash: string | null;
   readonly srcOpen: boolean;
-  readonly vol: SliderController;
+  readonly vol: SliderBar;
 
   // current device
   dev(): RemoteDevice;
@@ -48,7 +49,6 @@ export interface RemoteHost {
   hold(fn: () => void): void;
   release(): void;
   toggleSrc(): void;
-  volPct(): number;
 
   // pre-bound gesture bundles (stable listener identity)
   readonly swipe: {
@@ -66,8 +66,8 @@ export interface RemoteHost {
   };
 
   // controls panel
-  ctlSlider(entity: string): SliderController | undefined;
-  ctlValue(entity: string, s: SliderController): number;
+  ctlSlider(entity: string): SliderBar | undefined;
+  ctlSwitch(entity: string, name: string): Toggle;
   ctlDo(domain: string, service: string, data?: Record<string, unknown>): void;
   ctlOpen(entity: string): boolean;
   ctlToggle(entity: string): void;

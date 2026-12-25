@@ -7,16 +7,17 @@ import { property, state } from "lit/decorators.js";
 
 import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
+import { chip, chipRow } from "@/foundation/chip";
+import { line, tile } from "@/foundation/row";
+import { SlideBar, type SliderBar, slider } from "@/foundation/slider";
+import { type } from "@/foundation/type";
 import { t } from "@shared/i18n";
-import { cardShell, sectionLabel } from "@shared/shells";
 import { twSheet } from "@shared/tw";
 import { ThemeController } from "@shared/theme-host";
 import {
-  sliderTrack,
   sliderDrag,
-  overflowChips,
   SliderHold,
-  type ChipItem,
+  stepFromKey,
   type SliderDragHandlers,
 } from "@shared/ui";
 import {
@@ -35,6 +36,8 @@ import type {
   LovelaceCardEditor,
 } from "@/types/home-assistant";
 import "@shared/icon";
+import { sourceChips } from "./source-chips";
+import type { ChipItem } from "./source-chips";
 
 const VIDEO_TYPES = ["tvshow", "movie", "video", "channel", "episode"];
 const VIDEO_APPS =
@@ -56,6 +59,13 @@ const MF = {
   PLAY: 16384,
   GROUPING: 524288,
 };
+
+// In half a column three of them only fit at 44 px.
+const SIZES = {
+  row: "h-[48px] w-[48px]",
+  side: "h-[56px] w-[56px] @max-[240px]:h-[44px] @max-[240px]:w-[44px]",
+  play: "h-[68px] w-[68px] @max-[240px]:h-[44px] @max-[240px]:w-[44px]",
+} as const;
 
 /** A member of a speaker `group:` list — an entity id, or `{ entity, name? }`. */
 interface GroupMember {
@@ -110,25 +120,21 @@ export class FibbersMedia extends LitElement implements LovelaceCard {
 
   @state() private config!: MediaConfig;
 
-  @state() private _dragging = false;
-
-  @state() private _dragVol = 0;
-
   @state() private _seeking = false;
 
   @state() private _dragSeek = 0;
 
   @state() private _srcOpen = false;
 
-  private _volHold?: SliderHold;
+  private _volume = new SlideBar(this, {
+    current: () => Math.round((this._st()?.attributes.volume_level ?? 0) * 100),
+    commit: (pct) => this._svc("volume_set", { volume_level: pct / 100 }),
+    keyStep: 5,
+  });
 
   private _seekHold?: SliderHold;
 
-  private _volInput!: Debounced<[number]>;
-
   private _seekInput!: Debounced<[number]>;
-
-  private _volDrag!: SliderDragHandlers;
 
   private _seekDrag!: SliderDragHandlers;
 
@@ -141,6 +147,7 @@ export class FibbersMedia extends LitElement implements LovelaceCard {
     css`
       :host {
         display: block;
+        container-type: inline-size;
       }
     `,
   ];
@@ -184,48 +191,20 @@ export class FibbersMedia extends LitElement implements LovelaceCard {
     if (config.favourites != null && !Array.isArray(config.favourites)) {
       throw new Error("fibbers-media: `favourites` must be a list");
     }
+    if (this.config) this._volume.settle();
     this.config = config;
-    this._dragging = false;
-    this._dragVol = 0;
     this._seeking = false;
     this._dragSeek = 0;
     this._srcOpen = false;
-    // Construct the holds, debouncers and drags once — addController has no
-    // counterpart, so a fresh set per setConfig (per editor keystroke) would orphan
-    // controllers, and a replaced debouncer could still fire its pending write
-    // against the old config. Every callback closes over `this`, so a re-config
-    // needs no rebuild.
-    if (this._volHold) {
-      this._volHold.clear();
-      this._seekHold?.clear();
-      this._volInput.cancel();
+    // Once: a hold can't be taken off the card again, and every callback reads `this`.
+    if (this._seekHold) {
+      this._seekHold.clear();
       this._seekInput.cancel();
       return;
     }
-    this._volHold = new SliderHold(this, { tolerance: 2 });
     this._seekHold = new SliderHold(this, { tolerance: 2, timeout: 5000 });
-    // Keyboard nudges on the sliders shouldn't fire a service call per keydown.
-    this._volInput = debounce((v: number) => this._setVol(v), 150);
+    // Its own wiring, not a SlideBar: a player shouldn't jump along with the finger.
     this._seekInput = debounce((v: number) => this._seek(v), 150);
-    // Shared drag gesture: live-track past the slop (debounced writes mid-drag),
-    // final value wins on release — same pipeline as the light/number sliders, so
-    // volume and seek update live while dragging instead of only on release.
-    this._volDrag = sliderDrag({
-      read: (e) => Math.round(pctFromX(e.clientX, e.currentTarget as Element)),
-      frame: (v, dragging) => {
-        this._dragging = dragging;
-        if (v != null) this._dragVol = v;
-      },
-      live: (v) => this._volInput(v),
-      end: (v) => {
-        if (v == null) {
-          this._volInput.cancel();
-          return;
-        }
-        this._volInput(v);
-        this._volInput.flush();
-      },
-    });
     this._seekDrag = sliderDrag({
       read: (e) => this._seekFromX(e),
       frame: (v, dragging) => {
@@ -282,7 +261,6 @@ export class FibbersMedia extends LitElement implements LovelaceCard {
   disconnectedCallback(): void {
     super.disconnectedCallback();
     this._stopTick();
-    this._volInput.cancel();
     this._seekInput.cancel();
   }
 
@@ -307,17 +285,6 @@ export class FibbersMedia extends LitElement implements LovelaceCard {
   private _idle(): boolean {
     const st = this._st();
     return !st || IDLE_STATES.includes(st.state);
-  }
-
-  private _vol(): number {
-    const st = this._st();
-    const v = st && st.attributes.volume_level;
-    const entityVol = v != null ? Math.round(v * 100) : 0;
-    return this._volHold!.value(entityVol, {
-      dragging: this._dragging,
-      dragValue: this._dragVol,
-      gone: this._idle(),
-    });
   }
 
   // Current playback position with drift correction: media_position is a snapshot
@@ -366,13 +333,6 @@ export class FibbersMedia extends LitElement implements LovelaceCard {
 
   // Hold the committed value on screen until the player reports it (no snap-back);
   // a failed call clears the hold instead of freezing on the optimistic value.
-  private _setVol(pct: number): void {
-    this._volHold!.hold(pct);
-    this._svc("volume_set", { volume_level: pct / 100 }).catch(() =>
-      this._volHold!.clear(),
-    );
-  }
-
   private _seek(seconds: number): void {
     this._seekHold!.hold(seconds);
     // Remember the position timestamp at seek time; the hold clears once the
@@ -415,30 +375,25 @@ export class FibbersMedia extends LitElement implements LovelaceCard {
   private _transportBtn(
     icon: string,
     service: string,
-    opts: { big?: boolean; accent?: boolean } = {},
+    opts: { size?: keyof typeof SIZES; accent?: boolean } = {},
   ): TemplateResult {
     const LABELS: Record<string, string> = {
       media_previous_track: "Previous track",
       media_play_pause: "Play / pause",
       media_next_track: "Next track",
     };
-    const { big } = opts;
     return html`<button
       type="button"
       aria-label=${LABELS[service] || service}
       class=${cx(
-        "fib-hit flex items-center justify-center rounded-full transition-transform active:scale-90",
-        big ? "h-11 w-11" : "h-9 w-9",
+        "flex flex-none cursor-pointer items-center justify-center rounded-full transition-transform hover:brightness-110 active:scale-90",
+        SIZES[opts.size || "side"],
         opts.accent ? "bg-accentbg text-accent" : "bg-card2 text-ink",
       )}
       @click=${() => this._do(service)}
     >
       <fib-icon
-        class="${
-          big
-            ? "h-6 w-6 [--mdc-icon-size:24px]"
-            : "h-[18px] w-[18px] [--mdc-icon-size:18px]"
-        }"
+        class="h-[28px] w-[28px] [--mdc-icon-size:28px]"
         icon=${icon}
       ></fib-icon>
     </button>`;
@@ -452,51 +407,51 @@ export class FibbersMedia extends LitElement implements LovelaceCard {
       dragValue: this._dragSeek,
       gone: this._idle(),
     });
-    const pct = p.dur ? (pos / p.dur) * 100 : 0;
-    const times = html`<div
-      class="mt-1 flex justify-between text-[10px] tabular-nums text-muted"
-    >
-      <span>${fmtTime(pos)}</span>
-      <span>-${fmtTime(p.dur - pos)}</span>
-    </div>`;
-    // No SEEK support: show the position as a read-only progress bar (fill only, no
-    // knob or handlers) rather than hiding it — many players report position but
-    // can't seek.
+    const left = html`<span>-${fmtTime(p.dur - pos)}</span>`;
+    // Many players say where they are but can't seek: then it's only a bar to look at.
     if (!this._supports(MF.SEEK)) {
-      return html`<div class="mb-3">
+      return html`<div>
         <div class="h-1.5 w-full rounded-[3px] bg-track">
           <div
             class="h-full rounded-[3px] bg-accent"
-            style="width:${pct}%"
+            style="width:${(pos / p.dur) * 100}%"
           ></div>
         </div>
-        ${times}
+        <div
+          class="${type.small} mt-1 flex justify-between tabular-nums text-ink2"
+        >
+          <span>${fmtTime(pos)}</span>${left}
+        </div>
       </div>`;
     }
-    return html`<div class="mb-3">
-      ${sliderTrack({
-        pct,
-        dragging: this._seeking,
+    return html`<div>
+      ${slider({
+        bar: this._seekBar(Math.round(pos), Math.round(p.dur)),
         label: t(hl, "media.seek"),
-        value: Math.round(pos),
-        min: 0,
-        max: Math.round(p.dur),
-        step: 10,
-        valueText: fmtTime(pos),
-        // Arm the hold optimistically so repeated key presses advance the bar —
-        // otherwise `value` is read back from the (unchanged) entity each keydown
-        // and the debounce discards all but the last: one step per HA round trip.
-        onInput: (v) => {
-          this._seekHold!.hold(v);
-          this._seekInput(v);
-        },
-        onDown: this._seekDrag.down,
-        onMove: this._seekDrag.move,
-        onUp: this._seekDrag.up,
-        onCancel: this._seekDrag.cancel,
+        text: fmtTime(pos),
       })}
-      ${times}
+      <div class="${type.small} mt-1 text-right tabular-nums text-ink2">
+        ${left}
+      </div>
     </div>`;
+  }
+
+  // What the slider reads of a SlideBar, around the seek wiring.
+  private _seekBar(value: number, max: number): SliderBar {
+    return {
+      value,
+      range: { min: 0, max, step: 1 },
+      pointer: this._seekDrag,
+      key: (e: KeyboardEvent) => {
+        const next = stepFromKey(e.key, { value, min: 0, max, step: 10 });
+        if (next == null) return;
+        e.preventDefault();
+        if (next === value) return;
+        // Held at once, so a held key keeps stepping while the call waits.
+        this._seekHold!.hold(next);
+        this._seekInput(next);
+      },
+    };
   }
 
   // Artwork thumbnail — the entity_picture as a cover, else a content-type icon.
@@ -505,8 +460,8 @@ export class FibbersMedia extends LitElement implements LovelaceCard {
     const art = a.entity_picture; // media_image_url is a Python property, never a state attr
     return html`<div
       class=${cx(
-        "flex flex-none items-center justify-center overflow-hidden rounded-xl bg-card2 bg-cover bg-center",
-        compact ? "h-11 w-11" : "h-14 w-14",
+        "flex flex-none items-center justify-center overflow-hidden rounded-[14px] bg-card2 bg-cover bg-center @max-[240px]:hidden",
+        compact ? "h-[44px] w-[44px]" : "h-[56px] w-[56px]",
       )}
       style=${art ? `background-image:${cssUrl(art)}` : ""}
     >
@@ -514,7 +469,7 @@ export class FibbersMedia extends LitElement implements LovelaceCard {
         art
           ? ""
           : html`<fib-icon
-              class="h-6 w-6 [--mdc-icon-size:24px] text-muted"
+              class="h-[24px] w-[24px] text-ink2 [--mdc-icon-size:24px]"
               icon=${this._contentIcon()}
             ></fib-icon>`
       }
@@ -528,39 +483,68 @@ export class FibbersMedia extends LitElement implements LovelaceCard {
       : "solar:play-bold-duotone";
     const canPlay = this._supports(MF.PLAY) || this._supports(MF.PAUSE);
     const canNext = this._supports(MF.NEXT);
-    return cardShell(
+    return tile(
       html`${this._renderArt(true)}
-        <div class="min-w-0 flex-1">
-          <div class="truncate text-[13px] font-semibold text-ink">
+        <div class="min-w-[90px] flex-1">
+          <div class="${type.name} text-ink [overflow-wrap:anywhere]">
             ${title}
           </div>
-          <div class="truncate text-[11px] text-muted">${artist}</div>
+          ${this._renderArtist(artist)}
         </div>
         ${
-          canPlay
-            ? this._transportBtn(playIcon, "media_play_pause", { accent: true })
-            : ""
-        }
-        ${
-          canNext
-            ? this._transportBtn(
-                "solar:skip-next-bold-duotone",
-                "media_next_track",
-              )
+          canPlay || canNext
+            ? html`<div class="flex flex-none gap-2">
+                ${
+                  canPlay
+                    ? this._transportBtn(playIcon, "media_play_pause", {
+                        size: "row",
+                        accent: true,
+                      })
+                    : ""
+                }
+                ${
+                  canNext
+                    ? this._transportBtn(
+                        "solar:skip-next-bold-duotone",
+                        "media_next_track",
+                        { size: "row" },
+                      )
+                    : ""
+                }
+              </div>`
             : ""
         }`,
-      { cls: "flex items-center gap-3", pad: "sm" },
+      {
+        cls: "flex min-h-[68px] flex-wrap items-center gap-x-3 gap-y-2 pb-2 pt-2",
+      },
     );
   }
 
+  private _renderArtist(artist: unknown): TemplateResult | string {
+    if (!artist) return "";
+    return html`<div class="${type.small} text-ink2 [overflow-wrap:anywhere]">
+      ${artist}
+    </div>`;
+  }
+
   private _renderNowPlaying(title: unknown, artist: unknown): TemplateResult {
-    const cfg = this.config;
-    return html`<div class="mb-3 flex items-center gap-3">
+    const { name } = this.config;
+    return html`<div class="flex items-center gap-3">
       ${this._renderArt(false)}
       <div class="min-w-0 flex-1">
-        ${cfg.name ? sectionLabel(cfg.name, { tracking: "tight" }) : ""}
-        <div class="truncate text-[15px] font-semibold text-ink">${title}</div>
-        <div class="truncate text-[12px] text-muted">${artist}</div>
+        ${
+          name
+            ? html`<h2
+                class="${type.heading} text-ink [overflow-wrap:anywhere]"
+              >
+                ${name}
+              </h2>`
+            : ""
+        }
+        <div class="${type.name} text-ink [overflow-wrap:anywhere]">
+          ${title}
+        </div>
+        ${this._renderArtist(artist)}
       </div>
     </div>`;
   }
@@ -573,7 +557,9 @@ export class FibbersMedia extends LitElement implements LovelaceCard {
     const playIcon = this._playing()
       ? "solar:pause-bold-duotone"
       : "solar:play-bold-duotone";
-    return html`<div class="mb-3 flex items-center justify-center gap-4">
+    return html`<div
+      class="flex items-center justify-center gap-4 @max-[240px]:gap-0.5"
+    >
       ${
         canPrev
           ? this._transportBtn(
@@ -585,7 +571,7 @@ export class FibbersMedia extends LitElement implements LovelaceCard {
       ${
         canPlay
           ? this._transportBtn(playIcon, "media_play_pause", {
-              big: true,
+              size: "play",
               accent: true,
             })
           : ""
@@ -610,35 +596,19 @@ export class FibbersMedia extends LitElement implements LovelaceCard {
     // re-snap there after every hold. Gate on the actual level, not just the bit.
     const canVol = this._supports(MF.VOLUME_SET) && a.volume_level != null;
     if (!canVol) return "";
-    return html`<div class="mb-1 flex items-center gap-2.5">
-      <fib-icon
-        class="h-4 w-4 flex-none [--mdc-icon-size:16px] text-muted"
-        icon="solar:volume-small-bold-duotone"
-      ></fib-icon>
-      ${sliderTrack({
-        pct: this._vol(),
-        dragging: this._dragging,
-        cls: "flex-1",
-        label: t(hl, "media.volume"),
-        value: this._vol(),
-        min: 0,
-        max: 100,
-        step: 5,
-        valueText: `${this._vol()}%`,
-        // Arm the hold so keyboard steps accumulate (see the seek bar).
-        onInput: (v) => {
-          this._volHold!.hold(v);
-          this._volInput(v);
-        },
-        onDown: this._volDrag.down,
-        onMove: this._volDrag.move,
-        onUp: this._volDrag.up,
-        onCancel: this._volDrag.cancel,
-      })}
-      <fib-icon
-        class="h-4 w-4 flex-none [--mdc-icon-size:16px] text-muted"
-        icon="solar:volume-loud-bold-duotone"
-      ></fib-icon>
+    const icon = (name: string): TemplateResult =>
+      html`<span class="flex flex-none text-ink2 @max-[240px]:hidden"
+        ><fib-icon
+          class="h-[20px] w-[20px] [--mdc-icon-size:20px]"
+          icon=${name}
+        ></fib-icon
+      ></span>`;
+    return html`<div class="flex items-center gap-2.5">
+      ${icon("solar:volume-small-bold-duotone")}
+      <div class="min-w-0 flex-1">
+        ${slider({ bar: this._volume, label: t(hl, "media.volume") })}
+      </div>
+      ${icon("solar:volume-loud-bold-duotone")}
     </div>`;
   }
 
@@ -651,20 +621,18 @@ export class FibbersMedia extends LitElement implements LovelaceCard {
     const all = this._allSources();
     if (!all.length || !this._supports(MF.SELECT_SOURCE)) return "";
     const collapsed = all.length > 8 ? all.slice(0, 8) : null;
-    return html`<div class="mt-3">
-      ${overflowChips({
-        hl,
-        all,
-        collapsed,
-        activeValue: a.source,
-        open: this._srcOpen,
-        onToggle: () => {
-          this._srcOpen = !this._srcOpen;
-        },
-        onSelect: (s) =>
-          this._do("select_source", { source: s.source || s.name }),
-      })}
-    </div>`;
+    return sourceChips({
+      hl,
+      all,
+      collapsed,
+      active: a.source,
+      open: this._srcOpen,
+      onToggle: () => {
+        this._srcOpen = !this._srcOpen;
+      },
+      onSelect: (s) =>
+        this._do("select_source", { source: s.source || s.name }),
+    });
   }
 
   /** Draw the card — the compact now-playing row, or the full art/seek/transport/volume/sources stack. */
@@ -673,18 +641,27 @@ export class FibbersMedia extends LitElement implements LovelaceCard {
     if (!cfg) return html``;
     const hl = this.hass;
     const st = this._st();
-    const a = (st && st.attributes) || {};
+    if (!st || st.state === "unavailable")
+      return tile(
+        line({
+          name: cfg.name || st?.attributes.friendly_name || cfg.entity,
+          icon: this._contentIcon(),
+          offline: t(hl, st ? "common.offline" : "common.not_available"),
+        }),
+      );
+    const a = st.attributes;
     const idle = this._idle();
     const title = idle
       ? t(hl, "media.idle")
       : a.media_title || a.app_name || a.source || cfg.name || a.friendly_name;
     const artist = idle ? "" : a.media_artist || a.app_name || "";
     if (cfg.compact) return this._renderCompact(title, artist);
-    return cardShell(
+    return tile(
       html`${this._renderNowPlaying(title, artist)} ${this._renderSeekBar(hl)}
       ${this._renderTransport()} ${this._renderVolume(hl, a)}
       ${this._renderSources(hl, a)} ${this._renderGroup(a)}
       ${this._renderFavourites()}`,
+      { cls: "grid gap-3 pb-4 pt-3" },
     );
   }
 
@@ -699,51 +676,38 @@ export class FibbersMedia extends LitElement implements LovelaceCard {
       return "";
     const hl = this.hass;
     const members = a.group_members || [];
-    return html`<div class="mt-3">
-      ${sectionLabel(t(hl, "media.speakers"), { cls: "mb-1.5" })}
-      <div class="flex flex-wrap gap-1.5">
-        ${cfg.group.map((g) => {
+    return html`<div>
+      <h3 class="${type.name} mb-2 text-ink">${t(hl, "media.speakers")}</h3>
+      ${chipRow(
+        cfg.group.map((g) => {
           const gid = typeof g === "string" ? g : g.entity;
-          const gname =
-            (typeof g === "object" && g.name) ||
-            (this.hass &&
-              this.hass.states[gid] &&
-              this.hass.states[gid].attributes.friendly_name) ||
-            gid;
           const joined = members.includes(gid);
-          return html`<button
-            type="button"
-            aria-label=${gname}
-            aria-pressed=${joined ? "true" : "false"}
-            class=${cx(
-              "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-[5px] text-[10.5px] font-medium",
-              joined
-                ? "border-accentline bg-accentbg text-accent"
-                : "border-line bg-card2 text-ink2",
-            )}
-            @click=${() => (joined ? this._unjoin(gid) : this._join(gid))}
-          >
-            <fib-icon
-              class="h-[13px] w-[13px] [--mdc-icon-size:13px]"
-              icon="solar:speaker-bold-duotone"
-            ></fib-icon>
-            ${gname}
-          </button>`;
-        })}
-      </div>
+          return chip({
+            label:
+              (typeof g === "object" && g.name) ||
+              hl?.states[gid]?.attributes.friendly_name ||
+              gid,
+            icon: "solar:speaker-bold-duotone",
+            on: joined,
+            onTap: () => (joined ? this._unjoin(gid) : this._join(gid)),
+          });
+        }),
+      )}
     </div>`;
   }
 
   private _renderFavourites(): TemplateResult | string {
     const favs = this.config.favourites;
     if (!Array.isArray(favs) || !favs.length) return "";
-    return html`<div class="mt-3 grid grid-cols-4 gap-2">
+    return html`<div
+      class="grid grid-cols-[repeat(auto-fill,minmax(64px,1fr))] gap-2"
+    >
       ${favs.map(
         (f) =>
           html`<button
             type="button"
             aria-label=${f.name || f.media_content_id}
-            class="flex flex-col items-center gap-1 text-[10px] text-ink2"
+            class="${type.small} flex cursor-pointer flex-col items-center gap-1 text-ink2"
             @click=${() =>
               this._do("play_media", {
                 media_content_id: f.media_content_id,
@@ -751,7 +715,7 @@ export class FibbersMedia extends LitElement implements LovelaceCard {
               })}
           >
             <div
-              class="flex h-12 w-12 items-center justify-center overflow-hidden rounded-[10px]
+              class="flex h-[56px] w-[56px] items-center justify-center overflow-hidden rounded-[14px]
                    bg-card2 bg-cover bg-center"
               style=${f.thumbnail ? `background-image:${cssUrl(f.thumbnail)}` : ""}
             >
@@ -759,12 +723,15 @@ export class FibbersMedia extends LitElement implements LovelaceCard {
                 f.thumbnail
                   ? ""
                   : html`<fib-icon
-                      class="h-5 w-5 [--mdc-icon-size:20px] text-muted"
+                      class="h-[24px] w-[24px] text-ink2 [--mdc-icon-size:24px]"
                       icon=${f.icon || "solar:play-bold-duotone"}
                     ></fib-icon>`
               }
             </div>
-            <span class="w-full truncate text-center">${f.name || ""}</span>
+            <span
+              class="w-full text-center hyphens-auto [overflow-wrap:anywhere]"
+              >${f.name || ""}</span
+            >
           </button>`,
       )}
     </div>`;

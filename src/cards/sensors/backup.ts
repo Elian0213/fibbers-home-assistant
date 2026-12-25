@@ -5,6 +5,7 @@ import { property, state } from "lit/decorators.js";
 
 import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
+import { type } from "@/foundation/type";
 import { t, langOf } from "@shared/i18n";
 import { twSheet } from "@shared/tw";
 import { ThemeController } from "@shared/theme-host";
@@ -70,6 +71,7 @@ export class FibbersBackup extends LitElement implements LovelaceCard {
     css`
       :host {
         display: block;
+        container-type: inline-size;
       }
     `,
   ];
@@ -99,11 +101,12 @@ export class FibbersBackup extends LitElement implements LovelaceCard {
     const hl = this.hass;
     const st = this.hass && this.hass.states[cfg.entity];
 
+    const gone = isUnavail(st);
     let value: string;
     let sub: string;
     let warn: boolean;
-    if (isUnavail(st)) {
-      value = "—";
+    if (gone) {
+      value = "";
       sub = t(hl, "backup.none");
       warn = true;
     } else {
@@ -127,31 +130,32 @@ export class FibbersBackup extends LitElement implements LovelaceCard {
     }
 
     return html`<div
-      class="grid grid-cols-[34px_1fr] items-center gap-x-[11px] gap-y-0.5
-             rounded-[14px] border p-[13px]
+      class="flex min-h-[78px] items-center gap-3 rounded-[20px] border px-4 py-3
              ${warn ? "border-amberline bg-amberbg" : "border-line bg-card"}"
     >
-      <div
-        class="row-span-2 flex h-[34px] w-[34px] items-center justify-center rounded-[10px]
-               ${warn ? "bg-amberbg" : "bg-accentbg"}"
-      >
-        <fib-icon
-          class="h-[19px] w-[19px] [--mdc-icon-size:19px] ${
-            warn ? "text-amber" : "text-accent"
-          }"
-          icon="solar:diskette-bold-duotone"
-        ></fib-icon>
-      </div>
-      <div class="text-[11px] font-medium text-muted">
-        ${cfg.name || t(hl, "backup.default_name")}
-      </div>
-      <div class="text-[17px] font-semibold leading-[1.15] text-ink">
-        ${value}
-      </div>
-      <div
-        class="col-start-2 text-[10.5px] ${warn ? "text-ambertx" : "text-muted"}"
-      >
-        ${sub}
+      <!-- Half a column has no room for the icon beside the name. -->
+      <span class="flex flex-none @max-[240px]:hidden">
+        <span
+          class="flex h-[44px] w-[44px] items-center justify-center rounded-[14px]
+                 ${warn ? "text-amber" : "bg-accentbg text-accent"}"
+          ><fib-icon
+            class="h-[24px] w-[24px] [--mdc-icon-size:24px]"
+            icon="solar:diskette-bold-duotone"
+          ></fib-icon
+        ></span>
+      </span>
+      <div class="min-w-0 flex-1 hyphens-auto [overflow-wrap:anywhere]">
+        <div
+          class=${gone ? `${type.name} text-ink` : `${type.small} text-ink2`}
+        >
+          ${cfg.name || t(hl, "backup.default_name")}
+        </div>
+        ${value ? html`<div class="${type.heading} text-ink">${value}</div>` : ""}
+        <div
+          class="${type.small} ${warn ? "font-semibold text-amber" : "text-ink2"}"
+        >
+          ${sub}
+        </div>
       </div>
     </div>`;
   }

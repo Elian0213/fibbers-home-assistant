@@ -1,9 +1,9 @@
-/* The volume row (mute · slider-or-scrub · percentage) and the channel stepper. Pure
+/* The volume row (mute · slider-or-scrub) and the channel stepper. Pure
  * view functions over a RemoteHost. */
 import { html, nothing, type TemplateResult } from "lit";
 
+import { slider } from "@/foundation/slider";
 import { t } from "@shared/i18n";
-import { sliderTrack } from "@shared/ui";
 import type { HassEntity } from "@/types/home-assistant";
 
 import { mpSupports } from "../device";
@@ -63,41 +63,25 @@ function volMid(
   hl: unknown,
 ): TemplateResult {
   if (hasSlider && mp) {
-    // If the player drops out mid-hold, release the optimistic value.
-    const gone = !mp || GONE_STATES.includes(mp.state);
-    const vol = Math.round(host.volPct());
-    const s = host.vol;
-    return html`${sliderTrack({
-        pct: vol,
-        disabled: gone,
-        dragging: s.dragging,
-        cls: "flex-1",
-        label: t(hl, "remote.volume"),
-        value: vol,
-        min: 0,
-        max: 100,
-        step: 5,
-        valueText: `${vol}%`,
-        onInput: (v) => s.input(v),
-        onDown: s.drag.down,
-        onMove: s.drag.move,
-        onUp: s.drag.up,
-        onCancel: s.drag.cancel,
-        onLost: s.drag.lost,
-      })}<span class="pct">${vol}%</span>`;
+    if (GONE_STATES.includes(mp.state))
+      return html`<span class="gone"
+        >${t(hl, mp.state === "off" ? "remote.off" : "common.offline")}</span
+      >`;
+    return html`<div class="vol">
+      ${slider({ bar: host.vol, label: t(hl, "remote.volume") })}
+    </div>`;
   }
   // No level to position a thumb at → a slider-shaped scrub strip instead of a
-  // cramped stepper: drag to change, tap a side to step, hold to repeat. Full
-  // width (no % cell), so nothing jumps if a TV that *did* report a level sleeps.
+  // cramped stepper: drag to change, tap a side to step, hold to repeat.
   return volScrub(host, hl);
 }
 
 // One row shape whether or not the device reports a level, so nothing jumps when a
-// TV sleeps: mute key · slider-or-stepper · percentage. Gated on `volume_level`
+// TV sleeps: mute key · slider-or-stepper. Gated on `volume_level`
 // (not the VOLUME_SET bit — a player can advertise it and never report a level).
 // The whole row reads `host.volMp()`, so `volume_entity` transparently redirects it
 // to another player without the transport/now-playing following.
-/** The volume row: mute · (slider or scrub strip) · percentage. */
+/** The volume row: mute · (slider or scrub strip). */
 export function renderVolRow(
   host: RemoteHost,
   hl: unknown,
@@ -139,7 +123,7 @@ export function renderVolRow(
       </button>`
     : "";
   // Delegation must be visible: name the player driving the sound in the row's
-  // aria-label and in a `.via` chip after the percentage (hidden on a narrow card).
+  // aria-label and on a line of its own under it.
   const viaName = mp ? mp.attributes.friendly_name || mp.entity_id : "";
   const via = delegated
     ? html`<span class="via" title=${mp ? mp.entity_id : ""}>${viaName}</span>`

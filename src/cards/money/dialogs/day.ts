@@ -11,7 +11,11 @@ import type { DaysResult, TxItem } from "../bank-api";
 import { billRowName } from "../finance/bill-groups";
 import { readDayBudget, type Income } from "../finance/day-budget";
 import { dayEvents, type DayEvent } from "../finance/day-events";
-import { DialogBody, type DialogBodyConfig } from "../finance/dialog-body";
+import {
+  DialogBody,
+  openFinanceDialog,
+  type DialogBodyConfig,
+} from "../finance/dialog-body";
 import { euros, exactEuros, signedEuros } from "../finance/format";
 import { incomeName } from "../finance/labels";
 import { paymentWhat, row, rowSection, TONE } from "../finance/parts";
@@ -99,7 +103,8 @@ export class FibbersFinanceDay extends DialogBody<DayConfig> {
       sub: [paymentWhat(hl, tx), tx.time].filter(Boolean).join(", "),
       end: change ? "open" : "none",
       onTap: change
-        ? () => this.openOver("change-category", changeCategory(hl, tx))
+        ? () =>
+            openFinanceDialog(this, "change-category", changeCategory(hl, tx))
         : undefined,
     });
   }
@@ -140,8 +145,6 @@ export class FibbersFinanceDay extends DialogBody<DayConfig> {
   }
 
   private _note(text: string): TemplateResult {
-    return html`<p class="m-0 text-[14px] leading-normal text-ink2">
-      ${text}
-    </p>`;
+    return html`<p class="m-0 text-small leading-normal text-ink2">${text}</p>`;
   }
 }

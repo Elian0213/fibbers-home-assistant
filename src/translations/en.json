@@ -4,6 +4,7 @@
     "more_info": "more info",
     "show_all": "All {n}",
     "not_available": "Not available",
+    "offline": "Offline",
     "minutes_ago": "{n} min ago",
     "hours_ago": "{n} hr ago",
     "days_ago": "{count} d ago",
@@ -20,7 +21,6 @@
     "brightness": "Average brightness"
   },
   "light_row": {
-    "unavailable": "Unavailable",
     "on": "On",
     "off": "Off",
     "color": "Colour",
@@ -135,6 +135,7 @@
     "action_off": "Off"
   },
   "presence": {
+    "unknown": "Unknown",
     "title": "Presence",
     "home": "Home",
     "away": "Away",
@@ -153,7 +154,6 @@
     "undo": "Undo"
   },
   "number": {
-    "unavailable": "Unavailable",
     "more": "more",
     "less": "less"
   },
@@ -303,7 +303,6 @@
       "income_expected": "{person}'s income"
     },
     "dialog": {
-      "back": "Back",
       "shown": "{shown} of {total}",
       "more": "Load more",
       "more_n": "Load 25 more"

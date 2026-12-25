@@ -7,7 +7,7 @@ import { t } from "@shared/i18n";
 import { ThemeController } from "@shared/theme-host";
 import { twSheet } from "@shared/tw";
 import { navigate } from "@shared/util";
-import { setWindowLevel } from "@shared/window-steps";
+import { atSheet, setWindowLevel } from "@shared/window-steps";
 import type { HomeAssistant } from "@/types/home-assistant";
 
 import { type } from "./type";
@@ -27,6 +27,12 @@ export interface WindowSpec {
   /** Room for two columns on a desktop. */
   wide?: boolean;
   hass?: HomeAssistant;
+  /** The entity it's about. */
+  entity?: string;
+  /** Hears of every new state while it's open. */
+  update?: (hass: HomeAssistant) => void;
+  /** Where the cards of Home Assistant in it get their data; without it the page. */
+  source?: Element;
 }
 
 /** The look of a window, without how it opens. */
@@ -55,6 +61,8 @@ export const frameStyles = css`
     outline: none;
   }
   .level {
+    --window-end: calc(16px + env(safe-area-inset-bottom, 0px));
+
     display: flex;
     flex: 0 1 auto;
     flex-direction: column;
@@ -91,6 +99,7 @@ export const frameStyles = css`
   .words p {
     margin: 2px 0 0;
     color: var(--color-ink2);
+    white-space: pre-line;
   }
   .close,
   .back {
@@ -125,7 +134,7 @@ export const frameStyles = css`
     border-top: 1px solid var(--color-line);
   }
   .level > :last-child {
-    padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: var(--window-end);
   }
   @media (min-width: 640px) {
     .panel {
@@ -162,12 +171,14 @@ interface FrameActions {
   back?: () => void;
   /** Another level is on top of it. */
   hidden?: boolean;
+  /** The id of its title. */
+  id?: string;
 }
 
 /** One level of a window: the title, the content that scrolls and the footer. */
 export function windowFrame(
   { heading, line, content, footer, hass }: WindowSpec,
-  { close, back, hidden = false }: FrameActions,
+  { close, back, hidden = false, id = "heading" }: FrameActions,
 ): TemplateResult {
   return html`<div class="level" ?hidden=${hidden}>
     <div class="grab" aria-hidden="true"></div>
@@ -185,9 +196,11 @@ export function windowFrame(
           : nothing
       }
       <div class="words">
-        <h2 id=${back ? "deeper" : "heading"} class=${type.heading}>
-          ${heading}
-        </h2>
+        ${
+          heading
+            ? html`<h2 id=${id} class=${type.heading}>${heading}</h2>`
+            : nothing
+        }
         ${line ? html`<p class=${type.small}>${line}</p>` : nothing}
       </div>
       <button
@@ -248,7 +261,26 @@ function lockPage(on: boolean): void {
   style.scrollbarGutter = on && bar ? "stable" : "";
 }
 
-const DEEPEST = 2;
+// The cards of Home Assistant ask the dashboard around them for its states. The window is outside
+// it, so their question goes on from there.
+function askThePage(e: Event, source?: Element): void {
+  const from = source ?? document.querySelector("home-assistant");
+  if (!from) return;
+  e.stopPropagation();
+  const { context, callback, subscribe, contextTarget } = e as Event &
+    Record<string, unknown>;
+  from.dispatchEvent(
+    Object.assign(
+      new Event("context-request", { bubbles: true, composed: true }),
+      {
+        context,
+        callback,
+        subscribe,
+        contextTarget: contextTarget ?? e.composedPath()[0],
+      },
+    ),
+  );
+}
 
 /** A level of the window, and what to go back to when the next one closes. */
 interface Level {
@@ -280,17 +312,18 @@ export class FibbersWindow extends LitElement {
     twSheet,
     frameStyles,
     css`
-      /* Hidden by visibility, so it also moves out of view without a timer. */
       :host {
         position: fixed;
         inset: 0;
         z-index: 9;
-        visibility: hidden;
-        transition: visibility 0s 0.28s;
+        display: none;
+        pointer-events: none;
+      }
+      :host([shown]) {
+        display: block;
       }
       :host([open]) {
-        visibility: visible;
-        transition-delay: 0s;
+        pointer-events: auto;
       }
       .backdrop {
         position: absolute;
@@ -331,7 +364,6 @@ export class FibbersWindow extends LitElement {
         }
       }
       @media (prefers-reduced-motion: reduce) {
-        :host,
         .backdrop,
         .panel {
           transition: none;
@@ -353,9 +385,15 @@ export class FibbersWindow extends LitElement {
 
   private _dragFrom: number | null = null;
 
-  /** For the theme. */
-  get hass(): HomeAssistant | undefined {
-    return this._levels.at(-1)?.spec.hass;
+  /** The `#` it was opened at. */
+  private _hash = "";
+
+  /** For the theme and the texts. */
+  @property({ attribute: false }) hass?: HomeAssistant;
+
+  /** The entity of the level in view. */
+  get entity(): string | undefined {
+    return this.open ? this._levels.at(-1)?.spec.entity : undefined;
   }
 
   constructor() {
@@ -363,6 +401,9 @@ export class FibbersWindow extends LitElement {
     this.addController(new ThemeController(this));
     this.addEventListener("click", this._onPress, true);
     this.addEventListener("click", this._onLink);
+    this.addEventListener("context-request", (e) =>
+      askThePage(e, this._levels.at(-1)?.spec.source),
+    );
   }
 
   disconnectedCallback(): void {
@@ -370,29 +411,38 @@ export class FibbersWindow extends LitElement {
     this.close();
   }
 
-  /** Open it with this in it. From inside an open one it goes a level deeper, at most two. */
+  /** Open it with this in it. From inside an open one it goes a level deeper. */
   show(spec: WindowSpec): void {
     clearTimeout(this._emptied);
+    this.hass = spec.hass ?? this.hass;
     if (!this.open) {
       this._levels = [{ spec, opener: focused(), scrolled: 0 }];
+      this.toggleAttribute("shown", true);
+      this.getBoundingClientRect(); // so it moves into view from where it is now
       this.open = true;
+      this._hash = window.location.hash;
       this._listen(true);
       lockPage(true);
     } else {
-      const under = this._levels.slice(0, DEEPEST - 1);
-      const [, replaced] = this._levels;
-      if (!replaced) under[0].scrolled = this._content?.scrollTop ?? 0;
+      this._levels.at(-1)!.scrolled = this._content?.scrollTop ?? 0;
       this._levels = [
-        ...under,
-        {
-          spec,
-          opener: replaced ? replaced.opener : (this._pressed ?? focused()),
-          scrolled: 0,
-        },
+        ...this._levels,
+        { spec, opener: this._pressed ?? focused(), scrolled: 0 },
       ];
     }
     setWindowLevel(this._levels.length, this._leftAt);
-    this.updateComplete.then(() => this._panel.focus());
+    this.performUpdate(); // at once: nothing of the last one stays in view
+    this.updateComplete.then(() => {
+      this._content?.scrollTo(0, 0);
+      this._panel.focus();
+    });
+  }
+
+  /** The states as they are now. */
+  refresh(hass: HomeAssistant): void {
+    if (!this.open) return;
+    this.hass = hass;
+    this._levels.forEach(({ spec }) => spec.update?.(hass));
   }
 
   /** By the button, a tap next to it, a swipe down or another page: every level. */
@@ -404,11 +454,14 @@ export class FibbersWindow extends LitElement {
 
   /** One level back; from the first it closes. By the arrow and Escape. */
   back = (): void => {
-    if (this._levels.length < 2) this.close();
-    else {
-      setWindowLevel(1, this._leftAt);
-      this._leftAt(1);
+    if (!this.open) return;
+    const level = this._levels.length - 1;
+    if (!level) {
+      this.close();
+      return;
     }
+    setWindowLevel(level, this._leftAt);
+    this._leftAt(level);
   };
 
   // The back button of the browser or the phone was used: this level is left.
@@ -436,6 +489,7 @@ export class FibbersWindow extends LitElement {
     this._levels[0].opener?.focus();
     // Its cards stop asking for data. Not on `transitionend`: closed before it moved, there is none.
     this._emptied = setTimeout(() => {
+      this.toggleAttribute("shown", false);
       this._levels = [];
     }, CLOSING);
   }
@@ -450,8 +504,20 @@ export class FibbersWindow extends LitElement {
     window[change]("keydown", this._onKey as EventListener);
     window[change]("focusin", this._onFocus);
     window[change]("location-changed", this.close);
-    window[change]("hashchange", this.close); // a sheet with an address of its own
+    window[change]("hashchange", this.moved as unknown as EventListener);
   }
+
+  /**
+   * The page went to another `#`: whether that's so. The browser may tell it late, when the page is
+   * somewhere else again. At the address of a sheet the step is the sheet's.
+   */
+  moved = ({ newURL }: HashChangeEvent): boolean => {
+    if (newURL !== window.location.href) return false;
+    if (this.open && window.location.hash === this._hash) return false;
+    if (atSheet()) this._finish();
+    else this.close();
+    return true;
+  };
 
   private _onKey = (e: KeyboardEvent): void => {
     if (e.key !== "Escape" || e.defaultPrevented) return;
@@ -487,7 +553,6 @@ export class FibbersWindow extends LitElement {
   }
 
   render(): TemplateResult {
-    const deep = this._levels.length > 1;
     return html`<div
         class="backdrop"
         aria-hidden="true"
@@ -497,7 +562,8 @@ export class FibbersWindow extends LitElement {
         class="panel ${this._levels.at(-1)?.spec.wide ? "wide" : ""}"
         role="dialog"
         aria-modal="true"
-        aria-labelledby=${deep ? "deeper" : "heading"}
+        aria-labelledby="heading-${this._levels.length}"
+        aria-label=${this._levels.at(-1)?.spec.heading ? nothing : "Dialog"}
         tabindex="-1"
         @pointerdown=${this._onPointerDown}
         @pointermove=${this._drag}
@@ -505,11 +571,15 @@ export class FibbersWindow extends LitElement {
         @pointercancel=${this._dragEnd}
       >
         ${this._levels.map(({ spec }, n) =>
-          windowFrame(spec, {
-            close: this.close,
-            back: n ? this.back : undefined,
-            hidden: n < this._levels.length - 1,
-          }),
+          windowFrame(
+            { ...spec, hass: this.hass },
+            {
+              close: this.close,
+              back: n ? this.back : undefined,
+              hidden: n < this._levels.length - 1,
+              id: `heading-${n + 1}`,
+            },
+          ),
         )}
       </div>
       <!-- The last stop of Tab, before it leaves the page. -->
@@ -544,7 +614,7 @@ let shared: FibbersWindow | null = null;
 
 /**
  * Open the window with this in it. From inside a window it goes a level deeper: back returns to the
- * first one, at the same place.
+ * one before, at the same place.
  * @param spec — what it shows
  */
 export function openWindow(spec: WindowSpec): void {
@@ -552,6 +622,25 @@ export function openWindow(spec: WindowSpec): void {
   if (!shared.isConnected) document.body.append(shared);
   shared.show(spec);
 }
+
+/** One level back; from the first it closes. */
+export const backInWindow = (): void => shared?.back();
+
+/** Close it, with every level. */
+export const closeWindow = (): void => shared?.close();
+
+/** The page went to another `#`; false when that's old news or the open window's own. */
+export const windowMoved = (e: HashChangeEvent): boolean => {
+  shared ??= document.createElement("fibbers-window");
+  return shared.moved(e);
+};
+
+/** Keep the open window up to date. */
+export const updateWindow = (hass: HomeAssistant): void =>
+  shared?.refresh(hass);
+
+/** The entity the open window is about. */
+export const windowEntity = (): string | undefined => shared?.entity;
 
 declare global {
   interface HTMLElementTagNameMap {

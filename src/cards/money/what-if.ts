@@ -223,7 +223,7 @@ export class FibbersWhatIf extends FinanceCard<WhatIfConfig> {
         ><b class="${cx("text-[28px] leading-tight tabular-nums", tone)}"
           >${euros(hl, w.projected)}</b
         >
-        <span class="${cx("block text-[14px] font-semibold", tone)}"
+        <span class="${cx("block text-small font-semibold", tone)}"
           >${goalDifference(hl, w.difference)}</span
         ></span
       >

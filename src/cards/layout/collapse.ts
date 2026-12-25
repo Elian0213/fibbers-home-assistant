@@ -15,14 +15,15 @@ import { property, state } from "lit/decorators.js";
 
 import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
+import { arrowTo } from "@/foundation/row";
+import { type } from "@/foundation/type";
 import { ChildCards } from "@shared/child-cards";
 import { hassChanged } from "@shared/hass-gate";
 import { t } from "@shared/i18n";
-import { iconBoxTpl } from "@shared/shells";
 import { ThemeController } from "@shared/theme-host";
 import { twSheet } from "@shared/tw";
 import { fmtState, isUnavail } from "@shared/util";
-import { card, cx, pressable } from "@shared/variants";
+import { cx, pressable } from "@shared/variants";
 import type {
   HomeAssistant,
   LovelaceCard,
@@ -151,12 +152,18 @@ export class FibbersCollapse extends LitElement implements LovelaceCard {
     if (this._open) this._build();
   }
 
+  /** The summary comes from an entity that isn't there. */
+  private _gone(): boolean {
+    const { summary, summary_entity: id } = this._config!;
+    return !summary && !!id && !!this.hass && isUnavail(this.hass.states[id]);
+  }
+
   private _summary(): string {
     const c = this._config!;
     if (c.summary) return c.summary;
     if (!c.summary_entity || !this.hass) return "";
     const st = this.hass.states[c.summary_entity];
-    if (isUnavail(st)) return t(this.hass, "common.not_available");
+    if (this._gone()) return t(this.hass, "common.not_available");
     const attr = c.summary_attribute;
     if (!attr) return fmtState(this.hass, st);
     const h = this.hass as HassWithAttr;
@@ -169,13 +176,13 @@ export class FibbersCollapse extends LitElement implements LovelaceCard {
     const c = this._config;
     if (!c) return html``;
     const summary = this._summary();
-    return html`<div class="${card({ pad: "none" })}">
+    return html`<div class="rounded-[20px] border border-line bg-card">
       <button
         type="button"
         id="toggle"
         class="${cx(
-          "flex min-h-11 w-full items-center gap-3 rounded-[14px] border-0 bg-transparent",
-          "px-[13px] py-2.5 text-left font-[inherit] text-ink",
+          "flex min-h-[68px] w-full items-center gap-3 rounded-[20px] border-0 bg-transparent [container-type:inline-size]",
+          "px-4 py-2 text-left font-[inherit] text-ink",
           "focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent",
           pressable({ hover: "none" }),
         )}"
@@ -185,32 +192,36 @@ export class FibbersCollapse extends LitElement implements LovelaceCard {
       >
         ${
           c.icon
-            ? iconBoxTpl(c.icon, {
-                size: 8,
-                tone: "muted",
-                iconCls: "h-[18px] w-[18px] [--mdc-icon-size:18px]",
-              })
-            : nothing
-        }
-        <span class="min-w-0 flex-1 truncate text-[14px] font-semibold"
-          >${c.title}</span
-        >
-        ${
-          summary
             ? html`<span
-                class="min-w-0 max-w-[50%] truncate text-[13px] tabular-nums text-muted"
-                >${summary}</span
-              >`
+                class="flex h-[44px] w-[44px] flex-none items-center justify-center rounded-[14px] bg-card2 text-ink2 @max-[240px]:hidden"
+                ><fib-icon
+                  class="h-[24px] w-[24px] [--mdc-icon-size:24px]"
+                  icon=${c.icon}
+                ></fib-icon
+              ></span>`
             : nothing
         }
-        <fib-icon
-          class="${cx(
-            "h-4 w-4 flex-none text-muted transition-transform [--mdc-icon-size:16px]",
-            this._open ? "rotate-180" : "",
-          )}"
-          icon="solar:alt-arrow-down-bold-duotone"
-          aria-hidden="true"
-        ></fib-icon>
+        <span
+          class="flex min-w-0 flex-1 flex-wrap items-baseline justify-between gap-x-3"
+        >
+          <span
+            class="${type.name} min-w-0 hyphens-auto [overflow-wrap:anywhere]"
+            >${c.title}</span
+          >
+          ${
+            summary
+              ? html`<span
+                  class=${cx(
+                    "min-w-0 tabular-nums [overflow-wrap:anywhere]",
+                    type.small,
+                    this._gone() ? "font-semibold text-amber" : "text-ink2",
+                  )}
+                  >${summary}</span
+                >`
+              : nothing
+          }
+        </span>
+        ${arrowTo(this._open ? "up" : "down")}
       </button>
       <div
         id="panel"
@@ -221,7 +232,7 @@ export class FibbersCollapse extends LitElement implements LovelaceCard {
       >
         ${
           this._failed
-            ? html`<p class="px-1 text-[12px] text-muted" role="status">
+            ? html`<p class="px-1 ${type.small} text-ink2" role="status">
                 ${t(this.hass, "sheet.load_error")}
               </p>`
             : this._children.cards

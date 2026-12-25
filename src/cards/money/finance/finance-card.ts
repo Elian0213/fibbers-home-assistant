@@ -15,6 +15,7 @@ import {
 } from "lit";
 import { property, state } from "lit/decorators.js";
 
+import { updateWindow } from "@/foundation/window";
 import { hassChanged } from "@shared/hass-gate";
 import { t } from "@shared/i18n";
 import { ThemeController } from "@shared/theme-host";
@@ -35,6 +36,15 @@ export interface FinanceCardConfig {
   /** The household sensor the card reads; each card has a default. */
   entity?: string;
 }
+
+// In the window, also when it's in a card there.
+const inWindow = (el: Element): boolean => {
+  const root = el.getRootNode();
+  return (
+    root instanceof ShadowRoot &&
+    (root.host.localName === "fibbers-window" || inWindow(root.host))
+  );
+};
 
 /** Base class: a subclass implements `content()` and its static card API. */
 export abstract class FinanceCard<
@@ -81,6 +91,8 @@ export abstract class FinanceCard<
 
   private _waiting = false;
 
+  private _inWindow = false;
+
   private _appears = new ResizeObserver(() => {
     if (this._waiting && this._isShown) this.requestUpdate();
   });
@@ -91,6 +103,7 @@ export abstract class FinanceCard<
 
   connectedCallback(): void {
     super.connectedCallback();
+    this._inWindow = inWindow(this);
     if (this.waits) this._appears.observe(this);
   }
 
@@ -128,6 +141,10 @@ export abstract class FinanceCard<
 
   /** Re-render for the card's own sensors, a bank sync or its data. */
   protected shouldUpdate(changed: PropertyValues): boolean {
+    // A page without the menu bar has only its cards to keep the window up to date, also with
+    // states the card itself doesn't draw.
+    if (changed.has("hass") && this.hass && !this._inWindow)
+      updateWindow(this.hass);
     const waited = this._waiting;
     this._waiting = this.waits && !this._isShown;
     if (this._waiting) return false;

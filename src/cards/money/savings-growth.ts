@@ -105,7 +105,7 @@ export class FibbersSavingsGrowth extends PeriodCard {
     return html`${bigHeading(
         title,
         html`<span
-          class="text-[24px] font-bold leading-tight tabular-nums text-blueink @[720px]:text-[28px]"
+          class="text-title font-bold leading-tight tabular-nums text-blueink @[720px]:text-[28px]"
           >${euros(hl, bars[index].after)}</span
         >`,
       )}
@@ -191,7 +191,7 @@ export class FibbersSavingsGrowth extends PeriodCard {
         </span>
         <span
           class="${cx(
-            "block whitespace-nowrap pb-2 pt-1.5 text-[13px] leading-[18px] @[370px]:text-[14px]",
+            "block whitespace-nowrap pb-2 pt-1.5 text-[13px] leading-[18px] @[370px]:text-small",
             shown ? "font-bold text-ink" : "text-ink2",
           )}"
           >${name}</span

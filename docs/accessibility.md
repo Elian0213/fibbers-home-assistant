@@ -1,7 +1,7 @@
 # Accessibility
 
 Fibbers aims to be fully operable by keyboard and legible to a screen reader.
-This page states what's supported as of 2.10.1; if you hit a gap, please open an
+This page states what's supported as of 2.11.0; if you hit a gap, please open an
 issue — it's treated as a bug, not a nice-to-have.
 
 ## Keyboard
@@ -27,9 +27,10 @@ issue — it's treated as a bug, not a nice-to-have.
 - **The nav bar is a tablist**: **← / →** (and Home / End) move focus between
   tabs, **Enter / Space** activates one; the active tab carries
   `aria-selected` / `aria-current`.
-- **The sheet is a modal dialog**: opening it moves focus onto the dialog and
-  traps it there; **Esc** or the close button dismisses it and returns focus to
-  the control that opened it.
+- **The window is a modal dialog**: opening it moves focus onto the dialog and keeps
+  it there. A window opened from it goes a level deeper: **Esc**, the arrow or the back
+  button returns to the one before, at the same place and the same row. From the first
+  one **Esc** closes it, and the focus returns to the control that opened it.
 
 ### Remote card
 
@@ -93,18 +94,11 @@ The finance windows are checked for the keyboard: the focus stays inside, Escape
 and gives the focus back, and the bar at the bottom covers no row. The menu bar is
 checked at 360 px: every name on one line, and room between the last card and the bar.
 
-Some stories outside finance are marked `a11yTodo`: axe reports them without failing.
-They have faded text for something unavailable (alarm, climate, collapse, light row,
-number, sheet), a switch lower than 24 px (alarm, light detail, light group, gallery)
-or small grey text (light group, editors).
-
 ## Known limitations
 
 - Screen-reader `aria-label`s on a few icon-only controls are currently English
   regardless of the HA language; on-screen text is fully localised. Localising
   those labels is planned.
-- The sheet focus trap keeps focus inside the dialog but does not yet implement a
-  strict forward/back tab cycle across the nested card shadow roots.
 - On the light-detail colour wheel the individual lamp **markers** aren't
   separately focusable; keyboard users select which lamp to tune (and un-group a
   lamp) from the lamp tiles, then use the wheel's arrow keys. Grouping lamps by

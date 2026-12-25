@@ -86,7 +86,7 @@ export class FibbersDayPace extends FinanceCard {
       >
       <b
         class="${cx(
-          "block text-[14px] tabular-nums @[358px]:text-[15px] @[560px]:text-[18px]",
+          "block text-small leading-normal tabular-nums @[358px]:text-[15px] @[560px]:text-[18px]",
           TONE[reaches ? "good" : "reserved"].text,
         )}"
         >${

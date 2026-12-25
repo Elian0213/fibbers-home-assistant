@@ -1,4 +1,4 @@
-import { a11yTodo, story } from "../src/story.js";
+import { story } from "../src/story.js";
 
 export default {
   title: "Cards/Devices & Media/Climate",
@@ -49,10 +49,8 @@ export const HeatCoolRange = story({
   entity: "climate.serre",
 });
 
-/** Unavailable: whole card dimmed, setpoint dash, mode chips disabled. */
+/** Unavailable: the name with "Offline", nothing to press. */
 export const Unavailable = story({
   type: "custom:fibbers-climate",
   entity: "climate.garage",
 });
-
-a11yTodo(Unavailable);

@@ -8,12 +8,15 @@ import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { property, state } from "lit/decorators.js";
 
-import { openModal } from "@core/body-sheet";
+import { arrow } from "@/foundation/row";
+import { entityToggles, onOff } from "@/foundation/switch";
+import { type } from "@/foundation/type";
+import { updateWindow } from "@/foundation/window";
+import { openCards } from "@/foundation/window-cards";
 import { inEditor } from "@core/in-editor";
 import { t, langOf } from "@shared/i18n";
 import { twSheet } from "@shared/tw";
 import { ThemeController } from "@shared/theme-host";
-import { pillSwitch } from "@shared/ui";
 import { isUnavail, pickEntity } from "@shared/util";
 import { cx } from "@shared/variants";
 import type {
@@ -100,11 +103,14 @@ export class FibbersAlarm extends LitElement implements LovelaceCard {
 
   @state() private config!: AlarmConfig;
 
+  private _toggles = entityToggles(this);
+
   static styles = [
     twSheet,
     css`
       :host {
         display: block;
+        container-type: inline-size;
       }
     `,
   ];
@@ -141,6 +147,11 @@ export class FibbersAlarm extends LitElement implements LovelaceCard {
   setConfig(config: AlarmConfig): void {
     assertAlarmConfig(config, "fibbers-alarm");
     this.config = config;
+  }
+
+  /** Its window has to hear of the new states, also on a page without the menu bar. */
+  updated(): void {
+    if (this.hass) updateWindow(this.hass);
   }
 
   // --- entity helpers ----------------------------------------------------------
@@ -186,14 +197,12 @@ export class FibbersAlarm extends LitElement implements LovelaceCard {
   private _open(): void {
     if (!this.hass || inEditor(this)) return;
     const cfg = this.config;
-    openModal({
-      title: cfg.name || t(this.hass, "alarm.title"),
-      icon: cfg.icon || "solar:alarm-bold-duotone",
+    openCards({
+      heading: cfg.name || t(this.hass, "alarm.title"),
       // Spread config first so `type` wins — the sheet is its own element.
       cards: [{ ...cfg, type: "custom:fibbers-alarm-sheet" }],
       hass: this.hass,
-      entityId: cfg.enable || cfg.time,
-      wide: false,
+      entity: cfg.enable || cfg.time,
     });
   }
 
@@ -249,6 +258,17 @@ export class FibbersAlarm extends LitElement implements LovelaceCard {
 
   // --- render ------------------------------------------------------------------
 
+  // One line of what happens, with its icon.
+  private _bit(icon: string, text: string, tone = "text-ink2"): TemplateResult {
+    return html`<span class="flex items-center gap-1.5 ${tone}">
+      <fib-icon
+        class="h-[18px] w-[18px] flex-none [--mdc-icon-size:18px]"
+        icon=${icon}
+      ></fib-icon>
+      ${text}
+    </span>`;
+  }
+
   // The light slot: a warning when no wake lamp is reachable, else the fade
   // summary, else nothing.
   private _renderLightBit(
@@ -257,21 +277,12 @@ export class FibbersAlarm extends LitElement implements LovelaceCard {
     light: string,
   ): TemplateResult | string {
     if (noLight)
-      return html`<span class="flex items-center gap-1 font-medium text-amber">
-        <fib-icon
-          class="h-3.5 w-3.5 [--mdc-icon-size:14px]"
-          icon="solar:danger-triangle-bold-duotone"
-        ></fib-icon>
-        ${t(hl, "alarm.no_light")}
-      </span>`;
-    if (!light) return "";
-    return html`<span class="flex items-center gap-1.5 text-ink2">
-      <fib-icon
-        class="h-3.5 w-3.5 text-muted [--mdc-icon-size:14px]"
-        icon="solar:sunrise-bold-duotone"
-      ></fib-icon>
-      ${light}
-    </span>`;
+      return this._bit(
+        "solar:danger-triangle-bold-duotone",
+        t(hl, "alarm.no_light"),
+        "font-semibold text-amber",
+      );
+    return light && this._bit("solar:sunrise-bold-duotone", light);
   }
 
   /** Draw the tile: header + toggle, big time + day mode, next-occurrence,
@@ -298,50 +309,44 @@ export class FibbersAlarm extends LitElement implements LovelaceCard {
 
     return html`<div
       class="${cx(
-        "relative rounded-[15px] border p-[13px]",
+        "relative rounded-[20px] border px-4 pb-4 pt-2 @max-[240px]:px-3",
         on && !noLight ? "fib-lit" : "border-line bg-card",
-        !on && "opacity-[.66]",
       )}"
     >
       <button
         type="button"
-        class="absolute inset-0 cursor-pointer rounded-[15px] transition-colors hover:bg-white/[.04]"
+        class="absolute inset-0 cursor-pointer rounded-[20px] transition-colors hover:bg-white/[.04]"
         aria-label=${`${name} ${time} — ${this._nextText(on)}`}
         @click=${() => this._open()}
       ></button>
 
-      <div class="pointer-events-none relative flex flex-col gap-2">
+      <div class="${type.small} pointer-events-none relative grid gap-2">
         <!-- header: icon · title · master toggle -->
-        <div class="flex items-center gap-2.5">
-          <fib-icon
-            class="${cx(
-              "h-[18px] w-[18px] flex-none [--mdc-icon-size:18px]",
-              on ? "text-accent" : "text-muted",
-            )}"
-            icon=${icon}
-          ></fib-icon>
-          <span class="flex-1 truncate text-[13px] font-semibold text-ink"
-            >${name}</span
-          >
+        <div class="flex min-h-[48px] items-center gap-2.5 @max-[240px]:gap-1">
+          <!-- Half a column has no room for the icon beside the name. -->
+          <span
+            class="flex flex-none @max-[240px]:hidden ${on ? "text-accent" : "text-ink2"}"
+            ><fib-icon
+              class="h-[24px] w-[24px] [--mdc-icon-size:24px]"
+              icon=${icon}
+            ></fib-icon
+          ></span>
+          <span class="flex min-w-0 flex-1 items-center gap-1">
+            <span class="${type.name} min-w-0 text-ink [overflow-wrap:anywhere]"
+              >${name}</span
+            >${arrow}
+          </span>
           ${
             cfg.enable
               ? html`<span class="pointer-events-auto flex items-center">
-                  ${pillSwitch({
-                    on,
-                    label: t(hl, "alarm.alarm_on"),
-                    onClick: () =>
-                      this.hass &&
-                      this.hass.callService("homeassistant", "toggle", {
-                        entity_id: cfg.enable,
-                      }),
-                  })}
+                  ${onOff(this._toggles(cfg.enable, t(hl, "alarm.alarm_on")))}
                 </span>`
               : ""
           }
         </div>
 
         <!-- time + day mode -->
-        <div class="flex items-end justify-between gap-3">
+        <div class="flex flex-wrap items-end justify-between gap-x-3 gap-y-2">
           <span
             class="text-[34px] font-semibold leading-none tabular-nums text-ink"
             >${time}</span
@@ -349,10 +354,7 @@ export class FibbersAlarm extends LitElement implements LovelaceCard {
           ${
             dayMode
               ? html`<span
-                  class="${cx(
-                    "rounded-full border border-line bg-card2 px-2.5 py-1 text-[10.5px] font-medium",
-                    on ? "text-ink2" : "text-muted",
-                  )}"
+                  class="rounded-full border border-line bg-card2 px-3 py-1 font-semibold text-ink2"
                   >${dayMode}</span
                 >`
               : ""
@@ -360,7 +362,7 @@ export class FibbersAlarm extends LitElement implements LovelaceCard {
         </div>
 
         <!-- next occurrence · fade start -->
-        <div class="text-[11.5px] text-muted">
+        <div class="text-ink2">
           ${this._nextText(on)}${
             fadeStart
               ? html` · ${t(hl, "alarm.light_from", { time: fadeStart })}`
@@ -368,28 +370,12 @@ export class FibbersAlarm extends LitElement implements LovelaceCard {
           }
         </div>
 
-        <!-- divider -->
-        <div class="my-0.5 h-px bg-line"></div>
+        <div class="h-px bg-line"></div>
 
         <!-- light + radio summaries -->
-        <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11.5px]">
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
           ${this._renderLightBit(hl, noLight, light)}
-          ${
-            radio
-              ? html`<span
-                  class="${cx(
-                    "flex items-center gap-1.5",
-                    radio.off ? "text-muted" : "text-ink2",
-                  )}"
-                >
-                  <fib-icon
-                    class="h-3.5 w-3.5 text-muted [--mdc-icon-size:14px]"
-                    icon="solar:soundwave-bold-duotone"
-                  ></fib-icon>
-                  ${radio.text}
-                </span>`
-              : ""
-          }
+          ${radio ? this._bit("solar:soundwave-bold-duotone", radio.text) : ""}
         </div>
 
         <!-- status -->
@@ -397,10 +383,9 @@ export class FibbersAlarm extends LitElement implements LovelaceCard {
           status
             ? html`<div
                 class="${cx(
-                  "truncate font-mono text-[10.5px]",
-                  statusWarn ? "text-amber" : "text-muted",
+                  "[overflow-wrap:anywhere]",
+                  statusWarn ? "font-semibold text-amber" : "text-ink2",
                 )}"
-                title=${status}
               >
                 ${status}
               </div>`

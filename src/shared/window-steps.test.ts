@@ -1,4 +1,4 @@
-import { beforeEach, expect, test } from "bun:test";
+import { beforeEach, describe, expect, test } from "bun:test";
 
 type State = Record<string, unknown> | null;
 
@@ -31,7 +31,16 @@ const fake = () => {
   };
   const window = {
     history,
-    location: {},
+    // The address without its `#`, and the `#`: a change of it is a step like any other.
+    location: {
+      get pathname() {
+        return steps[at].path.split("#")[0];
+      },
+      search: "",
+      get hash() {
+        return steps[at].path.match(/#.*/)?.[0] ?? "";
+      },
+    },
     addEventListener: (name: string, fn: () => void) =>
       name === "popstate" && heard.add(fn),
     removeEventListener: (_: string, fn: () => void) => heard.delete(fn),
@@ -162,4 +171,73 @@ test("without a window it goes there at once, as before", async () => {
   expect(page.steps()).toEqual(["/home", "/plan"]);
   navigate("/more", { replace: true });
   expect(page.steps()).toEqual(["/home", "/more"]);
+});
+
+describe("a sheet with an address", () => {
+  /** The page went to `#hall`, and its sheet opens. */
+  const open = async (came: boolean) => {
+    const { sheetStep } = await import("./window-steps");
+    page.window.history.pushState(null, "", "/home#hall");
+    sheetStep(came);
+    return load();
+  };
+
+  test("its address is the step: closing it takes the address out", async () => {
+    const { show } = await open(true);
+    show(1);
+    expect(page.steps()).toEqual(["/home", "/home#hall1"]);
+    show(0);
+    await settled();
+    expect(page.steps()).toEqual(["/home"]);
+  });
+
+  test("a lamp in it is a level deeper, and back returns to the sheet", async () => {
+    const { show } = await open(true);
+    show(1);
+    show(2);
+    expect(page.steps()).toEqual(["/home", "/home#hall1", "/home#hall2"]);
+    await page.back();
+    expect([level, page.steps()]).toEqual([1, ["/home", "/home#hall1"]]);
+    show(0);
+    await settled();
+  });
+
+  test("a page opened at that address gets the page itself under it", async () => {
+    const { sheetStep } = await import("./window-steps");
+    page.window.history.replaceState(null, "", "/home#hall");
+    sheetStep(false);
+    const { show } = await load();
+    show(1);
+    expect(page.steps()).toEqual(["/home", "/home#hall1"]);
+    await page.back();
+    expect([level, page.steps()]).toEqual([0, ["/home"]]);
+  });
+
+  test.each([1, 2])(
+    "after a reload at level %i the sheet is still there, once",
+    async (depth) => {
+      const { show } = await open(true);
+      show(1);
+      show(depth);
+      const { dropOldSteps, sheetStep } = await import("./window-steps");
+      dropOldSteps();
+      sheetStep(false);
+      show(1);
+      await settled();
+      expect(page.steps()).toEqual(["/home", "/home#hall1"]);
+      show(0);
+      await settled();
+      expect(page.steps()).toEqual(["/home"]);
+    },
+  );
+
+  test("another page takes its place", async () => {
+    const { show, navigate } = await open(true);
+    show(1);
+    show(2);
+    navigate("/plan");
+    await settled();
+    expect(page.steps()).toEqual(["/home", "/plan"]);
+    show(0);
+  });
 });

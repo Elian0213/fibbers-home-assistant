@@ -26,7 +26,8 @@ import {
 } from "../finance/day-budget";
 import { DialogBody, type DialogBodyConfig } from "../finance/dialog-body";
 import { date, day, exactEuros, plainEuros } from "../finance/format";
-import { chips, row, rowSection, sectionNote, subLine } from "../finance/parts";
+import { chips } from "../finance/chips";
+import { row, rowSection, sectionNote, subLine } from "../finance/parts";
 
 interface BillsDialogConfig extends DialogBodyConfig {
   /** The filter to start on (default to pay). */

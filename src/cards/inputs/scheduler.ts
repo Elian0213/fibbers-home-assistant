@@ -5,14 +5,15 @@ import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { property, state } from "lit/decorators.js";
 
+import { chip, chipRow } from "@/foundation/chip";
+import { arrow, line, tile } from "@/foundation/row";
+import { entityToggles, onOff } from "@/foundation/switch";
+import { type } from "@/foundation/type";
 import { t } from "@shared/i18n";
-import { cardShell } from "@shared/shells";
 import { twSheet } from "@shared/tw";
 import { ThemeController } from "@shared/theme-host";
 import { addMinutes, hhmm } from "@shared/time";
-import { pillSwitch } from "@shared/ui";
 import { moreInfo, pickEntity } from "@shared/util";
-import { cx, pressable, sectionLabelCls } from "@shared/variants";
 import type {
   HomeAssistant,
   HassEntity,
@@ -20,7 +21,6 @@ import type {
   LovelaceCardConfig,
   LovelaceCardEditor,
 } from "@/types/home-assistant";
-import "@shared/icon";
 
 const EDITOR_SCHEMA = [
   { name: "name", selector: { text: {} } },
@@ -61,6 +61,8 @@ export class FibbersScheduler extends LitElement implements LovelaceCard {
   _theme = new ThemeController(this);
 
   @state() private config!: SchedulerConfig;
+
+  private _toggles = entityToggles(this);
 
   static styles = [
     twSheet,
@@ -113,106 +115,71 @@ export class FibbersScheduler extends LitElement implements LovelaceCard {
     return id && this.hass ? this.hass.states[id] : null;
   }
 
-  /** Render the big time, enable pill, optional fade window, and weekday chips. */
   render(): TemplateResult {
     const cfg = this.config;
     if (!cfg) return html``;
-    const hl = this.hass;
     const enSt = this._state(cfg.enable);
     const on = enSt ? enSt.state === "on" : true;
-
-    return cardShell(
-      html`${this._renderHeader(hl, on)} ${this._renderTime(hl, on)}
-      ${this._renderDays()}`,
+    const name = cfg.name || t(this.hass, "scheduler.default_name");
+    return tile(
+      html`${line({
+        name,
+        icon: "solar:alarm-bold-duotone",
+        lit: on,
+        control: cfg.enable
+          ? onOff(this._toggles(cfg.enable, name))
+          : undefined,
+      })}
+      ${this._renderTime(on)} ${this._renderDays()}`,
+      { cls: "pb-4" },
     );
   }
 
-  private _renderHeader(hl: unknown, on: boolean): TemplateResult {
+  private _renderTime(on: boolean): TemplateResult {
     const cfg = this.config;
-    return html`<div class="mb-2 flex items-center gap-2">
-      <fib-icon
-        class="${cx(
-          "h-4 w-4 [--mdc-icon-size:16px]",
-          on ? "text-accent" : "text-muted",
-        )}"
-        icon="solar:alarm-bold-duotone"
-      ></fib-icon>
-      <span class="${cx("flex-1", sectionLabelCls())}"
-        >${cfg.name || t(hl, "scheduler.default_name")}</span
-      >
-      ${
-        cfg.enable
-          ? pillSwitch({
-              on,
-              label: cfg.name || t(hl, "scheduler.default_name"),
-              onClick: () =>
-                this.hass &&
-                this.hass.callService("homeassistant", "toggle", {
-                  entity_id: cfg.enable,
-                }),
-            })
-          : ""
-      }
-    </div>`;
-  }
-
-  private _renderTime(hl: unknown, on: boolean): TemplateResult {
-    const cfg = this.config;
-    const timeSt = this._state(cfg.time);
-    const time = hhmm(timeSt && timeSt.state);
+    const time = hhmm(this._state(cfg.time)?.state);
     const durSt = this._state(cfg.duration);
     const dur = durSt ? Number(durSt.state) : null;
     const windowEnd = dur ? addMinutes(time, dur) : "";
     return html`<button
       type="button"
-      class="${cx(
-        "text-left",
-        pressable({ hover: "tint" }),
-        !on && "opacity-50",
-      )}"
+      class="flex min-h-[48px] w-full cursor-pointer flex-wrap items-center gap-x-2 rounded-[10px] text-left"
       @click=${() => moreInfo(this, cfg.time)}
     >
-      <span class="text-[30px] font-semibold leading-none text-ink"
+      <span
+        class="text-[30px] font-semibold leading-none ${on ? "text-ink" : "text-ink2"}"
         >${time || "—"}</span
       >
       ${
         windowEnd
-          ? html`<span class="ml-2 text-[13px] text-muted"
-              >→
-              ${windowEnd}${dur ? html` · ${t(hl, "scheduler.duration", { n: dur })}` : ""}</span
+          ? html`<span class="${type.small} text-ink2"
+              >→ ${windowEnd} ·
+              ${t(this.hass, "scheduler.duration", { n: dur! })}</span
             >`
           : ""
       }
+      ${arrow}
     </button>`;
   }
 
   private _renderDays(): TemplateResult | string {
-    const cfg = this.config;
-    if (!Array.isArray(cfg.days) || !cfg.days.length) return "";
-    return html`<div class="mt-3 flex flex-wrap gap-x-2 gap-y-[18px]">
-      ${cfg.days.map((d) => {
-        const obj = typeof d === "object";
-        const st = obj ? this._state(d.entity) : null;
-        const active = obj ? st && st.state === "on" : true;
-        return html`<button
-          type="button"
-          class="${cx(
-            "fib-hit rounded-full border px-2.5 py-1 text-[10.5px] font-medium",
-            obj && pressable({ hover: "bright" }),
-            active
-              ? "border-accentline bg-accentbg text-accent"
-              : "border-line bg-card2 text-ink2",
-          )}"
-          @click=${() =>
-            obj &&
-            this.hass &&
-            this.hass.callService("homeassistant", "toggle", {
-              entity_id: d.entity,
-            })}
-        >
-          ${obj ? d.name : d}
-        </button>`;
-      })}
+    const { days } = this.config;
+    if (!Array.isArray(days) || !days.length) return "";
+    return html`<div class="mt-3">
+      ${chipRow(
+        days.map((d) =>
+          typeof d === "string"
+            ? chip({ label: d, on: true })
+            : chip({
+                label: d.name,
+                on: this._state(d.entity)?.state === "on",
+                onTap: () =>
+                  this.hass?.callService("homeassistant", "toggle", {
+                    entity_id: d.entity,
+                  }),
+              }),
+        ),
+      )}
     </div>`;
   }
 

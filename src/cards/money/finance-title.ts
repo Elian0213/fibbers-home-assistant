@@ -148,11 +148,11 @@ export class FibbersFinanceTitle extends LitElement {
     const fact = this._fact();
     return html`<div class="flex items-baseline justify-between gap-x-4 px-1">
       <h1
-        class="m-0 text-[24px] font-bold leading-tight tracking-[-0.02em] text-ink"
+        class="m-0 text-title font-bold leading-tight tracking-[-0.02em] text-ink"
       >
         ${t(this.hass, `money.page.title.${this._config.page}`)}
       </h1>
-      ${fact ? html`<p class="m-0 text-[14px] text-ink2">${fact}</p>` : nothing}
+      ${fact ? html`<p class="m-0 text-small text-ink2">${fact}</p>` : nothing}
     </div>`;
   }
 }

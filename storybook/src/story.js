@@ -112,12 +112,3 @@ export function story(config, opts = {}) {
     },
   };
 }
-
-/**
- * Stories whose card still has faded text or a small button: the
- * accessibility test reports them without failing.
- */
-export const a11yTodo = (...stories) =>
-  stories.forEach((s) => {
-    s.parameters = { ...s.parameters, a11y: { test: "todo" } };
-  });

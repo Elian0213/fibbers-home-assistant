@@ -5,13 +5,13 @@ import { property, state } from "lit/decorators.js";
 
 import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
+import { line, tile } from "@/foundation/row";
+import { type Range, SlideBar, slider } from "@/foundation/slider";
+import { type } from "@/foundation/type";
 import { t } from "@shared/i18n";
-import { cardShell, iconBoxTpl } from "@shared/shells";
 import { twSheet } from "@shared/tw";
 import { ThemeController } from "@shared/theme-host";
-import { sliderTrack, setupSlider, type SliderController } from "@shared/ui";
-import { fmtNum, clamp, isUnavail, pctFromX, pickEntity } from "@shared/util";
-import { cx, pressable } from "@shared/variants";
+import { fmtNum, isUnavail, pickEntity, snapToStep } from "@shared/util";
 import type {
   HomeAssistant,
   HassEntity,
@@ -68,7 +68,14 @@ export class FibbersNumber extends LitElement implements LovelaceCard {
 
   @state() private config!: NumberConfig;
 
-  private _slider?: SliderController;
+  private _bar = new SlideBar(this, {
+    range: () => this._bounds(),
+    current: () => {
+      const n = Number(this._st()?.state);
+      return Number.isFinite(n) ? n : this._bounds().min;
+    },
+    commit: (value) => this._svc(value),
+  });
 
   static styles = [
     twSheet,
@@ -109,38 +116,15 @@ export class FibbersNumber extends LitElement implements LovelaceCard {
         "fibbers-number: `entity` must be an input_number.* or number.*",
       );
     }
+    if (this.config) this._bar.settle();
     this.config = config;
-    // Construct the control once (a fresh SliderHold per setConfig would stack
-    // controllers on the element); tolerance is set per-read in _value() from the
-    // entity's own range/step. Reads a snapped entity-range value instead of a %.
-    if (!this._slider)
-      this._slider = setupSlider({
-        host: this,
-        guard: () => this._unavail(),
-        read: (e) => this._valFromX(e.clientX, e.currentTarget as Element),
-        base: () => this._value(),
-        clampValue: (v) => this._snap(v),
-        commit: (v) => this._svc(v),
-        hold: { tolerance: 0.5, timeout: 5000 },
-      });
-    else this._slider.hold.clear();
-  }
-
-  /** Cancel the pending debounced write so a torn-down card can't fire late. */
-  disconnectedCallback(): void {
-    super.disconnectedCallback();
-    if (this._slider) this._slider.dispose();
   }
 
   private _st(): HassEntity | undefined {
     return this.hass && this.hass.states[this.config.entity];
   }
 
-  private _unavail(): boolean {
-    return isUnavail(this._st());
-  }
-
-  private _bounds(): { min: number; max: number; step: number } {
+  private _bounds(): Range {
     const a = this._st()?.attributes ?? {};
     const min = Number(a.min != null ? a.min : 0);
     const max = Number(a.max != null ? a.max : 100);
@@ -156,33 +140,6 @@ export class FibbersNumber extends LitElement implements LovelaceCard {
     return i < 0 ? 0 : String(s).length - i - 1;
   }
 
-  private _value(): number {
-    const n = Number(this._st()?.state);
-    const { min, max, step } = this._bounds();
-    const entityVal = Number.isFinite(n) ? n : min;
-    // Step-relative tolerance: a fixed 0.5 clears the hold on the first update for
-    // an entity whose whole range is ≤ 1, bringing the snap-back back.
-    this._slider!.hold.tolerance = Math.max(step / 2, (max - min) / 1000);
-    return this._slider!.value(entityVal, this._unavail());
-  }
-
-  private _snap(v: number): number {
-    const { min, max, step } = this._bounds();
-    const snapped = Math.round((v - min) / step) * step + min;
-    return clamp(Number(snapped.toFixed(4)), min, max);
-  }
-
-  private _pct(v: number): number {
-    const { min, max } = this._bounds();
-    return clamp(((v - min) / (max - min)) * 100, 0, 100);
-  }
-
-  private _valFromX(clientX: number, track: Element): number {
-    const { min, max } = this._bounds();
-    return this._snap(min + (pctFromX(clientX, track) / 100) * (max - min));
-  }
-
-  // The raw write — the slider control arms/clears the display hold around it.
   private _svc(value: number): Promise<unknown> | undefined {
     if (!this.hass) return undefined;
     const domain = this.config.entity.split(".")[0]; // input_number | number
@@ -193,10 +150,8 @@ export class FibbersNumber extends LitElement implements LovelaceCard {
   }
 
   private _bump(dir: number): void {
-    if (this._unavail()) return;
-    this._slider!.commitNow(
-      this._snap(this._value() + dir * this._bounds().step),
-    );
+    const { min, max, step } = this._bounds();
+    this._bar.set(snapToStep(this._bar.value + dir * step, min, max, step));
   }
 
   render(): TemplateResult {
@@ -204,106 +159,49 @@ export class FibbersNumber extends LitElement implements LovelaceCard {
     if (!cfg) return html``;
     const hl = this.hass;
     const st = this._st();
-    const unavail = this._unavail();
     const name = cfg.name || (st && st.attributes.friendly_name) || cfg.entity;
-    const icon =
-      cfg.icon || (st && st.attributes.icon) || "solar:tuning-2-bold-duotone";
+    const head = {
+      name,
+      icon:
+        cfg.icon || (st && st.attributes.icon) || "solar:tuning-2-bold-duotone",
+      lit: true,
+    };
+    if (isUnavail(st))
+      return tile(
+        line({ ...head, lit: false, offline: t(hl, "common.offline") }),
+      );
     const unit =
-      cfg.unit != null
-        ? cfg.unit
-        : (st && st.attributes.unit_of_measurement) || "";
-    const v = this._value();
-    const val = unavail
-      ? t(hl, "number.unavailable")
-      : `${fmtNum(this.hass, v, this._decimals())}${unit ? ` ${unit}` : ""}`;
-
-    return cfg.mode === "stepper"
-      ? this._renderStepper(name, icon, val, unavail)
-      : this._renderSlider(name, icon, val, v, unavail);
-  }
-
-  private _iconBox(icon: string, unavail: boolean): TemplateResult {
-    return iconBoxTpl(icon, {
-      tone: unavail ? "muted" : "accent",
-      iconCls: "h-[17px] w-[17px] [--mdc-icon-size:17px]",
-    });
-  }
-
-  private _renderStepper(
-    name: string,
-    icon: string,
-    val: string,
-    unavail: boolean,
-  ): TemplateResult {
-    return cardShell(
-      html`${this._iconBox(icon, unavail)}
-        <span class="flex-1 text-[12px] font-medium text-ink">${name}</span>
-        ${this._stepBtn("solar:minus-circle-bold-duotone", -1, unavail)}
-        <span
-          class="min-w-[52px] text-center text-[13px] font-semibold text-ink"
-          >${val}</span
-        >
-        ${this._stepBtn("solar:add-circle-bold-duotone", 1, unavail)}`,
-      { cls: cx("flex items-center gap-2.5", unavail && "opacity-50") },
+      cfg.unit != null ? cfg.unit : st!.attributes.unit_of_measurement || "";
+    const text = `${fmtNum(hl, this._bar.value, this._decimals())}${unit ? ` ${unit}` : ""}`;
+    if (cfg.mode === "stepper")
+      return tile(line({ ...head, control: this._stepper(text) }));
+    return tile(
+      html`${line(head)} ${slider({ bar: this._bar, label: name, text })}`,
+      { cls: "pb-4" },
     );
   }
 
-  private _renderSlider(
-    name: string,
-    icon: string,
-    val: string,
-    v: number,
-    unavail: boolean,
-  ): TemplateResult {
-    const b = this._bounds();
-    return cardShell(
-      html`<div class="flex items-center gap-2.5">
-          ${this._iconBox(icon, unavail)}
-          <span class="flex-1 text-[12px] font-medium text-ink">${name}</span>
-          <span class="whitespace-nowrap text-[11px] font-medium text-muted"
-            >${val}</span
-          >
-        </div>
-        ${sliderTrack({
-          pct: this._pct(v),
-          disabled: unavail,
-          dragging: this._slider!.dragging,
-          cls: "mt-2.5",
-          label: name,
-          value: v,
-          min: b.min,
-          max: b.max,
-          step: b.step,
-          valueText: val,
-          onInput: (nv: number) => this._slider!.input(this._snap(nv)),
-          onDown: this._slider!.drag.down,
-          onMove: this._slider!.drag.move,
-          onUp: this._slider!.drag.up,
-          onCancel: this._slider!.drag.cancel,
-          onLost: this._slider!.drag.lost,
-        })}`,
-      { cls: cx(unavail && "opacity-50") },
-    );
+  private _stepper(text: string): TemplateResult {
+    return html`<div class="flex flex-none items-center gap-1">
+      ${this._stepBtn("solar:minus-circle-bold-duotone", -1)}
+      <span
+        class="${type.name} min-w-[56px] text-center tabular-nums text-ink"
+        aria-live="polite"
+        >${text}</span
+      >
+      ${this._stepBtn("solar:add-circle-bold-duotone", 1)}
+    </div>`;
   }
 
-  private _stepBtn(
-    icon: string,
-    dir: number,
-    unavail: boolean,
-  ): TemplateResult {
-    const hl = this.hass;
+  private _stepBtn(icon: string, dir: number): TemplateResult {
     return html`<button
       type="button"
-      class="${cx(
-        "fib-hit flex h-8 w-8 flex-none items-center justify-center rounded-full bg-card2 text-accent transition-transform active:scale-90",
-        pressable({ hover: "bright" }),
-        unavail && "pointer-events-none opacity-40",
-      )}"
-      aria-label=${dir > 0 ? t(hl, "number.more") : t(hl, "number.less")}
+      class="flex h-[44px] w-[44px] flex-none cursor-pointer items-center justify-center rounded-full bg-card2 text-accent transition-transform hover:brightness-110 active:scale-90"
+      aria-label=${t(this.hass, dir > 0 ? "number.more" : "number.less")}
       @click=${() => this._bump(dir)}
     >
       <fib-icon
-        class="h-[22px] w-[22px] [--mdc-icon-size:22px]"
+        class="h-[24px] w-[24px] [--mdc-icon-size:24px]"
         icon=${icon}
       ></fib-icon>
     </button>`;

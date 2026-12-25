@@ -1,7 +1,8 @@
 /* A read-only host for the neighbouring device, to draw the panel that slides in during
  * a page swipe. Its actions and controllers do nothing. Typed against the `RemoteHost`
  * interface and not the element, so there is no import cycle. */
-import type { SliderController } from "@shared/ui";
+import type { SliderBar } from "@/foundation/slider";
+import type { Toggle } from "@/foundation/switch";
 import type { HassEntity } from "@/types/home-assistant";
 
 import {
@@ -17,19 +18,13 @@ import type { RemoteHost } from "./host";
 
 const noop = (): void => {};
 
-// A SliderController-shaped stub: the neighbour's volume slider renders static (no
-// hold, no live drag). Only the members renderVolRow reads are present.
-const INERT_VOL = {
-  dragging: false,
-  input: noop,
-  drag: {
-    down: noop,
-    move: noop,
-    up: noop,
-    cancel: noop,
-    lost: noop,
-  },
-} as unknown as SliderController;
+// What the slider reads of its bar: the neighbour's volume, standing still.
+const inertVol = (value: number): SliderBar => ({
+  value,
+  range: { min: 0, max: 100, step: 1 },
+  key: noop,
+  pointer: { down: noop, move: noop, up: noop, cancel: noop, lost: noop },
+});
 
 // A TouchpadController-shaped stub. Crucially its `attach` is a no-op ref: reusing the
 // REAL touchpad here would let the neighbour's surface hijack the live controller's
@@ -86,7 +81,10 @@ export function makePeekHost(real: RemoteHost, index: number): RemoteHost {
     sel: index,
     flash: null,
     srcOpen: false,
-    vol: INERT_VOL,
+    get vol() {
+      const level = state(volumeEntityId(dev()))?.attributes.volume_level;
+      return inertVol(level != null ? Math.round(Number(level) * 100) : 0);
+    },
     touchpad: INERT_TOUCHPAD,
     swipe: INERT_SWIPE,
     scrub: INERT_SCRUB,
@@ -100,12 +98,6 @@ export function makePeekHost(real: RemoteHost, index: number): RemoteHost {
     kindOf: (d) => real.kindOf(d),
     cmd: (key) => cmdFor(dev(), real.kindOf(dev()), key),
     unavail: () => deviceUnavail(real.hass, dev()),
-    volPct: () => {
-      const mp = state(volumeEntityId(dev()));
-      return mp && mp.attributes.volume_level != null
-        ? Math.round(Number(mp.attributes.volume_level) * 100)
-        : 0;
-    },
 
     // actions — inert (the neighbour is a preview, never interactive mid-slide)
     send: () => Promise.resolve(),
@@ -120,7 +112,7 @@ export function makePeekHost(real: RemoteHost, index: number): RemoteHost {
 
     // controls panel — not rendered inside the deck, inert for completeness
     ctlSlider: () => undefined,
-    ctlValue: () => 0,
+    ctlSwitch: () => ({ on: false, busy: false, name: "" }) as Toggle,
     ctlDo: noop,
     ctlOpen: () => false,
     ctlToggle: noop,

@@ -27,7 +27,7 @@ function figure(f: Figure, i: number): TemplateResult {
     i ? "@[720px]:px-6" : "@[720px]:pr-6",
   );
   const inner = html`<span
-      class="flex w-full items-center gap-2 text-[14px] text-ink2"
+      class="flex w-full items-center gap-2 text-small text-ink2"
     >
       ${
         f.dot
@@ -42,7 +42,7 @@ function figure(f: Figure, i: number): TemplateResult {
     </span>
     <span
       class="${cx(
-        "block whitespace-nowrap text-[24px] font-bold leading-tight tabular-nums @[720px]:text-[32px]",
+        "block whitespace-nowrap text-title font-bold leading-tight tabular-nums @[720px]:text-[32px]",
         f.tone ?? "text-ink",
       )}"
       >${f.value}</span
@@ -138,7 +138,7 @@ function monthBar(
       m.selected ? "border-accentline bg-accentbg" : "border-transparent",
     )}"
   >
-    <span class="whitespace-nowrap text-[12px] font-semibold tabular-nums"
+    <span class="whitespace-nowrap text-caption font-semibold tabular-nums"
       >${
         m.value > 0 ? `${usualArrow(m.flag)}${compact(hl, m.value)}` : "\u2013"
       }</span
@@ -155,7 +155,7 @@ function monthBar(
     </span>
     <span
       class="${cx(
-        "text-[12px]",
+        "text-caption",
         m.selected ? "font-semibold text-ink" : "text-ink2",
       )}"
       >${m.label}</span
@@ -184,7 +184,7 @@ function periodBar(p: PeriodBar, text: string, top: number): TemplateResult {
     aria-current=${p.shown ? "true" : nothing}
   >
     <span
-      class="whitespace-nowrap text-[12px] font-semibold tabular-nums @[340px]:text-[13px]"
+      class="whitespace-nowrap text-caption font-semibold leading-normal tabular-nums @[340px]:text-[13px]"
       >${text}</span
     >
     <span class="flex h-[96px] w-1/2 max-w-[28px] items-end" aria-hidden="true">
@@ -219,7 +219,7 @@ export function periodBars(
       ${
         usual == null
           ? ""
-          : html`<span class="text-[14px] text-ink2"
+          : html`<span class="text-small text-ink2"
               >${t(hl, "money.strip.usually", { amount: euros(hl, usual) })}</span
             >`
       }
@@ -251,7 +251,7 @@ export function monthBars(
   return html`<section class="grid grid-cols-1">
     <div class="flex items-baseline justify-between gap-3">
       ${sectionTitle(t(hl, "money.strip.last_six"))}
-      <span class="text-[14px] text-ink2"
+      <span class="text-small text-ink2"
         >${t(hl, "money.strip.usually", { amount: euros(hl, usual) })}</span
       >
     </div>

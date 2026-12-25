@@ -31,26 +31,23 @@
   }
 }
 
-/* More than four lamps: the list scrolls and the actions stay pinned under it. */
+/* More than four lamps: the list scrolls. */
 .lamp-list {
   display: grid;
   gap: 4px;
   min-width: 0;
 }
 .lamp-list.is-scroll {
-  max-height: 228px;
+  max-height: 280px;
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
 }
 .room-actions {
-  position: sticky;
-  bottom: 0;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
   padding-top: 4px;
-  background: var(--color-card);
 }
 
 /* A marker's name tag: under the marker, never wider than a third of the wheel. */
@@ -68,7 +65,7 @@
   background: var(--color-card2);
   border: 1px solid var(--color-line);
   color: var(--color-ink);
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 500;
   line-height: 16px;
 }

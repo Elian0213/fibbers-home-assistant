@@ -6,7 +6,13 @@ import {
   type TemplateResult,
 } from "lit";
 
-import { pointerDrag, SliderHold, stepFromKey } from "@shared/ui";
+import {
+  type LongPress,
+  pointerDrag,
+  type PointerDragHandlers,
+  SliderHold,
+  stepFromKey,
+} from "@shared/ui";
 import { clamp, pctFromX, snapToStep } from "@shared/util";
 import { cx } from "@shared/variants";
 
@@ -16,14 +22,24 @@ import { type } from "./type";
 const STILL = 4; // px a finger may move and still tap
 const HOLD_MS = 5000; // a slow lamp may take this long to report its new value
 
+/** Where a slider goes from and to. */
+export interface Range {
+  min: number;
+  max: number;
+  step: number;
+}
+
+const PERCENT: Range = { min: 0, max: 100, step: 1 };
+
 /** What a {@link SlideBar} needs to know from its card. */
 export interface SlideBarOptions {
   /** The value as Home Assistant has it. */
   current: () => number;
   commit: (value: number) => Promise<unknown> | void;
-  min?: number;
-  max?: number;
-  step?: number;
+  /** Without it a percentage. */
+  range?: () => Range;
+  /** What an arrow key adds, when that's more than a step. */
+  keyStep?: number;
 }
 
 /**
@@ -33,12 +49,6 @@ export interface SlideBarOptions {
  * still scrolls. Touch only changes the value once it goes sideways, or when it's a tap.
  */
 export class SlideBar implements ReactiveController {
-  readonly min: number;
-
-  readonly max: number;
-
-  readonly step: number;
-
   readonly pointer: ReturnType<typeof pointerDrag>;
 
   private _dragged: number | null = null;
@@ -51,33 +61,49 @@ export class SlideBar implements ReactiveController {
     private _host: ReactiveControllerHost,
     private _options: SlideBarOptions,
   ) {
-    const { min = 0, max = 100, step = 1 } = _options;
-    this.min = min;
-    this.max = max;
-    this.step = step;
-    this._hold = new SliderHold(_host, {
-      tolerance: step / 2,
-      timeout: HOLD_MS,
-    });
+    this._hold = new SliderHold(_host, { timeout: HOLD_MS });
     this.pointer = this._gesture();
     _host.addController(this);
   }
 
+  get range(): Range {
+    return this._options.range?.() ?? PERCENT;
+  }
+
   /** The value to show: that of the finger, else the one just sent, else the current one. */
   get value(): number {
+    this._hold.tolerance = this.range.step / 2;
     return this._dragged ?? this._hold.value(this._options.current());
   }
 
   /** Wire to `@keydown`. */
   key = (e: KeyboardEvent): void => {
-    const { min, max, step, value } = this;
-    const next = stepFromKey(e.key, { value, min, max, step });
+    const { min, max, step } = this.range;
+    const next = stepFromKey(e.key, {
+      value: this.value,
+      min,
+      max,
+      step: this._options.keyStep ?? step,
+    });
     if (next == null) return;
     e.preventDefault();
     this._hold.hold(next);
     this._live.send(next);
     this._host.requestUpdate();
   };
+
+  /** Straight to this value, e.g. by a button next to it. */
+  set(value: number): void {
+    this._live.drop();
+    this._commit(value);
+    this._host.requestUpdate();
+  }
+
+  /** From here on it's about another lamp: send what was on its way, show what is there. */
+  settle(): void {
+    this._live.flush();
+    this._hold.clear();
+  }
 
   /** The card or the window is gone: what still had to be sent goes now. */
   hostDisconnected(): void {
@@ -98,11 +124,14 @@ export class SlideBar implements ReactiveController {
 
   private _gesture(): ReturnType<typeof pointerDrag> {
     const read = (e: PointerEvent): number => {
+      const { min, max } = this.range;
       const pct = pctFromX(e.clientX, e.currentTarget as Element);
-      return this.min + (pct / 100) * (this.max - this.min);
+      return min + (pct / 100) * (max - min);
     };
-    const snap = (value: number): number =>
-      snapToStep(value, this.min, this.max, this.step);
+    const snap = (value: number): number => {
+      const { min, max, step } = this.range;
+      return snapToStep(value, min, max, step);
+    };
     let from = 0;
     let under = 0; // the value under the finger where it landed
     let sideways: boolean | null = null; // null: not known yet
@@ -150,21 +179,64 @@ export class SlideBar implements ReactiveController {
 /** Whether the number fits in the filled part; if not it's beside it. */
 export const inside = (pct: number): boolean => pct >= 25;
 
+/** What a {@link slider} needs of a {@link SlideBar}. */
+export type SliderBar = Pick<SlideBar, "value" | "range" | "key"> & {
+  pointer: Omit<PointerDragHandlers, "abort">;
+};
+
 /** What a {@link slider} shows. */
 interface SliderOptions {
-  bar: SlideBar;
+  bar: SliderBar;
   label: string;
   /** The value in words, e.g. `20.5 °C`; without it a percentage. */
   text?: string;
+  /** The color of the filled part and of the number on it. */
+  fill?: string;
+  ink?: string;
+  /** Or a bar with every color on it, and only a line at the value. */
+  gradient?: string;
+  /** A mark at each of these percentages, e.g. one per lamp. */
+  marks?: number[];
+  /** What holding it does, e.g. open the lamps. */
+  hold?: LongPress;
 }
 
-/** The slider: 48 px high with its value in it. Offline there is none, off neither. */
-export function slider({ bar, label, text }: SliderOptions): TemplateResult {
-  const { value, min, max, pointer } = bar;
+// Dark on every color of a gradient, in both themes.
+const DARK = "#14201a";
+
+const mark = (at: number, pct: number): TemplateResult =>
+  html`<span
+    class=${cx(
+      "absolute bottom-1 h-2 w-0.5 -translate-x-1/2 rounded-full",
+      at < pct ? "bg-bg" : "bg-ink",
+    )}
+    style="left:${clamp(at, 1, 99)}%"
+  ></span>`;
+
+/**
+ * The slider: 48 px high with its value in it. Offline there is none.
+ */
+export function slider({
+  bar,
+  label,
+  text,
+  fill = "var(--color-accent)",
+  ink = "var(--color-bg)",
+  gradient,
+  marks = [],
+  hold,
+}: SliderOptions): TemplateResult {
+  const { value, pointer } = bar;
+  const { min, max } = bar.range;
   const pct = clamp(((value - min) / (max - min)) * 100, 0, 100);
   const said = text ?? `${Math.round(pct)}%`;
+  const within = !gradient && inside(pct);
+  let number = `left:calc(${pct}% + 12px)`;
+  if (gradient) number = `${pct < 50 ? "right" : "left"}:16px;color:${DARK}`;
+  else if (within) number = `left:16px;color:${ink}`;
   return html`<div
     class="relative h-12 min-h-[48px] w-full cursor-pointer touch-pan-y overflow-hidden rounded-[14px] bg-track"
+    style=${gradient ? `background:${gradient}` : nothing}
     role="slider"
     tabindex="0"
     aria-label=${label}
@@ -172,24 +244,41 @@ export function slider({ bar, label, text }: SliderOptions): TemplateResult {
     aria-valuemax=${max}
     aria-valuenow=${Math.round(value * 100) / 100}
     aria-valuetext=${said}
-    @pointerdown=${pointer.down}
-    @pointermove=${pointer.move}
-    @pointerup=${pointer.up}
-    @pointercancel=${pointer.cancel}
+    @pointerdown=${(e: PointerEvent) => {
+      pointer.down(e);
+      hold?.down(e);
+    }}
+    @pointermove=${(e: PointerEvent) => {
+      pointer.move(e);
+      hold?.move(e);
+    }}
+    @pointerup=${(e: PointerEvent) => {
+      pointer.up(e);
+      hold?.up();
+    }}
+    @pointercancel=${(e: PointerEvent) => {
+      pointer.cancel(e);
+      hold?.up();
+    }}
     @lostpointercapture=${pointer.lost}
     @keydown=${bar.key}
   >
     <span
-      class="absolute inset-y-0 left-0 bg-accent"
-      style="width:${pct}%"
+      class="absolute inset-y-0 left-0"
+      style=${
+        gradient
+          ? `left:calc(${pct}% - ${pct / 25}px);width:4px;background:${DARK}`
+          : `width:${pct}%;background:${fill}`
+      }
     ></span>
+    ${marks.map((at) => mark(at, pct))}
     <span
       class=${cx(
         "absolute inset-y-0 flex items-center whitespace-nowrap font-bold tabular-nums",
         type.body,
-        inside(pct) ? "left-4 text-bg" : "text-ink",
+        !gradient && !within && "text-ink",
       )}
-      style=${inside(pct) ? nothing : `left:calc(${pct}% + 12px)`}
+      style=${number}
       >${said}</span
     >
   </div>`;
