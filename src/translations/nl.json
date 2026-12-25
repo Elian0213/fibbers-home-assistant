@@ -20,7 +20,7 @@
     "brightness": "Gemiddelde helderheid"
   },
   "light_row": {
-    "unavailable": "Onbereikbaar",
+    "offline": "Offline",
     "on": "Aan",
     "off": "Uit",
     "color": "Kleur",

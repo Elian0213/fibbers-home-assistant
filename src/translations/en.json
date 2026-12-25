@@ -20,7 +20,7 @@
     "brightness": "Average brightness"
   },
   "light_row": {
-    "unavailable": "Unavailable",
+    "offline": "Offline",
     "on": "On",
     "off": "Off",
     "color": "Colour",

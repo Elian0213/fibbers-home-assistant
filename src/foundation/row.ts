@@ -13,6 +13,8 @@ export interface RowOptions {
   letter?: string;
   /** The icon in the accent color: it's on. */
   lit?: boolean;
+  /** The icon does something of its own, e.g. switch the lamp. */
+  onIcon?: () => void;
   second?: string;
   /** The word for offline. It replaces the second line, the value and the control. */
   offline?: string;
@@ -24,7 +26,7 @@ export interface RowOptions {
   onOpen?: () => void;
 }
 
-const lead = ({ icon, letter, lit }: RowOptions): unknown => {
+const lead = ({ name, icon, letter, lit, onIcon }: RowOptions): unknown => {
   const box = "flex h-[44px] w-[44px] flex-none items-center justify-center";
   if (letter)
     return html`<span
@@ -33,13 +35,25 @@ const lead = ({ icon, letter, lit }: RowOptions): unknown => {
       >${letter}</span
     >`;
   if (!icon) return nothing;
-  return html`<span
-    class=${cx(box, "rounded-[14px]", lit ? "bg-accentbg text-accent" : "bg-card2 text-ink2")}
-    ><fib-icon
-      class="h-[24px] w-[24px] [--mdc-icon-size:24px]"
-      icon=${icon}
-    ></fib-icon
-  ></span>`;
+  const look = cx(
+    box,
+    "rounded-[14px]",
+    lit ? "bg-accentbg text-accent" : "bg-card2 text-ink2",
+  );
+  const image = html`<fib-icon
+    class="h-[24px] w-[24px] [--mdc-icon-size:24px]"
+    icon=${icon}
+  ></fib-icon>`;
+  return onIcon
+    ? html`<button
+        type="button"
+        class="${look} cursor-pointer transition-transform active:scale-90"
+        aria-label=${name}
+        @click=${onIcon}
+      >
+        ${image}
+      </button>`
+    : html`<span class=${look}>${image}</span>`;
 };
 
 // The arrow of the icon set is a filled wedge, too faint at this size.
@@ -57,13 +71,13 @@ const arrow = html`<svg
 </svg>`;
 
 /**
- * One row of a list, at least 68 px high. Names wrap, they are never cut off. With `onOpen` and a
- * `control` the arrow is next to the name: that part opens, the control does its own thing.
+ * A row, at least 68 px high. Names wrap, they are never cut off. With `onOpen` and a `control` the
+ * arrow is next to the name: that part opens, the control does its own thing.
  */
-export function row(options: RowOptions): TemplateResult {
-  const { name, second, offline, value, onOpen } = options;
+export function line(options: RowOptions): TemplateResult {
+  const { name, second, offline, value, onOpen, onIcon } = options;
   const control = offline ? undefined : options.control;
-  const inner = html`${lead(options)}
+  const inner = html`${onIcon ? nothing : lead(options)}
     <span class="min-w-0 flex-1">
       <span class="flex items-center gap-1">
         <span
@@ -94,9 +108,8 @@ export function row(options: RowOptions): TemplateResult {
     ${onOpen && !control ? arrow : nothing}`;
   const part =
     "flex min-h-[68px] min-w-0 flex-1 items-center gap-3 py-2 text-left";
-  return html`<li
-    class="flex items-center gap-3 border-t border-line first:border-t-0"
-  >
+  return html`<div class="flex items-center gap-3">
+    ${onIcon ? lead(options) : nothing}
     ${
       onOpen
         ? html`<button
@@ -109,8 +122,12 @@ export function row(options: RowOptions): TemplateResult {
         : html`<div class=${part}>${inner}</div>`
     }
     ${control ?? nothing}
-  </li>`;
+  </div>`;
 }
+
+/** The same in a list, with a line above it. */
+export const row = (options: RowOptions): TemplateResult =>
+  html`<li class="border-t border-line first:border-t-0">${line(options)}</li>`;
 
 /** Rows in one card. */
 export const rows = (found: RowOptions[]): TemplateResult =>

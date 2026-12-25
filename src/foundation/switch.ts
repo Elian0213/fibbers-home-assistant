@@ -20,6 +20,10 @@ export interface ToggleOptions {
   /** On or off as Home Assistant has it. */
   current: () => boolean;
   set: (on: boolean) => Promise<unknown> | void;
+  /** Asked first; without a yes nothing happens. */
+  ask?: () => boolean;
+  /** For what is never simply on or off: any change of this is an answer too. */
+  answer?: () => unknown;
   /** It went back by itself: say so, e.g. with {@link noAnswer}. */
   failed: () => void;
 }
@@ -32,6 +36,8 @@ export class Toggle implements ReactiveController {
   private _asked: boolean | null = null;
 
   private _timer?: ReturnType<typeof setTimeout>;
+
+  private _before: unknown;
 
   private _turn = 0; // so a late refusal doesn't undo the next press
 
@@ -58,7 +64,8 @@ export class Toggle implements ReactiveController {
   }
 
   press = (): void => {
-    if (this.busy) return;
+    if (this.busy || this._options.ask?.() === false) return;
+    this._before = this._options.answer?.();
     const asked = !this._options.current();
     this._asked = asked;
     this._turn += 1;
@@ -76,7 +83,9 @@ export class Toggle implements ReactiveController {
 
   /** The answer is in when the state is the one asked for. */
   hostUpdate(): void {
-    if (this._options.current() === this._asked) this._settle();
+    const { current, answer } = this._options;
+    if (current() === this._asked || answer?.() !== this._before)
+      this._settle();
   }
 
   /** The card is gone: nothing to say any more. */
@@ -93,6 +102,47 @@ export class Toggle implements ReactiveController {
 /** Say that this one didn't answer, at the bottom of the screen. */
 export function noAnswer(hass: HomeAssistant | undefined, name: string): void {
   showToast({ hass, message: t(hass, "switch.no_answer", { name }) });
+}
+
+/** A card with switches. */
+type Host = ReactiveControllerHost & { hass?: HomeAssistant };
+
+/**
+ * The switches of a card, one per entity. Make it once; it gives the {@link Toggle} of an entity.
+ * @param domain — whose `toggle` it calls
+ */
+export function entityToggles(
+  host: Host,
+  {
+    ask,
+    domain = "homeassistant",
+  }: { ask?: () => boolean; domain?: string } = {},
+): (id: string, name: string) => Toggle {
+  const made = new Map<string, { toggle: Toggle; name: string }>();
+  const stateOf = (id: string) => host.hass?.states[id];
+  return (id, name) => {
+    let known = made.get(id);
+    if (!known) {
+      const now = { name } as { toggle: Toggle; name: string };
+      now.toggle = new Toggle(host, {
+        name: () => now.name,
+        current: () => stateOf(id)?.state === "on",
+        set: () => host.hass?.callService(domain, "toggle", { entity_id: id }),
+        ask,
+        // A cover never gets "on", and a script is off again before anybody sees it.
+        answer: () => {
+          const st = stateOf(id);
+          const plain = st?.state === "on" || st?.state === "off";
+          return plain && !id.startsWith("script.") ? null : st;
+        },
+        failed: () => noAnswer(host.hass, now.name),
+      });
+      made.set(id, now);
+      known = now;
+    }
+    known.name = name;
+    return known.toggle;
+  };
 }
 
 /**

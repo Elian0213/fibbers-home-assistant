@@ -88,7 +88,12 @@ function handle(e: Event): void {
   const grouped =
     siblings && siblings.length > 1 && id.split(".")[0] === "light";
   if (grouped)
-    cards[0] = { ...cards[0], siblings, groupName: detail.groupName };
+    cards[0] = {
+      ...cards[0],
+      siblings,
+      groupName: detail.groupName,
+      in_window: true,
+    };
   openCards({
     heading: (grouped && detail.groupName) || a.friendly_name || id,
     cards,

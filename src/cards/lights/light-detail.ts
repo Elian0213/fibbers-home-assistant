@@ -8,12 +8,13 @@ import { property, state } from "lit/decorators.js";
 import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { showToast } from "@core/toast";
+import { SlideBar } from "@/foundation/slider";
+import { entityToggles } from "@/foundation/switch";
 import { t } from "@shared/i18n";
 import { cardShell } from "@shared/shells";
 import { twSheet } from "@shared/tw";
 import { ThemeController } from "@shared/theme-host";
-import { setupSlider, type SliderController } from "@shared/ui";
-import { pctFromX, brightnessPct, clamp, pickEntity } from "@shared/util";
+import { brightnessPct, clamp, pickEntity } from "@shared/util";
 import type {
   HomeAssistant,
   LovelaceCard,
@@ -42,7 +43,7 @@ import {
   renderHeader,
   renderRoomBar,
   roomActions,
-  sliderRow,
+  temperatureBar,
   wheelDisc,
   type LightDetailHost,
 } from "./light-detail-views";
@@ -73,6 +74,9 @@ const EDITOR_SCHEMA = [
   },
 ];
 
+/** Its sliders. */
+export type BarKey = "bri" | "grp" | "temp";
+
 export interface LightDetailConfig extends LovelaceCardConfig {
   entity: string;
   name?: string;
@@ -82,6 +86,8 @@ export interface LightDetailConfig extends LovelaceCardConfig {
   siblings?: string[];
   /** input_text holding the shared favourites; defaults to input_text.fibbers_light_favourites when it exists. */
   favourites_entity?: string;
+  /** Set by core/more-info: the window has the name of the room already. */
+  in_window?: boolean;
   /** Starting favourites, e.g. `[[2700], [30, 90]]` (kelvin, or hue + saturation). */
   favourites?: unknown;
 }
@@ -106,7 +112,27 @@ export class FibbersLightDetail
 
   @state() config!: LightDetailConfig;
 
-  private _sl: Record<string, SliderController> = {};
+  /** The brightness of the selected lamp and those linked to it, of the room, and the warmth. */
+  readonly bars: Record<BarKey, SlideBar> = {
+    bri: this._bar("bri", (pct) => {
+      const ids = this.wheel.membersOf(this.config.entity);
+      if (pct <= 0) this._callOff(ids);
+      else this.call({ brightness_pct: pct }, ids);
+    }),
+    grp: this._bar("grp", (pct) => {
+      if (pct <= 0) this._callOff(this.lamps());
+      else this.call({ brightness_pct: pct }, this.lamps());
+    }),
+    temp: this._bar("temp", (pct) => {
+      const [lo, hi] = this._kRange();
+      this.call({
+        color_temp_kelvin: Math.round(lo + (pct / 100) * (hi - lo)),
+      });
+    }),
+  };
+
+  /** The switch of each lamp. */
+  readonly toggles = entityToggles(this, { domain: "light" });
 
   // Favourites when no input_text holds them (this browser only).
   @state() private _localFavs: Favourite[] | null = loadLocal();
@@ -138,33 +164,8 @@ export class FibbersLightDetail
     if (!config || !config.entity || !config.entity.startsWith("light.")) {
       throw new Error("fibbers-light-detail: `entity` must be a light.*");
     }
+    if (this.config) this._settle();
     this.config = config;
-    // Brightness + temperature keep the shared slider pipeline (active lamp).
-    this._sl = this._sl || {};
-    this._mk("bri", (pct) => {
-      const p = Math.round(pct);
-      // Drives the focused lamp's whole colour-group (a solo lamp is a group of one).
-      const ids = this.wheel.membersOf(this.config.entity);
-      // Mirror light-row: dragging to zero turns the lamp off, not turn_on 0%.
-      if (p <= 0) this._callOff(ids);
-      else this.call({ brightness_pct: p }, ids);
-    });
-    this._mk("temp", (pct) => {
-      const [lo, hi] = this._kRange();
-      this.call({
-        color_temp_kelvin: Math.round(lo + (pct / 100) * (hi - lo)),
-      });
-    });
-    // Room bar: one slider driving every lamp at once (mirrors light-group).
-    this._mk(
-      "grp",
-      (pct) => {
-        const p = Math.round(pct);
-        if (p <= 0) this._callOff(this.lamps());
-        else this.call({ brightness_pct: p }, this.lamps());
-      },
-      () => this.allUnavail(),
-    );
     // Ephemeral colour groups reset when the room's lamps change.
     const sig = Array.isArray(config.siblings)
       ? config.siblings.join(",")
@@ -172,32 +173,16 @@ export class FibbersLightDetail
     this.wheel.reset(sig);
   }
 
-  private _mk(
-    key: string,
-    commit: (v: number) => void,
-    guard?: () => boolean,
-  ): void {
-    // Construct once and reuse (a fresh SliderHold per setConfig would stack
-    // controllers on the host); the commit closure reads live state, so a
-    // re-config needs no rebuild.
-    if (this._sl[key]) {
-      this._sl[key].hold.clear();
-      return;
-    }
-    this._sl[key] = setupSlider({
-      host: this,
-      guard: guard || (() => this.unavail()),
-      read: (e) => Math.round(pctFromX(e.clientX, e.currentTarget as Element)),
-      base: () => this.pct(key),
-      commit,
-      debounceMs: 120,
-      hold: { tolerance: 2, timeout: 2500 },
+  private _bar(key: BarKey, commit: (pct: number) => void): SlideBar {
+    return new SlideBar(this, {
+      current: () => this._current(key),
+      commit: (value) => commit(Math.round(value)),
+      keyStep: 5,
     });
   }
 
-  disconnectedCallback(): void {
-    super.disconnectedCallback();
-    Object.values(this._sl || {}).forEach((s) => s.dispose());
+  private _settle(): void {
+    Object.values(this.bars).forEach((bar) => bar.settle());
   }
 
   // --- host contract (WheelHost + LightDetailHost) ------------------------------
@@ -214,11 +199,6 @@ export class FibbersLightDetail
   /** The focused lamp — brightness/temp sliders + favourites + keyboard drive it. */
   get active(): string {
     return this.config.entity;
-  }
-
-  /** The brightness/temp/group slider controller for a key. */
-  slider(key: string): SliderController {
-    return this._sl[key];
   }
 
   /** True when the active lamp is unavailable (disables its sliders). */
@@ -265,20 +245,10 @@ export class FibbersLightDetail
     else this.call(data);
   }
 
-  /** Toggle a lamp (or the active one), dropping its stale brightness hold. */
-  toggle(id?: string): void {
-    const target = id || this.config.entity;
-    if (!this.hass || lampUnavail(this.hass, target)) return;
-    // Turning the active lamp off: drop its brightness hold so no stale % lingers.
-    if (target === this.config.entity && lampOn(this.hass, target))
-      this._sl.bri.hold.clear();
-    this.hass.callService("light", "toggle", { entity_id: target });
-  }
-
   /** Make a lamp the active one (brightness/temp sliders + favourites + keyboard). */
   selectActive(id: string): void {
     if (id && id !== this.config.entity) {
-      Object.values(this._sl || {}).forEach((s) => s.hold.clear());
+      this._settle();
       this.config = { ...this.config, entity: id };
     }
     this.requestUpdate();
@@ -404,25 +374,16 @@ export class FibbersLightDetail
     return on ? 100 : 0;
   }
 
-  /** The displayed 0–100 value for a slider key (bri/temp/grp), holds applied. */
-  pct(key: string): number {
-    const s = this._sl[key];
+  // The value a bar has in Home Assistant, 0–100.
+  private _current(key: BarKey): number {
     const active = this.config.entity;
-    let raw = 0;
-    if (key === "bri") raw = this._avg(this.wheel.membersOf(active));
-    else if (key === "grp") raw = this._avg(this.lamps());
-    else if (key === "temp") {
-      const [lo, hi] = this._kRange();
-      const k = Number(lampAttr(this.hass, active, "color_temp_kelvin"));
-      raw = Number.isFinite(k)
-        ? clamp(((k - lo) / (hi - lo)) * 100, 0, 100)
-        : 50;
-    }
-    // Only unavailable = gone; an off lamp still holds its dragged value so
-    // dragging it on doesn't snap 60→0→60 during the turn-on round trip.
-    return Math.round(
-      s.value(raw, key === "grp" ? this.allUnavail() : this.unavail()),
-    );
+    if (key === "bri") return this._avg(this.wheel.membersOf(active));
+    if (key === "grp") return this._avg(this.lamps());
+    const [lo, hi] = this._kRange();
+    const k = Number(lampAttr(this.hass, active, "color_temp_kelvin"));
+    return Number.isFinite(k)
+      ? Math.round(clamp(((k - lo) / (hi - lo)) * 100, 0, 100))
+      : 50;
   }
 
   // --- layouts ------------------------------------------------------------------
@@ -433,20 +394,26 @@ export class FibbersLightDetail
     const ids = this.wheel.membersOf(this.config.entity);
     return html`
       ${renderRoomBar(this, hl)}
-      ${brightnessBar(this, "grp", t(hl, "light_detail.whole_room"), {
-        disabled: this.allUnavail(),
-      })}
+      ${
+        this.allUnavail()
+          ? ""
+          : brightnessBar(this, "grp", t(hl, "light_detail.whole_room"))
+      }
       <div class="room-layout">
         <div class="room-wheel">${wheelDisc(this, hl)}</div>
         <div class="room-side">
-          ${brightnessBar(
-            this,
-            "bri",
-            t(hl, "light_detail.lamp_brightness", {
-              name: joinNames(this, ids),
-            }),
-            { colourOf: this.config.entity },
-          )}
+          ${
+            this.unavail()
+              ? ""
+              : brightnessBar(
+                  this,
+                  "bri",
+                  t(hl, "light_detail.lamp_brightness", {
+                    name: joinNames(this, ids),
+                  }),
+                  this.config.entity,
+                )
+          }
           ${lampList(this, hl)} ${roomActions(this, hl)}
         </div>
       </div>
@@ -458,7 +425,7 @@ export class FibbersLightDetail
     const head = renderHeader(this, hl, lampOn(this.hass, cfg.entity));
     if (this.unavail()) return head;
     const [lo, hi] = this._kRange();
-    const curK = Math.round(lo + (this.pct("temp") / 100) * (hi - lo));
+    const curK = Math.round(lo + (this.bars.temp.value / 100) * (hi - lo));
     const hasColor = lampHasColor(this.hass, cfg.entity);
     const hasTemp = lampHasTemp(this.hass, cfg.entity);
     let colourOrTemp: TemplateResult | string = "";
@@ -467,21 +434,14 @@ export class FibbersLightDetail
         ${wheelDisc(this, hl)}
       </div>`;
     else if (hasTemp)
-      colourOrTemp = sliderRow(
+      colourOrTemp = temperatureBar(
         this,
-        "temp",
         t(hl, "light_detail.temperature"),
         `${curK} K`,
-        {
-          gradient:
-            "linear-gradient(90deg,#ff9838,#ffd9a0,#fff6ea,#e6efff,#bcd2ff)",
-        },
       );
     return html`
       ${head}
-      ${brightnessBar(this, "bri", t(hl, "light_detail.brightness"), {
-        colourOf: cfg.entity,
-      })}
+      ${brightnessBar(this, "bri", t(hl, "light_detail.brightness"), cfg.entity)}
       ${colourOrTemp} ${hasTemp || hasColor ? favouritesRow(this, hl) : ""}
     `;
   }

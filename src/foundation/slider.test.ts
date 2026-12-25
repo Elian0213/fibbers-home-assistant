@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 
 import type { ReactiveControllerHost } from "lit";
-import { inside, SlideBar } from "./slider";
+import { inside, type Range, SlideBar } from "./slider";
 
 const host = {
   addController() {},
@@ -33,17 +33,21 @@ const key = (name: string): KeyboardEvent & { stopped: boolean } => {
 };
 
 /** A slider at 50, and what it sends. */
-const make = (range: { min?: number; max?: number; step?: number } = {}) => {
+const make = ({
+  keyStep,
+  ...range
+}: Partial<Range> & { keyStep?: number } = {}) => {
   const sent: number[] = [];
   const lamp = { level: 50 };
   const slide = new SlideBar(host, {
-    ...range,
+    range: () => ({ min: 0, max: 100, step: 1, ...range }),
+    keyStep,
     current: () => lamp.level,
     commit: (v) => {
       sent.push(v);
     },
   });
-  return { sent, slide, lamp, shown: () => slide.value };
+  return { sent, slide, lamp, range, shown: () => slide.value };
 };
 
 test("a sideways drag goes on from where it was, wherever the finger landed", () => {
@@ -205,4 +209,28 @@ test("a held key keeps stepping while the lamp hasn't answered", () => {
   slide.key(key("ArrowRight"));
   slide.key(key("ArrowRight"));
   expect(shown()).toBe(52);
+});
+
+test("the limits are those of now", () => {
+  const { sent, slide, range } = make({ max: 60 });
+  range.max = 80;
+  slide.key(key("End"));
+  expect(sent).toEqual([80]);
+});
+
+test("the keys can take larger steps than a finger", () => {
+  const { sent, slide } = make({ keyStep: 5 });
+  slide.key(key("ArrowRight"));
+  slide.pointer.down(at(114));
+  slide.pointer.up(at(114));
+  expect(sent).toEqual([55, 57]);
+});
+
+test("for another lamp what was on its way goes first, and its value counts", () => {
+  const { sent, slide, shown } = make();
+  slide.key(key("ArrowRight"));
+  slide.key(key("ArrowRight"));
+  slide.settle();
+  expect(sent).toEqual([51, 52]);
+  expect(shown()).toBe(50);
 });
