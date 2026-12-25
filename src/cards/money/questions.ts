@@ -21,7 +21,7 @@ import { askedHere } from "./finance/open-questions";
 import { actionButton, cardTitle } from "./finance/parts";
 import { BridgeQuery, bridgeWrite } from "./finance/store";
 
-export interface QuestionsConfig extends FinanceCardConfig {
+interface QuestionsConfig extends FinanceCardConfig {
   /** How many questions at most, 1–5 (default 3). */
   count?: number;
   /**

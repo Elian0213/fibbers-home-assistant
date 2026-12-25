@@ -11,7 +11,7 @@ import {
 
 import { t } from "@shared/i18n";
 import { capturePointer, debounce } from "@shared/util";
-import { cx, pressable } from "@shared/variants";
+import { pressable } from "@shared/variants";
 
 /**
  * Enter/Space → activate, for elements carrying role="button" instead of a real
@@ -145,7 +145,7 @@ export class SliderHold implements ReactiveController {
 }
 
 /** Live gesture bookkeeping handed to {@link pointerDrag} callbacks. */
-export interface PointerDragState {
+interface PointerDragState {
   pointerId: number;
   startX: number;
   startY: number;
@@ -882,58 +882,6 @@ export function pillSwitch({
              ${on ? "left-[18px]" : "left-0.5"}"
     ></span>
   </button>`;
-}
-
-/** One option of a {@link segmented} control. */
-export interface SegmentedOption<V extends string = string> {
-  value: V;
-  label: string;
-}
-
-export interface SegmentedOptions<V extends string = string> {
-  options: SegmentedOption<V>[];
-  value: V | undefined;
-  onSelect: (value: V) => void;
-  /** The group's accessible name. */
-  label?: string;
-}
-
-/**
- * The segmented control: equal-width real buttons in a `role="group"` track, the
- * selected one raised and `aria-pressed`. 44px targets. Presentational — the
- * caller owns the selection and any service call.
- * @param opts — `{ options, value, onSelect, label }`
- * @returns lit-html template
- */
-export function segmented<V extends string>({
-  options,
-  value,
-  onSelect,
-  label,
-}: SegmentedOptions<V>): TemplateResult {
-  return html`<div
-    class="grid gap-1 rounded-[12px] bg-card2 p-1"
-    style="grid-template-columns:repeat(${options.length},minmax(0,1fr))"
-    role="group"
-    aria-label=${label || nothing}
-  >
-    ${options.map(
-      (o) =>
-        html`<button
-          type="button"
-          class="${cx(
-            "h-11 min-w-0 truncate rounded-[9px] px-2 text-[13px] font-medium transition-colors",
-            o.value === value
-              ? "bg-card text-ink shadow-[0_1px_3px_rgba(0,0,0,.25)]"
-              : cx("text-ink2", pressable({ hover: "text" })),
-          )}"
-          aria-pressed=${o.value === value ? "true" : "false"}
-          @click=${() => onSelect(o.value)}
-        >
-          ${o.label}
-        </button>`,
-    )}
-  </div>`;
 }
 
 /** Pointer hooks returned by {@link longPress}; `fired` is true once the hold ran. */

@@ -44,7 +44,7 @@ function joinNames(names: string[], and: string): string {
   return `${names.slice(0, -1).join(", ")} ${and} ${names[names.length - 1]}`;
 }
 
-export interface GreetingConfig extends LovelaceCardConfig {
+interface GreetingConfig extends LovelaceCardConfig {
   lights?: string | string[];
   people?: string[];
   sensors?: string[];

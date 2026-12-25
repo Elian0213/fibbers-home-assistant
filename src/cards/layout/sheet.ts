@@ -31,7 +31,7 @@ const EDITOR_SCHEMA = [
   { name: "cards", selector: { object: {} } },
 ];
 
-export interface SheetCardConfig extends LovelaceCardConfig {
+interface SheetCardConfig extends LovelaceCardConfig {
   id: string;
   title?: string;
   subtitle?: string;

@@ -33,7 +33,7 @@ import "@shared/icon";
 
 import { collapseKey, loadOpen, saveOpen } from "./collapse-store";
 
-export interface CollapseConfig extends LovelaceCardConfig {
+interface CollapseConfig extends LovelaceCardConfig {
   title: string;
   icon?: string;
   /** Static text beside the title. */

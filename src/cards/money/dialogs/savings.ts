@@ -48,7 +48,7 @@ const keptTone = (kept: number): string =>
   TONE[kept < 0 ? "over" : "savings"].text;
 
 /** `start` and `end`: only what was moved from the one day to the other. */
-export interface SavingsDialogConfig extends DialogBodyConfig {
+interface SavingsDialogConfig extends DialogBodyConfig {
   start?: string;
   end?: string;
 }

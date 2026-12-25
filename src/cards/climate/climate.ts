@@ -38,7 +38,7 @@ const ACTION_KEY: Record<string, string> = {
   off: "action_off",
 };
 
-export interface ClimateConfig extends LovelaceCardConfig {
+interface ClimateConfig extends LovelaceCardConfig {
   entity: string;
   name?: string;
 }

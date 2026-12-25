@@ -22,7 +22,7 @@ import type {
 import "@shared/icon";
 
 /** The four target lists a master switch resolves. */
-export interface MasterTargets {
+interface MasterTargets {
   /** `light.*` — off via light.turn_off. */
   lights?: string[];
   /** media_player entities that support turn_off. */
@@ -33,7 +33,7 @@ export interface MasterTargets {
   switches?: string[];
 }
 
-export interface MasterConfig extends LovelaceCardConfig {
+interface MasterConfig extends LovelaceCardConfig {
   name?: string;
   /** `auto` builds a live inventory; a string pins it; `false` hides it. */
   subtitle?: "auto" | string | false;

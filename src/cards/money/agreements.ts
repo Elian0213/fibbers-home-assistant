@@ -16,7 +16,7 @@ import { fmtEuro, type FinanceConfig, type FinanceModel } from "./model";
 import { MoneyCard, catName, heading } from "./money-card";
 import { budgetStatus, schedule } from "./period";
 
-export interface AgreementRow {
+interface AgreementRow {
   type: "cap" | "counter" | "waitlist" | "rule" | "task";
   name: string;
   category?: string;
@@ -25,7 +25,7 @@ export interface AgreementRow {
   hours?: number;
 }
 
-export interface AgreementsConfig extends FinanceConfig {
+interface AgreementsConfig extends FinanceConfig {
   rows: AgreementRow[];
 }
 

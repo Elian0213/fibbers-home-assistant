@@ -50,7 +50,7 @@ const EDITOR_SCHEMA = [
 ];
 
 /** A single telemetry metric in a `fibbers-sysmon` config. */
-export interface SysmonMetric {
+interface SysmonMetric {
   label?: string;
   entity: string;
   unit?: string;
@@ -58,7 +58,7 @@ export interface SysmonMetric {
   decimals?: number;
 }
 
-export interface SysmonConfig extends LovelaceCardConfig {
+interface SysmonConfig extends LovelaceCardConfig {
   metrics: SysmonMetric[];
   title?: string;
   graph?: string;

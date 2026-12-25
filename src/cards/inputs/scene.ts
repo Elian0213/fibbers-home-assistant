@@ -49,13 +49,13 @@ const activatedAt = (st: HassEntity | null | undefined): number => {
 };
 
 /** A single scene tile in a `fibbers-scene` list. */
-export interface SceneConfig {
+interface SceneConfig {
   scene: string;
   name?: string;
   icon?: string;
 }
 
-export interface ScenesConfig extends LovelaceCardConfig {
+interface ScenesConfig extends LovelaceCardConfig {
   scenes: SceneConfig[];
   favourites?: number;
 }

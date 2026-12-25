@@ -38,7 +38,7 @@ import { openQuestions } from "./finance/questions-focus";
 import { savingsDialog } from "./finance/savings";
 import { billsWindow, planTitle, progressWindow } from "./finance/windows";
 
-export interface InsightsConfig extends FinanceCardConfig {
+interface InsightsConfig extends FinanceCardConfig {
   /** Where the open questions lead, usually the Accounts page. */
   tap_action?: ActionConfig;
 }

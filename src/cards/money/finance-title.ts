@@ -21,7 +21,7 @@ import { readSavings } from "./finance/savings";
 
 const PAGES = ["today", "plan", "past", "accounts"] as const;
 
-export interface FinanceTitleConfig {
+interface FinanceTitleConfig {
   type: string;
   page: (typeof PAGES)[number];
 }

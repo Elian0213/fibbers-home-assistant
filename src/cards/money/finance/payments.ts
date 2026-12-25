@@ -14,12 +14,6 @@ import { day, signedEuros } from "./format";
 import { TYPING_MS } from "./preview";
 import { BridgeQuery } from "./store";
 
-/**
- * The bridge's catch-all category: payments no rule has a category for
- * (fibbers-bridge finance/rules.py, FALLBACK_CATEGORY).
- */
-export const CATCH_ALL = "overig";
-
 /** The filter chips: everything, money out, money in, moves between own accounts. */
 export const PAYMENT_FILTERS = ["all", "out", "in", "transfers"] as const;
 
@@ -84,7 +78,7 @@ export function byDay<T extends TxItem>(
 // ---- searching ------------------------------------------------------------
 
 /** The most payments the bridge sends for one account in one call. */
-export const PER_ACCOUNT = 500;
+const PER_ACCOUNT = 500;
 
 type Source = "transactions" | "bank_transactions";
 

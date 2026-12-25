@@ -21,8 +21,9 @@
     "gen-tw": "bun scripts/gen-tw.mjs",
     "format": "prettier --write \"src/**/*.{js,ts}\" \"test/fixtures/*.html\"",
     "lint": "eslint .",
+    "knip": "knip --preprocessor ./scripts/knip-cards.mjs",
     "lint:fix": "eslint . --fix",
-    "check": "prettier --check \"src/**/*.{js,ts}\" \"test/fixtures/*.html\" && bun run typecheck && bun run lint && bun test src && bun run build && bun scripts/check-icons.mjs && bun scripts/check-i18n.mjs && node -e \"new Function(require('fs').readFileSync('dist/fibbers.js','utf8'))\""
+    "check": "prettier --check \"src/**/*.{js,ts}\" \"test/fixtures/*.html\" && bun run typecheck && bun run lint && bun run knip && bun test src && bun run build && bun scripts/check-icons.mjs && bun scripts/check-i18n.mjs && node -e \"new Function(require('fs').readFileSync('dist/fibbers.js','utf8'))\""
   },
   "devDependencies": {
     "@iconify-json/solar": "1.2.10",
@@ -39,6 +40,7 @@
     "eslint-plugin-wc": "^3.1.0",
     "globals": "^17.12.0",
     "home-assistant-js-websocket": "^9.6.0",
+    "knip": "6.58.0",
     "prettier": "^3",
     "tailwindcss": "4.3.5",
     "typescript": "6",

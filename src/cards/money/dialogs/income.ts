@@ -30,7 +30,7 @@ import {
 import { readMonths, spendingRequest, type Basis } from "../finance/spending";
 import { BridgeQuery } from "../finance/store";
 
-export interface IncomeDialogConfig extends DialogBodyConfig {
+interface IncomeDialogConfig extends DialogBodyConfig {
   /** The first and last day of the month the Past page shows. */
   start: string;
   end: string;

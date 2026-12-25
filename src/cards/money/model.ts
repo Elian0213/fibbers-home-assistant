@@ -52,7 +52,7 @@ interface Transaction {
 }
 
 /** One budget category in the current plan and period. */
-export interface Category {
+interface Category {
   key: string;
   budget: number;
   spent: number;

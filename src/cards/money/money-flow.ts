@@ -24,7 +24,7 @@ import { cardTitle, TONE } from "./finance/parts";
 import { readSavings } from "./finance/savings";
 import { billsWindow, saveAmountWindow, whyWindow } from "./finance/windows";
 
-export interface MoneyFlowConfig extends FinanceCardConfig {
+interface MoneyFlowConfig extends FinanceCardConfig {
   /** The savings sensor (default sensor.household_savings). */
   savings_entity?: string;
 }

@@ -46,7 +46,7 @@ import {
 } from "../finance/spending";
 import { BridgeQuery } from "../finance/store";
 
-export interface MonthTableConfig extends DialogBodyConfig {
+interface MonthTableConfig extends DialogBodyConfig {
   basis?: Basis;
   count?: number;
   /** The month to start on, a column's key. */

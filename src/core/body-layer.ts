@@ -21,13 +21,13 @@ import { setViewReserve, removeViewReserve } from "@core/view-reserve";
 import "@shared/icon";
 
 /** A badge dot config for a tab — lit when the entity is active (or equals `when`). */
-export interface NavBadge {
+interface NavBadge {
   entity: string;
   when?: string;
 }
 
 /** A single tab in the bottom nav bar. */
-export interface NavTab {
+interface NavTab {
   path: string;
   name?: string;
   icon?: string;

@@ -8,10 +8,10 @@ import type { HomeAssistant } from "@/types/home-assistant";
 
 // ---- wire types -----------------------------------------------------------
 
-export type BankKind =
+type BankKind =
   "spend" | "refund" | "own" | "savings" | "salary" | "extra_income";
 
-export type BankDimension =
+type BankDimension =
   | "day"
   | "week"
   | "month"
@@ -23,7 +23,7 @@ export type BankDimension =
   | "kind";
 
 /** Dates are "YYYY-MM-DD". `period: 0` is the running pay period, -1 the one before. */
-export type BankRange =
+type BankRange =
   | { start: string; end: string }
   | { period: number }
   | { days: number }
@@ -34,7 +34,7 @@ interface WithEntry {
   entry_id?: string;
 }
 
-export interface BankQueryRequest extends WithEntry {
+interface BankQueryRequest extends WithEntry {
   range?: BankRange;
   kinds?: BankKind[];
   categories?: string[];
@@ -47,7 +47,7 @@ export interface BankQueryRequest extends WithEntry {
   limit?: number;
 }
 
-export interface BankQueryRow {
+interface BankQueryRow {
   /** One value per grouped dimension: week = ISO Monday, month = "YYYY-MM", period = start date. */
   key: Partial<Record<BankDimension, string>>;
   /** Spend positive, refunds negative, income kinds signed. */
@@ -55,21 +55,21 @@ export interface BankQueryRow {
   count: number;
 }
 
-export interface BankQueryResult {
+interface BankQueryResult {
   range: { start: string; end: string };
   total: number;
   count: number;
   rows: BankQueryRow[];
 }
 
-export interface BankBudgetRequest extends WithEntry {
+interface BankBudgetRequest extends WithEntry {
   goal_amount?: number;
   goal_date?: string;
   /** What-if daily budgets to project: up to 200. */
   per_day?: number[];
 }
 
-export interface BankPeriodInfo {
+interface BankPeriodInfo {
   start: string;
   next_payday: string;
   days: number;
@@ -80,7 +80,7 @@ export interface BankPeriodInfo {
   from_salary: boolean;
 }
 
-export interface BankGoal {
+interface BankGoal {
   balance: number;
   goal: number;
   goal_date: string;
@@ -111,12 +111,12 @@ export interface BankBudgetResult {
   what_if: WhatIf[];
 }
 
-export interface BankPeriodsRequest extends WithEntry {
+interface BankPeriodsRequest extends WithEntry {
   /** 1 … 13, default 6. */
   count?: number;
 }
 
-export interface BankPeriodRow {
+interface BankPeriodRow {
   start: string;
   end: string;
   days: number;
@@ -129,7 +129,7 @@ export interface BankPeriodRow {
 }
 
 /** Oldest first; the last one is the running period. */
-export interface BankPeriodsResult {
+interface BankPeriodsResult {
   periods: BankPeriodRow[];
 }
 
@@ -152,7 +152,7 @@ export interface BankTransactionsRequest extends WithEntry {
   question?: string;
 }
 
-export interface BankAccount {
+interface BankAccount {
   key: string;
   name: string;
   number: string;
@@ -164,7 +164,7 @@ export interface BankAccount {
   savings_goal: boolean;
 }
 
-export interface BankAccountsResult {
+interface BankAccountsResult {
   banks: {
     entry_id: string;
     bank: string;
@@ -184,7 +184,7 @@ export interface Category {
   builtin: boolean;
 }
 
-export interface CategoriesResult {
+interface CategoriesResult {
   categories: Category[];
 }
 
@@ -198,7 +198,7 @@ export interface SpendingTableRequest {
   month_basis?: "paid" | "due";
 }
 
-export interface SpendingColumn {
+interface SpendingColumn {
   /** "YYYY-MM" for a month, the start date for a pay period. */
   key: string;
   start: string;
@@ -330,7 +330,7 @@ export interface MoneyFlowResult {
   has_more: boolean;
 }
 
-export interface TransactionsRequest {
+interface TransactionsRequest {
   /** The account's balance sensor. */
   entity_id: string;
   limit?: number;
@@ -350,7 +350,7 @@ export interface SavingsAccount {
   renamed: boolean;
 }
 
-export interface SavingsAccountsResult {
+interface SavingsAccountsResult {
   accounts: SavingsAccount[];
 }
 
@@ -367,7 +367,7 @@ export interface BankRefreshResult {
 }
 
 /** Admin: a category for one payment; null goes back to the rules. */
-export interface SetCategoryRequest {
+interface SetCategoryRequest {
   transaction_id: string;
   category: string | null;
 }
@@ -375,7 +375,7 @@ export interface SetCategoryRequest {
 /** What spending or saving an amount would do; nothing is changed. */
 export type PreviewRequest = { spend: number } | { save: number };
 
-export interface PreviewPart {
+interface PreviewPart {
   start: string;
   end: string;
   days: number;
@@ -431,7 +431,7 @@ export type Question = Asked &
   );
 
 /** The answer to a yes-or-no question; a category is picked instead. */
-export interface QuestionAnswer {
+interface QuestionAnswer {
   question: string;
   yes: boolean;
 }
@@ -439,7 +439,7 @@ export interface QuestionAnswer {
 // ---- past days --------------------------------------------------------------
 
 /** Both included, at most 31 days, up to today. */
-export interface DaysRequest {
+interface DaysRequest {
   start: string;
   end: string;
 }
@@ -469,7 +469,7 @@ export interface DaysResult {
 }
 
 /** Command name → [request, response]. */
-export interface BankCommands {
+interface BankCommands {
   bank_query: [BankQueryRequest, BankQueryResult];
   bank_budget: [BankBudgetRequest, BankBudgetResult];
   bank_periods: [BankPeriodsRequest, BankPeriodsResult];

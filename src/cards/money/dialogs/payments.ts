@@ -53,7 +53,7 @@ import {
 import { TYPING_MS } from "../finance/preview";
 import { BridgeQuery } from "../finance/store";
 
-export interface PaymentsDialogConfig
+interface PaymentsDialogConfig
   extends
     DialogBodyConfig,
     Pick<BankTransactionsRequest, "line" | "person" | "name" | "question"> {

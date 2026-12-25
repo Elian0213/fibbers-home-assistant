@@ -27,7 +27,7 @@ import {
 
 const VARIANTS = ["compact", "full"] as const;
 
-export interface GoalConfig extends FinanceCardConfig {
+interface GoalConfig extends FinanceCardConfig {
   /** `full` (default) for the Plan page, `compact` for Today. */
   variant?: (typeof VARIANTS)[number];
   /** Where the compact row leads, usually the Plan page. */

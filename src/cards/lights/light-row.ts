@@ -43,7 +43,7 @@ const EDITOR_SCHEMA = [
   { name: "icon", selector: { icon: {} } },
 ];
 
-export interface LightRowConfig extends LovelaceCardConfig {
+interface LightRowConfig extends LovelaceCardConfig {
   entity: string;
   name?: string;
   icon?: string;

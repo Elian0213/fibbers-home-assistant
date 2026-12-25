@@ -18,7 +18,7 @@ import type {
 } from "@/types/home-assistant";
 import "@shared/icon";
 
-export interface BackupConfig extends LovelaceCardConfig {
+interface BackupConfig extends LovelaceCardConfig {
   entity: string;
   name?: string;
   result?: string;

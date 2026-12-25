@@ -20,7 +20,7 @@ import type {
 } from "@/types/home-assistant";
 import "@shared/icon";
 
-export interface PresenceConfig extends LovelaceCardConfig {
+interface PresenceConfig extends LovelaceCardConfig {
   people?: string[];
   title?: boolean;
 }

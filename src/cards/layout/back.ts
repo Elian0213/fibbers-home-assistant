@@ -19,7 +19,7 @@ import type {
 } from "@/types/home-assistant";
 import "@shared/icon";
 
-export interface BackConfig extends LovelaceCardConfig {
+interface BackConfig extends LovelaceCardConfig {
   label?: string;
   fallback?: string;
   labels?: Record<string, string>;

@@ -72,7 +72,7 @@ interface Favourite {
   icon?: string;
 }
 
-export interface MediaConfig extends LovelaceCardConfig {
+interface MediaConfig extends LovelaceCardConfig {
   entity: string;
   name?: string;
   compact?: boolean;

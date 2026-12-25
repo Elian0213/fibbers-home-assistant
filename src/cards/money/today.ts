@@ -25,7 +25,7 @@ import { TONE, type Tone } from "./finance/parts";
 import { openQuestions } from "./finance/questions-focus";
 import { whyWindow } from "./finance/windows";
 
-export interface TodayConfig extends FinanceCardConfig {
+interface TodayConfig extends FinanceCardConfig {
   /** Where the open questions are, usually the Accounts page. */
   tap_action?: ActionConfig;
 }

@@ -3,7 +3,7 @@
  * card formats through here. */
 import { langOf } from "@shared/i18n";
 
-import { monthLabel, parseDay } from "../bank-format";
+import { parseDay } from "../bank-format";
 import { fmtEuro } from "../model";
 
 // A real minus sign lines up with the plus in tabular figures.
@@ -133,9 +133,6 @@ export function fullDate(hl: unknown, iso: string): string {
   });
   return `${p.day} ${p.month} ${p.year}`;
 }
-
-/** "Dec 2031" for a "YYYY-MM" key. */
-export const month = monthLabel;
 
 /** "December 2031" for a "YYYY-MM" key: a heading, so with a capital. */
 export const monthLong = (hl: unknown, ym: string): string =>

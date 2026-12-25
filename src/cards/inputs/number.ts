@@ -43,7 +43,7 @@ const EDITOR_SCHEMA = [
   },
 ];
 
-export interface NumberConfig extends LovelaceCardConfig {
+interface NumberConfig extends LovelaceCardConfig {
   entity: string;
   name?: string;
   icon?: string;

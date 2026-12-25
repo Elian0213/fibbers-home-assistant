@@ -21,7 +21,7 @@ export interface CalcLine {
 }
 
 /** Days that share one budget. */
-export interface CalcPart {
+interface CalcPart {
   start: string;
   end: string;
   days: number;

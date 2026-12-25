@@ -26,7 +26,7 @@ const EDITOR_SCHEMA = [
   { name: "icon", selector: { icon: {} } },
 ];
 
-export interface DateTimeConfig extends LovelaceCardConfig {
+interface DateTimeConfig extends LovelaceCardConfig {
   entity: string;
   name?: string;
   icon?: string;

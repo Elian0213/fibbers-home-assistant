@@ -45,7 +45,7 @@ import { canChange, changeCategory } from "./finance/payments";
 import { TYPING_MS } from "./finance/preview";
 import { BridgeQuery } from "./finance/store";
 
-export interface MoneyFlowListConfig extends FinanceCardConfig {
+interface MoneyFlowListConfig extends FinanceCardConfig {
   /** One flow, or all three behind buttons (default). */
   flow?: MoneyFlowRequest["flow"];
 }

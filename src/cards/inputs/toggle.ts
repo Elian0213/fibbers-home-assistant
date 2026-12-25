@@ -19,7 +19,7 @@ import type {
 } from "@/types/home-assistant";
 import "@shared/icon";
 
-export interface ToggleConfig extends LovelaceCardConfig {
+interface ToggleConfig extends LovelaceCardConfig {
   entity: string;
   name?: string;
   icon?: string;

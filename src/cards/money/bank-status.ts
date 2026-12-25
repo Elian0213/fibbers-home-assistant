@@ -34,7 +34,7 @@ import { bridgeWrite } from "./finance/store";
 // read was missed, which is worth a word.
 const STALE_MS = 16 * 60 * 60 * 1000;
 
-export interface BankStatusConfig extends FinanceCardConfig {
+interface BankStatusConfig extends FinanceCardConfig {
   accounts?: AccountRef[];
 }
 

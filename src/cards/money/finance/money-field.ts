@@ -8,7 +8,7 @@ import { cx } from "@shared/variants";
 import { euros, exactEuros } from "./format";
 import { iconButton } from "./parts";
 
-export const STEP = 10;
+const STEP = 10;
 
 /** "€180", or "€12.50" when there are cents. */
 export const amountText = (hl: unknown, n: number): string =>

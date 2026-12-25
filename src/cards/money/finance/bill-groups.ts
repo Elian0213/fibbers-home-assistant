@@ -19,7 +19,7 @@ export interface BillRow {
 }
 
 /** What the bills cost together. */
-export const billsTotal = (bills: Bill[]): number =>
+const billsTotal = (bills: Bill[]): number =>
   bills.reduce((sum, b) => sum + b.amount, 0);
 
 function billRow(parts: Bill[]): BillRow {
@@ -69,8 +69,7 @@ export function readyFor({
 
 // ---- the sections of the bills window ---------------------------------------
 
-export type BillSectionKey =
-  "late" | "this_week" | "next_week" | "after" | "paid";
+type BillSectionKey = "late" | "this_week" | "next_week" | "after" | "paid";
 
 const SECTIONS: BillSectionKey[] = [
   "late",

@@ -13,7 +13,7 @@ import type {
   LovelaceCardEditor,
 } from "@/types/home-assistant";
 
-export interface SectionConfig extends LovelaceCardConfig {
+interface SectionConfig extends LovelaceCardConfig {
   label: string;
 }
 

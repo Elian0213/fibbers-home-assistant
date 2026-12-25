@@ -151,7 +151,7 @@ export class SlideBar implements ReactiveController {
 export const inside = (pct: number): boolean => pct >= 25;
 
 /** What a {@link slider} shows. */
-export interface SliderOptions {
+interface SliderOptions {
   bar: SlideBar;
   label: string;
   /** The value in words, e.g. `20.5 °C`; without it a percentage. */

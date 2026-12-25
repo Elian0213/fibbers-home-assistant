@@ -36,9 +36,9 @@ const EDITOR_SCHEMA = [
 ];
 
 /** A weekday chip: a bare label, or an entity-backed toggle. */
-export type SchedulerDay = string | { entity: string; name: string };
+type SchedulerDay = string | { entity: string; name: string };
 
-export interface SchedulerConfig extends LovelaceCardConfig {
+interface SchedulerConfig extends LovelaceCardConfig {
   time: string;
   enable?: string;
   duration?: string;

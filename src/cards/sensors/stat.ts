@@ -20,7 +20,7 @@ import type {
 } from "@/types/home-assistant";
 import "@shared/icon"; // registers <fib-icon>
 
-export interface StatConfig extends LovelaceCardConfig {
+interface StatConfig extends LovelaceCardConfig {
   entity?: string;
   value?: string | number;
   name?: string;

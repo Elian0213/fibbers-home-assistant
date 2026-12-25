@@ -66,7 +66,7 @@ const EDITOR_SCHEMA = [
   },
 ];
 
-export interface EntitiesConfig extends LovelaceCardConfig {
+interface EntitiesConfig extends LovelaceCardConfig {
   filters: EntityFilter[];
   exclude?: EntityFilter[];
   title?: string;

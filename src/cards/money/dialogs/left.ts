@@ -18,7 +18,7 @@ import {
 } from "../finance/spending";
 import { BridgeQuery } from "../finance/store";
 
-export interface LeftDialogConfig extends DialogBodyConfig {
+interface LeftDialogConfig extends DialogBodyConfig {
   /** The first day of the month the Past page shows. */
   start: string;
   basis?: Basis;

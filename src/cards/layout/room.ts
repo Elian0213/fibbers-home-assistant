@@ -75,7 +75,7 @@ interface RoomState {
   since?: number;
 }
 
-export interface RoomConfig extends LovelaceCardConfig {
+interface RoomConfig extends LovelaceCardConfig {
   name: string;
   icon?: string;
   entities?: string[];

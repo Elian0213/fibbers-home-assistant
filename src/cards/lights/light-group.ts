@@ -60,7 +60,7 @@ interface GroupState {
 
 /** YAML/editor config accepted by `fibbers-light-group`. Unknown keys (e.g. the
  * retired `expanded`/`show_scenes`) are ignored. */
-export interface LightGroupConfig extends LovelaceCardConfig {
+interface LightGroupConfig extends LovelaceCardConfig {
   entity?: string;
   entities?: string[];
   members?: string[];

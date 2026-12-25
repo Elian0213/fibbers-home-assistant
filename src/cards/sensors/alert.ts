@@ -60,7 +60,7 @@ const EDITOR_SCHEMA = [
 ];
 
 /** A single check in a `fibbers-alert` config; `_excludeRe` is the compiled `exclude_pattern`. */
-export interface AlertCheck {
+interface AlertCheck {
   type?: string;
   exclude?: string[];
   exclude_pattern?: string;
@@ -70,7 +70,7 @@ export interface AlertCheck {
   _excludeRe?: RegExp;
 }
 
-export interface AlertConfig extends LovelaceCardConfig {
+interface AlertConfig extends LovelaceCardConfig {
   checks: AlertCheck[];
 }
 

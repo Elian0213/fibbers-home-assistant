@@ -19,7 +19,7 @@ import { cardTitle, TONE } from "./finance/parts";
 import { goalDifference, readSavings, sliderAmounts } from "./finance/savings";
 import { BridgeQuery } from "./finance/store";
 
-export interface WhatIfConfig extends FinanceCardConfig {
+interface WhatIfConfig extends FinanceCardConfig {
   /** The daily amounts the slider offers, 1 to 10, in place of every euro. */
   per_day?: number[];
 }

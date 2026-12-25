@@ -37,7 +37,7 @@ const EDITOR_SCHEMA = [
 ];
 
 /** A single chip in a `fibbers-chips` row. */
-export interface ChipConfig {
+interface ChipConfig {
   name?: string;
   icon?: string;
   entity?: string;
@@ -46,7 +46,7 @@ export interface ChipConfig {
   active_when?: { entity?: string; state?: string };
 }
 
-export interface ChipsConfig extends LovelaceCardConfig {
+interface ChipsConfig extends LovelaceCardConfig {
   chips: ChipConfig[];
 }
 

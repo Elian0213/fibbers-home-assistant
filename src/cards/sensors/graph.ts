@@ -24,7 +24,7 @@ import type {
   LovelaceCardEditor,
 } from "@/types/home-assistant";
 
-export interface GraphConfig extends LovelaceCardConfig {
+interface GraphConfig extends LovelaceCardConfig {
   entity?: string;
   data?: number[];
   name?: string;

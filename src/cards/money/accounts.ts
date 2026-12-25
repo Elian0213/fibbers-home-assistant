@@ -29,7 +29,7 @@ import { icon } from "./finance/icons";
 import { textWidth } from "./finance/measure";
 import { cardTitle, TONE } from "./finance/parts";
 
-export interface AccountsConfig extends FinanceCardConfig {
+interface AccountsConfig extends FinanceCardConfig {
   accounts?: AccountRef[];
   /** `compact`: small tiles beside each other, also on a phone. */
   variant?: "full" | "compact";

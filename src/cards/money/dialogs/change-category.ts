@@ -17,7 +17,7 @@ import { categoryName } from "../finance/labels";
 import { actionButton, primaryButton } from "../finance/parts";
 import { addBankRule, bridgeWrite, BridgeQuery } from "../finance/store";
 
-export interface ChangeCategoryConfig extends DialogBodyConfig {
+interface ChangeCategoryConfig extends DialogBodyConfig {
   /** The shop: the rule's keyword. */
   shop: string;
   /** The payment, when one payment is changed. */

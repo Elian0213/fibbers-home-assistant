@@ -11,7 +11,7 @@ import type { DialogSpec } from "./dialog";
 import { euros, exactEuros } from "./format";
 import { newestFirst } from "./payments";
 
-export interface Payday {
+interface Payday {
   date: string;
   person: string;
 }
@@ -19,7 +19,7 @@ export interface Payday {
 const STATUSES = ["on_track", "almost", "behind"] as const;
 
 /** What spending at the pace so far leads to. */
-export interface Pace extends WhatIf {
+interface Pace extends WhatIf {
   /** Since when: the last payday, or the pay period before it. */
   since: "payday" | "last_period";
 }

@@ -46,7 +46,7 @@ import {
   type PaymentFilter,
 } from "./finance/payments";
 
-export interface TransactionsConfig extends FinanceCardConfig {
+interface TransactionsConfig extends FinanceCardConfig {
   accounts?: AccountRef[];
   /** Payments shown (default 8); a sensor carries 25 per account at most. */
   limit?: number;

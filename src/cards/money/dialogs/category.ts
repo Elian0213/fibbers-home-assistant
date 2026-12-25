@@ -30,7 +30,7 @@ import {
 } from "../finance/spending";
 import { BridgeQuery } from "../finance/store";
 
-export interface CategoryDialogConfig extends DialogBodyConfig {
+interface CategoryDialogConfig extends DialogBodyConfig {
   category: string;
   /** The first and last day of the month the Past page shows. */
   start: string;

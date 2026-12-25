@@ -4,7 +4,7 @@ import { html, svg, type TemplateResult } from "lit";
 
 import { cx } from "@shared/variants";
 
-export const ICON = {
+const ICON = {
   open: "M9 6l6 6-6 6",
   forward: "M5 6l6 6-6 6M12 6l6 6-6 6",
   back: "M15 6l-6 6 6 6",

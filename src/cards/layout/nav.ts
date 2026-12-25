@@ -56,7 +56,7 @@ const EDITOR_SCHEMA = [
 ];
 
 /** YAML/editor config accepted by `fibbers-nav` (a superset of the bar's config). */
-export interface NavCardConfig extends LovelaceCardConfig, NavConfig {}
+interface NavCardConfig extends LovelaceCardConfig, NavConfig {}
 
 /**
  * fibbers-nav — thin controller for the singleton bottom bar (core/body-layer.ts);

@@ -516,7 +516,7 @@ export const paymentWhat = (hl: unknown, tx: TxItem): string =>
  * One payment: its name, what it was and the account, the amount in cents.
  * `onTap` makes the row a button that opens something.
  */
-export const paymentRow = (
+const paymentRow = (
   hl: unknown,
   tx: TxItem,
   { onTap }: Pick<RowOptions, "onTap"> = {},

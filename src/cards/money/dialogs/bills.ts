@@ -28,7 +28,7 @@ import { DialogBody, type DialogBodyConfig } from "../finance/dialog-body";
 import { date, day, exactEuros, plainEuros } from "../finance/format";
 import { chips, row, rowSection, sectionNote, subLine } from "../finance/parts";
 
-export interface BillsDialogConfig extends DialogBodyConfig {
+interface BillsDialogConfig extends DialogBodyConfig {
   /** The filter to start on (default to pay). */
   filter?: BillFilter;
   /** Only the rent, or everything but the rent. */
