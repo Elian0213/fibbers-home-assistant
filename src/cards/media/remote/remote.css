@@ -5,6 +5,7 @@
    body is capped — a remote is a handheld object, not a 1000px slab. */
 .card {
   container-type: inline-size;
+  color: var(--color-ink);
   --rc-hit: 44px; /* the computed knob */
   --fib-hit: var(
     --rc-hit
@@ -29,20 +30,30 @@
 }
 .layout {
   display: grid;
-  gap: var(--fib-gap-lg);
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+/* the remote itself, and the controls under the apps */
+.remote {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--color-line);
+  border-radius: 20px;
+  background: var(--color-card);
 }
 .body {
-  max-width: 320px;
+  /* A column of Home Assistant is 500px at most; a wider card keeps that. */
+  max-width: 468px;
   width: 100%;
   margin-inline: auto;
   display: grid;
   /* An implicit `auto` track grows to its widest child's min-content (a long device
      name in the rail), shoving the centred touchpad off-centre; pin it to the box. */
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--fib-gap);
+  gap: 18px;
   min-width: 0;
   /* The outgoing panel translates a full width; without this it paints over the
-     sources column and past the card edge. `container-type: inline-size` on .card is
+     apps and past the card edge. `container-type: inline-size` on .card is
      layout + inline-size containment, NOT paint containment — it does not clip. */
   overflow-x: clip;
 }
@@ -72,7 +83,7 @@
   /* Same as .body: a long now-playing title must ellipsize, not widen the column
      (which pushed the margin-inline:auto touchpad right of centre). */
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--fib-gap);
+  gap: 18px;
   align-content: start;
   min-width: 0;
 }
@@ -104,21 +115,16 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
-/* Two columns only when there's a panel (sources) to fill the second track;
-   a speaker with no sources stays one centred column, no dead space. */
-@container (min-width: 600px) {
-  .layout.two {
-    grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
-    align-items: start;
+/* More room around it in a full column on a desktop. */
+@container (min-width: 460px) {
+  .remote {
+    padding: 24px;
   }
 }
-/* On a genuinely wide card, lay the panel's two groups (sources + controls) side by
-   side. `has-both` is required — each of renderSources/renderControls can be empty,
-   and an unconditional two-column rule would leave a dead column. Split inside the
-   panel (not `display: contents`, which would inherit .layout's 13px gap, not 11px). */
-@container (min-width: 900px) {
-  .layout.two.has-both .panel {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+/* Two columns only when there are apps or controls to fill the second one. */
+@container (min-width: 720px) {
+  .layout.two {
+    grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
     align-items: start;
   }
 }
@@ -130,11 +136,10 @@
   position: relative;
   display: flex;
   min-width: 0;
-  gap: 5px;
-  padding: 4px;
-  border-radius: 14px;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 18px;
   background: var(--color-card2);
-  border: 1px solid var(--color-line);
   touch-action: pan-y;
 }
 /* The drag pill: the selected-tab style on a floating element RailSwipe drives
@@ -143,9 +148,9 @@
   position: absolute;
   top: 0;
   left: 0;
-  border-radius: 10px;
+  border-radius: 13px;
   background: var(--color-accentbg);
-  border: 1px solid var(--color-accentline);
+  box-shadow: inset 0 0 0 1px var(--color-accent);
   opacity: 0;
   pointer-events: none;
 }
@@ -153,7 +158,7 @@
    one under the pill (data-over) read accent instead. */
 .rail[data-drag] button[aria-selected="true"] {
   background: transparent;
-  border-color: transparent;
+  box-shadow: none;
   color: var(--color-ink2);
 }
 .rail[data-drag] button[data-over] {
@@ -164,38 +169,25 @@
   flex: 1;
   min-width: 0;
   touch-action: pan-y;
-  min-height: var(--rc-hit);
-  border: 1px solid transparent;
-  border-radius: 10px;
+  min-height: 48px;
+  border: 0;
+  border-radius: 13px;
   background: transparent;
   color: var(--color-ink2);
   font: inherit;
   font-size: var(--text-small);
   line-height: var(--text-small--line-height);
   font-weight: 600;
+  text-align: center;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 4px;
 }
-.rail button .dot {
-  /* In the corner, so the name has the whole width. */
-  position: absolute;
-  top: 5px;
-  right: 5px;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--color-accent);
-  opacity: 0;
-}
-.rail button.live .dot {
-  opacity: 1;
-}
 .rail button[aria-selected="true"] {
   background: var(--color-accentbg);
-  border-color: var(--color-accentline);
+  box-shadow: inset 0 0 0 1px var(--color-accent);
   color: var(--color-accenttx);
 }
 .rail .nm {
@@ -203,160 +195,111 @@
   overflow-wrap: anywhere;
 }
 
-/* header */
-.head {
+/* "Television is on" and what plays (tap → more-info), the power button beside it */
+.status {
   display: flex;
   align-items: center;
-  min-width: 0;
-  gap: 11px;
-}
-.badge {
-  width: 44px;
-  height: 44px;
-  flex: none;
-  border-radius: 14px;
-  display: grid;
-  place-items: center;
-  background: var(--color-accentbg);
-  color: var(--color-accent);
-  border: 1px solid var(--color-accentline);
-}
-.badge.off {
-  background: var(--color-card2);
-  color: var(--color-ink2);
-  border-color: var(--color-line);
-}
-.who {
-  min-width: 0;
-  flex: 1;
-}
-.who h2 {
-  font-size: var(--text-heading);
-  line-height: var(--text-heading--line-height);
-  font-weight: 700;
-  color: var(--color-ink);
-  overflow-wrap: anywhere;
-}
-/* the state chip under the name */
-.sub {
-  display: flex;
-  align-items: center;
-  min-width: 0;
-  margin-top: 4px;
-}
-.chip {
-  flex: none;
-  font-size: var(--text-small);
-  line-height: var(--text-small--line-height);
-  font-weight: 600;
-  padding: 2px 10px;
-  border-radius: 999px;
-  background: var(--color-card2);
-  border: 1px solid var(--color-line);
-  color: var(--color-ink2);
-}
-.chip.live {
-  background: var(--color-accentbg);
-  border-color: var(--color-accentline);
-  color: var(--color-accenttx);
-}
-.chip.offline {
-  color: var(--color-amber);
-}
-/* now playing: the strip (tap → more-info) and the power key beside it */
-.nprow {
-  display: flex;
-  align-items: stretch;
-  gap: 8px;
+  gap: 12px;
   min-width: 0;
 }
-.np,
-.np-fill {
+.st {
   flex: 1;
   min-width: 0;
-}
-.np {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 10px;
   min-height: 60px;
-  padding: 8px 10px 10px 8px;
-  border: 1px solid var(--color-line);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0;
+  border: 0;
   border-radius: 14px;
-  background: var(--color-card2);
+  background: none;
   color: var(--color-ink);
+  font: inherit;
   text-align: left;
-  cursor: pointer;
-  overflow: hidden;
 }
-.np-art {
+button.st {
+  cursor: pointer;
+}
+.st-sq {
   width: 44px;
   height: 44px;
   flex: none;
-  border-radius: 12px;
+  border-radius: 14px;
   display: grid;
   place-items: center;
-  background: var(--color-card);
+  background: var(--color-card2);
   color: var(--color-ink2);
 }
-.np-art.img {
+.st-sq.img {
   background-size: cover;
   background-position: center;
 }
-.np-txt {
+.st-txt {
   display: grid;
+  flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.np-txt b {
+.st-txt b {
   font-size: var(--text-body);
   line-height: var(--text-body--line-height);
   font-weight: 600;
 }
-.np-sub,
-.np-time {
+.st-sub {
   font-size: var(--text-small);
   line-height: var(--text-small--line-height);
   color: var(--color-ink2);
 }
-.np-time {
+.st-sub.offline {
+  font-weight: 600;
+  color: var(--color-amber);
+}
+.st-time {
   font-variant-numeric: tabular-nums;
 }
-.np-bar {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
+.st-bar {
   height: 4px;
+  margin-top: 4px;
+  border-radius: 2px;
+  overflow: hidden;
   background: var(--color-track);
 }
-.np-bar span {
+.st-bar span {
   display: block;
   height: 100%;
   background: var(--color-accent);
 }
+/* Red while the device is on: a tap turns it off. */
 .power {
-  width: 60px;
-  height: 60px;
+  width: 56px;
+  height: 56px;
   flex: none;
-  align-self: center;
-  border-radius: 14px;
+  border-radius: 50%;
   cursor: pointer;
   border: 1px solid var(--color-line);
   background: var(--color-card2);
-  color: var(--color-red);
+  color: var(--color-ink2);
   display: grid;
   place-items: center;
+}
+.power[aria-pressed="true"] {
+  border-color: transparent;
+  background: var(--color-redbg);
+  color: var(--color-red);
 }
 .power.flash {
   opacity: 0.4;
 }
+.power fib-icon {
+  --mdc-icon-size: 26px;
+  width: 26px;
+  height: 26px;
+}
 
-/* the wheel: one SVG donut, four true sectors + a hub */
+/* the wheel: one disc, four sectors on it that only show when pressed, and a hub */
 .wheel {
   width: 100%;
-  max-width: 238px;
+  max-width: 280px;
   margin-inline: auto;
   display: block;
 }
@@ -366,10 +309,13 @@
 .wheel.swipe {
   touch-action: none;
 }
-.wheel .seg {
+.wheel .disc {
   fill: var(--color-card2);
   stroke: var(--color-line);
-  stroke-width: 1.5;
+  stroke-width: 0.75;
+}
+.wheel .seg {
+  fill: transparent;
   cursor: pointer;
   transition: fill 0.1s;
 }
@@ -382,38 +328,38 @@
 .wheel .seg:active,
 .wheel .seg.flash {
   fill: var(--color-accentbg);
-  stroke: var(--color-accentline);
 }
-.wheel .seg:focus-visible,
-.wheel .hub:focus-visible {
+.wheel .seg:focus-visible {
   outline: none;
   stroke: var(--color-accent);
   stroke-width: 2.5;
 }
 .wheel .glyph {
   fill: none;
-  stroke: var(--color-ink2);
-  stroke-width: 5.5;
+  stroke: var(--color-ink);
+  stroke-width: 2.6;
   stroke-linecap: round;
   stroke-linejoin: round;
   pointer-events: none;
 }
 .wheel .hub {
   fill: var(--color-accentbg);
-  stroke: var(--color-accentline);
+  stroke: var(--color-accent);
   stroke-width: 1.5;
   cursor: pointer;
 }
 .wheel .hub:active {
   fill: var(--color-accentline);
 }
+.wheel .hub:focus-visible {
+  outline: none;
+  stroke: var(--color-ink);
+  stroke-width: 3;
+}
 .wheel .hubtx {
   fill: var(--color-accenttx);
-  font:
-    600 16px/1 ui-sans-serif,
-    system-ui,
-    sans-serif;
-  letter-spacing: 0.06em;
+  font-size: 15px;
+  font-weight: 700;
   text-anchor: middle;
   dominant-baseline: central;
   pointer-events: none;
@@ -423,37 +369,37 @@
 .pad {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 7px;
+  gap: 8px;
   width: 100%;
-  max-width: 238px;
+  max-width: 280px;
   margin-inline: auto;
 }
 .pad button {
   aspect-ratio: 1;
-  min-height: var(--fib-hit);
+  min-height: 48px;
   border: 1px solid var(--color-line);
-  border-radius: 13px;
+  border-radius: 14px;
   background: var(--color-card2);
-  color: var(--color-ink2);
+  color: var(--color-ink);
   cursor: pointer;
   display: grid;
   place-items: center;
 }
 .pad button:active {
   background: var(--color-accentbg);
-  border-color: var(--color-accentline);
-  color: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-accenttx);
 }
 .pad .blank {
   visibility: hidden;
 }
 .pad .ok {
   background: var(--color-accentbg);
-  border-color: var(--color-accentline);
+  border: 2px solid var(--color-accent);
   color: var(--color-accenttx);
   font: inherit;
-  font-size: var(--text-body);
-  line-height: var(--text-body--line-height);
+  font-size: var(--text-heading);
+  line-height: var(--text-heading--line-height);
   font-weight: 700;
 }
 
@@ -507,13 +453,6 @@
   overflow-wrap: anywhere;
 }
 
-/* rows below the wheel, in use order */
-.row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
 /* transport: three loose keys, play/pause larger and filled */
 .transport {
   display: flex;
@@ -561,26 +500,27 @@
 .navrow button {
   flex: 1;
   min-width: 0;
-  min-height: var(--fib-hit);
+  min-height: 56px;
   border: 1px solid var(--color-line);
-  border-radius: 12px;
+  border-radius: 14px;
   background: var(--color-card2);
-  color: var(--color-ink2);
+  color: var(--color-ink);
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  padding: 4px;
+  gap: 8px;
+  padding: 4px 8px;
   font: inherit;
   font-size: var(--text-small);
   line-height: var(--text-small--line-height);
   font-weight: 600;
+  overflow-wrap: anywhere;
 }
 .navrow button:active {
   background: var(--color-accentbg);
-  border-color: var(--color-accentline);
-  color: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-accenttx);
 }
 .navrow button.flash {
   opacity: 0.4;
@@ -589,17 +529,31 @@
   --mdc-icon-size: 20px;
   width: 20px;
   height: 20px;
+  flex: none;
 }
 
-/* icon key (mute) */
+/* volume and channel, close together */
+.levels {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  min-width: 0;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+/* icon key (mute, and a button or scene among the controls) */
 .key {
-  width: var(--fib-hit);
-  height: var(--fib-hit);
+  width: 56px;
+  height: 56px;
   flex: none;
   border: 1px solid var(--color-line);
-  border-radius: 12px;
+  border-radius: 14px;
   background: var(--color-card2);
-  color: var(--color-ink2);
+  color: var(--color-ink);
   cursor: pointer;
   display: grid;
   place-items: center;
@@ -607,19 +561,36 @@
 .key:active,
 .key.on {
   background: var(--color-accentbg);
-  border-color: var(--color-accentline);
-  color: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-accenttx);
+}
+.key fib-icon {
+  --mdc-icon-size: 24px;
+  width: 24px;
+  height: 24px;
 }
 .vol {
+  position: relative;
   flex: 1;
   min-width: 0;
+}
+/* the big slider: 56px, as high as the mute button beside it */
+.vol [role="slider"] {
+  height: 56px;
 }
 /* the volume player is off or offline: the word instead of a slider */
 .gone {
   flex: 1;
+  min-height: 56px;
+  display: flex;
+  align-items: center;
   font-size: var(--text-small);
   line-height: var(--text-small--line-height);
   color: var(--color-ink2);
+}
+.gone.offline {
+  font-weight: 600;
+  color: var(--color-amber);
 }
 /* names the player the volume actually drives (volume_entity) */
 .via {
@@ -629,46 +600,42 @@
   color: var(--color-ink2);
   overflow-wrap: anywhere;
 }
-/* stepper: same row shape as the slider when the device reports no level */
+/* channel: − and + at the ends of one bar */
 .steps {
-  flex: 1;
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  display: flex;
   align-items: center;
+  justify-content: space-between;
   border: 1px solid var(--color-line);
-  border-radius: 14px;
+  border-radius: 18px;
   overflow: hidden;
   background: var(--color-card2);
 }
 .steps button {
+  flex: none;
+  width: 64px;
+  height: 56px;
   border: 0;
   background: transparent;
-  color: var(--color-ink2);
+  color: var(--color-ink);
   cursor: pointer;
-  min-height: var(--fib-hit);
   display: grid;
   place-items: center;
 }
 .steps button:active {
   background: var(--color-accentbg);
-  color: var(--color-accent);
+  color: var(--color-accenttx);
+}
+.steps svg {
+  width: 24px;
+  height: 24px;
 }
 .steps .lab {
+  min-width: 0;
   font-size: var(--text-small);
   line-height: var(--text-small--line-height);
   font-weight: 600;
-  color: var(--color-ink2);
-  padding: 0 12px;
-  border-inline: 1px solid var(--color-line);
-  align-self: stretch;
-  display: grid;
-  place-items: center;
-}
-.key fib-icon,
-.steps fib-icon {
-  --mdc-icon-size: 24px;
-  width: 24px;
-  height: 24px;
+  text-align: center;
+  overflow-wrap: anywhere;
 }
 .transport fib-icon {
   --mdc-icon-size: 28px;
@@ -678,24 +645,26 @@
 
 /* volume scrub: a slider-shaped surface with no thumb position (the device
    reports no level). The ends are real buttons; the middle groove is a
-   decorative horizontal drag surface (pan-y so a vertical swipe still
-   scrolls the page). */
+   decorative horizontal drag surface. */
 .scrub {
   flex: 1;
+  min-width: 0;
+  height: 56px;
   display: flex;
   align-items: center;
-  gap: 6px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--color-track);
 }
 .scrub .edge {
   flex: none;
-  width: 44px;
-  min-height: var(--fib-hit);
+  width: 56px;
+  height: 56px;
   display: grid;
   place-items: center;
   border: 0;
-  border-radius: 11px;
   background: transparent;
-  color: var(--color-ink2);
+  color: var(--color-ink);
   cursor: pointer;
 }
 .scrub .edge fib-icon {
@@ -708,12 +677,12 @@
 }
 .scrub .edge:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 2px var(--color-accent);
+  box-shadow: inset 0 0 0 2px var(--color-accent);
 }
 .scrub .groove {
   position: relative;
   flex: 1;
-  height: var(--fib-hit);
+  height: 56px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -729,7 +698,7 @@
   right: 0;
   height: 6px;
   border-radius: 3px;
-  background: var(--color-track);
+  background: var(--color-line);
 }
 .scrub .grip {
   position: relative;
@@ -745,19 +714,22 @@
   opacity: 1;
 }
 
-/* Hover feedback — desktop's biggest gap: every control gave nothing until pressed.
-   Gated on (hover: hover) so nothing sticks after a tap on touch. */
+/* Hover feedback. Gated on (hover: hover) so nothing sticks after a tap on touch. */
 @media (hover: hover) {
   .rail button:hover:not([aria-selected="true"]),
   .navrow button:hover,
   .transport button:not(.pp):hover,
   .steps button:hover,
-  .pad button:hover,
-  .key:hover,
-  .power:hover,
+  .pad button:not(.ok):hover,
+  .key:not(.on):hover,
+  .src:not(.on):hover,
   .scrub .edge:hover {
     background: var(--color-hover);
     color: var(--color-ink);
+  }
+  .power:hover,
+  .pad .ok:hover {
+    filter: brightness(1.1);
   }
   /* Between rest and .hub:active, so press feedback still reads. */
   .wheel .hub:hover {
@@ -769,64 +741,77 @@
   }
 }
 
-/* sources: 52px tiles, five in a row, the name underneath */
+/* "Apps on Apple TV": a section of its own under the remote, three buttons in a row */
+.apps {
+  min-width: 0;
+}
+.apps-head {
+  display: flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 4px;
+  margin-bottom: 8px;
+}
+.apps h2 {
+  margin: 0;
+  font-size: var(--text-heading);
+  line-height: var(--text-heading--line-height);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
 .srcgrid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 10px 4px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
 }
 .src {
-  display: grid;
-  justify-items: center;
-  align-content: start;
-  gap: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   min-width: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--color-ink2);
+  min-height: 56px;
+  padding: 4px 6px;
+  border: 1px solid var(--color-line);
+  border-radius: 14px;
+  background: var(--color-card2);
+  color: var(--color-ink);
+  font: inherit;
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
+  font-weight: 600;
+  text-align: center;
   cursor: pointer;
 }
-.src-face {
-  width: 52px;
-  height: 52px;
-  border-radius: 14px;
-  border: 1px solid var(--color-line);
-  background: var(--color-card2);
-  display: grid;
-  place-items: center;
-  font-size: 18px;
-  font-weight: 600;
-  color: var(--color-ink2);
+.src.on {
+  background: var(--color-accentbg);
+  border-color: var(--color-accent);
+  color: var(--color-accenttx);
 }
-.src-face.img {
-  background-size: cover;
-  background-position: center;
+.src-pic {
+  flex: 1;
+  align-self: stretch;
+  min-height: 40px;
+  border-radius: 8px;
+  background: center / contain no-repeat;
 }
-.src.on .src-face {
-  border: 2px solid var(--color-accent);
+.src fib-icon {
+  --mdc-icon-size: 20px;
+  width: 20px;
+  height: 20px;
+  flex: none;
 }
 .src-nm {
-  max-width: 100%;
+  min-width: 0;
   hyphens: auto;
   overflow-wrap: anywhere;
-  font-size: var(--text-caption);
-  line-height: 15px;
-}
-.src.on .src-nm {
-  color: var(--color-ink);
-  font-weight: 600;
-}
-@media (hover: hover) {
-  .src:hover .src-face {
-    background: var(--color-hover);
-  }
 }
 
-/* companion panel (sources) — fills the second column on a wide card */
+/* the apps and the controls: under the remote, beside it on a wide card */
 .panel {
   display: grid;
-  gap: var(--fib-gap);
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
   align-content: start;
   min-width: 0;
 }

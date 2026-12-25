@@ -1,6 +1,6 @@
-/* The now-playing strip under the device rail (artwork, title, episode, "12:40 / 43:45"
- * and a progress bar; tap → the player's more-info) and the power key beside it. Pure
- * view functions over a RemoteHost. */
+/* The row under the device rail: "Television is on" with what plays under it (tap → the
+ * player's more-info) and the round power button beside it. Pure view functions over a
+ * RemoteHost. */
 import { html, nothing, type TemplateResult } from "lit";
 
 import { t } from "@shared/i18n";
@@ -22,73 +22,94 @@ function episodeLine(a: Record<string, unknown>): string {
   return parts.join(" · ");
 }
 
-function renderStrip(host: RemoteHost, hl: unknown): TemplateResult {
-  const mp = host.mp()!;
-  const np = nowPlaying(mp);
-  const a = mp.attributes as Record<string, unknown>;
-  // Apps like Netflix report no timeline at all; the strip then shows only what
-  // it has instead of a frozen 0:00.
-  const pos = np.active ? entityPosition(mp) : null;
-  const sub = episodeLine(a) || np.subtitle;
-  const title = np.active ? np.title : t(hl, "remote.nothing_playing");
-  return html`<button
-    type="button"
-    class="np"
-    aria-label=${`${title} — ${t(hl, "common.more_info")}`}
-    @click=${() => host.openMoreInfo(mp.entity_id)}
-  >
-    <span
-      class="np-art ${np.art && np.active ? "img" : ""}"
-      style=${
-        np.art && np.active ? `background-image:url("${np.art}")` : nothing
-      }
-    >
-      ${
-        np.art && np.active
-          ? nothing
-          : html`<fib-icon
-              class="h-[24px] w-[24px] [--mdc-icon-size:24px]"
-              icon=${deviceIcon(host.dev(), host.kindOf(host.dev()))}
-            ></fib-icon>`
-      }
-    </span>
-    <span class="np-txt">
-      <b>${title}</b>
-      ${sub ? html`<span class="np-sub">${sub}</span>` : nothing}
-      ${
-        pos
-          ? html`<span class="np-time"
-              >${fmtTime(pos.pos)} / ${fmtTime(pos.dur)}</span
-            >`
-          : nothing
-      }
-    </span>
-    ${
-      pos
-        ? html`<span class="np-bar" aria-hidden="true"
-            ><span style="width:${(pos.pos / pos.dur) * 100}%"></span
-          ></span>`
-        : nothing
-    }
-  </button>`;
-}
+const STATE_WORD: Record<string, string> = {
+  playing: "remote.playing",
+  paused: "remote.paused",
+};
 
 /**
- * The strip (when the device has a media player) and the power key (when it has a
- * remote entity). Devices without a d-pad show the large hero instead, so the
- * strip is left out there to avoid saying the same thing twice.
+ * The state of the device in words, what plays (when the device has a media player)
+ * and the power key (when it has a remote entity). A device without a d-pad shows the
+ * large hero, so the title is left out here to avoid saying the same thing twice.
  */
-export function renderNowPlaying(
+export function renderStatus(
   host: RemoteHost,
   hl: unknown,
   heroShown: boolean,
-): TemplateResult | string {
+): TemplateResult {
   const d = host.dev();
-  const strip = host.mp() && !heroShown;
-  if (!strip && !d.entity) return "";
+  const mp = host.mp();
+  const name = d.name || t(hl, "remote.default_name");
   const on = isDeviceOn(host.hass, d);
-  return html`<div class="nprow">
-    ${strip ? renderStrip(host, hl) : html`<span class="np-fill"></span>`}
+  const offline = host.unavail();
+  const strip = !!mp && !heroShown;
+  const np = nowPlaying(mp);
+  const art = strip && np.active ? np.art : null;
+  // Apps like Netflix report no timeline at all; the row then shows only what it has
+  // instead of a frozen 0:00.
+  const pos = strip && np.active ? entityPosition(mp) : null;
+  const word = mp && STATE_WORD[mp.state] ? t(hl, STATE_WORD[mp.state]) : "";
+  const first = offline
+    ? name
+    : t(hl, on ? "remote.is_on" : "remote.is_off", { name });
+  let title = "";
+  if (strip && np.active) title = np.title;
+  else if (strip && on) title = t(hl, "remote.nothing_playing");
+  const sub = strip ? episodeLine(mp.attributes) || np.subtitle : "";
+  const inner = html`<span
+      class="st-sq ${art ? "img" : ""}"
+      style=${art ? `background-image:url("${art}")` : nothing}
+    >
+      ${
+        art
+          ? nothing
+          : html`<fib-icon
+              class="h-[24px] w-[24px] [--mdc-icon-size:24px]"
+              icon=${deviceIcon(d, host.kindOf(d))}
+            ></fib-icon>`
+      }
+    </span>
+    <span class="st-txt">
+      <b>${first}</b>
+      ${
+        offline
+          ? html`<span class="st-sub offline">${t(hl, "common.offline")}</span>`
+          : html`${title ? html`<span class="st-sub">${title}</span>` : nothing}
+            ${
+              word || sub || pos
+                ? html`<span class="st-sub st-time"
+                    >${[
+                      word,
+                      sub,
+                      pos ? `${fmtTime(pos.pos)} / ${fmtTime(pos.dur)}` : "",
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}</span
+                  >`
+                : nothing
+            }
+            ${
+              pos
+                ? html`<span class="st-bar" aria-hidden="true"
+                    ><span style="width:${(pos.pos / pos.dur) * 100}%"></span
+                  ></span>`
+                : nothing
+            }`
+      }
+    </span>`;
+  return html`<div class="status">
+    ${
+      strip
+        ? html`<button
+            type="button"
+            class="st"
+            aria-label=${`${first}${title ? `, ${title}` : ""} — ${t(hl, "common.more_info")}`}
+            @click=${() => host.openMoreInfo(mp.entity_id)}
+          >
+            ${inner}
+          </button>`
+        : html`<div class="st">${inner}</div>`
+    }
     ${
       d.entity
         ? html`<button
@@ -98,10 +119,7 @@ export function renderNowPlaying(
             aria-pressed=${on ? "true" : "false"}
             @click=${() => host.power()}
           >
-            <fib-icon
-              class="h-[28px] w-[28px] [--mdc-icon-size:28px]"
-              icon="solar:power-bold-duotone"
-            ></fib-icon>
+            <fib-icon icon="solar:power-bold-duotone"></fib-icon>
           </button>`
         : nothing
     }

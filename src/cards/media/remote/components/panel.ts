@@ -1,8 +1,9 @@
-/* The side panel: source chips (media_player.select_source) and the optional `controls:`
- * list (select/light/number/toggle/button/scene). Pure view functions over a RemoteHost. */
+/* Beside or under the remote: the apps (media_player.select_source) and the optional
+ * `controls:` list (select/light/number/toggle/button/scene). Pure view functions over a
+ * RemoteHost. */
 import { html, nothing, type TemplateResult } from "lit";
 
-import { line } from "@/foundation/row";
+import { arrowTo, line } from "@/foundation/row";
 import { slider } from "@/foundation/slider";
 import { onOff } from "@/foundation/switch";
 import { t } from "@shared/i18n";
@@ -17,9 +18,10 @@ import { MF_SELECT_SOURCE } from "../const";
 import type { RemoteHost } from "../host";
 import type { ChipItem } from "../../source-chips";
 
-const SOURCE_TILES = 9; // 10 with the "Alle N" tile
+const SOURCE_TILES = 9; // 10 with the "All N" button
 
-function sourceTile(
+// A picture says which app it is; without one the name does, after its icon.
+function sourceButton(
   item: ChipItem,
   active: boolean,
   onClick: () => void,
@@ -27,36 +29,30 @@ function sourceTile(
   let face: TemplateResult;
   if (item.picture)
     face = html`<span
-      class="src-face img"
-      aria-hidden="true"
+      class="src-pic"
       style=${`background-image:url("${item.picture}")`}
     ></span>`;
-  else if (item.icon)
-    face = html`<span class="src-face" aria-hidden="true"
-      ><fib-icon
-        class="h-[24px] w-[24px] [--mdc-icon-size:24px]"
-        icon=${item.icon}
-      ></fib-icon
-    ></span>`;
   else
-    face = html`<span class="src-face letter" aria-hidden="true"
-      >${(item.name || "?").trim().charAt(0).toUpperCase()}</span
-    >`;
+    face = html`${
+        item.icon ? html`<fib-icon icon=${item.icon}></fib-icon>` : nothing
+      }<span class="src-nm">${item.name}</span>`;
   return html`<button
     type="button"
     class="src ${active ? "on" : ""}"
+    aria-label=${item.picture ? item.name : nothing}
     aria-pressed=${active ? "true" : "false"}
     title=${item.name}
     @click=${onClick}
   >
-    ${face}<span class="src-nm">${item.name}</span>
+    ${face}
   </button>`;
 }
 
-// Source tiles — gated on SELECT_SOURCE so a player that lists sources it can't
-// actually switch doesn't render dead controls. Collapsed: the favourites (or the
-// first nine) plus an "Alle N" tile that opens the rest.
-/** The source tile grid; nothing unless the player advertises SELECT_SOURCE with sources. */
+// Gated on SELECT_SOURCE so a player that lists sources it can't actually switch
+// doesn't render dead controls. Collapsed: the favourites (or the first nine) plus an
+// "All N" button that opens the rest.
+/** "Apps on Apple TV": the sources as buttons, three in a row; nothing unless the
+ *  player advertises SELECT_SOURCE with sources. */
 export function renderSources(
   host: RemoteHost,
   hl: unknown,
@@ -73,45 +69,40 @@ export function renderSources(
   const open = host.srcOpen;
   const shown = open ? all : short;
   const more = all.length > short.length;
-  return html`<div
-    class="srcgrid"
-    role="group"
-    aria-label=${t(hl, "remote.sources")}
-  >
-    ${shown.map((s) =>
-      sourceTile(s, (s.source || s.name) === current, () =>
-        host.mpDo("select_source", { source: s.source || s.name }),
-      ),
-    )}
-    ${
-      more
-        ? html`<button
-            type="button"
-            class="src"
-            aria-expanded=${open ? "true" : "false"}
-            @click=${() => host.toggleSrc()}
-          >
-            <span class="src-face letter" aria-hidden="true"
-              ><fib-icon
-                class="h-[24px] w-[24px] [--mdc-icon-size:24px]"
-                icon=${
-                  open
-                    ? "solar:alt-arrow-up-bold-duotone"
-                    : "solar:widget-bold-duotone"
-                }
-              ></fib-icon
-            ></span>
-            <span class="src-nm"
-              >${
-                open
-                  ? t(hl, "remote.fewer")
-                  : t(hl, "common.show_all", { n: all.length })
-              }</span
+  return html`<section class="apps" aria-labelledby="fibapps">
+    <div class="apps-head">
+      <h2 id="fibapps">
+        ${t(hl, "remote.apps_on", {
+          name: host.dev().name || t(hl, "remote.default_name"),
+        })}
+      </h2>
+    </div>
+    <div class="srcgrid">
+      ${shown.map((s) =>
+        sourceButton(s, (s.source || s.name) === current, () =>
+          host.mpDo("select_source", { source: s.source || s.name }),
+        ),
+      )}
+      ${
+        more
+          ? html`<button
+              type="button"
+              class="src"
+              aria-expanded=${open ? "true" : "false"}
+              @click=${() => host.toggleSrc()}
             >
-          </button>`
-        : nothing
-    }
-  </div>`;
+              <span class="src-nm"
+                >${
+                  open
+                    ? t(hl, "remote.fewer")
+                    : t(hl, "common.show_all", { n: all.length })
+                }</span
+              >${arrowTo(open ? "up" : "down")}
+            </button>`
+          : nothing
+      }
+    </div>
+  </section>`;
 }
 
 // A select/input_select as a chip row (picture-style presets etc.), collapsing to
