@@ -29,7 +29,7 @@ const supportsAdopt =
 // pointercancel a slightly-vertical drag for scrolling again).
 const BASE_CSS = `:host{--fib-hit:44px;--fib-gap:11px;--fib-gap-lg:13px;-webkit-tap-highlight-color:transparent}
 :focus-visible{outline:2px solid var(--color-accent,#74B98A);outline-offset:2px}
-@media (prefers-reduced-motion:reduce){*,::before,::after{transition-duration:.01ms !important;animation-duration:.01ms !important}}
+@media (prefers-reduced-motion:reduce){*,::before,::after{transition:none !important;animation:none !important}}
 button,[role="button"],[role="tab"],[role="switch"],[role="slider"]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 button,[role="button"],[role="tab"],[role="switch"]{touch-action:manipulation}
 .fib-hit{position:relative}
