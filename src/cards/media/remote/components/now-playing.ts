@@ -3,6 +3,7 @@
  * RemoteHost. */
 import { html, nothing, type TemplateResult } from "lit";
 
+import { glyph } from "@/foundation/glyph";
 import { t } from "@shared/i18n";
 import { entityPosition, fmtTime } from "@shared/time";
 
@@ -128,7 +129,7 @@ export function renderStatus(
             aria-pressed=${on ? "true" : "false"}
             @click=${() => host.power()}
           >
-            <fib-icon icon="solar:power-bold-duotone"></fib-icon>
+            ${glyph("power", 26)}
           </button>`
         : nothing
     }

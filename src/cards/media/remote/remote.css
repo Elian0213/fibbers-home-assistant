@@ -299,11 +299,6 @@ button.st {
 .power.flash {
   opacity: 0.4;
 }
-.power fib-icon {
-  --mdc-icon-size: 26px;
-  width: 26px;
-  height: 26px;
-}
 
 /* the wheel: one disc, four sectors on it that only show when pressed, and a hub */
 .wheel {
