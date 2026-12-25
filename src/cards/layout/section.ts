@@ -47,6 +47,15 @@ export class FibbersSection extends LitElement implements LovelaceCard {
       :host {
         display: block;
       }
+      /* Under another card in its section: as far from it as a new section is. */
+      :host([follows]) {
+        padding-top: calc(
+          var(--ha-view-sections-row-gap, 24px) - var(
+              --ha-section-grid-row-gap,
+              8px
+            )
+        );
+      }
     `,
   ];
 
@@ -63,6 +72,25 @@ export class FibbersSection extends LitElement implements LovelaceCard {
       throw new Error("fibbers-section: `label` is required");
     }
     this.config = config;
+  }
+
+  // In a sections view the card sits in a cell of its section. The title of a page doesn't count
+  // as a card above it.
+  updated(): void {
+    const page = this.config?.variant === "page";
+    const cell = this.closest(".card") ?? this;
+    const before = cell.previousElementSibling;
+    const inSection =
+      cell !== this || !!this.parentElement?.classList.contains("section");
+    this.toggleAttribute("page", page);
+    this.toggleAttribute(
+      "follows",
+      !page &&
+        inSection &&
+        !!before &&
+        !before.matches("[page]") &&
+        !before.querySelector("fibbers-section[page]"),
+    );
   }
 
   private _page(): TemplateResult {
