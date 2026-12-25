@@ -19,6 +19,7 @@ import "./cards/inputs/scene";
 import "./cards/sensors/stat";
 import "./cards/sensors/graph";
 import "./cards/sensors/entities";
+import "./cards/sensors/rows";
 import "./cards/sensors/presence";
 import "./cards/sensors/backup";
 import "./cards/sensors/weather";

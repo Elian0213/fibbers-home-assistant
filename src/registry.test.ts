@@ -45,6 +45,7 @@ describe("card registry", () => {
       "stat",
       "graph",
       "entities",
+      "rows",
       "presence",
       "backup",
       "weather",
