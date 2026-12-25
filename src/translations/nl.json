@@ -12,7 +12,8 @@
     "hours_ago": "{n} uur geleden",
     "days_ago": "{count} dagen geleden",
     "days_ago_one": "1 dag geleden",
-    "undo": "Ongedaan"
+    "undo": "Ongedaan",
+    "show_more": "Toon nog {n}"
   },
   "room": {
     "off": "Uit",
@@ -21,7 +22,16 @@
     "offline_since": "Offline · sinds {time}",
     "power_on": "{name}: alles aan",
     "power_off": "{name}: alles uit",
-    "brightness": "Gemiddelde helderheid"
+    "brightness": "Gemiddelde helderheid",
+    "on_count": "{count} lampen aan, {pct}%",
+    "on_count_one": "1 lamp aan, {pct}%",
+    "on_plain": "{count} lampen aan",
+    "on_plain_one": "1 lamp aan",
+    "lamps_on": "{on} van {total} lampen aan",
+    "lamps": "Lampen",
+    "scenes": "Scènes",
+    "all_off": "Alles uit",
+    "no_lamps": "Hier zijn geen lampen"
   },
   "light_row": {
     "on": "Aan",
@@ -89,7 +99,16 @@
     "hour_up": "Uur omhoog",
     "hour_down": "Uur omlaag",
     "minute_up": "Minuut omhoog",
-    "minute_down": "Minuut omlaag"
+    "minute_down": "Minuut omlaag",
+    "on": "Aan",
+    "every_day": "elke dag",
+    "off_days": "Uit, {when}",
+    "line_on": "Aan. De volgende is {when}, {time}",
+    "line_off": "Uit. De volgende zou {when} zijn, {time}",
+    "light": "Licht",
+    "light_line": "Langzaam lichter vanaf {time}",
+    "radio": "Radio",
+    "all_settings": "Alle instellingen van de wekker"
   },
   "greeting": {
     "morning": "Goedemorgen",
@@ -99,7 +118,9 @@
     "lights_on": "{on} van {total} lampen aan",
     "offline_count": "{n} offline",
     "someone_home": "{names} thuis",
-    "nobody_home": "Niemand thuis"
+    "nobody_home": "Niemand thuis",
+    "at_home": "{names} zijn thuis",
+    "at_home_one": "{names} is thuis"
   },
   "backup": {
     "default_name": "Back-up",
@@ -117,7 +138,33 @@
     "updates": "Updates",
     "updates_available": "{n} updates beschikbaar",
     "updates_available_one": "1 update beschikbaar",
-    "backup": "Back-up"
+    "backup": "Back-up",
+    "need": "{n} dingen hebben aandacht nodig",
+    "need_one": "1 ding heeft aandacht nodig",
+    "kind": {
+      "battery": "batterij",
+      "lamp": "lamp",
+      "updates": "updates",
+      "backup": "back-up"
+    },
+    "battery_left": "{name}, nog {n}%",
+    "battery_help": "Er moet een nieuwe batterij in.",
+    "is_offline": "{name} is offline",
+    "offline_help": "Staat hij uit bij de schakelaar?",
+    "looking": "Bezig…",
+    "still_offline": "Nog steeds offline. Staat hij uit bij de schakelaar?",
+    "no_answer": "Home Assistant gaf geen antwoord.",
+    "is_back": "{name} doet het weer",
+    "updates_ready": "{n} updates staan klaar",
+    "updates_ready_one": "1 update staat klaar",
+    "updates_only": "{name}. Maak eerst een back-up.",
+    "updates_more": "{name} en nog {n}. Maak eerst een back-up.",
+    "backup_old": "De laatste back-up is {n} uur oud",
+    "backup_old_one": "De laatste back-up is 1 uur oud",
+    "backup_help": "Maak een nieuwe.",
+    "open_device": "Open het apparaat",
+    "see_updates": "Bekijk de updates",
+    "see_backups": "Bekijk de back-ups"
   },
   "climate": {
     "default_name": "Thermostaat",
@@ -188,11 +235,16 @@
     "volume_up": "Volume omhoog",
     "channel_down": "Vorige zender",
     "channel_up": "Volgende zender",
-    "dpad": "Richtingstoetsen"
+    "dpad": "Richtingstoetsen",
+    "is_on": "{name} staat aan",
+    "is_off": "{name} staat uit",
+    "channel": "Zender",
+    "apps_on": "Apps op {name}"
   },
   "scene": {
     "show_less": "Minder",
-    "show_all": "Alle {n} scènes"
+    "show_all": "Alle {n} scènes",
+    "all": "Alle {n} sferen"
   },
   "scheduler": {
     "default_name": "Wekker",
@@ -231,13 +283,31 @@
       "windy": "Winderig",
       "windy-variant": "Winderig",
       "exceptional": "Extreem"
-    }
+    },
+    "now": "nu",
+    "until": "{condition} tot {time}",
+    "dry": "Droog",
+    "dry_today": "Vandaag droog",
+    "feels": "Voelt als {value}",
+    "dry_after": "droog na {time}",
+    "from": "{condition} vanaf {time}",
+    "next_hours": "Komende uren",
+    "chance_of_rain": "kans op regen",
+    "more": "Meer",
+    "sun_up": "Zon op",
+    "sun_down": "Zon onder",
+    "no_forecast": "Nog geen verwachting",
+    "failed": "De verwachting kon niet worden geladen"
   },
   "media": {
     "idle": "Niets aan het spelen",
     "speakers": "Luidsprekers",
     "seek": "Zoeken",
-    "volume": "Volume"
+    "volume": "Volume",
+    "volume_at": "volume {n}%",
+    "playing": "speelt",
+    "paused": "gepauzeerd",
+    "off": "Uit"
   },
   "graph": {
     "no_history": "Geen historie"
@@ -447,7 +517,16 @@
       "plan": "Volgens het plan",
       "six_months": "Gespaard per salaris, laatste zes maanden",
       "old_pace": "In dat tempo is het doel op {date} gehaald.",
-      "no_goal": "Er is nog geen spaardoel ingesteld."
+      "no_goal": "Er is nog geen spaardoel ingesteld.",
+      "for": "{amount} voor {name}",
+      "by": "{amount} op {date}",
+      "to_go": "Nog te gaan",
+      "this_period": "Deze periode",
+      "next": "Wat er nog komt",
+      "next_payday": "Volgende betaaldag",
+      "then_savings": "Daarna naar sparen",
+      "then_savings_sub": "Na jullie vaste lasten en daggeld",
+      "open_plan": "Open het plan"
     },
     "flow": {
       "title": "Tot en met {date}",
@@ -922,5 +1001,48 @@
       "more": "Meer tonen",
       "older": "Oudere betalingen"
     }
+  },
+  "automation": {
+    "title": "Automatiseringen",
+    "count": "{count} automatiseringen",
+    "count_one": "1 automatisering",
+    "off_count": "{count} staan uit",
+    "off_count_one": "1 staat uit",
+    "off": "Uit",
+    "on": "Aan",
+    "other": "Overig",
+    "last_ran": "Laatst uitgevoerd {when}",
+    "never": "Nog nooit uitgevoerd",
+    "none": "Geen automatiseringen",
+    "failed": "De automatiseringen konden niet worden geladen."
+  },
+  "select": {
+    "playing": "speelt nu",
+    "stations": "{count} zenders",
+    "stations_one": "1 zender",
+    "none": "Geen zenders"
+  },
+  "sensor": {
+    "last_night": "{value} vannacht",
+    "ago_24h": "24 uur geleden",
+    "now": "nu",
+    "axis_now": "Nu",
+    "h24": "24 uur",
+    "d7": "7 dagen",
+    "d30": "30 dagen",
+    "lowest": "Laagste",
+    "usual": "Normaal",
+    "highest": "Hoogste",
+    "same_device": "Van deze sensor",
+    "no_history": "Nog geen geschiedenis",
+    "failed": "De geschiedenis kon niet worden geladen",
+    "between": "{name}, {range}: tussen {low} en {high}"
+  },
+  "motion": {
+    "today": "Vandaag",
+    "times": "{n} keer",
+    "times_one": "1 keer",
+    "last_times": "Laatste keren",
+    "none": "Vandaag geen beweging"
   }
 }

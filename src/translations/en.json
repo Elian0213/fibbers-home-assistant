@@ -12,7 +12,8 @@
     "hours_ago": "{n} hr ago",
     "days_ago": "{count} d ago",
     "days_ago_one": "1 d ago",
-    "undo": "Undo"
+    "undo": "Undo",
+    "show_more": "Show {n} more"
   },
   "room": {
     "off": "Off",
@@ -21,7 +22,16 @@
     "offline_since": "Offline · since {time}",
     "power_on": "{name}: all on",
     "power_off": "{name}: all off",
-    "brightness": "Average brightness"
+    "brightness": "Average brightness",
+    "on_count": "{count} lights on, {pct}%",
+    "on_count_one": "1 light on, {pct}%",
+    "on_plain": "{count} lights on",
+    "on_plain_one": "1 light on",
+    "lamps_on": "{on} of {total} lamps on",
+    "lamps": "Lamps",
+    "scenes": "Scenes",
+    "all_off": "Turn all off",
+    "no_lamps": "No lamps here"
   },
   "light_row": {
     "on": "On",
@@ -89,7 +99,16 @@
     "hour_up": "Hour up",
     "hour_down": "Hour down",
     "minute_up": "Minute up",
-    "minute_down": "Minute down"
+    "minute_down": "Minute down",
+    "on": "On",
+    "every_day": "every day",
+    "off_days": "Off, {when}",
+    "line_on": "On. The next one is {when}, {time}",
+    "line_off": "Off. The next one would be {when}, {time}",
+    "light": "Light",
+    "light_line": "Slowly brighter from {time}",
+    "radio": "Radio",
+    "all_settings": "All alarm settings"
   },
   "greeting": {
     "morning": "Good morning",
@@ -99,7 +118,9 @@
     "lights_on": "{on} of {total} lights on",
     "offline_count": "{n} offline",
     "someone_home": "{names} home",
-    "nobody_home": "Nobody home"
+    "nobody_home": "Nobody home",
+    "at_home": "{names} are home",
+    "at_home_one": "{names} is home"
   },
   "backup": {
     "default_name": "Backup",
@@ -117,7 +138,33 @@
     "updates": "Updates",
     "updates_available": "{n} updates available",
     "updates_available_one": "1 update available",
-    "backup": "Backup"
+    "backup": "Backup",
+    "need": "{n} things need you",
+    "need_one": "1 thing needs you",
+    "kind": {
+      "battery": "battery",
+      "lamp": "lamp",
+      "updates": "updates",
+      "backup": "backup"
+    },
+    "battery_left": "{name}, {n}% left",
+    "battery_help": "It needs a new battery.",
+    "is_offline": "{name} is offline",
+    "offline_help": "Is it switched off at the wall?",
+    "looking": "Looking…",
+    "still_offline": "Still offline. Is it switched off at the wall?",
+    "no_answer": "Home Assistant didn't answer.",
+    "is_back": "{name} is back",
+    "updates_ready": "{n} updates are ready",
+    "updates_ready_one": "1 update is ready",
+    "updates_only": "{name}. Make a backup first.",
+    "updates_more": "{name} and {n} more. Make a backup first.",
+    "backup_old": "The last backup is {n} hours old",
+    "backup_old_one": "The last backup is 1 hour old",
+    "backup_help": "Make a new one.",
+    "open_device": "Open the device",
+    "see_updates": "See updates",
+    "see_backups": "See backups"
   },
   "climate": {
     "default_name": "Thermostat",
@@ -188,11 +235,16 @@
     "volume_up": "Volume up",
     "channel_down": "Channel down",
     "channel_up": "Channel up",
-    "dpad": "D-pad"
+    "dpad": "D-pad",
+    "is_on": "{name} is on",
+    "is_off": "{name} is off",
+    "channel": "Channel",
+    "apps_on": "Apps on {name}"
   },
   "scene": {
     "show_less": "Less",
-    "show_all": "All {n} scenes"
+    "show_all": "All {n} scenes",
+    "all": "All {n} moods"
   },
   "scheduler": {
     "default_name": "Alarm",
@@ -231,13 +283,31 @@
       "windy": "Windy",
       "windy-variant": "Windy",
       "exceptional": "Extreme"
-    }
+    },
+    "now": "now",
+    "until": "{condition} until {time}",
+    "dry": "Dry",
+    "dry_today": "Dry today",
+    "feels": "Feels like {value}",
+    "dry_after": "dry after {time}",
+    "from": "{condition} from {time}",
+    "next_hours": "Next hours",
+    "chance_of_rain": "chance of rain",
+    "more": "More",
+    "sun_up": "Sunrise",
+    "sun_down": "Sunset",
+    "no_forecast": "No forecast yet",
+    "failed": "Couldn't load the forecast"
   },
   "media": {
     "idle": "Nothing playing",
     "speakers": "Speakers",
     "seek": "Seek",
-    "volume": "Volume"
+    "volume": "Volume",
+    "volume_at": "volume {n}%",
+    "playing": "playing",
+    "paused": "paused",
+    "off": "Off"
   },
   "graph": {
     "no_history": "No history"
@@ -447,7 +517,16 @@
       "plan": "Keeping to the plan",
       "six_months": "Saved per payday, last six months",
       "old_pace": "At that pace the goal is reached on {date}.",
-      "no_goal": "No savings goal is set yet."
+      "no_goal": "No savings goal is set yet.",
+      "for": "{amount} for {name}",
+      "by": "{amount} by {date}",
+      "to_go": "To go",
+      "this_period": "This period",
+      "next": "What comes next",
+      "next_payday": "Next payday",
+      "then_savings": "Then to savings",
+      "then_savings_sub": "After your bills and daily money",
+      "open_plan": "Open the plan"
     },
     "flow": {
       "title": "Until {date}",
@@ -922,5 +1001,48 @@
       "more": "Show more",
       "older": "Older payments"
     }
+  },
+  "automation": {
+    "title": "Automations",
+    "count": "{count} automations",
+    "count_one": "1 automation",
+    "off_count": "{count} are off",
+    "off_count_one": "1 is off",
+    "off": "Off",
+    "on": "On",
+    "other": "Other",
+    "last_ran": "Last ran {when}",
+    "never": "Never ran",
+    "none": "No automations",
+    "failed": "Couldn't load the automations."
+  },
+  "select": {
+    "playing": "playing",
+    "stations": "{count} stations",
+    "stations_one": "1 station",
+    "none": "No stations"
+  },
+  "sensor": {
+    "last_night": "{value} last night",
+    "ago_24h": "24 hours ago",
+    "now": "now",
+    "axis_now": "Now",
+    "h24": "24 hours",
+    "d7": "7 days",
+    "d30": "30 days",
+    "lowest": "Lowest",
+    "usual": "Usual",
+    "highest": "Highest",
+    "same_device": "From this sensor",
+    "no_history": "No history yet",
+    "failed": "Couldn't load the history",
+    "between": "{name}, {range}: between {low} and {high}"
+  },
+  "motion": {
+    "today": "Today",
+    "times": "{n} times",
+    "times_one": "1 time",
+    "last_times": "Last times",
+    "none": "No motion today"
   }
 }
