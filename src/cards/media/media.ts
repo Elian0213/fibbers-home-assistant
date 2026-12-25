@@ -1,6 +1,6 @@
 /* `media_player`: now-playing with a drift-corrected seek bar, transport, volume, source
  * chips, optional speaker `group:` (join/unjoin) and `favourites:` (play_media).
- * `compact: true` is the tight now-playing row. */
+ * `compact: true` is one row: what plays, where, and a button to play or pause. */
 import { entityPosition, fmtTime, type Position } from "@shared/time";
 import { LitElement, html, css, type TemplateResult } from "lit";
 import { property, state } from "lit/decorators.js";
@@ -9,7 +9,9 @@ import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { chip, chipRow } from "@/foundation/chip";
 import { line, tile } from "@/foundation/row";
+import { glyph } from "@/foundation/glyph";
 import { SlideBar, type SliderBar, slider } from "@/foundation/slider";
+import { missing } from "@/foundation/states";
 import { type } from "@/foundation/type";
 import { t } from "@shared/i18n";
 import { twSheet } from "@shared/tw";
@@ -42,6 +44,12 @@ import type { ChipItem } from "./source-chips";
 const VIDEO_TYPES = ["tvshow", "movie", "video", "channel", "episode"];
 const VIDEO_APPS =
   /netflix|youtube|plex|kodi|disney|hbo|prime|twitch|jellyfin/i;
+
+const OFF_STATES = ["off", "standby"];
+
+/** The first letter as a capital, for a text that starts a line. */
+const capital = (text: string): string =>
+  text.charAt(0).toLocaleUpperCase() + text.slice(1);
 
 // "on" (a TV powered on but playing nothing) and "unknown" (integration reload,
 // pre-first-poll) both mean "nothing to show" — not "playing".
@@ -295,7 +303,7 @@ export class FibbersMedia extends LitElement implements LovelaceCard {
   }
 
   // Fallback tile icon (when there's no artwork): video for TV apps/content, else
-  // a music note — so a TV playing Netflix doesn't show a music note.
+  // sound — so a TV playing Netflix doesn't show the icon of music.
   private _contentIcon(): string {
     const a = this._st()?.attributes ?? {};
     if (
@@ -303,7 +311,7 @@ export class FibbersMedia extends LitElement implements LovelaceCard {
       VIDEO_APPS.test(a.app_name || "")
     )
       return "solar:tv-bold-duotone";
-    return "solar:music-note-bold-duotone";
+    return "solar:soundwave-bold-duotone";
   }
 
   // The full source list: explicit `sources`, or `auto` from source_list.
@@ -373,9 +381,9 @@ export class FibbersMedia extends LitElement implements LovelaceCard {
   }
 
   private _transportBtn(
-    icon: string,
+    shape: "play" | "pause" | "previous" | "next",
     service: string,
-    opts: { size?: keyof typeof SIZES; accent?: boolean } = {},
+    opts: { size?: keyof typeof SIZES; filled?: boolean } = {},
   ): TemplateResult {
     const LABELS: Record<string, string> = {
       media_previous_track: "Previous track",
@@ -388,14 +396,11 @@ export class FibbersMedia extends LitElement implements LovelaceCard {
       class=${cx(
         "flex flex-none cursor-pointer items-center justify-center rounded-full transition-transform hover:brightness-110 active:scale-90",
         SIZES[opts.size || "side"],
-        opts.accent ? "bg-accentbg text-accent" : "bg-card2 text-ink",
+        opts.filled ? "bg-accent text-bg" : "bg-card2 text-ink",
       )}
       @click=${() => this._do(service)}
     >
-      <fib-icon
-        class="h-[28px] w-[28px] [--mdc-icon-size:28px]"
-        icon=${icon}
-      ></fib-icon>
+      ${glyph(shape, opts.size === "play" ? 26 : 22)}
     </button>`;
   }
 
@@ -460,8 +465,10 @@ export class FibbersMedia extends LitElement implements LovelaceCard {
     const art = a.entity_picture; // media_image_url is a Python property, never a state attr
     return html`<div
       class=${cx(
-        "flex flex-none items-center justify-center overflow-hidden rounded-[14px] bg-card2 bg-cover bg-center @max-[240px]:hidden",
-        compact ? "h-[44px] w-[44px]" : "h-[56px] w-[56px]",
+        "flex flex-none items-center justify-center overflow-hidden bg-cover bg-center @max-[240px]:hidden",
+        compact
+          ? "h-[44px] w-[44px] rounded-[14px] bg-card2 text-ink2"
+          : "h-[88px] w-[88px] rounded-[16px] bg-bluebg text-blueink",
       )}
       style=${art ? `background-image:${cssUrl(art)}` : ""}
     >
@@ -469,54 +476,69 @@ export class FibbersMedia extends LitElement implements LovelaceCard {
         art
           ? ""
           : html`<fib-icon
-              class="h-[24px] w-[24px] text-ink2 [--mdc-icon-size:24px]"
+              class=${
+                compact
+                  ? "h-[24px] w-[24px] [--mdc-icon-size:24px]"
+                  : "h-[40px] w-[40px] [--mdc-icon-size:40px]"
+              }
               icon=${this._contentIcon()}
             ></fib-icon>`
       }
     </div>`;
   }
 
-  // The tight `compact: true` row: art, title/artist, play/pause + next.
-  private _renderCompact(title: unknown, artist: unknown): TemplateResult {
-    const playIcon = this._playing()
-      ? "solar:pause-bold-duotone"
-      : "solar:play-bold-duotone";
-    const canPlay = this._supports(MF.PLAY) || this._supports(MF.PAUSE);
-    const canNext = this._supports(MF.NEXT);
+  // What plays is the title while it plays; otherwise the name, with what it does under it.
+  private _compactTexts(st: HassEntity): { title: string; second: string } {
+    const hl = this.hass;
+    const a = st.attributes;
+    const name = this.config.name || a.friendly_name || this.config.entity;
+    const what = this._idle()
+      ? ""
+      : a.media_title || a.app_name || a.source || "";
+    const said = (...parts: string[]): string =>
+      capital(parts.filter(Boolean).join(", "));
+    if (st.state === "playing") {
+      const volume =
+        this._supports(MF.VOLUME_SET) && a.volume_level != null
+          ? t(hl, "media.volume_at", { n: Math.round(a.volume_level * 100) })
+          : "";
+      return what
+        ? { title: what, second: said(name, volume) }
+        : { title: name, second: said(volume || t(hl, "media.playing")) };
+    }
+    if (st.state === "paused")
+      return { title: name, second: said(what, t(hl, "media.paused")) };
+    return {
+      title: name,
+      second: t(hl, OFF_STATES.includes(st.state) ? "media.off" : "media.idle"),
+    };
+  }
+
+  // The `compact: true` row: art, two lines, and one button to play or pause.
+  private _renderCompact(st: HassEntity): TemplateResult {
+    const { title, second } = this._compactTexts(st);
+    const playing = this._playing();
     return tile(
-      html`${this._renderArt(true)}
-        <div class="min-w-[90px] flex-1">
-          <div class="${type.name} text-ink [overflow-wrap:anywhere]">
+      html`<div class="flex min-h-[68px] items-center gap-3 py-2">
+        ${this._renderArt(true)}
+        <div class="min-w-0 flex-1">
+          <div
+            class="${type.name} text-ink hyphens-auto [overflow-wrap:anywhere]"
+          >
             ${title}
           </div>
-          ${this._renderArtist(artist)}
+          ${this._renderArtist(second)}
         </div>
         ${
-          canPlay || canNext
-            ? html`<div class="flex flex-none gap-2">
-                ${
-                  canPlay
-                    ? this._transportBtn(playIcon, "media_play_pause", {
-                        size: "row",
-                        accent: true,
-                      })
-                    : ""
-                }
-                ${
-                  canNext
-                    ? this._transportBtn(
-                        "solar:skip-next-bold-duotone",
-                        "media_next_track",
-                        { size: "row" },
-                      )
-                    : ""
-                }
-              </div>`
+          this._supports(MF.PLAY) || this._supports(MF.PAUSE)
+            ? this._transportBtn(
+                playing ? "pause" : "play",
+                "media_play_pause",
+                { size: "row", filled: playing },
+              )
             : ""
-        }`,
-      {
-        cls: "flex min-h-[68px] flex-wrap items-center gap-x-3 gap-y-2 pb-2 pt-2",
-      },
+        }
+      </div>`,
     );
   }
 
@@ -529,21 +551,13 @@ export class FibbersMedia extends LitElement implements LovelaceCard {
 
   private _renderNowPlaying(title: unknown, artist: unknown): TemplateResult {
     const { name } = this.config;
-    return html`<div class="flex items-center gap-3">
+    return html`<div class="flex items-center gap-4">
       ${this._renderArt(false)}
       <div class="min-w-0 flex-1">
-        ${
-          name
-            ? html`<h2
-                class="${type.heading} text-ink [overflow-wrap:anywhere]"
-              >
-                ${name}
-              </h2>`
-            : ""
-        }
-        <div class="${type.name} text-ink [overflow-wrap:anywhere]">
+        ${name ? this._renderArtist(name) : ""}
+        <h2 class="${type.title} m-0 text-ink [overflow-wrap:anywhere]">
           ${title}
-        </div>
+        </h2>
         ${this._renderArtist(artist)}
       </div>
     </div>`;
@@ -554,36 +568,20 @@ export class FibbersMedia extends LitElement implements LovelaceCard {
     const canPrev = this._supports(MF.PREV);
     const canNext = this._supports(MF.NEXT);
     if (!canPrev && !canPlay && !canNext) return "";
-    const playIcon = this._playing()
-      ? "solar:pause-bold-duotone"
-      : "solar:play-bold-duotone";
+    const playIcon = this._playing() ? "pause" : "play";
     return html`<div
-      class="flex items-center justify-center gap-4 @max-[240px]:gap-0.5"
+      class="flex items-center justify-center gap-[20px] @max-[240px]:gap-0.5"
     >
-      ${
-        canPrev
-          ? this._transportBtn(
-              "solar:skip-previous-bold-duotone",
-              "media_previous_track",
-            )
-          : ""
-      }
+      ${canPrev ? this._transportBtn("previous", "media_previous_track") : ""}
       ${
         canPlay
           ? this._transportBtn(playIcon, "media_play_pause", {
               size: "play",
-              accent: true,
+              filled: true,
             })
           : ""
       }
-      ${
-        canNext
-          ? this._transportBtn(
-              "solar:skip-next-bold-duotone",
-              "media_next_track",
-            )
-          : ""
-      }
+      ${canNext ? this._transportBtn("next", "media_next_track") : ""}
     </div>`;
   }
 
@@ -596,19 +594,16 @@ export class FibbersMedia extends LitElement implements LovelaceCard {
     // re-snap there after every hold. Gate on the actual level, not just the bit.
     const canVol = this._supports(MF.VOLUME_SET) && a.volume_level != null;
     if (!canVol) return "";
-    const icon = (name: string): TemplateResult =>
-      html`<span class="flex flex-none text-ink2 @max-[240px]:hidden"
+    return html`<div class="flex items-center gap-3">
+      <span class="flex w-[28px] flex-none text-ink2 @max-[240px]:hidden"
         ><fib-icon
-          class="h-[20px] w-[20px] [--mdc-icon-size:20px]"
-          icon=${name}
+          class="h-[24px] w-[24px] [--mdc-icon-size:24px]"
+          icon="solar:volume-loud-bold-duotone"
         ></fib-icon
-      ></span>`;
-    return html`<div class="flex items-center gap-2.5">
-      ${icon("solar:volume-small-bold-duotone")}
+      ></span>
       <div class="min-w-0 flex-1">
         ${slider({ bar: this._volume, label: t(hl, "media.volume") })}
       </div>
-      ${icon("solar:volume-loud-bold-duotone")}
     </div>`;
   }
 
@@ -641,27 +636,28 @@ export class FibbersMedia extends LitElement implements LovelaceCard {
     if (!cfg) return html``;
     const hl = this.hass;
     const st = this._st();
-    if (!st || st.state === "unavailable")
+    if (!st) return missing(hl, cfg.entity, "entity", cfg.name);
+    if (st.state === "unavailable")
       return tile(
         line({
-          name: cfg.name || st?.attributes.friendly_name || cfg.entity,
+          name: cfg.name || st.attributes.friendly_name || cfg.entity,
           icon: this._contentIcon(),
-          offline: t(hl, st ? "common.offline" : "common.not_available"),
+          offline: t(hl, "common.offline"),
         }),
       );
+    if (cfg.compact) return this._renderCompact(st);
     const a = st.attributes;
     const idle = this._idle();
     const title = idle
       ? t(hl, "media.idle")
       : a.media_title || a.app_name || a.source || cfg.name || a.friendly_name;
     const artist = idle ? "" : a.media_artist || a.app_name || "";
-    if (cfg.compact) return this._renderCompact(title, artist);
     return tile(
       html`${this._renderNowPlaying(title, artist)} ${this._renderSeekBar(hl)}
       ${this._renderTransport()} ${this._renderVolume(hl, a)}
       ${this._renderSources(hl, a)} ${this._renderGroup(a)}
       ${this._renderFavourites()}`,
-      { cls: "grid gap-3 pb-4 pt-3" },
+      { cls: "grid gap-[18px] pb-4 pt-4" },
     );
   }
 

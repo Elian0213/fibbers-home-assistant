@@ -1,0 +1,95 @@
+import { describe, expect, test } from "bun:test";
+
+import type { HomeAssistant } from "@/types/home-assistant";
+
+import { alarmTexts, type AlarmConfig } from "./alarm-config";
+
+const CONFIG: AlarmConfig = {
+  type: "custom:fibbers-alarm",
+  enable: "input_boolean.alarm",
+  time: "input_datetime.alarm_time",
+};
+
+const hass = (states: Record<string, string>): HomeAssistant =>
+  ({
+    language: "en",
+    states: Object.fromEntries(
+      Object.entries(states).map(([id, state]) => [id, { state }]),
+    ),
+  }) as unknown as HomeAssistant;
+
+// A Monday evening.
+const NOW = new Date(2031, 2, 3, 19, 0);
+
+describe("alarmTexts", () => {
+  test("off, without a helper for the days: every day", () => {
+    const texts = alarmTexts(
+      hass({
+        "input_boolean.alarm": "off",
+        "input_datetime.alarm_time": "07:30:00",
+      }),
+      CONFIG,
+      NOW,
+    );
+    expect(texts).toEqual({
+      on: false,
+      time: "07:30",
+      second: "Off, every day",
+      line: "Off. The next one would be tomorrow, 07:30",
+    });
+  });
+
+  test("on: the next time", () => {
+    const texts = alarmTexts(
+      hass({
+        "input_boolean.alarm": "on",
+        "input_datetime.alarm_time": "07:30:00",
+      }),
+      CONFIG,
+      NOW,
+    );
+    expect(texts.second).toBe("Tomorrow, 07:30");
+    expect(texts.line).toBe("On. The next one is tomorrow, 07:30");
+  });
+
+  test("the days of the helper, in small letters", () => {
+    const texts = alarmTexts(
+      hass({
+        "input_boolean.alarm": "off",
+        "input_datetime.alarm_time": "21:00:00",
+        "input_select.alarm_days": "Workdays",
+      }),
+      { ...CONFIG, days: "input_select.alarm_days" },
+      NOW,
+    );
+    expect(texts.second).toBe("Off, workdays");
+    expect(texts.line).toBe("Off. The next one would be today, 21:00");
+  });
+
+  test("days it doesn't know: no next time", () => {
+    const texts = alarmTexts(
+      hass({
+        "input_boolean.alarm": "on",
+        "input_datetime.alarm_time": "07:30:00",
+        "input_select.alarm_days": "Sometimes",
+      }),
+      { ...CONFIG, days: "input_select.alarm_days" },
+      NOW,
+    );
+    expect(texts.second).toBe("On");
+    expect(texts.line).toBe("On");
+  });
+
+  test("no time: nothing to say about the next one", () => {
+    const texts = alarmTexts(
+      hass({
+        "input_boolean.alarm": "off",
+        "input_datetime.alarm_time": "unavailable",
+      }),
+      CONFIG,
+      NOW,
+    );
+    expect(texts.time).toBe("");
+    expect(texts.line).toBe("Off");
+  });
+});

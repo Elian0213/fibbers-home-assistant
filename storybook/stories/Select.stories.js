@@ -1,3 +1,7 @@
+import { expect } from "storybook/test";
+
+import { homeHass } from "../src/home-pages.js";
+import { deepAll, deepText, fits } from "../src/shows.js";
 import { story } from "../src/story.js";
 
 export default {
@@ -36,7 +40,8 @@ export const DropdownForced = story({
   mode: "dropdown",
 });
 
-/** `mode: chips` forces the full chip row even with many options (wraps). */
+/** `mode: chips` with more options than `chips_max` (6): the first six, and a chip that
+ * opens the window with all of them. */
 export const ChipsForced = story({
   type: "custom:fibbers-select",
   entity: "input_select.tv_picture_style",
@@ -58,4 +63,65 @@ export const Unavailable = story({
   type: "custom:fibbers-select",
   entity: "input_select.does_not_exist",
   name: "Kleur overdag",
+});
+
+const RADIO = {
+  type: "custom:fibbers-select",
+  entity: "input_select.radio_station",
+  mode: "chips",
+  chips_max: 5,
+  header: false,
+};
+
+/** The radio of the Music page: under a section title, so without its own row and tile
+ * (`header: false`). The first five with the icon, then "All 18". */
+export const Stations = story(RADIO, {
+  hass: homeHass(),
+  play: async (ctx) => {
+    await fits(
+      "Radio One",
+      "Radio Two",
+      "Jazz Corner",
+      "Harbor FM",
+      "Classic Bay",
+      "All 18",
+    )(ctx);
+    await expect(deepText(ctx.canvasElement)).not.toContain("Night Waves");
+    const [picked] = deepAll(ctx.canvasElement, "button[aria-pressed=true]");
+    await expect(picked.textContent).toContain("Radio One");
+  },
+});
+
+/** With its own row: the name of the helper above the chips. */
+export const StationsWithHeader = story(
+  { ...RADIO, header: true },
+  { hass: homeHass(), play: fits("Radio stations", "Radio One", "All 18") },
+);
+
+/** As many options as `chips_max`: all of them, and no chip for the rest. */
+export const StationsAllFit = story(
+  { ...RADIO, chips_max: 18 },
+  {
+    hass: homeHass(),
+    play: async (ctx) => {
+      await fits("Radio One", "Kids Corner")(ctx);
+      await expect(deepText(ctx.canvasElement)).not.toContain("All 18");
+    },
+  },
+);
+
+/** A helper that doesn't exist: its id and the option it came from. */
+export const WrongId = story(
+  { ...RADIO, entity: "input_select.radio_stashun" },
+  {
+    hass: homeHass(),
+    play: fits("input_select.radio_stashun doesn't exist (option entity)"),
+  },
+);
+
+/** The chips in half a column. */
+export const StationsNarrow = story(RADIO, {
+  hass: homeHass(),
+  width: 171,
+  play: fits("Radio One", "Classic Bay", "All 18"),
 });
