@@ -48,6 +48,30 @@ the date, the days to the goal, or when the bank was last read. `page`: `today`,
 | `fibbers-money-flow` | What is available until payday, in fixed costs, savings and free to spend | The fixed costs, the amount to save, why this amount |
 | `fibbers-goal` | What is saved and the goal. With `variant: full`, where the pace since payday ends and what a day may cost at most. | Savings in and out; with `variant: compact` its `tap_action` |
 
+`fibbers-goal` with `variant: home` is a tile for another dashboard, such as the
+[home pages](setup.md): the goal under a name of your own, what is saved, the goal and a bar, and
+under it what is left of today's budget.
+
+```yaml
+type: custom:fibbers-goal
+variant: home
+name: Our house
+budget: sensor.household_day_budget
+today_path: /dashboard-finance/today
+plan_path: /dashboard-finance/plan
+```
+
+| Key | Default | |
+| --- | --- | --- |
+| `name` | "Savings goal" | What the goal is called, on the tile and in the title of its window |
+| `budget` | | The day budget sensor. Without it there is no "Left today" row |
+| `amounts` | `true` | `false`: only the percentage, on the tile and in the window, for a screen that visitors see. "Left today" is left out too |
+| `today_path` | | Where "Left today" leads. Without it the row has no arrow |
+| `plan_path` | | Where "Open the plan" in the window leads. Without it there is no button |
+
+The tile opens a window: the bar, what is still to go, what this pay period put in, and what comes
+next: the next payday, what goes to savings then and what is left today.
+
 `fibbers-next-steps` (two or three steps, the most money at stake first) is not on
 the page, but can be added to it.
 

@@ -5,6 +5,26 @@ own command spelling. The card derives the family from the entity's integration,
 so you normally don't set anything. If your device isn't recognised, set `device:`
 or supply a `commands:` map.
 
+## What is on the card
+
+From top to bottom:
+
+- **The devices**, with `devices:`: a bar with a button per device. A swipe over the card goes to
+  the next one.
+- **The state**: "Television is on" or "Television is off", and under it what plays, "Playing" or
+  "Paused", and the time when the app reports one. A tap opens the player. A device that is
+  unavailable has its name and "Offline". The round power button is beside it.
+- **The wheel**: one round disc with up, down, left and right on it and OK in the middle. An Apple
+  TV has the touchpad here, and a device without keys, such as a speaker, the cover of what plays.
+- **Back, Home and Menu**, and play, pause, previous and next, as far as the device has them.
+- **The volume**: a slider with "Volume 47%" in it and mute beside it. See below for a player
+  that reports no level.
+- **Channel**: a bar with − and +, for a device with channel commands.
+- **"Apps on Apple TV"**: the sources of the player as buttons, three in a row, with `sources:`.
+  The one that is on is marked. After nine, or after the `favourites`, "All N" shows the rest.
+
+On a wide card the apps and the `controls:` stand beside the remote.
+
 ## Built-in families
 
 | `device:`   | derived from | command names                                                                                                                                                |
@@ -62,12 +82,12 @@ device takes:
 | key             | type             | what it does                                                                                                                                                                                              |
 | --------------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `entity`        | `remote.*`       | the remote the d-pad / nav / transport / volume send through. Omit for a speaker.                                                                                                                         |
-| `media_player`  | `media_player.*` | drives now-playing, the volume **slider** (when it reports `volume_level`), source chips, and lets transport prefer the player's own services.                                                            |
+| `media_player`  | `media_player.*` | drives the state line, the volume **slider** (when it reports `volume_level`), the apps, and lets transport prefer the player's own services.                                                            |
 | `volume_entity` | `media_player.*` | delegate **only the volume row** to another player — see [Delegated volume](#delegated-volume).                                                                                                           |
 | `device`        | enum             | `appletv` \| `philips` \| `androidtv` \| `generic` — override the platform guess.                                                                                                                         |
 | `commands`      | map              | per-key command overrides, merged over the device family.                                                                                                                                                 |
 | `dpad`          | enum             | `swipe` \| `buttons` \| `both` \| `grid` — d-pad interaction/shape.                                                                                                                                       |
-| `sources`       | `"auto"` \| list | source tiles (needs `media_player`). `auto` uses the player's `source_list`; list items may be `{ name, source, icon, picture }` — a tile shows the picture, else the icon, else the first letter. |
+| `sources`       | `"auto"` \| list | the apps (needs `media_player`). `auto` uses the player's `source_list`; list items may be `{ name, source, icon, picture }` — a button shows the picture, else the icon and the name. |
 | `favourites`    | list             | the subset shown collapsed before "All N".                                                                                                                                                                |
 | `name`, `icon`  | string           | device label / icon.                                                                                                                                                                                      |
 | `remember`      | bool             | persist the selected device (default `true`).                                                                                                                                                             |
@@ -99,7 +119,7 @@ Chromecast — and the sound actually leaves a TV, a soundbar or an AVR:
   volume_entity: media_player.tv # sound leaves the Philips, not the Apple TV
 ```
 
-Everything else on the card — now-playing, transport, sources — stays on
+Everything else on the card — the state, transport, the apps — stays on
 `media_player`. Only the volume row (slider/scrub, mute, percentage) follows
 `volume_entity`, and a `.via` chip names the player it's driving. When it's set, the
 device's own `volume_up` / `volume_down` / `volume_mute` commands are **not** used —
@@ -144,7 +164,7 @@ Or run a script: `power_on: { action: perform-action, perform_action: script.tv_
 
 ## Multiple devices & swiping
 
-With `devices:`, swipe left/right on the body (or use the segmented rail) to page
+With `devices:`, swipe left/right on the body (or use the bar with the devices) to page
 between them. Because devices differ in shape, the card **reserves the tallest
 panel's height** so paging never jumps. A device with no d-pad — a speaker, or a
 `media_player`-only entry — fills its primary zone with a **now-playing hero** (cover

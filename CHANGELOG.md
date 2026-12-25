@@ -3,6 +3,62 @@
 All notable changes to this project are documented here. This project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [2.12.0] — Unreleased
+
+Five home pages to paste, and a window behind every tile, room and row. Your dashboards don't
+have to change.
+
+### Added
+
+- **Home, Lights, Music, TV and More** as pages: in the demo under Pages → Home, and in
+  [docs/setup.md](docs/setup.md) as views to paste, with the entities and helpers they need and
+  what a page shows when something is missing.
+- **Nine windows.** A temperature (24 hours, 7 and 30 days, with the lowest, the usual and the
+  highest), a motion sensor, the weather, a room, the alarm, the radio stations, the automations,
+  Needs you and the savings goal. Each says when it loads, has nothing or couldn't load, with a
+  button to try again.
+- **`fibbers-rows`**: rows that each open the window of an entity, the automations or a view.
+- `variant: tile` on `fibbers-graph` and `fibbers-weather`: the value, one line and 24 hours, in
+  half a column.
+- `variant: compact` on `fibbers-alert`: one line that opens Needs you, and no room at all when
+  nothing is wrong.
+- `variant: compact` on `fibbers-alarm`: one row with the time and a switch.
+- `variant: home` on `fibbers-goal`, with `name`, `budget`, `amounts`, `today_path` and
+  `plan_path`: the savings goal on the home page, with what is left today. `amounts: false` shows
+  only the percentage.
+- `variant: page` on `fibbers-section`: the title of a page, with how many lamps of `entity` are
+  on.
+- `scenes` on `fibbers-room` and `fibbers-light-group`, for the window of the room.
+- `header: false` on `fibbers-select` and `count: false` on `fibbers-presence`, for under a
+  section title.
+- `more_info: true` on `fibbers-nav` also opens the windows of a weather entity and a motion
+  sensor, from every card on the page.
+
+### Changed
+
+- **`fibbers-room`**: the tile opens the window of the room, and a round button on it switches
+  the lights.
+- **`fibbers-light-group`** has no slider while everything is off. Its name opens the window of
+  the room.
+- **`fibbers-greeting`** is the title of the page with who is home. The lights and the sensors
+  are gone from it: `lights` and `sensors` do nothing any more.
+- **`fibbers-remote`**: "Television is on" with what plays instead of a header, a round wheel, a
+  "Channel" bar, the volume as a slider with its value, and the apps three in a row under
+  "Apps on …". The options and the keys are the same.
+- **`fibbers-media`**: larger buttons, and the volume as the large slider.
+- **`fibbers-scene`**: three tiles in a row, six on a wide page, and "All 11 moods" for the rest.
+- The chip that is on is green, on `fibbers-chips` and `fibbers-select`.
+- `fibbers-alert` and `fibbers-weather` open their new windows.
+
+### Fixed
+
+- A tap on the temperature graph did nothing.
+- The title of a window and the line under it follow the states while it is open.
+- `fibbers-week` and `fibbers-remote`: what a button shows is in the name a screen reader gets.
+- The color and warmth dots of a light are 44 px to tap, also on a narrow phone.
+- A long title on `fibbers-remote` takes two lines at most.
+- Long scene names break between words, on two lines at most.
+
 ## [2.11.0] — 2026-12-25
 
 One look for every card: larger text, larger buttons, and one window for everything that opens.
