@@ -1,9 +1,6 @@
-/* ================================================================== *
- * fibbers-nav — thin controller for the singleton bar (core/body-layer.ts). No UI of
- * its own; the bar reserves its own bottom space on the view (core/view-reserve.ts)
- * and the card hides its own grid cell (invisible-card.ts), so it can share a
- * section with other cards.
- * ================================================================== */
+/* Thin controller for the singleton bar (core/body-layer.ts). No UI of its own; the bar
+ * reserves its own bottom space on the view (core/view-reserve.ts) and the card hides
+ * its own grid cell (invisible-card.ts), so it can share a section with other cards. */
 import { html, type TemplateResult } from "lit";
 import { customElement, state } from "lit/decorators.js";
 

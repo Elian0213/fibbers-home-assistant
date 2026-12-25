@@ -1,8 +1,6 @@
-/* ================================================================== *
- * fibbers-bills — the next bills of this pay period, a late one marked,
- * from `sensor.household_day_budget`. The parts of one bill due on a day
- * are one row. Every row, and the button, opens the bills of the period.
- * ================================================================== */
+/* The next bills of this pay period, a late one marked, from
+ * `sensor.household_day_budget`. The parts of one bill due on a day are one row. Every
+ * row, and the button, opens the bills of the period. */
 import { html, nothing, type TemplateResult } from "lit";
 import { customElement } from "lit/decorators.js";
 

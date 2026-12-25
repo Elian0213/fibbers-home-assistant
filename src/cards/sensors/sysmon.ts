@@ -1,7 +1,5 @@
-/* ================================================================== *
- * fibbers-sysmon — host telemetry tiles (cpu/temp/disk/ram/…) + an optional
- * history sparkline (`graph` over `graph_hours`).
- * ================================================================== */
+/* Host telemetry tiles (cpu/temp/disk/ram/…) + an optional history sparkline (`graph`
+ * over `graph_hours`). */
 import {
   LitElement,
   html,

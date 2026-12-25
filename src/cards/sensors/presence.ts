@@ -1,7 +1,5 @@
-/* ================================================================== *
- * fibbers-presence — "who's home" summary over person tiles (home/away, green
- * when home). `people` lists them, or it auto-collects every `person.*`.
- * ================================================================== */
+/* "Who's home" summary over person tiles (home/away, green when home). `people` lists
+ * them, or it auto-collects every `person.*`. */
 import { LitElement, html, css, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 

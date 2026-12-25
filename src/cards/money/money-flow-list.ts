@@ -1,13 +1,10 @@
-/* ================================================================== *
- * fibbers-money-flow-list — the payments since payday: what came in, went
- * out or was moved between accounts. With `flow: all` three totals that
- * choose the list below them, else one list with its total. A tap on a row
- * opens it in place. The bridge searches, adds up and pairs the two sides of
- * a move; a shop it has no category for can get one right here.
+/* The payments since payday: what came in, went out or was moved between accounts. With
+ * `flow: all` three totals that choose the list below them, else one list with its
+ * total. A tap on a row opens it in place. The bridge searches, adds up and pairs the
+ * two sides of a move; a shop it has no category for can get one right here.
  *
  *   type: custom:fibbers-money-flow-list
- *   flow: all              # or in, out, moved
- * ================================================================== */
+ *   flow: all              # or in, out, moved */
 import { html, nothing, type TemplateResult } from "lit";
 import { customElement, state } from "lit/decorators.js";
 

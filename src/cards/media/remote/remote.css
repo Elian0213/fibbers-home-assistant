@@ -879,12 +879,10 @@
   --mdc-icon-size: 20px;
 }
 
-/* ============================================================= *
- * Touchpad (dpad: touchpad) — an Apple-TV-style clickpad. The surface owns its
- * touch gestures outright (touch-action: none, no callout/selection/tap-highlight)
- * so a drag is never stolen by page scroll or the iOS long-press menu. All the
- * live feedback nodes below are mutated straight by the controller's rAF painter.
- * ============================================================= */
+/* An Apple-TV-style clickpad. The surface owns its touch gestures outright
+ * (touch-action: none, no callout/selection/tap-highlight) so a drag is never stolen by
+ * page scroll or the iOS long-press menu. All the live feedback nodes below are mutated
+ * straight by the controller's rAF painter. */
 .tpad {
   position: relative;
   width: 100%;

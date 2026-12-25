@@ -1,9 +1,7 @@
-/* ================================================================== *
- * day-budget — reads `sensor.household_day_budget` into what the Today
- * and Plan cards show: today, the coming days, the pay period, the next
- * income and the bills of the period. Only reading: every amount is the
- * bridge's own. A malformed part is left out instead of breaking a card.
- * ================================================================== */
+/* Reads `sensor.household_day_budget` into what the Today and Plan cards show: today,
+ * the coming days, the pay period, the next income and the bills of the period. Only
+ * reading: every amount is the bridge's own. A malformed part is left out instead of
+ * breaking a card. */
 import { addDays, daysBetween } from "../bank-format";
 import type { Message } from "./labels";
 import { isDay, list, numOr, obj, str, type Obj } from "./attrs";

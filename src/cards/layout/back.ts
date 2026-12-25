@@ -1,6 +1,4 @@
-/* ================================================================== *
- * fibbers-back — "Back to X" from the nav stack; `fallback` on cold deep-link.
- * ================================================================== */
+// "Back to X" from the nav stack; `fallback` on cold deep-link.
 import { LitElement, html, css, type TemplateResult } from "lit";
 import { customElement, state } from "lit/decorators.js";
 

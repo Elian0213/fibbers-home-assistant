@@ -1,11 +1,8 @@
-/* ================================================================== *
- * i18n — the tiny string layer. English is the default; everything else
- * (currently Dutch) is a translation. `t(hl, key, vars)` resolves the language
- * from a hass object — following the Home Assistant account language
- * (`locale.language`) — or a bare language string, interpolates `{vars}`, and
- * picks a `<key>_one` sibling when `vars.count === 1`. It never returns the raw key —
- * a missing translation falls back to English.
- * ================================================================== */
+/* The tiny string layer. English is the default; everything else (currently Dutch) is a
+ * translation. `t(hl, key, vars)` resolves the language from a hass object — following
+ * the Home Assistant account language (`locale.language`) — or a bare language string,
+ * interpolates `{vars}`, and picks a `<key>_one` sibling when `vars.count === 1`. It
+ * never returns the raw key — a missing translation falls back to English. */
 import en from "../translations/en.json";
 import nl from "../translations/nl.json";
 

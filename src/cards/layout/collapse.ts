@@ -1,11 +1,8 @@
-/* ================================================================== *
- * fibbers-collapse — a titled card that opens to show other cards. The header
- * is a real disclosure button with a one-line summary (static text, or an
- * entity's state or attribute); the child cards are created on the first open
- * (shared/child-cards.ts) and kept. Whether it is open is remembered on this
- * device (collapse-store.ts). Unlike the invisible cards it is an ordinary grid
- * card and never touches its section.
- * ================================================================== */
+/* A titled card that opens to show other cards. The header is a real disclosure button
+ * with a one-line summary (static text, or an entity's state or attribute); the child
+ * cards are created on the first open (shared/child-cards.ts) and kept. Whether it is
+ * open is remembered on this device (collapse-store.ts). Unlike the invisible cards it
+ * is an ordinary grid card and never touches its section. */
 import {
   LitElement,
   css,

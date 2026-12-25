@@ -1,8 +1,6 @@
-/* ================================================================== *
- * fibbers-finance-bills — the bills of this pay period: to pay, paid or
- * all. What is still to pay stands per week, the late ones first. Bills
- * that belong together are one row that unfolds in place.
- * ================================================================== */
+/* The bills of this pay period: to pay, paid or all. What is still to pay stands per
+ * week, the late ones first. Bills that belong together are one row that unfolds in
+ * place. */
 import { html, type TemplateResult } from "lit";
 import { customElement, state } from "lit/decorators.js";
 

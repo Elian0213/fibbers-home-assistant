@@ -1,7 +1,5 @@
-/* ================================================================== *
- * fibbers-sheet — invisible card (invisible-card.ts); registers {id, title,
- * cards[]} with the sheet layer (core/body-sheet.ts), which opens on hash `#<id>`.
- * ================================================================== */
+/* Invisible card (invisible-card.ts); registers {id, title, cards[]} with the sheet
+ * layer (core/body-sheet.ts), which opens on hash `#<id>`. */
 import { html, type TemplateResult } from "lit";
 import { formEditor } from "@core/editor";
 import type { ChildCards } from "@shared/child-cards";

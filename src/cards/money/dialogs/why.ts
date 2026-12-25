@@ -1,10 +1,7 @@
-/* ================================================================== *
- * fibbers-finance-why — the "Why this amount?" window: the bridge's sum
- * from what comes in and goes out this period to what is left, then what
- * yesterday cost and a usual day next to it, and in the bar below what is left
- * and what that is per day. A line opens what is in it. While no
- * income is known there is no sum, only today and the bridge's explanation in words.
- * ================================================================== */
+/* The "Why this amount?" window: the bridge's sum from what comes in and goes out this
+ * period to what is left, then what yesterday cost and a usual day next to it, and in
+ * the bar below what is left and what that is per day. A line opens what is in it. While
+ * no income is known there is no sum, only today and the bridge's explanation in words. */
 import { html, type TemplateResult } from "lit";
 import { customElement } from "lit/decorators.js";
 

@@ -1,10 +1,8 @@
-/* ================================================================== *
- * hass-gate — the shouldUpdate filter of the cards that read one or two
- * entities. Home Assistant hands a custom card a new hass on every state
- * change in the house, and replaces an entity's state object whenever that
- * entity changes, so comparing the watched state objects by identity (plus
- * the language and theme the card renders with) skips every other push.
- * ================================================================== */
+/* The shouldUpdate filter of the cards that read one or two entities. Home Assistant
+ * hands a custom card a new hass on every state change in the house, and replaces an
+ * entity's state object whenever that entity changes, so comparing the watched state
+ * objects by identity (plus the language and theme the card renders with) skips every
+ * other push. */
 import type { PropertyValues } from "lit";
 
 import type { HomeAssistant } from "@/types/home-assistant";

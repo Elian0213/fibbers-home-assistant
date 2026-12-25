@@ -1,9 +1,7 @@
-/* ================================================================== *
- * fibbers-finance-category — one category of the Past page: the shops it
- * went to in the month shown, and what it took in the last months. The
- * months come from the spending table every Past card shares; the shops
- * from `bank_query`, which only an admin may ask, as with the payments.
- * ================================================================== */
+/* One category of the Past page: the shops it went to in the month shown, and what it
+ * took in the last months. The months come from the spending table every Past card
+ * shares; the shops from `bank_query`, which only an admin may ask, as with the
+ * payments. */
 import { html, type TemplateResult } from "lit";
 import { customElement } from "lit/decorators.js";
 

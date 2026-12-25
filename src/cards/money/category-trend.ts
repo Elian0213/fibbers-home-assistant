@@ -1,9 +1,6 @@
-/* ================================================================== *
- * fibbers-category-trend — where the money of the pay period shown went:
- * a row per category, the largest first, with how it compares with usual
- * and what it took in six pay periods. A row opens its window; the buttons
- * show every pay period in a table and the period's payments.
- * ================================================================== */
+/* Where the money of the pay period shown went: a row per category, the largest first,
+ * with how it compares with usual and what it took in six pay periods. A row opens its
+ * window; the buttons show every pay period in a table and the period's payments. */
 import { html, type TemplateResult } from "lit";
 import { customElement, state } from "lit/decorators.js";
 

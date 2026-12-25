@@ -1,9 +1,7 @@
-/* ================================================================== *
- * IN-EDITOR — is this card being shown by Home Assistant's dashboard editor?
- * HA sets `preview` on cards in the card picker and the edit dialog, and wraps
- * cards in edit-mode chrome on the dashboard itself. A card that opens a body
- * sheet, changes the URL or starts the nav singleton must not do that there.
- * ================================================================== */
+/* Is this card being shown by Home Assistant's dashboard editor? HA sets `preview` on
+ * cards in the card picker and the edit dialog, and wraps cards in edit-mode chrome on
+ * the dashboard itself. A card that opens a body sheet, changes the URL or starts the
+ * nav singleton must not do that there. */
 
 const EDITOR_HOSTS = new Set([
   "hui-card-preview",

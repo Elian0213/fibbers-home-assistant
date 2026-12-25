@@ -1,10 +1,7 @@
-/* ================================================================== *
- * fibbers-money-flow — "Where does the money go until payday?" What the
- * bills still need, what goes to savings and what is free to spend, as one
- * bar and three rows that open what is behind them: the day budget
- * sensor's `period_flow`. While no income is known, only the bills and, from
- * `sensor.household_savings`, what the goal asks per payday.
- * ================================================================== */
+/* "Where does the money go until payday?" What the bills still need, what goes to
+ * savings and what is free to spend, as one bar and three rows that open what is behind
+ * them: the day budget sensor's `period_flow`. While no income is known, only the bills
+ * and, from `sensor.household_savings`, what the goal asks per payday. */
 import { html, type TemplateResult } from "lit";
 import { customElement } from "lit/decorators.js";
 

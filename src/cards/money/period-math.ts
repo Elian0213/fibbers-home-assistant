@@ -1,9 +1,6 @@
-/* ================================================================== *
- * fibbers-period-math — what a normal pay period leaves: what comes in,
- * minus the bills and the savings, for the next full pay period (the day
- * budget sensor's `next_period`). Then what that is per day, next to what a
- * day usually costs.
- * ================================================================== */
+/* What a normal pay period leaves: what comes in, minus the bills and the savings, for
+ * the next full pay period (the day budget sensor's `next_period`). Then what that is
+ * per day, next to what a day usually costs. */
 import { html, nothing, type TemplateResult } from "lit";
 import { customElement } from "lit/decorators.js";
 

@@ -1,8 +1,6 @@
-/* ================================================================== *
- * fibbers-income — every salary and allowance with the day it is expected
- * next, from `sensor.household_day_budget`. One that is overdue is marked
- * late. A row opens what came in this pay period.
- * ================================================================== */
+/* Every salary and allowance with the day it is expected next, from
+ * `sensor.household_day_budget`. One that is overdue is marked late. A row opens what
+ * came in this pay period. */
 import { html, type TemplateResult } from "lit";
 import { customElement } from "lit/decorators.js";
 

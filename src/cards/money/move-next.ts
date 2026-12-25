@@ -1,9 +1,6 @@
-/* ================================================================== *
- * fibbers-move-next — the next transfers, from the bridge: to savings, to an
- * account that can't pay its fixed costs until payday, or back to it from the
- * account set aside for those. The first one is
- * large.
- * ================================================================== */
+/* The next transfers, from the bridge: to savings, to an account that can't pay its
+ * fixed costs until payday, or back to it from the account set aside for those. The
+ * first one is large. */
 import { html, type TemplateResult } from "lit";
 import { customElement } from "lit/decorators.js";
 

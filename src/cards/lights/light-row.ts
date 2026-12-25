@@ -1,7 +1,5 @@
-/* ================================================================== *
- * fibbers-light-row — the light row for sheets: icon, name, live value
- * (`Warm · 70%`), and a drag slider bound to brightness_pct.
- * ================================================================== */
+/* The light row for sheets: icon, name, live value (`Warm · 70%`), and a drag slider
+ * bound to brightness_pct. */
 import { LitElement, html, css, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 

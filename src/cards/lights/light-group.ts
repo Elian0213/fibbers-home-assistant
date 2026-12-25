@@ -1,10 +1,7 @@
-/* ================================================================== *
- * fibbers-light-group — a master light control, heavier than a row: card
- * surface, room icon, a power toggle, and a 44px master bar driving
- * `brightness_pct` on the group (or an `entities` list), with a tick per lit lamp
- * at its own level. Tapping the tile or holding the bar opens the multi-lamp
- * light-detail sheet for the members.
- * ================================================================== */
+/* A master light control, heavier than a row: card surface, room icon, a power toggle,
+ * and a 44px master bar driving `brightness_pct` on the group (or an `entities` list),
+ * with a tick per lit lamp at its own level. Tapping the tile or holding the bar opens
+ * the multi-lamp light-detail sheet for the members. */
 import { LitElement, html, css, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 

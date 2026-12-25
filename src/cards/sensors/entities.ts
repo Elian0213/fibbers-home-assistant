@@ -1,7 +1,5 @@
-/* ================================================================== *
- * fibbers-entities — the auto-entities replacement: a list filled from `filters`
- * (domain/state/attribute/entity_id regex/threshold/staleness). Row → more-info.
- * ================================================================== */
+/* The auto-entities replacement: a list filled from `filters`
+ * (domain/state/attribute/entity_id regex/threshold/staleness). Row → more-info. */
 import {
   LitElement,
   html,

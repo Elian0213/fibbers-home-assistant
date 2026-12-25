@@ -1,11 +1,8 @@
-/* ================================================================== *
- * fibbers-expense — log a cash or card expense by hand. The card is one button;
- * it opens a sheet with a big keypad, the category chips and Opslaan. Saving
- * runs script.financien_uitgave (packages/finance.yaml), which books the amount
- * on the category's manual helper and later drops it again when the bank import
- * finds the same amount on the same day. A toast confirms with "Vandaag nog € y"
- * and offers Ongedaan.
- * ================================================================== */
+/* Log a cash or card expense by hand. The card is one button; it opens a sheet with a
+ * big keypad, the category chips and Opslaan. Saving runs script.financien_uitgave
+ * (packages/finance.yaml), which books the amount on the category's manual helper and
+ * later drops it again when the bank import finds the same amount on the same day. A
+ * toast confirms with "Vandaag nog € y" and offers Ongedaan. */
 import { html, type TemplateResult } from "lit";
 import { customElement } from "lit/decorators.js";
 

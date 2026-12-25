@@ -1,8 +1,6 @@
-/* ================================================================== *
- * flow-pages — the rows of `money_flow`, a page at a time. Another flow,
- * period or search starts at the first page; a bank sync or a changed
- * category reads as many rows again as were shown.
- * ================================================================== */
+/* The rows of `money_flow`, a page at a time. Another flow, period or search starts at
+ * the first page; a bank sync or a changed category reads as many rows again as were
+ * shown. */
 import type { ReactiveController, ReactiveControllerHost } from "lit";
 
 import type { HomeAssistant } from "@/types/home-assistant";

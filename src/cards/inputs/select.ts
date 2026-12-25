@@ -1,7 +1,5 @@
-/* ================================================================== *
- * fibbers-select — option picker for input_select/select: a chip row for few
- * options, else a self-styled dropdown (never ha-select). Closes on outside-click.
- * ================================================================== */
+/* Option picker for input_select/select: a chip row for few options, else a self-styled
+ * dropdown (never ha-select). Closes on outside-click. */
 import { LitElement, html, css, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 

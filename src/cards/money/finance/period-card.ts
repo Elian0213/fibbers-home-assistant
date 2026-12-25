@@ -1,8 +1,6 @@
-/* ================================================================== *
- * period-card — what the cards of one pay period share, on top of the Past
- * cards: they show pay periods by default, open on the running one at every
- * visit, and know its last day and the days to payday from the day budget.
- * ================================================================== */
+/* What the cards of one pay period share, on top of the Past cards: they show pay
+ * periods by default, open on the running one at every visit, and know its last day and
+ * the days to payday from the day budget. */
 import { t } from "@shared/i18n";
 
 import type { DialogSpec } from "./dialog";

@@ -1,8 +1,6 @@
-/* ================================================================== *
- * fibbers-finance-month-table — every category month by month. In a wide
- * window a table with the usual month first and then the newest, which may
- * scroll sideways; on a phone one month at a time with arrows.
- * ================================================================== */
+/* Every category month by month. In a wide window a table with the usual month first and
+ * then the newest, which may scroll sideways; on a phone one month at a time with
+ * arrows. */
 import { html, type TemplateResult } from "lit";
 import { customElement, state } from "lit/decorators.js";
 

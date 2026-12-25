@@ -1,12 +1,9 @@
-/* ================================================================== *
- * fibbers-agreements — the money agreements, one row each with a status icon
- * and a badge:
+/* The money agreements, one row each with a status icon and a badge:
  *   cap       a category's budget is the cap
  *   counter   a counter against a maximum, e.g. once a month
  *   waitlist  purchases wait a number of hours first (chips with time left)
  *   rule      a category that should stay at € 0
- *   task      a one-off job with a "Gedaan" button
- * ================================================================== */
+ *   task      a one-off job with a "Gedaan" button */
 import { html, nothing, type TemplateResult } from "lit";
 import { customElement } from "lit/decorators.js";
 

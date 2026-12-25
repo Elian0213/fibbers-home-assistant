@@ -1,12 +1,8 @@
-/* ================================================================== *
- * labels — the words the finance cards show for the bridge's keys. No key
- * reaches the screen raw:
- * explanation, advice and allowance keys come with params (`{key, params}`)
- * and are worded from src/translations, money params as euros and dates as
- * "24 Dec".
- * An unknown key shows as readable words ("eating_out" → "Eating out") and
- * logs one warning, so a newer bridge never leaves a blank or a raw key.
- * ================================================================== */
+/* The words the finance cards show for the bridge's keys. No key reaches the screen raw:
+ * explanation, advice and allowance keys come with params (`{key, params}`) and are
+ * worded from src/translations, money params as euros and dates as "24 Dec". An unknown
+ * key shows as readable words ("eating_out" → "Eating out") and logs one warning, so a
+ * newer bridge never leaves a blank or a raw key. */
 import { t } from "@shared/i18n";
 
 import { isDay } from "./attrs";

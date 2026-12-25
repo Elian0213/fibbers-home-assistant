@@ -1,8 +1,6 @@
-/* ================================================================== *
- * savings — reads `sensor.household_savings` (state: the savings balance)
- * into what the goal, plan and Past cards show, and finds the money moved
- * into and out of savings among the payments.
- * ================================================================== */
+/* Reads `sensor.household_savings` (state: the savings balance) into what the goal, plan
+ * and Past cards show, and finds the money moved into and out of savings among the
+ * payments. */
 import { t } from "@shared/i18n";
 import type { HomeAssistant } from "@/types/home-assistant";
 

@@ -1,11 +1,7 @@
-/* ================================================================== *
- * fibbers-goal — "Are we on track for the goal?" From
- * `sensor.household_savings`: what is saved towards the goal and, from the
- * bridge's outlook, whether the pace since payday gets there. The full
- * variant heads the Plan page and opens what went in and out; the compact
- * one is one row on the Today page that can lead to the Plan page through
- * `tap_action`.
- * ================================================================== */
+/* "Are we on track for the goal?" From `sensor.household_savings`: what is saved towards
+ * the goal and, from the bridge's outlook, whether the pace since payday gets there. The
+ * full variant heads the Plan page and opens what went in and out; the compact one is
+ * one row on the Today page that can lead to the Plan page through `tap_action`. */
 import { html, type TemplateResult } from "lit";
 import { customElement } from "lit/decorators.js";
 

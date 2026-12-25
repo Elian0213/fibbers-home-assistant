@@ -1,9 +1,6 @@
-/* ================================================================== *
- * fibbers-next-steps — "What should we do next?" Two or three steps, the
- * largest amount at stake first, each a short title and one line. Advice
- * this version has no words for is left out.
- * Takes over fibbers-money-health.
- * ================================================================== */
+/* "What should we do next?" Two or three steps, the largest amount at stake first, each
+ * a short title and one line. Advice this version has no words for is left out. Takes
+ * over fibbers-money-health. */
 import { html, type TemplateResult } from "lit";
 import { customElement } from "lit/decorators.js";
 

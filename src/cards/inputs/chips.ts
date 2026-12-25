@@ -1,7 +1,5 @@
-/* ================================================================== *
- * fibbers-chips — a pill row; each chip runs an HA action, with an optional
- * `active_when: {entity, state}` blue tint.
- * ================================================================== */
+/* A pill row; each chip runs an HA action, with an optional `active_when: {entity,
+ * state}` blue tint. */
 import { LitElement, html, css, type TemplateResult } from "lit";
 import { formEditor } from "@core/editor";
 import { customElement, property, state } from "lit/decorators.js";

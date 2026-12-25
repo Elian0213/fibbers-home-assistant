@@ -1,14 +1,11 @@
-/* ================================================================== *
- * fibbers-bank-status — when each bank connection was last read and
- * whether the last try failed, how many of the day's reads are used, and
- * for an admin a button that reads the bank now (bank_refresh). From the
- * bridge's last-sync sensors, and its reads-today sensors when those don't
- * say the reads. A connection without a person is named by its accounts:
+/* When each bank connection was last read and whether the last try failed, how many of
+ * the day's reads are used, and for an admin a button that reads the bank now
+ * (bank_refresh). From the bridge's last-sync sensors, and its reads-today sensors when
+ * those don't say the reads. A connection without a person is named by its accounts:
  *
  *   type: custom:fibbers-bank-status
  *   accounts:              # optional, names for them; else every balance sensor
- *     - { name: Joint, entity: sensor.examplebank_joint_balance }
- * ================================================================== */
+ *     - { name: Joint, entity: sensor.examplebank_joint_balance } */
 import { html, nothing, type TemplateResult } from "lit";
 import { customElement, state } from "lit/decorators.js";
 

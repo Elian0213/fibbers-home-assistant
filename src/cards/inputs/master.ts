@@ -1,9 +1,7 @@
-/* ================================================================== *
- * fibbers-master — full-width master switch that turns off a whole scope at once
- * (lamps + media + switches). The subline lists the live blast radius, `hold`
- * guards the heavy instance with a progressive gesture, and every press snapshots
- * to a scene first so it can be undone for `undo` seconds.
- * ================================================================== */
+/* Full-width master switch that turns off a whole scope at once (lamps + media +
+ * switches). The subline lists the live blast radius, `hold` guards the heavy instance
+ * with a progressive gesture, and every press snapshots to a scene first so it can be
+ * undone for `undo` seconds. */
 import { LitElement, html, css, nothing, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 

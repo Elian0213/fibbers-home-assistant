@@ -1,7 +1,5 @@
-/* ================================================================== *
- * fibbers-stat — value tile: icon, label, value + unit, optional trend.
- * Reads `entity` or a literal `value`; tap runs `tap_action` (default more-info).
- * ================================================================== */
+/* Value tile: icon, label, value + unit, optional trend. Reads `entity` or a literal
+ * `value`; tap runs `tap_action` (default more-info). */
 import { LitElement, html, css, nothing, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 

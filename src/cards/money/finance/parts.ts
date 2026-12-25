@@ -1,8 +1,5 @@
-/* ================================================================== *
- * parts — the markup every finance card and window repeats: headings,
- * buttons, rows, the one-meaning colours and the loading, empty and error
- * states.
- * ================================================================== */
+/* The markup every finance card and window repeats: headings, buttons, rows, the
+ * one-meaning colours and the loading, empty and error states. */
 import { html, nothing, type TemplateResult } from "lit";
 
 import { t } from "@shared/i18n";

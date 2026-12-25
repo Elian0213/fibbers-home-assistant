@@ -1,8 +1,6 @@
-/* ================================================================== *
- * period-names — how a pay period is called on the Past page and in its
- * windows: its dates, and how long ago it was. The running one ends the day
- * before payday, which the day budget knows; the spending table ends today.
- * ================================================================== */
+/* How a pay period is called on the Past page and in its windows: its dates, and how
+ * long ago it was. The running one ends the day before payday, which the day budget
+ * knows; the spending table ends today. */
 import { t } from "@shared/i18n";
 import type { HomeAssistant } from "@/types/home-assistant";
 

@@ -1,17 +1,14 @@
-/* ================================================================== *
- * fibbers-transactions — the newest payments of the bank accounts, per
- * day, from the payments each balance sensor carries
- * (`recent_transactions`, the newest 25 per account), with chips for one
- * account, money in or transfers. The search also asks the bridge, which
- * looks further back. Above them what is paid and not booked yet, which can't
- * be opened. An admin can tap a payment to change its category;
- * "Show all payments" opens the payments dialog for the same accounts.
+/* The newest payments of the bank accounts, per day, from the payments each balance
+ * sensor carries (`recent_transactions`, the newest 25 per account), with chips for one
+ * account, money in or transfers. The search also asks the bridge, which looks further
+ * back. Above them what is paid and not booked yet, which can't be opened. An admin can
+ * tap a payment to change its category; "Show all payments" opens the payments dialog
+ * for the same accounts.
  *
  *   type: custom:fibbers-transactions
  *   accounts:              # optional; else every balance sensor
  *     - { name: Joint, entity: sensor.examplebank_joint_balance }
- *   limit: 8
- * ================================================================== */
+ *   limit: 8 */
 import { html, type TemplateResult } from "lit";
 import { customElement, state } from "lit/decorators.js";
 

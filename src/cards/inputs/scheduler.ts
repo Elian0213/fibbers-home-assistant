@@ -1,7 +1,5 @@
-/* ================================================================== *
- * fibbers-scheduler — wake control over input_datetime/boolean/number helpers:
- * big time (tap → more-info), enable toggle, fade window, weekday chips.
- * ================================================================== */
+/* Wake control over input_datetime/boolean/number helpers: big time (tap → more-info),
+ * enable toggle, fade window, weekday chips. */
 import { LitElement, html, css, type TemplateResult } from "lit";
 import { formEditor } from "@core/editor";
 import { customElement, property, state } from "lit/decorators.js";

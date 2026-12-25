@@ -1,10 +1,8 @@
-/* ================================================================== *
- * fibbers-alarm-sheet — the body of the alarm bottom sheet (opened by
- * fibbers-alarm via openModal, in the shared sheet chrome). Holds the settings
- * that change week to week: master toggle, an inline ± time stepper, day chips,
- * and a "Wekradio" block (on/off, station list, volume). Not a picker card —
- * defined here and imported for its side-effect from index.ts.
- * ================================================================== */
+/* The body of the alarm bottom sheet (opened by fibbers-alarm via openModal, in the
+ * shared sheet chrome). Holds the settings that change week to week: master toggle, an
+ * inline ± time stepper, day chips, and a "Wekradio" block (on/off, station list,
+ * volume). Not a picker card — defined here and imported for its side-effect from
+ * index.ts. */
 import { LitElement, html, css, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 

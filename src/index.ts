@@ -87,10 +87,8 @@ import { navigate } from "./shared/util";
 
 const VERSION = __FIBBERS_VERSION__;
 
-/* ================================================================== *
- * REGISTRY — `[tag, class, name, description]` per card. The forEach below
- * defines the elements; a second pass feeds name/description to the card picker.
- * ================================================================== */
+/* `[tag, class, name, description]` per card. The forEach below defines the elements; a
+ * second pass feeds name/description to the card picker. */
 type CardEntry = [
   tag: string,
   cls: CustomElementConstructor,

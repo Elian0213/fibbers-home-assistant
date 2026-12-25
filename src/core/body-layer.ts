@@ -1,8 +1,6 @@
-/* ================================================================== *
- * BODY LAYER — the singleton bottom nav bar (reference-counted across cards).
- * Rendered into document.body so position:fixed pins to the viewport, not
- * Lovelace's transformed container. The iOS-tuned container CSS is load-bearing.
- * ================================================================== */
+/* The singleton bottom nav bar (reference-counted across cards). Rendered into
+ * document.body so position:fixed pins to the viewport, not Lovelace's transformed
+ * container. The iOS-tuned container CSS is load-bearing. */
 import { render, html, nothing, type LitElement } from "lit";
 
 import { reflectTheme } from "@shared/theme-host";

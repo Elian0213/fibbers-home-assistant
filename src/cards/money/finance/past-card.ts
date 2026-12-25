@@ -1,8 +1,6 @@
-/* ================================================================== *
- * past-card — what the Past cards share: Fibbers Bridge's spending table
- * (one fetch for the whole page) and the month the page shows, picked on
- * the month strip and followed by every card of the same `group`.
- * ================================================================== */
+/* What the Past cards share: Fibbers Bridge's spending table (one fetch for the whole
+ * page) and the month the page shows, picked on the month strip and followed by every
+ * card of the same `group`. */
 import type { TemplateResult } from "lit";
 
 import { formEditor } from "@core/editor";

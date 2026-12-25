@@ -1,12 +1,10 @@
-/* ================================================================== *
- * THEME-HOST — reflect Home Assistant's light/dark mode onto a card host.
+/* Reflect Home Assistant's light/dark mode onto a card host.
  *
- * Cards paint from `--color-*` tokens (see styles/tailwind.css). The dark palette
- * is the default; the light palette is gated behind `:host([data-fib-theme="light"])`.
- * This module flips that attribute from `hass.themes.darkMode` — HA's authoritative
+ * Cards paint from `--color-*` tokens (see styles/tailwind.css). The dark palette is the
+ * default; the light palette is gated behind `:host([data-fib-theme="light"])`. This
+ * module flips that attribute from `hass.themes.darkMode` — HA's authoritative
  * light/dark signal — so every Fibbers card auto-follows the user's theme with no
- * config. That "works for everyone" behaviour is what HACS-default inclusion needs.
- * ================================================================== */
+ * config. That "works for everyone" behaviour is what HACS-default inclusion needs. */
 import type { ReactiveController, ReactiveControllerHost } from "lit";
 
 // `custom-card-helpers`' `Themes` type omits `darkMode`, so widen locally rather

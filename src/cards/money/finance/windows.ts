@@ -1,7 +1,5 @@
-/* ================================================================== *
- * windows — how the windows that several cards open are titled and what
- * they get, so each looks the same from everywhere.
- * ================================================================== */
+/* How the windows that several cards open are titled and what they get, so each looks
+ * the same from everywhere. */
 import { t } from "@shared/i18n";
 
 import type { PastDayResult } from "../bank-api";

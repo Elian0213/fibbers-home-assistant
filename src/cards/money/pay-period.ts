@@ -1,8 +1,6 @@
-/* ================================================================== *
- * fibbers-period — the pay period the Past page shows: its dates, how long
- * ago it was, and what came in, was spent and was saved. The arrows move the
- * whole page; each amount opens what it is made of.
- * ================================================================== */
+/* The pay period the Past page shows: its dates, how long ago it was, and what came in,
+ * was spent and was saved. The arrows move the whole page; each amount opens what it is
+ * made of. */
 import { html, type TemplateResult } from "lit";
 import { customElement } from "lit/decorators.js";
 

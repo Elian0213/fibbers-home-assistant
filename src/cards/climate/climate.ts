@@ -1,7 +1,5 @@
-/* ================================================================== *
- * fibbers-climate — thermostat: current temp + action, setpoint −/+, hvac-mode
- * chips (climate.set_temperature / set_hvac_mode).
- * ================================================================== */
+/* Thermostat: current temp + action, setpoint −/+, hvac-mode chips
+ * (climate.set_temperature / set_hvac_mode). */
 import { LitElement, html, css, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 

@@ -1,9 +1,6 @@
-/* ================================================================== *
- * fibbers-month-strip — what was spent per month, as bars: above usual is
- * red with an arrow up, below green with an arrow down. A tap shows that
- * month on every Past card of the same group. A phone has room for six
- * months, which move along with an older one.
- * ================================================================== */
+/* What was spent per month, as bars: above usual is red with an arrow up, below green
+ * with an arrow down. A tap shows that month on every Past card of the same group. A
+ * phone has room for six months, which move along with an older one. */
 import { html, type TemplateResult } from "lit";
 import { customElement } from "lit/decorators.js";
 

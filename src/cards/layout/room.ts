@@ -1,9 +1,7 @@
-/* ================================================================== *
- * fibbers-room — room tile that computes its own light state (off / N of M on /
- * offline; green glow when lit). Tap → sheet, hold → more-info, the corner key
- * switches the whole room. Optional climate chip from a temperature/humidity
- * sensor pair, and a thin bar along the bottom edge for the average brightness.
- * ================================================================== */
+/* Room tile that computes its own light state (off / N of M on / offline; green glow
+ * when lit). Tap → sheet, hold → more-info, the corner key switches the whole room.
+ * Optional climate chip from a temperature/humidity sensor pair, and a thin bar along
+ * the bottom edge for the average brightness. */
 import { LitElement, html, css, nothing, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 

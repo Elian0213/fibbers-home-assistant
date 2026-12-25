@@ -1,7 +1,4 @@
-/* ================================================================== *
- * fibbers-weather — current temp + condition and a short forecast strip from a
- * `weather.*` entity.
- * ================================================================== */
+// Current temp + condition and a short forecast strip from a `weather.*` entity.
 import {
   LitElement,
   html,

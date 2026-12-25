@@ -1,7 +1,5 @@
-/* ================================================================== *
- * fibbers-toggle — switch row for input_boolean/switch/automation (shared pill).
- * Optional `secondary`/`secondary_entity` subline and `confirm` guard.
- * ================================================================== */
+/* Switch row for input_boolean/switch/automation (shared pill). Optional
+ * `secondary`/`secondary_entity` subline and `confirm` guard. */
 import { LitElement, html, css, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 

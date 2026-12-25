@@ -1,11 +1,9 @@
-/* ================================================================== *
- * dialog — what the finance dialog is made of. Every detail opens in one
- * shared dialog (core/body-sheet's modal: centred on a desktop, a bottom
- * sheet on a phone, focus trapped, closed by ×, Escape, a tap outside or a
- * swipe down, focus back on the opener). Its body is one of the kinds
- * below, each a small element `fibbers-finance-<kind>` that receives the
- * params as its config. Lists in a body show 25 rows, then "Load more".
- * ================================================================== */
+/* What the finance dialog is made of. Every detail opens in one shared dialog
+ * (core/body-sheet's modal: centred on a desktop, a bottom sheet on a phone, focus
+ * trapped, closed by ×, Escape, a tap outside or a swipe down, focus back on the
+ * opener). Its body is one of the kinds below, each a small element
+ * `fibbers-finance-<kind>` that receives the params as its config. Lists in a body show
+ * 25 rows, then "Load more". */
 
 /** The bodies the finance dialog can show. */
 export const DIALOG_KINDS = [

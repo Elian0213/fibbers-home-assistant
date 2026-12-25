@@ -1,11 +1,9 @@
-/* ================================================================== *
- * fibbers-week — "What do the next days look like?" The budget of the
- * next seven days from `sensor.household_day_budget`, today first, against
- * a usual day (the dashed line), with the income, bills, savings and
- * holidays on each. The arrows, and a swipe on a phone, go back seven days
- * at a time to what was spent (`days`), next to the plan of the pay period.
- * Columns on a phone, a list once the card is wide; a day opens its window.
- * ================================================================== */
+/* "What do the next days look like?" The budget of the next seven days from
+ * `sensor.household_day_budget`, today first, against a usual day (the dashed line),
+ * with the income, bills, savings and holidays on each. The arrows, and a swipe on a
+ * phone, go back seven days at a time to what was spent (`days`), next to the plan of
+ * the pay period. Columns on a phone, a list once the card is wide; a day opens its
+ * window. */
 import { html, nothing, type TemplateResult } from "lit";
 import { customElement } from "lit/decorators.js";
 

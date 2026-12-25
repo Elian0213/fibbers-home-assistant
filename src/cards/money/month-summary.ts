@@ -1,8 +1,5 @@
-/* ================================================================== *
- * fibbers-month-summary — the month the Past page shows: what came in and
- * how it was divided over spent, saved and left. The arrows move the whole
- * page; each figure opens what it is made of.
- * ================================================================== */
+/* The month the Past page shows: what came in and how it was divided over spent, saved
+ * and left. The arrows move the whole page; each figure opens what it is made of. */
 import { html, type TemplateResult } from "lit";
 import { customElement } from "lit/decorators.js";
 

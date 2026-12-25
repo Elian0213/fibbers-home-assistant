@@ -1,8 +1,6 @@
-/* ================================================================== *
- * UI — shared lit-html widget templates + keyboard/slider helpers.
- * One source for each control's look; import what you need. Templates are
- * presentational — the caller always owns the value mapping and service call.
- * ================================================================== */
+/* Shared lit-html widget templates + keyboard/slider helpers. One source for each
+ * control's look; import what you need. Templates are presentational — the caller always
+ * owns the value mapping and service call. */
 import {
   html,
   nothing,

@@ -1,9 +1,6 @@
-/* ================================================================== *
- * fibbers-category-list — where the money of the month the Past page
- * shows went: the categories, largest first, with an arrow when one is
- * above or below usual. A category opens its window; the buttons below
- * show every category, the months in a table and the month's payments.
- * ================================================================== */
+/* Where the money of the month the Past page shows went: the categories, largest first,
+ * with an arrow when one is above or below usual. A category opens its window; the
+ * buttons below show every category, the months in a table and the month's payments. */
 import { html, type TemplateResult } from "lit";
 import { customElement, state } from "lit/decorators.js";
 

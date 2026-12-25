@@ -1,8 +1,6 @@
-/* ================================================================== *
- * ALARM CONFIG — the config surface shared by the fibbers-alarm tile and its
- * sheet body. Kept in one place so the two elements can't drift; the HH:MM
- * helpers they both use live in @shared/time.
- * ================================================================== */
+/* The config surface shared by the fibbers-alarm tile and its sheet body. Kept in one
+ * place so the two elements can't drift; the HH:MM helpers they both use live in
+ * @shared/time. */
 import type { LovelaceCardConfig } from "@/types/home-assistant";
 
 /** YAML/editor config accepted by `fibbers-alarm` (and its internal sheet). */

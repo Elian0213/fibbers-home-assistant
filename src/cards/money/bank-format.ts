@@ -1,8 +1,5 @@
-/* ================================================================== *
- * bank-format — pure date helpers the bank cards share. Bank dates
- * are "YYYY-MM-DD" local days; they are parsed at noon so a DST switch never
- * moves them to another day.
- * ================================================================== */
+/* Pure date helpers the bank cards share. Bank dates are "YYYY-MM-DD" local days; they
+ * are parsed at noon so a DST switch never moves them to another day. */
 import { langOf } from "@shared/i18n";
 
 import { isoDay } from "./model";

@@ -1,8 +1,6 @@
-/* ================================================================== *
- * format — how the finance cards write money and dates, in the Home
- * Assistant language: whole euros on the cards, cents in payment lists,
- * days as "Thu 24 Dec". Every new finance card formats through here.
- * ================================================================== */
+/* How the finance cards write money and dates, in the Home Assistant language: whole
+ * euros on the cards, cents in payment lists, days as "Thu 24 Dec". Every new finance
+ * card formats through here. */
 import { langOf } from "@shared/i18n";
 
 import { monthLabel, parseDay } from "../bank-format";

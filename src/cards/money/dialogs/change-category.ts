@@ -1,10 +1,7 @@
-/* ================================================================== *
- * fibbers-finance-change-category — give a payment, or a shop, its
- * category. For a payment the bridge's set_category overrides the rules
- * for that one payment, and "Also for every other payment to …" adds a
- * rule; for a shop (from fibbers-questions) the rule is the answer. Both
- * writes are admin only. Saving goes back to the dialog it came from.
- * ================================================================== */
+/* Give a payment, or a shop, its category. For a payment the bridge's set_category
+ * overrides the rules for that one payment, and "Also for every other payment to …" adds
+ * a rule; for a shop (from fibbers-questions) the rule is the answer. Both writes are
+ * admin only. Saving goes back to the dialog it came from. */
 import { html, nothing, type TemplateResult } from "lit";
 import { customElement, state } from "lit/decorators.js";
 

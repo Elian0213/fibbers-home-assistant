@@ -1,10 +1,7 @@
-/* ================================================================== *
- * spending — reads Fibbers Bridge's `spending_table` for the Past cards:
- * the months (or pay periods) with what was spent and saved in each, and
- * the categories of one month against their usual. Every amount is the
- * bridge's own, and so is every above/below flag, as long as the whole
- * euros on the screen show it.
- * ================================================================== */
+/* Reads Fibbers Bridge's `spending_table` for the Past cards: the months (or pay
+ * periods) with what was spent and saved in each, and the categories of one month
+ * against their usual. Every amount is the bridge's own, and so is every above/below
+ * flag, as long as the whole euros on the screen show it. */
 import type {
   LeftPart,
   SpendingLine,

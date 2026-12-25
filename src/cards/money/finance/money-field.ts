@@ -1,7 +1,5 @@
-/* ================================================================== *
- * money-field — an amount to type, between a minus and a plus button. It
- * reads what is typed in the reader's own notation, cents included.
- * ================================================================== */
+/* An amount to type, between a minus and a plus button. It reads what is typed in the
+ * reader's own notation, cents included. */
 import { html, type TemplateResult } from "lit";
 
 import { langOf } from "@shared/i18n";

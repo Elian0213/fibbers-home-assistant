@@ -1,9 +1,6 @@
-/* ================================================================== *
- * fibbers-savings-growth — the savings after each pay period as bars from
- * zero, with what was added as a brighter block on top, or what was taken
- * out as a dashed one. A tap shows that period on the whole page. A phone
- * has room for six, which move along; a wide card for twelve.
- * ================================================================== */
+/* The savings after each pay period as bars from zero, with what was added as a brighter
+ * block on top, or what was taken out as a dashed one. A tap shows that period on the
+ * whole page. A phone has room for six, which move along; a wide card for twelve. */
 import { html, type TemplateResult } from "lit";
 import { customElement, state } from "lit/decorators.js";
 

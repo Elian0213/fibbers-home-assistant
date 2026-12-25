@@ -1,10 +1,8 @@
-/* ================================================================== *
- * fibbers-alarm — the wake-up alarm as one tile: time, next occurrence, fade
- * start, light + radio summaries, last-run status, and a master on/off toggle.
- * Tapping anywhere but the toggle opens the alarm sheet (fibbers-alarm-sheet) in
- * the shared sheet chrome. Supersedes the scheduler + datetime pair on the Huis
- * tab; reads/writes only the existing input_* helpers.
- * ================================================================== */
+/* The wake-up alarm as one tile: time, next occurrence, fade start, light + radio
+ * summaries, last-run status, and a master on/off toggle. Tapping anywhere but the
+ * toggle opens the alarm sheet (fibbers-alarm-sheet) in the shared sheet chrome.
+ * Supersedes the scheduler + datetime pair on the Huis tab; reads/writes only the
+ * existing input_* helpers. */
 import { LitElement, html, css, type TemplateResult } from "lit";
 import { formEditor } from "@core/editor";
 import { customElement, property, state } from "lit/decorators.js";

@@ -1,8 +1,6 @@
-/* ================================================================== *
- * fibbers-remote — config shapes and the pure validation/normalisation the
- * element's `setConfig` delegates to. Kept side-effect-free so it's unit-tested
- * directly (config.test.ts) and never touches the live element.
- * ================================================================== */
+/* Config shapes and the pure validation/normalisation the element's `setConfig`
+ * delegates to. Kept side-effect-free so it's unit-tested directly (config.test.ts) and
+ * never touches the live element. */
 import type { ActionConfig } from "@shared/actions";
 import type { LovelaceCardConfig } from "@/types/home-assistant";
 import {

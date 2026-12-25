@@ -1,9 +1,6 @@
-/* ================================================================== *
- * fibbers-finance-income — what came in during one month of the Past page:
- * who it came from, or every payment, and the last months as bars. The
- * months come from the spending table every Past card shares; the payments
- * from `bank_transactions`, which only an admin may ask.
- * ================================================================== */
+/* What came in during one month of the Past page: who it came from, or every payment,
+ * and the last months as bars. The months come from the spending table every Past card
+ * shares; the payments from `bank_transactions`, which only an admin may ask. */
 import { html, type TemplateResult } from "lit";
 import { customElement, state } from "lit/decorators.js";
 

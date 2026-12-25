@@ -1,7 +1,5 @@
-/* ================================================================== *
- * fibbers-number — slider/stepper for input_number & number.*
- * drag UI, debounced writes; respects entity min/max/step.
- * ================================================================== */
+/* Slider/stepper for input_number & number.* drag UI, debounced writes; respects entity
+ * min/max/step. */
 import { LitElement, html, css, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 

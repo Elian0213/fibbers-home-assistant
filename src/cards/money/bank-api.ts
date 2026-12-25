@@ -1,11 +1,8 @@
-/* ================================================================== *
- * bank-api — a typed client for fibbers-bridge's websocket commands
- * (`fibbers_bridge/<command>`; the `bank_*` ones and the writes are admin
- * only). Cards run them through finance/store.ts, which caches and shares
- * the results.
+/* A typed client for fibbers-bridge's websocket commands (`fibbers_bridge/<command>`;
+ * the `bank_*` ones and the writes are admin only). Cards run them through
+ * finance/store.ts, which caches and shares the results.
  *
- * All wire types live in this file so a contract change is one edit.
- * ================================================================== */
+ * All wire types live in this file so a contract change is one edit. */
 import { t } from "@shared/i18n";
 import type { HomeAssistant } from "@/types/home-assistant";
 

@@ -1,9 +1,6 @@
-/* ================================================================== *
- * fibbers-finance-progress — the window behind "over plan" and "under
- * plan": what the full days since payday could cost and what they did,
- * what that does to the budget of a day, and the last days with their
- * amounts. A day opens its payments.
- * ================================================================== */
+/* The window behind "over plan" and "under plan": what the full days since payday could
+ * cost and what they did, what that does to the budget of a day, and the last days with
+ * their amounts. A day opens its payments. */
 import { html, type TemplateResult } from "lit";
 import { customElement } from "lit/decorators.js";
 

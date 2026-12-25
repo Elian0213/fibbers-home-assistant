@@ -1,8 +1,6 @@
-/* ================================================================== *
- * TOKENS — the Fibbers palette as raw hex/rgba for interpolation (the nav bar's
- * iOS-tuned CSS). Cards read the theme-aware `--color-*` custom properties from
- * styles/tailwind.css instead, so they follow light/dark.
- * ================================================================== */
+/* The Fibbers palette as raw hex/rgba for interpolation (the nav bar's iOS-tuned CSS).
+ * Cards read the theme-aware `--color-*` custom properties from styles/tailwind.css
+ * instead, so they follow light/dark. */
 
 /** The Fibbers colour palette — raw hex/rgba values, keyed by role. */
 export const T = {

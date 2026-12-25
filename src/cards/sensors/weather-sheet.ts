@@ -1,10 +1,7 @@
-/* ================================================================== *
- * fibbers-weather-sheet — the body of the weather detail sheet (opened by
- * fibbers-weather via openModal, in the shared sheet chrome). Shows the current
- * conditions with feels-like / humidity / wind / pressure / sun times, an hourly
- * strip, and a multi-day list. Not a picker card — defined here and imported for
- * its side effect from fibbers-weather.
- * ================================================================== */
+/* The body of the weather detail sheet (opened by fibbers-weather via openModal, in the
+ * shared sheet chrome). Shows the current conditions with feels-like / humidity / wind /
+ * pressure / sun times, an hourly strip, and a multi-day list. Not a picker card —
+ * defined here and imported for its side effect from fibbers-weather. */
 import {
   LitElement,
   html,

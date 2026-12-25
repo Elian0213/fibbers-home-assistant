@@ -1,8 +1,5 @@
-/* ================================================================== *
- * money-card — what fibbers-agreements and fibbers-expense share: the hass
- * and config wiring, the model read once per render, category names and the
- * card heading.
- * ================================================================== */
+/* What fibbers-agreements and fibbers-expense share: the hass and config wiring, the
+ * model read once per render, category names and the card heading. */
 import { LitElement, css, html, nothing, type TemplateResult } from "lit";
 import { property, state } from "lit/decorators.js";
 

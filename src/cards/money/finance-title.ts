@@ -1,8 +1,5 @@
-/* ================================================================== *
- * fibbers-finance-title — the name of a finance page, its only h1, with at
- * most one short fact beside it: today's date, the days left until the
- * savings goal, or when a bank was last read.
- * ================================================================== */
+/* The name of a finance page, its only h1, with at most one short fact beside it:
+ * today's date, the days left until the savings goal, or when a bank was last read. */
 import { css, html, LitElement, nothing, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 

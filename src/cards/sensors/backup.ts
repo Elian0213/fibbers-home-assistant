@@ -1,7 +1,5 @@
-/* ================================================================== *
- * fibbers-backup — last/next backup and result; amber when stale
- * (> `stale_hours`) or the `result` entity reports a failure.
- * ================================================================== */
+/* Last/next backup and result; amber when stale (> `stale_hours`) or the `result` entity
+ * reports a failure. */
 import { LitElement, html, css, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 

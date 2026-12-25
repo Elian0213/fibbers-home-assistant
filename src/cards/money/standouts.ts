@@ -1,8 +1,6 @@
-/* ================================================================== *
- * fibbers-standouts — the month the Past page shows compared with usual:
- * the categories Fibbers Bridge flags above or below usual, above first,
- * and the savings when they stand out too. Each opens its window.
- * ================================================================== */
+/* The month the Past page shows compared with usual: the categories Fibbers Bridge flags
+ * above or below usual, above first, and the savings when they stand out too. Each opens
+ * its window. */
 import { html, type TemplateResult } from "lit";
 import { customElement } from "lit/decorators.js";
 

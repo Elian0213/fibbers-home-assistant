@@ -1,7 +1,5 @@
-/* ================================================================== *
- * fibbers-finance-coming-in — every salary and allowance still to come, as
- * on fibbers-income. A row opens what came in this pay period.
- * ================================================================== */
+/* Every salary and allowance still to come, as on fibbers-income. A row opens what came
+ * in this pay period. */
 import type { TemplateResult } from "lit";
 import { customElement } from "lit/decorators.js";
 

@@ -1,8 +1,6 @@
-/* ================================================================== *
- * fibbers-greeting — time-of-day header + a lights/presence/sensor subline
- * ("4 of 7 lights on · 2 offline · Sam home · 19.2 °C").
- * A light group is expanded to its members; offline lights counted separately.
- * ================================================================== */
+/* Time-of-day header + a lights/presence/sensor subline ("4 of 7 lights on · 2 offline ·
+ * Sam home · 19.2 °C"). A light group is expanded to its members; offline lights counted
+ * separately. */
 import { LitElement, html, css, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 

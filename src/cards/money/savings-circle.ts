@@ -1,9 +1,6 @@
-/* ================================================================== *
- * fibbers-savings-circle — the savings goal as a circle: what is saved and
- * a slice for each transfer until it is full, with the same transfers as a
- * list. The middle opens what went in and out, the next transfer the amount
- * to save this period.
- * ================================================================== */
+/* The savings goal as a circle: what is saved and a slice for each transfer until it is
+ * full, with the same transfers as a list. The middle opens what went in and out, the
+ * next transfer the amount to save this period. */
 import { html, nothing, type TemplateResult } from "lit";
 import { customElement, query, state } from "lit/decorators.js";
 

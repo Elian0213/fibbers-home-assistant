@@ -1,8 +1,6 @@
-/* ================================================================== *
- * UTIL — dependency-free helpers every card can import: storage, number/state
- * formatting, DOM traversal, HA dialogs, routing. Kept import-free so no card
- * pulls in a dependency it doesn't want.
- * ================================================================== */
+/* Dependency-free helpers every card can import: storage, number/state formatting, DOM
+ * traversal, HA dialogs, routing. Kept import-free so no card pulls in a dependency it
+ * doesn't want. */
 import { langOf } from "@shared/i18n";
 import { leaveWindow } from "@shared/window-steps";
 import type { HomeAssistant, HassEntity } from "@/types/home-assistant";

@@ -1,7 +1,5 @@
-/* ================================================================== *
- * NAVIGATION STACK — a real "where did I come from" stack (HA has none), so a
- * back control returns to the previous view. Switching tabs resets it (tabs are roots).
- * ================================================================== */
+/* A real "where did I come from" stack (HA has none), so a back control returns to the
+ * previous view. Switching tabs resets it (tabs are roots). */
 import { store, norm, here, navigate } from "@shared/util";
 import type { HomeAssistant } from "@/types/home-assistant";
 

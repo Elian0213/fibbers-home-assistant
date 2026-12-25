@@ -1,6 +1,4 @@
-/* ================================================================== *
- * fibbers-section — the uppercase mono section label.
- * ================================================================== */
+// The uppercase mono section label.
 import { LitElement, html, css, type TemplateResult } from "lit";
 import { customElement, state } from "lit/decorators.js";
 

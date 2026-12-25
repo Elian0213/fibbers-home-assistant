@@ -1,11 +1,7 @@
-/* ================================================================== *
- * fibbers-today — "What can we spend today?" From
- * `sensor.household_day_budget`: a ring with what is left of today's
- * budget and what isn't booked yet, or else up to when the payments are in,
- * which opens the sum behind it,
- * the days to payday, whether an income still has to be recognised as the
- * salary, and a button to see what buying something would do.
- * ================================================================== */
+/* "What can we spend today?" From `sensor.household_day_budget`: a ring with what is
+ * left of today's budget and what isn't booked yet, or else up to when the payments are
+ * in, which opens the sum behind it, the days to payday, whether an income still has to
+ * be recognised as the salary, and a button to see what buying something would do. */
 import { html, svg, type TemplateResult } from "lit";
 import { customElement } from "lit/decorators.js";
 

@@ -1,10 +1,8 @@
-/* ================================================================== *
- * fibbers-remote — the "now playing" hero: the primary zone for a device with no
- * d-pad (a speaker, a media_player-only entry). It fills the same vertical space a
- * TV's wheel/touchpad would, so every remote in a swipe deck is the same height and
- * a sparse remote reads as a proper now-playing card rather than an empty stub.
- * Pure view function over a RemoteHost.
- * ================================================================== */
+/* The "now playing" hero: the primary zone for a device with no d-pad (a speaker, a
+ * media_player-only entry). It fills the same vertical space a TV's wheel/touchpad
+ * would, so every remote in a swipe deck is the same height and a sparse remote reads as
+ * a proper now-playing card rather than an empty stub. Pure view function over a
+ * RemoteHost. */
 import { html, nothing, type TemplateResult } from "lit";
 
 import { t } from "@shared/i18n";

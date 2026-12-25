@@ -1,9 +1,7 @@
-/* ================================================================== *
- * fibbers-finance-day — one day of fibbers-week: what comes in and what
- * goes out that day, bills and the transfer to savings. Its budget, in the
- * title, already counts them. Of a past day the payments that count, which add
- * up to the title, and below them the fixed costs, which don't.
- * ================================================================== */
+/* One day of fibbers-week: what comes in and what goes out that day, bills and the
+ * transfer to savings. Its budget, in the title, already counts them. Of a past day the
+ * payments that count, which add up to the title, and below them the fixed costs, which
+ * don't. */
 import { html, type TemplateResult } from "lit";
 import { customElement } from "lit/decorators.js";
 

@@ -1,8 +1,6 @@
-/* ================================================================== *
- * bill-groups — bills that belong together as one row (the parts of a
- * rent, the fees of every bank account), and the sections the bills window
- * shows them in: late, this week, next week, after that, and paid.
- * ================================================================== */
+/* Bills that belong together as one row (the parts of a rent, the fees of every bank
+ * account), and the sections the bills window shows them in: late, this week, next week,
+ * after that, and paid. */
 import { t } from "@shared/i18n";
 
 import { addDays, parseDay } from "../bank-format";

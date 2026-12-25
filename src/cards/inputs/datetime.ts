@@ -1,7 +1,5 @@
-/* ================================================================== *
- * fibbers-datetime — input_datetime shown big and legible (not an ISO string);
- * handles has_date/has_time. Tap opens more-info to edit (no custom picker).
- * ================================================================== */
+/* `input_datetime` shown big and legible (not an ISO string); handles has_date/has_time.
+ * Tap opens more-info to edit (no custom picker). */
 import { LitElement, html, css, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 

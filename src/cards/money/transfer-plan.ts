@@ -1,9 +1,6 @@
-/* ================================================================== *
- * fibbers-transfer-plan — the transfers to savings until the goal date:
- * what is moved already, what this period still has to save and one per
- * payday, each with the savings after it. The next one stands out. The
- * amount of this period can be changed in a window.
- * ================================================================== */
+/* The transfers to savings until the goal date: what is moved already, what this period
+ * still has to save and one per payday, each with the savings after it. The next one
+ * stands out. The amount of this period can be changed in a window. */
 import { html, nothing, type TemplateResult } from "lit";
 import { customElement, query, state } from "lit/decorators.js";
 

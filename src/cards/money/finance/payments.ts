@@ -1,10 +1,7 @@
-/* ================================================================== *
- * payments — reading and sifting payments (the bridge's transaction
- * items) for the payments dialog and fibbers-transactions: the kind
- * filters, the search in what is loaded and at the bridge, several
- * accounts as one list and the items a balance sensor carries in
- * `recent_transactions`.
- * ================================================================== */
+/* Reading and sifting payments (the bridge's transaction items) for the payments dialog
+ * and fibbers-transactions: the kind filters, the search in what is loaded and at the
+ * bridge, several accounts as one list and the items a balance sensor carries in
+ * `recent_transactions`. */
 import type { ReactiveController, ReactiveControllerHost } from "lit";
 
 import { t } from "@shared/i18n";

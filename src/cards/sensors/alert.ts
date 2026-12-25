@@ -1,7 +1,5 @@
-/* ================================================================== *
- * fibbers-alert — an "attention needed" card from real checks (offline lights,
- * low batteries, updates, stale backups). Green tick when everything's clear.
- * ================================================================== */
+/* An "attention needed" card from real checks (offline lights, low batteries, updates,
+ * stale backups). Green tick when everything's clear. */
 import { LitElement, html, css, type TemplateResult } from "lit";
 import { formEditor } from "@core/editor";
 import { customElement, property, state } from "lit/decorators.js";

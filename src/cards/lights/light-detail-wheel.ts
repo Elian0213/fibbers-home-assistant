@@ -1,14 +1,7 @@
-/* ================================================================== *
- * light-detail-wheel — the colour/warm wheel + colour-cluster engine as a Lit
- * ReactiveController (modelled on SliderHold in shared/ui.ts). Owns the live drag
- * state, per-lamp colour/kelvin display holds, and the debounced service
- * committers. Grouping is DERIVED, not stored: on lamps that read as the same
- * colour (ΔE in Lab) or same kelvin are drawn as one marker, computed live from HA
- * state — so it needs no persistence and is identical on every device/user. The
- * only grouping state is a transient "soloed" lamp peeled off to edit alone. The
- * element (its host) keeps only HA wiring; the controller drives re-renders via
- * `host.requestUpdate()` and tears its pending writes down on disconnect.
- * ================================================================== */
+/* The colour wheel and its groups as a ReactiveController: the live drag, the values
+ * held per lamp and the debounced service calls. Groups are derived from the state
+ * (lamps that read as the same colour or kelvin share a marker), so nothing is stored
+ * and every device shows the same. Only a lamp peeled off to edit alone is state. */
 import type { ReactiveController, ReactiveControllerHost } from "lit";
 
 import { clamp, debounce, type Debounced } from "@shared/util";

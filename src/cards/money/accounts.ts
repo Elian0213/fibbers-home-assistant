@@ -1,14 +1,11 @@
-/* ================================================================== *
- * fibbers-accounts — what is on each account: a figure per bank account,
- * from the bridge's balance sensors, that opens the account's payments.
- * Then the savings, from the household savings sensor, that open the money
- * that went in and out.
+/* What is on each account: a figure per bank account, from the bridge's balance sensors,
+ * that opens the account's payments. Then the savings, from the household savings
+ * sensor, that open the money that went in and out.
  *
  *   type: custom:fibbers-accounts
  *   variant: compact       # small tiles in one row, or two per row
  *   accounts:              # optional; else every balance sensor
- *     - { name: Joint, entity: sensor.examplebank_joint_balance }
- * ================================================================== */
+ *     - { name: Joint, entity: sensor.examplebank_joint_balance } */
 import { html, type TemplateResult } from "lit";
 import { customElement, state } from "lit/decorators.js";
 

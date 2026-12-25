@@ -1,7 +1,5 @@
-/* ================================================================== *
- * fibbers-remote — the volume row (mute · slider-or-scrub · percentage) and the
- * channel stepper. Pure view functions over a RemoteHost.
- * ================================================================== */
+/* The volume row (mute · slider-or-scrub · percentage) and the channel stepper. Pure
+ * view functions over a RemoteHost. */
 import { html, nothing, type TemplateResult } from "lit";
 
 import { t } from "@shared/i18n";

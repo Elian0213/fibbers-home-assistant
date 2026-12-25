@@ -1,8 +1,6 @@
-/* ================================================================== *
- * light-detail-lamps — pure lamp accessors over `(hass, id)`.
- * No config, no state: read one lamp's state/attributes/derived colour. The
- * element's active-lamp shorthands are thin wrappers that pass `config.entity`.
- * ================================================================== */
+/* Pure lamp accessors over `(hass, id)`. No config, no state: read one lamp's
+ * state/attributes/derived colour. The element's active-lamp shorthands are thin
+ * wrappers that pass `config.entity`. */
 import { hsToRgb, readableFill } from "@shared/color";
 import { clamp, isUnavail } from "@shared/util";
 import type { HomeAssistant, HassEntity } from "@/types/home-assistant";

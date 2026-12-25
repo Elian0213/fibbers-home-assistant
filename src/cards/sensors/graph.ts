@@ -1,7 +1,5 @@
-/* ================================================================== *
- * fibbers-graph — single-entity history sparkline with min/max labels. History
- * is fetched over the last `hours`; a literal `data: [numbers]` overrides it.
- * ================================================================== */
+/* Single-entity history sparkline with min/max labels. History is fetched over the last
+ * `hours`; a literal `data: [numbers]` overrides it. */
 import {
   LitElement,
   html,

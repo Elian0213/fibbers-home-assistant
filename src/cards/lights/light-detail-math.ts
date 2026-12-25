@@ -1,14 +1,12 @@
-/* ================================================================== *
- * light-detail-math — pure geometry + constants for the colour/warm wheel.
- * The wheel is a DONUT: colour lamps ride an outer ring (hue = angle, saturation
- * across a [RING_IN, RING_OUT] band), warm-only lamps ride a horizontal track
- * inside the warm-white centre circle (kelvin = x). No `hass`, no state: raw
- * hue/sat/kelvin in, disc coordinates out (0–100% of the square disc, centre
- * (50,50), radius 50). The caller (WheelController) supplies *displayed* values.
+/* Pure geometry + constants for the colour/warm wheel. The wheel is a DONUT: colour
+ * lamps ride an outer ring (hue = angle, saturation across a [RING_IN, RING_OUT] band),
+ * warm-only lamps ride a horizontal track inside the warm-white centre circle (kelvin =
+ * x). No `hass`, no state: raw hue/sat/kelvin in, disc coordinates out (0–100% of the
+ * square disc, centre (50,50), radius 50). The caller (WheelController) supplies
+ * *displayed* values.
  *
- * NB: the CSS in light-detail.css hard-codes the ring hole (RING_IN) and centre
- * circle (radius 22) as percentages — keep them in sync with the constants here.
- * ================================================================== */
+ * NB: the CSS in light-detail.css hard-codes the ring hole (RING_IN) and centre circle
+ * (radius 22) as percentages — keep them in sync with the constants here. */
 import { hsToRgb, rgbToKelvin, rgbToLab, deltaE76 } from "@shared/color";
 import { clamp } from "@shared/util";
 

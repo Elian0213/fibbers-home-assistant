@@ -1,7 +1,5 @@
-/* ================================================================== *
- * fibbers-scene — scene tiles; the most-recently-applied one is highlighted.
- * `favourites: N` shows the first N and collapses the rest behind a drawer.
- * ================================================================== */
+/* Scene tiles; the most-recently-applied one is highlighted. `favourites: N` shows the
+ * first N and collapses the rest behind a drawer. */
 import { LitElement, html, css, type TemplateResult } from "lit";
 import { formEditor } from "@core/editor";
 import { customElement, property, state } from "lit/decorators.js";

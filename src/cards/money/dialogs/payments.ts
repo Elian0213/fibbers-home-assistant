@@ -1,13 +1,10 @@
-/* ================================================================== *
- * fibbers-finance-payments — a list of payments, newest first under a
- * heading per day, each with what it was, the account and the amount in
- * cents; 25 at a time, with chips for money out, money in and transfers,
- * and a search field for a longer list. Either one or more accounts'
- * payments (`transactions`, any user), or (`bank_transactions`, admin only)
- * every payment between two days, those in one line of the day budget's sum
- * or those behind a question. With `period` everything of one pay period
- * (`money_flow`, any user), a move between two accounts once.
- * ================================================================== */
+/* A list of payments, newest first under a heading per day, each with what it was, the
+ * account and the amount in cents; 25 at a time, with chips for money out, money in and
+ * transfers, and a search field for a longer list. Either one or more accounts' payments
+ * (`transactions`, any user), or (`bank_transactions`, admin only) every payment between
+ * two days, those in one line of the day budget's sum or those behind a question. With
+ * `period` everything of one pay period (`money_flow`, any user), a move between two
+ * accounts once. */
 import { html, nothing, type TemplateResult } from "lit";
 import { customElement, state } from "lit/decorators.js";
 

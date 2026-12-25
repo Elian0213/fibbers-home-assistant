@@ -1,7 +1,5 @@
-/* ================================================================== *
- * fibbers-plan-links — what is behind the plan, a window each: the savings
- * in and out, the fixed costs and what is still coming in.
- * ================================================================== */
+/* What is behind the plan, a window each: the savings in and out, the fixed costs and
+ * what is still coming in. */
 import { html, type TemplateResult } from "lit";
 import { customElement } from "lit/decorators.js";
 

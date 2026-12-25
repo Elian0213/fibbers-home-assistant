@@ -1,9 +1,6 @@
-/* ================================================================== *
- * fibbers-finance-left — what was left in one month of the Past page, as a
- * sum: what came in, minus what was spent and moved to savings. Money paid
- * back and other savings pots have a line when there was any. From the
- * spending table every Past card shares.
- * ================================================================== */
+/* What was left in one month of the Past page, as a sum: what came in, minus what was
+ * spent and moved to savings. Money paid back and other savings pots have a line when
+ * there was any. From the spending table every Past card shares. */
 import { html, type TemplateResult } from "lit";
 import { customElement } from "lit/decorators.js";
 

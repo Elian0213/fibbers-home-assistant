@@ -1,12 +1,8 @@
-/* ================================================================== *
- * fibbers-what-if — what if we spend more or less? A slider over daily
- * amounts; for each, Fibbers Bridge's `bank_budget` says where the savings
- * end on the goal date and how far that is from the goal. It has every
- * whole euro, starts at the pace since payday and marks what the goal allows,
- * the pace and a usual day; with `per_day` set, only those amounts. All are
- * asked in one call.
- * Admin only, as the bridge's command is.
- * ================================================================== */
+/* What if we spend more or less? A slider over daily amounts; for each, Fibbers Bridge's
+ * `bank_budget` says where the savings end on the goal date and how far that is from the
+ * goal. It has every whole euro, starts at the pace since payday and marks what the goal
+ * allows, the pace and a usual day; with `per_day` set, only those amounts. All are
+ * asked in one call. Admin only, as the bridge's command is. */
 import { html, type TemplateResult } from "lit";
 import { customElement, state } from "lit/decorators.js";
 

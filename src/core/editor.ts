@@ -1,13 +1,6 @@
-/* ================================================================== *
- * EDITOR — one shared visual editor for the cards that ship a form.
- *
- * Rather than hand-roll widgets, we render Home Assistant's own <ha-form> from a
- * per-card schema (entity/icon/text/boolean/select selectors). ha-form gives us
- * validation, theming and translations for free, and round-trips config-changed
- * so saving with no edits leaves the YAML byte-identical.
- *
- * A card wires it up with `static getConfigElement() { return formEditor(SCHEMA); }`.
- * ================================================================== */
+/* One visual editor for all cards: Home Assistant's own <ha-form> with a schema per
+ * card. Saving without a change leaves the YAML as it was. A card uses it with `static
+ * getConfigElement() { return formEditor(SCHEMA); }`. */
 import { LitElement, html, type TemplateResult } from "lit";
 
 import type {

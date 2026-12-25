@@ -1,8 +1,6 @@
-/* ================================================================== *
- * preview — asks the bridge what spending or saving an amount would do,
- * for the windows with an amount field. It waits until the typing stops
- * and keeps the last answer until the next one is in.
- * ================================================================== */
+/* Asks the bridge what spending or saving an amount would do, for the windows with an
+ * amount field. It waits until the typing stops and keeps the last answer until the next
+ * one is in. */
 import type { ReactiveController, ReactiveControllerHost } from "lit";
 
 import type { HomeAssistant } from "@/types/home-assistant";

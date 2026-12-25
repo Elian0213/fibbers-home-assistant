@@ -1,7 +1,5 @@
-/* ================================================================== *
- * goal-circle — the savings goal as a circle: what is saved, then a slice
- * for each transfer of the plan, and the title that goes with how far it is.
- * ================================================================== */
+/* The savings goal as a circle: what is saved, then a slice for each transfer of the
+ * plan, and the title that goes with how far it is. */
 import type { Stage } from "./ring";
 import type { PlannedMove } from "./savings";
 

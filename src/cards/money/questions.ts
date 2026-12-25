@@ -1,10 +1,7 @@
-/* ================================================================== *
- * fibbers-questions — what the bridge doesn't know yet, a few at a time
- * and in its order: whether money that came in is a salary, an account is
- * the household's own, a large payment is a one-off, and which category a
- * shop has. The amount opens the payments behind the question.
- * Admin only.
- * ================================================================== */
+/* What the bridge doesn't know yet, a few at a time and in its order: whether money that
+ * came in is a salary, an account is the household's own, a large payment is a one-off,
+ * and which category a shop has. The amount opens the payments behind the question.
+ * Admin only. */
 import { html, nothing, type TemplateResult } from "lit";
 import { customElement, state } from "lit/decorators.js";
 

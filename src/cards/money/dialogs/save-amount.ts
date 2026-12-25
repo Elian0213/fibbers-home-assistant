@@ -1,9 +1,6 @@
-/* ================================================================== *
- * fibbers-finance-save-amount — choose how much still goes to savings this
- * pay period. The bridge says what an amount means: what is saved then,
- * what is left per day, what each later payday needs, and whether the
- * bills are still covered. An amount that is too much can be saved too.
- * ================================================================== */
+/* Choose how much still goes to savings this pay period. The bridge says what an amount
+ * means: what is saved then, what is left per day, what each later payday needs, and
+ * whether the bills are still covered. An amount that is too much can be saved too. */
 import { html, nothing, type TemplateResult } from "lit";
 import { customElement, state } from "lit/decorators.js";
 

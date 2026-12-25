@@ -1,9 +1,6 @@
-/* ================================================================== *
- * fibbers-insights — "How is it going?" The day budget sensor's
- * `insights`: how far over or under plan the spending is since payday, the
- * last days, what goes well and what to watch. The bridge picks the lines
- * and their order; each opens the window or page behind it.
- * ================================================================== */
+/* "How is it going?" The day budget sensor's `insights`: how far over or under plan the
+ * spending is since payday, the last days, what goes well and what to watch. The bridge
+ * picks the lines and their order; each opens the window or page behind it. */
 import { html, type TemplateResult } from "lit";
 import { customElement } from "lit/decorators.js";
 

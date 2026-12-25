@@ -1,8 +1,6 @@
-/* ================================================================== *
- * fibbers-media — media_player: now-playing with a drift-corrected seek bar,
- * transport, volume, source chips, optional speaker `group:` (join/unjoin) and
- * `favourites:` (play_media). `compact: true` is the tight now-playing row.
- * ================================================================== */
+/* `media_player`: now-playing with a drift-corrected seek bar, transport, volume, source
+ * chips, optional speaker `group:` (join/unjoin) and `favourites:` (play_media).
+ * `compact: true` is the tight now-playing row. */
 import { entityPosition, fmtTime, type Position } from "@shared/time";
 import { LitElement, html, css, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";

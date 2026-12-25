@@ -1,7 +1,5 @@
-/* ================================================================== *
- * icons — the line icons of the finance cards and windows, each a path on
- * a 24 px grid. The text or label beside an icon says what it means.
- * ================================================================== */
+/* The line icons of the finance cards and windows, each a path on a 24 px grid. The text
+ * or label beside an icon says what it means. */
 import { html, svg, type TemplateResult } from "lit";
 
 import { cx } from "@shared/variants";

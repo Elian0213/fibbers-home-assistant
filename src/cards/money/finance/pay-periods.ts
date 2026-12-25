@@ -1,8 +1,6 @@
-/* ================================================================== *
- * pay-periods — what the pay period cards work out from the spending
- * table: how a category compares with usual, the bars of its last six
- * periods, and the savings after each period with what was added to them.
- * ================================================================== */
+/* What the pay period cards work out from the spending table: how a category compares
+ * with usual, the bars of its last six periods, and the savings after each period with
+ * what was added to them. */
 import type { SpendingTableResult, UsualFlag } from "../bank-api";
 import { flagAt, type SpendingMonth } from "./spending";
 

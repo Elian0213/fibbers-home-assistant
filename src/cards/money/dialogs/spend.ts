@@ -1,9 +1,6 @@
-/* ================================================================== *
- * fibbers-finance-spend — "What does it cost?" An amount to fill in, and
- * what buying it today would do until payday: the amount per day before and
- * after, the bills and the savings, and what helps when it is too much. The
- * bridge does the sum; nothing is saved.
- * ================================================================== */
+/* "What does it cost?" An amount to fill in, and what buying it today would do until
+ * payday: the amount per day before and after, the bills and the savings, and what helps
+ * when it is too much. The bridge does the sum; nothing is saved. */
 import { html, type TemplateResult } from "lit";
 import { customElement, state } from "lit/decorators.js";
 

@@ -1,9 +1,7 @@
-/* ================================================================== *
- * collapse-store — where fibbers-collapse remembers whether it is open: one
- * localStorage key per card, from its `id` or else a short hash of its title,
- * so the state survives a reload on this device. Storage errors (private
- * mode, blocked storage) fall back to the configured default.
- * ================================================================== */
+/* Where fibbers-collapse remembers whether it is open: one localStorage key per card,
+ * from its `id` or else a short hash of its title, so the state survives a reload on
+ * this device. Storage errors (private mode, blocked storage) fall back to the
+ * configured default. */
 
 const PREFIX = "fibbers:collapse:";
 

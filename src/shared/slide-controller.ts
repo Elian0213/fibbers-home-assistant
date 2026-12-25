@@ -1,23 +1,8 @@
-/* ================================================================== *
- * Shared horizontal slide / paging controller: a Lit ReactiveController that turns a
- * horizontal drag on a surface into a page to the neighbouring item. On the first
- * horizontal move it asks the host to render the neighbouring panel beside the current
- * one inside a translatable track, then follows the finger by translating that track
- * straight through `element.style` (never through Lit, zero re-renders mid-drag) — so
- * the neighbour is already on screen as you drag, no blank. On release it runs ONE
- * continuous, velocity-aware ease-out to the chosen page (iOS-style), then swaps the
- * selection via the host and drops the neighbour. Reused by any card that pages a
- * surface (the remote's device deck).
- *
- * The rule that lets a slider live INSIDE a sliding surface: the gesture DECLINES on
- * pointerdown when the press lands on a child that owns its own horizontal drag (a
- * touchpad, a swipe wheel, a groove, any [role="slider"]). Same-axis nesting can't be
- * solved with touch-action — both gestures are horizontal and the event bubbles to
- * this ancestor regardless — so we walk the composed path and opt out.
- *
- * A real drag also swallows the trailing `click` (a capture-phase guard, like the nav
- * bar's), so a swipe that lifts over a button never also presses it.
- * ================================================================== */
+/* Pages a surface sideways: it asks the host to render the neighbour next to the current
+ * panel and moves both through `element.style`, so a drag never renders. A press on a
+ * child with its own horizontal drag (a touchpad, a wheel, any [role="slider"]) is left
+ * alone: touch-action can't tell two gestures on the same axis apart. A drag swallows
+ * the click after it. */
 import type { ReactiveController, ReactiveControllerHost } from "lit";
 
 import { capturePointer } from "@shared/util";

@@ -1,7 +1,4 @@
-/* ================================================================== *
- * against — how a category compares with its usual amount, in words and
- * with a colour.
- * ================================================================== */
+// How a category compares with its usual amount, in words and with a colour.
 import { t } from "@shared/i18n";
 
 import { date, euros } from "./format";

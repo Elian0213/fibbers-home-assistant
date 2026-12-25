@@ -1,8 +1,6 @@
-/* ================================================================== *
- * fibbers-day-pace — what to spend a day, and where the savings end on the
- * goal date with that, as we spend now and as usual: a circle each, full
- * when it reaches the goal. Every number is the bridge's.
- * ================================================================== */
+/* What to spend a day, and where the savings end on the goal date with that, as we spend
+ * now and as usual: a circle each, full when it reaches the goal. Every number is the
+ * bridge's. */
 import { html, type TemplateResult } from "lit";
 import { customElement } from "lit/decorators.js";
 

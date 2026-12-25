@@ -1,18 +1,7 @@
-/* ================================================================== *
- * fibbers-light-detail — the full light control used by the more-info modal.
- * Single light: a brightness bar in the lamp's colour, the colour wheel (or a
- * warm→cool slider) and saved favourites. Opened from a room/group (siblings): a
- * whole-room bar, one warm-centred wheel with a named marker per lamp (colour lamps
- * by hue/saturation, warm-only lamps by kelvin; drag a marker onto another to link
- * them), a bar for the selected lamp, the lamps as a list, and two actions —
- * colour every lamp like the selected one, or save the room as a scene.
- *
- * This file is the thin element: HA/card wiring, the brightness/temp/group value
- * sliders (shared setupSlider pipeline), favourites storage and render glue. The
- * colour/warm wheel + grouping state machine lives in the WheelController
- * (light-detail-wheel.ts); the presentational fragments in light-detail-views.ts;
- * the pure geometry + lamp accessors in light-detail-math.ts / light-detail-lamps.ts.
- * ================================================================== */
+/* The full light control of the more-info modal: one lamp, or with siblings a whole room
+ * with a marker per lamp on one wheel. This file has the Home Assistant wiring, the
+ * value sliders and the favourites; the wheel is in light-detail-wheel.ts, the views in
+ * light-detail-views.ts, the geometry in light-detail-math.ts. */
 import { LitElement, html, unsafeCSS, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 

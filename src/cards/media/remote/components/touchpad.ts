@@ -1,9 +1,7 @@
-/* ================================================================== *
- * fibbers-remote — the touchpad surface: a static template whose feedback nodes
- * (edge flashes, finger dot, scrub overlay) are mutated directly by the
- * TouchpadController's rAF painter, never by Lit. Pointer handlers and the
- * arrow-key handler are wired here; all gesture logic lives in the controller.
- * ================================================================== */
+/* The touchpad surface: a static template whose feedback nodes (edge flashes, finger
+ * dot, scrub overlay) are mutated directly by the TouchpadController's rAF painter,
+ * never by Lit. Pointer handlers and the arrow-key handler are wired here; all gesture
+ * logic lives in the controller. */
 import { html, type TemplateResult } from "lit";
 import { ref } from "lit/directives/ref.js";
 

@@ -1,9 +1,6 @@
-/* ================================================================== *
- * template-text — the visible text of a Lit template, for unit tests:
- * static markup without its tags plus every interpolated value, nested
- * templates and lists included. Attribute values (classes, styles) are
- * left out, so a test reads what a person would read.
- * ================================================================== */
+/* The visible text of a Lit template, for unit tests: static markup without its tags
+ * plus every interpolated value, nested templates and lists included. Attribute values
+ * (classes, styles) are left out, so a test reads what a person would read. */
 import type { TemplateResult } from "lit";
 
 const isTemplate = (v: unknown): v is TemplateResult =>
