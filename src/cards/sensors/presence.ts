@@ -10,7 +10,7 @@ import { type } from "@/foundation/type";
 import { t } from "@shared/i18n";
 import { twSheet } from "@shared/tw";
 import { ThemeController } from "@shared/theme-host";
-import { moreInfo, isUnavail } from "@shared/util";
+import { moreInfo } from "@shared/util";
 import type {
   HomeAssistant,
   HassEntity,
@@ -90,6 +90,7 @@ export class FibbersPresence extends LitElement implements LovelaceCard {
     const hl = this.hass;
     if (st.state === "home") return t(hl, "presence.home");
     if (st.state === "not_home") return t(hl, "presence.away");
+    if (st.state === "unknown") return t(hl, "presence.unknown");
     return st.state;
   }
 
@@ -126,7 +127,8 @@ export class FibbersPresence extends LitElement implements LovelaceCard {
       picture: pic,
       lit: this._isHome(st),
       second: st && this._stateLabel(st),
-      offline: isUnavail(st) ? t(this.hass, gone) : undefined,
+      offline:
+        !st || st.state === "unavailable" ? t(this.hass, gone) : undefined,
       onOpen: () => this._moreInfo(id),
     });
   }

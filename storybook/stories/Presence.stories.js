@@ -1,3 +1,4 @@
+import { shows } from "../src/shows.js";
 import { story } from "../src/story.js";
 import { HASS, HASS_HOME } from "../src/hass.js";
 
@@ -45,4 +46,19 @@ export const ZonderTitel = story(
     people: ["person.sam", "person.alex"],
   },
   { hass: HASS_HOME },
+);
+
+/** Home Assistant doesn't know where someone is, e.g. without a phone. That isn't offline. */
+export const Unknown = story(
+  { type: "custom:fibbers-presence", people: ["person.sam"] },
+  {
+    hass: {
+      ...HASS,
+      states: {
+        ...HASS.states,
+        "person.sam": { ...HASS.states["person.sam"], state: "unknown" },
+      },
+    },
+    play: shows("Unknown"),
+  },
 );

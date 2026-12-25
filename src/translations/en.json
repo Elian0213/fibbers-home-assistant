@@ -135,6 +135,7 @@
     "action_off": "Off"
   },
   "presence": {
+    "unknown": "Unknown",
     "title": "Presence",
     "home": "Home",
     "away": "Away",

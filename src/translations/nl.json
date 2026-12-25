@@ -135,6 +135,7 @@
     "action_off": "Uit"
   },
   "presence": {
+    "unknown": "Onbekend",
     "title": "Aanwezigheid",
     "home": "Thuis",
     "away": "Weg",
