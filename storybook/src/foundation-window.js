@@ -6,6 +6,7 @@ import {
 } from "../../src/foundation/window.ts";
 import { row } from "../../src/foundation/row.ts";
 import { type } from "../../src/foundation/type.ts";
+import { navigate } from "../../src/shared/util.ts";
 import { ThemeController } from "../../src/shared/theme-host.ts";
 import { twSheet } from "../../src/shared/tw.ts";
 import "./foundation-room.js";
@@ -64,9 +65,13 @@ const list = (found) =>
   </ul>`;
 const values = (found) => list(found.map(([name, value]) => ({ name, value })));
 
-const button = (label) =>
+// Another address of this same page, so it can be loaded again.
+const PLAN = () => `${window.location.pathname}${window.location.search}#plan`;
+
+const button = (label, onTap = () => {}) =>
   html`<button
     type="button"
+    @click=${onTap}
     class=${type.name}
     style="min-height:48px;width:100%;padding:0 16px;border:1px solid var(--color-line);border-radius:14px;background:var(--color-card2);color:var(--color-ink);cursor:pointer"
   >
@@ -87,7 +92,12 @@ function specs(hass) {
       heading: stations,
       line: playing,
       content: list(
-        Array.from({ length: 18 }, (_, i) => ({ name: `${station} ${i + 1}` })),
+        Array.from({ length: 18 }, (_, i) => {
+          const name = `${station} ${i + 1}`;
+          const onOpen = () =>
+            openWindow({ heading: name, content: values([t.signal]), hass });
+          return { name, onOpen };
+        }),
       ),
     },
     {
@@ -99,8 +109,14 @@ function specs(hass) {
     {
       heading: t.house[0],
       line: t.house[1],
-      content: values([t.toGo]),
-      footer: button(t.plan),
+      content: html`${values([t.toGo])}
+        <a
+          href=${PLAN()}
+          class=${type.name}
+          style="display:flex;align-items:center;min-height:48px;color:var(--color-accenttx)"
+          >${t.plan}</a
+        >`,
+      footer: button(t.plan, () => navigate(PLAN())),
     },
     {
       heading: t.washer[0],
@@ -138,7 +154,9 @@ class WindowPicture extends LitElement {
   }
 
   render() {
-    return html`<div class="panel">${windowFrame(this.spec, () => {})}</div>`;
+    return html`<div class="panel">
+      ${windowFrame(this.spec, { close: () => {} })}
+    </div>`;
   }
 }
 if (!customElements.get("window-picture"))

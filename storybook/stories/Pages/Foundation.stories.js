@@ -193,7 +193,7 @@ export const WindowByKeyboard = test(
       expect(focusPath()).toContain(shown);
     });
     const seen = new Set();
-    for (let n = 0; n < 9; n += 1) {
+    for (let n = 0; n < 13; n += 1) {
       await real.keyboard("{Tab}");
       expect(focusPath()).toContain(shown);
       const at = focusPath().at(-1);
@@ -331,3 +331,113 @@ export const WindowAndTheBackButton = test("phone", {
     expect(window.history.length).toBe(steps);
   },
 });
+
+const panelOf = (shown) => shown.shadowRoot.querySelector(".panel");
+const titles = (shown) =>
+  deepAll(shown, "h2")
+    .filter((h) => h.getClientRects().length)
+    .map((h) => deepText(h).trim());
+const buttonOf = (shown, name) =>
+  deepAll(shown, "button")
+    .filter((b) => b.getClientRects().length)
+    .find((b) => (b.getAttribute("aria-label") ?? deepText(b).trim()) === name);
+
+/** A window from a window: back, the arrow and Escape return to the same place in the first one. */
+export const TwoLevels = test(
+  "phone",
+  inEnglish(async ({ canvasElement }) => {
+    const { page } = await parts(canvasElement);
+    const before = [window.location.href, window.history.state];
+    const opener = page.shadowRoot.querySelector('[data-window="Long"]');
+    opener.focus();
+    const deeper = async () => {
+      const shown = document.querySelector("fibbers-window");
+      const list = shown.shadowRoot.querySelector(".content");
+      list.scrollTop = 500;
+      const place = list.scrollTop;
+      expect(place).toBeGreaterThan(300);
+      const line = buttonOf(shown, "Station 11");
+      line.click();
+      await waitFor(() => expect(titles(shown)).toEqual(["Station 11"]));
+      expect(focusPath().at(-1)).toBe(panelOf(shown));
+      const same = async () => {
+        await waitFor(() => {
+          expect(titles(shown)).toEqual(["18 radio stations"]);
+          expect(focusPath().at(-1)).toBe(line);
+        });
+        expect(list.scrollTop).toBe(place);
+        expect(shown.open).toBe(true);
+      };
+      return { shown, same };
+    };
+    const shown = await open(page, "Long");
+    expect(buttonOf(shown, "Back")).toBeUndefined();
+
+    let now = await deeper();
+    window.history.back();
+    await now.same();
+    now = await deeper();
+    buttonOf(shown, "Back").click();
+    await now.same();
+    await wait(100);
+    now = await deeper();
+    await userEvent.keyboard("{Escape}");
+    await now.same();
+    await wait(100);
+    // From the first level back leaves the window, and nothing stays behind.
+    window.history.back();
+    await waitFor(() => expect(shown.open).toBe(false));
+    expect([window.location.href, window.history.state]).toEqual(before);
+
+    // The close button closes both levels in one go.
+    await open(page, "Long");
+    await deeper();
+    buttonOf(shown, "Close").click();
+    await waitFor(() => {
+      expect(shown.open).toBe(false);
+      expect([window.location.href, window.history.state]).toEqual(before);
+    });
+    expect(focusPath().at(-1)).toBe(opener);
+  }),
+);
+
+/** To another page from a window: one step back returns to the page it was opened on. */
+export const AnotherPageFromAWindow = test(
+  "phone",
+  inEnglish(async ({ canvasElement }) => {
+    const { page } = await parts(canvasElement);
+    const home = window.location.href;
+    const there = async (shown) => {
+      await waitFor(() => expect(window.location.hash).toBe("#plan"));
+      await waitFor(() => expect(shown.open).toBe(false));
+      expect(window.history.state).toBeNull();
+      await wait(100);
+      expect(window.location.hash).toBe("#plan");
+      window.history.back();
+      await waitFor(() => expect(window.location.href).toBe(home));
+      expect(window.history.state?.fibWindow).toBeUndefined();
+      await wait(100);
+      expect(shown.open).toBe(false);
+    };
+    let shown = await open(page, "With a button");
+    buttonOf(shown, "Open the plan").click();
+    await there(shown);
+
+    shown = await open(page, "With a button");
+    deepAll(shown, "a")[0].click();
+    await there(shown);
+
+    // Two levels deep, and closed first, as the window of the alarm does.
+    const { navigate } = await import("../../../src/shared/util.ts");
+    const plan = `${window.location.pathname}${window.location.search}#plan`;
+    shown = await open(page, "Long");
+    buttonOf(shown, "Station 1").click();
+    await waitFor(() => expect(titles(shown)).toEqual(["Station 1"]));
+    navigate(plan);
+    await there(shown);
+    shown = await open(page, "Long");
+    shown.close();
+    navigate(plan);
+    await there(shown);
+  }),
+);

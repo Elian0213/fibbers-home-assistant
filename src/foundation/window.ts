@@ -1,20 +1,14 @@
-import {
-  css,
-  html,
-  LitElement,
-  nothing,
-  type PropertyValues,
-  type TemplateResult,
-} from "lit";
-import { customElement, property, query } from "lit/decorators.js";
+import { css, html, LitElement, nothing, type TemplateResult } from "lit";
+import { customElement, property, query, state } from "lit/decorators.js";
 
 import { lockView } from "@core/view-reserve";
 import { t } from "@shared/i18n";
 import { ThemeController } from "@shared/theme-host";
 import { twSheet } from "@shared/tw";
+import { navigate } from "@shared/util";
+import { setWindowLevel } from "@shared/window-steps";
 import type { HomeAssistant } from "@/types/home-assistant";
 
-import { BackButton } from "./back-button";
 import { type } from "./type";
 
 const SWIPE_AWAY = 80; // px
@@ -59,6 +53,15 @@ export const frameStyles = css`
   .panel:focus-visible {
     outline: none;
   }
+  .level {
+    display: flex;
+    flex: 0 1 auto;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .level[hidden] {
+    display: none;
+  }
   .grab {
     flex: none;
     width: 34px;
@@ -80,6 +83,7 @@ export const frameStyles = css`
     touch-action: none;
   }
   .words {
+    flex: 1;
     min-width: 0;
     overflow-wrap: anywhere;
   }
@@ -87,7 +91,8 @@ export const frameStyles = css`
     margin: 2px 0 0;
     color: var(--color-ink2);
   }
-  .close {
+  .close,
+  .back {
     display: flex;
     flex: none;
     align-items: center;
@@ -118,7 +123,7 @@ export const frameStyles = css`
     padding: 12px 16px;
     border-top: 1px solid var(--color-line);
   }
-  .panel > :last-child {
+  .level > :last-child {
     padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
   }
   @media (min-width: 640px) {
@@ -134,19 +139,54 @@ export const frameStyles = css`
   }
 `;
 
-/**
- * The title, the content that scrolls and the footer.
- * @param spec — what it shows
- * @param close — for the button
- */
+const icon = (path: string): TemplateResult =>
+  html`<svg
+    width="18"
+    height="18"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2.4"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <path d=${path}></path>
+  </svg>`;
+
+/** The buttons of a frame. */
+interface FrameActions {
+  close: () => void;
+  /** Only for a window that was opened from another one. */
+  back?: () => void;
+  /** Another level is on top of it. */
+  hidden?: boolean;
+}
+
+/** One level of a window: the title, the content that scrolls and the footer. */
 export function windowFrame(
   { heading, line, content, footer, hass }: WindowSpec,
-  close: () => void,
+  { close, back, hidden = false }: FrameActions,
 ): TemplateResult {
-  return html`<div class="grab" aria-hidden="true"></div>
+  return html`<div class="level" ?hidden=${hidden}>
+    <div class="grab" aria-hidden="true"></div>
     <div class="head">
+      ${
+        back
+          ? html`<button
+              type="button"
+              class="back"
+              aria-label=${t(hass, "back.back")}
+              @click=${back}
+            >
+              ${icon("M15 5l-7 7 7 7")}
+            </button>`
+          : nothing
+      }
       <div class="words">
-        <h2 id="heading" class=${type.heading}>${heading}</h2>
+        <h2 id=${back ? "deeper" : "heading"} class=${type.heading}>
+          ${heading}
+        </h2>
         ${line ? html`<p class=${type.small}>${line}</p>` : nothing}
       </div>
       <button
@@ -155,22 +195,12 @@ export function windowFrame(
         aria-label=${t(hass, "sheet.close")}
         @click=${close}
       >
-        <svg
-          width="18"
-          height="18"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2.4"
-          stroke-linecap="round"
-          aria-hidden="true"
-        >
-          <path d="M6 6l12 12M18 6L6 18"></path>
-        </svg>
+        ${icon("M6 6l12 12M18 6L6 18")}
       </button>
     </div>
     <div class="content" tabindex="0">${content}</div>
-    ${footer ? html`<div class="foot">${footer}</div>` : nothing}`;
+    ${footer ? html`<div class="foot">${footer}</div>` : nothing}
+  </div>`;
 }
 
 const DIALOGS = ["ha-dialog", "ha-md-dialog", "md-dialog", "dialog"];
@@ -206,6 +236,31 @@ function lockPage(on: boolean): void {
   const bar = window.innerWidth > clientWidth;
   style.overflow = on ? "hidden" : "";
   style.scrollbarGutter = on && bar ? "stable" : "";
+}
+
+const DEEPEST = 2;
+
+/** A level of the window, and what to go back to when the next one closes. */
+interface Level {
+  spec: WindowSpec;
+  /** What had the focus when it opened: a button on the page, or a row of the level before. */
+  opener: HTMLElement | null;
+  /** How far it was scrolled when another level came on top. */
+  scrolled: number;
+}
+
+/** The path of a link that Home Assistant can open itself, or null: another site, a new tab. */
+function ownLink(e: MouseEvent): string | null {
+  if (e.defaultPrevented || e.button) return null;
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return null;
+  const link = e
+    .composedPath()
+    .find((el) => (el as Element).localName === "a") as HTMLAnchorElement;
+  if (!link?.href || link.origin !== window.location.origin) return null;
+  if ((link.target && link.target !== "_self") || link.download) return null;
+  const { pathname, search, hash } = link;
+  const here = window.location.pathname + window.location.search;
+  return hash && pathname + search === here ? hash : pathname + search + hash;
 }
 
 /** The one window: a sheet from the bottom on a phone, in the middle on a desktop. */
@@ -275,66 +330,109 @@ export class FibbersWindow extends LitElement {
     `,
   ];
 
-  @property({ attribute: false }) spec?: WindowSpec;
+  /** The levels, the one in view last. */
+  @state() private _levels: Level[] = [];
 
   @property({ type: Boolean, reflect: true }) open = false;
 
   @query(".panel") private _panel!: HTMLElement;
 
-  private _opener: HTMLElement | null = null;
-
   private _emptied?: ReturnType<typeof setTimeout>;
+
+  private _pressed: HTMLElement | null = null;
 
   private _dragFrom: number | null = null;
 
-  private _back = new BackButton(() => this.close());
-
   /** For the theme. */
   get hass(): HomeAssistant | undefined {
-    return this.spec?.hass;
+    return this._levels.at(-1)?.spec.hass;
   }
 
   constructor() {
     super();
     this.addController(new ThemeController(this));
+    this.addEventListener("click", this._onPress, true);
+    this.addEventListener("click", this._onLink);
   }
 
   disconnectedCallback(): void {
     super.disconnectedCallback();
-    if (this.open) this._behind(false);
-    this.open = false;
+    this.close();
   }
 
-  willUpdate(changed: PropertyValues<this>): void {
-    if (changed.has("open") && this.open) this._opener = focused();
-  }
-
-  updated(changed: PropertyValues<this>): void {
-    if (!changed.has("open")) return;
-    if (this.open || changed.get("open")) this._behind(this.open);
+  /** Open it with this in it. From inside an open one it goes a level deeper, at most two. */
+  show(spec: WindowSpec): void {
     clearTimeout(this._emptied);
-    if (this.open) this._panel.focus();
-    else if (changed.get("open")) {
-      this._opener?.focus();
-      this._opener = null;
-      // Its cards stop asking for data. Not on `transitionend`: closed before it moved, there is none.
-      this._emptied = setTimeout(() => {
-        this.spec = undefined;
-      }, CLOSING);
+    if (!this.open) {
+      this._levels = [{ spec, opener: focused(), scrolled: 0 }];
+      this.open = true;
+      this._listen(true);
+      lockPage(true);
+    } else {
+      const under = this._levels.slice(0, DEEPEST - 1);
+      const [, replaced] = this._levels;
+      if (!replaced) under[0].scrolled = this._content?.scrollTop ?? 0;
+      this._levels = [
+        ...under,
+        {
+          spec,
+          opener: replaced ? replaced.opener : (this._pressed ?? focused()),
+          scrolled: 0,
+        },
+      ];
     }
+    setWindowLevel(this._levels.length, this._leftAt);
+    this.updateComplete.then(() => this._panel.focus());
   }
 
-  /** By the button, Escape, the back button, a tap next to it, a swipe down or another page. */
+  /** By the button, a tap next to it, a swipe down or another page: every level. */
   close = (): void => {
-    this.open = false;
+    if (!this.open) return;
+    setWindowLevel(0, this._leftAt);
+    this._finish();
   };
 
-  /** What an open window does to the page behind it. */
-  private _behind(open: boolean): void {
-    this._listen(open);
-    lockPage(open);
-    if (open) this._back.open();
-    else this._back.close();
+  /** One level back; from the first it closes. By the arrow and Escape. */
+  back = (): void => {
+    if (this._levels.length < 2) this.close();
+    else {
+      setWindowLevel(1, this._leftAt);
+      this._leftAt(1);
+    }
+  };
+
+  // The back button of the browser or the phone was used: this level is left.
+  private _leftAt = (level: number): void => {
+    if (!level) {
+      this._finish();
+      return;
+    }
+    const left = this._levels[level];
+    if (!left) return;
+    this._levels = this._levels.slice(0, level);
+    this.updateComplete.then(() => {
+      if (this._content)
+        this._content.scrollTop = this._levels[level - 1].scrolled;
+      if (left.opener?.isConnected) left.opener.focus({ preventScroll: true });
+      else this._panel.focus();
+    });
+  };
+
+  private _finish(): void {
+    if (!this.open) return;
+    this.open = false;
+    this._listen(false);
+    lockPage(false);
+    this._levels[0].opener?.focus();
+    // Its cards stop asking for data. Not on `transitionend`: closed before it moved, there is none.
+    this._emptied = setTimeout(() => {
+      this._levels = [];
+    }, CLOSING);
+  }
+
+  /** The part that scrolls, of the level in view. */
+  private get _content(): Element | null {
+    return this.renderRoot.querySelector(".level:not([hidden]) .content");
   }
 
   private _listen(on: boolean): void {
@@ -342,11 +440,12 @@ export class FibbersWindow extends LitElement {
     window[change]("keydown", this._onKey as EventListener);
     window[change]("focusin", this._onFocus);
     window[change]("location-changed", this.close);
+    window[change]("hashchange", this.close); // a sheet with an address of its own
   }
 
   private _onKey = (e: KeyboardEvent): void => {
     if (e.key !== "Escape" || e.defaultPrevented) return;
-    if (!otherDialog(e.composedPath(), this)) this.close();
+    if (!otherDialog(e.composedPath(), this)) this.back();
   };
 
   // What gets the focus behind it, with Shift and Tab, gives it back to the window.
@@ -378,28 +477,52 @@ export class FibbersWindow extends LitElement {
   }
 
   render(): TemplateResult {
-    const { spec } = this;
+    const deep = this._levels.length > 1;
     return html`<div
         class="backdrop"
         aria-hidden="true"
         @click=${this.close}
       ></div>
       <div
-        class="panel ${spec?.wide ? "wide" : ""}"
+        class="panel ${this._levels.at(-1)?.spec.wide ? "wide" : ""}"
         role="dialog"
         aria-modal="true"
-        aria-labelledby="heading"
+        aria-labelledby=${deep ? "deeper" : "heading"}
         tabindex="-1"
         @pointerdown=${this._onPointerDown}
         @pointermove=${this._drag}
         @pointerup=${this._dragEnd}
         @pointercancel=${this._dragEnd}
       >
-        ${spec ? windowFrame(spec, this.close) : nothing}
+        ${this._levels.map(({ spec }, n) =>
+          windowFrame(spec, {
+            close: this.close,
+            back: n ? this.back : undefined,
+            hidden: n < this._levels.length - 1,
+          }),
+        )}
       </div>
       <!-- The last stop of Tab, before it leaves the page. -->
       <div tabindex="0" @focus=${() => this._panel.focus()}></div>`;
   }
+
+  // Home Assistant would add a step for a link, on top of that of the window.
+  private _onLink = (e: MouseEvent): void => {
+    const path = ownLink(e);
+    if (!path) return;
+    e.preventDefault();
+    navigate(path);
+  };
+
+  // Safari doesn't give a button the focus when it's tapped.
+  private _onPress = (e: MouseEvent): void => {
+    this._pressed =
+      (e
+        .composedPath()
+        .find((el) =>
+          (el as Element).matches?.("button, a[href], [role=button]"),
+        ) as HTMLElement) ?? null;
+  };
 
   // Only by the bar and the title: the content scrolls.
   private _onPointerDown(e: PointerEvent): void {
@@ -410,14 +533,14 @@ export class FibbersWindow extends LitElement {
 let shared: FibbersWindow | null = null;
 
 /**
- * Open the window with this in it; one that is open already changes to it.
+ * Open the window with this in it. From inside a window it goes a level deeper: back returns to the
+ * first one, at the same place.
  * @param spec — what it shows
  */
 export function openWindow(spec: WindowSpec): void {
   shared ??= document.createElement("fibbers-window");
   if (!shared.isConnected) document.body.append(shared);
-  shared.spec = spec;
-  shared.open = true;
+  shared.show(spec);
 }
 
 declare global {

@@ -3,6 +3,7 @@ import { html, LitElement } from "lit";
 import { row } from "../../src/foundation/row.ts";
 import { SlideBar, slider } from "../../src/foundation/slider.ts";
 import { noAnswer, onOff, Toggle } from "../../src/foundation/switch.ts";
+import { openWindow } from "../../src/foundation/window.ts";
 import { ThemeController } from "../../src/shared/theme-host.ts";
 import { twSheet } from "../../src/shared/tw.ts";
 import { previewLanguage } from "./story.js";
@@ -24,7 +25,7 @@ const TEXTS = {
 class RoomExample extends LitElement {
   static styles = [twSheet];
 
-  static properties = { on: { state: true } };
+  static properties = { hass: { attribute: false }, on: { state: true } };
 
   constructor() {
     super();
@@ -61,6 +62,12 @@ class RoomExample extends LitElement {
             name,
             second: this.on[n] ? `${this.bar.value}%` : off,
             control: onOff(this.toggles[n]),
+            onOpen: () =>
+              openWindow({
+                heading: name,
+                hass: this.hass,
+                content: slider({ bar: this.bar, label: brightness }),
+              }),
           }),
         )}
       </ul>`;
