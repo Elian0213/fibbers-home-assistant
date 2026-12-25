@@ -2,6 +2,7 @@ import { expect } from "storybook/test";
 
 import { DAYS, dayBudget, householdHass } from "../../src/household.js";
 import {
+  arrowBack,
   closeDialog,
   deepAll,
   deepText,
@@ -128,7 +129,7 @@ export const OpensDay = story(
       await press(document.body, "Sun 2 Mar");
       await shows("€83.30 on Sun 2 Mar", "Fresh Corner", "Noodle Bar")(dialog);
       await expect(deepText(document.body)).not.toContain("Daily Basket");
-      await press(document.body, "Back");
+      arrowBack();
       await shows("€326 over plan since payday", "Difference")(dialog);
     },
   },

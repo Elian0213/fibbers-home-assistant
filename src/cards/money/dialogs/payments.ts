@@ -19,7 +19,11 @@ import {
   type TxKind,
 } from "../bank-api";
 import { page, PAGE_SIZE } from "../finance/dialog";
-import { DialogBody, type DialogBodyConfig } from "../finance/dialog-body";
+import {
+  DialogBody,
+  openFinanceDialog,
+  type DialogBodyConfig,
+} from "../finance/dialog-body";
 import { FlowPages } from "../finance/flow-pages";
 import {
   flowAmount,
@@ -185,7 +189,11 @@ export class FibbersFinancePayments extends DialogBody<PaymentsDialogConfig> {
       return html`${this._searchField()}${this._chips()}${
         shown.length
           ? paymentList(hl, shown, (tx) =>
-              this.openOver("change-category", changeCategory(hl, tx)),
+              openFinanceDialog(
+                this,
+                "change-category",
+                changeCategory(hl, tx),
+              ),
             )
           : this.empty(t(hl, "money.payments.none"))
       }${
@@ -262,7 +270,8 @@ export class FibbersFinancePayments extends DialogBody<PaymentsDialogConfig> {
       tone: flowTone(item),
       end: change ? "open" : "none",
       onTap: change
-        ? () => this.openOver("change-category", changeCategory(hl, item))
+        ? () =>
+            openFinanceDialog(this, "change-category", changeCategory(hl, item))
         : undefined,
     });
   }

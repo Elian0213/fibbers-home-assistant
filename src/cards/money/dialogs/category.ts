@@ -8,7 +8,11 @@ import { registerElement } from "@core/register";
 import { t } from "@shared/i18n";
 
 import type { SpendingTableResult } from "../bank-api";
-import { DialogBody, type DialogBodyConfig } from "../finance/dialog-body";
+import {
+  DialogBody,
+  openFinanceDialog,
+  type DialogBodyConfig,
+} from "../finance/dialog-body";
 import { monthBars, periodBars } from "../finance/figures";
 import { exactEuros } from "../finance/format";
 import {
@@ -119,13 +123,13 @@ export class FibbersFinanceCategory extends DialogBody<CategoryDialogConfig> {
   /** The payments themselves, for who may see them. */
   protected footer(): TemplateResult | null {
     if (!this._shops.value?.rows.length) return null;
-    const { category, start, end, dialog } = this.config;
+    const { category, start, end, title, subtitle } = this.config;
     return actionButton(
       t(this.hass, "money.category.all"),
       () =>
-        this.openOver("payments", {
-          title: dialog?.title ?? t(this.hass, "money.categories.payments"),
-          subtitle: dialog?.subtitle,
+        openFinanceDialog(this, "payments", {
+          title: title ?? t(this.hass, "money.categories.payments"),
+          subtitle,
           params: { category, start, end },
         }),
       "w-full",

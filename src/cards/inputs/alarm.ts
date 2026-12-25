@@ -8,7 +8,8 @@ import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { property, state } from "lit/decorators.js";
 
-import { openModal } from "@core/body-sheet";
+import { updateWindow } from "@/foundation/window";
+import { openCards } from "@/foundation/window-cards";
 import { inEditor } from "@core/in-editor";
 import { t, langOf } from "@shared/i18n";
 import { twSheet } from "@shared/tw";
@@ -143,6 +144,11 @@ export class FibbersAlarm extends LitElement implements LovelaceCard {
     this.config = config;
   }
 
+  /** Its window has to hear of the new states, also on a page without the menu bar. */
+  updated(): void {
+    if (this.hass) updateWindow(this.hass);
+  }
+
   // --- entity helpers ----------------------------------------------------------
 
   private _st(id: string | undefined): HassEntity | null {
@@ -186,14 +192,12 @@ export class FibbersAlarm extends LitElement implements LovelaceCard {
   private _open(): void {
     if (!this.hass || inEditor(this)) return;
     const cfg = this.config;
-    openModal({
-      title: cfg.name || t(this.hass, "alarm.title"),
-      icon: cfg.icon || "solar:alarm-bold-duotone",
+    openCards({
+      heading: cfg.name || t(this.hass, "alarm.title"),
       // Spread config first so `type` wins — the sheet is its own element.
       cards: [{ ...cfg, type: "custom:fibbers-alarm-sheet" }],
       hass: this.hass,
-      entityId: cfg.enable || cfg.time,
-      wide: false,
+      entity: cfg.enable || cfg.time,
     });
   }
 

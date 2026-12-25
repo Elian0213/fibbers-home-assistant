@@ -1,4 +1,4 @@
-/* The body of the alarm bottom sheet (opened by fibbers-alarm via openModal, in the
+/* The body of the alarm bottom sheet (opened by fibbers-alarm in the
  * shared sheet chrome). Holds the settings that change week to week: master toggle, an
  * inline ± time stepper, day chips, and a "Wekradio" block (on/off, station list,
  * volume). Not a picker card — defined here and imported for its side-effect from
@@ -7,7 +7,7 @@ import { LitElement, html, css, type TemplateResult } from "lit";
 import { property, state } from "lit/decorators.js";
 
 import { registerElement } from "@core/register";
-import { closeSheet } from "@core/body-sheet";
+import { closeWindow } from "@/foundation/window";
 import { t } from "@shared/i18n";
 import { twSheet } from "@shared/tw";
 import { ThemeController } from "@shared/theme-host";
@@ -549,7 +549,7 @@ export class FibbersAlarmSheet extends LitElement implements LovelaceCard {
   // Huis tab, not a reopened sheet), then navigate.
   private _openConfig(): void {
     const path = this.config.config_path;
-    closeSheet();
+    closeWindow();
     if (path) navigate(path);
   }
 

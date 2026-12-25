@@ -5,6 +5,7 @@ import { expect, waitFor } from "storybook/test";
 /** The visible text under `node`, shadow roots included. */
 export function deepText(node) {
   if (node.nodeType === Node.TEXT_NODE) return node.textContent;
+  if (node.hidden) return "";
   const kids = [
     ...(node.shadowRoot ? [node.shadowRoot] : []),
     ...node.childNodes,
@@ -22,15 +23,19 @@ export const shows =
     });
   };
 
-// Every element under `node` matching `selector`, shadow roots included.
+// Every element under `node` matching `selector`, shadow roots included, without the levels of a
+// window that another one is on top of.
 export function deepAll(node, selector) {
   const here = node.querySelectorAll
-    ? [...node.querySelectorAll(selector)]
+    ? [...node.querySelectorAll(selector)].filter((n) => !n.closest("[hidden]"))
     : [];
   const kids = [
     ...(node.shadowRoot ? [node.shadowRoot] : []),
     ...(node.querySelectorAll ? node.querySelectorAll("*") : []),
-  ].filter((n) => n.shadowRoot || n instanceof ShadowRoot);
+  ].filter(
+    (n) =>
+      n instanceof ShadowRoot || (n.shadowRoot && !n.closest("[hidden]")),
+  );
   return [
     ...here,
     ...kids.flatMap((k) => deepAll(k.shadowRoot ?? k, selector)),
@@ -81,13 +86,17 @@ export const fits =
  * Done once the browser went back from it, which closes any open window.
  */
 export async function closeDialog() {
-  if (!document.querySelector("#fibbers-sheet[data-shown]")) return;
+  if (!document.querySelector("fibbers-window[open]")) return;
   const wentBack = new Promise((done) => {
     window.addEventListener("popstate", done, { once: true });
   });
-  deepAll(document.body, "[role=dialog] button")[0].click();
+  document.querySelector("fibbers-window").close();
   await wentBack;
 }
+
+/** The arrow in the title of a window. */
+export const arrowBack = () =>
+  deepAll(document.body, "[role=dialog] .back")[0].click();
 
 /** The shadow root of the menu bar, which hangs in the body. */
 export const menu = () =>

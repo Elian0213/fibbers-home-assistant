@@ -6,12 +6,7 @@ import { formEditor } from "@core/editor";
 import type { ChildCards } from "@shared/child-cards";
 import { state } from "lit/decorators.js";
 
-import {
-  registerSheet,
-  unregisterSheet,
-  updateSheetHass,
-  type SheetCard,
-} from "@core/body-sheet";
+import { registerSheet, unregisterSheet, updateSheet } from "@core/body-sheet";
 import type {
   HomeAssistant,
   LovelaceCard,
@@ -51,7 +46,7 @@ interface SheetCardConfig extends LovelaceCardConfig {
 export class FibbersSheet extends InvisibleCard implements LovelaceCard {
   // Reactive config — kept as `_config` because the sheet singleton reads it by
   // that name off the card instance it's handed.
-  @state() private _config?: SheetCardConfig;
+  @state() _config?: SheetCardConfig;
 
   // Read by the body-sheet singleton off the card instance, so not `private`.
   _hass?: HomeAssistant;
@@ -87,32 +82,29 @@ export class FibbersSheet extends InvisibleCard implements LovelaceCard {
       this.isConnected &&
       !this.preview
     ) {
-      unregisterSheet(this._config.id, this as unknown as SheetCard);
+      unregisterSheet(this._config.id, this);
     }
     this._config = config;
     this._children = undefined; // rebuilt from the new config on the next open
-    if (this.isConnected && !this.preview)
-      registerSheet(config.id, this as unknown as SheetCard);
+    if (this.isConnected && !this.preview) registerSheet(config.id, this);
   }
 
   /** Forward hass to the registered sheet so its lazy-built cards stay live. */
   set hass(hass: HomeAssistant) {
     if (this.preview) return; // card picker: never touch the sheet singleton
     this._hass = hass;
-    if (this._config) updateSheetHass(this._config.id, hass);
+    updateSheet(this, hass);
   }
 
   /** Register with the sheet layer (never from the card picker). */
   connectedCallback(): void {
     super.connectedCallback();
-    if (!this.preview && this._config)
-      registerSheet(this._config.id, this as unknown as SheetCard);
+    if (!this.preview && this._config) registerSheet(this._config.id, this);
   }
 
   disconnectedCallback(): void {
     super.disconnectedCallback();
-    if (!this.preview && this._config)
-      unregisterSheet(this._config.id, this as unknown as SheetCard);
+    if (!this.preview && this._config) unregisterSheet(this._config.id, this);
   }
 
   protected previewMock(): TemplateResult {

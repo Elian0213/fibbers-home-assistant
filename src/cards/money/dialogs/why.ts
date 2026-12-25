@@ -15,7 +15,7 @@ import {
   type SumLine,
 } from "../finance/calculation";
 import { readDayBudget, type DayBudget } from "../finance/day-budget";
-import { DialogBody } from "../finance/dialog-body";
+import { DialogBody, openFinanceDialog } from "../finance/dialog-body";
 import { date, exactEuros, plainEuros, signedEuros } from "../finance/format";
 import {
   allowanceName,
@@ -244,10 +244,10 @@ export class FibbersFinanceWhy extends DialogBody {
     const hl = this.hass;
     const range = { start: c.since, end: m.today.date };
     if (l.section === "in" && (l.key === "other" || WORDS[l.key]))
-      return () => this.openOver("income", incomeWindow(hl, range));
+      return () => openFinanceDialog(this, "income", incomeWindow(hl, range));
     if (WORDS[l.key] === "bill")
       return () =>
-        this.openOver("bills", {
+        openFinanceDialog(this, "bills", {
           ...billsWindow(hl, m, this.entityId()),
           title: `${this._label(l)}: ${exactEuros(hl, Math.abs(l.amount))}`,
           params: {
@@ -257,12 +257,12 @@ export class FibbersFinanceWhy extends DialogBody {
           },
         });
     if (l.key === "savings")
-      return () => this.openOver("savings", savingsDialog(hl));
+      return () => openFinanceDialog(this, "savings", savingsDialog(hl));
     // Its amount can be 0: what moved there is what is behind it.
     const moved = l.key === "set_aside" ? l.done : l.amount;
     if (["spent", "own_accounts", "set_aside"].includes(l.key) && moved)
       return () =>
-        this.openOver("payments", {
+        openFinanceDialog(this, "payments", {
           title: `${this._label(l)}: ${exactEuros(hl, Math.abs(moved))}`,
           subtitle: this._detail(l, m, c.since),
           params: { ...range, line: l.key, person: l.person, name: l.name },

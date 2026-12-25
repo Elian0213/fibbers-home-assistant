@@ -7,7 +7,7 @@ import { registerElement } from "@core/register";
 import { t } from "@shared/i18n";
 
 import { readDayBudget } from "../finance/day-budget";
-import { DialogBody } from "../finance/dialog-body";
+import { DialogBody, openFinanceDialog } from "../finance/dialog-body";
 import { day, exactEuros, signedEuros } from "../finance/format";
 import {
   verdict,
@@ -86,7 +86,7 @@ export class FibbersFinanceProgress extends DialogBody {
     return row(name, said, {
       end: "open",
       onTap: () =>
-        this.openOver("payments", {
+        openFinanceDialog(this, "payments", {
           title: t(hl, d.known ? "money.day.title" : "money.week.so_far_on", {
             amount,
             day: name,

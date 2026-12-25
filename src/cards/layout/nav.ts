@@ -13,7 +13,7 @@ import {
   type NavConfig,
 } from "@core/body-layer";
 import { formEditor } from "@core/editor";
-import { reflectSheetTheme, updateOpenModalHass } from "@core/body-sheet";
+import { updateWindow } from "@/foundation/window";
 import { nav } from "@core/nav-stack";
 import type {
   HassEntity,
@@ -167,9 +167,8 @@ export class FibbersNav extends InvisibleCard implements LovelaceCard {
   set hass(hass: HomeAssistant) {
     if (this.preview) return; // card picker: never touch the nav singleton
     nav.hassRef = hass;
-    reflectBarTheme(hass); // bar + sheet follow HA light/dark like every card
-    reflectSheetTheme(hass);
-    updateOpenModalHass(hass); // keep an open Fibbers more-info modal live
+    reflectBarTheme(hass); // follows HA light/dark like every card
+    updateWindow(hass);
     // HA replaces a state object whenever it changes, so identity is enough to
     // skip the re-render on the (many) pushes that don't touch a badge entity.
     const badges = (this.config?.tabs || [])

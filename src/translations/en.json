@@ -303,7 +303,6 @@
       "income_expected": "{person}'s income"
     },
     "dialog": {
-      "back": "Back",
       "shown": "{shown} of {total}",
       "more": "Load more",
       "more_n": "Load 25 more"

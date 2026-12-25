@@ -1,4 +1,4 @@
-/* The body of the weather detail sheet (opened by fibbers-weather via openModal, in the
+/* The body of the weather detail sheet (opened by fibbers-weather in the
  * shared sheet chrome). Shows the current conditions with feels-like / humidity / wind /
  * pressure / sun times, an hourly strip, and a multi-day list. Not a picker card —
  * defined here and imported for its side effect from fibbers-weather. */
@@ -38,7 +38,7 @@ import {
 
 /**
  * fibbers-weather-sheet — the weather detail sheet body (current metrics + hourly
- * strip + multi-day list). Rendered inside the shared sheet by openModal.
+ * strip + multi-day list). Shown in the window.
  */
 @registerElement("fibbers-weather-sheet")
 export class FibbersWeatherSheet extends LitElement implements LovelaceCard {

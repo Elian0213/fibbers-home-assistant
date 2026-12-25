@@ -7,6 +7,7 @@ import {
   setAside,
 } from "../../src/household.js";
 import {
+  arrowBack,
   closeDialog,
   deepAll,
   deepText,
@@ -277,7 +278,7 @@ export const OpensBills = story(
       await press(ctx.canvasElement, "Why this amount?");
       await press(document.body, "Fixed costs");
       await shows("Fixed costs: €284.99", "Gridline Energy")(dialog);
-      await press(document.body, "Back");
+      arrowBack();
       await shows("Why €42 a day?", "Goes out")(dialog);
     },
   },

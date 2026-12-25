@@ -17,7 +17,7 @@ import { ThemeController } from "@shared/theme-host";
 import { pickEntity } from "@shared/util";
 import { pressable, sectionLabelCls } from "@shared/variants";
 
-import { openModal } from "@core/body-sheet";
+import { openCards } from "@/foundation/window-cards";
 import { inEditor } from "@core/in-editor";
 import type {
   HomeAssistant,
@@ -127,13 +127,11 @@ export class FibbersWeather extends LitElement implements LovelaceCard {
       cfg.name ||
       (st && st.attributes.friendly_name) ||
       t(this.hass, "weather.default_name");
-    openModal({
-      title: name,
-      icon: iconFor(st && st.state),
+    openCards({
+      heading: name,
       cards: [{ ...cfg, type: "custom:fibbers-weather-sheet" }],
       hass: this.hass,
-      entityId: cfg.entity,
-      wide: false,
+      entity: cfg.entity,
     });
   }
 

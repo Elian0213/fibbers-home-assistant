@@ -1,5 +1,5 @@
 /* What the finance dialog is made of. Every detail opens in one shared dialog
- * (core/body-sheet's modal: centred on a desktop, a bottom sheet on a phone, focus
+ * (foundation/window: centred on a desktop, a bottom sheet on a phone, focus
  * trapped, closed by ×, Escape, a tap outside or a swipe down, focus back on the
  * opener). Its body is one of the kinds below, each a small element
  * `fibbers-finance-<kind>` that receives the params as its config. Lists in a body show
@@ -35,11 +35,6 @@ export interface DialogSpec {
   params?: Record<string, unknown>;
   /** The wider desktop dialog, for the month table. */
   wide?: boolean;
-}
-
-/** An open dialog: which body, and what it was opened with. */
-export interface OpenDialog extends DialogSpec {
-  kind: DialogKind;
 }
 
 /** The card config the dialog builds its body from. */

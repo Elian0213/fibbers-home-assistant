@@ -27,9 +27,6 @@ interface ChangeCategoryConfig extends DialogBodyConfig {
 
 @registerElement("fibbers-finance-change-category")
 export class FibbersFinanceChangeCategory extends DialogBody<ChangeCategoryConfig> {
-  // Cancel already leads back.
-  protected readonly backButton = false;
-
   @state() private _picked = "";
 
   /** For the shop's other payments too, not just this one. */

@@ -6,7 +6,7 @@
 import { html, type TemplateResult } from "lit";
 
 import { registerCard } from "@core/register";
-import { openModal } from "@core/body-sheet";
+import { openCards } from "@/foundation/window-cards";
 import { formEditor } from "@core/editor";
 import { inEditor } from "@core/in-editor";
 import { t } from "@shared/i18n";
@@ -48,12 +48,10 @@ export class FibbersExpense extends MoneyCard<ExpenseConfig> {
 
   private _open(): void {
     if (!this.hass || inEditor(this)) return;
-    openModal({
-      title: t(this.hass, "finance.add_expense"),
-      icon: "solar:wallet-money-bold-duotone",
+    openCards({
+      heading: t(this.hass, "finance.add_expense"),
       cards: [{ ...this.config, type: "custom:fibbers-expense-sheet" }],
       hass: this.hass,
-      wide: false,
     });
   }
 

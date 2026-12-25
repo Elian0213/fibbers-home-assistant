@@ -4,24 +4,19 @@
 import { css, html, type TemplateResult } from "lit";
 import { state } from "lit/decorators.js";
 
-import { closeModal, openModal } from "@core/body-sheet";
+import { backInWindow } from "@/foundation/window";
+import { openCards } from "@/foundation/window-cards";
 import { inEditor } from "@core/in-editor";
 import { t } from "@shared/i18n";
 import type { HomeAssistant } from "@/types/home-assistant";
 
-import {
-  dialogCard,
-  page,
-  type DialogKind,
-  type DialogSpec,
-  type OpenDialog,
-} from "./dialog";
+import { dialogCard, page, type DialogKind, type DialogSpec } from "./dialog";
 import { FinanceCard, type FinanceCardConfig } from "./finance-card";
 import type { GridSize } from "./grid";
 import { actionButton } from "./parts";
 
 /**
- * Open the finance dialog with the body `kind`. Does nothing in the
+ * Open the window with the body `kind`; from inside a window it goes a level deeper. Does nothing in the
  * dashboard editor, where a tap must not open anything.
  * @param opener — the card that was tapped; focus returns to it on close
  */
@@ -31,13 +26,10 @@ export function openFinanceDialog(
   { title, subtitle, params, wide }: DialogSpec,
 ): void {
   if (!opener.hass || inEditor(opener)) return;
-  // The body knows how it was opened, so a dialog opened over it can
-  // reopen it on the way back.
-  const dialog: OpenDialog = { kind, title, subtitle, params, wide };
-  openModal({
-    title,
-    subtitle,
-    cards: [dialogCard(kind, { ...params, dialog })],
+  openCards({
+    heading: title,
+    line: subtitle,
+    cards: [dialogCard(kind, { ...params, title, subtitle })],
     hass: opener.hass,
     wide,
   });
@@ -45,10 +37,9 @@ export function openFinanceDialog(
 
 /** Config keys every dialog body gets. */
 export interface DialogBodyConfig extends FinanceCardConfig {
-  /** How this dialog was opened. */
-  dialog?: OpenDialog;
-  /** The dialog this one was opened over, to go back to. */
-  back?: OpenDialog;
+  /** What it was opened with. */
+  title?: string;
+  subtitle?: string;
 }
 
 /** Base of a dialog body: a finance card drawn without its own surface. */
@@ -100,23 +91,11 @@ export abstract class DialogBody<
   }
 
   /**
-   * Open `kind` over this dialog, one level deep; it leads back here.
+   * Back to the window this one was opened from, or else close. Not when the reader left already,
+   * while it was saving.
    */
-  protected openOver(kind: DialogKind, spec: DialogSpec): void {
-    openFinanceDialog(this, kind, {
-      ...spec,
-      params: { ...spec.params, back: this.config.dialog },
-    });
-  }
-
-  /** Whether a dialog opened over another starts with a way back to it. */
-  protected readonly backButton: boolean = true;
-
-  /** Back to the dialog this one was opened over, or else close. */
   protected done(): void {
-    const { back } = this.config;
-    if (back) openFinanceDialog(this, back.kind, back);
-    else closeModal();
+    if (this.isConnected) backInWindow();
   }
 
   /** What stays in view under the content: buttons, or the result of a sum. */
@@ -126,22 +105,13 @@ export abstract class DialogBody<
 
   render(): TemplateResult {
     if (!this.config) return html``;
-    const back = this.backButton && this.config.back;
     const footer = this.footer();
     return html`<div class="grid grid-cols-1 gap-5">
-      ${
-        back
-          ? html`<div>
-              ${actionButton(t(this.hass, "money.dialog.back"), () =>
-                this.done(),
-              )}
-            </div>`
-          : ""
-      }${this.content()}
+      ${this.content()}
       ${
         footer
           ? html`<div
-              class="sticky -bottom-1.5 -mx-4 -mb-1.5 grid grid-cols-1 gap-2.5 border-t border-line bg-sheet px-4 pb-1.5 pt-3"
+              class="sticky bottom-[calc(-1*var(--window-end))] -mx-4 mb-[calc(-1*var(--window-end))] grid grid-cols-1 gap-2.5 border-t border-line bg-sheet px-4 pb-[var(--window-end)] pt-3"
             >
               ${footer}
             </div>`

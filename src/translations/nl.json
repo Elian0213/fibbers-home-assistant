@@ -303,7 +303,6 @@
       "income_expected": "Inkomen {person}"
     },
     "dialog": {
-      "back": "Terug",
       "shown": "{shown} van {total}",
       "more": "Meer laden",
       "more_n": "Nog 25 laden"

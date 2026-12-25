@@ -6,7 +6,7 @@ import { registerElement } from "@core/register";
 import { t } from "@shared/i18n";
 
 import { readDayBudget } from "../finance/day-budget";
-import { DialogBody } from "../finance/dialog-body";
+import { DialogBody, openFinanceDialog } from "../finance/dialog-body";
 import { incomeRows } from "../finance/income-rows";
 
 @registerElement("fibbers-finance-coming-in")
@@ -18,7 +18,9 @@ export class FibbersFinanceComingIn extends DialogBody {
     return this.withSensor((st) => {
       const m = readDayBudget(st.attributes);
       return m?.incomes.length
-        ? incomeRows(this.hass, m, (window) => this.openOver("income", window))
+        ? incomeRows(this.hass, m, (window) =>
+            openFinanceDialog(this, "income", window),
+          )
         : this.empty(t(this.hass, "money.income.none"));
     });
   }

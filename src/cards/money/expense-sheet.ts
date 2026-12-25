@@ -4,7 +4,7 @@ import { html, type TemplateResult } from "lit";
 import { state } from "lit/decorators.js";
 
 import { registerElement } from "@core/register";
-import { closeModal } from "@core/body-sheet";
+import { closeWindow } from "@/foundation/window";
 import { showToast } from "@core/toast";
 import { t } from "@shared/i18n";
 import { cx, pressable } from "@shared/variants";
@@ -43,7 +43,7 @@ export class FibbersExpenseSheet extends MoneyCard<ExpenseConfig> {
     const left = Math.max(0, m.todayPossible - amount);
     book(this, script, amount, category)
       .then(() => {
-        closeModal();
+        closeWindow();
         showToast({
           hass: hl,
           message: t(hl, "finance.saved_toast", {

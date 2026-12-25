@@ -72,7 +72,7 @@ export class FibbersFinanceMonthTable extends DialogBody<MonthTableConfig> {
   /** The month the arrows moved to. */
   @state() private _month?: string;
 
-  // The width from which the window is a centred, wide one (core/body-sheet).
+  // The width from which the window is a centred, wide one (foundation/window).
   private _wide = window.matchMedia("(min-width: 640px)");
 
   private _onWidth = (): void => this.requestUpdate();

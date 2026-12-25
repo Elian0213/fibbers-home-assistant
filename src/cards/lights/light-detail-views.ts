@@ -5,7 +5,7 @@
  * implements. */
 import { html, nothing, type TemplateResult } from "lit";
 
-import { closeSheet } from "@core/body-sheet";
+import { closeWindow } from "@/foundation/window";
 import { t } from "@shared/i18n";
 import {
   activateOnKey,
@@ -534,7 +534,7 @@ export function renderRoomBar(
       class="flex h-11 w-11 flex-none items-center justify-center rounded-[12px]
              bg-card2 text-ink2 transition-colors ${pressable({ hover: "text" })}"
       aria-label=${t(hl, "back.back")}
-      @click=${() => closeSheet()}
+      @click=${() => closeWindow()}
     >
       <fib-icon
         class="h-[18px] w-[18px] [--mdc-icon-size:18px]"

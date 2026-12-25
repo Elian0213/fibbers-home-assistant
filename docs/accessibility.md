@@ -27,9 +27,10 @@ issue — it's treated as a bug, not a nice-to-have.
 - **The nav bar is a tablist**: **← / →** (and Home / End) move focus between
   tabs, **Enter / Space** activates one; the active tab carries
   `aria-selected` / `aria-current`.
-- **The sheet is a modal dialog**: opening it moves focus onto the dialog and
-  traps it there; **Esc** or the close button dismisses it and returns focus to
-  the control that opened it.
+- **The window is a modal dialog**: opening it moves focus onto the dialog and keeps
+  it there. A window opened from it goes a level deeper: **Esc**, the arrow or the back
+  button returns to the one before, at the same place and the same row. From the first
+  one **Esc** closes it, and the focus returns to the control that opened it.
 
 ### Remote card
 
@@ -103,8 +104,6 @@ or small grey text (light group, editors).
 - Screen-reader `aria-label`s on a few icon-only controls are currently English
   regardless of the HA language; on-screen text is fully localised. Localising
   those labels is planned.
-- The sheet focus trap keeps focus inside the dialog but does not yet implement a
-  strict forward/back tab cycle across the nested card shadow roots.
 - On the light-detail colour wheel the individual lamp **markers** aren't
   separately focusable; keyboard users select which lamp to tune (and un-group a
   lamp) from the lamp tiles, then use the wheel's arrow keys. Grouping lamps by
