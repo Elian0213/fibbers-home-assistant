@@ -119,8 +119,10 @@ export class FibbersGraph extends LitElement implements LovelaceCard {
   static styles = [
     twSheet,
     css`
+      /* As high as its neighbour in a row of tiles. */
       :host {
         display: block;
+        height: 100%;
       }
     `,
   ];
@@ -389,7 +391,7 @@ export class FibbersGraph extends LitElement implements LovelaceCard {
               </span>`
       }`;
     const look =
-      "block w-full rounded-[20px] border border-line bg-card p-[14px] text-left";
+      "flex h-full w-full flex-col rounded-[20px] border border-line bg-card p-[14px] text-left";
     return cfg.entity
       ? html`<button
           type="button"

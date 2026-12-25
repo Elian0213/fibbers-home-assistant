@@ -110,7 +110,7 @@ export const BehindTheScenes = story(BEHIND, {
   ),
 });
 
-/** A row asks for the window of its entity, with what belongs to it. */
+/** A row asks for the window of its entity, with its own name and what belongs to it. */
 export const OpensTheEntity = story(SENSORS, {
   hass: moreHass(),
   width: 390,
@@ -121,11 +121,14 @@ export const OpensTheEntity = story(SENSORS, {
       asked.push(e.detail);
     };
     window.addEventListener("hass-more-info", hear, true);
+    await press(canvasElement, "Inside");
     await press(canvasElement, "Motion");
     window.removeEventListener("hass-more-info", hear, true);
     expect(asked).toEqual([
+      { entityId: "sensor.kitchen_temperature", name: "Inside" },
       {
         entityId: "binary_sensor.kitchen_motion",
+        name: "Motion",
         related: ["input_boolean.kitchen_motion_light"],
       },
     ]);

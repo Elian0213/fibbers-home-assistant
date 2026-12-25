@@ -103,6 +103,9 @@ export const NAV = card("nav", {
 
 // Inside, outside and our house: two halves and a whole on a phone, three beside each other on a
 // desktop. A card can't know which, so the page has a section for each.
+// Three columns fit next to Home Assistant's open menu from this width on.
+const WIDE = "(min-width: 1350px)";
+
 const TILES = (half, whole) => [
   card("graph", {
     variant: "tile",
@@ -146,7 +149,7 @@ export const PAGES = {
           }),
         ],
       ],
-      [3, TILES(6, "full"), "phone"],
+      [3, TILES(6, 12), "phone"],
       [3, TILES(12, 12), "desktop"],
       [
         2,
@@ -362,7 +365,7 @@ export const PAGES = {
           card("rows", {
             rows: [
               {
-                entity: "input_datetime.alarm_time",
+                entity: "input_boolean.alarm",
                 name: "Alarm",
                 icon: "solar:alarm-bold-duotone",
                 tap_action: {
@@ -444,38 +447,52 @@ export function renderPage(
   const shown = sections.map(([span, cards, only]) => {
     const part = element(
       "div",
-      `section ${only ? `only-${only}` : ""}`,
+      "section",
       cards.map((c) => {
         const { grid_options: asked, ...config } = c;
         const el = renderCard(config, hass);
-        // As Home Assistant does: 12 columns per column of the page, a card takes its own number.
-        const wants = asked?.columns ?? el.getGridOptions?.().columns ?? 12;
-        const size = (all) =>
-          wants === "full" ? all : Math.min(Number(wants), all);
-        el.style.setProperty("--phone", size(12));
-        el.style.setProperty("--desktop", size(12 * span));
+        el.wants = asked?.columns ?? el.getGridOptions?.().columns ?? 12;
         return el;
       }),
     );
-    part.style.setProperty("--span", span);
-    return part;
+    return Object.assign(part, { span, only });
   });
   shown[0].append(
     renderCard({ ...NAV, hide_ha_tabs: true, more_info: true }, hass),
   );
   // Home Assistant's shell: the cards sit in the shadow root of hui-root.
   const root = document.createElement("hui-root");
-  root.style.setProperty("--columns", columns);
   const style = document.createElement("style");
-  // A column is at most 500 px wide, with 32 px between two.
   style.textContent = `${css}
-    .section { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 8px; }
-    .section > * { grid-column: span var(--phone); }
-    @media (min-width: 900px) {
-      hui-sections-view { max-width: ${columns * 500 + (columns - 1) * 32}px; }
-      .section { grid-template-columns: repeat(calc(12 * var(--span)), minmax(0, 1fr)); column-gap: 16px; }
-      .section > * { grid-column: span var(--desktop); }
-    }`;
+    hui-sections-view { max-width: calc(var(--view) + 64px); margin: 0 auto; }
+    .sections { grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); }
+    .section[hidden] { display: none; }
+    .section > * { grid-column: span var(--takes); }`;
+  // As Home Assistant does: a column needs 320 px and is at most 500 px wide, a section has 12
+  // grid columns per column of the page it spans, and a card takes its own number of them.
+  const lay = () => {
+    const fit = (innerWidth >= 1094 && 3) || (innerWidth >= 740 && 2) || 1;
+    const cols = Math.min(columns, fit);
+    root.style.setProperty("--columns", cols);
+    root.style.setProperty("--view", `${cols * 500 + (cols - 1) * 32}px`);
+    shown.forEach((part) => {
+      const all = 12 * Math.min(part.span, cols);
+      part.hidden = part.only
+        ? matchMedia(WIDE).matches !== (part.only === "desktop")
+        : false;
+      part.style.gridColumn = `span ${all / 12}`;
+      part.style.gridTemplateColumns = `repeat(${all}, minmax(0, 1fr))`;
+      part.style.columnGap = cols > 1 ? "16px" : "8px";
+      [...part.children].forEach((el) => {
+        el.style.setProperty(
+          "--takes",
+          el.wants === "full" ? all : Math.min(Number(el.wants), all),
+        );
+      });
+    });
+  };
+  lay();
+  addEventListener("resize", lay);
   const view = element("div", "", [
     element("hui-sections-view", "", [element("div", "sections", shown)]),
   ]);

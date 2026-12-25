@@ -52,7 +52,34 @@ interface Registries {
   areas?: Record<string, { name?: string }>;
 }
 
-const EDITOR_SCHEMA = [{ name: "rows", selector: { object: {} } }];
+const EDITOR_SCHEMA = [
+  {
+    name: "rows",
+    required: true,
+    selector: {
+      object: {
+        multiple: true,
+        label_field: "entity",
+        description_field: "name",
+        fields: {
+          entity: { label: "Entity", selector: { entity: {} } },
+          domain: {
+            label: "Domain",
+            selector: { select: { options: ["automation"] } },
+          },
+          name: { label: "Name", selector: { text: {} } },
+          icon: { label: "Icon", selector: { icon: {} } },
+          secondary: { label: "Secondary", selector: { text: {} } },
+          tap_action: { label: "Tap action", selector: { ui_action: {} } },
+          related: {
+            label: "Related",
+            selector: { entity: { multiple: true } },
+          },
+        },
+      },
+    },
+  },
+];
 
 const AUTOMATIONS = "solar:bolt-bold-duotone";
 const CLASS_ICON: Record<string, string> = {
@@ -188,11 +215,10 @@ export class FibbersRows extends LitElement implements LovelaceCard {
       onOpen:
         action ??
         (() =>
-          moreInfo(
-            this,
-            id,
-            row.related ? { related: row.related } : undefined,
-          )),
+          moreInfo(this, id, {
+            ...(row.name ? { name: row.name } : {}),
+            ...(row.related ? { related: row.related } : {}),
+          })),
     };
   }
 

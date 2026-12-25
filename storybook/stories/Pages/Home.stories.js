@@ -1,4 +1,7 @@
+import { expect, waitFor } from "storybook/test";
+
 import { renderPage } from "../../src/home-pages.js";
+import { deepAll, deepText } from "../../src/shows.js";
 
 export default {
   title: "Pages/Home",
@@ -25,5 +28,18 @@ export const TV = page("tv");
 export const TVLight = light("tv");
 
 /** Who is home, settings, sensors and what runs behind the scenes. */
-export const More = page("more");
+export const More = {
+  ...page("more"),
+  // The alarm is off in this household: its row says so, not only the time.
+  play: async ({ canvasElement }) => {
+    await waitFor(() => {
+      const row = deepAll(canvasElement, "button, a").find((el) =>
+        deepText(el).includes("Alarm"),
+      );
+      const text = deepText(row).replace(/\s+/g, " ");
+      expect(text).toContain("Off");
+      expect(text).not.toContain("07:30");
+    });
+  },
+};
 export const MoreLight = light("more");
