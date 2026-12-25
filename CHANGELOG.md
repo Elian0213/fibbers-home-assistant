@@ -3,7 +3,7 @@
 All notable changes to this project are documented here. This project adheres to
 [Semantic Versioning](https://semver.org/).
 
-## [2.11.0] — Unreleased
+## [2.11.0] — 2026-12-25
 
 One look for every card: larger text, larger buttons, and one window for everything that opens.
 Your dashboards don't have to change.
