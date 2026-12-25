@@ -9,6 +9,7 @@ import {
 import {
   type LongPress,
   pointerDrag,
+  type PointerDragHandlers,
   SliderHold,
   stepFromKey,
 } from "@shared/ui";
@@ -178,9 +179,14 @@ export class SlideBar implements ReactiveController {
 /** Whether the number fits in the filled part; if not it's beside it. */
 export const inside = (pct: number): boolean => pct >= 25;
 
+/** What a {@link slider} needs of a {@link SlideBar}. */
+export type SliderBar = Pick<SlideBar, "value" | "range" | "key"> & {
+  pointer: Omit<PointerDragHandlers, "abort">;
+};
+
 /** What a {@link slider} shows. */
 interface SliderOptions {
-  bar: SlideBar;
+  bar: SliderBar;
   label: string;
   /** The value in words, e.g. `20.5 °C`; without it a percentage. */
   text?: string;

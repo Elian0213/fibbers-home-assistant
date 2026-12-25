@@ -109,7 +109,7 @@ function pad(host: RemoteHost, has: (k: string) => boolean): TemplateResult {
           @click=${() => host.send(k)}
         >
           <fib-icon
-            class="h-5 w-5 [--mdc-icon-size:20px]"
+            class="h-[24px] w-[24px] [--mdc-icon-size:24px]"
             icon=${ARROW[k]}
           ></fib-icon>
         </button>`

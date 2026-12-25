@@ -14,22 +14,16 @@ import {
 } from "lit";
 import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
+import { SlideBar } from "@/foundation/slider";
+import { entityToggles, type Toggle } from "@/foundation/switch";
 import { property, state } from "lit/decorators.js";
 import { ref } from "lit/directives/ref.js";
 
 import { twSheet } from "@shared/tw";
 import { ThemeController } from "@shared/theme-host";
-import { setupSlider, type SliderController } from "@shared/ui";
-import {
-  pickEntity,
-  pctFromX,
-  isUnavail,
-  store,
-  capturePointer,
-  moreInfo,
-} from "@shared/util";
+import { pickEntity, store, capturePointer, moreInfo } from "@shared/util";
 import { runAction, setLightBrightness } from "@shared/actions";
-import { card, cx } from "@shared/variants";
+import { cx } from "@shared/variants";
 import { SlideController, type SlideHost } from "@shared/slide-controller";
 import type {
   HomeAssistant,
@@ -51,7 +45,7 @@ import {
   volumeEntityId,
   volumeDelegated,
 } from "./device";
-import { ctlBounds, ctlRawValue, ctlSnap, ctlValFromX } from "./ctl-math";
+import { ctlBounds, ctlRawValue, ctlSnap } from "./ctl-math";
 import { resolveTouchpadOptions } from "./touchpad-math";
 import { TouchpadController, type PlaybackInfo } from "./touchpad-controller";
 import { RailSwipe } from "./rail-swipe";
@@ -152,7 +146,12 @@ export class FibbersRemote
 
   private _autoDone = false;
 
-  private _vol?: SliderController;
+  /** The volume slider. */
+  readonly vol = new SlideBar(this, {
+    current: () => this._volLevel(),
+    commit: (v) => this._volService("volume_set", { volume_level: v / 100 }),
+    keyStep: 5,
+  });
 
   private _touchpad?: TouchpadController;
 
@@ -175,7 +174,9 @@ export class FibbersRemote
 
   private _ctlOpen = new Map<string, boolean>();
 
-  private _ctlSliders = new Map<string, SliderController>();
+  private _ctlSliders = new Map<string, SlideBar>();
+
+  private _switches = new Map<string, ReturnType<typeof entityToggles>>();
 
   private _sw: { x: number; y: number } | null = null;
 
@@ -225,6 +226,8 @@ export class FibbersRemote
     // state mutation, so a mid-edit invalid config leaves the working card intact).
     const devices = validateRemoteConfig(config);
 
+    // While the old devices are still there: a value on its way is for them.
+    if (this.config) this._resetTransient();
     this.config = config;
     this._devices = devices;
     // Per-entity platform resolution and warn-once sets — keyed so device B never
@@ -232,7 +235,6 @@ export class FibbersRemote
     this._platform = this._platform || new Map();
     this._tried = this._tried || new Set();
     this._warned = this._warned || new Set();
-    this._resetTransient();
     // Belt and braces: a live page swipe must not survive a re-config. Registered
     // here (not in _resetTransient) because select() calls _resetTransient mid-commit
     // — the slide's own `committing` guard makes even that safe, but this keeps the
@@ -255,22 +257,7 @@ export class FibbersRemote
       }
     }
 
-    // Construct the volume control once and reuse it — a fresh SliderHold per
-    // setConfig (HA calls it per editor keystroke) would stack controllers on the
-    // element. A rejected volume_set releases the optimistic hold automatically.
-    if (!this._vol)
-      this._vol = setupSlider({
-        host: this,
-        read: (e) =>
-          Math.round(pctFromX(e.clientX, e.currentTarget as Element)),
-        base: () => this.volPct(),
-        commit: (v) =>
-          this._volService("volume_set", { volume_level: v / 100 }),
-        hold: { tolerance: 2 },
-      });
-    else this._vol.hold.clear();
-
-    // Construct the touchpad controller once (same reason as the volume control).
+    // Construct the touchpad controller once: HA calls setConfig per editor keystroke.
     // The adapter bridges the element's public API to the controller's TouchpadHost
     // and resolves the current device at call time, so it survives device switches.
     if (!this._touchpad)
@@ -301,10 +288,8 @@ export class FibbersRemote
     if (!this._railSwipe) this._railSwipe = new RailSwipe(this);
     this._railSwipe.abort(); // a live rail drag must not survive a re-config
 
-    // Controls panel: per-select drawer state + per-slider (light/number) hold + drag
-    // gesture. Reuse existing controllers by entity so HA's per-keystroke setConfig
-    // can't stack a fresh SliderHold on the host; drop controllers for entities that
-    // are no longer configured.
+    // Controls panel: per-select drawer state + a slider per light/number. Reuse the
+    // sliders by entity, and drop those that are no longer configured.
     this._ctlOpen = this._ctlOpen || new Map();
     this._ctlSliders = this._ctlSliders || new Map();
     const wanted = sliderControlEntities(devices);
@@ -315,27 +300,17 @@ export class FibbersRemote
     }
     for (const [entity, s] of this._ctlSliders) {
       if (wanted.has(entity)) continue;
-      s.dispose();
-      if (this.removeController) this.removeController(s.hold);
+      s.settle();
+      this.removeController(s);
       this._ctlSliders.delete(entity);
     }
   }
 
-  // A per-entity slider control (hold + drag gesture + debounced write) for a
-  // light/number control. Kept in _ctlSliders, keyed by entity.
-  private _makeCtlSlider(entity: string): SliderController {
-    return setupSlider({
-      host: this,
-      guard: () => isUnavail(this.hass && this.hass.states[entity]),
-      read: (e) =>
-        ctlValFromX(this.hass, entity, e.clientX, e.currentTarget as Element),
-      base: () => {
-        const s = this._ctlSliders.get(entity);
-        return s ? this.ctlValue(entity, s) : ctlRawValue(this.hass, entity);
-      },
-      clampValue: (v) => ctlSnap(this.hass, entity, v),
-      commit: (v) => this._ctlSvc(entity, v),
-      hold: { tolerance: 1, timeout: 2000 },
+  private _makeCtlSlider(entity: string): SlideBar {
+    return new SlideBar(this, {
+      range: () => ctlBounds(this.hass, entity),
+      current: () => ctlRawValue(this.hass, entity),
+      commit: (v) => this._ctlSvc(entity, ctlSnap(this.hass, entity, v)),
     });
   }
 
@@ -343,12 +318,10 @@ export class FibbersRemote
     this._srcOpen = false;
     this._flash = null;
     this._sw = null; // an in-flight swipe must not carry across a device switch
-    // A pending debounced volume write resolves _mp() at fire time — cancel it, and
-    // abort any in-flight drag, so a value meant for device A can't land on B.
-    if (this._vol) {
-      this._vol.drag.abort();
-      this._vol.dispose();
-    }
+    // The volume goes to the device on screen, so what is on its way goes out before
+    // the switch: a value meant for device A can't land on B.
+    this.vol.pointer.abort();
+    this.vol.settle();
     // Drop any in-flight scrub gesture + its throttle timer / hold-repeat.
     this._scrub = null;
     this._scrubLock = false;
@@ -386,9 +359,6 @@ export class FibbersRemote
     clearTimeout(this._scrubLockT);
     clearInterval(this._clock);
     this._clock = undefined;
-    if (this._vol) this._vol.dispose();
-    if (this._ctlSliders)
-      for (const s of this._ctlSliders.values()) s.dispose();
     if (this._onHidden)
       document.removeEventListener("visibilitychange", this._onHidden);
     this.removeEventListener("pointerdown", this._onInput, { capture: true });
@@ -511,11 +481,6 @@ export class FibbersRemote
     return this._srcOpen;
   }
 
-  /** The volume slider controller — constructed once in setConfig, before render. */
-  get vol(): SliderController {
-    return this._vol!;
-  }
-
   /** The touchpad gesture controller — constructed once in setConfig, before render. */
   get touchpad(): TouchpadController {
     return this._touchpad!;
@@ -542,7 +507,6 @@ export class FibbersRemote
     if (i === this._sel || i < 0 || i >= this._devices.length) return;
     // Nothing from the old device may bleed onto the new one.
     this.release();
-    if (this._vol) this._vol.hold.clear();
     this._resetTransient();
     this._sel = i;
     if (this.config.remember !== false) store.set(persistKey(this._devices), i);
@@ -889,22 +853,19 @@ export class FibbersRemote
   // --- controls panel (value mapping) --------------------------------
 
   /** A control slider's controller by entity (light/number), or undefined. */
-  ctlSlider(entity: string): SliderController | undefined {
+  ctlSlider(entity: string): SlideBar | undefined {
     return this._ctlSliders.get(entity);
   }
 
-  /**
-   * Display value for a control slider with the snap-back hold applied (same
-   * treatment as the volume/number sliders); retunes the hold's tolerance in place.
-   */
-  ctlValue(entity: string, s: SliderController): number {
-    const { min, max, step } = ctlBounds(this.hass, entity);
-    // eslint-disable-next-line no-param-reassign -- retune the per-entity hold's tolerance in place
-    s.hold.tolerance = Math.max(step / 2, (max - min) / 1000);
-    return s.value(
-      ctlRawValue(this.hass, entity),
-      isUnavail(this.hass && this.hass.states[entity]),
-    );
+  /** The switch of a control. It calls the `toggle` of the entity's own domain. */
+  ctlSwitch(entity: string, name: string): Toggle {
+    const domain = entity.split(".")[0];
+    let toggles = this._switches.get(domain);
+    if (!toggles) {
+      toggles = entityToggles(this, { domain });
+      this._switches.set(domain, toggles);
+    }
+    return toggles(entity, name);
   }
 
   /** True when a control select's chip drawer is open. */
@@ -919,7 +880,7 @@ export class FibbersRemote
   }
 
   // The raw write for a control slider: light → brightness (turn_off at 0),
-  // number → set_value. The slider control arms/clears the hold around it.
+  // number → set_value.
   private _ctlSvc(entity: string, v: number): Promise<unknown> {
     if (!this.hass) return Promise.resolve();
     const dom = entity.split(".")[0];
@@ -934,7 +895,7 @@ export class FibbersRemote
   }
 
   /**
-   * Fire-and-forget service for the non-slider controls (select/toggle/button);
+   * Fire-and-forget service for a select, a button or a scene;
    * swallow the rejection so it isn't unhandled.
    */
   ctlDo(domain: string, service: string, data?: Record<string, unknown>): void {
@@ -944,15 +905,10 @@ export class FibbersRemote
     );
   }
 
-  /** The displayed volume % (drag/hold applied) — also the relative-drag base. */
-  volPct(): number {
-    const mp = this.volMp();
-    const gone = !mp || GONE_STATES.includes(mp.state);
-    const raw =
-      mp && mp.attributes.volume_level != null
-        ? Math.round(Number(mp.attributes.volume_level) * 100)
-        : 0;
-    return this._vol ? this._vol.value(raw, gone) : raw;
+  // The level the volume player reports, in percent.
+  private _volLevel(): number {
+    const level = this.volMp()?.attributes.volume_level;
+    return level != null ? Math.round(Number(level) * 100) : 0;
   }
 
   // D-pad swipe surface (swipe/both modes): tap → ok, flick → the dominant
@@ -1102,10 +1058,9 @@ export class FibbersRemote
   private _volStep(dir: number): void {
     const mp = this.volMp();
     if (mp && mp.attributes.volume_level != null) {
-      const next = Math.min(
-        100,
-        Math.max(0, Math.round(this.volPct()) + dir * 5),
-      );
+      const gone = GONE_STATES.includes(mp.state);
+      const now = gone ? this._volLevel() : Math.round(this.vol.value);
+      const next = Math.min(100, Math.max(0, now + dir * 5));
       this._volService("volume_set", { volume_level: next / 100 }).catch(
         () => {},
       );
@@ -1170,7 +1125,7 @@ export class FibbersRemote
         : nothing;
 
     return html`<div
-      class=${cx("card", card(), this.unavail() && "opacity-50")}
+      class="card rounded-[20px] border border-line bg-card p-4"
       data-input=${this._input || nothing}
       @keydown=${this._onKey}
     >

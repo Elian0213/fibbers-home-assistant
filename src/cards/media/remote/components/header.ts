@@ -85,20 +85,22 @@ export function renderHeader(host: RemoteHost, hl: unknown): TemplateResult {
   // A state chip only reads when the device actually has a state to show.
   const hasState = !!(mp || d.entity);
   const chipState = mp ? mp.state : null;
+  const offline = host.unavail();
   return html`<div class="head">
     <div class="badge ${on ? "" : "off"}">
       <fib-icon
-        class="h-[21px] w-[21px] [--mdc-icon-size:21px]"
+        class="h-[24px] w-[24px] [--mdc-icon-size:24px]"
         icon=${deviceIcon(d, host.kindOf(d))}
       ></fib-icon>
     </div>
     <div class="who">
-      <b>${d.name || t(hl, "remote.default_name")}</b>
+      <h2>${d.name || t(hl, "remote.default_name")}</h2>
       ${
         hasState
           ? html`<span class="sub"
-              ><span class="chip ${chipState === "playing" ? "live" : ""}"
-                >${stateText(hl, chipState, on)}</span
+              ><span
+                class="chip ${offline ? "offline" : ""} ${chipState === "playing" ? "live" : ""}"
+                >${offline ? t(hl, "common.offline") : stateText(hl, chipState, on)}</span
               ></span
             >`
           : nothing

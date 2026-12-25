@@ -3,13 +3,7 @@ import { describe, expect, test } from "bun:test";
 
 import type { HomeAssistant } from "@/types/home-assistant";
 
-import {
-  ctlBounds,
-  ctlRawValue,
-  ctlSnap,
-  ctlPct,
-  ctlValFromX,
-} from "./ctl-math";
+import { ctlBounds, ctlRawValue, ctlSnap } from "./ctl-math";
 
 const hass = {
   states: {
@@ -87,26 +81,5 @@ describe("ctlSnap", () => {
   test("float artefacts are trimmed (toFixed 4)", () => {
     // 0.1 + 0.2 style drift must not leak into the snapped value.
     expect(ctlSnap(hass, "number.sharpness", 0.30000000000000004)).toBe(0.5);
-  });
-});
-
-describe("ctlPct", () => {
-  test("value → 0–100 percent of range", () => {
-    expect(ctlPct(hass, "number.sharpness", 10)).toBe(50);
-    expect(ctlPct(hass, "light.lamp", 25)).toBe(25);
-  });
-});
-
-describe("ctlValFromX", () => {
-  // A fake track element: pctFromX only reads getBoundingClientRect().
-  const track = {
-    getBoundingClientRect: () => ({ left: 0, width: 200 }),
-  } as unknown as Element;
-
-  test("maps pointer x to a snapped value in range", () => {
-    // Halfway along a 200px track over a 0–20 range → 10.
-    expect(ctlValFromX(hass, "number.sharpness", 100, track)).toBe(10);
-    // Past the right edge clamps to max.
-    expect(ctlValFromX(hass, "number.sharpness", 260, track)).toBe(20);
   });
 });

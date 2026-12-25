@@ -1,7 +1,7 @@
 /* Pure value-space math for the optional `controls:` sliders: a light is always 0–100
  * (brightness_pct); a number uses its own min/max/step. (hass, entity) in, numbers out —
  * no element state, so unit-testable. */
-import { pctFromX, brightnessPct, clamp } from "@shared/util";
+import { brightnessPct, clamp } from "@shared/util";
 import type { HomeAssistant } from "@/types/home-assistant";
 
 /** Slider value-space for a control: lights are 0–100, numbers use their own min/max/step. */
@@ -39,29 +39,4 @@ export function ctlSnap(
   const { min, max, step } = ctlBounds(hass, entity);
   const snapped = Math.round((v - min) / step) * step + min;
   return clamp(Number(snapped.toFixed(4)), min, max);
-}
-
-/** The value as a 0–100 percent of the entity's range (for the track fill). */
-export function ctlPct(
-  hass: HomeAssistant | undefined,
-  entity: string,
-  v: number,
-): number {
-  const { min, max } = ctlBounds(hass, entity);
-  return clamp(((v - min) / (max - min)) * 100, 0, 100);
-}
-
-/** The snapped value at a pointer x-position along a track element. */
-export function ctlValFromX(
-  hass: HomeAssistant | undefined,
-  entity: string,
-  clientX: number,
-  track: Element,
-): number {
-  const { min, max } = ctlBounds(hass, entity);
-  return ctlSnap(
-    hass,
-    entity,
-    min + (pctFromX(clientX, track) / 100) * (max - min),
-  );
 }

@@ -101,7 +101,7 @@ export const AppleTVWheel = story({
  * `volume_level`, so on its own it falls to the scrub strip — but the sound leaves
  * the **Philips**, which does report a level. Pointing `volume_entity` at the Philips
  * gives the row a real positional slider at the TV's level, drives the TV's
- * volume/mute, and names it in a `.via` chip — while the header, transport and
+ * volume/mute, and names it under the slider — while the header, transport and
  * sources stay on the Apple TV. */
 export const DelegatedVolume = story({
   type: "custom:fibbers-remote",
@@ -174,7 +174,7 @@ export const MultiDevice = story({
 /** The real living-room setup, and the point of the swipe deck: three devices of
  * very different shapes, one card height. Swipe (or use the rail) between the
  * **Philips TV** (wheel · channel · controls panel), the **Apple TV** (touchpad; its
- * volume is delegated to the Philips via `volume_entity`, named in the `.via` chip),
+ * volume is delegated to the Philips via `volume_entity`, named under the slider),
  * and the **Sonos speaker** (no d-pad → a now-playing hero fills its primary zone).
  * The card reserves the tallest panel, so paging never jumps. */
 export const LivingRoom = story({

@@ -1,7 +1,7 @@
 /* Shared constants: per-platform command maps, device kinds, icons, media_player feature
  * bits, control-panel kinds, and the SVG donut geometry for the d-pad wheel. Plain data,
  * no state — imported by the element, the pure helpers, and the view components. */
-import type { ChipItem } from "@shared/ui";
+import type { ChipItem } from "../source-chips";
 
 // Per-platform command names. A key absent here (and from `commands:`) means the
 // device can't do it, so that control doesn't render.

@@ -8,8 +8,7 @@
   --rc-hit: 44px; /* the computed knob */
   --fib-hit: var(
     --rc-hit
-  ); /* …applied to every control in this card's subtree,
-     incl. shared widgets like sliderTrack (h-[var(--fib-hit)]) */
+  ); /* …applied to every control in this card's subtree */
 }
 /* Anything with a coarse pointer AVAILABLE gets the Material 48dp target. Note
    any-pointer, not pointer: a touchscreen laptop's PRIMARY pointer is its trackpad
@@ -155,36 +154,40 @@
 .rail[data-drag] button[aria-selected="true"] {
   background: transparent;
   border-color: transparent;
-  color: var(--color-muted);
+  color: var(--color-ink2);
 }
 .rail[data-drag] button[data-over] {
   color: var(--color-accenttx);
 }
 .rail button {
+  position: relative;
   flex: 1;
   min-width: 0;
   touch-action: pan-y;
-  min-height: max(36px, calc(var(--rc-hit) - 10px));
+  min-height: var(--rc-hit);
   border: 1px solid transparent;
   border-radius: 10px;
   background: transparent;
-  color: var(--color-muted);
+  color: var(--color-ink2);
   font: inherit;
-  font-size: 11.5px;
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
   font-weight: 600;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  padding: 0 8px;
+  padding: 4px;
 }
 .rail button .dot {
-  width: 5px;
-  height: 5px;
+  /* In the corner, so the name has the whole width. */
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   background: var(--color-accent);
-  flex: none;
   opacity: 0;
 }
 .rail button.live .dot {
@@ -196,9 +199,8 @@
   color: var(--color-accenttx);
 }
 .rail .nm {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 /* header */
@@ -209,10 +211,10 @@
   gap: 11px;
 }
 .badge {
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   flex: none;
-  border-radius: 13px;
+  border-radius: 14px;
   display: grid;
   place-items: center;
   background: var(--color-accentbg);
@@ -221,57 +223,45 @@
 }
 .badge.off {
   background: var(--color-card2);
-  color: var(--color-muted);
-  border-color: var(--color-line);
-}
-/* cover art fills the badge while something is playing */
-.badge.art {
-  background-size: cover;
-  background-position: center;
+  color: var(--color-ink2);
   border-color: var(--color-line);
 }
 .who {
   min-width: 0;
   flex: 1;
 }
-.who b {
-  display: block;
-  font-size: 14px;
-  font-weight: 600;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.who h2 {
+  font-size: var(--text-heading);
+  line-height: var(--text-heading--line-height);
+  font-weight: 700;
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
 }
-/* now-playing subline: a state chip + the title */
+/* the state chip under the name */
 .sub {
   display: flex;
   align-items: center;
-  gap: 6px;
   min-width: 0;
-  margin-top: 2px;
+  margin-top: 4px;
 }
 .chip {
   flex: none;
-  font-size: 10px;
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
   font-weight: 600;
-  letter-spacing: 0.02em;
-  padding: 2px 8px;
+  padding: 2px 10px;
   border-radius: 999px;
   background: var(--color-card2);
   border: 1px solid var(--color-line);
-  color: var(--color-muted);
+  color: var(--color-ink2);
 }
 .chip.live {
   background: var(--color-accentbg);
   border-color: var(--color-accentline);
   color: var(--color-accenttx);
 }
-.sub .tt {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 11px;
-  color: var(--color-muted);
+.chip.offline {
+  color: var(--color-amber);
 }
 /* now playing: the strip (tap → more-info) and the power key beside it */
 .nprow {
@@ -304,11 +294,11 @@
   width: 44px;
   height: 44px;
   flex: none;
-  border-radius: 10px;
+  border-radius: 12px;
   display: grid;
   place-items: center;
   background: var(--color-card);
-  color: var(--color-muted);
+  color: var(--color-ink2);
 }
 .np-art.img {
   background-size: cover;
@@ -317,22 +307,18 @@
 .np-txt {
   display: grid;
   min-width: 0;
-  line-height: 1.3;
-}
-.np-txt b,
-.np-sub {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 .np-txt b {
-  font-size: 13px;
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
   font-weight: 600;
 }
 .np-sub,
 .np-time {
-  font-size: 11px;
-  color: var(--color-muted);
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
+  color: var(--color-ink2);
 }
 .np-time {
   font-variant-numeric: tabular-nums;
@@ -390,7 +376,7 @@
 /* hover-capable devices only — on touch, :hover sticks after a tap */
 @media (hover: hover) {
   .wheel .seg:hover {
-    fill: #2e393b;
+    fill: var(--color-hover);
   }
 }
 .wheel .seg:active,
@@ -419,12 +405,12 @@
   cursor: pointer;
 }
 .wheel .hub:active {
-  fill: #1e3627;
+  fill: var(--color-accentline);
 }
 .wheel .hubtx {
   fill: var(--color-accenttx);
   font:
-    600 15px/1 ui-sans-serif,
+    600 16px/1 ui-sans-serif,
     system-ui,
     sans-serif;
   letter-spacing: 0.06em;
@@ -465,7 +451,10 @@
   background: var(--color-accentbg);
   border-color: var(--color-accentline);
   color: var(--color-accenttx);
-  font: 600 12.5px/1 inherit;
+  font: inherit;
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  font-weight: 700;
 }
 
 /* now-playing hero — the primary zone for a speaker / no-d-pad device. Sized to
@@ -492,7 +481,7 @@
   background-position: center;
   display: grid;
   place-items: center;
-  color: var(--color-muted);
+  color: var(--color-ink2);
 }
 .hero .art.on {
   border-color: var(--color-accentline);
@@ -504,25 +493,24 @@
 }
 .hero .htitle {
   max-width: 100%;
-  font-size: 15px;
-  font-weight: 600;
+  font-size: var(--text-heading);
+  line-height: var(--text-heading--line-height);
+  font-weight: 700;
   color: var(--color-ink);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 .hero .hsub {
   max-width: 100%;
-  font-size: 12px;
-  color: var(--color-muted);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
+  color: var(--color-ink2);
+  overflow-wrap: anywhere;
 }
 
 /* rows below the wheel, in use order */
 .row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
 }
@@ -531,11 +519,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 18px;
+  gap: 16px;
 }
 .transport button {
-  width: var(--fib-hit);
-  height: var(--fib-hit);
+  width: 56px;
+  height: 56px;
   border: 1px solid var(--color-line);
   border-radius: 999px;
   background: var(--color-card2);
@@ -545,8 +533,8 @@
   place-items: center;
 }
 .transport button.pp {
-  width: 56px;
-  height: 56px;
+  width: 68px;
+  height: 68px;
   border-color: transparent;
   background: var(--color-accent);
   color: var(--color-bg);
@@ -583,9 +571,10 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 0 8px;
+  padding: 4px;
   font: inherit;
-  font-size: 11.5px;
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
   font-weight: 600;
 }
 .navrow button:active {
@@ -621,28 +610,24 @@
   border-color: var(--color-accentline);
   color: var(--color-accent);
 }
-.pct {
-  width: 38px;
-  flex: none;
-  text-align: right;
-  font-size: 11.5px;
-  color: var(--color-muted);
-  font-variant-numeric: tabular-nums;
+.vol {
+  flex: 1;
+  min-width: 0;
 }
-/* delegated-volume chip — names the player the volume actually drives (volume_entity) */
+/* the volume player is off or offline: the word instead of a slider */
+.gone {
+  flex: 1;
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
+  color: var(--color-ink2);
+}
+/* names the player the volume actually drives (volume_entity) */
 .via {
-  flex: none;
-  max-width: 92px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 11.5px;
-  color: var(--color-muted);
-}
-@container (max-width: 300px) {
-  .via {
-    display: none;
-  }
+  flex-basis: 100%;
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
+  color: var(--color-ink2);
+  overflow-wrap: anywhere;
 }
 /* stepper: same row shape as the slider when the device reports no level */
 .steps {
@@ -669,9 +654,10 @@
   color: var(--color-accent);
 }
 .steps .lab {
-  font: 600 9.5px/1 inherit;
-  letter-spacing: 0.14em;
-  color: var(--color-muted);
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
+  font-weight: 600;
+  color: var(--color-ink2);
   padding: 0 12px;
   border-inline: 1px solid var(--color-line);
   align-self: stretch;
@@ -679,11 +665,15 @@
   place-items: center;
 }
 .key fib-icon,
-.transport fib-icon,
 .steps fib-icon {
-  --mdc-icon-size: 22px;
-  width: 22px;
-  height: 22px;
+  --mdc-icon-size: 24px;
+  width: 24px;
+  height: 24px;
+}
+.transport fib-icon {
+  --mdc-icon-size: 28px;
+  width: 28px;
+  height: 28px;
 }
 
 /* volume scrub: a slider-shaped surface with no thumb position (the device
@@ -698,20 +688,20 @@
 }
 .scrub .edge {
   flex: none;
-  width: 40px;
+  width: 44px;
   min-height: var(--fib-hit);
   display: grid;
   place-items: center;
   border: 0;
   border-radius: 11px;
   background: transparent;
-  color: var(--color-muted);
+  color: var(--color-ink2);
   cursor: pointer;
 }
 .scrub .edge fib-icon {
-  --mdc-icon-size: 20px;
-  width: 20px;
-  height: 20px;
+  --mdc-icon-size: 24px;
+  width: 24px;
+  height: 24px;
 }
 .scrub .edge:active {
   color: var(--color-accent);
@@ -739,7 +729,7 @@
   right: 0;
   height: 6px;
   border-radius: 3px;
-  background: #2c3639;
+  background: var(--color-track);
 }
 .scrub .grip {
   position: relative;
@@ -769,22 +759,26 @@
     background: var(--color-hover);
     color: var(--color-ink);
   }
-  /* Distinct from .hub:active (#1e3627) so press feedback still reads. */
+  /* Between rest and .hub:active, so press feedback still reads. */
   .wheel .hub:hover {
-    fill: #1b2f21;
+    fill: color-mix(
+      in srgb,
+      var(--color-accentbg),
+      var(--color-accentline) 40%
+    );
   }
 }
 
-/* sources: 52px tiles, five to a row, the name underneath */
+/* sources: 52px tiles, five in a row, the name underneath */
 .srcgrid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 72px));
-  justify-content: start;
-  gap: 10px 8px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px 4px;
 }
 .src {
   display: grid;
   justify-items: center;
+  align-content: start;
   gap: 4px;
   min-width: 0;
   padding: 0;
@@ -814,10 +808,10 @@
 }
 .src-nm {
   max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 10.5px;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+  font-size: var(--text-caption);
+  line-height: 15px;
 }
 .src.on .src-nm {
   color: var(--color-ink);
@@ -845,38 +839,15 @@
 }
 .ctl {
   display: grid;
-  gap: 7px;
-  min-width: 0;
-}
-.ctl-lab {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
   gap: 8px;
-  font: 600 9.5px/1 inherit;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--color-muted);
   min-width: 0;
 }
-.ctl-lab > span:first-child {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.ctl-val {
-  flex: none;
-  letter-spacing: normal;
-  font-variant-numeric: tabular-nums;
-}
-.ctl-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-.ctl-row .key {
-  --mdc-icon-size: 20px;
+.ctl h3 {
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  font-weight: 600;
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
 }
 
 /* An Apple-TV-style clickpad. The surface owns its touch gestures outright
@@ -912,7 +883,6 @@
 }
 .tpad.off {
   pointer-events: none;
-  opacity: 0.5;
 }
 .tpad:focus-visible {
   outline: none;
@@ -972,8 +942,9 @@
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.15s ease-out;
-  font-size: 11.5px;
-  color: var(--color-muted);
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
+  color: var(--color-ink);
   font-variant-numeric: tabular-nums;
 }
 .tp-scrub.on {
