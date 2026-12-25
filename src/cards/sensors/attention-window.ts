@@ -1,6 +1,5 @@
 /* The Needs you window of fibbers-alert: per thing what it is, a line of help and one button. */
-import { html, nothing, type TemplateResult } from "lit";
-import { state } from "lit/decorators.js";
+import { html, type TemplateResult } from "lit";
 
 import { registerElement } from "@core/register";
 import { button } from "@/foundation/button";
@@ -16,11 +15,6 @@ import "@shared/icon";
 import type { AlertConfig } from "./alert";
 import { byKind, findItems, type AlertItem } from "./alert-items";
 
-/** How asking Home Assistant to look at a lamp again went. */
-type Asked = "busy" | "done" | "failed";
-
-const key = (item: AlertItem): string => `${item.kind} ${item.entity}`;
-
 const ICON: Record<AlertItem["kind"], string> = {
   battery: "solar:battery-low-bold-duotone",
   lamp: "solar:lightbulb-bold-duotone",
@@ -30,86 +24,41 @@ const ICON: Record<AlertItem["kind"], string> = {
 
 @registerElement("fibbers-needs-you")
 export class FibbersNeedsYou extends WindowBody<AlertConfig> {
-  @state() private _asked = new Map<string, Asked>();
-
-  // What the window showed before. A lamp that was asked for stays when it's back, to say so.
-  private _shown: AlertItem[] = [];
-
-  private _back = new Set<string>();
-
-  protected willUpdate(): void {
-    if (!this.hass || !this.config) return;
-    const now = byKind(findItems(this.hass, this.config.checks));
-    const found = new Map(now.map((item) => [key(item), item]));
-    const before = new Set(this._shown.map(key));
-    const stays = this._shown.flatMap((item) => {
-      const still = found.get(key(item));
-      if (still) return [still];
-      return item.kind === "lamp" && this._asked.has(item.entity) ? [item] : [];
-    });
-    this._shown = [...stays, ...now.filter((item) => !before.has(key(item)))];
-    this._back = new Set(
-      this._shown.filter((item) => !found.has(key(item))).map(key),
-    );
-  }
-
-  private async _ask(entity: string): Promise<void> {
-    const mark = (how: Asked): void => {
-      this._asked = new Map(this._asked).set(entity, how);
-    };
-    mark("busy");
-    try {
-      await this.hass?.callService("homeassistant", "update_entity", {
-        entity_id: [entity],
-      });
-      mark("done");
-    } catch {
-      mark("failed");
-    }
-  }
-
   private _go(path: string): void {
     closeWindow();
     navigate(path);
   }
 
+  /** The device of the thing in Home Assistant; without one the thing itself. */
+  private _device({ device, entity }: AlertItem): TemplateResult {
+    return button(t(this.hass, "alert.open_device"), () =>
+      device
+        ? this._go(`/config/devices/device/${device}`)
+        : moreInfo(this, entity),
+    );
+  }
+
   /** The name, the help and the button of one thing. */
   private _words(item: AlertItem): {
     name: string;
-    help?: string;
-    action?: TemplateResult;
-    fine?: boolean;
+    help: string;
+    action: TemplateResult;
   } {
     const hl = this.hass;
-    const { name, n, entity, device } = item;
+    const { name, n } = item;
     switch (item.kind) {
       case "battery":
         return {
           name: t(hl, "alert.battery_left", { name, n }),
           help: t(hl, "alert.battery_help"),
-          action: button(t(hl, "alert.open_device"), () =>
-            device
-              ? this._go(`/config/devices/device/${device}`)
-              : moreInfo(this, entity),
-          ),
+          action: this._device(item),
         };
-      case "lamp": {
-        if (this._back.has(key(item)))
-          return { name: t(hl, "alert.is_back", { name }), fine: true };
-        const asked = this._asked.get(entity);
-        const help = {
-          busy: "alert.looking",
-          done: "alert.still_offline",
-          failed: "alert.no_answer",
-        };
+      case "lamp":
         return {
           name: t(hl, "alert.is_offline", { name }),
-          help: t(hl, asked ? help[asked] : "alert.offline_help"),
-          action: button(t(hl, "common.retry"), () => this._ask(entity), {
-            disabled: asked === "busy",
-          }),
+          help: t(hl, "alert.offline_help"),
+          action: this._device(item),
         };
-      }
       case "updates":
         return {
           name: t(hl, "alert.updates_ready", { n, count: n }),
@@ -133,17 +82,15 @@ export class FibbersNeedsYou extends WindowBody<AlertConfig> {
   }
 
   private _item(item: AlertItem): TemplateResult {
-    const { name, help, action, fine } = this._words(item);
+    const { name, help, action } = this._words(item);
     return html`<li class="grid grid-cols-1 gap-3 border-t border-line py-4">
       <div class="flex gap-3">
         <span
-          class="flex h-[44px] w-[44px] flex-none items-center justify-center rounded-[14px] ${
-            fine ? "bg-card2 text-green" : "bg-amberbg text-amber"
-          }"
+          class="flex h-[44px] w-[44px] flex-none items-center justify-center rounded-[14px] bg-amberbg text-amber"
         >
           <fib-icon
             class="h-[24px] w-[24px] [--mdc-icon-size:24px]"
-            icon=${fine ? "solar:check-circle-bold-duotone" : ICON[item.kind]}
+            icon=${ICON[item.kind]}
           ></fib-icon>
         </span>
         <div class="min-w-0 flex-1 self-center" aria-live="polite">
@@ -152,23 +99,20 @@ export class FibbersNeedsYou extends WindowBody<AlertConfig> {
           >
             ${name}
           </h3>
-          ${
-            help
-              ? html`<p class="${type.small} m-0 text-ink2">${help}</p>`
-              : nothing
-          }
+          <p class="${type.small} m-0 text-ink2">${help}</p>
         </div>
       </div>
-      ${action ?? nothing}
+      ${action}
     </li>`;
   }
 
   protected content(): TemplateResult {
     const hl = this.hass;
     if (!hl) return loading(hl);
-    if (!this._shown.length) return empty(t(hl, "alert.all_clear"));
+    const found = byKind(findItems(hl, this.config.checks));
+    if (!found.length) return empty(t(hl, "alert.all_clear"));
     return html`<ul class="m-0 list-none p-0">
-      ${this._shown.map((item) => this._item(item))}
+      ${found.map((item) => this._item(item))}
     </ul>`;
   }
 }

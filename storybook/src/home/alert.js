@@ -52,10 +52,9 @@ export const ALERT = {
 };
 
 /**
- * A Home Assistant with only these things in it. `patch` changes states, null takes one out;
- * `onAsk` is what looking again at a lamp does to its state.
+ * A Home Assistant with only these things in it. `patch` changes states, null takes one out.
  */
-export function alertHass(patch = {}, onAsk = () => {}) {
+export function alertHass(patch = {}) {
   const base = makeHass();
   Object.keys(base.states).forEach((id) => delete base.states[id]);
   Object.entries({ ...states, ...patch }).forEach(([id, st]) => {
@@ -72,11 +71,5 @@ export function alertHass(patch = {}, onAsk = () => {}) {
   return {
     ...base,
     ...hass,
-    callService: async (domain, service, data) => {
-      if (service === "update_entity")
-        await onAsk(base.states[data.entity_id[0]]);
-      // Tells the cards of the new states.
-      base.callService(domain, service, data);
-    },
   };
 }

@@ -86,7 +86,11 @@ export const Filled = opened(alertHass(), async () => {
     "3 updates are ready",
     "Home Assistant and 2 more. Make a backup first.",
   );
-  expect(buttons()).toEqual(["Open the device", "Try again", "See updates"]);
+  expect(buttons()).toEqual([
+    "Open the device",
+    "Open the device",
+    "See updates",
+  ]);
 });
 
 /** The rows of the card without a variant open the same window. */
@@ -96,34 +100,35 @@ export const FromTheRows = opened(
   { config: { type: ALERT.type, checks: ALERT.checks }, from: "Low battery" },
 );
 
-/** Home Assistant looked again and the lamp still doesn't answer. */
-export const StillOffline = opened(alertHass(), async () => {
-  await press(document.body, "Try again");
-  await says("Still offline. Is it switched off at the wall?");
-  expect(buttons()).toContain("Try again");
-});
-
-/** Home Assistant looked again and the lamp is there: it says so, and the button is gone. */
-export const BackAgain = opened(
-  alertHass({}, (lamp) => {
-    lamp.state = "off";
-  }),
+/** A lamp that doesn't answer opens the page of its device, with the line of help above it. */
+export const LampOpensItsDevice = opened(
+  {
+    ...alertHass(only("light.bedroom", { state: "unavailable" })),
+    entities: { "light.bedroom": { device_id: "bedroom_lamp" } },
+  },
   async () => {
-    await press(document.body, "Try again");
-    await says("Bedroom lamp is back");
-    expect(buttons()).toEqual(["Open the device", "See updates"]);
+    await says("Bedroom lamp is offline", "Is it switched off at the wall?");
+    expect(buttons()).toEqual(["Open the device"]);
+    expect(await goesTo("Open the device")).toBe(
+      "/config/devices/device/bedroom_lamp",
+    );
   },
 );
 
-/** Home Assistant didn't take the question. The button stays to try again. */
-export const NoAnswer = opened(
-  alertHass({}, () => {
-    throw new Error("not connected");
-  }),
+/** A lamp without a device opens the lamp itself, as a battery does. */
+export const LampWithoutDevice = opened(
+  alertHass(only("light.bedroom", { state: "unavailable" })),
   async () => {
-    await press(document.body, "Try again");
-    await says("Home Assistant didn't answer.");
-    expect(buttons()).toContain("Try again");
+    await says("Bedroom lamp is offline");
+    const asked = [];
+    const hear = (e) => {
+      e.stopImmediatePropagation();
+      asked.push(e.detail.entityId);
+    };
+    window.addEventListener("hass-more-info", hear, true);
+    await press(document.body, "Open the device");
+    window.removeEventListener("hass-more-info", hear, true);
+    expect(asked).toEqual(["light.bedroom"]);
   },
 );
 
