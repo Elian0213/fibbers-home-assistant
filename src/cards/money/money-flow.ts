@@ -182,7 +182,7 @@ export class FibbersMoneyFlow extends FinanceCard<MoneyFlowConfig> {
       </span>
       <span
         class="${cx(
-          "shrink-0 text-[24px] font-bold tabular-nums @[800px]:text-[26px]",
+          "shrink-0 text-title font-bold tabular-nums @[800px]:text-[26px]",
           amount < 0 && "text-red",
         )}"
         >${euros(this.hass, amount)}</span

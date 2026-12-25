@@ -12,16 +12,15 @@ import { readDayBudget, type Saving } from "../finance/day-budget";
 import { DialogBody } from "../finance/dialog-body";
 import { date, exactEuros, fullDate } from "../finance/format";
 import { amountText, moneyField, parseMoney } from "../finance/money-field";
+import { chips, type Chip } from "../finance/chips";
 import {
   actionButton,
-  chips,
   notice,
   primaryButton,
   row,
   rowSection,
   sectionTitle,
   TONE,
-  type Chip,
 } from "../finance/parts";
 import { Preview, TYPING_MS } from "../finance/preview";
 import { invalidate } from "../finance/store";
@@ -194,9 +193,9 @@ export class FibbersFinanceSaveAmount extends DialogBody {
               date: date(hl, period.payday),
             }),
             "over",
-            "text-[14px]",
+            "text-small",
           )
-        : notice(`\u2713 ${t(hl, "money.save.ok")}`, "good", "text-[14px]")
+        : notice(`\u2713 ${t(hl, "money.save.ok")}`, "good", "text-small")
     }`;
   }
 
@@ -210,7 +209,7 @@ export class FibbersFinanceSaveAmount extends DialogBody {
       this._typed != null && parseMoney(hl, this._typed) == null;
     return html`${
         this._problem
-          ? html`<p class="m-0 text-[14px] text-red" role="alert">
+          ? html`<p class="m-0 text-small text-red" role="alert">
               ${this._problem}
             </p>`
           : nothing

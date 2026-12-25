@@ -33,9 +33,9 @@ import {
   flowWhere,
 } from "../finance/flows";
 import { day } from "../finance/format";
+import { chips } from "../finance/chips";
 import {
   actionButton,
-  chips,
   iconSearch,
   paymentList,
   row,
@@ -198,7 +198,7 @@ export class FibbersFinancePayments extends DialogBody<PaymentsDialogConfig> {
           : this.empty(t(hl, "money.payments.none"))
       }${
         older && !more
-          ? html`<p class="m-0 text-[14px] leading-normal text-ink2">
+          ? html`<p class="m-0 text-small leading-normal text-ink2">
               ${t(hl, "money.payments.older")}
             </p>`
           : nothing

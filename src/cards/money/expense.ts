@@ -3,14 +3,15 @@
  * (packages/finance.yaml), which books the amount on the category's manual helper and
  * later drops it again when the bank import finds the same amount on the same day. A
  * toast confirms with "Vandaag nog € y" and offers Ongedaan. */
-import { html, type TemplateResult } from "lit";
+import type { TemplateResult } from "lit";
 
 import { registerCard } from "@core/register";
+import { line, tile } from "@/foundation/row";
+import { updateWindow } from "@/foundation/window";
 import { openCards } from "@/foundation/window-cards";
 import { formEditor } from "@core/editor";
 import { inEditor } from "@core/in-editor";
 import { t } from "@shared/i18n";
-import { cx, pressable } from "@shared/variants";
 import type { LovelaceCardEditor } from "@/types/home-assistant";
 
 import {
@@ -46,6 +47,10 @@ export class FibbersExpense extends MoneyCard<ExpenseConfig> {
     return formEditor(SCHEMA);
   }
 
+  protected updated(): void {
+    if (this.hass) updateWindow(this.hass);
+  }
+
   private _open(): void {
     if (!this.hass || inEditor(this)) return;
     openCards({
@@ -57,32 +62,16 @@ export class FibbersExpense extends MoneyCard<ExpenseConfig> {
 
   protected body(m: FinanceModel): TemplateResult {
     const hl = this.hass;
-    return html`<button
-      type="button"
-      class="${cx(
-        "flex min-h-11 w-full items-center gap-3 rounded-[12px] text-left",
-        pressable({ hover: "none" }),
-      )}"
-      @click=${() => this._open()}
-    >
-      <span
-        class="flex h-11 w-11 flex-none items-center justify-center rounded-[12px] bg-accent text-bg"
-      >
-        <fib-icon
-          class="h-6 w-6 [--mdc-icon-size:24px]"
-          icon="solar:add-circle-bold-duotone"
-        ></fib-icon>
-      </span>
-      <span class="min-w-0 flex-1">
-        <span class="block text-[14px] font-semibold text-ink"
-          >${t(hl, "finance.add_expense")}</span
-        >
-        <span class="block text-[12px] text-ink2"
-          >${t(hl, "finance.today_left", {
-            amount: fmtEuro(hl, m.todayPossible),
-          })}</span
-        >
-      </span>
-    </button>`;
+    return tile(
+      line({
+        name: t(hl, "finance.add_expense"),
+        icon: "solar:add-circle-bold-duotone",
+        lit: true,
+        second: t(hl, "finance.today_left", {
+          amount: fmtEuro(hl, m.todayPossible),
+        }),
+        onOpen: () => this._open(),
+      }),
+    );
   }
 }

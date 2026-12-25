@@ -130,9 +130,7 @@ export class FibbersFinanceWhy extends DialogBody {
   }
 
   private _note(text: string): TemplateResult {
-    return html`<p class="m-0 text-[14px] leading-normal text-ink2">
-      ${text}
-    </p>`;
+    return html`<p class="m-0 text-small leading-normal text-ink2">${text}</p>`;
   }
 
   // ---- what comes in and goes out -------------------------------------------
@@ -319,7 +317,7 @@ export class FibbersFinanceWhy extends DialogBody {
       <div
         class="flex items-baseline justify-between gap-3 border-t border-line pt-2.5"
       >
-        <span class="text-[16px] font-semibold text-ink"
+        <span class="text-body font-semibold text-ink"
           >${t(hl, "money.calc.per_day_label")}</span
         >
         <span

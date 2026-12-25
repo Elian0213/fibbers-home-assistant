@@ -151,15 +151,15 @@ export class FibbersAccounts extends FinanceCard<AccountsConfig> {
     );
     const inner = html`<span class="block"
       ><span
-        class="block text-[14px] leading-5 text-ink [overflow-wrap:anywhere]"
+        class="block text-small leading-5 text-ink [overflow-wrap:anywhere]"
         >${b.name}</span
       >
       <span
         class="${cx(
           "block font-bold leading-tight tabular-nums",
           b.onTap
-            ? "whitespace-nowrap text-[18px] @[720px]:text-[24px]"
-            : "text-[14px]",
+            ? "whitespace-nowrap text-[18px] @[720px]:text-title"
+            : "text-small",
           b.savings ? "text-blueink" : b.tone,
         )}"
         >${b.text}</span
@@ -282,7 +282,7 @@ export class FibbersAccounts extends FinanceCard<AccountsConfig> {
       first ? "@[720px]:pr-6" : "@[720px]:px-6",
     );
     const inner = html`<span
-        class="flex w-full items-center gap-2 text-[14px] text-ink2"
+        class="flex w-full items-center gap-2 text-small text-ink2"
         ><span class="min-w-0 flex-1 truncate">${b.name}</span>${
           b.onTap ? icon("open") : ""
         }</span
@@ -291,8 +291,8 @@ export class FibbersAccounts extends FinanceCard<AccountsConfig> {
         class="${cx(
           "block",
           b.onTap
-            ? "whitespace-nowrap text-[24px] font-bold leading-tight tabular-nums @[720px]:text-[32px]"
-            : "text-[14px]",
+            ? "whitespace-nowrap text-title font-bold leading-tight tabular-nums @[720px]:text-[32px]"
+            : "text-small",
           b.tone,
         )}"
         >${b.text}</span

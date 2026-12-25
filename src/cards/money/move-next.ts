@@ -113,7 +113,7 @@ export class FibbersMoveNext extends FinanceCard {
     >
       <span class="block text-[15px] text-ink">${this._when(m)}</span>
       <span
-        class="flex items-center gap-3 text-[21px] font-bold text-ink @[400px]:text-[24px]"
+        class="flex items-center gap-3 text-[21px] font-bold leading-normal text-ink @[400px]:text-title"
       >
         <span class="${cx("whitespace-nowrap tabular-nums", tone)}"
           >${euros(this.hass, m.amount)}</span
@@ -127,7 +127,7 @@ export class FibbersMoveNext extends FinanceCard {
     const tone = isReady(m) ? "text-blueink" : "text-amber";
     return html`<li
       class="${cx(
-        "grid min-h-[48px] grid-cols-[66px_62px_20px_minmax(0,1fr)] items-center gap-x-2.5 py-1 text-[16px] text-ink",
+        "grid min-h-[48px] grid-cols-[66px_62px_20px_minmax(0,1fr)] items-center gap-x-2.5 py-1 text-body text-ink",
         i > 1 && "border-t border-line",
       )}"
     >
@@ -138,7 +138,7 @@ export class FibbersMoveNext extends FinanceCard {
         class="${cx("whitespace-nowrap text-right font-bold tabular-nums", tone)}"
         >${euros(this.hass, m.amount)}</span
       >
-      ${this._arrow(20, tone)} ${this._where(m, "text-[14px]")}
+      ${this._arrow(20, tone)} ${this._where(m, "text-small")}
     </li>`;
   }
 }

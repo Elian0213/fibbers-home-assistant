@@ -141,7 +141,7 @@ export class FibbersQuestions extends FinanceCard<QuestionsConfig> {
       </ul>
       ${
         this._problem
-          ? html`<p class="m-0 text-[14px] text-red" role="alert">
+          ? html`<p class="m-0 text-small text-red" role="alert">
               ${this._problem}
             </p>`
           : nothing

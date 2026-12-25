@@ -4,10 +4,13 @@ import { html, type TemplateResult } from "lit";
 import { state } from "lit/decorators.js";
 
 import { registerElement } from "@core/register";
+import { chip } from "@/foundation/chip";
+import { type } from "@/foundation/type";
 import { closeWindow } from "@/foundation/window";
 import { showToast } from "@core/toast";
 import { t } from "@shared/i18n";
 import { cx, pressable } from "@shared/variants";
+import "@shared/icon";
 
 import type { ExpenseConfig } from "./expense";
 import { parseAmount, typeKey } from "./keypad";
@@ -80,45 +83,35 @@ export class FibbersExpenseSheet extends MoneyCard<ExpenseConfig> {
       "0",
       "back",
     ];
-    return html`
+    return html`<div class="grid grid-cols-1 gap-[14px]">
       <div
-        class="py-2 text-center text-[40px] font-semibold tabular-nums text-ink"
+        class="py-[8px] text-center text-[40px] font-semibold tabular-nums text-ink"
         aria-live="polite"
       >
         ${fmtEuro(hl, amount, this._amount.includes(",") ? 2 : 0)}
       </div>
       <div
-        class="flex flex-wrap gap-1.5"
-        role="radiogroup"
+        class="flex flex-wrap gap-[8px]"
+        role="group"
         aria-label=${t(hl, "finance.category")}
       >
-        ${cats.map(
-          (c) =>
-            html`<button
-              type="button"
-              role="radio"
-              aria-checked=${c === this._cat ? "true" : "false"}
-              class="${cx(
-                "h-11 rounded-full border px-3.5 text-[13px]",
-                c === this._cat
-                  ? "border-accent bg-accentbg font-semibold text-accenttx"
-                  : cx("border-line text-ink2", pressable()),
-              )}"
-              @click=${() => {
-                this._cat = c;
-              }}
-            >
-              ${catName(hl, c)}
-            </button>`,
+        ${cats.map((c) =>
+          chip({
+            label: catName(hl, c),
+            on: c === this._cat,
+            onTap: () => {
+              this._cat = c;
+            },
+          }),
         )}
       </div>
-      <div class="grid grid-cols-3 gap-2">
+      <div class="grid grid-cols-3 gap-[8px]">
         ${keys.map(
           (k) =>
             html`<button
               type="button"
               class="${cx(
-                "flex h-14 items-center justify-center rounded-[14px] bg-card2 text-[22px] font-medium text-ink active:bg-hover",
+                "flex h-[56px] items-center justify-center rounded-[14px] bg-card2 text-title font-medium text-ink active:bg-hover",
                 pressable({ hover: "bright" }),
               )}"
               aria-label=${k === "back" ? t(hl, "finance.backspace") : k}
@@ -129,7 +122,7 @@ export class FibbersExpenseSheet extends MoneyCard<ExpenseConfig> {
               ${
                 k === "back"
                   ? html`<fib-icon
-                      class="h-6 w-6 [--mdc-icon-size:24px]"
+                      class="h-[24px] w-[24px] [--mdc-icon-size:24px]"
                       icon="solar:backspace-bold-duotone"
                     ></fib-icon>`
                   : k
@@ -139,12 +132,12 @@ export class FibbersExpenseSheet extends MoneyCard<ExpenseConfig> {
       </div>
       <button
         type="button"
-        class="h-12 rounded-[14px] bg-accent text-[15px] font-semibold text-bg disabled:opacity-40"
+        class="${type.name} min-h-[48px] cursor-pointer rounded-[14px] bg-accent text-bg disabled:cursor-default disabled:opacity-60"
         ?disabled=${!amount}
         @click=${() => this._save(m)}
       >
         ${t(hl, "finance.save")}
       </button>
-    `;
+    </div>`;
   }
 }

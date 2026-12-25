@@ -95,6 +95,19 @@ export const Escape = story(CARD, {
   },
 });
 
+/** A new state on the page reaches the window, also without the menu bar. */
+export const NewStates = story(CARD, {
+  hass: householdHass(),
+  play: async (ctx) => {
+    await openPayments(ctx, "Robin");
+    const [card] = deepAll(ctx.canvasElement, "fibbers-accounts");
+    const [body] = inWindow("fibbers-finance-payments");
+    const hass = { ...card.hass, states: { ...card.hass.states } };
+    card.hass = hass;
+    await waitFor(() => expect(body.hass).toBe(hass));
+  },
+});
+
 const manyPayments = householdHass(
   { "sensor.examplebank_sam_last_sync": sync("Sam", 2, 1) },
   {

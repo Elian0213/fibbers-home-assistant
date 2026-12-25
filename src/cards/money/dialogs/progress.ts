@@ -61,7 +61,7 @@ export class FibbersFinanceProgress extends DialogBody {
         VERDICT_TONE[verdict(plan)],
         true,
       )}
-      <p class="m-0 text-[14px] leading-normal text-ink2">
+      <p class="m-0 text-small leading-normal text-ink2">
         ${t(hl, "money.progress.budget", {
           amount: exactEuros(hl, plan.perDay),
           now: exactEuros(hl, now),

@@ -73,7 +73,7 @@ export class FibbersPlanLinks extends FinanceCard {
       <button
         type="button"
         class="${cx(
-          "flex min-h-[52px] w-full items-center gap-3 border-0 bg-transparent p-0 text-left text-[16px] text-ink",
+          "flex min-h-[52px] w-full items-center gap-3 border-0 bg-transparent p-0 text-left text-body text-ink",
           pressable({ hover: "bright" }),
         )}"
         @click=${() => openFinanceDialog(this, kind, window)}

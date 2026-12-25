@@ -186,7 +186,7 @@ export class FibbersWeek extends FinanceCard {
           </h2>
           <div
             class="${cx(
-              "mt-0.5 text-[14px] leading-5 text-ink2 tabular-nums",
+              "mt-0.5 text-small leading-5 text-ink2 tabular-nums",
               this._subHeight(m.today.date),
             )}"
           >
@@ -306,7 +306,7 @@ export class FibbersWeek extends FinanceCard {
   private _usual(usual: number | null): TemplateResult | string {
     const hl = this.hass;
     return usual
-      ? html`<span class="flex items-center gap-2 text-[14px] text-ink2"
+      ? html`<span class="flex items-center gap-2 text-small text-ink2"
           ><span
             class="w-5 border-t-2 border-dashed border-muted"
             aria-hidden="true"
@@ -321,7 +321,7 @@ export class FibbersWeek extends FinanceCard {
     return html`<button
       type="button"
       class="${cx(
-        "flex h-11 items-center gap-1.5 whitespace-nowrap rounded-full border border-accentline bg-accentbg pl-4 pr-3.5 text-[14px] font-semibold text-accenttx",
+        "flex h-11 items-center gap-1.5 whitespace-nowrap rounded-full border border-accentline bg-accentbg pl-4 pr-3.5 text-small font-semibold text-accenttx",
         pressable({ hover: "bright" }),
       )}"
       @click=${this._goHome}

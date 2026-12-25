@@ -145,8 +145,6 @@ export class FibbersFinanceDay extends DialogBody<DayConfig> {
   }
 
   private _note(text: string): TemplateResult {
-    return html`<p class="m-0 text-[14px] leading-normal text-ink2">
-      ${text}
-    </p>`;
+    return html`<p class="m-0 text-small leading-normal text-ink2">${text}</p>`;
   }
 }

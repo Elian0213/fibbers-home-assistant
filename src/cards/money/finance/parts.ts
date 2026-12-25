@@ -77,7 +77,7 @@ export const cardTitle = (
     </h2>
     ${
       typeof right === "string"
-        ? html`<span class="text-[14px] tabular-nums text-ink2">${right}</span>`
+        ? html`<span class="text-small tabular-nums text-ink2">${right}</span>`
         : right
     }
   </div>`;
@@ -90,10 +90,10 @@ export const bigHeading = (
   html`<div
     class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5"
   >
-    <h2 class="m-0 text-[18px] font-bold leading-tight text-ink">${text}</h2>
+    <h2 class="m-0 text-heading font-bold leading-tight text-ink">${text}</h2>
     ${
       typeof right === "string" && right
-        ? html`<span class="text-[14px] text-ink2">${right}</span>`
+        ? html`<span class="text-small text-ink2">${right}</span>`
         : right
     }
   </div>`;
@@ -101,7 +101,7 @@ export const bigHeading = (
 /** The large heading of a card that says its news in it. */
 export const bigTitle = (text: string): TemplateResult =>
   html`<h2
-    class="m-0 text-[24px] font-bold leading-[1.2] text-ink @[400px]:text-[26px]"
+    class="m-0 text-title font-bold leading-[1.2] text-ink @[400px]:text-[26px]"
   >
     ${text}
   </h2>`;
@@ -112,7 +112,7 @@ export const sectionTitle = (text: string): TemplateResult =>
 
 /** A line of words where a section has no rows. */
 export const sectionNote = (text: string): TemplateResult =>
-  html`<p class="m-0 py-2 text-[14px] text-ink2">${text}</p>`;
+  html`<p class="m-0 py-2 text-small text-ink2">${text}</p>`;
 
 /** A small coloured pill: a verdict or a status word. */
 export const pill = (text: string, tone: Tone): TemplateResult =>
@@ -136,7 +136,7 @@ export const actionButton = (
   html`<button
     type="button"
     class="${cx(
-      "min-h-[var(--fib-hit)] rounded-[12px] border border-line bg-card2 text-[14px] font-semibold text-ink",
+      "min-h-[var(--fib-hit)] rounded-[12px] border border-line bg-card2 text-small font-semibold text-ink",
       // Three buttons beside each other bring their own padding.
       !cls.includes("px-") && "px-[18px]",
       pressable({ hover: "bright" }),
@@ -156,7 +156,7 @@ export const primaryButton = (
   html`<button
     type="button"
     class="${cx(
-      "min-h-[var(--fib-hit)] flex-1 rounded-[12px] border border-accent bg-accent px-[18px] text-[14px] font-semibold text-bg disabled:opacity-50",
+      "min-h-[var(--fib-hit)] flex-1 rounded-[12px] border border-accent bg-accent px-[18px] text-small font-semibold text-bg disabled:opacity-50",
       pressable({ hover: "bright" }),
     )}"
     ?disabled=${disabled}
@@ -195,7 +195,7 @@ export const monthStepper = (
 ): TemplateResult =>
   html`<div class="flex items-center justify-between gap-2.5">
     ${iconButton("back", t(hl, "money.summary.previous"), previous)}
-    <h3 class="m-0 text-center text-[18px] font-bold text-ink">${name}</h3>
+    <h3 class="m-0 text-center text-heading font-bold text-ink">${name}</h3>
     ${iconButton("open", t(hl, "money.summary.next"), next)}
   </div>`;
 
@@ -243,7 +243,7 @@ export const periodStepper = (
     ${periodArrow(hl, "back", "money.period.earlier", earlier)}
     <div class="min-w-0 flex-1 text-center" aria-live="polite">
       <h2
-        class="m-0 text-[18px] font-bold leading-tight text-ink @[340px]:text-[20px] @[720px]:text-[24px]"
+        class="m-0 text-[18px] font-bold leading-tight text-ink @[340px]:text-[20px] @[720px]:text-title"
       >
         <span class="block" aria-hidden="true">${dates}</span>
         <span class="sr-only">${fullDates}</span>
@@ -251,7 +251,7 @@ export const periodStepper = (
       ${
         which
           ? html`<p
-              class="m-0 mt-0.5 text-[13px] leading-5 text-ink2 @[400px]:text-[14px]"
+              class="m-0 mt-0.5 text-[13px] leading-5 text-ink2 @[400px]:text-small"
             >
               ${which}
             </p>`
@@ -259,37 +259,6 @@ export const periodStepper = (
       }
     </div>
     ${periodArrow(hl, "open", "money.period.later", later)}
-  </div>`;
-
-export interface Chip<T extends string> {
-  value: T;
-  label: string;
-}
-
-/** Choices beside each other, wrapping to a next line. */
-export const chips = <T extends string>(
-  options: Chip<T>[],
-  value: T | null,
-  onSelect: (value: T) => void,
-  label: string,
-): TemplateResult =>
-  html`<div class="flex flex-wrap gap-2" role="group" aria-label=${label}>
-    ${options.map(
-      (o) =>
-        html`<button
-          type="button"
-          aria-pressed=${o.value === value ? "true" : "false"}
-          class="${cx(
-            "min-h-[var(--fib-hit)] cursor-pointer rounded-full border px-4 text-[14px] font-medium",
-            o.value === value
-              ? "border-accentline bg-accentbg text-ink"
-              : "border-line bg-card2 text-ink2",
-          )}"
-          @click=${() => onSelect(o.value)}
-        >
-          ${o.label}
-        </button>`,
-    )}
   </div>`;
 
 /** The search field of a list of payments. */
@@ -322,7 +291,7 @@ export const iconSearch = (
     >
     <input
       type="search"
-      class="h-12 w-full min-w-0 rounded-[14px] border border-muted bg-card pl-11 pr-3 text-[16px] text-ink placeholder:text-ink2"
+      class="h-12 w-full min-w-0 rounded-[14px] border border-muted bg-card pl-11 pr-3 text-body text-ink placeholder:text-ink2"
       placeholder=${t(hl, "money.flow_list.search")}
       .value=${value}
       @input=${(e: Event) => onInput((e.target as HTMLInputElement).value)}
@@ -333,7 +302,7 @@ export const iconSearch = (
 export const notice = (
   text: string,
   tone: Tone,
-  size: "text-[14px]" | "text-[15px]" = "text-[15px]",
+  size: "text-small" | "text-[15px]" = "text-[15px]",
 ): TemplateResult =>
   html`<p
     class="${cx("m-0 rounded-[12px] px-3.5 py-3 leading-normal", size, TONE[tone].soft)}"
@@ -450,7 +419,7 @@ export const lineRow = (
       )}"
       @click=${onTap}
     >
-      <span class="w-14 shrink-0 text-[14px] text-ink2">${when}</span>
+      <span class="w-14 shrink-0 text-small text-ink2">${when}</span>
       <span class="min-w-0 flex-1 truncate text-[15px] font-medium text-ink"
         >${title}</span
       >

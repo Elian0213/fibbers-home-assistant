@@ -192,15 +192,15 @@ export class FibbersMoneyFlowList extends FinanceCard<MoneyFlowListConfig> {
         </div>`;
     const flow = this._flow;
     return html`<div class="flex items-baseline justify-between gap-3">
-      <h2 class="m-0 min-w-0 text-[18px] font-bold leading-tight text-ink">
+      <h2 class="m-0 min-w-0 text-heading font-bold leading-tight text-ink">
         ${t(hl, `money.flow_list.title_${flow}`)}
-        <span class="whitespace-nowrap text-[14px] font-normal text-ink2"
+        <span class="whitespace-nowrap text-small font-normal text-ink2"
           >${t(hl, "money.flow_list.since", from)}</span
         >
       </h2>
       <span
         class="${cx(
-          "whitespace-nowrap text-[24px] font-bold leading-tight tabular-nums @[450px]:text-[28px]",
+          "whitespace-nowrap text-title font-bold leading-tight tabular-nums @[450px]:text-[28px]",
           TOTAL[flow].text,
         )}"
         >${this._total(flow, totals[flow])}</span
@@ -225,7 +225,7 @@ export class FibbersMoneyFlowList extends FinanceCard<MoneyFlowListConfig> {
         this._open = "";
       }}
     >
-      <span class="block text-[14px] leading-5 text-ink @[370px]:text-[15px]"
+      <span class="block text-small leading-5 text-ink @[370px]:text-[15px]"
         >${t(this.hass, `money.flow_list.${flow}`)}</span
       >
       <span
@@ -304,17 +304,17 @@ export class FibbersMoneyFlowList extends FinanceCard<MoneyFlowListConfig> {
           <span class="text-[19px] font-bold leading-[22px] tabular-nums"
             >${Number(dayOf)}</span
           >
-          <span class="text-[12px] leading-[14px] text-ink2"
+          <span class="text-caption leading-[14px] text-ink2"
             >${monthShort(hl, `${item.date.slice(0, 4)}-${month}`)}</span
           >
         </span>
         <span
-          class="text-[16px] font-semibold leading-[22px] [overflow-wrap:anywhere]"
+          class="text-body font-semibold leading-[22px] [overflow-wrap:anywhere]"
           >${flowTitle(hl, item)}</span
         >
         <span
           class="${cx(
-            "whitespace-nowrap text-right text-[16px] font-bold leading-[22px] tabular-nums @[370px]:text-[17px]",
+            "whitespace-nowrap text-right text-body font-bold leading-[22px] tabular-nums @[370px]:text-[17px]",
             flowTone(item),
           )}"
           >${flowAmount(hl, item)}</span
@@ -322,7 +322,7 @@ export class FibbersMoneyFlowList extends FinanceCard<MoneyFlowListConfig> {
         ${
           detail
             ? html`<span
-                class="col-span-2 col-start-2 pb-1 text-[14px] leading-5 text-ink2 [overflow-wrap:anywhere]"
+                class="col-span-2 col-start-2 pb-1 text-small leading-5 text-ink2 [overflow-wrap:anywhere]"
                 >${detail}</span
               >`
             : ""
@@ -336,7 +336,7 @@ export class FibbersMoneyFlowList extends FinanceCard<MoneyFlowListConfig> {
         )}"
       >
         ${this._label(item)}
-        <span class="text-[14px] leading-5 text-ink2">${flowWhere(item)}</span>
+        <span class="text-small leading-5 text-ink2">${flowWhere(item)}</span>
       </div>
       ${open ? this._more(item) : ""}
     </li>`;
@@ -349,7 +349,7 @@ export class FibbersMoneyFlowList extends FinanceCard<MoneyFlowListConfig> {
         type="button"
         data-pick
         class="${cx(
-          "inline-flex min-h-[var(--fib-hit)] items-center gap-2 rounded-full border border-amber bg-amberbg px-3.5 text-[14px] font-semibold text-amber",
+          "inline-flex min-h-[var(--fib-hit)] items-center gap-2 rounded-full border border-amber bg-amberbg px-3.5 text-small font-semibold text-amber",
           pressable({ hover: "bright" }),
         )}"
         @click=${() => this._pick(item)}
@@ -403,7 +403,7 @@ export class FibbersMoneyFlowList extends FinanceCard<MoneyFlowListConfig> {
             </p>`
           : ""
       }
-      <p class="m-0 text-[14px] leading-5 text-ink2">
+      <p class="m-0 text-small leading-5 text-ink2">
         ${[item.account, day(hl, item.date), item.time].filter(Boolean).join(", ")}
       </p>
       ${

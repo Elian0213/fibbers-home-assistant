@@ -85,7 +85,7 @@ export class FibbersPayPeriod extends PeriodCard {
         @click=${onTap}
       >
         <span
-          class="block text-[12px] leading-5 text-ink2 @[340px]:text-[13px] @[370px]:text-[14px]"
+          class="block text-caption leading-5 text-ink2 @[340px]:text-[13px] @[370px]:text-small"
           >${label}</span
         >
         <span

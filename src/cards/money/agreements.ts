@@ -8,12 +8,17 @@ import { html, nothing, type TemplateResult } from "lit";
 
 import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
+import { chip, chipRow } from "@/foundation/chip";
+import { tile } from "@/foundation/row";
+import { type } from "@/foundation/type";
 import { t } from "@shared/i18n";
-import { cx } from "@shared/variants";
+import { isUnavail } from "@shared/util";
+import { cx, pressable } from "@shared/variants";
 import type { HassEntity, LovelaceCardEditor } from "@/types/home-assistant";
+import "@shared/icon";
 
 import { fmtEuro, type FinanceConfig, type FinanceModel } from "./model";
-import { MoneyCard, catName, heading } from "./money-card";
+import { MoneyCard, catName } from "./money-card";
 import { budgetStatus, schedule } from "./period";
 
 interface AgreementRow {
@@ -30,6 +35,9 @@ interface AgreementsConfig extends FinanceConfig {
 }
 
 type Tone = "ok" | "warn" | "bad" | "todo";
+
+/** The rows that read an entity of their own. */
+const OWN_ENTITY = ["counter", "waitlist", "task"];
 
 const TONE: Record<Tone, { icon: string; cls: string; badge: string }> = {
   ok: {
@@ -49,7 +57,7 @@ const TONE: Record<Tone, { icon: string; cls: string; badge: string }> = {
   },
   todo: {
     icon: "solar:clock-circle-bold-duotone",
-    cls: "text-muted",
+    cls: "text-ink2",
     badge: "bg-card2 text-ink2",
   },
 };
@@ -132,6 +140,8 @@ export class FibbersAgreements extends MoneyCard<AgreementsConfig> {
   ): { tone: Tone; badge: string; extra?: TemplateResult } {
     const hl = this.hass;
     const st = r.entity ? this.hass?.states[r.entity] : undefined;
+    if (r.entity && OWN_ENTITY.includes(r.type) && isUnavail(st))
+      return { tone: "warn", badge: t(hl, "common.not_available") };
     const cat = m.flex.find((c) => c.key === r.category);
     switch (r.type) {
       case "cap": {
@@ -173,7 +183,11 @@ export class FibbersAgreements extends MoneyCard<AgreementsConfig> {
             ? undefined
             : html`<button
                 type="button"
-                class="h-11 flex-none rounded-[10px] border border-line px-3 text-[13px] font-semibold text-ink"
+                class="${cx(
+                  "min-h-[44px] rounded-[12px] border border-line bg-card2 px-[16px] font-semibold text-ink",
+                  type.small,
+                  pressable({ hover: "bright" }),
+                )}"
                 @click=${() =>
                   this.hass?.callService("input_boolean", "turn_on", {
                     entity_id: r.entity,
@@ -190,26 +204,16 @@ export class FibbersAgreements extends MoneyCard<AgreementsConfig> {
         const chips = items.map((i) => {
           const left = hours - (m.now.getTime() - Date.parse(i.added)) / 3.6e6;
           const ready = !(left > 0);
-          return html`<span
-            class="${cx(
-              "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[12px]",
-              ready ? "bg-accentbg text-accenttx" : "bg-card2 text-ink2",
-            )}"
-            >${i.name} ·
-            ${
-              ready
-                ? t(hl, "finance.may_buy")
-                : t(hl, "finance.hours_left", { n: Math.ceil(left) })
-            }</span
-          >`;
+          const when = ready
+            ? t(hl, "finance.may_buy")
+            : t(hl, "finance.hours_left", { n: Math.ceil(left) });
+          return chip({ label: `${i.name} · ${when}`, on: ready });
         });
         return {
           tone: "ok",
           badge: t(hl, "finance.n_waiting", { count: items.length }),
           extra: items.length
-            ? html`<div class="col-span-full flex flex-wrap gap-1.5 pl-8">
-                ${chips}
-              </div>`
+            ? html`<div class="w-full">${chipRow(chips)}</div>`
             : undefined,
         };
       }
@@ -218,48 +222,59 @@ export class FibbersAgreements extends MoneyCard<AgreementsConfig> {
 
   protected body(m: FinanceModel): TemplateResult {
     const hl = this.hass;
-    return html`
-      ${heading("solar:hand-shake-bold-duotone", t(hl, "finance.agreements"))}
-      <div class="grid gap-1" role="list">
-        ${this.config.rows.map((r) => {
-          const { tone, badge, extra } = this._row(m, r);
-          const tt = TONE[tone];
-          const isTask = r.type === "task" && extra;
-          return html`<div
-            class="grid min-h-11 grid-cols-[auto_1fr_auto] items-center gap-x-2.5 gap-y-1.5 py-1.5"
-            role="listitem"
-          >
-            <fib-icon
-              class="h-5 w-5 ${tt.cls} [--mdc-icon-size:20px]"
-              icon=${tt.icon}
-            ></fib-icon>
-            <span class="min-w-0">
-              <span class="block truncate text-[13px] text-ink">${r.name}</span>
-              ${
-                r.category &&
-                r.type !== "waitlist" &&
-                catName(hl, r.category).toLowerCase() !== r.name.toLowerCase()
-                  ? html`<span class="block truncate text-[11px] text-muted"
-                      >${catName(hl, r.category)}</span
-                    >`
-                  : nothing
-              }
-            </span>
-            ${
-              isTask
-                ? extra
-                : html`<span
-                    class="${cx(
-                      "rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums",
-                      tt.badge,
-                    )}"
-                    >${badge}</span
-                  >`
-            }
-            ${!isTask && extra ? extra : nothing}
-          </div>`;
-        })}
-      </div>
-    `;
+    return tile(
+      html`<h2 class="${type.heading} m-0 pb-[4px] text-ink">
+          ${t(hl, "finance.agreements")}
+        </h2>
+        <ul class="m-0 list-none p-0">
+          ${this.config.rows.map((r) => this._line(m, r))}
+        </ul>`,
+      { cls: "pt-[12px] pb-[4px]" },
+    );
+  }
+
+  private _line(m: FinanceModel, r: AgreementRow): TemplateResult {
+    const { tone, badge, extra } = this._row(m, r);
+    const { icon, cls, badge: look } = TONE[tone];
+    const isTask = r.type === "task" && extra;
+    const category =
+      r.category && r.type !== "waitlist" ? catName(this.hass, r.category) : "";
+    return html`<li
+      class="flex min-h-[56px] flex-wrap items-center gap-x-[12px] gap-y-[6px] border-t border-line py-[8px] first:border-t-0"
+    >
+      <!-- Half a column has no room for the icon beside the name. -->
+      <span class="flex flex-none @max-[240px]:hidden ${cls}"
+        ><fib-icon
+          class="h-[24px] w-[24px] [--mdc-icon-size:24px]"
+          icon=${icon}
+        ></fib-icon
+      ></span>
+      <span class="min-w-[130px] flex-1">
+        <span
+          class="${type.name} block text-ink hyphens-auto [overflow-wrap:anywhere]"
+          >${r.name}</span
+        >
+        ${
+          category && category.toLowerCase() !== r.name.toLowerCase()
+            ? html`<span class="${type.small} block text-ink2"
+                >${category}</span
+              >`
+            : nothing
+        }
+      </span>
+      ${
+        isTask
+          ? extra
+          : html`<span
+              class="${cx(
+                "rounded-full px-[10px] py-[2px] font-semibold tabular-nums",
+                type.small,
+                look,
+              )}"
+              >${badge}</span
+            >`
+      }
+      ${!isTask && extra ? extra : nothing}
+    </li>`;
   }
 }
