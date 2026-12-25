@@ -3,6 +3,18 @@
 All notable changes to this project are documented here. This project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [2.12.1] — Unreleased
+
+### Fixed
+
+- **Times follow the clock of your Home Assistant profile**, everywhere: "2:00 PM" on a 12-hour
+  clock, without a zero in front, and "14:00" on a 24-hour clock. The temperature and motion
+  windows always showed 24 hours, and the weather showed "02:00 PM". The hours of the weather
+  window read "2 PM" on a 12-hour clock, so they fit a narrow phone.
+- **Radio stations window**: the station you chose says "Chosen" with a check mark. It said
+  "playing", also while the speaker was silent.
+- "just now" instead of "0 min ago" for anything under a minute.
+
 ## [2.12.0] — 2026-12-25
 
 Five home pages to paste, and a window behind every tile, room and row. Your dashboards don't
