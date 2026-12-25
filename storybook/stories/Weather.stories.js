@@ -54,7 +54,7 @@ export const ClearNight = story({
   name: "Thuis",
 });
 
-/** An `unavailable` entity — the card shows its not-available placeholder line. */
+/** An `unavailable` entity — its name with "Offline". */
 export const Unavailable = story({
   type: "custom:fibbers-weather",
   entity: "weather.onbeschikbaar",

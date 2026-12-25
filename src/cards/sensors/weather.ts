@@ -10,14 +10,14 @@ import { property, state } from "lit/decorators.js";
 
 import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
+import { arrow, line, tile } from "@/foundation/row";
+import { type } from "@/foundation/type";
+import { updateWindow } from "@/foundation/window";
+import { openCards } from "@/foundation/window-cards";
 import { t, langOf } from "@shared/i18n";
-import { cardShell, unavailNotice } from "@shared/shells";
 import { twSheet } from "@shared/tw";
 import { ThemeController } from "@shared/theme-host";
 import { pickEntity } from "@shared/util";
-import { pressable, sectionLabelCls } from "@shared/variants";
-
-import { openCards } from "@/foundation/window-cards";
 import { inEditor } from "@core/in-editor";
 import type {
   HomeAssistant,
@@ -116,19 +116,24 @@ export class FibbersWeather extends LitElement implements LovelaceCard {
   /** On each hass push, (re)subscribe to the forecast feed for the current entity. */
   updated(changed: PropertyValues): void {
     if (changed.has("hass")) this._feed.sync(this.hass, this.config?.entity);
+    if (this.hass) updateWindow(this.hass);
+  }
+
+  private _name(): string {
+    const { name, entity } = this.config;
+    return (
+      name ||
+      this.hass?.states[entity]?.attributes.friendly_name ||
+      t(this.hass, "weather.default_name")
+    );
   }
 
   /** Open the rich weather detail sheet (hourly + multi-day + current metrics). */
   private _open(): void {
     if (!this.hass || inEditor(this)) return;
     const cfg = this.config;
-    const st = this.hass.states[cfg.entity];
-    const name =
-      cfg.name ||
-      (st && st.attributes.friendly_name) ||
-      t(this.hass, "weather.default_name");
     openCards({
-      heading: name,
+      heading: this._name(),
       cards: [{ ...cfg, type: "custom:fibbers-weather-sheet" }],
       hass: this.hass,
       entity: cfg.entity,
@@ -138,32 +143,27 @@ export class FibbersWeather extends LitElement implements LovelaceCard {
   // --- render helpers ------------------------------------------------
 
   private _renderCurrent(st: HassEntity, hl: unknown): TemplateResult {
-    const cfg = this.config;
     const a = st.attributes || {};
-    return html`<div class="flex items-center gap-3">
-      <div class="flex h-[42px] w-[42px] flex-none items-center justify-center">
-        <fib-icon
-          class="h-[34px] w-[34px] [--mdc-icon-size:34px] text-accent"
-          icon=${iconFor(st.state)}
-        ></fib-icon>
-      </div>
-      <div>
-        <div class="text-[26px] font-semibold leading-none text-ink">
-          ${round(a.temperature) ?? "—"}<span
-            class="text-[14px] font-medium text-ink2"
-            >°</span
-          >
-        </div>
-        <div class="text-[12px] text-ink2">
-          ${COND_ICON[st.state] ? t(hl, `weather.conditions.${st.state}`) : st.state}
-        </div>
-      </div>
-      <div class="ml-auto text-right">
-        <span class="${sectionLabelCls({ tracking: "tight" })}"
-          >${cfg.name || a.friendly_name || t(hl, "weather.default_name")}</span
+    return html`<span class="flex items-center gap-3">
+      <fib-icon
+        class="h-[44px] w-[44px] flex-none [--mdc-icon-size:44px] text-accent"
+        icon=${iconFor(st.state)}
+      ></fib-icon>
+      <span class="min-w-0">
+        <span class="${type.figure} block text-ink"
+          >${round(a.temperature) ?? "—"}<span class="text-ink2">°</span></span
         >
-      </div>
-    </div>`;
+        <span class="${type.small} block text-ink2 [overflow-wrap:anywhere]">
+          ${COND_ICON[st.state] ? t(hl, `weather.conditions.${st.state}`) : st.state}
+        </span>
+      </span>
+      <span class="ml-auto flex min-w-0 items-center gap-1 text-right">
+        <span
+          class="${type.name} min-w-0 text-ink hyphens-auto [overflow-wrap:anywhere]"
+          >${this._name()}</span
+        >${arrow}
+      </span>
+    </span>`;
   }
 
   private _renderForecast(
@@ -171,50 +171,56 @@ export class FibbersWeather extends LitElement implements LovelaceCard {
     hl: unknown,
   ): TemplateResult | string {
     if (!days.length) return "";
-    return html`<div class="mt-3 grid auto-cols-fr grid-flow-col gap-1">
+    return html`<span
+      class="${type.small} mt-3 grid grid-cols-[repeat(auto-fit,minmax(44px,1fr))] gap-1"
+    >
       ${days.map(
         (f) =>
-          html`<div
-            class="flex flex-col items-center gap-1 rounded-[10px] bg-card2 px-0.5 py-2"
+          html`<span
+            class="flex flex-col items-center gap-1 rounded-[14px] bg-card2 px-0.5 py-2"
           >
-            <span class="text-[10px] capitalize text-muted"
+            <span class="capitalize text-ink2"
               >${f.datetime ? dayName(f.datetime, langOf(hl)) : ""}</span
             >
             <fib-icon
-              class="h-[18px] w-[18px] [--mdc-icon-size:18px] text-ink2"
+              class="h-[24px] w-[24px] [--mdc-icon-size:24px] text-ink2"
               icon=${iconFor(f.condition)}
             ></fib-icon>
-            <span class="text-[11.5px] font-semibold text-ink"
+            <span class="font-semibold text-ink"
               >${
                 round(f.temperature) != null ? `${round(f.temperature)}°` : ""
               }</span
             >
-            <span class="text-[10px] text-muted"
+            <span class="text-ink2"
               >${round(f.templow) != null ? `${round(f.templow)}°` : ""}</span
             >
-          </div>`,
+          </span>`,
       )}
-    </div>`;
+    </span>`;
   }
 
-  /** Render current conditions plus the (up to `days`) forecast strip; a placeholder line until the entity exists. */
+  /** Render current conditions plus the (up to `days`) forecast strip, or its name with the word when it isn't there. */
   render(): TemplateResult {
     const cfg = this.config;
     if (!cfg) return html``;
     const hl = this.hass;
     const st = this.hass && this.hass.states[cfg.entity];
-    if (!st) return unavailNotice(hl);
+    if (!st || st.state === "unavailable")
+      return tile(
+        line({
+          name: this._name(),
+          icon: iconFor(undefined),
+          offline: t(hl, st ? "common.offline" : "common.not_available"),
+          onOpen: st && (() => this._open()),
+        }),
+      );
 
     const days = (this._feed.data.daily || []).slice(0, cfg.days || 5);
-    return cardShell(
+    return tile(
       html`<button
         type="button"
-        class="block w-full text-left ${pressable({ hover: "tint" })}"
-        aria-label=${
-          cfg.name ||
-          st.attributes.friendly_name ||
-          t(hl, "weather.default_name")
-        }
+        class="block w-full cursor-pointer rounded-[10px] py-2 text-left"
+        aria-label=${this._name()}
         @click=${() => this._open()}
       >
         ${this._renderCurrent(st, hl)}${this._renderForecast(days, hl)}

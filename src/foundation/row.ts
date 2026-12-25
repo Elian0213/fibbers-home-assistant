@@ -1,5 +1,6 @@
 import { html, nothing, type TemplateResult } from "lit";
 
+import { cssUrl } from "@shared/util";
 import { cx } from "@shared/variants";
 import "@shared/icon";
 
@@ -11,6 +12,8 @@ export interface RowOptions {
   /** An icon, or for a person the first letter. */
   icon?: string;
   letter?: string;
+  /** Or a picture, as an address. */
+  picture?: string;
   /** The icon in the accent color: it's on. */
   lit?: boolean;
   /** The icon does something of its own, e.g. switch the lamp. */
@@ -26,7 +29,14 @@ export interface RowOptions {
   onOpen?: () => void;
 }
 
-const lead = ({ name, icon, letter, lit, onIcon }: RowOptions): unknown => {
+const lead = ({
+  name,
+  icon,
+  letter,
+  picture,
+  lit,
+  onIcon,
+}: RowOptions): unknown => {
   const box = "flex h-[44px] w-[44px] flex-none items-center justify-center";
   if (letter)
     return html`<span
@@ -34,6 +44,11 @@ const lead = ({ name, icon, letter, lit, onIcon }: RowOptions): unknown => {
       aria-hidden="true"
       >${letter}</span
     >`;
+  if (picture)
+    return html`<span
+      class="${box} rounded-[14px] bg-card2 bg-cover bg-center"
+      style="background-image:${cssUrl(picture)}"
+    ></span>`;
   if (!icon) return nothing;
   const look = cx(
     box,

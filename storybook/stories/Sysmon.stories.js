@@ -66,7 +66,7 @@ export const TilesOnly = story({
   ],
 });
 
-/** No `title:` — the uppercase header is omitted and the grid sits flush. */
+/** No `title:` — the title is left out and the grid sits flush. */
 export const Untitled = story({
   type: "custom:fibbers-sysmon",
   metrics: [
@@ -105,8 +105,8 @@ export const TextStates = story({
   ],
 });
 
-/** A missing/unavailable metric falls back to an em-dash placeholder next to
- * the healthy tiles. */
+/** A missing or unavailable metric says so with its name, next to the healthy
+ * tiles. */
 export const Unavailable = story({
   type: "custom:fibbers-sysmon",
   title: "Raspberry Pi",

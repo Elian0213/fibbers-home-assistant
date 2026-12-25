@@ -11,12 +11,12 @@ import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { property, state } from "lit/decorators.js";
 
-import { langOf } from "@shared/i18n";
-import { cardShell, iconBoxTpl, sectionLabel } from "@shared/shells";
+import { row, tile } from "@/foundation/row";
+import { type } from "@/foundation/type";
+import { langOf, t } from "@shared/i18n";
 import { twSheet } from "@shared/tw";
 import { ThemeController } from "@shared/theme-host";
 import { agoText } from "@shared/time";
-import { activateOnKey } from "@shared/ui";
 import { friendlyName, moreInfo, fmtState } from "@shared/util";
 import type {
   HomeAssistant,
@@ -234,70 +234,63 @@ export class FibbersEntities extends LitElement implements LovelaceCard {
   private _renderTitle(): TemplateResult | string {
     const cfg = this.config;
     if (!cfg.title) return "";
-    return sectionLabel(
-      html`${
-          cfg.icon
-            ? html`<fib-icon
-                class="h-3.5 w-3.5 [--mdc-icon-size:14px] text-muted"
-                icon=${cfg.icon}
-              ></fib-icon>`
-            : ""
-        } <span>${cfg.title}</span>`,
-      { cls: "flex items-center gap-[7px] px-2.5 pb-1.5 pt-[7px]" },
-    );
+    return html`<h2
+      class="${type.heading} m-0 flex min-h-[48px] items-center gap-2 text-ink"
+    >
+      ${
+        cfg.icon
+          ? html`<fib-icon
+              class="h-[24px] w-[24px] flex-none [--mdc-icon-size:24px] text-ink2"
+              icon=${cfg.icon}
+            ></fib-icon>`
+          : ""
+      }
+      <span class="min-w-0 [overflow-wrap:anywhere]">${cfg.title}</span>
+    </h2>`;
   }
 
   private _renderRow(st: HassEntity): TemplateResult {
-    return html`<div
-      role="button"
-      tabindex="0"
-      class="grid cursor-pointer grid-cols-[28px_1fr_auto] items-center gap-x-2.5
-         rounded-[10px] px-2.5 py-2 hover:bg-card2"
-      @click=${() => moreInfo(this, st.entity_id)}
-      @keydown=${activateOnKey(() => moreInfo(this, st.entity_id))}
-    >
-      ${
-        // text-muted rides on the icon (not the box), so the tone stays plain
-        iconBoxTpl(this._icon(st), {
-          tone: "plain",
-          flexNone: false,
-          cls: "bg-card2",
-          iconCls: "h-4 w-4 [--mdc-icon-size:16px] text-muted",
-        })
-      }
-      <span
-        class="overflow-hidden text-ellipsis whitespace-nowrap text-[12px]
-           font-medium text-ink"
-        >${this._name(st)}</span
-      >
-      <span class="whitespace-nowrap text-[10.5px] text-muted"
-        >${this._secondary(st)}</span
-      >
-    </div>`;
+    const showsState = (this.config.secondary || "state") === "state";
+    return row({
+      name: this._name(st),
+      icon: this._icon(st),
+      second: this._secondary(st),
+      // Not for "unknown": that is also a scene nobody has used yet.
+      offline:
+        showsState && st.state === "unavailable"
+          ? t(this.hass, "common.offline")
+          : undefined,
+      onOpen: () => moreInfo(this, st.entity_id),
+    });
   }
 
   private _renderEmpty(): TemplateResult | string {
     const cfg = this.config;
     if (!cfg.empty) return "";
     return html`<div
-      class="flex items-center gap-[7px] px-2.5 py-3 text-[11.5px] text-muted"
+      class="${type.body} flex min-h-[48px] items-center gap-2 text-ink"
     >
       <fib-icon
-        class="h-[15px] w-[15px] [--mdc-icon-size:15px] text-green"
+        class="h-[24px] w-[24px] flex-none [--mdc-icon-size:24px] text-green"
         icon="solar:check-circle-bold-duotone"
       ></fib-icon>
-      <span>${cfg.empty}</span>
+      <span class="min-w-0 [overflow-wrap:anywhere]">${cfg.empty}</span>
     </div>`;
   }
 
   /** Render the row list (optional title, per-row icon/name/secondary) or the `empty` all-clear line. */
   render(): TemplateResult {
     if (!this.config) return html``;
-    const rows = this._matched();
-    return cardShell(
+    const found = this._matched();
+    return tile(
       html`${this._renderTitle()}
-      ${rows.length ? rows.map((st) => this._renderRow(st)) : this._renderEmpty()}`,
-      { pad: "none", cls: "px-1 py-1.5" },
+      ${
+        found.length
+          ? html`<ul>
+              ${found.map((st) => this._renderRow(st))}
+            </ul>`
+          : this._renderEmpty()
+      }`,
     );
   }
 

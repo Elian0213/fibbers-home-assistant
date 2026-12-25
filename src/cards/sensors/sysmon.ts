@@ -11,13 +11,16 @@ import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { property, state } from "lit/decorators.js";
 
-import { cardShell, sectionLabel } from "@shared/shells";
+import { tile } from "@/foundation/row";
+import { type } from "@/foundation/type";
+import { t } from "@shared/i18n";
 import { twSheet } from "@shared/tw";
 import { ThemeController } from "@shared/theme-host";
 import { HistoryController, sparklinePaths } from "@shared/history";
 import { fmtNum, fmtState, isUnavail } from "@shared/util";
 import type {
   HomeAssistant,
+  HassEntity,
   LovelaceCard,
   LovelaceCardConfig,
   LovelaceCardEditor,
@@ -90,6 +93,7 @@ export class FibbersSysmon extends LitElement implements LovelaceCard {
     css`
       :host {
         display: block;
+        container-type: inline-size;
       }
     `,
   ];
@@ -128,9 +132,7 @@ export class FibbersSysmon extends LitElement implements LovelaceCard {
       );
   }
 
-  private _val(m: SysmonMetric): { text: string; unit: string } {
-    const st = this.hass && this.hass.states[m.entity];
-    if (isUnavail(st)) return { text: "—", unit: "" };
+  private _val(st: HassEntity | undefined, m: SysmonMetric) {
     const n = Number(st!.state);
     if (!Number.isFinite(n)) return { text: fmtState(this.hass, st), unit: "" };
     const unit =
@@ -165,21 +167,36 @@ export class FibbersSysmon extends LitElement implements LovelaceCard {
   }
 
   private _renderMetric(m: SysmonMetric): TemplateResult {
-    const v = this._val(m);
+    const st = this.hass && this.hass.states[m.entity];
+    const gone = isUnavail(st);
+    const v = gone ? null : this._val(st, m);
     return html`<div
-      class="flex items-center gap-2.5 rounded-[10px] bg-card2 px-2.5 py-2"
+      class="flex items-center gap-2.5 rounded-[14px] bg-card2 px-3 py-2"
     >
-      <fib-icon
-        class="h-[18px] w-[18px] flex-none [--mdc-icon-size:18px] text-muted"
-        icon=${m.icon || "solar:widget-bold-duotone"}
-      ></fib-icon>
-      <div class="min-w-0">
-        <div class="text-[10px] text-muted">${m.label || m.entity}</div>
-        <div class="text-[15px] font-semibold text-ink">
-          ${v.text}<span class="ml-0.5 text-[10px] font-medium text-ink2"
-            >${v.unit}</span
-          >
+      <span class="flex flex-none text-ink2 @max-[360px]:hidden"
+        ><fib-icon
+          class="h-[24px] w-[24px] [--mdc-icon-size:24px]"
+          icon=${m.icon || "solar:widget-bold-duotone"}
+        ></fib-icon
+      ></span>
+      <div class="min-w-0 hyphens-auto [overflow-wrap:anywhere]">
+        <div
+          class=${gone ? `${type.name} text-ink` : `${type.small} text-ink2`}
+        >
+          ${m.label || m.entity}
         </div>
+        ${
+          v
+            ? html`<div class="${type.heading} tabular-nums text-ink">
+                ${v.text}<span
+                  class="${type.small} ml-0.5 font-semibold text-ink2"
+                  >${v.unit}</span
+                >
+              </div>`
+            : html`<div class="${type.small} font-semibold text-amber">
+                ${t(this.hass, st ? "common.offline" : "common.not_available")}
+              </div>`
+        }
       </div>
     </div>`;
   }
@@ -187,12 +204,21 @@ export class FibbersSysmon extends LitElement implements LovelaceCard {
   render(): TemplateResult {
     const cfg = this.config;
     if (!cfg) return html``;
-    return cardShell(
-      html`${cfg.title ? sectionLabel(cfg.title, { cls: "mb-2.5" }) : ""}
+    return tile(
+      html`${
+          cfg.title
+            ? html`<h2
+                class="${type.heading} m-0 mb-2.5 text-ink [overflow-wrap:anywhere]"
+              >
+                ${cfg.title}
+              </h2>`
+            : ""
+        }
         <div class="grid grid-cols-2 gap-2">
           ${cfg.metrics.map((m) => this._renderMetric(m))}
         </div>
         ${this._sparkline()}`,
+      { cls: "py-4" },
     );
   }
 

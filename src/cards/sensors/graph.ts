@@ -11,8 +11,9 @@ import { property, state } from "lit/decorators.js";
 
 import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
+import { tile } from "@/foundation/row";
+import { type } from "@/foundation/type";
 import { t } from "@shared/i18n";
-import { cardShell } from "@shared/shells";
 import { twSheet } from "@shared/tw";
 import { ThemeController } from "@shared/theme-host";
 import { HistoryController, sparklinePaths } from "@shared/history";
@@ -167,17 +168,40 @@ export class FibbersGraph extends LitElement implements LovelaceCard {
 
   // --- render helpers ------------------------------------------------
 
+  /** The word for it when the entity isn't there. */
+  private _gone(): string {
+    const { entity, data } = this.config;
+    if (!entity || data || !this.hass) return "";
+    const st = this.hass.states[entity];
+    if (!isUnavail(st)) return "";
+    return t(this.hass, st ? "common.offline" : "common.not_available");
+  }
+
   private _renderHeader(name: string | undefined): TemplateResult {
     const cfg = this.config;
     const now = this._current();
-    return html`<div class="mb-2 flex items-baseline justify-between gap-2">
-      <span class="text-[11px] font-medium text-muted">${name}</span>
-      <span class="text-[15px] font-semibold text-ink">
-        ${now != null ? fmtNum(this.hass, now, cfg.decimals) : "—"}<span
-          class="ml-0.5 text-[11px] font-medium text-ink2"
-          >${this._unit()}</span
-        >
-      </span>
+    const gone = this._gone();
+    return html`<div
+      class="mb-2 flex flex-wrap items-baseline justify-between gap-x-3"
+    >
+      <span
+        class="min-w-0 hyphens-auto [overflow-wrap:anywhere] ${
+          gone ? `${type.name} text-ink` : `${type.small} text-ink2`
+        }"
+        >${name}</span
+      >
+      ${
+        gone
+          ? html`<span class="${type.small} font-semibold text-amber"
+              >${gone}</span
+            >`
+          : html`<span class="${type.figure} text-ink">
+              ${now != null ? fmtNum(this.hass, now, cfg.decimals) : "—"}<span
+                class="${type.small} ml-1 font-semibold text-ink2"
+                >${this._unit()}</span
+              >
+            </span>`
+      }
     </div>`;
   }
 
@@ -190,7 +214,7 @@ export class FibbersGraph extends LitElement implements LovelaceCard {
       // "no history" on a cold load.
       return settled
         ? html`<div
-            class="flex items-center text-[11px] text-muted"
+            class="${type.small} flex items-center text-ink2"
             style="height:${h}px"
           >
             ${t(hl, "graph.no_history")}
@@ -224,7 +248,7 @@ export class FibbersGraph extends LitElement implements LovelaceCard {
     const { series } = this._history;
     if (!cfg.show_stats || !series || series.length < 2) return "";
     return html`<div
-      class="mt-1.5 flex justify-between text-[9.5px] text-muted"
+      class="${type.caption} mt-1.5 flex flex-wrap justify-between gap-x-3 text-ink2"
     >
       <span>min ${fmtNum(this.hass, Math.min(...series), cfg.decimals)}</span>
       <span>max ${fmtNum(this.hass, Math.max(...series), cfg.decimals)}</span>
@@ -238,8 +262,9 @@ export class FibbersGraph extends LitElement implements LovelaceCard {
     const st = cfg.entity && this.hass && this.hass.states[cfg.entity];
     const name = cfg.name || (st && st.attributes.friendly_name) || cfg.entity;
     const h = cfg.height || 46;
-    return cardShell(
+    return tile(
       html`${this._renderHeader(name)}${this._renderBody(h)}${this._renderStats()}`,
+      { cls: "pb-3 pt-2" },
     );
   }
 
