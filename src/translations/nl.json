@@ -199,6 +199,9 @@
     "close": "Sluiten",
     "load_error": "Kaarten konden niet geladen worden."
   },
+  "switch": {
+    "no_answer": "{name} reageerde niet"
+  },
   "weather": {
     "default_name": "Weer",
     "feels_like": "Gevoel",
