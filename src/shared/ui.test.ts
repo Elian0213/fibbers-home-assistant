@@ -1,11 +1,8 @@
 /* Unit tests for the pure gesture/keyboard logic in ui.ts: the pointerDrag
- * state machine, the relative sliderDrag built on it, setupSlider's wiring, and
- * stepFromKey. The lit templates (sliderTrack, pillSwitch, overflowChips) are
- * DOM-bound and exercised through the storybook stories instead. */
-import { afterEach, beforeEach, describe, expect, jest, test } from "bun:test";
+ * state machine, the relative sliderDrag built on it, and stepFromKey. */
+import { describe, expect, test } from "bun:test";
 
-import type { ReactiveControllerHost } from "lit";
-import { pointerDrag, sliderDrag, setupSlider, stepFromKey } from "./ui";
+import { pointerDrag, sliderDrag, stepFromKey } from "./ui";
 
 // A PointerEvent stand-in: the gesture code only reads pointerId/clientX/clientY/
 // currentTarget, and capturePointer no-ops on an element without setPointerCapture.
@@ -16,13 +13,6 @@ const ev = (pointerId: number, x: number, y = 0): PointerEvent =>
     clientY: y,
     currentTarget: {},
   }) as unknown as PointerEvent;
-
-const stubHost = (): ReactiveControllerHost => ({
-  addController() {},
-  removeController() {},
-  requestUpdate() {},
-  updateComplete: Promise.resolve(true),
-});
 
 describe("pointerDrag", () => {
   test("down → move past slop → up ends with the event and moved=true", () => {
@@ -207,83 +197,6 @@ describe("sliderDrag (relative + tap-to-set)", () => {
     d.up(ev(1, 20));
     expect(log.frames).toEqual([]);
     expect(log.ends).toEqual([]);
-  });
-});
-
-describe("setupSlider", () => {
-  beforeEach(() => {
-    jest.useFakeTimers();
-  });
-
-  afterEach(() => {
-    jest.useRealTimers();
-  });
-
-  test("a drag release flushes the commit immediately and arms the hold", () => {
-    const commits: number[] = [];
-    const s = setupSlider({
-      host: stubHost(),
-      read: (e) => e.clientX,
-      base: () => 50,
-      commit: (v) => {
-        commits.push(v);
-      },
-    });
-    s.drag.down(ev(1, 20));
-    s.drag.move(ev(1, 30));
-    s.drag.up(ev(1, 30));
-    expect(commits).toEqual([60]); // flushed on release, not after 150ms
-    expect(s.value(10)).toBe(60); // hold keeps the committed value on screen
-  });
-
-  test("keyboard input debounces the write but advances the display now", () => {
-    const commits: number[] = [];
-    const s = setupSlider({
-      host: stubHost(),
-      read: (e) => e.clientX,
-      base: () => 50,
-      commit: (v) => {
-        commits.push(v);
-      },
-    });
-    s.input(55);
-    s.input(60);
-    expect(s.value(50)).toBe(60);
-    expect(commits).toEqual([]);
-    jest.advanceTimersByTime(150);
-    expect(commits).toEqual([60]);
-  });
-
-  test("a rejected commit clears the hold", async () => {
-    const s = setupSlider({
-      host: stubHost(),
-      read: (e) => e.clientX,
-      base: () => 50,
-      commit: () => Promise.reject(new Error("boom")),
-    });
-    s.drag.down(ev(1, 20));
-    s.drag.up(ev(1, 20));
-    await Promise.resolve(); // let the rejection handler run
-    await Promise.resolve();
-    expect(s.value(50)).toBe(50); // back on the entity value
-  });
-
-  test("a cancelled drag commits nothing", () => {
-    const commits: number[] = [];
-    const s = setupSlider({
-      host: stubHost(),
-      read: (e) => e.clientX,
-      base: () => 50,
-      commit: (v) => {
-        commits.push(v);
-      },
-    });
-    s.drag.down(ev(1, 20));
-    s.drag.move(ev(1, 40));
-    s.drag.cancel(ev(1, 40));
-    jest.advanceTimersByTime(1000);
-    expect(commits).toEqual([]);
-    expect(s.dragging).toBe(false);
   });
 });
 

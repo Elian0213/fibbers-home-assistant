@@ -8,10 +8,10 @@ import { property, state } from "lit/decorators.js";
 import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { showToast } from "@core/toast";
+import { tile } from "@/foundation/row";
 import { SlideBar } from "@/foundation/slider";
 import { entityToggles } from "@/foundation/switch";
 import { t } from "@shared/i18n";
-import { cardShell } from "@shared/shells";
 import { twSheet } from "@shared/tw";
 import { ThemeController } from "@shared/theme-host";
 import { brightnessPct, clamp, pickEntity } from "@shared/util";
@@ -449,9 +449,8 @@ export class FibbersLightDetail
   render(): TemplateResult {
     if (!this.config) return html``;
     const hl = this.hass;
-    return cardShell(this._room() ? this._roomLayout(hl) : this._single(hl), {
-      pad: "lg",
-      cls: "grid gap-4",
+    return tile(this._room() ? this._roomLayout(hl) : this._single(hl), {
+      cls: "grid gap-4 py-4",
     });
   }
 

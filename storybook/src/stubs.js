@@ -57,7 +57,7 @@
           const label = this._label ? this._label(row) : row.name;
           const value = this._data && this._data[row.name];
           const shown = value == null ? "" : ` = ${JSON.stringify(value).slice(0, 60)}`;
-          return `<div style="padding:2px 0 2px ${depth * 12}px">${label}<span style="opacity:.6"> · ${kind}${row.required ? " · required" : ""}${shown}</span></div>`;
+          return `<div style="padding:2px 0 2px ${depth * 12}px">${label}<span style="opacity:.8"> · ${kind}${row.required ? " · required" : ""}${shown}</span></div>`;
         })
         .join("");
     }

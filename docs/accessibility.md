@@ -94,10 +94,6 @@ The finance windows are checked for the keyboard: the focus stays inside, Escape
 and gives the focus back, and the bar at the bottom covers no row. The menu bar is
 checked at 360 px: every name on one line, and room between the last card and the bar.
 
-Some stories outside finance are marked `a11yTodo`: axe reports them without failing.
-They have faded text for something unavailable (climate, collapse) or small grey text
-(gallery, editors).
-
 ## Known limitations
 
 - Screen-reader `aria-label`s on a few icon-only controls are currently English
