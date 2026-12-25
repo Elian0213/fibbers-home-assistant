@@ -1,13 +1,17 @@
 /* Option picker for input_select/select: a chip row for few options, else a self-styled
- * dropdown (never ha-select). Closes on outside-click. */
+ * dropdown (never ha-select). Closes on outside-click. `mode: chips` shows the first
+ * `chips_max` and a chip that opens the window with all of them. */
 import { LitElement, html, css, type TemplateResult } from "lit";
 import { property, state } from "lit/decorators.js";
 
 import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { chip, chipRow } from "@/foundation/chip";
-import { arrowTo, line, tile } from "@/foundation/row";
+import { arrow, arrowTo, line, tile } from "@/foundation/row";
+import { missing } from "@/foundation/states";
 import { type } from "@/foundation/type";
+import { updateWindow } from "@/foundation/window";
+import { inEditor } from "@core/in-editor";
 import { t } from "@shared/i18n";
 import { twSheet } from "@shared/tw";
 import { ThemeController } from "@shared/theme-host";
@@ -20,6 +24,7 @@ import type {
   LovelaceCardConfig,
   LovelaceCardEditor,
 } from "@/types/home-assistant";
+import { openStations } from "./stations-window";
 import "@shared/icon";
 
 const DOMAINS = ["input_select", "select"];
@@ -41,6 +46,7 @@ const EDITOR_SCHEMA = [
     },
   },
   { name: "chips_max", selector: { number: { min: 1, mode: "box" } } },
+  { name: "header", selector: { boolean: {} } },
 ];
 
 interface SelectConfig extends LovelaceCardConfig {
@@ -49,6 +55,8 @@ interface SelectConfig extends LovelaceCardConfig {
   icon?: string;
   mode?: "chips" | "dropdown";
   chips_max?: number;
+  /** `false` leaves the row with the name out, and the tile: for under a section title. */
+  header?: boolean;
 }
 
 /**
@@ -114,6 +122,11 @@ export class FibbersSelect extends LitElement implements LovelaceCard {
     this._open = false;
   }
 
+  /** Its window has to hear of the new states, also on a page without the menu bar. */
+  updated(): void {
+    if (this.hass) updateWindow(this.hass);
+  }
+
   /** Drop the document-level outside-click listener so a closed menu can't leak it. */
   disconnectedCallback(): void {
     super.disconnectedCallback();
@@ -176,33 +189,58 @@ export class FibbersSelect extends LitElement implements LovelaceCard {
       name: cfg.name || st?.attributes.friendly_name || cfg.entity,
       icon: cfg.icon || st?.attributes.icon || "solar:list-bold-duotone",
     };
-    if (!st)
-      return tile(
-        line({ ...head, offline: t(this.hass, "common.not_available") }),
-      );
+    if (!st) return missing(this.hass, cfg.entity, "entity", head.name);
     const options = this._options();
     const current = this._current();
     const max = cfg.chips_max != null ? cfg.chips_max : 6;
     let mode: "chips" | "dropdown";
     if (cfg.mode === "chips" || cfg.mode === "dropdown") mode = cfg.mode;
     else mode = options.length <= max ? "chips" : "dropdown";
-    return tile(
-      html`${line({ ...head, lit: true })}
-      ${
-        mode === "chips"
-          ? chipRow(
-              options.map((o) =>
-                chip({
-                  label: o,
-                  on: o === current,
-                  onTap: () => this._select(o),
-                }),
-              ),
-            )
-          : this._renderDropdown(options, current)
-      }`,
-      { cls: "pb-4" },
+    const picker =
+      mode === "chips"
+        ? this._renderChips(options, current, max)
+        : this._renderDropdown(options, current);
+    if (cfg.header === false) return html`<div>${picker}</div>`;
+    return tile(html`${line({ ...head, lit: true })} ${picker}`, {
+      cls: "pb-4",
+    });
+  }
+
+  // The first ones, and a chip for all of them when there are more.
+  private _renderChips(
+    options: string[],
+    current: string,
+    max: number,
+  ): TemplateResult {
+    const cfg = this.config;
+    const cut = cfg.mode === "chips" && options.length > max;
+    // Without the row above them the chips carry the icon.
+    const icon =
+      cfg.header === false
+        ? cfg.icon || this._st()?.attributes.icon
+        : undefined;
+    const chips = (cut ? options.slice(0, max) : options).map((o) =>
+      chip({
+        label: o,
+        icon,
+        on: o === current,
+        onTap: () => this._select(o),
+      }),
     );
+    if (cut)
+      chips.push(
+        html`<button
+          type="button"
+          class="${type.small} inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border border-line bg-card2 px-4 py-1 font-semibold text-ink2 hover:brightness-110"
+          @click=${() => {
+            if (this.hass && !inEditor(this))
+              openStations(this.hass, cfg.entity);
+          }}
+        >
+          ${t(this.hass, "common.show_all", { n: options.length })} ${arrow}
+        </button>`,
+      );
+    return chipRow(chips);
   }
 
   private _renderDropdown(options: string[], current: string): TemplateResult {

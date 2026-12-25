@@ -19,6 +19,7 @@ describe("dayModeToWeekdays", () => {
   test("weekday phrasings → Mon-Fri", () => {
     expect(dayModeToWeekdays("Werkdagen")).toEqual([1, 2, 3, 4, 5]);
     expect(dayModeToWeekdays("Weekdays")).toEqual([1, 2, 3, 4, 5]);
+    expect(dayModeToWeekdays("Workdays")).toEqual([1, 2, 3, 4, 5]);
   });
 
   test("weekend → Sat + Sun", () => {

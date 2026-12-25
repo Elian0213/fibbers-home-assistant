@@ -1,4 +1,4 @@
-/* The volume row (mute · slider-or-scrub) and the channel stepper. Pure
+/* The volume row (slider-or-scrub · mute) and the channel stepper. Pure
  * view functions over a RemoteHost. */
 import { html, nothing, type TemplateResult } from "lit";
 
@@ -64,11 +64,13 @@ function volMid(
 ): TemplateResult {
   if (hasSlider && mp) {
     if (GONE_STATES.includes(mp.state))
-      return html`<span class="gone"
-        >${t(hl, mp.state === "off" ? "remote.off" : "common.offline")}</span
-      >`;
+      return mp.state === "off"
+        ? html`<span class="gone">${t(hl, "remote.off")}</span>`
+        : html`<span class="gone offline">${t(hl, "common.offline")}</span>`;
+    const label = t(hl, "remote.volume");
+    const pct = Math.round(host.vol.value);
     return html`<div class="vol">
-      ${slider({ bar: host.vol, label: t(hl, "remote.volume") })}
+      ${slider({ bar: host.vol, label, text: `${label} ${pct}%` })}
     </div>`;
   }
   // No level to position a thumb at → a slider-shaped scrub strip instead of a
@@ -77,11 +79,11 @@ function volMid(
 }
 
 // One row shape whether or not the device reports a level, so nothing jumps when a
-// TV sleeps: mute key · slider-or-stepper. Gated on `volume_level`
+// TV sleeps: slider-or-stepper · mute key. Gated on `volume_level`
 // (not the VOLUME_SET bit — a player can advertise it and never report a level).
 // The whole row reads `host.volMp()`, so `volume_entity` transparently redirects it
 // to another player without the transport/now-playing following.
-/** The volume row: mute · (slider or scrub strip). */
+/** The volume row: (slider or scrub strip) · mute. */
 export function renderVolRow(
   host: RemoteHost,
   hl: unknown,
@@ -113,13 +115,7 @@ export function renderVolRow(
         aria-pressed=${muted ? "true" : "false"}
         @click=${muteClick}
       >
-        <fib-icon
-          icon=${
-            muted
-              ? "solar:volume-cross-bold-duotone"
-              : "solar:volume-small-bold-duotone"
-          }
-        ></fib-icon>
+        <fib-icon icon="solar:volume-cross-bold-duotone"></fib-icon>
       </button>`
     : "";
   // Delegation must be visible: name the player driving the sound in the row's
@@ -133,38 +129,41 @@ export function renderVolRow(
     role=${delegated ? "group" : nothing}
     aria-label=${delegated ? t(hl, "remote.volume_via", { name: viaName }) : nothing}
   >
-    ${mute}${volMid(host, mp, hasSlider, hl)}${via}
+    ${volMid(host, mp, hasSlider, hl)}${mute}${via}
   </div>`;
 }
 
-/** The channel stepper (CH − / +); nothing when the device has no channel commands. */
+const stroke = (d: string): TemplateResult =>
+  html`<svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2.4"
+    stroke-linecap="round"
+    aria-hidden="true"
+  >
+    <path d=${d} />
+  </svg>`;
+
+/** The channel bar (− Channel +); nothing when the device has no channel commands. */
 export function renderChannelRow(host: RemoteHost): TemplateResult | string {
   if (!host.cmd("channel_up")) return "";
+  const step = (key: string, label: string, d: string): TemplateResult =>
+    html`<button
+      type="button"
+      aria-label=${label}
+      @pointerdown=${() => host.hold(() => host.send(key))}
+      @pointerup=${() => host.release()}
+      @pointercancel=${() => host.release()}
+      @pointerleave=${() => host.release()}
+      @lostpointercapture=${() => host.release()}
+      @click=${(e: MouseEvent) => e.detail === 0 && host.send(key)}
+    >
+      ${stroke(d)}
+    </button>`;
   return html`<div class="steps">
-    <button
-      type="button"
-      aria-label=${t(host.hass, "remote.channel_down")}
-      @pointerdown=${() => host.hold(() => host.send("channel_down"))}
-      @pointerup=${() => host.release()}
-      @pointercancel=${() => host.release()}
-      @pointerleave=${() => host.release()}
-      @lostpointercapture=${() => host.release()}
-      @click=${(e: MouseEvent) => e.detail === 0 && host.send("channel_down")}
-    >
-      <fib-icon icon="solar:minus-circle-bold-duotone"></fib-icon>
-    </button>
-    <span class="lab">CH</span>
-    <button
-      type="button"
-      aria-label=${t(host.hass, "remote.channel_up")}
-      @pointerdown=${() => host.hold(() => host.send("channel_up"))}
-      @pointerup=${() => host.release()}
-      @pointercancel=${() => host.release()}
-      @pointerleave=${() => host.release()}
-      @lostpointercapture=${() => host.release()}
-      @click=${(e: MouseEvent) => e.detail === 0 && host.send("channel_up")}
-    >
-      <fib-icon icon="solar:add-circle-bold-duotone"></fib-icon>
-    </button>
+    ${step("channel_down", t(host.hass, "remote.channel_down"), "M6 12h12")}
+    <span class="lab">${t(host.hass, "remote.channel")}</span>
+    ${step("channel_up", t(host.hass, "remote.channel_up"), "M12 6v12M6 12h12")}
   </div>`;
 }

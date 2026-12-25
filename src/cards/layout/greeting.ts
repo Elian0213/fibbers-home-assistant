@@ -1,42 +1,28 @@
-/* Time-of-day header + a lights/presence/sensor subline ("4 of 7 lights on · 2 offline ·
- * Sam home · 19.2 °C"). A light group is expanded to its members; offline lights counted
- * separately. */
+// The title of the home page: the time of day, and who is home.
 import { LitElement, html, css, type TemplateResult } from "lit";
 import { property, state } from "lit/decorators.js";
 
 import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
+import { missing } from "@/foundation/states";
 import { type } from "@/foundation/type";
 import { t } from "@shared/i18n";
 import { twSheet } from "@shared/tw";
 import { ThemeController } from "@shared/theme-host";
-import {
-  fmtNum,
-  fmtState,
-  friendlyName,
-  isUnavail,
-  pickEntity,
-} from "@shared/util";
+import { friendlyName } from "@shared/util";
 import type {
   HomeAssistant,
   LovelaceCard,
   LovelaceCardConfig,
   LovelaceCardEditor,
 } from "@/types/home-assistant";
-import "@shared/icon";
 
-interface Period {
-  until: number;
-  key: string;
-  icon: string;
-}
-
-const PERIODS: Period[] = [
-  { until: 6, key: "night", icon: "solar:moon-stars-bold-duotone" },
-  { until: 12, key: "morning", icon: "solar:sunrise-bold-duotone" },
-  { until: 18, key: "afternoon", icon: "solar:sun-bold-duotone" },
-  { until: 23, key: "evening", icon: "solar:moon-bold-duotone" },
-  { until: 24, key: "night", icon: "solar:moon-stars-bold-duotone" },
+const PERIODS = [
+  { until: 6, key: "night" },
+  { until: 12, key: "morning" },
+  { until: 18, key: "afternoon" },
+  { until: 23, key: "evening" },
+  { until: 24, key: "night" },
 ];
 
 // Join names as "A", "A and B", "A, B and C" (the conjunction is localised).
@@ -46,31 +32,22 @@ function joinNames(names: string[], and: string): string {
 }
 
 interface GreetingConfig extends LovelaceCardConfig {
-  lights?: string | string[];
   people?: string[];
-  sensors?: string[];
   name_from?: string;
 }
 
 const EDITOR_SCHEMA = [
-  { name: "lights", selector: { entity: { domain: "light", multiple: true } } },
   {
     name: "people",
     selector: { entity: { domain: "person", multiple: true } },
   },
-  { name: "sensors", selector: { entity: { multiple: true } } },
   { name: "name_from", selector: { entity: {} } },
 ];
 
-/**
- * fibbers-greeting — time-of-day header plus a lights/presence/sensor subline
- * ("4 of 7 lights on · 2 offline · Sam home · 19.2 °C"). Light groups expand to
- * members; offline lights are counted separately.
- */
 @registerCard(
   "fibbers-greeting",
   "Fibbers Greeting",
-  "Time-of-day header with a lights / presence / sensor subline.",
+  "The title of the home page: the time of day, and who is home.",
 )
 export class FibbersGreeting extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;
@@ -88,15 +65,8 @@ export class FibbersGreeting extends LitElement implements LovelaceCard {
     `,
   ];
 
-  static getStubConfig(
-    _hass: HomeAssistant,
-    entities: string[],
-    entitiesFallback: string[],
-  ): GreetingConfig {
-    return {
-      type: "custom:fibbers-greeting",
-      lights: pickEntity("light", entities, entitiesFallback, "light.example"),
-    };
+  static getStubConfig(): GreetingConfig {
+    return { type: "custom:fibbers-greeting" };
   }
 
   static getConfigElement(): LovelaceCardEditor {
@@ -109,22 +79,6 @@ export class FibbersGreeting extends LitElement implements LovelaceCard {
     this.config = config;
   }
 
-  private _period(): Period {
-    const h = new Date().getHours();
-    return PERIODS.find((p) => h < p.until) || PERIODS[PERIODS.length - 1];
-  }
-
-  private _lightMembers(): string[] {
-    const l = this.config.lights;
-    if (Array.isArray(l)) return l;
-    if (typeof l === "string") {
-      const st = this.hass && this.hass.states[l];
-      const grp = st && st.attributes && st.attributes.entity_id;
-      return Array.isArray(grp) ? grp : [l];
-    }
-    return [];
-  }
-
   private _people(): string[] {
     const cfg = this.config;
     if (Array.isArray(cfg.people)) return cfg.people;
@@ -134,77 +88,44 @@ export class FibbersGreeting extends LitElement implements LovelaceCard {
       .sort();
   }
 
-  private _subline(): string {
+  private _home(): string {
     const { hass } = this;
     if (!hass) return "";
-    const hl = hass;
-    const parts: string[] = [];
-
-    const members = this._lightMembers();
-    if (members.length) {
-      let on = 0;
-      let offline = 0;
-      members.forEach((id) => {
-        const st = hass.states[id];
-        if (isUnavail(st)) offline++;
-        else if (st.state === "on") on++;
-      });
-      parts.push(t(hl, "greeting.lights_on", { on, total: members.length }));
-      if (offline) parts.push(t(hl, "greeting.offline_count", { n: offline }));
-    }
-
     const home = this._people()
       .map((id) => hass.states[id])
       .filter((st) => st && st.state === "home")
       .map((st) => friendlyName(st));
-    parts.push(
-      home.length
-        ? t(hl, "greeting.someone_home", {
-            names: joinNames(home, t(hl, "common.and")),
-          })
-        : t(hl, "greeting.nobody_home"),
-    );
-
-    (this.config.sensors || []).forEach((id) => {
-      const st = hass.states[id];
-      if (!st) return;
-      const unit = st.attributes.unit_of_measurement || "";
-      const n = Number(st.state);
-      const val = Number.isFinite(n)
-        ? `${fmtNum(hass, n)}${unit ? ` ${unit}` : ""}`
-        : fmtState(hass, st);
-      if (val) parts.push(val);
-    });
-
-    return parts.join(" · ");
+    return home.length
+      ? t(hass, "greeting.at_home", {
+          names: joinNames(home, t(hass, "common.and")),
+          count: home.length,
+        })
+      : t(hass, "greeting.nobody_home");
   }
 
-  /** Period icon + greeting title (optionally ", <name>") over the live subline. */
+  // Who is home is on the right, and under the title when it doesn't fit next to it.
   render(): TemplateResult {
     const cfg = this.config;
     if (!cfg) return html``;
-    const hl = this.hass;
-    const period = this._period();
-    let title = t(hl, `greeting.${period.key}`);
-    if (cfg.name_from) {
-      const st = this.hass && this.hass.states[cfg.name_from];
-      const nm = st && st.attributes && st.attributes.friendly_name;
-      if (nm) title += `, ${nm}`;
-    }
+    const { hass } = this;
+    const gone = hass && cfg.people?.find((id) => !hass.states[id]);
+    if (gone) return missing(hass, gone, "people");
+    const hour = new Date().getHours();
+    const period = PERIODS.find((p) => hour < p.until) ?? PERIODS[0];
+    let title = t(this.hass, `greeting.${period.key}`);
+    const named = cfg.name_from && this.hass?.states[cfg.name_from];
+    if (named && named.attributes.friendly_name)
+      title += `, ${named.attributes.friendly_name}`;
 
-    return html`<div class="flex items-center gap-3 px-1 py-2">
-      <fib-icon
-        class="h-7 w-7 flex-none [--mdc-icon-size:28px] text-accent"
-        icon=${period.icon}
-      ></fib-icon>
-      <div class="min-w-0">
-        <h1 class="${type.title} m-0 text-ink [overflow-wrap:anywhere]">
-          ${title}
-        </h1>
-        <div class="${type.small} text-ink2 [overflow-wrap:anywhere]">
-          ${this._subline()}
-        </div>
-      </div>
+    return html`<div
+      class="flex min-h-[44px] flex-wrap items-center justify-between gap-x-[12px] px-[4px]"
+    >
+      <h1 class="${type.title} m-0 text-ink [overflow-wrap:anywhere]">
+        ${title}
+      </h1>
+      <span class="${type.small} text-ink2 [overflow-wrap:anywhere]"
+        >${this._home()}</span
+      >
     </div>`;
   }
 

@@ -1,3 +1,7 @@
+import { expect, waitFor } from "storybook/test";
+
+import { lightsHass } from "../src/home/lights.js";
+import { closeDialog, deepAll, deepText, fits, press } from "../src/shows.js";
 import { story } from "../src/story.js";
 
 export default {
@@ -7,49 +11,138 @@ export default {
     docs: {
       description: {
         component:
-          "Master light control — power toggle and one 44px brightness bar for the whole group.",
+          "One lamp or a whole room: the name, how many are on, a switch, and a slider while a light is on. The name opens the room. Invented household.",
       },
     },
   },
 };
 
-/** A room master: 2 of 4 on at mixed brightness (a tick per lamp, the spread on
- * the right), one bulb offline, and a stale ghost id skipped from the count. The
- * toggle switches every member; dragging the bar sets them all to one level;
- * tapping the tile or holding the bar opens the multi-lamp light-detail sheet. */
-export const Mixed = story({
+const group = (name, entity, icon) => ({
   type: "custom:fibbers-light-group",
-  entity: "light.woonkamer_lampen",
-  name: "Woonkamer",
-  icon: "solar:sofa-2-bold-duotone",
+  entity,
+  name,
+  icon: `solar:${icon}-bold-duotone`,
+});
+const phone = (config, play, hass = lightsHass()) =>
+  story(config, { hass, width: 374, play });
+
+const sliders = (root) => deepAll(root, "[role=slider]");
+const switches = (root) => deepAll(root, "[role=switch]");
+const dialogText = () =>
+  deepAll(document.body, "[role=dialog]")
+    .map(deepText)
+    .join(" ")
+    .replace(/\s+/g, " ");
+
+/** The whole house: three of its six lamps are on. */
+export const AllLights = phone(
+  group("All lights", "light.all_lights", "lightbulb-bolt"),
+  async (ctx) => {
+    await fits("All lights", "3 of 6 on", "57%")(ctx);
+    const [bar] = sliders(ctx.canvasElement);
+    expect(bar.getBoundingClientRect().height).toBe(48);
+    expect(switches(ctx.canvasElement)[0].getAttribute("aria-label")).toBe(
+      "All lights",
+    );
+  },
+);
+
+/** A room. */
+export const Room = phone(
+  group("Living room", "light.living_room", "sofa-2"),
+  fits("Living room", "2 of 3 on", "80%"),
+);
+
+/** One lamp: "On", and under 25% the number is next to the filled part. */
+export const OneLamp = phone(
+  group("Kitchen", "light.kitchen", "chef-hat"),
+  fits("Kitchen", "On", "10%"),
+);
+
+/** Off: the switch, and no slider at all. */
+export const Off = phone(group("Hall", "light.hall", "exit"), async (ctx) => {
+  await fits("Hall", "Off")(ctx);
+  expect(sliders(ctx.canvasElement)).toHaveLength(0);
+  expect(switches(ctx.canvasElement)).toHaveLength(1);
+  expect(deepText(ctx.canvasElement)).not.toContain("%");
 });
 
-/** All members on at the same brightness — no ticks, no spread. */
-export const AllOn = story({
-  type: "custom:fibbers-light-group",
-  entity: "light.keuken_spots",
-  name: "Keuken",
-  icon: "solar:chef-hat-minimalistic-bold-duotone",
-});
+/** Offline: the word in amber, no switch and no slider. */
+export const Offline = phone(
+  group("Bedroom", "light.bedroom", "bed"),
+  async (ctx) => {
+    await fits("Bedroom", "Offline")(ctx);
+    expect(sliders(ctx.canvasElement)).toHaveLength(0);
+    expect(switches(ctx.canvasElement)).toHaveLength(0);
+  },
+);
 
-/** All members off — neutral surface, reads "Off". */
-export const AllOff = story({
-  type: "custom:fibbers-light-group",
-  entity: "light.hal_lampen",
-  name: "Hal",
-});
+/** Lamps at different levels, and one of them offline: the slider shows their average. */
+export const Mixed = phone(
+  group("Living room", "light.living_room", "sofa-2"),
+  fits("2 of 3 on", "60%"),
+  lightsHass({
+    "light.floor_lamp": {
+      state: "on",
+      attributes: { friendly_name: "Floor lamp", brightness: 102 },
+    },
+    "light.desk": {
+      state: "unavailable",
+      attributes: { friendly_name: "Desk" },
+    },
+  }),
+);
 
-/** All members unavailable — red secondary, bar disabled. */
-export const AllOffline = story({
-  type: "custom:fibbers-light-group",
-  entity: "light.schuur_lampen",
-  name: "Schuur",
-});
+/** Without a group: `entities` makes one. */
+export const Entities = phone(
+  {
+    type: "custom:fibbers-light-group",
+    name: "Downstairs",
+    entities: ["light.kitchen", "light.hall"],
+  },
+  fits("Downstairs", "1 of 2 on", "10%"),
+);
 
-/** No group entity — the `entities:` form synthesises the master. */
-export const NoGroupEntity = story({
-  type: "custom:fibbers-light-group",
-  name: "Woonkamer",
-  icon: "solar:sofa-2-bold-duotone",
-  entities: ["light.tv_led_strip", "light.kitchen", "light.woonkamer_computer"],
-});
+/** As wide as a desktop column. */
+export const Desktop = story(
+  group("Living room", "light.living_room", "sofa-2"),
+  { hass: lightsHass(), width: 500, play: fits("2 of 3 on", "80%") },
+);
+
+/** A light that doesn't exist: its id and the option it came from. */
+export const WrongId = phone(
+  group("Attic", "light.attic", "exit"),
+  fits("light.attic doesn't exist (option entity)"),
+);
+
+/** The switch turns the room off and the slider goes; on again and it's back. */
+export const Switches = phone(
+  group("Living room", "light.living_room", "sofa-2"),
+  async (ctx) => {
+    await fits("2 of 3 on")(ctx);
+    const card = ctx.canvasElement.querySelector("fibbers-light-group");
+    switches(ctx.canvasElement)[0].click();
+    expect(card.hass.calls).toEqual([
+      ["light.turn_off", { entity_id: "light.living_room" }],
+    ]);
+    await waitFor(() => expect(sliders(ctx.canvasElement)).toHaveLength(0));
+    await fits("Off")(ctx);
+    await waitFor(() =>
+      expect(
+        switches(ctx.canvasElement)[0].getAttribute("aria-busy"),
+      ).toBeNull(),
+    );
+    switches(ctx.canvasElement)[0].click();
+    await fits("3 of 3 on")(ctx);
+  },
+);
+
+/** The name opens the window of the room. */
+export const Opens = phone(
+  group("Living room", "light.living_room", "sofa-2"),
+  async (ctx) => {
+    await press(ctx.canvasElement, "Living room");
+    await waitFor(() => expect(dialogText()).toContain("2 of 3 lamps on"));
+    await closeDialog();
+  },
+);

@@ -21,6 +21,7 @@ export const DIALOG_KINDS = [
   "change-category",
   "month-table",
   "progress",
+  "house",
 ] as const;
 
 export type DialogKind = (typeof DIALOG_KINDS)[number];

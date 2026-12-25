@@ -814,7 +814,7 @@ export function makeHass(flags = {}) {
           const amp = Math.abs(b) * 0.05 + 0.6;
           out[id] = Array.from({ length: 24 }, (_, i) => ({
             s: (b + Math.sin(i / 3) * amp + (i - 12) * 0.03).toFixed(2),
-            lu: 0,
+            lu: (Date.now() - (23 - i) * 3600e3) / 1000,
           }));
         }
         return out;

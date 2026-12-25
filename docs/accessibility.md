@@ -1,7 +1,7 @@
 # Accessibility
 
 Fibbers aims to be fully operable by keyboard and legible to a screen reader.
-This page states what's supported as of 2.11.0; if you hit a gap, please open an
+This page states what's supported as of 2.12.0; if you hit a gap, please open an
 issue — it's treated as a bug, not a nice-to-have.
 
 ## Keyboard
@@ -10,9 +10,9 @@ issue — it's treated as a bug, not a nice-to-have.
   accent-coloured `:focus-visible` outline that reads on the dark and light
   palettes). Controls that aren't native buttons (`role="button"` rows/tiles)
   carry `tabindex` and activate on **Enter / Space**.
-- **Sliders** (brightness on `fibbers-light-row`, `fibbers-light-group` and
-  `fibbers-light-detail`, the `fibbers-number` value, and `fibbers-media` volume)
-  are real `role="slider"` widgets:
+- **Sliders** (brightness on `fibbers-light-row`, `fibbers-light-group`,
+  `fibbers-light-detail` and in the window of a room, the `fibbers-number` value, and
+  the volume on `fibbers-media` and `fibbers-remote`) are real `role="slider"` widgets:
   - **← / ↓** and **→ / ↑** adjust by one step,
   - **Page Down / Page Up** by a larger jump (a tenth of the range),
   - **Home / End** jump to min / max.
@@ -30,7 +30,12 @@ issue — it's treated as a bug, not a nice-to-have.
 - **The window is a modal dialog**: opening it moves focus onto the dialog and keeps
   it there. A window opened from it goes a level deeper: **Esc**, the arrow or the back
   button returns to the one before, at the same place and the same row. From the first
-  one **Esc** closes it, and the focus returns to the control that opened it.
+  one **Esc** closes it, and the focus returns to the control that opened it. That
+  goes for every window: a temperature, a motion sensor, the weather, a room, the
+  alarm, the radio stations, the automations, Needs you and the savings goal.
+- **A tile with a button in it is two controls.** The room tile opens the window of
+  the room, and its round button switches the lights: each has its own name and its
+  own place in the Tab order. The same goes for the alarm row and its switch.
 
 ### Remote card
 

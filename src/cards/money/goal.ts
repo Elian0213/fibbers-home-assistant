@@ -1,21 +1,29 @@
 /* "Are we on track for the goal?" From `sensor.household_savings`: what is saved towards
  * the goal and, from the bridge's outlook, whether the pace since payday gets there. The
  * full variant heads the Plan page and opens what went in and out; the compact one is
- * one row on the Today page that can lead to the Plan page through `tap_action`. */
+ * one row on the Today page that can lead to the Plan page through `tap_action`. The
+ * home one is a tile for the home page: the goal under its own name, which opens its
+ * window, and what is left of today's budget. */
 import { html, type TemplateResult } from "lit";
 
+import { arrow } from "@/foundation/row";
+import { missing } from "@/foundation/states";
 import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { runAction, type ActionConfig } from "@shared/actions";
 import { t } from "@shared/i18n";
+import "@shared/icon";
+import { navigate } from "@shared/util";
 import { cx, pressable } from "@shared/variants";
 import type { LovelaceCardEditor } from "@/types/home-assistant";
 
+import { houseWindow, type HouseConfig } from "./dialogs/house";
+import { readDayBudget } from "./finance/day-budget";
 import { openFinanceDialog } from "./finance/dialog-body";
 import { bar } from "./finance/figures";
 import { FinanceCard, type FinanceCardConfig } from "./finance/finance-card";
 import { euros, fullDate, signedEuros } from "./finance/format";
-import { choiceProblem, type GridSize } from "./finance/grid";
+import { choiceProblem, sensorProblem, type GridSize } from "./finance/grid";
 import { icon } from "./finance/icons";
 import { cardTitle, pill, TONE, type Tone } from "./finance/parts";
 import {
@@ -25,13 +33,15 @@ import {
   type Outlook,
 } from "./finance/savings";
 
-const VARIANTS = ["compact", "full"] as const;
+const VARIANTS = ["compact", "full", "home"] as const;
 
-interface GoalConfig extends FinanceCardConfig {
-  /** `full` (default) for the Plan page, `compact` for Today. */
+interface GoalConfig extends FinanceCardConfig, HouseConfig {
+  /** `full` (default) for the Plan page, `compact` for Today, `home` for the home page. */
   variant?: (typeof VARIANTS)[number];
   /** Where the compact row leads, usually the Plan page. */
   tap_action?: ActionConfig;
+  /** Where "Left today" of the home tile leads, usually the Today page. */
+  today_path?: string;
 }
 
 const SCHEMA = [
@@ -41,6 +51,11 @@ const SCHEMA = [
     selector: { select: { options: [...VARIANTS], mode: "dropdown" } },
   },
   { name: "tap_action", selector: { ui_action: {} } },
+  { name: "name", selector: { text: {} } },
+  { name: "budget", selector: { entity: { domain: "sensor" } } },
+  { name: "amounts", selector: { boolean: {} } },
+  { name: "today_path", selector: { text: {} } },
+  { name: "plan_path", selector: { text: {} } },
 ];
 
 const STATUS_TONE: Record<Outlook["status"], Tone> = {
@@ -57,6 +72,7 @@ const STATUS_TONE: Record<Outlook["status"], Tone> = {
 export class FibbersGoal extends FinanceCard<GoalConfig> {
   /** The compact row is lower. */
   protected get grid(): GridSize {
+    if (this._home()) return { rows: 3 };
     return { rows: this._compact() ? 2 : 4 };
   }
 
@@ -73,8 +89,25 @@ export class FibbersGoal extends FinanceCard<GoalConfig> {
   protected configProblem(config: GoalConfig): string | null {
     return (
       super.configProblem(config) ??
-      choiceProblem("variant", config.variant, VARIANTS)
+      choiceProblem("variant", config.variant, VARIANTS) ??
+      (sensorProblem(config.budget) && "budget must be a sensor")
     );
+  }
+
+  protected watched(): string[] {
+    const { budget } = this.config ?? {};
+    return [...super.watched(), ...(budget ? [budget] : [])];
+  }
+
+  /** The home tile has its own surface; the states keep the usual one. */
+  render(): TemplateResult {
+    const hl = this.hass;
+    if (!this.config || !hl || !this._home()) return super.render();
+    const id = this.entityId();
+    const st = hl.states[id];
+    if (!st) return missing(hl, id, "entity");
+    const s = readSavings(st.state, st.attributes);
+    return s?.goal ? this._homeView(s.balance, s.goal) : super.render();
   }
 
   protected content(): TemplateResult {
@@ -89,6 +122,103 @@ export class FibbersGoal extends FinanceCard<GoalConfig> {
 
   private _compact(): boolean {
     return this.config?.variant === "compact";
+  }
+
+  private _home(): boolean {
+    return this.config?.variant === "home";
+  }
+
+  /** What is left of today's budget; null when it isn't shown. */
+  private _left(): number | null {
+    const { budget, amounts } = this.config;
+    const st = budget ? this.hass?.states[budget] : undefined;
+    if (!st || amounts === false) return null;
+    return readDayBudget(st.attributes)?.today.left ?? null;
+  }
+
+  private _homeView(balance: number, goal: Goal): TemplateResult {
+    const hl = this.hass;
+    const { amounts = true, today_path: path } = this.config;
+    const left = this._left();
+    const name = "flex min-w-0 items-center gap-2.5 text-body font-semibold";
+    const glyph = "h-[22px] w-[22px] flex-none [--mdc-icon-size:22px]";
+    const today = html`<span class="${name}"
+        ><fib-icon
+          class="${glyph} text-ink2"
+          icon="solar:wallet-bold-duotone"
+        ></fib-icon
+        >${t(hl, "money.why.left")}</span
+      >
+      <span class="ml-auto flex items-center gap-2"
+        ><span class="whitespace-nowrap text-heading font-bold tabular-nums"
+          >${left == null ? "" : euros(hl, left)}</span
+        >${path ? arrow : ""}</span
+      >`;
+    const row =
+      "flex min-h-[52px] w-full flex-wrap items-center gap-x-2.5 border-0 bg-transparent p-0 text-left text-ink";
+    return html`<div
+      class="h-full rounded-[20px] border border-line bg-card px-4 py-1.5 text-ink"
+    >
+      <button
+        type="button"
+        class="${cx(
+          "block w-full border-0 bg-transparent px-0 pb-4 pt-3 text-left text-ink",
+          pressable({ hover: "bright" }),
+        )}"
+        @click=${() =>
+          openFinanceDialog(this, "house", houseWindow(hl, this.config))}
+      >
+        <span
+          class="mb-2.5 flex flex-wrap items-center justify-between gap-x-2.5 gap-y-1"
+        >
+          <span class="${name}"
+            ><fib-icon
+              class="${glyph} text-blue"
+              icon="solar:home-smile-bold-duotone"
+            ></fib-icon
+            ><span class="min-w-0 [overflow-wrap:anywhere]"
+              >${this.config.name || t(hl, "money.goal.title")}</span
+            ></span
+          >
+          <span class="ml-auto flex items-center gap-2"
+            ><span class="tabular-nums"
+              ><b class="text-heading text-blue"
+                >${
+                  amounts
+                    ? euros(hl, balance)
+                    : `${Math.round(goal.progressPct)}%`
+                }</b
+              >
+              ${
+                amounts
+                  ? html`<span class="whitespace-nowrap text-small text-ink2"
+                      >${this._of(goal)}</span
+                    >`
+                  : ""
+              }</span
+            >${arrow}</span
+          >
+        </span>
+        ${bar(goal.progressPct / 100, TONE.savings.fill, "h-3")}
+      </button>
+      ${
+        left == null
+          ? ""
+          : html`<div class="border-t border-line">
+              ${
+                path
+                  ? html`<button
+                      type="button"
+                      class="${cx(row, pressable({ hover: "bright" }))}"
+                      @click=${() => navigate(path)}
+                    >
+                      ${today}
+                    </button>`
+                  : html`<div class="${row}">${today}</div>`
+              }
+            </div>`
+      }
+    </div>`;
   }
 
   /** How it is going. */

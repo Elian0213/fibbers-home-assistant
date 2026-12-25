@@ -1,5 +1,5 @@
-/* "Who's home" summary over person tiles (home/away, green when home). `people` lists
- * them, or it auto-collects every `person.*`. */
+/* Who is home: a row per person with Home or Away. `people` lists them, or it takes
+ * every `person.*`. */
 import { LitElement, html, css, type TemplateResult } from "lit";
 import { property, state } from "lit/decorators.js";
 
@@ -23,6 +23,8 @@ import "@shared/icon";
 interface PresenceConfig extends LovelaceCardConfig {
   people?: string[];
   title?: boolean;
+  /** `false`: without "2 home". */
+  count?: boolean;
 }
 
 const EDITOR_SCHEMA = [
@@ -31,6 +33,7 @@ const EDITOR_SCHEMA = [
     selector: { entity: { domain: "person", multiple: true } },
   },
   { name: "title", selector: { boolean: {} } },
+  { name: "count", selector: { boolean: {} } },
 ];
 
 /**
@@ -101,32 +104,40 @@ export class FibbersPresence extends LitElement implements LovelaceCard {
   // --- render helpers ------------------------------------------------
 
   private _renderHeader(hl: unknown, homeCount: number): TemplateResult {
+    const { title, count } = this.config;
+    if (title === false && count === false) return html``;
     return html`<div
       class="flex min-h-[48px] flex-wrap items-center justify-between gap-x-3"
     >
       ${
-        this.config.title === false
+        title === false
           ? ""
           : html`<h2 class="${type.heading} m-0 text-ink">
               ${t(hl, "presence.title")}
             </h2>`
       }
-      <span class="${type.small} font-semibold text-ink2"
-        >${homeCount === 0 ? t(hl, "presence.nobody_home") : t(hl, "presence.count_home", { n: homeCount })}</span
-      >
+      ${
+        count === false
+          ? ""
+          : html`<span class="${type.small} font-semibold text-ink2"
+              >${homeCount === 0 ? t(hl, "presence.nobody_home") : t(hl, "presence.count_home", { n: homeCount })}</span
+            >`
+      }
     </div>`;
   }
 
   private _renderPerson(id: string): TemplateResult {
     const st = this.hass && this.hass.states[id];
-    const pic = st?.attributes?.entity_picture;
+    const name: string = st?.attributes?.friendly_name || id.split(".")[1];
     const gone = st ? "common.offline" : "common.not_available";
+    const picture = st?.attributes?.entity_picture;
     return row({
-      name: st?.attributes?.friendly_name || id.split(".")[1],
-      icon: "solar:user-bold-duotone",
-      picture: pic,
-      lit: this._isHome(st),
-      second: st && this._stateLabel(st),
+      name,
+      letter: picture ? undefined : name.charAt(0).toUpperCase(),
+      picture,
+      value: st && this._stateLabel(st),
+      quiet: true,
+      arrow: false,
       offline:
         !st || st.state === "unavailable" ? t(this.hass, gone) : undefined,
       onOpen: () => this._moreInfo(id),

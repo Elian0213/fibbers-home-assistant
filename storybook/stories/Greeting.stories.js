@@ -1,5 +1,8 @@
+import { expect } from "storybook/test";
+
+import { lightsHass } from "../src/home/lights.js";
+import { deepAll, fits, shows } from "../src/shows.js";
 import { story } from "../src/story.js";
-import { HASS_HOME } from "../src/hass.js";
 
 export default {
   title: "Cards/Shell & Navigation/Greeting",
@@ -8,48 +11,71 @@ export default {
     docs: {
       description: {
         component:
-          "Time-of-day header with a lights / presence / sensor subline.",
+          "The title of the home page: the time of day, and who is home. Invented household.",
       },
     },
   },
 };
 
-/** Time-of-day header with a lights / presence / temperature subline. */
-export const Header = story({
+const GREETING = {
   type: "custom:fibbers-greeting",
-  name_from: "person.sam",
-  lights: "light.all_color_lights",
-  sensors: ["sensor.hue_motion_sensor_1_temperature"],
+  people: ["person.robin", "person.sam"],
+};
+const away = { state: "not_home", attributes: { friendly_name: "Sam" } };
+
+/** Both are home, on the right of the title. */
+export const Home = story(GREETING, {
+  hass: lightsHass(),
+  width: 374,
+  play: async (ctx) => {
+    await fits("Robin and Sam are home")(ctx);
+    const [title] = deepAll(ctx.canvasElement, "h1");
+    expect(getComputedStyle(title).fontSize).toBe("24px");
+  },
 });
 
-/** Same header with someone home (", Sam" title + "Sam thuis"). */
-export const Thuis = story(
-  {
-    type: "custom:fibbers-greeting",
-    name_from: "person.sam",
-    lights: "light.all_color_lights",
-    sensors: ["sensor.hue_motion_sensor_1_temperature"],
-  },
-  { hass: HASS_HOME },
+/** One of them. */
+export const OneHome = story(GREETING, {
+  hass: lightsHass({ "person.sam": away }),
+  width: 374,
+  play: fits("Robin is home"),
+});
+
+/** Nobody. */
+export const NobodyHome = story(GREETING, {
+  hass: lightsHass({
+    "person.sam": away,
+    "person.robin": { state: "not_home", attributes: {} },
+  }),
+  width: 374,
+  play: fits("Nobody home"),
+});
+
+/** Without `people`: everyone Home Assistant knows. */
+export const Everyone = story(
+  { type: "custom:fibbers-greeting" },
+  { hass: lightsHass(), play: shows("Robin and Sam are home") },
 );
 
-/** A light group expanded to members: 4 of 6 on, 2 offline counted separately. */
-export const WithOffline = story({
-  type: "custom:fibbers-greeting",
-  lights: "light.woonkamer_lampen",
+/** With a name after the greeting. */
+export const Named = story(
+  { ...GREETING, name_from: "person.robin" },
+  { hass: lightsHass(), play: shows(", Robin", "Robin and Sam are home") },
+);
+
+/** Too narrow for one line: who is home goes under the title. */
+export const Narrow = story(GREETING, {
+  hass: lightsHass(),
+  width: 171,
+  play: fits("Robin and Sam are home"),
 });
 
-/** Bare title only — no lights, sensors or name, just "nobody home". */
-export const TitleOnly = story({
-  type: "custom:fibbers-greeting",
-});
-
-/** Two sensors trailing the subline (temperature · battery). */
-export const Sensors = story({
-  type: "custom:fibbers-greeting",
-  lights: "light.all_color_lights",
-  sensors: [
-    "sensor.hue_motion_sensor_1_temperature",
-    "sensor.hue_motion_sensor_1_battery",
-  ],
-});
+/** A person that doesn't exist: the id and the option it came from. */
+export const WrongId = story(
+  { type: "custom:fibbers-greeting", people: ["person.alex"] },
+  {
+    hass: lightsHass(),
+    width: 374,
+    play: fits("person.alex doesn't exist (option people)"),
+  },
+);

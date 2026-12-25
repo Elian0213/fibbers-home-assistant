@@ -1,4 +1,4 @@
-/* The direction pad: an SVG donut wheel (with an optional swipe surface + arrow-key
+/* The direction pad: a round SVG wheel (with an optional swipe surface + arrow-key
  * handling) or a 3×3 grid. Pure view functions over a RemoteHost. */
 import { html, svg, nothing, type TemplateResult } from "lit";
 
@@ -30,8 +30,9 @@ function dpadKey(host: RemoteHost, e: KeyboardEvent): void {
   host.send(key);
 }
 
-// The SVG donut. Sectors are individually focusable buttons (native Enter/Space);
-// `swipe`/`both` add a swipe surface (from the gaps and hub) + arrow-key handling.
+// The wheel: one disc with four sectors on it that light up when pressed. Sectors are
+// individually focusable buttons (native Enter/Space); `swipe`/`both` add a swipe
+// surface (from the gaps and hub) + arrow-key handling.
 function wheel(
   host: RemoteHost,
   has: (k: string) => boolean,
@@ -74,6 +75,7 @@ function wheel(
     @pointerup=${swipe ? host.swipe.end : nothing}
     @pointercancel=${swipe ? host.swipe.cancel : nothing}
   >
+    <circle class="disc" cx="0" cy="0" r="103.25"></circle>
     ${sector("up", "Up")}${sector("right", "Right")}${sector("down", "Down")}${sector(
       "left",
       "Left",
@@ -84,7 +86,7 @@ function wheel(
             class="hub"
             cx="0"
             cy="0"
-            r="35"
+            r="36.5"
             role="button"
             tabindex="0"
             aria-label="OK"

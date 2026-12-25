@@ -76,6 +76,17 @@ export const Wide = {
       const [columns, list] = deepAll(ctx.canvasElement, "ol");
       await expect(columns).not.toBeVisible();
       await expect(list).toBeVisible();
+      // The name of a day's button starts with the day as it is shown.
+      const rows = deepAll(list, "button");
+      await expect(rows).toHaveLength(7);
+      rows.forEach((row) =>
+        expect(row.getAttribute("aria-label")).toMatch(
+          new RegExp(`^${deepText(row.firstElementChild).trim()}, `),
+        ),
+      );
+      await expect(rows[0].getAttribute("aria-label")).toMatch(
+        /^Today, Monday 3 March, /,
+      );
     },
   }),
   globals: { frame: "desktop" },
@@ -239,9 +250,10 @@ export const LastWeek = at(1, { hass: SO_FAR }, async ({ canvasElement }) => {
   await waitFor(() =>
     expect(labels(canvasElement)).toEqual(
       expect.arrayContaining([
-        "Tuesday 25 February, €140 spent, over budget",
-        "Wednesday 26 February, €29 spent, within budget",
-        "Sunday 2 March, €37 spent, not complete",
+        "Tue 25, Tuesday 25 February, €140 spent, over budget",
+        "Wed 26, Wednesday 26 February, €29 spent, within budget",
+        "Sun 2, Sunday 2 March, €37 spent, not complete",
+        "Sun 2, Sunday 2 March, €37 spent, not complete, Groceries €20, Eating out €17, So far",
       ]),
     ),
   );
@@ -338,7 +350,7 @@ export const LargeAndRefund = at(
   async (ctx) => {
     await fits("1.2k", "−€45")(ctx);
     await expect(labels(ctx.canvasElement)).toContain(
-      "Saturday 1 March, −€45 spent",
+      "Sat 1, Saturday 1 March, −€45 spent",
     );
   },
 );
@@ -513,7 +525,10 @@ export const OpensPastDay = at(
   { hass: SO_FAR },
   async ({ canvasElement }) => {
     await reads(canvasElement, "Last 7 days 24 Feb – 2 Mar · €432 spent");
-    button(canvasElement, "Sunday 2 March, €37 spent, not complete").click();
+    button(
+      canvasElement,
+      "Sun 2, Sunday 2 March, €37 spent, not complete",
+    ).click();
     await shows(
       "€37 so far on Sun 2 Mar",
       "Budget €60",

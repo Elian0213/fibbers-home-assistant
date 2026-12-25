@@ -1,26 +1,39 @@
 /* An "attention needed" card from real checks (offline lights, low batteries, updates,
- * stale backups). Green tick when everything's clear. */
+ * stale backups). Green tick when everything's clear. As `variant: compact` it's one line, and
+ * nothing at all when everything's clear. Both open the Needs you window. */
 import { LitElement, html, css, type TemplateResult } from "lit";
 import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { property, state } from "lit/decorators.js";
 
-import { row } from "@/foundation/row";
+import { row, type RowOptions } from "@/foundation/row";
 import { type } from "@/foundation/type";
+import { updateWindow } from "@/foundation/window";
 import { t } from "@shared/i18n";
 import { twSheet } from "@shared/tw";
 import { ThemeController } from "@shared/theme-host";
-import { friendlyName, moreInfo, isUnavail } from "@shared/util";
 import type {
   HomeAssistant,
-  HassEntity,
   LovelaceCard,
   LovelaceCardConfig,
   LovelaceCardEditor,
 } from "@/types/home-assistant";
 import "@shared/icon";
+import {
+  byKind,
+  excludePattern,
+  findItems,
+  kindsOf,
+  type AlertCheck,
+  type AlertItem,
+} from "./alert-items";
+import { openNeedsYou } from "./attention-window";
 
 const EDITOR_SCHEMA = [
+  {
+    name: "variant",
+    selector: { select: { options: ["compact"] } },
+  },
   {
     name: "checks",
     selector: {
@@ -59,129 +72,41 @@ const EDITOR_SCHEMA = [
   },
 ];
 
-/** A single check in a `fibbers-alert` config; `_excludeRe` is the compiled `exclude_pattern`. */
-interface AlertCheck {
-  type?: string;
-  exclude?: string[];
-  exclude_pattern?: string;
-  below?: number;
-  entity?: string;
-  max_hours?: number;
-  _excludeRe?: RegExp;
-}
-
-interface AlertConfig extends LovelaceCardConfig {
+export interface AlertConfig extends LovelaceCardConfig {
   checks: AlertCheck[];
+  /** `compact`: one line that opens the window, and no room at all when nothing is wrong. */
+  variant?: "compact";
 }
 
-/** One rendered finding row — a label, its detail line, and the entity it taps through to. */
-interface Finding {
-  label: string;
-  detail: string;
-  entity: string;
-}
-
-/**
- * Precompile a check's `exclude_pattern` once (case-insensitive) and validate it
- * in setConfig, so a bad pattern is a clear config error, not a per-render throw.
- */
-function compileCheck(check: AlertCheck): AlertCheck {
-  if (!check || !check.exclude_pattern) return check;
-  try {
-    return { ...check, _excludeRe: new RegExp(check.exclude_pattern, "i") };
-  } catch (e) {
-    throw new Error(
-      `fibbers-alert: invalid exclude_pattern "${check.exclude_pattern}" — ${(e as Error).message}`,
-    );
-  }
-}
-
-/** True when a compiled exclude regex hits the state — matches id AND friendly name, since the pattern is written from what's on screen. */
-const excludedBy = (re: RegExp | undefined, s: HassEntity): boolean =>
-  !!re && (re.test(s.entity_id) || re.test(friendlyName(s)));
-
-/** Run one check against all states, returning `{label, detail, entity}` findings (empty when clear). */
-function runCheck(
-  check: AlertCheck,
-  hass: HomeAssistant,
-  hl: HomeAssistant | string | undefined,
-): Finding[] {
-  const states = Object.values(hass.states);
-  const out: Finding[] = [];
-  // eslint-disable-next-line default-case -- an unknown check type is an intentional no-op
-  switch (check.type) {
-    case "unavailable_lights": {
-      const exclude = check.exclude || [];
-      const re = check._excludeRe;
-      const offline = states.filter(
-        (s) =>
-          s.entity_id.startsWith("light.") &&
-          !exclude.includes(s.entity_id) &&
-          !excludedBy(re, s) &&
-          isUnavail(s),
-      );
-      if (offline.length)
-        out.push({
-          label: t(hl, "alert.lights_offline", { count: offline.length }),
-          detail: offline.map((st) => friendlyName(st)).join(", "),
-          entity: offline[0].entity_id,
-        });
-      break;
-    }
-    case "low_battery": {
-      const below = check.below != null ? check.below : 20;
-      const re = check._excludeRe;
-      states
-        .filter(
-          (s) =>
-            (s.attributes || {}).device_class === "battery" &&
-            !Number.isNaN(parseFloat(s.state)) &&
-            parseFloat(s.state) < below &&
-            !excludedBy(re, s),
-        )
-        .forEach((s) =>
-          out.push({
-            label: t(hl, "alert.low_battery"),
-            detail: `${friendlyName(s)} (${s.state}%)`,
-            entity: s.entity_id,
-          }),
-        );
-      break;
-    }
-    case "updates": {
-      const ups = states.filter(
-        (s) => s.entity_id.startsWith("update.") && s.state === "on",
-      );
-      if (ups.length)
-        out.push({
-          label: t(hl, "alert.updates"),
-          detail: t(hl, "alert.updates_available", {
-            n: ups.length,
-            count: ups.length,
-          }),
-          entity: ups[0].entity_id,
-        });
-      break;
-    }
-    case "backup_age": {
-      const st = check.entity ? hass.states[check.entity] : undefined;
-      const max = check.max_hours != null ? check.max_hours : 26;
-      if (st && !isUnavail(st)) {
-        const ts = Date.parse(st.state);
-        if (!Number.isNaN(ts)) {
-          const hours = (Date.now() - ts) / 3.6e6;
-          if (hours > max)
-            out.push({
-              label: t(hl, "alert.backup"),
-              detail: t(hl, "common.hours_ago", { n: Math.round(hours) }),
-              entity: check.entity as string,
-            });
-        }
+/** The rows of the card: the lamps together, the rest one each. */
+function rowsOf(items: AlertItem[], hl: unknown): RowOptions[] {
+  const lamps = items.filter((i) => i.kind === "lamp");
+  return items
+    .filter((i) => i.kind !== "lamp" || i === lamps[0])
+    .map((i) => {
+      switch (i.kind) {
+        case "lamp":
+          return {
+            name: t(hl, "alert.lights_offline", { count: lamps.length }),
+            second: lamps.map((l) => l.name).join(", "),
+          };
+        case "battery":
+          return {
+            name: t(hl, "alert.low_battery"),
+            second: `${i.name} (${i.n}%)`,
+          };
+        case "updates":
+          return {
+            name: t(hl, "alert.updates"),
+            second: t(hl, "alert.updates_available", { n: i.n, count: i.n }),
+          };
+        default:
+          return {
+            name: t(hl, "alert.backup"),
+            second: t(hl, "common.hours_ago", { n: i.n }),
+          };
       }
-      break;
-    }
-  }
-  return out;
+    });
 }
 
 /**
@@ -198,9 +123,13 @@ export class FibbersAlert extends LitElement implements LovelaceCard {
 
   _theme = new ThemeController(this);
 
-  @state() private config!: AlertConfig;
+  /** Set by Home Assistant in its editor, where the card always shows. */
+  @property({ type: Boolean }) preview = false;
 
-  private _checks: AlertCheck[] = [];
+  /** Read by Home Assistant: a hidden card stays connected, so it comes back by itself. */
+  connectedWhileHidden = true;
+
+  @state() private config!: AlertConfig;
 
   static styles = [
     twSheet,
@@ -222,40 +151,98 @@ export class FibbersAlert extends LitElement implements LovelaceCard {
     };
   }
 
-  /** Validate + store the config and precompile each check's exclude regex; throws when `checks` isn't a list so the editor surfaces it. */
+  /** Validate + store the config; throws when `checks` isn't a list or a pattern is wrong, so the editor surfaces it. */
   setConfig(config: AlertConfig): void {
     if (!config || !Array.isArray(config.checks)) {
       throw new Error("fibbers-alert: `checks` must be a list");
     }
+    config.checks.forEach(excludePattern);
     this.config = config;
-    this._checks = config.checks.map(compileCheck);
   }
 
-  private _findings(): Finding[] {
-    if (!this.hass) return [];
-    const { hass } = this;
-    const out: Finding[] = [];
+  private _items(): AlertItem[] {
+    return this.hass && this.config
+      ? findItems(this.hass, this.config.checks)
+      : [];
+  }
+
+  private _open = (): void => {
+    if (this.hass) openNeedsYou(this.hass, this.config);
+  };
+
+  // Compact and nothing wrong: no room and no gap. Home Assistant reads `hidden` and hears the
+  // event, then hides the cell of the card too.
+  protected willUpdate(): void {
+    const hide =
+      this.config?.variant === "compact" &&
+      !this.preview &&
+      !!this.hass &&
+      !this._items().length;
+    if (this.hidden === hide) return;
+    this.hidden = hide;
+    this.style.display = hide ? "none" : "";
+    this.dispatchEvent(
+      new CustomEvent("card-visibility-changed", {
+        detail: { value: !hide },
+        bubbles: true,
+        composed: true,
+      }),
+    );
+  }
+
+  /** Its window has to hear of the new states, also on a page without the menu bar. */
+  updated(): void {
+    if (this.hass) updateWindow(this.hass);
+  }
+
+  // The arrow of foundation/row is grey; on amber it has the color of the text.
+  private _compact(items: AlertItem[]): TemplateResult {
     const hl = this.hass;
-    this._checks.forEach((c) => {
-      try {
-        out.push(...runCheck(c, hass, hl));
-      } catch (_) {
-        /* a bad check never breaks the card */
-      }
-    });
-    return out;
+    const kinds = kindsOf(items)
+      .map((kind) => t(hl, `alert.kind.${kind}`))
+      .join(", ");
+    return html`<button
+      type="button"
+      class="flex min-h-[60px] w-full cursor-pointer items-center gap-3 rounded-[18px] border border-amber bg-amberbg px-[14px] py-2 text-left text-ink"
+      @click=${this._open}
+    >
+      <fib-icon
+        class="h-[26px] w-[26px] flex-none text-amber [--mdc-icon-size:26px]"
+        icon="solar:danger-triangle-bold-duotone"
+      ></fib-icon>
+      <span class="min-w-0 flex-1">
+        <span class="${type.name} block hyphens-auto [overflow-wrap:anywhere]"
+          >${t(hl, "alert.need", { n: items.length, count: items.length })}</span
+        >
+        <span class="${type.small} block hyphens-auto [overflow-wrap:anywhere]"
+          >${kinds.charAt(0).toUpperCase() + kinds.slice(1)}</span
+        >
+      </span>
+      <svg
+        class="h-[18px] w-[18px] flex-none"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="m9 5 7 7-7 7" />
+      </svg>
+    </button>`;
   }
 
-  private _moreInfo(entity: string): void {
-    moreInfo(this, entity);
-  }
-
-  /** Render the all-clear tick or the amber findings list, each row tapping through to more-info. */
+  /** Render the all-clear tick or the amber findings list, each row opening the window. */
   render(): TemplateResult {
     if (!this.config) return html``;
-    const findings = this._findings();
+    const items = this._items();
     const hl = this.hass;
-    const alert = findings.length > 0;
+    const alert = items.length > 0;
+    if (this.config.variant === "compact") {
+      if (alert) return this._compact(byKind(items));
+      if (!this.preview) return html``;
+    }
     return html`<div
       class="rounded-[20px] border px-4 py-1 ${
         alert ? "border-amberline bg-amberbg" : "border-line bg-card"
@@ -287,13 +274,7 @@ export class FibbersAlert extends LitElement implements LovelaceCard {
       ${
         alert
           ? html`<ul>
-              ${findings.map((f) =>
-                row({
-                  name: f.label,
-                  second: f.detail,
-                  onOpen: () => this._moreInfo(f.entity),
-                }),
-              )}
+              ${rowsOf(items, hl).map((r) => row({ ...r, onOpen: this._open }))}
             </ul>`
           : ""
       }

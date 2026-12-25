@@ -24,7 +24,7 @@ export function dayModeToWeekdays(
   const s = option.trim().toLowerCase();
   if (/every ?day|daily|all ?days|elke dag|iedere dag|alle dagen/.test(s))
     return EVERY_DAY;
-  if (/weekday|werkdag|weekdag|doordeweeks/.test(s)) return WEEKDAYS;
+  if (/weekday|workday|werkdag|weekdag|doordeweeks/.test(s)) return WEEKDAYS;
   if (/weekend/.test(s)) return WEEKEND;
   return null;
 }

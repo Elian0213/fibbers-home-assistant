@@ -23,6 +23,10 @@ export interface RowOptions {
   offline?: string;
   /** On the right, e.g. a number. */
   value?: string;
+  /** The value in the small size: a word, not a figure. */
+  quiet?: boolean;
+  /** False: no arrow, although it opens something. For a tile that is one button. */
+  arrow?: boolean;
   /** On the right, a switch or a button of its own. */
   control?: TemplateResult;
   /** The row opens something: it's a button then, with an arrow. */
@@ -97,7 +101,8 @@ export const arrowTo = (way: "up" | "down"): TemplateResult =>
  * arrow is next to the name: that part opens, the control does its own thing.
  */
 export function line(options: RowOptions): TemplateResult {
-  const { name, second, offline, value, onOpen, onIcon } = options;
+  const { name, second, offline, value, quiet, onOpen, onIcon } = options;
+  const pointer = options.arrow === false ? nothing : arrow;
   const control = offline ? undefined : options.control;
   const inner = html`${onIcon ? nothing : lead(options)}
     <span class="min-w-0 flex-1">
@@ -105,7 +110,7 @@ export function line(options: RowOptions): TemplateResult {
         <span
           class="${type.name} min-w-0 text-ink hyphens-auto [overflow-wrap:anywhere]"
           >${name}</span
-        >${onOpen && control ? arrow : nothing}
+        >${onOpen && control ? pointer : nothing}
       </span>
       ${
         offline || second
@@ -122,12 +127,16 @@ export function line(options: RowOptions): TemplateResult {
     </span>
     ${
       value && !offline
-        ? html`<span class="${type.heading} flex-none tabular-nums text-ink"
+        ? html`<span
+            class=${cx(
+              "flex-none tabular-nums",
+              quiet ? `${type.small} text-ink2` : `${type.heading} text-ink`,
+            )}
             >${value}</span
           >`
         : nothing
     }
-    ${onOpen && !control ? arrow : nothing}`;
+    ${onOpen && !control ? pointer : nothing}`;
   const part =
     "flex min-h-[68px] min-w-0 flex-1 items-center gap-3 py-2 text-left";
   return html`<div class="flex items-center gap-3">

@@ -6,6 +6,38 @@ Every card, with a live example and copy-paste Lovelace YAML, runs in the
 
 Back to the [README](../README.md).
 
+## Home pages
+
+Five pages with an invented household; the views to paste are in [setup.md](setup.md).
+
+<table>
+<tr>
+<td width="33%" align="center"><img src="images/home/home.png" width="240" alt="The Home page"><br><sub>Home</sub></td>
+<td width="33%" align="center"><img src="images/home/lights.png" width="240" alt="The Lights page"><br><sub>Lights</sub></td>
+<td width="33%" align="center"><img src="images/home/music.png" width="240" alt="The Music page"><br><sub>Music</sub></td>
+</tr>
+<tr>
+<td width="33%" align="center"><img src="images/home/tv.png" width="240" alt="The TV page"><br><sub>TV</sub></td>
+<td width="33%" align="center"><img src="images/home/more.png" width="240" alt="The More page"><br><sub>More</sub></td>
+<td></td>
+</tr>
+</table>
+
+The tiles and rows they are made of:
+
+<table>
+<tr>
+<td width="33%" align="center"><img src="images/cards/graph-tile.png" width="240" alt="fibbers-graph, variant tile"><br><code>fibbers-graph</code><br><sub><code>variant: tile</code></sub></td>
+<td width="33%" align="center"><img src="images/cards/weather-tile.png" width="240" alt="fibbers-weather, variant tile"><br><code>fibbers-weather</code><br><sub><code>variant: tile</code></sub></td>
+<td width="33%" align="center"><img src="images/cards/goal-home.png" width="240" alt="fibbers-goal, variant home"><br><code>fibbers-goal</code><br><sub><code>variant: home</code></sub></td>
+</tr>
+<tr>
+<td width="33%" align="center"><img src="images/cards/alert-compact.png" width="240" alt="fibbers-alert, variant compact"><br><code>fibbers-alert</code><br><sub><code>variant: compact</code></sub></td>
+<td width="33%" align="center"><img src="images/cards/alarm-compact.png" width="240" alt="fibbers-alarm, variant compact"><br><code>fibbers-alarm</code><br><sub><code>variant: compact</code></sub></td>
+<td width="33%" align="center"><img src="images/cards/rows.png" width="240" alt="fibbers-rows"><br><code>fibbers-rows</code><br><sub>rows that open something</sub></td>
+</tr>
+</table>
+
 ## Shell & navigation
 
 The app shell: a pinned bottom bar (sidebar-aware on desktop), a back button that remembers its
@@ -42,7 +74,7 @@ the Hue-style colour picker (the light modal), scene tiles, and action chips.
 ## Status & data
 
 An alert card built from real checks, value tiles, a history sparkline, a self-filtering entity
-list, presence, backups, weather, and host telemetry.
+list, rows that open a window, presence, backups, weather, and host telemetry.
 
 <table>
 <tr>

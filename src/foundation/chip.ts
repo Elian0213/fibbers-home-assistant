@@ -37,7 +37,7 @@ export function chip({
   const look = cx(
     "inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-full border px-4 py-1 text-left font-semibold [overflow-wrap:anywhere]",
     type.small,
-    on ? TONES[tone] : "border-line bg-card2 text-ink2",
+    on ? TONES[tone] : "border-line bg-card2 text-ink",
   );
   const inner = html`${
     icon

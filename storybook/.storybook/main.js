@@ -14,6 +14,8 @@ const config = {
     },
   }, "@storybook/addon-a11y", "@storybook/addon-vitest"],
   framework: { name: "@storybook/web-components-vite", options: {} },
+  // The icons that aren't built in, as a HACS install serves them next to the cards.
+  staticDirs: [{ from: "../../dist/icons.full.json", to: "/icons.full.json" }],
   async viteFinal(cfg) {
     // GitHub Pages serves this at a project subpath — use relative asset URLs.
     cfg.base = "./";

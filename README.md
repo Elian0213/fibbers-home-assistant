@@ -5,7 +5,7 @@
 ### A phone-first dashboard plugin for Home Assistant
 
 A bottom navigation bar that stays pinned to the screen, modal sheets you drag up from the bottom,
-and 40+ cards that read their own entities and follow your light/dark theme. One file, installed
+and 60+ cards that read their own entities and follow your light/dark theme. One file, installed
 through the Marketplace (HACS before Home Assistant 2026.11). It changes nothing else about your Home Assistant.
 
 [![Validate](https://github.com/Elian0213/fibbers-home-assistant/actions/workflows/validate.yml/badge.svg)](https://github.com/Elian0213/fibbers-home-assistant/actions/workflows/validate.yml)
@@ -39,6 +39,8 @@ view, and pinning a bar usually takes `card-mod`. Fibbers handles this without a
   updates.
 - **Language and theme follow Home Assistant.** English and Dutch ship today (English is the
   fallback); numbers and dates use your locale.
+- **Windows.** A tap on a temperature, a motion sensor, the weather, a room, the alarm or the alert
+  opens a window with the detail, in the look of the cards.
 - **Cards size themselves** in a Sections view, so there's no `grid_options`.
 
 Tested on Home Assistant 2026.9.
@@ -90,7 +92,8 @@ Every card has a visual editor. List options (alert checks, chips, entity filter
 edited as a list of small forms on Home Assistant 2025.7 and later, and as YAML before that. Deeply
 nested options (a sheet's cards, the remote's per-device `commands`) are a YAML field.
 
-A full "Huis" view built only from Fibbers is on the
+**[docs/setup.md](docs/setup.md)** has five whole pages to paste (Home, Lights, Music, TV and More),
+with the entities and helpers they need. A full "Huis" view built only from Fibbers is on the
 [Usage](https://elian0213.github.io/fibbers-home-assistant/?path=/docs/getting-started-usage--docs)
 page; screenshots of every card are in [docs/GALLERY.md](docs/GALLERY.md).
 
@@ -102,11 +105,59 @@ All tags start with `custom:fibbers-`.
 | --- | --- |
 | Shell and navigation | `nav`, `back`, `sheet`, `section`, `greeting` |
 | Rooms, lights and scenes | `room`, `light-group`, `light-row`, `light-detail`, `scene`, `chips`, `master` |
-| Status and data | `alert`, `stat`, `graph`, `entities`, `presence`, `backup`, `weather`, `sysmon` |
+| Status and data | `alert`, `stat`, `graph`, `entities`, `rows`, `presence`, `backup`, `weather`, `sysmon` |
 | Devices | `media`, `climate`, `remote` ([docs/remote.md](docs/remote.md)), `scheduler`, `alarm` |
 | Inputs | `number`, `select`, `toggle`, `datetime` |
 | Finance, with Fibbers Bridge | `finance-title` · Today: `today`, `insights`, `week`, `money-flow`, `goal`, `next-steps` · Plan: `savings-circle`, `move-next`, `day-pace`, `plan-links`, and to add yourself `transfer-plan`, `period-math`, `what-if`, `bills`, `income` · Past: `period`, `savings-growth`, `category-trend`, and to add yourself `month-strip`, `month-summary`, `standouts`, `category-list` · Accounts: `accounts`, `money-flow-list`, `questions`, `bank-status`, and to add yourself `transactions` |
 | Finance, from helpers | `agreements`, `expense` |
+
+## Home pages
+
+Five pages: **Home**, **Lights**, **Music**, **TV** and **More**. A page shows the state of the
+house; a tile, a room or a row opens a window with the rest. The views, the helpers and what a page
+shows when something is missing are in **[docs/setup.md](docs/setup.md)**.
+
+`fibbers-rows` is a list of rows that each open something:
+
+```yaml
+type: custom:fibbers-rows
+rows:
+  - { entity: sensor.kitchen_temperature, name: Inside }
+  - { entity: binary_sensor.kitchen_motion, name: Motion, related: [input_boolean.kitchen_motion_light] }
+  - { domain: automation, name: Automations }
+  - name: System
+    icon: solar:cpu-bold-duotone
+    secondary: Memory, storage and network
+    tap_action: { action: navigate, navigation_path: /lovelace/system }
+```
+
+| Row option | What it does |
+| --- | --- |
+| `entity` | The row shows its name, its area and its state, a sensor its number on the right. A tap opens its window |
+| `domain: automation` | One row for all automations: how many there are and how many are off. A tap opens the Automations window |
+| `name`, `icon` | Instead of those of the entity |
+| `secondary` | The second line, instead of the area and the state |
+| `tap_action` | Instead of the window, for example `navigate` to a view |
+| `related` | Entities that belong to a motion sensor, such as the switch of the light it turns on. Its window has a switch for each |
+
+The options the pages use on the other cards:
+
+| Card | Option | What it does |
+| --- | --- | --- |
+| `alert` | `variant: compact` | One line, "3 things need you", that opens the Needs you window. Nothing wrong: the card takes no room |
+| `graph` | `variant: tile` | The value, the lowest of last night and the last 24 hours. Opens the Temperature window |
+| `weather` | `variant: tile` | The temperature, one line of forecast and the next 24 hours. Opens the Weather window |
+| `goal` | `variant: home` | The savings goal as a tile, with what is left of today's budget. Opens its window. Needs Fibbers Bridge |
+| `goal` | `name`, `budget`, `amounts` | With `variant: home`: the title, the day budget sensor for "Left today", and `amounts: false` for only the percentage |
+| `goal` | `today_path`, `plan_path` | With `variant: home`: where "Left today" and "Open the plan" lead |
+| `alarm` | `variant: compact` | One row with the time and a switch. Opens the Alarm window |
+| `room` | `scenes` | The scenes in the window of the room. The tile opens that window, its round button switches the lights |
+| `light-group` | `scenes` | The scenes in the window of the room. The card has a slider while a lamp is on and none when all are off, and its name opens that window |
+| `greeting` | `people` | Who is home, next to the title |
+| `section` | `variant: page`, `entity` | The title of a page. With `entity`, a light group, how many of its lamps are on |
+| `select` | `header: false` | Only the chips, for under a section title. With `chips_max`, the last chip opens a window with every option |
+| `presence` | `count: false` | Without "2 home" |
+| `nav` | `more_info: true` | Every card on the page, also Home Assistant's own, opens the Fibbers window of a light, a player, a thermostat, a sensor with a number, a motion sensor and a weather entity |
 
 ## Finance
 
@@ -259,7 +310,8 @@ tabs: [...]
 `auto` follows Home Assistant's light/dark setting. `fibbers-global` applies the palette to all of
 Home Assistant for the browser session; for a permanent version install
 [`themes/fibbers.yaml`](themes/fibbers.yaml) as a Home Assistant theme. Add `more_info: true` to the
-nav to open Fibbers dialogs for `media_player`, `climate`, `light` and numeric `sensor` entities.
+nav to open Fibbers windows for `media_player`, `climate`, `light`, `weather`, numeric `sensor` and motion
+`binary_sensor` entities.
 
 ## Icons
 

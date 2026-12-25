@@ -13,7 +13,7 @@ export default {
 };
 
 /** An action pill row mixing toggle, call-service and navigate chips; "Wekker"
- * shows the blue active tint via `active_when`. */
+ * is marked as on via `active_when`. */
 export const Default = story({
   type: "custom:fibbers-chips",
   chips: [

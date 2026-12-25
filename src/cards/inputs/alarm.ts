@@ -1,18 +1,17 @@
 /* The wake-up alarm as one tile: time, next occurrence, fade start, light + radio
- * summaries, last-run status, and a master on/off toggle. Tapping anywhere but the
- * toggle opens the alarm sheet (fibbers-alarm-sheet) in the shared sheet chrome.
- * Supersedes the scheduler + datetime pair on the Huis tab; reads/writes only the
- * existing input_* helpers. */
+ * summaries, last-run status, and a master on/off toggle. `variant: compact` is one row
+ * with the switch. Tapping anywhere but the switch opens the Alarm window. Reads/writes
+ * only the existing input_* helpers. */
 import { LitElement, html, css, type TemplateResult } from "lit";
 import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { property, state } from "lit/decorators.js";
 
-import { arrow } from "@/foundation/row";
+import { arrow, line, tile } from "@/foundation/row";
+import { missing } from "@/foundation/states";
 import { entityToggles, onOff } from "@/foundation/switch";
 import { type } from "@/foundation/type";
 import { updateWindow } from "@/foundation/window";
-import { openCards } from "@/foundation/window-cards";
 import { inEditor } from "@core/in-editor";
 import { t, langOf } from "@shared/i18n";
 import { twSheet } from "@shared/tw";
@@ -26,17 +25,27 @@ import type {
   LovelaceCardEditor,
 } from "@/types/home-assistant";
 import {
+  alarmTexts,
   assertAlarmConfig,
   type AlarmConfig,
 } from "@cards/inputs/alarm-config";
+import { openAlarm } from "@cards/inputs/alarm-sheet";
 import { hhmm, weekdayShort } from "@shared/time";
 import { dayModeToWeekdays, nextAlarm } from "./next-occurrence";
-import "@cards/inputs/alarm-sheet"; // registers <fibbers-alarm-sheet> for the modal
 import "@shared/icon";
 
 const EDITOR_SCHEMA = [
   { name: "name", selector: { text: {} } },
   { name: "icon", selector: { icon: {} } },
+  {
+    name: "variant",
+    selector: {
+      select: {
+        mode: "dropdown",
+        options: [{ value: "compact", label: "Compact" }],
+      },
+    },
+  },
   {
     name: "time",
     required: true,
@@ -49,6 +58,10 @@ const EDITOR_SCHEMA = [
     name: "",
     title: "Wake light",
     schema: [
+      {
+        name: "light_enable",
+        selector: { entity: { domain: "input_boolean" } },
+      },
       {
         name: "lights",
         selector: { entity: { domain: "light", multiple: true } },
@@ -196,14 +209,7 @@ export class FibbersAlarm extends LitElement implements LovelaceCard {
 
   private _open(): void {
     if (!this.hass || inEditor(this)) return;
-    const cfg = this.config;
-    openCards({
-      heading: cfg.name || t(this.hass, "alarm.title"),
-      // Spread config first so `type` wins — the sheet is its own element.
-      cards: [{ ...cfg, type: "custom:fibbers-alarm-sheet" }],
-      hass: this.hass,
-      entity: cfg.enable || cfg.time,
-    });
+    openAlarm(this.hass, this.config);
   }
 
   // --- derived copy ------------------------------------------------------------
@@ -285,11 +291,38 @@ export class FibbersAlarm extends LitElement implements LovelaceCard {
     return light && this._bit("solar:sunrise-bold-duotone", light);
   }
 
+  // One row: the name with the time, what it does next, and the switch.
+  private _renderCompact(): TemplateResult {
+    const cfg = this.config;
+    const hl = this.hass;
+    const name = cfg.name || t(hl, "alarm.title");
+    const wrong = (["time", "enable"] as const).find(
+      (option) => cfg[option] && !this._st(cfg[option]),
+    );
+    if (wrong) return missing(hl, cfg[wrong]!, wrong, name);
+    const { on, time, second } = alarmTexts(hl, cfg);
+    return tile(
+      line({
+        name: time ? `${name} ${time}` : name,
+        icon: cfg.icon || "solar:alarm-bold-duotone",
+        lit: on && !!time,
+        second,
+        offline: time ? undefined : t(hl, "common.not_available"),
+        onOpen: () => this._open(),
+        arrow: false,
+        control: cfg.enable
+          ? onOff(this._toggles(cfg.enable, name))
+          : undefined,
+      }),
+    );
+  }
+
   /** Draw the tile: header + toggle, big time + day mode, next-occurrence,
-   * light/radio summaries and the status line. Tap-through opens the sheet. */
+   * light/radio summaries and the status line. Tap-through opens the window. */
   render(): TemplateResult {
     const cfg = this.config;
     if (!cfg) return html``;
+    if (cfg.variant === "compact") return this._renderCompact();
     const hl = this.hass;
     const enSt = this._st(cfg.enable);
     const on = enSt ? enSt.state === "on" : true;
@@ -395,12 +428,13 @@ export class FibbersAlarm extends LitElement implements LovelaceCard {
     </div>`;
   }
 
-  /** Masonry hint — a tall tile (time + summaries + status). */
+  /** Masonry hint — a tall tile (time + summaries + status), or one row. */
   getCardSize(): number {
-    return 4;
+    return this.config?.variant === "compact" ? 1 : 4;
   }
 
-  getGridOptions(): { columns: number; rows: string } {
-    return { columns: 6, rows: "auto" };
+  getGridOptions(): { columns: number | string; rows: string } {
+    const compact = this.config?.variant === "compact";
+    return { columns: compact ? "full" : 6, rows: "auto" };
   }
 }

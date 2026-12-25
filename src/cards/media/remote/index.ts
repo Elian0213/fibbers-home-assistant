@@ -58,9 +58,9 @@ import {
   type RemoteConfig,
 } from "./config";
 import type { RemoteHost } from "./host";
-import { renderSwitcher, renderHeader } from "./components/header";
+import { renderSwitcher } from "./components/header";
 import { renderDpad, showsHero } from "./components/dpad";
-import { renderNowPlaying } from "./components/now-playing";
+import { renderStatus } from "./components/now-playing";
 import { renderNav, renderTransport } from "./components/transport";
 import { renderVolRow, renderChannelRow } from "./components/volume";
 import { renderSources, renderControls } from "./components/panel";
@@ -1079,18 +1079,23 @@ export class FibbersRemote
     });
   }
 
-  // One device panel's controls (header · d-pad · nav · transport · volume · channel),
+  // One device panel's controls (state · d-pad · nav · transport · volume · channel),
   // rendered against `host` — the element itself for the current device, or a read-only
   // peek host for the neighbour that slides in during a swipe.
   private _panel(host: RemoteHost): TemplateResult {
     const hl = this.hass;
-    return html`${renderHeader(host, hl)}
-    ${renderNowPlaying(host, hl, showsHero(host))} ${renderDpad(host, hl)}
-    ${renderNav(host, hl)} ${renderTransport(host)} ${renderVolRow(host, hl)}
-    ${renderChannelRow(host)}`;
+    const volume = renderVolRow(host, hl);
+    const channel = renderChannelRow(host);
+    return html`${renderStatus(host, hl, showsHero(host))}
+    ${renderDpad(host, hl)} ${renderNav(host, hl)} ${renderTransport(host)}
+    ${
+      volume || channel
+        ? html`<div class="levels">${volume}${channel}</div>`
+        : nothing
+    }`;
   }
 
-  /** Draw the card: optional switcher, header, d-pad, transport, volume, channel and sources. */
+  /** Draw the card: optional switcher, state, d-pad, transport, volume and channel, then the apps. */
   render(): TemplateResult {
     const cfg = this.config;
     if (!cfg) return html``;
@@ -1125,30 +1130,37 @@ export class FibbersRemote
         : nothing;
 
     return html`<div
-      class="card rounded-[20px] border border-line bg-card p-4"
+      class="card"
       data-input=${this._input || nothing}
       @keydown=${this._onKey}
     >
-      <div
-        class=${cx("layout", two && "two", two && sources && controls && "has-both")}
-      >
-        <div class="body">
-          ${renderSwitcher(this, hl)}
-          <div
-            class="deck"
-            ${ref(this._slide.attach)}
-            @pointerdown=${multi ? this._slide.down : nothing}
-            @pointermove=${multi ? this._slide.move : nothing}
-            @pointerup=${multi ? this._slide.up : nothing}
-            @pointercancel=${multi ? this._slide.cancel : nothing}
-            @lostpointercapture=${multi ? this._slide.lost : nothing}
-          >
-            <div class="track" ${ref(this._slide.attachTrack)}>
-              ${current}${neighbour}
+      <div class=${cx("layout", two && "two")}>
+        <div class="remote">
+          <div class="body">
+            ${renderSwitcher(this, hl)}
+            <div
+              class="deck"
+              ${ref(this._slide.attach)}
+              @pointerdown=${multi ? this._slide.down : nothing}
+              @pointermove=${multi ? this._slide.move : nothing}
+              @pointerup=${multi ? this._slide.up : nothing}
+              @pointercancel=${multi ? this._slide.cancel : nothing}
+              @lostpointercapture=${multi ? this._slide.lost : nothing}
+            >
+              <div class="track" ${ref(this._slide.attachTrack)}>
+                ${current}${neighbour}
+              </div>
             </div>
           </div>
         </div>
-        ${two ? html`<div class="panel">${sources}${controls}</div>` : ""}
+        ${
+          two
+            ? html`<div class="panel">
+                ${sources}
+                ${controls ? html`<div class="remote">${controls}</div>` : ""}
+              </div>`
+            : ""
+        }
       </div>
       <span class="sr" role="status" aria-live="polite" aria-atomic="true"
         >${this._announce}</span

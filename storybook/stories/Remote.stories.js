@@ -1,5 +1,15 @@
+import { expect } from "storybook/test";
+
 import { story } from "../src/story.js";
 import { makeHass } from "../src/hass.js";
+import { deepAll, deepText, fits } from "../src/shows.js";
+import {
+  APPLE_TV,
+  REMOTE,
+  SPEAKER,
+  TELEVISION,
+  tvHass,
+} from "../src/home/tv.js";
 
 export default {
   title: "Cards/Devices & Media/Remote",
@@ -12,6 +22,151 @@ export default {
     },
   },
 };
+
+const one = (device) => ({ type: "custom:fibbers-remote", ...device });
+const gone = { state: "unavailable", attributes: {} };
+
+/** The TV page on a phone: three devices in the row, the television on. The wheel, Back
+ * and Home, the volume as the big slider with mute beside it, and the channel bar. */
+export const Television = story(REMOTE, {
+  hass: tvHass(),
+  width: 374,
+  play: fits(
+    "Television is on",
+    "Channel 1",
+    "OK",
+    "Back",
+    "Home",
+    "Volume 47%",
+    "Channel",
+  ),
+});
+
+/** The same on the narrowest phone, 320 px wide. */
+export const TelevisionNarrow = story(REMOTE, {
+  hass: tvHass(),
+  width: 304,
+  play: fits("Television", "Apple TV", "Speaker", "Volume 47%"),
+});
+
+/** In one column of a desktop, 500 px wide. */
+export const TelevisionColumn = story(REMOTE, {
+  hass: tvHass(),
+  width: 500,
+  play: fits("Television is on", "Volume 47%"),
+});
+
+/** The sources of the player as "Apps on Apple TV", three in a row under the remote. */
+export const Apps = story(one(APPLE_TV), {
+  hass: tvHass(),
+  width: 374,
+  play: fits(
+    "Apple TV is on",
+    "A film",
+    "Paused",
+    "Apps on Apple TV",
+    "Films",
+    "Sport",
+  ),
+});
+
+/** More apps than the favourites: "All 6" shows the rest. */
+export const AppsFavourites = story(
+  one({ ...APPLE_TV, favourites: ["Films", "Series"] }),
+  { hass: tvHass(), width: 374, play: fits("Films", "Series", "All 6") },
+);
+
+/** A speaker has no keys: what plays, and its volume. */
+export const Speaker = story(one(SPEAKER), {
+  hass: tvHass(),
+  width: 374,
+  play: fits("Speaker is on", "Playing", "Radio One", "Volume 25%"),
+});
+
+const LONG_TITLE =
+  "The lighthouse keeper who counted every wave between the harbour and the far islands, part twelve of twenty-four";
+const longTitle = (id, state, attributes) => ({
+  [id]: {
+    state,
+    attributes: { ...attributes, media_title: LONG_TITLE },
+  },
+});
+// Two lines at most, and the name of the button has what it shows.
+const twoLines = (selector) => async (ctx) => {
+  await fits("The lighthouse keeper")(ctx);
+  const [title] = deepAll(ctx.canvasElement, selector);
+  const lines =
+    title.getBoundingClientRect().height /
+    parseFloat(getComputedStyle(title).lineHeight);
+  await expect(Math.round(lines)).toBe(2);
+  deepAll(ctx.canvasElement, "button.st").forEach((b) => {
+    const name = b.getAttribute("aria-label");
+    deepAll(b, ".st-txt > *:not([aria-hidden])").forEach((part) =>
+      expect(name).toContain(deepText(part).replace(/\s+/g, " ").trim()),
+    );
+  });
+};
+
+/** A very long title under the name: two lines, then an ellipsis. */
+export const LongTitle = story(one(TELEVISION), {
+  hass: tvHass(
+    longTitle("media_player.television", "paused", {
+      friendly_name: "Television",
+      media_series_title: "The lighthouse keeper",
+      media_season: 2,
+      media_episode: 12,
+      media_duration: 3000,
+      media_position: 600,
+      volume_level: 0.47,
+      supported_features: 4 + 8 + 128 + 256,
+    }),
+  ),
+  width: 304,
+  play: twoLines(".st-title"),
+});
+
+/** The same under the cover of a speaker. */
+export const LongTitleSpeaker = story(one(SPEAKER), {
+  hass: tvHass(
+    longTitle("media_player.living_room", "playing", {
+      friendly_name: "Living room",
+      media_artist: "Live radio",
+      volume_level: 0.25,
+      supported_features: 4,
+    }),
+  ),
+  width: 304,
+  play: twoLines(".htitle"),
+});
+
+/** Off: the power button is no longer red, and the volume says "Off". */
+export const TelevisionOff = story(one(TELEVISION), {
+  hass: tvHass({
+    "remote.television": { state: "off", attributes: {} },
+    "media_player.television": {
+      state: "off",
+      attributes: { volume_level: 0.47, supported_features: 4 + 8 + 128 + 256 },
+    },
+  }),
+  width: 374,
+  play: fits("Television is off", "Off"),
+});
+
+/** Offline: the word in amber under the name. */
+export const TelevisionOffline = story(one(TELEVISION), {
+  hass: tvHass({
+    "remote.television": gone,
+    "media_player.television": gone,
+  }),
+  width: 374,
+  play: fits("Television", "Offline"),
+});
+
+/** A remote that isn't in Home Assistant reads as offline. */
+export const WrongId = story(
+  one({ name: "Beamer", device: "philips", entity: "remote.beamer" }),
+  { hass: tvHass(), width: 374, play: fits("Beamer", "Offline") },
+);
 
 /** Apple TV: the **touchpad** (the default d-pad for Apple TV) — drag to move focus,
  * tap to select, hold for the context menu; while playing, a horizontal drag pauses

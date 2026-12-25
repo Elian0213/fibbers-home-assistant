@@ -1,38 +1,27 @@
-/* Opens a Fibbers modal instead of Home Assistant's more-info dialog for the domains it
- * has a view for. A capture-phase `hass-more-info` listener on window is there before
- * Home Assistant's own. The nav turns it on with `more_info: true`, so it never runs on
- * another dashboard. */
+/* Opens a Fibbers window instead of Home Assistant's more-info dialog for the entities it
+ * has one for. A capture-phase `hass-more-info` listener on window is there before Home
+ * Assistant's own. The nav turns it on with `more_info: true`, so it never runs on another
+ * dashboard. What it doesn't know falls through to Home Assistant's own dialog. */
 import { closeWindow, windowEntity } from "@/foundation/window";
 import { openCards } from "@/foundation/window-cards";
+import { openRoom } from "@cards/lights/room-window";
+import { openMotion } from "@cards/sensors/motion-window";
+import { openTemperature } from "@cards/sensors/temperature-window";
+import { openWeather } from "@cards/sensors/weather-window";
 import { nav } from "@core/nav-stack";
 import type { HomeAssistant } from "@/types/home-assistant";
 
-/** A child card config the modal renders for an entity. */
-interface CardConfig {
-  type: string;
-  entity: string;
-  [key: string]: unknown;
+/** The `hass-more-info` event detail HA dispatches, plus what Fibbers cards add. */
+interface MoreInfoDetail {
+  entityId?: string;
+  /** The lamps of a room, to switch between in the window of one of them. */
+  siblings?: string[];
+  groupName?: string;
+  /** What belongs to a motion sensor, e.g. the light it turns on. */
+  related?: string[];
+  /** A name for the title, when the card has one. */
+  name?: string;
 }
-
-// entity domain → the child card configs the modal renders. Each is an existing
-// Fibbers card, so they stay live once the modal pumps hass into them.
-const DOMAIN_CARDS: Record<string, (id: string) => CardConfig[]> = {
-  media_player: (id) => [{ type: "custom:fibbers-media", entity: id }],
-  climate: (id) => [{ type: "custom:fibbers-climate", entity: id }],
-  light: (id) => [{ type: "custom:fibbers-light-detail", entity: id }],
-};
-
-// A numeric sensor → current value + a 24h history graph with min/max/change.
-const sensorCards = (id: string): CardConfig[] => [
-  { type: "custom:fibbers-stat", entity: id },
-  {
-    type: "custom:fibbers-graph",
-    entity: id,
-    hours: 24,
-    show_stats: true,
-    height: 120,
-  },
-];
 
 /** <home-assistant> exposes the live hass object as an instance property. */
 type HomeAssistantEl = Element & { hass?: HomeAssistant };
@@ -43,89 +32,99 @@ const currentHass = (): HomeAssistant | null => {
   return (el && el.hass) || null;
 };
 
-// Decide the modal content for an entity, or null to let HA handle it.
-function cardsFor(hass: HomeAssistant, id: string): CardConfig[] | null {
-  const domain = id.split(".")[0];
-  if (DOMAIN_CARDS[domain]) return DOMAIN_CARDS[domain](id);
-  if (domain === "sensor") {
-    const st = hass.states[id];
-    if (st && Number.isFinite(Number(st.state))) return sensorCards(id);
-  }
-  return null;
-}
+const MOTION = ["motion", "occupancy", "presence"];
 
-/** The `hass-more-info` event detail HA dispatches (plus Fibbers' room-group extras). */
-interface MoreInfoDetail {
-  entityId?: string;
-  siblings?: string[];
-  groupName?: string;
+const card = (type: string, entity: string, more = {}) => ({
+  type: `custom:fibbers-${type}`,
+  entity,
+  ...more,
+});
+
+/** Opens the window of an entity; false when Home Assistant's own dialog has to. */
+function open(
+  hass: HomeAssistant,
+  id: string,
+  { siblings, groupName, related, name }: MoreInfoDetail,
+): boolean {
+  const st = hass.states[id];
+  const [domain] = id.split(".");
+  const heading = st.attributes.friendly_name || id;
+  const cards = (list: unknown[], title = heading, wide = false): boolean => {
+    openCards({ heading: title, cards: list, hass, entity: id, wide });
+    return true;
+  };
+  switch (domain) {
+    case "sensor":
+      if (!Number.isFinite(Number(st.state))) return false;
+      openTemperature(hass, id, name);
+      return true;
+    case "binary_sensor":
+      if (!MOTION.includes(st.attributes.device_class ?? "")) return false;
+      openMotion(hass, id, related);
+      return true;
+    case "weather":
+      openWeather(hass, id);
+      return true;
+    case "media_player":
+      return cards([card("media", id)]);
+    case "climate":
+      return cards([card("climate", id)]);
+    case "light": {
+      const lamps = (siblings ?? []).filter((s) => hass.states[s]);
+      if (lamps.length > 1)
+        return cards(
+          [
+            card("light-detail", id, {
+              siblings: lamps,
+              groupName,
+              in_window: true,
+            }),
+          ],
+          groupName || heading,
+          true,
+        );
+      // A group of lamps is a room; one lamp has the color wheel.
+      if (Array.isArray(st.attributes.entity_id)) {
+        openRoom(hass, { name: heading, entity: id });
+        return true;
+      }
+      return cards([card("light-detail", id)]);
+    }
+    default:
+      return false;
+  }
 }
 
 function handle(e: Event): void {
   const detail: MoreInfoDetail =
     (e as CustomEvent<MoreInfoDetail>).detail || {};
   const id = detail.entityId;
-  if (!id) return;
   const hass = currentHass();
-  if (!hass || !hass.states[id]) return; // unknown entity → HA's dialog
-  const cards = cardsFor(hass, id);
-  if (!cards) return; // unsupported domain → fall through to HA (themed)
-  // A card inside the modal (e.g. the stat tile) re-fires more-info for the same
-  // entity — swallow it so the modal doesn't close-and-reopen (flash + scroll jump).
+  if (!id || !hass?.states[id]) return;
+  // A card inside the window asks for the same entity again: it's open already.
   if (windowEntity() === id) {
     e.stopImmediatePropagation();
     return;
   }
-  // Ours — stop the event before <home-assistant> sees it, open the Fibbers modal.
-  e.stopImmediatePropagation();
-  const st = hass.states[id];
-  const a = (st && st.attributes) || {};
-  // A room/group can pass its sibling lights; hand them to the light-detail card so
-  // it renders an in-modal lamp switcher, and title the modal with the room name.
-  const siblings = Array.isArray(detail.siblings)
-    ? detail.siblings.filter((s) => hass.states[s])
-    : null;
-  const grouped =
-    siblings && siblings.length > 1 && id.split(".")[0] === "light";
-  if (grouped)
-    cards[0] = {
-      ...cards[0],
-      siblings,
-      groupName: detail.groupName,
-      in_window: true,
-    };
-  openCards({
-    heading: (grouped && detail.groupName) || a.friendly_name || id,
-    cards,
-    hass,
-    entity: id,
-    wide: !!grouped, // the room picker gets the wider two-column desktop dialog
-  });
+  if (open(hass, id, detail)) e.stopImmediatePropagation();
 }
 
-const state: { on: boolean; fn: ((e: Event) => void) | null } = {
-  on: false,
-  fn: null,
-};
+let on = false;
 
 /**
- * Start intercepting more-info for supported domains. Idempotent; called from the
- * bar singleton's attach() when the nav has `more_info: true`.
+ * Start opening Fibbers windows for more-info. Called when the nav has `more_info: true`;
+ * calling it again does nothing.
  */
 export function enableMoreInfo(): void {
-  if (state.on) return;
-  state.on = true;
-  state.fn = handle;
-  window.addEventListener("hass-more-info", state.fn, true); // capture phase
+  if (on) return;
+  on = true;
+  window.addEventListener("hass-more-info", handle, true);
 }
 
-/**
- * Stop intercepting and close any open window. Called from detach() / when `more_info` is off.
- */
+/** Stop, and close any open window. Called when the nav goes or `more_info` is off. */
 export function disableMoreInfo(): void {
-  if (!state.on) return;
-  state.on = false;
-  if (state.fn) window.removeEventListener("hass-more-info", state.fn, true);
-  state.fn = null;
+  if (!on) return;
+  on = false;
+  window.removeEventListener("hass-more-info", handle, true);
   closeWindow();
 }
