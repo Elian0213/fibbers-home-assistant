@@ -309,7 +309,7 @@ export class FibbersAlarm extends LitElement implements LovelaceCard {
 
     return html`<div
       class="${cx(
-        "relative rounded-[20px] border px-4 pb-4 pt-2",
+        "relative rounded-[20px] border px-4 pb-4 pt-2 @max-[240px]:px-3",
         on && !noLight ? "fib-lit" : "border-line bg-card",
       )}"
     >
@@ -322,7 +322,7 @@ export class FibbersAlarm extends LitElement implements LovelaceCard {
 
       <div class="${type.small} pointer-events-none relative grid gap-2">
         <!-- header: icon · title · master toggle -->
-        <div class="flex min-h-[48px] items-center gap-2.5">
+        <div class="flex min-h-[48px] items-center gap-2.5 @max-[240px]:gap-1">
           <!-- Half a column has no room for the icon beside the name. -->
           <span
             class="flex flex-none @max-[240px]:hidden ${on ? "text-accent" : "text-ink2"}"
