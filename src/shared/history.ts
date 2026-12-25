@@ -325,11 +325,3 @@ export function reading(
   if (unit.startsWith("°")) return `${n}°`;
   return unit && unit !== "%" ? `${n} ${unit}` : n + unit;
 }
-
-/** The time of day as 22:00, in every language. */
-export const clock = (time: number, lang: string): string =>
-  new Date(time).toLocaleTimeString(lang || "en", {
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-  });

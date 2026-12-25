@@ -82,6 +82,13 @@ export const Tile = story(TILE, {
   play: fits("Outside", "8°", "Rain until 22:00", "now", "tomorrow 11°"),
 });
 
+/** A 12-hour clock in the profile: "10:00 PM", without a zero in front, and it still fits. */
+export const TileTwelveHours = story(TILE, {
+  hass: { ...weatherHass(), locale: { time_format: "12" } },
+  width: 171,
+  play: fits("Outside", "8°", "Rain until 10:00 PM", "tomorrow 11°"),
+});
+
 /** The same tile in a whole column. */
 export const TileWide = story(TILE, {
   hass: weatherHass(),

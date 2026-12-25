@@ -119,6 +119,31 @@ export const Once = opened(
   },
 );
 
+/** A 12-hour clock in the profile: midnight is "12:00 AM", and no time has a zero in front. */
+export const OnceTwelveHours = opened(
+  {
+    clock: "12",
+    answer: {
+      [HISTORY]: (msg) => {
+        const start = Date.parse(msg.start_time) / 1000;
+        return {
+          [MOTION]: [
+            { s: "off", lu: start },
+            { s: "on", lu: start + 1 },
+            { s: "off", lu: start + 2 },
+          ],
+        };
+      },
+    },
+  },
+  async () => {
+    await says("1 time", "12:00 AM");
+    expect(dialogText()).not.toMatch(/\b0\d:\d\d/);
+    expect(dialogText()).not.toContain("1 times");
+    expect(inDialog("ul li")).toHaveLength(1);
+  },
+);
+
 /** Nothing seen today: the words, and the switch is still there. */
 export const NoMotion = opened(
   { answer: { [HISTORY]: () => ({}) } },

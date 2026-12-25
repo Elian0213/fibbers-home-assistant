@@ -9,9 +9,9 @@ import { empty, failed, loading, missing } from "@/foundation/states";
 import { entityToggles, onOff } from "@/foundation/switch";
 import { type } from "@/foundation/type";
 import { openBody, WindowBody } from "@/foundation/window-body";
-import { clock, fetchRows, onTimes, perHour } from "@shared/history";
-import { langOf, t } from "@shared/i18n";
-import { agoText } from "@shared/time";
+import { fetchRows, onTimes, perHour } from "@shared/history";
+import { t } from "@shared/i18n";
+import { agoText, timeOfDay } from "@shared/time";
 import { fmtState, isUnavail } from "@shared/util";
 import type { HomeAssistant } from "@/types/home-assistant";
 
@@ -80,7 +80,6 @@ export class FibbersMotionWindow extends WindowBody<Config> {
       count: this._times.length,
       n: this._times.length,
     });
-    const lang = langOf(hass);
     return html`<section>
       <div class="flex items-baseline justify-between gap-3">
         <h3 class="${type.name} m-0 text-ink">${t(hass, "motion.today")}</h3>
@@ -109,7 +108,7 @@ export class FibbersMotionWindow extends WindowBody<Config> {
               html`<span
                 class="absolute top-0"
                 style="left:${(hour / hours) * 100}%"
-                >${clock(this._from + hour * HOUR, lang)}</span
+                >${timeOfDay(hass, this._from + hour * HOUR)}</span
               >`,
           )}
         <span class="absolute right-0 top-0"
@@ -121,7 +120,6 @@ export class FibbersMotionWindow extends WindowBody<Config> {
 
   private _last(): TemplateResult {
     const { hass } = this;
-    const lang = langOf(hass);
     return html`<section>
       <h3 class="${type.name} m-0 pb-2 text-ink">
         ${t(hass, "motion.last_times")}
@@ -132,7 +130,7 @@ export class FibbersMotionWindow extends WindowBody<Config> {
           .reverse()
           .map((time) =>
             row({
-              name: clock(time, lang),
+              name: timeOfDay(hass, time),
               second: agoText(time, hass, Math.max(time, this._at)),
             }),
           )}

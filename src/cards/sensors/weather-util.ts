@@ -2,7 +2,7 @@
  * small formatters. */
 import type { ReactiveController, ReactiveControllerHost } from "lit";
 
-import { langOf, t } from "@shared/i18n";
+import { t } from "@shared/i18n";
 import { weekdayShort } from "@shared/time";
 import type { HassEntity, HomeAssistant } from "@/types/home-assistant";
 
@@ -187,20 +187,6 @@ export const conditionText = (hl: unknown, condition: string | undefined) =>
   COND_ICON[condition as string]
     ? t(hl, `weather.conditions.${condition}`)
     : (condition ?? "");
-
-/** The time of day at `iso`, on the clock the user chose in Home Assistant; "" on a bad date. */
-export const hourAt = (hl: unknown, iso: string): string => {
-  const date = new Date(Date.parse(iso));
-  if (Number.isNaN(date.getTime())) return "";
-  const clock = (hl as HomeAssistant | undefined)?.locale?.time_format as
-    string | undefined;
-  return date.toLocaleTimeString(langOf(hl), {
-    hour: "2-digit",
-    minute: "2-digit",
-    ...(clock === "24" ? { hourCycle: "h23" } : {}),
-    ...(clock === "12" ? { hourCycle: "h12" } : {}),
-  });
-};
 
 /** Localised weekday in full; "" on a bad date. */
 export const dayLong = (iso: string, lang: string): string => {

@@ -10,7 +10,6 @@ import { empty, failed, loading } from "@/foundation/states";
 import { type } from "@/foundation/type";
 import { openBody, WindowBody } from "@/foundation/window-body";
 import {
-  clock,
   fetchRows,
   reading,
   timed,
@@ -18,7 +17,7 @@ import {
   type Point,
 } from "@shared/history";
 import { langOf, t } from "@shared/i18n";
-import { agoText, weekdayShort } from "@shared/time";
+import { agoText, timeOfDay, weekdayShort } from "@shared/time";
 import { fmtState, isUnavail } from "@shared/util";
 import type { HomeAssistant } from "@/types/home-assistant";
 
@@ -186,7 +185,7 @@ export class FibbersTemperatureWindow extends WindowBody<Config> {
     const from = this._at - RANGES[this._range];
     const said = (time: number): string => {
       if (this._range === "h24")
-        return clock(Math.round(time / HOUR) * HOUR, lang);
+        return timeOfDay(this.hass, Math.round(time / HOUR) * HOUR);
       if (this._range === "d7") return weekdayShort(new Date(time), lang);
       return new Date(time).toLocaleDateString(lang, {
         day: "numeric",

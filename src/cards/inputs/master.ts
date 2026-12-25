@@ -8,7 +8,8 @@ import { property, state } from "lit/decorators.js";
 import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { type } from "@/foundation/type";
-import { t, langOf } from "@shared/i18n";
+import { t } from "@shared/i18n";
+import { timeOfDay } from "@shared/time";
 import { twSheet } from "@shared/tw";
 import { ThemeController } from "@shared/theme-host";
 import { isUnavail, pickEntity } from "@shared/util";
@@ -409,10 +410,7 @@ export class FibbersMaster extends LitElement implements LovelaceCard {
   }
 
   private _setReceipt(sceneId: string, secs: number): void {
-    const time = new Date().toLocaleTimeString(langOf(this.hass), {
-      hour: "2-digit",
-      minute: "2-digit",
-    });
+    const time = timeOfDay(this.hass, new Date());
     this._receipt = { time, sceneId };
     clearTimeout(this._undoTimer);
     this._undoTimer = setTimeout(() => this._clearReceipt(), secs * 1000);

@@ -180,12 +180,19 @@ const formatEntityState = (st) => {
  * out; `answer` replaces what a question gets. A toggle changes the state and `onChange` hears
  * of the new Home Assistant, as a page would.
  */
-export function tilesHass({ change = {}, answer = {}, onChange } = {}) {
+export function tilesHass({
+  change = {},
+  answer = {},
+  onChange,
+  clock = "24",
+} = {}) {
   const all = structuredClone({ ...states, ...change });
   Object.keys(all).forEach((id) => all[id] ?? delete all[id]);
   const asked = { ...answers, ...answer };
   const hass = {
     ...HASS,
+    // The clock of the profile in Home Assistant.
+    locale: { time_format: clock },
     states: all,
     entities,
     devices,

@@ -10,8 +10,8 @@ import { entityToggles, onOff } from "@/foundation/switch";
 import { type } from "@/foundation/type";
 import { openBody, WindowBody } from "@/foundation/window-body";
 import { langOf, t } from "@shared/i18n";
+import { timeOfDay } from "@shared/time";
 import type { HassEntity, HomeAssistant } from "@/types/home-assistant";
-import { hourAt } from "./weather-util";
 
 const STEP = 25;
 
@@ -42,7 +42,7 @@ function when(hl: unknown, then: Date): string {
   const relative = new Intl.RelativeTimeFormat(lang, { numeric: "auto" });
   if (minutes >= 0 && minutes < 60) return relative.format(-minutes, "minute");
   if (then.toDateString() === now.toDateString())
-    return `${relative.format(0, "day")} ${hourAt(hl, then.toISOString())}`;
+    return `${relative.format(0, "day")} ${timeOfDay(hl, then)}`;
   return then.toLocaleDateString(lang, {
     day: "numeric",
     month: "long",
