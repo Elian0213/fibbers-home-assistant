@@ -1,4 +1,4 @@
-import { a11yTodo, story } from "../src/story.js";
+import { story } from "../src/story.js";
 
 export default {
   title: "Cards/Inputs & Controls/Number",
@@ -69,5 +69,3 @@ export const NativeNumber = story({
   name: "Printer flow",
   icon: "solar:printer-bold-duotone",
 });
-
-a11yTodo(Unavailable);

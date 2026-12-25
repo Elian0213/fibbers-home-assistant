@@ -1,7 +1,7 @@
 import { expect, waitFor } from "storybook/test";
 
 import { closeDialog, deepAll, deepText } from "../src/shows.js";
-import { a11yTodo, inEnglish, story, renderCard } from "../src/story.js";
+import { inEnglish, story, renderCard } from "../src/story.js";
 
 export default {
   title: "Cards/Shell & Navigation/Sheet",
@@ -155,5 +155,3 @@ export const ByAddress = {
     await closed(page);
   }),
 };
-
-a11yTodo(Open);

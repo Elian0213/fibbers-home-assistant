@@ -91,6 +91,13 @@ export class SlideBar implements ReactiveController {
     this._host.requestUpdate();
   };
 
+  /** Straight to this value, e.g. by a button next to it. */
+  set(value: number): void {
+    this._live.drop();
+    this._commit(value);
+    this._host.requestUpdate();
+  }
+
   /** From here on it's about another lamp: send what was on its way, show what is there. */
   settle(): void {
     this._live.flush();

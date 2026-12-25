@@ -4,6 +4,7 @@
     "more_info": "meer info",
     "show_all": "Alle {n}",
     "not_available": "Niet beschikbaar",
+    "offline": "Offline",
     "minutes_ago": "{n} min geleden",
     "hours_ago": "{n} uur geleden",
     "days_ago": "{count} dagen geleden",
@@ -20,7 +21,6 @@
     "brightness": "Gemiddelde helderheid"
   },
   "light_row": {
-    "offline": "Offline",
     "on": "Aan",
     "off": "Uit",
     "color": "Kleur",
@@ -153,7 +153,6 @@
     "undo": "Ongedaan maken"
   },
   "number": {
-    "unavailable": "Onbereikbaar",
     "more": "meer",
     "less": "minder"
   },

@@ -182,7 +182,7 @@ export class FibbersLightRow extends LitElement implements LovelaceCard {
         second: on
           ? (dimmable && this._warmth()) || t(hl, "light_row.on")
           : t(hl, "light_row.off"),
-        offline: offline ? t(hl, "light_row.offline") : undefined,
+        offline: offline ? t(hl, "common.offline") : undefined,
         control: dimmable ? undefined : onOff(this._toggles(cfg.entity, name)),
         onOpen: () => this._moreInfo(),
       })}

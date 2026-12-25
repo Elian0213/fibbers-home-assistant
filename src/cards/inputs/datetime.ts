@@ -5,12 +5,14 @@ import { property, state } from "lit/decorators.js";
 
 import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
-import { cardShell, unavailNotice } from "@shared/shells";
+import { arrow, line, tile } from "@/foundation/row";
+import { type } from "@/foundation/type";
+import { t } from "@shared/i18n";
 import { twSheet } from "@shared/tw";
 import { ThemeController } from "@shared/theme-host";
 import { hhmm } from "@shared/time";
 import { moreInfo, fmtState, pickEntity } from "@shared/util";
-import { cx, sectionLabelCls } from "@shared/variants";
+import { cx } from "@shared/variants";
 import type {
   HomeAssistant,
   HassEntity,
@@ -100,36 +102,42 @@ export class FibbersDateTime extends LitElement implements LovelaceCard {
   render(): TemplateResult {
     const cfg = this.config;
     if (!cfg) return html``;
-    const hl = this.hass;
     const st = this._st();
-    if (!st) return unavailNotice(hl);
-    const name = cfg.name || st.attributes.friendly_name || cfg.entity;
-    const icon =
-      cfg.icon || st.attributes.icon || "solar:clock-circle-bold-duotone";
+    const name = cfg.name || st?.attributes.friendly_name || cfg.entity;
+    if (!st)
+      return tile(
+        line({ name, offline: t(this.hass, "common.not_available") }),
+      );
     const timeOnly = st.attributes.has_time && !st.attributes.has_date;
-    const val = this._display(st);
-
-    return cardShell(
-      html`<div class="mb-1.5 flex items-center gap-2">
-          <fib-icon
-            class="h-4 w-4 [--mdc-icon-size:16px] text-accent"
-            icon=${icon}
-          ></fib-icon>
-          <span class="${sectionLabelCls()}">${name}</span>
-        </div>
-        <button
-          type="button"
-          class="text-left"
-          @click=${() => moreInfo(this, cfg.entity)}
-        >
+    return tile(
+      html`<button
+        type="button"
+        class="flex w-full cursor-pointer items-center gap-3 rounded-[10px] py-2 text-left"
+        @click=${() => moreInfo(this, cfg.entity)}
+      >
+        <span
+          class="flex h-[44px] w-[44px] flex-none items-center justify-center rounded-[14px] bg-accentbg text-accent"
+          ><fib-icon
+            class="h-[24px] w-[24px] [--mdc-icon-size:24px]"
+            icon=${
+              cfg.icon ||
+              st.attributes.icon ||
+              "solar:clock-circle-bold-duotone"
+            }
+          ></fib-icon
+        ></span>
+        <span class="min-w-0 flex-1 [overflow-wrap:anywhere]">
+          <span class="${type.small} block text-ink2">${name}</span>
           <span
             class="${cx(
-              "font-semibold leading-none text-ink",
-              timeOnly ? "text-[30px]" : "text-[20px]",
+              "block text-ink",
+              timeOnly ? type.figure : type.heading,
             )}"
-            >${val}</span
+            >${this._display(st)}</span
           >
-        </button>`,
+        </span>
+        ${arrow}
+      </button>`,
     );
   }
 

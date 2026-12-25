@@ -57,7 +57,7 @@ const lead = ({ name, icon, letter, lit, onIcon }: RowOptions): unknown => {
 };
 
 // The arrow of the icon set is a filled wedge, too faint at this size.
-const arrow = html`<svg
+export const arrow = html`<svg
   class="h-[18px] w-[18px] flex-none text-ink2"
   viewBox="0 0 24 24"
   fill="none"
@@ -69,6 +69,13 @@ const arrow = html`<svg
 >
   <path d="m9 5 7 7-7 7" />
 </svg>`;
+
+/** The arrow up or down, e.g. of a list that folds out. */
+export const arrowTo = (way: "up" | "down"): TemplateResult =>
+  html`<span
+    class="flex flex-none transition-transform ${way === "up" ? "-rotate-90" : "rotate-90"}"
+    >${arrow}</span
+  >`;
 
 /**
  * A row, at least 68 px high. Names wrap, they are never cut off. With `onOpen` and a `control` the
@@ -125,12 +132,23 @@ export function line(options: RowOptions): TemplateResult {
   </div>`;
 }
 
+/** The surface of a tile, with rows or anything else in it. */
+export const tile = (
+  content: unknown,
+  { cls = "", list = false }: { cls?: string; list?: boolean } = {},
+): TemplateResult => {
+  const look = cx("rounded-[20px] border border-line bg-card px-4 py-1", cls);
+  return list
+    ? html`<ul class=${look}>
+        ${content}
+      </ul>`
+    : html`<div class=${look}>${content}</div>`;
+};
+
 /** The same in a list, with a line above it. */
 export const row = (options: RowOptions): TemplateResult =>
   html`<li class="border-t border-line first:border-t-0">${line(options)}</li>`;
 
 /** Rows in one card. */
 export const rows = (found: RowOptions[]): TemplateResult =>
-  html`<ul class="rounded-[20px] border border-line bg-card px-4 py-1">
-    ${found.map(row)}
-  </ul>`;
+  tile(found.map(row), { list: true });

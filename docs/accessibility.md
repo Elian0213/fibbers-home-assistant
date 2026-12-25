@@ -95,9 +95,8 @@ and gives the focus back, and the bar at the bottom covers no row. The menu bar 
 checked at 360 px: every name on one line, and room between the last card and the bar.
 
 Some stories outside finance are marked `a11yTodo`: axe reports them without failing.
-They have faded text for something unavailable (alarm, climate, collapse, light row,
-number, sheet), a switch lower than 24 px (alarm, light detail, light group, gallery)
-or small grey text (light group, editors).
+They have faded text for something unavailable (climate, collapse) or small grey text
+(gallery, editors).
 
 ## Known limitations
 

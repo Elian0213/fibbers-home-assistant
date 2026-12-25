@@ -3,31 +3,22 @@
  * inline ± time stepper, day chips, and a "Wekradio" block (on/off, station list,
  * volume). Not a picker card — defined here and imported for its side-effect from
  * index.ts. */
-import { LitElement, html, css, type TemplateResult } from "lit";
+import { LitElement, html, css, nothing, type TemplateResult } from "lit";
 import { property, state } from "lit/decorators.js";
 
 import { registerElement } from "@core/register";
+import { chip, chipRow } from "@/foundation/chip";
+import { arrow, arrowTo } from "@/foundation/row";
+import { type Range, SlideBar, slider } from "@/foundation/slider";
+import { entityToggles, onOff } from "@/foundation/switch";
+import { type } from "@/foundation/type";
 import { closeWindow } from "@/foundation/window";
 import { t } from "@shared/i18n";
 import { twSheet } from "@shared/tw";
 import { ThemeController } from "@shared/theme-host";
-import {
-  pillSwitch,
-  sliderTrack,
-  setupSlider,
-  activateOnKey,
-  type SliderController,
-} from "@shared/ui";
-import {
-  isUnavail,
-  pctFromX,
-  snapToStep,
-  clamp,
-  navigate,
-  debounce,
-  type Debounced,
-} from "@shared/util";
-import { cx, pressable, sectionLabelCls } from "@shared/variants";
+import { activateOnKey } from "@shared/ui";
+import { isUnavail, navigate, debounce, type Debounced } from "@shared/util";
+import { cx, pressable } from "@shared/variants";
 import type {
   HomeAssistant,
   HassEntity,
@@ -57,7 +48,16 @@ export class FibbersAlarmSheet extends LitElement implements LovelaceCard {
   // entity reports the committed value (or by a safety timer).
   @state() private _pendingTime: string | null = null;
 
-  private _slider?: SliderController; // volume
+  private _toggles = entityToggles(this);
+
+  private _volume = new SlideBar(this, {
+    range: () => this._volBounds(),
+    current: () => {
+      const n = Number(this._st(this.config.volume)?.state);
+      return Number.isFinite(n) ? n : this._volBounds().min;
+    },
+    commit: (v) => this._writeVolume(v),
+  });
 
   private _commitTime!: Debounced<[string]>;
 
@@ -79,25 +79,10 @@ export class FibbersAlarmSheet extends LitElement implements LovelaceCard {
     `,
   ];
 
-  /** Validate + wire the volume slider once. */
   setConfig(config: AlarmConfig): void {
     assertAlarmConfig(config, "fibbers-alarm-sheet");
     this.config = config;
     this._commitTime = debounce((v: string) => this._writeTime(v), 500);
-    if (!this._slider && config.volume)
-      this._slider = setupSlider({
-        host: this,
-        guard: () => this._volDisabled(),
-        read: (e) => this._volFromX(e.clientX, e.currentTarget as Element),
-        base: () => this._volValue(),
-        clampValue: (v) => {
-          const b = this._volBounds();
-          return snapToStep(v, b.min, b.max, b.step);
-        },
-        commit: (v) => this._writeVolume(v),
-        hold: { tolerance: 0.5, timeout: 5000 },
-      });
-    else if (this._slider) this._slider.hold.clear();
   }
 
   /** Tear down the repeat/commit/hold timers so a torn-down sheet can't fire late. */
@@ -106,7 +91,6 @@ export class FibbersAlarmSheet extends LitElement implements LovelaceCard {
     this._stopRepeat();
     if (this._commitTime) this._commitTime.cancel();
     if (this._pendingClear) clearTimeout(this._pendingClear);
-    if (this._slider) this._slider.dispose();
   }
 
   // --- entity helpers ----------------------------------------------------------
@@ -129,10 +113,6 @@ export class FibbersAlarmSheet extends LitElement implements LovelaceCard {
       Promise.resolve(this.hass.callService(domain, service, data)).catch(
         () => {},
       );
-  }
-
-  private _toggle(id: string | undefined): void {
-    if (id) this._svc("homeassistant", "toggle", { entity_id: id });
   }
 
   // --- time stepper ------------------------------------------------------------
@@ -197,7 +177,7 @@ export class FibbersAlarmSheet extends LitElement implements LovelaceCard {
 
   // --- volume ------------------------------------------------------------------
 
-  private _volBounds(): { min: number; max: number; step: number } {
+  private _volBounds(): Range {
     const a = this._st(this.config.volume)?.attributes || {};
     const min = Number(a.min != null ? a.min : 0);
     const max = Number(a.max != null ? a.max : 100);
@@ -211,35 +191,6 @@ export class FibbersAlarmSheet extends LitElement implements LovelaceCard {
       isUnavail(this._st(this.config.volume)) ||
       (!!this.config.radio_enable && !this._on(this.config.radio_enable, true))
     );
-  }
-
-  private _volRaw(): number {
-    const st = this._st(this.config.volume);
-    const n = Number(st?.state);
-    return Number.isFinite(n) ? n : this._volBounds().min;
-  }
-
-  private _volValue(): number {
-    const { step } = this._volBounds();
-    if (this._slider) this._slider.hold.tolerance = Math.max(step / 2, 0.5);
-    return this._slider
-      ? this._slider.value(this._volRaw(), this._volDisabled())
-      : this._volRaw();
-  }
-
-  private _volFromX(clientX: number, track: Element): number {
-    const { min, max, step } = this._volBounds();
-    return snapToStep(
-      min + (pctFromX(clientX, track) / 100) * (max - min),
-      min,
-      max,
-      step,
-    );
-  }
-
-  private _volPct(v: number): number {
-    const { min, max } = this._volBounds();
-    return clamp(((v - min) / (max - min)) * 100, 0, 100);
   }
 
   private _writeVolume(v: number): Promise<unknown> | undefined {
@@ -265,16 +216,9 @@ export class FibbersAlarmSheet extends LitElement implements LovelaceCard {
   private _renderMaster(hl: unknown): TemplateResult | string {
     const cfg = this.config;
     if (!cfg.enable) return "";
-    const on = this._on(cfg.enable, true);
     return html`<div class="flex items-center justify-between gap-3">
-      <span class="text-[13px] font-medium text-ink"
-        >${t(hl, "alarm.alarm_on")}</span
-      >
-      ${pillSwitch({
-        on,
-        label: t(hl, "alarm.alarm_on"),
-        onClick: () => this._toggle(cfg.enable),
-      })}
+      <span class="${type.name} text-ink">${t(hl, "alarm.alarm_on")}</span>
+      ${onOff(this._toggles(cfg.enable, t(hl, "alarm.alarm_on")))}
     </div>`;
   }
 
@@ -298,7 +242,7 @@ export class FibbersAlarmSheet extends LitElement implements LovelaceCard {
       </div>
       ${
         bits.length && !disabled
-          ? html`<div class="text-center text-[11px] text-muted">
+          ? html`<div class="${type.small} text-center text-ink2">
               ${bits.join(" · ")}
             </div>`
           : ""
@@ -314,8 +258,8 @@ export class FibbersAlarmSheet extends LitElement implements LovelaceCard {
     const dM = field === "m" ? 1 : 0;
     const up = t(hl, field === "h" ? "alarm.hour_up" : "alarm.minute_up");
     const down = t(hl, field === "h" ? "alarm.hour_down" : "alarm.minute_down");
-    const arrow = (
-      icon: string,
+    const button = (
+      way: "up" | "down",
       label: string,
       dhr: number,
       dmin: number,
@@ -323,7 +267,7 @@ export class FibbersAlarmSheet extends LitElement implements LovelaceCard {
       html`<button
         type="button"
         class="${cx(
-          "fib-hit flex h-9 w-12 items-center justify-center rounded-[10px] bg-card2 text-accent",
+          "flex h-[48px] w-[64px] items-center justify-center rounded-[14px] bg-card2 text-accent",
           "transition-transform active:scale-90",
           pressable({ hover: "bright" }),
           !time && "pointer-events-none opacity-40",
@@ -335,18 +279,15 @@ export class FibbersAlarmSheet extends LitElement implements LovelaceCard {
         @pointercancel=${() => this._stopRepeat()}
         @keydown=${activateOnKey(() => this._step(dhr, dmin))}
       >
-        <fib-icon
-          class="h-5 w-5 [--mdc-icon-size:20px]"
-          icon=${icon}
-        ></fib-icon>
+        ${arrowTo(way)}
       </button>`;
     return html`<div class="flex flex-col items-center gap-1.5">
-      ${arrow("solar:alt-arrow-up-bold-duotone", up, dH, dM)}
+      ${button("up", up, dH, dM)}
       <span
-        class="w-12 text-center text-[34px] font-semibold leading-none tabular-nums text-ink"
+        class="w-[64px] text-center text-[34px] font-semibold leading-none tabular-nums text-ink"
         >${value}</span
       >
-      ${arrow("solar:alt-arrow-down-bold-duotone", down, -dH, -dM)}
+      ${button("down", down, -dH, -dM)}
     </div>`;
   }
 
@@ -357,30 +298,20 @@ export class FibbersAlarmSheet extends LitElement implements LovelaceCard {
     if (!cfg.days || !options.length) return "";
     const current = st?.state;
     return html`<div class="flex flex-col gap-1.5">
-      <span class="text-[11px] text-muted">${t(hl, "alarm.days")}</span>
-      <div class="flex flex-wrap gap-x-2 gap-y-[14px]">
-        ${options.map((o) => {
-          const active = o === current;
-          return html`<button
-            type="button"
-            class="${cx(
-              "fib-hit rounded-full border px-2.5 py-1 text-[11px] font-medium",
-              pressable({ hover: "bright" }),
-              active
-                ? "border-accentline bg-accentbg text-accent"
-                : "border-line bg-card2 text-ink2",
-            )}"
-            aria-pressed=${active ? "true" : "false"}
-            @click=${() =>
+      <span class="${type.small} text-ink2">${t(hl, "alarm.days")}</span>
+      ${chipRow(
+        options.map((o) =>
+          chip({
+            label: o,
+            on: o === current,
+            onTap: () =>
               this._svc("input_select", "select_option", {
                 entity_id: cfg.days,
                 option: o,
-              })}
-          >
-            ${o}
-          </button>`;
-        })}
-      </div>
+              }),
+          }),
+        ),
+      )}
     </div>`;
   }
 
@@ -390,22 +321,20 @@ export class FibbersAlarmSheet extends LitElement implements LovelaceCard {
     if (!cfg.radio_enable && !cfg.station && !cfg.volume) return "";
     const radioOn = this._on(cfg.radio_enable, true);
     return html`<div class="flex flex-col gap-3 border-t border-line pt-3">
-      <span class="${sectionLabelCls()}">${t(hl, "alarm.radio_section")}</span>
+      <h3 class="${type.heading} m-0 text-ink">
+        ${t(hl, "alarm.radio_section")}
+      </h3>
       ${
         cfg.radio_enable
           ? html`<div class="flex items-center justify-between gap-3">
-              <span class="text-[12px] font-medium text-ink"
+              <span class="${type.name} text-ink"
                 >${t(hl, "alarm.radio_on")}</span
               >
-              ${pillSwitch({
-                on: radioOn,
-                label: t(hl, "alarm.radio_on"),
-                onClick: () => this._toggle(cfg.radio_enable),
-              })}
+              ${onOff(this._toggles(cfg.radio_enable, t(hl, "alarm.radio_on")))}
             </div>`
           : ""
       }
-      ${this._renderStations(hl, radioOn)} ${this._renderVolume(hl, radioOn)}
+      ${this._renderStations(hl, radioOn)} ${this._renderVolume(hl)}
     </div>`;
   }
 
@@ -416,21 +345,21 @@ export class FibbersAlarmSheet extends LitElement implements LovelaceCard {
       ? null
       : radioLogo(station, () => this.requestUpdate());
     return html`<span
-      class="flex h-5 w-5 flex-none items-center justify-center overflow-hidden rounded-[4px] bg-card2"
+      class="flex h-[28px] w-[28px] flex-none items-center justify-center overflow-hidden rounded-[6px] bg-card2"
     >
       ${
         url
           ? html`<img
               src=${url}
               alt=""
-              class="h-5 w-5 object-contain"
+              class="h-[28px] w-[28px] object-contain"
               @error=${() => {
                 this._logoBroken.add(station);
                 this.requestUpdate();
               }}
             />`
           : html`<fib-icon
-              class="h-3 w-3 [--mdc-icon-size:12px] text-muted"
+              class="h-[16px] w-[16px] text-ink2 [--mdc-icon-size:16px]"
               icon="solar:soundwave-bold-duotone"
             ></fib-icon>`
       }
@@ -446,13 +375,14 @@ export class FibbersAlarmSheet extends LitElement implements LovelaceCard {
     const options = (st?.attributes.options as string[]) || [];
     if (!cfg.station || !options.length) return "";
     const current = st?.state;
-    return html`<div class=${cx(!radioOn && "pointer-events-none opacity-50")}>
-      <span class="mb-1 block text-[11px] text-muted"
+    return html`<div>
+      <span class="${type.small} mb-1.5 block text-ink2"
         >${t(hl, "alarm.station")}</span
       >
       <div
-        class="fib-scroll max-h-[200px] overflow-auto overscroll-contain rounded-[10px] border border-line bg-card p-1"
+        class="fib-scroll max-h-[240px] overflow-auto overscroll-contain rounded-[14px] border border-line bg-card p-1"
         role="listbox"
+        tabindex=${radioOn ? nothing : 0}
         aria-label=${t(hl, "alarm.station")}
       >
         ${options.map(
@@ -461,8 +391,10 @@ export class FibbersAlarmSheet extends LitElement implements LovelaceCard {
               type="button"
               role="option"
               aria-selected=${o === current ? "true" : "false"}
+              ?disabled=${!radioOn}
               class="${cx(
-                "flex w-full items-center justify-between gap-2 rounded-[7px] px-2.5 py-1.5 text-left text-[12px]",
+                type.body,
+                "flex min-h-[48px] w-full items-center justify-between gap-2 rounded-[10px] px-3 py-1.5 text-left disabled:cursor-default disabled:opacity-60",
                 pressable({ hover: "tint" }),
                 o === current ? "text-accent" : "text-ink",
               )}"
@@ -474,12 +406,12 @@ export class FibbersAlarmSheet extends LitElement implements LovelaceCard {
             >
               <span class="flex min-w-0 items-center gap-2">
                 ${this._stationLogo(o)}
-                <span class="truncate">${o}</span>
+                <span class="min-w-0 [overflow-wrap:anywhere]">${o}</span>
               </span>
               ${
                 o === current
                   ? html`<fib-icon
-                      class="h-4 w-4 flex-none [--mdc-icon-size:16px] text-accent"
+                      class="h-[20px] w-[20px] flex-none text-accent [--mdc-icon-size:20px]"
                       icon="solar:check-circle-bold-duotone"
                     ></fib-icon>`
                   : ""
@@ -490,38 +422,22 @@ export class FibbersAlarmSheet extends LitElement implements LovelaceCard {
     </div>`;
   }
 
-  private _renderVolume(
-    hl: unknown,
-    radioOn: boolean,
-  ): TemplateResult | string {
-    const cfg = this.config;
-    if (!cfg.volume || !this._slider) return "";
-    const s = this._slider;
-    const disabled = this._volDisabled();
-    const v = Math.round(this._volValue());
-    const b = this._volBounds();
-    return html`<div class=${cx(!radioOn && "opacity-50")}>
-      <div class="mb-0.5 flex items-center justify-between text-[11px]">
-        <span class="text-muted">${t(hl, "alarm.volume")}</span>
-        <span class="tabular-nums text-ink2">${disabled ? "" : `${v}%`}</span>
-      </div>
-      ${sliderTrack({
-        pct: this._volPct(v),
-        disabled,
-        dragging: s.dragging,
-        label: t(hl, "alarm.volume"),
-        value: v,
-        min: b.min,
-        max: b.max,
-        step: b.step,
-        valueText: `${v}%`,
-        onInput: (nv) => s.input(snapToStep(nv, b.min, b.max, b.step)),
-        onDown: s.drag.down,
-        onMove: s.drag.move,
-        onUp: s.drag.up,
-        onCancel: s.drag.cancel,
-        onLost: s.drag.lost,
-      })}
+  // With the radio off it can't be changed, and stays there so the window doesn't jump.
+  private _renderVolume(hl: unknown): TemplateResult | string {
+    if (!this.config.volume) return "";
+    const label = t(hl, "alarm.volume");
+    const text = `${Math.round(this._volume.value)}%`;
+    return html`<div>
+      <span class="${type.small} mb-1.5 block text-ink2">${label}</span>
+      ${
+        this._volDisabled()
+          ? html`<div
+              class="${type.body} flex h-[48px] items-center rounded-[14px] border border-line px-4 text-ink2"
+            >
+              ${isUnavail(this._st(this.config.volume)) ? t(hl, "common.offline") : text}
+            </div>`
+          : slider({ bar: this._volume, label, text })
+      }
     </div>`;
   }
 
@@ -531,17 +447,14 @@ export class FibbersAlarmSheet extends LitElement implements LovelaceCard {
     return html`<button
       type="button"
       class="${cx(
-        "flex w-full items-center justify-between gap-2 rounded-[10px] border border-line bg-card2 px-3 py-2.5",
-        "text-[12px] font-medium text-ink2",
+        type.name,
+        "flex min-h-[48px] w-full items-center justify-between gap-2 rounded-[14px] border border-line bg-card2 px-4 py-2 text-left text-ink",
         pressable({ hover: "bright" }),
       )}"
       @click=${() => this._openConfig()}
     >
       <span>${t(hl, "alarm.full_config")}</span>
-      <fib-icon
-        class="h-4 w-4 flex-none [--mdc-icon-size:16px] text-muted"
-        icon="solar:alt-arrow-right-bold-duotone"
-      ></fib-icon>
+      ${arrow}
     </button>`;
   }
 

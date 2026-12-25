@@ -5,17 +5,16 @@ import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { property, state } from "lit/decorators.js";
 
+import { chip, chipRow } from "@/foundation/chip";
 import { runAction, type ActionConfig } from "@shared/actions";
 import { twSheet } from "@shared/tw";
 import { ThemeController } from "@shared/theme-host";
-import { cx, pressable } from "@shared/variants";
 import type {
   HomeAssistant,
   LovelaceCard,
   LovelaceCardConfig,
   LovelaceCardEditor,
 } from "@/types/home-assistant";
-import "@shared/icon";
 
 const EDITOR_SCHEMA = [
   {
@@ -97,8 +96,7 @@ export class FibbersChips extends LitElement implements LovelaceCard {
     this.config = config;
   }
 
-  private _active(chip: ChipConfig): boolean {
-    const aw = chip.active_when;
+  private _active({ active_when: aw }: ChipConfig): boolean {
     if (!aw || !aw.entity || !this.hass) return false;
     const st = this.hass.states[aw.entity];
     return !!(
@@ -109,40 +107,20 @@ export class FibbersChips extends LitElement implements LovelaceCard {
   render(): TemplateResult {
     const cfg = this.config;
     if (!cfg) return html``;
-    return html`<div class="flex flex-wrap gap-x-2 gap-y-[18px]">
-      ${cfg.chips.map((chip) => {
-        const active = this._active(chip);
-        return html`<button
-          type="button"
-          aria-label=${chip.name || chip.entity || "action"}
-          class="${cx(
-            "fib-hit inline-flex items-center gap-[5px] rounded-full border px-2.5 py-[5px] text-[10.5px] font-medium",
-            pressable({ hover: "bright" }),
-            active
-              ? "border-blueline bg-bluebg text-blueink"
-              : "border-line bg-card2 text-ink2",
-          )}"
-          @click=${() =>
+    return chipRow(
+      cfg.chips.map((c) =>
+        chip({
+          label: c.name || "",
+          name: c.entity || "action",
+          icon: c.icon,
+          on: c.active_when && this._active(c),
+          tone: "blue",
+          onTap: () =>
             this.hass &&
-            runAction(
-              chip.action || chip.tap_action,
-              this.hass,
-              this,
-              chip.entity,
-            )}
-        >
-          ${
-            chip.icon
-              ? html`<fib-icon
-                  class="h-[13px] w-[13px] [--mdc-icon-size:13px]"
-                  icon=${chip.icon}
-                ></fib-icon>`
-              : ""
-          }
-          <span>${chip.name || ""}</span>
-        </button>`;
-      })}
-    </div>`;
+            runAction(c.action || c.tap_action, this.hass, this, c.entity),
+        }),
+      ),
+    );
   }
 
   getCardSize(): number {
