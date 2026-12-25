@@ -64,7 +64,6 @@ const DAY_BUDGET = "sensor.household_day_budget";
 /** Every account, one account (by index), money in or transfers. */
 type Choice = "all" | "in" | "transfers" | `account-${number}`;
 
-/** The newest payments, with chips and a search field. */
 @customElement("fibbers-transactions")
 export class FibbersTransactions extends FinanceCard<TransactionsConfig> {
   protected readonly grid = { rows: 8 };
@@ -83,7 +82,6 @@ export class FibbersTransactions extends FinanceCard<TransactionsConfig> {
     return formEditor(SCHEMA);
   }
 
-  /** `accounts` a list, `limit` a positive number. */
   protected configProblem(config: TransactionsConfig): string | null {
     const accounts = accountsProblem(config.accounts);
     if (accounts) return accounts;
@@ -130,7 +128,6 @@ export class FibbersTransactions extends FinanceCard<TransactionsConfig> {
     );
   }
 
-  /** Chips, search, the payments and the way to all of them. */
   protected content(): TemplateResult {
     const accounts = this._accounts();
     return this.withAccounts(accounts, () => {

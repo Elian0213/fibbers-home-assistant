@@ -18,7 +18,6 @@ import { billsWindow, comingInWindow } from "./finance/windows";
 
 const SCHEMA = [{ name: "entity", selector: { entity: { domain: "sensor" } } }];
 
-/** Three ways on from the plan. */
 @customElement("fibbers-plan-links")
 export class FibbersPlanLinks extends FinanceCard {
   protected readonly grid = { rows: 3 };

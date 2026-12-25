@@ -32,7 +32,6 @@ import "@shared/icon";
 
 import { collapseKey, loadOpen, saveOpen } from "./collapse-store";
 
-/** YAML/editor config accepted by `fibbers-collapse`. */
 export interface CollapseConfig extends LovelaceCardConfig {
   title: string;
   icon?: string;
@@ -67,7 +66,6 @@ type HassWithAttr = HomeAssistant & {
   ) => string;
 };
 
-/** A titled card that opens to show other cards. */
 @customElement("fibbers-collapse")
 export class FibbersCollapse extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;

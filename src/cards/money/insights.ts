@@ -48,14 +48,12 @@ const SCHEMA = [
   { name: "tap_action", selector: { ui_action: {} } },
 ];
 
-/** A line in words. */
 interface Words {
   icon: IconName;
   text: string;
   value: string;
 }
 
-/** The plan since payday, what goes well and what to watch. */
 @customElement("fibbers-insights")
 export class FibbersInsights extends FinanceCard<InsightsConfig> {
   protected readonly grid = { rows: 6 };
@@ -72,7 +70,6 @@ export class FibbersInsights extends FinanceCard<InsightsConfig> {
     return formEditor(SCHEMA);
   }
 
-  /** The plan with its days, then the lines that are there. */
   protected content(): TemplateResult {
     return this.withSensor((st) => {
       const m = readDayBudget(st.attributes);

@@ -251,7 +251,6 @@ export class FibbersAlarmSheet extends LitElement implements LovelaceCard {
 
   // --- render ------------------------------------------------------------------
 
-  /** The sheet body: master toggle, ± time stepper, day chips, wake-radio block. */
   render(): TemplateResult {
     const cfg = this.config;
     if (!cfg) return html``;

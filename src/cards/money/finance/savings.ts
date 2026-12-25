@@ -219,7 +219,6 @@ export interface SavingsMove {
   amount: number;
   /** Where it came from or went to. */
   other: string;
-  /** The savings account. */
   savings: string;
 }
 

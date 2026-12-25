@@ -374,7 +374,6 @@ export class FibbersRemote
     });
   }
 
-  /** Tear down the repeat timer, flash timer, pending volume write and listeners. */
   disconnectedCallback(): void {
     super.disconnectedCallback();
     this.release(); // a held button must not keep firing after unmount
@@ -493,7 +492,6 @@ export class FibbersRemote
     return this._devices;
   }
 
-  /** The selected device index. */
   get sel(): number {
     return this._sel;
   }
@@ -523,7 +521,6 @@ export class FibbersRemote
     return this._railSwipe;
   }
 
-  /** Toggle the source-chip overflow drawer. */
   toggleSrc(): void {
     this._srcOpen = !this._srcOpen;
   }
@@ -600,7 +597,6 @@ export class FibbersRemote
     return cmdFor(this.dev(), this._device(), key);
   }
 
-  /** The current device's media_player entity, or null. */
   mp(): HassEntity | null {
     const id = this.dev().media_player;
     return id && this.hass ? this.hass.states[id] : null;
@@ -637,7 +633,6 @@ export class FibbersRemote
     return volumeDelegated(this.dev());
   }
 
-  /** True when the current device's primary entity is unavailable. */
   unavail(): boolean {
     return deviceUnavail(this.hass, this.dev());
   }

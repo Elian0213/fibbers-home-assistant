@@ -36,7 +36,6 @@ const SCHEMA = [
   },
 ];
 
-/** The heading of a finance page. */
 @customElement("fibbers-finance-title")
 export class FibbersFinanceTitle extends LitElement {
   @property({ attribute: false }) hass?: HomeAssistant;

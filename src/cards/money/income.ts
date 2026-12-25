@@ -16,7 +16,6 @@ import { cardTitle } from "./finance/parts";
 
 const SCHEMA = [{ name: "entity", selector: { entity: { domain: "sensor" } } }];
 
-/** The incomes still expected. */
 @customElement("fibbers-income")
 export class FibbersIncome extends FinanceCard {
   protected readonly grid = { rows: 5 };

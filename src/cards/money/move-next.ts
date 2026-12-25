@@ -27,7 +27,6 @@ const NEAR = ["today", "tomorrow"];
 /** The money for it is there: nothing runs short. */
 const isReady = (m: NextMove): boolean => m.to === "savings" || !!m.from;
 
-/** What to move, when and where to. */
 @customElement("fibbers-move-next")
 export class FibbersMoveNext extends FinanceCard {
   protected readonly grid = { rows: 5 };
@@ -47,7 +46,6 @@ export class FibbersMoveNext extends FinanceCard {
     return [...super.watched(), DAY_BUDGET];
   }
 
-  /** The next move large, the ones after it as rows. */
   protected content(): TemplateResult {
     // Without a savings balance the sensor is unknown, and can still have moves.
     const st = this.hass?.states[this.entityId()];

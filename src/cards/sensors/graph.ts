@@ -23,7 +23,6 @@ import type {
   LovelaceCardEditor,
 } from "@/types/home-assistant";
 
-/** YAML/editor config accepted by `fibbers-graph`. */
 export interface GraphConfig extends LovelaceCardConfig {
   entity?: string;
   data?: number[];

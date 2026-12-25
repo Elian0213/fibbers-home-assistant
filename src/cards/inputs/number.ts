@@ -42,7 +42,6 @@ const EDITOR_SCHEMA = [
   },
 ];
 
-/** YAML/editor config accepted by `fibbers-number`. */
 export interface NumberConfig extends LovelaceCardConfig {
   entity: string;
   name?: string;
@@ -75,7 +74,6 @@ export class FibbersNumber extends LitElement implements LovelaceCard {
     `,
   ];
 
-  /** Seed config for the picker — an input_number entity from the dashboard, or a placeholder. */
   static getStubConfig(
     _hass: HomeAssistant,
     entities: string[],
@@ -196,7 +194,6 @@ export class FibbersNumber extends LitElement implements LovelaceCard {
     );
   }
 
-  /** Render the header plus either the stepper buttons or the drag slider per `mode`. */
   render(): TemplateResult {
     const cfg = this.config;
     if (!cfg) return html``;

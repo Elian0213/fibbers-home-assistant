@@ -32,7 +32,6 @@ export interface MasterTargets {
   switches?: string[];
 }
 
-/** YAML/editor config accepted by `fibbers-master`. */
 export interface MasterConfig extends LovelaceCardConfig {
   name?: string;
   /** `auto` builds a live inventory; a string pins it; `false` hides it. */
@@ -508,7 +507,6 @@ export class FibbersMaster extends LitElement implements LovelaceCard {
     return this._autoSubtitle();
   }
 
-  /** The row — icon tile, name + live subline, and the physical switch. */
   render(): TemplateResult {
     const cfg = this.config;
     if (!cfg) return html``;

@@ -69,7 +69,6 @@ export interface PaymentsDialogConfig
   period?: number;
   /** The chip to start on. */
   filter?: PaymentFilter;
-  /** The search to start with. */
   search?: string;
 }
 
@@ -80,7 +79,6 @@ const FLOW = {
   transfers: "moved",
 } as const satisfies Record<PaymentFilter, string>;
 
-/** Payments of accounts, of a period or behind an amount, newest first. */
 @customElement("fibbers-finance-payments")
 export class FibbersFinancePayments extends DialogBody<PaymentsDialogConfig> {
   @state() private _filter?: PaymentFilter;
@@ -159,7 +157,6 @@ export class FibbersFinancePayments extends DialogBody<PaymentsDialogConfig> {
     if (config.search) this._search.look(config.search, 0);
   }
 
-  /** None: the dialog follows its query. */
   protected watched(): string[] {
     return [];
   }
@@ -178,7 +175,6 @@ export class FibbersFinancePayments extends DialogBody<PaymentsDialogConfig> {
     return page(byFilter(found, this._chip), this.pages);
   }
 
-  /** The search, the chips, then the payments under a heading per day. */
   protected content(): TemplateResult {
     if (this._ofPeriod) return this._period();
     return this.withQuery(this._payments, () => {

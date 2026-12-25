@@ -47,7 +47,6 @@ export function scaleOf(amounts: number[], usual: number | null): Scale {
   return { top, cut: (amount) => amount > top };
 }
 
-/** The seven days of a range. */
 export const daysOf = ({ start }: DayRange): string[] =>
   Array.from({ length: WEEK }, (_, i) => addDays(start, i));
 

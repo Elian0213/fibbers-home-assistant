@@ -28,7 +28,6 @@ import {
 // The category list has the rest.
 const SHOWN = 3;
 
-/** What was different from usual in the month shown. */
 @customElement("fibbers-standouts")
 export class FibbersStandouts extends PastCard {
   protected readonly grid = { rows: 4 };
@@ -37,7 +36,6 @@ export class FibbersStandouts extends PastCard {
     return { type: "custom:fibbers-standouts" };
   }
 
-  /** Up to three categories, then the savings. */
   protected past({ table, months, index }: PastView): TemplateResult {
     const hl = this.hass;
     const m = months[index];

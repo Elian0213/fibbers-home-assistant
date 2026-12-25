@@ -36,7 +36,6 @@ const LINES: [LeftPart, string][] = [
 
 const ONLY_WHEN_ANY: LeftPart[] = ["reimbursed", "other_pots"];
 
-/** The sum behind what was left. */
 @customElement("fibbers-finance-left")
 export class FibbersFinanceLeft extends DialogBody<LeftDialogConfig> {
   private _table = new BridgeQuery(this, () =>
@@ -48,12 +47,10 @@ export class FibbersFinanceLeft extends DialogBody<LeftDialogConfig> {
       : null,
   );
 
-  /** None: the window follows its query. */
   protected watched(): string[] {
     return [];
   }
 
-  /** The lines, then what they add up to. */
   protected content(): TemplateResult {
     return this.withQuery(this._table, (table) => {
       const month = readMonths(table).find(

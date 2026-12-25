@@ -3,7 +3,6 @@
  * @shared/time. */
 import type { LovelaceCardConfig } from "@/types/home-assistant";
 
-/** YAML/editor config accepted by `fibbers-alarm` (and its internal sheet). */
 export interface AlarmConfig extends LovelaceCardConfig {
   /** input_datetime (time-only) — the alarm time. The only required key. */
   time: string;

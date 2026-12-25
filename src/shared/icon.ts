@@ -89,7 +89,6 @@ class FibIcon extends HTMLElement {
     return ["icon"];
   }
 
-  /** Lock in the flex/decorative styling, then paint. */
   connectedCallback(): void {
     this.style.display = "inline-flex";
     this.style.alignItems = "center";

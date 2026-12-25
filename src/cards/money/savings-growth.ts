@@ -36,7 +36,6 @@ const WIDE_PX = 720;
 // Room between an amount and the border of its bar, both sides together.
 const MARGIN = 4;
 
-/** How much was saved, period by period. */
 @customElement("fibbers-savings-growth")
 export class FibbersSavingsGrowth extends PeriodCard {
   protected readonly grid = { rows: 5 };
@@ -82,7 +81,6 @@ export class FibbersSavingsGrowth extends PeriodCard {
     return { type: "custom:fibbers-savings-growth" };
   }
 
-  /** The savings after the period shown, and a bar per period. */
   protected past({ table, months, index }: PastView): TemplateResult {
     const hl = this.hass;
     if (!table.savings.after)

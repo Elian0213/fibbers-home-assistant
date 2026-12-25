@@ -39,7 +39,6 @@ export interface BankStatusConfig extends FinanceCardConfig {
 
 const SCHEMA = [{ name: "accounts", selector: { object: {} } }];
 
-/** When the bank was read, and a button to read it now. */
 @customElement("fibbers-bank-status")
 export class FibbersBankStatus extends FinanceCard<BankStatusConfig> {
   protected readonly grid = { rows: 4 };
@@ -84,7 +83,6 @@ export class FibbersBankStatus extends FinanceCard<BankStatusConfig> {
     return accountsProblem(config.accounts);
   }
 
-  /** The last-sync and reads-today sensors. */
   protected watched(): string[] {
     return [
       ...bankSensors(this.hass, "last_sync"),
@@ -130,7 +128,6 @@ export class FibbersBankStatus extends FinanceCard<BankStatusConfig> {
     });
   }
 
-  /** The connections, and the button. */
   protected content(): TemplateResult {
     const hl = this.hass;
     if (!hl) return this.loading();

@@ -25,7 +25,6 @@ interface DayConfig extends DialogBodyConfig {
   past?: boolean;
 }
 
-/** What one day holds, or what it spent. */
 @customElement("fibbers-finance-day")
 export class FibbersFinanceDay extends DialogBody<DayConfig> {
   protected readonly defaultEntity = "sensor.household_day_budget";
@@ -35,7 +34,6 @@ export class FibbersFinanceDay extends DialogBody<DayConfig> {
     return past && date ? ["days", { start: date, end: date }] : null;
   });
 
-  /** What comes in, then what goes out; of a past day its payments. */
   protected content(): TemplateResult {
     if (this.config.past)
       return this.withQuery(this._spent, (found) => this._past(found));

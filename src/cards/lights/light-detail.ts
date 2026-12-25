@@ -72,7 +72,6 @@ const EDITOR_SCHEMA = [
   },
 ];
 
-/** YAML/editor config accepted by `fibbers-light-detail`. */
 export interface LightDetailConfig extends LovelaceCardConfig {
   entity: string;
   name?: string;

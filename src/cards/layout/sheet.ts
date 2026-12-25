@@ -30,7 +30,6 @@ const EDITOR_SCHEMA = [
   { name: "cards", selector: { object: {} } },
 ];
 
-/** YAML/editor config accepted by `fibbers-sheet`. */
 export interface SheetCardConfig extends LovelaceCardConfig {
   id: string;
   title?: string;
@@ -59,7 +58,6 @@ export class FibbersSheet extends InvisibleCard implements LovelaceCard {
     return formEditor(EDITOR_SCHEMA);
   }
 
-  /** Minimal room-sheet starter config for the card picker. */
   static getStubConfig(): SheetCardConfig {
     return {
       type: "custom:fibbers-sheet",
@@ -106,14 +104,12 @@ export class FibbersSheet extends InvisibleCard implements LovelaceCard {
       registerSheet(this._config.id, this as unknown as SheetCard);
   }
 
-  /** Unregister from the sheet layer. */
   disconnectedCallback(): void {
     super.disconnectedCallback();
     if (!this.preview && this._config)
       unregisterSheet(this._config.id, this as unknown as SheetCard);
   }
 
-  /** A summary tile of the sheet it defines. */
   protected previewMock(): TemplateResult {
     const c = this._config || ({} as SheetCardConfig);
     return mockFrame(

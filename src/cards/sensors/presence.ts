@@ -19,7 +19,6 @@ import type {
 } from "@/types/home-assistant";
 import "@shared/icon";
 
-/** YAML/editor config accepted by `fibbers-presence`. */
 export interface PresenceConfig extends LovelaceCardConfig {
   people?: string[];
   title?: boolean;
@@ -54,7 +53,6 @@ export class FibbersPresence extends LitElement implements LovelaceCard {
     `,
   ];
 
-  /** Seed config for the card picker — no config needed, it auto-collects people. */
   static getStubConfig(): PresenceConfig {
     return { type: "custom:fibbers-presence" };
   }
@@ -155,7 +153,6 @@ export class FibbersPresence extends LitElement implements LovelaceCard {
     </button>`;
   }
 
-  /** Render the home-count header and a wrapped row of tappable person tiles. */
   render(): TemplateResult {
     const people = this._people();
     const hl = this.hass;

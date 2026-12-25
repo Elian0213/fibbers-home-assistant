@@ -111,7 +111,6 @@ export abstract class FinanceCard<
     this.config = config;
   }
 
-  /** What is wrong with `config`, or null; subclasses add their own checks. */
   protected configProblem(config: C): string | null {
     return sensorProblem(config.entity);
   }

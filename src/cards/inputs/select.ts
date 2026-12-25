@@ -39,7 +39,6 @@ const EDITOR_SCHEMA = [
   { name: "chips_max", selector: { number: { min: 1, mode: "box" } } },
 ];
 
-/** YAML/editor config accepted by `fibbers-select`. */
 export interface SelectConfig extends LovelaceCardConfig {
   entity: string;
   name?: string;
@@ -73,7 +72,6 @@ export class FibbersSelect extends LitElement implements LovelaceCard {
     `,
   ];
 
-  /** Seed config for the picker — an input_select entity from the dashboard, or a placeholder. */
   static getStubConfig(
     _hass: HomeAssistant,
     entities: string[],

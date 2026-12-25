@@ -13,7 +13,6 @@ export function hashText(text: string): string {
   return h.toString(36);
 }
 
-/** The storage key of one collapse card. */
 export const collapseKey = (c: { id?: string; title?: string }): string =>
   PREFIX + (c.id ? c.id : hashText(c.title || ""));
 

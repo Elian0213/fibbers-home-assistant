@@ -22,7 +22,6 @@ import type { SpendingMonth } from "./finance/spending";
 // The largest few; a button shows the rest in place.
 const SHOWN = 8;
 
-/** The categories of one pay period, each with its last six. */
 @customElement("fibbers-category-trend")
 export class FibbersCategoryTrend extends PeriodCard {
   protected readonly grid = { rows: 10 };
@@ -34,7 +33,6 @@ export class FibbersCategoryTrend extends PeriodCard {
     return { type: "custom:fibbers-category-trend" };
   }
 
-  /** The categories and the two ways on. */
   protected past({ table, months, index }: PastView): TemplateResult {
     const hl = this.hass;
     const m = months[index];

@@ -43,7 +43,6 @@ function joinNames(names: string[], and: string): string {
   return `${names.slice(0, -1).join(", ")} ${and} ${names[names.length - 1]}`;
 }
 
-/** YAML/editor config accepted by `fibbers-greeting`. */
 export interface GreetingConfig extends LovelaceCardConfig {
   lights?: string | string[];
   people?: string[];
@@ -83,7 +82,6 @@ export class FibbersGreeting extends LitElement implements LovelaceCard {
     `,
   ];
 
-  /** Starter config for the picker; seeds a light from the dashboard's entities. */
   static getStubConfig(
     _hass: HomeAssistant,
     entities: string[],

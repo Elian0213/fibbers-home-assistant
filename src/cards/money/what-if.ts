@@ -49,7 +49,6 @@ const SCHEMA = [
   },
 ];
 
-/** Where the savings end for another daily amount. */
 @customElement("fibbers-what-if")
 export class FibbersWhatIf extends FinanceCard<WhatIfConfig> {
   protected readonly grid = { rows: 5 };
@@ -105,7 +104,6 @@ export class FibbersWhatIf extends FinanceCard<WhatIfConfig> {
     return marks.length ? sliderAmounts(marks.map((m) => m.perDay)) : [];
   }
 
-  /** The slider and where the savings end. */
   protected content(): TemplateResult {
     const noGoal = (): TemplateResult =>
       this.empty(t(this.hass, "money.goal.no_goal"));

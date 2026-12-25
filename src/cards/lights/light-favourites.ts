@@ -49,7 +49,6 @@ export function parseFavourites(raw: unknown): Favourite[] | null {
   return list.length ? list.slice(0, MAX_FAVOURITES) : null;
 }
 
-/** The compact stored form. */
 export const serializeFavourites = (list: Favourite[]): string =>
   JSON.stringify(list.map((f) => ("k" in f ? [f.k] : [f.h, f.s])));
 
@@ -66,7 +65,6 @@ export function addFavourite(list: Favourite[], f: Favourite): Favourite[] {
   return [...list, f].slice(-MAX_FAVOURITES);
 }
 
-/** Drop the favourite at `index`. */
 export const removeFavourite = (
   list: Favourite[],
   index: number,

@@ -34,7 +34,6 @@ export interface BillsDialogConfig extends DialogBodyConfig {
   rent?: boolean;
 }
 
-/** This period's bills and where each one stands. */
 @customElement("fibbers-finance-bills")
 export class FibbersFinanceBills extends DialogBody<BillsDialogConfig> {
   protected readonly defaultEntity = "sensor.household_day_budget";
@@ -48,7 +47,6 @@ export class FibbersFinanceBills extends DialogBody<BillsDialogConfig> {
     return this._picked ?? this.config.filter ?? "to_pay";
   }
 
-  /** The filter, then its bills. */
   protected content(): TemplateResult {
     return this.withSensor((st) => {
       const hl = this.hass;

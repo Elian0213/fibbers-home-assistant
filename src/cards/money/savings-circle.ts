@@ -60,7 +60,6 @@ const COLOR: Record<SliceKind, string> = {
   reaches: REACHED,
 };
 
-/** The goal, how full it is and every transfer that fills it. */
 @customElement("fibbers-savings-circle")
 export class FibbersSavingsCircle extends FinanceCard {
   protected readonly grid = { rows: 10 };
@@ -87,7 +86,6 @@ export class FibbersSavingsCircle extends FinanceCard {
     return [...super.watched(), DAY_BUDGET];
   }
 
-  /** The title, the circle and the transfers. */
   protected content(): TemplateResult {
     return this.withSensor((st) => {
       const hl = this.hass;

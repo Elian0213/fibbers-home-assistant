@@ -151,7 +151,6 @@ export abstract class PastCard<
     return choiceProblem("basis", config.basis, BASES);
   }
 
-  /** None: the card follows its query, the month and a bank sync. */
   protected watched(): string[] {
     return [];
   }
@@ -194,7 +193,6 @@ export abstract class PastCard<
     };
   }
 
-  /** Open the window of one category in month `m`. */
   protected openCategory(c: CategoryMonth, m: SpendingMonth): void {
     const hl = this.hass;
     openFinanceDialog(this, "category", {

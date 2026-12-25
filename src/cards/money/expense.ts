@@ -32,7 +32,6 @@ const SCHEMA = [
   ...FINANCE_SCHEMA,
 ];
 
-/** A button that opens the keypad sheet to log an expense by hand. */
 @customElement("fibbers-expense")
 export class FibbersExpense extends MoneyCard<ExpenseConfig> {
   static getStubConfig(): ExpenseConfig {

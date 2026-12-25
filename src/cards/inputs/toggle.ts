@@ -18,7 +18,6 @@ import type {
 } from "@/types/home-assistant";
 import "@shared/icon";
 
-/** YAML/editor config accepted by `fibbers-toggle`. */
 export interface ToggleConfig extends LovelaceCardConfig {
   entity: string;
   name?: string;
@@ -58,7 +57,6 @@ export class FibbersToggle extends LitElement implements LovelaceCard {
     `,
   ];
 
-  /** Seed config for the picker — an input_boolean entity from the dashboard, or a placeholder. */
   static getStubConfig(
     _hass: HomeAssistant,
     entities: string[],

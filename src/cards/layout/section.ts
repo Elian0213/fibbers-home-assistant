@@ -12,14 +12,12 @@ import type {
   LovelaceCardEditor,
 } from "@/types/home-assistant";
 
-/** YAML/editor config accepted by `fibbers-section`. */
 export interface SectionConfig extends LovelaceCardConfig {
   label: string;
 }
 
 const EDITOR_SCHEMA = [{ name: "label", selector: { text: {} } }];
 
-/** fibbers-section — uppercase mono divider label between stacks of cards. */
 @customElement("fibbers-section")
 export class FibbersSection extends LitElement implements LovelaceCard {
   @state() private config!: SectionConfig;
@@ -41,7 +39,6 @@ export class FibbersSection extends LitElement implements LovelaceCard {
     return formEditor(EDITOR_SCHEMA);
   }
 
-  /** Require a `label` and store the config. */
   setConfig(config: SectionConfig): void {
     if (!config || !config.label) {
       throw new Error("fibbers-section: `label` is required");

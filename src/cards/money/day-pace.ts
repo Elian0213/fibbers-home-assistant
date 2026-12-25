@@ -32,7 +32,6 @@ function arcs(end: WhatIf, goal: number): Arc[] {
   ];
 }
 
-/** Three amounts a day and where each ends. */
 @customElement("fibbers-day-pace")
 export class FibbersDayPace extends FinanceCard {
   protected readonly grid = { rows: 4 };
@@ -47,7 +46,6 @@ export class FibbersDayPace extends FinanceCard {
     return formEditor(SCHEMA);
   }
 
-  /** The amount to keep to, and the circles. */
   protected content(): TemplateResult {
     return this.withSensor((st) => {
       const hl = this.hass;

@@ -30,7 +30,6 @@ export function activateOnKey(
   };
 }
 
-/** Options for a {@link SliderHold}. */
 export interface SliderHoldOptions {
   tolerance?: number;
   timeout?: number;
@@ -133,7 +132,6 @@ export class SliderHold implements ReactiveController {
     this.host.requestUpdate();
   }
 
-  /** ReactiveController teardown — cancel the timer and deregister from the host. */
   hostDisconnected(): void {
     this._pending = null;
     if (this._timer != null) clearTimeout(this._timer);
@@ -408,7 +406,6 @@ export function sliderDrag({
   });
 }
 
-/** Options for {@link setupSlider}. */
 export interface SliderControllerOptions {
   /** The Lit host — receives the SliderHold controller and re-render requests. */
   host: ReactiveControllerHost;
@@ -578,7 +575,6 @@ export function stepFromKey(
   return Math.min(max, Math.max(min, next));
 }
 
-/** Options for {@link sliderTrack}. */
 export interface SliderTrackOptions {
   pct: number;
   disabled?: boolean;
@@ -762,7 +758,6 @@ export interface ChipItem {
   picture?: string;
 }
 
-/** Options for {@link overflowChips}. */
 export interface OverflowChipsOptions {
   hl: unknown;
   all: ChipItem[];
@@ -855,7 +850,6 @@ export function overflowChips({
   </div>`;
 }
 
-/** Options for {@link pillSwitch}. */
 export interface PillSwitchOptions {
   on: boolean;
   onClick: (e: Event) => void;
@@ -896,7 +890,6 @@ export interface SegmentedOption<V extends string = string> {
   label: string;
 }
 
-/** Options for {@link segmented}. */
 export interface SegmentedOptions<V extends string = string> {
   options: SegmentedOption<V>[];
   value: V | undefined;
@@ -987,7 +980,6 @@ export function longPress(onHold: () => void, ms = 500, slop = 8): LongPress {
   };
 }
 
-/** Options for {@link fatSlider}. */
 export interface FatSliderOptions {
   pct: number;
   label: string;

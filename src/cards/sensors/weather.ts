@@ -37,7 +37,6 @@ import {
 } from "./weather-util";
 import "@cards/sensors/weather-sheet"; // registers <fibbers-weather-sheet> for the modal
 
-/** YAML/editor config accepted by `fibbers-weather`. */
 export interface WeatherConfig extends LovelaceCardConfig {
   entity: string;
   name?: string;
@@ -79,7 +78,6 @@ export class FibbersWeather extends LitElement implements LovelaceCard {
     `,
   ];
 
-  /** Seed config for the card picker — picks a real weather entity if one exists. */
   static getStubConfig(
     _hass: HomeAssistant,
     entities: string[],

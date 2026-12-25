@@ -31,7 +31,6 @@ export class FibbersMonthStrip extends PastCard {
     return { type: "custom:fibbers-month-strip" };
   }
 
-  /** The usual month and a bar per month. */
   protected past({ table, months, index }: PastView): TemplateResult {
     const hl = this.hass;
     const top = Math.max(1, ...months.map((m) => m.spent));

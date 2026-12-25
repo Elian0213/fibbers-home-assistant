@@ -223,7 +223,6 @@ export class BridgeQuery<C extends BankCommand> implements ReactiveController {
     bus.addEventListener(INVALIDATED, this._onInvalidated);
   }
 
-  /** Stop listening for writes. */
   hostDisconnected(): void {
     bus.removeEventListener(INVALIDATED, this._onInvalidated);
   }

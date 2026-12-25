@@ -67,7 +67,6 @@ export interface TouchpadHost extends ReactiveControllerHost {
   sendHold(key: string): void;
   /** Start the shared client-side long-press repeat around `fn`. */
   holdRepeat(fn: () => void): void;
-  /** Stop the shared long-press repeat. */
   holdRelease(): void;
   /** Fire-and-forget media_player service (pause/seek/play). */
   mediaDo(service: string, data?: Record<string, unknown>): void;
@@ -77,7 +76,6 @@ export interface TouchpadHost extends ReactiveControllerHost {
   nativeTouchReady(): boolean;
   /** Fire-and-forget a native touch phase (0–1000 coords) at the Apple TV surface. */
   nativeTouch(mode: "press" | "hold" | "release", x: number, y: number): void;
-  /** True when the current device is unavailable (gesture is a no-op). */
   unavail(): boolean;
   /** The resolved touchpad options for the current device. */
   opts(): Required<TouchpadOptions>;

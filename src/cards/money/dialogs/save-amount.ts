@@ -27,7 +27,6 @@ import { invalidate } from "../finance/store";
 
 type Choice = "plan" | "most";
 
-/** Choosing how much to save this period. */
 @customElement("fibbers-finance-save-amount")
 export class FibbersFinanceSaveAmount extends DialogBody {
   protected readonly defaultEntity = "sensor.household_day_budget";
@@ -73,7 +72,6 @@ export class FibbersFinanceSaveAmount extends DialogBody {
     this._chosen = parseMoney(this.hass, text) ?? this._chosen;
   }
 
-  /** The amount, then what it means. */
   protected content(): TemplateResult {
     return this.withSensor(() => {
       const hl = this.hass;

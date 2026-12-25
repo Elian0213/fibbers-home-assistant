@@ -42,7 +42,6 @@ export class ChildCards {
    */
   constructor(private readonly onChange: () => void = () => {}) {}
 
-  /** Push hass to every child. */
   set hass(hass: HomeAssistant | undefined) {
     this._hass = hass;
     this.cards.forEach((c) => {

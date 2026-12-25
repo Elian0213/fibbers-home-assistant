@@ -37,7 +37,6 @@ const EDITOR_SCHEMA = [
 /** A weekday chip: a bare label, or an entity-backed toggle. */
 export type SchedulerDay = string | { entity: string; name: string };
 
-/** YAML/editor config accepted by `fibbers-scheduler`. */
 export interface SchedulerConfig extends LovelaceCardConfig {
   time: string;
   enable?: string;

@@ -54,7 +54,6 @@ export interface SceneConfig {
   icon?: string;
 }
 
-/** YAML/editor config accepted by `fibbers-scene`. */
 export interface ScenesConfig extends LovelaceCardConfig {
   scenes: SceneConfig[];
   favourites?: number;
@@ -140,7 +139,6 @@ export class FibbersScene extends LitElement implements LovelaceCard {
     return best;
   }
 
-  /** Render the scene tile grid plus a show-more toggle when favourites hide some. */
   render(): TemplateResult {
     const cfg = this.config;
     if (!cfg) return html``;

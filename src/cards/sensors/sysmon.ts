@@ -57,7 +57,6 @@ export interface SysmonMetric {
   decimals?: number;
 }
 
-/** YAML/editor config accepted by `fibbers-sysmon`. */
 export interface SysmonConfig extends LovelaceCardConfig {
   metrics: SysmonMetric[];
   title?: string;
@@ -94,7 +93,6 @@ export class FibbersSysmon extends LitElement implements LovelaceCard {
     return formEditor(EDITOR_SCHEMA);
   }
 
-  /** Seed config for the card picker — two example metrics. */
   static getStubConfig(): SysmonConfig {
     return {
       type: "custom:fibbers-sysmon",
@@ -181,7 +179,6 @@ export class FibbersSysmon extends LitElement implements LovelaceCard {
     </div>`;
   }
 
-  /** Render the metric grid and, if configured, the history sparkline below it. */
   render(): TemplateResult {
     const cfg = this.config;
     if (!cfg) return html``;

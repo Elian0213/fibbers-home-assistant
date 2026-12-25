@@ -19,7 +19,6 @@ import type {
 } from "@/types/home-assistant";
 import "@shared/icon"; // registers <fib-icon>
 
-/** YAML/editor config accepted by `fibbers-stat`. */
 export interface StatConfig extends LovelaceCardConfig {
   entity?: string;
   value?: string | number;
@@ -103,7 +102,6 @@ export class FibbersStat extends LitElement implements LovelaceCard {
     `,
   ];
 
-  /** Seed config for the card picker — picks a real sensor if one exists. */
   static getStubConfig(
     _hass: HomeAssistant,
     entities: string[],
@@ -155,7 +153,6 @@ export class FibbersStat extends LitElement implements LovelaceCard {
       runAction(tap, this.hass, this, cfg.entity);
   }
 
-  /** Render the tile — resolves value/unit/trend from config or entity state. */
   render(): TemplateResult {
     const cfg = this.config;
     if (!cfg) return html``;

@@ -53,7 +53,6 @@ export interface SavingsDialogConfig extends DialogBodyConfig {
   end?: string;
 }
 
-/** Money into and out of savings, month by month. */
 @customElement("fibbers-finance-savings")
 export class FibbersFinanceSavings extends DialogBody<SavingsDialogConfig> {
   protected readonly defaultEntity = "sensor.household_savings";

@@ -68,7 +68,6 @@ export class FibbersNav extends InvisibleCard implements LovelaceCard {
   // The badge entities' state objects as of the last bar render (see `set hass`).
   private _badgeStates: (HassEntity | undefined)[] = [];
 
-  /** Two-tab starter config for the card picker. */
   static getStubConfig(): NavCardConfig {
     return {
       type: "custom:fibbers-nav",
@@ -186,13 +185,11 @@ export class FibbersNav extends InvisibleCard implements LovelaceCard {
     if (!this.preview && this.config) attach(this, this.config);
   }
 
-  /** Detach the singleton bar. */
   disconnectedCallback(): void {
     super.disconnectedCallback();
     if (!this.preview) detach(this);
   }
 
-  /** A static bar with the configured tabs, the first one lit. */
   protected previewMock(): TemplateResult {
     const tabs = (this.config && this.config.tabs) || [];
     return mockFrame(

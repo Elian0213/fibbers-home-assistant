@@ -48,7 +48,6 @@ const STROKE: Partial<Record<Tone, string>> = {
 // Longer amounts, like "−€1,235", get a smaller size to stay in the ring.
 const LONG_AMOUNT = 5;
 
-/** What is left of today's budget. */
 @customElement("fibbers-today")
 export class FibbersToday extends FinanceCard<TodayConfig> {
   protected readonly grid = { rows: 7 };
@@ -65,7 +64,6 @@ export class FibbersToday extends FinanceCard<TodayConfig> {
     return formEditor(SCHEMA);
   }
 
-  /** The ring, the days to payday and the button. */
   protected content(): TemplateResult {
     return this.withSensor((st) => {
       const hl = this.hass;

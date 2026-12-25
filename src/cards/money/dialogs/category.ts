@@ -43,7 +43,6 @@ export interface CategoryDialogConfig extends DialogBodyConfig {
 
 const SHOPS = 10;
 
-/** The shops of a category in the month shown, and its last months. */
 @customElement("fibbers-finance-category")
 export class FibbersFinanceCategory extends DialogBody<CategoryDialogConfig> {
   private _table = new BridgeQuery(this, () =>
@@ -69,12 +68,10 @@ export class FibbersFinanceCategory extends DialogBody<CategoryDialogConfig> {
       : null,
   );
 
-  /** None: the window follows its queries. */
   protected watched(): string[] {
     return [];
   }
 
-  /** The shops of the month shown, then the category's months. */
   protected content(): TemplateResult {
     return this.withQuery(this._table, (table) => {
       const hl = this.hass;

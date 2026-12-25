@@ -27,7 +27,6 @@ const book = (
     }),
   );
 
-/** The keypad sheet behind fibbers-expense. */
 @customElement("fibbers-expense-sheet")
 export class FibbersExpenseSheet extends MoneyCard<ExpenseConfig> {
   @state() private _amount = "";

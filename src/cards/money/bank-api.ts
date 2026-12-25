@@ -432,7 +432,6 @@ export type Question = Asked &
 
 /** The answer to a yes-or-no question; a category is picked instead. */
 export interface QuestionAnswer {
-  /** The question's id. */
   question: string;
   yes: boolean;
 }

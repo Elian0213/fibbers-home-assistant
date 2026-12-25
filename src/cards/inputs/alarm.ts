@@ -108,7 +108,6 @@ export class FibbersAlarm extends LitElement implements LovelaceCard {
     return formEditor(EDITOR_SCHEMA);
   }
 
-  /** Seed config — an input_datetime time + input_boolean enable, or placeholders. */
   static getStubConfig(
     _hass: HomeAssistant,
     entities: string[],

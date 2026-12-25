@@ -123,7 +123,6 @@ interface DayView {
   open: () => void;
 }
 
-/** The next seven days. */
 @customElement("fibbers-week")
 export class FibbersWeek extends FinanceCard {
   protected readonly grid = { rows: 5 };
@@ -151,7 +150,6 @@ export class FibbersWeek extends FinanceCard {
 
   private _swipedAt = 0;
 
-  /** The heading, then the days in both layouts. */
   protected content(): TemplateResult {
     return this.withSensor((st) => {
       const m = readDayBudget(st.attributes);

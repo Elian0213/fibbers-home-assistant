@@ -38,7 +38,6 @@ class FibbersFormEditor extends LitElement {
 
   _config?: LovelaceCardConfig;
 
-  /** Store the config ha-form edits and round-trips. */
   setConfig(config: LovelaceCardConfig): void {
     this._config = config;
   }

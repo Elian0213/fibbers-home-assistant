@@ -45,7 +45,6 @@ export interface ChipConfig {
   active_when?: { entity?: string; state?: string };
 }
 
-/** YAML/editor config accepted by `fibbers-chips`. */
 export interface ChipsConfig extends LovelaceCardConfig {
   chips: ChipConfig[];
 }
@@ -106,7 +105,6 @@ export class FibbersChips extends LitElement implements LovelaceCard {
     );
   }
 
-  /** Render the chip row; each chip tints when its `active_when` matches. */
   render(): TemplateResult {
     const cfg = this.config;
     if (!cfg) return html``;

@@ -69,7 +69,6 @@ export interface AlertCheck {
   _excludeRe?: RegExp;
 }
 
-/** YAML/editor config accepted by `fibbers-alert`. */
 export interface AlertConfig extends LovelaceCardConfig {
   checks: AlertCheck[];
 }
@@ -211,7 +210,6 @@ export class FibbersAlert extends LitElement implements LovelaceCard {
     return formEditor(EDITOR_SCHEMA);
   }
 
-  /** Seed config for the card picker — offline-lights and updates checks. */
   static getStubConfig(): AlertConfig {
     return {
       type: "custom:fibbers-alert",

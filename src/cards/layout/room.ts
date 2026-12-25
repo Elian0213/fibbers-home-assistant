@@ -74,7 +74,6 @@ interface RoomState {
   since?: number;
 }
 
-/** YAML/editor config accepted by `fibbers-room`. */
 export interface RoomConfig extends LovelaceCardConfig {
   name: string;
   icon?: string;

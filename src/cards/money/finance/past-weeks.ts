@@ -104,7 +104,6 @@ export class PastWeeks implements ReactiveController {
     );
   }
 
-  /** What to draw. */
   get view(): WeekView {
     const { back } = this;
     const { start } = weekRange(this._today, back);

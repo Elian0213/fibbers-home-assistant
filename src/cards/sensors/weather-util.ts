@@ -83,7 +83,6 @@ export class ForecastFeed implements ReactiveController {
     });
   }
 
-  /** Unsubscribe when the host leaves the DOM. */
   hostDisconnected(): void {
     this.stop();
   }

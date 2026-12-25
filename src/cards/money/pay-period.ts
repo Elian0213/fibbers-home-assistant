@@ -18,7 +18,6 @@ import { fullPeriodDates } from "./finance/period-names";
 import { savingsDialog } from "./finance/savings";
 import type { SpendingMonth } from "./finance/spending";
 
-/** One pay period between its arrows, with three amounts. */
 @customElement("fibbers-period")
 export class FibbersPayPeriod extends PeriodCard {
   protected readonly grid = { rows: 3 };
@@ -29,7 +28,6 @@ export class FibbersPayPeriod extends PeriodCard {
     return { type: "custom:fibbers-period" };
   }
 
-  /** The dates between the arrows, then the amounts. */
   protected past({ table, months, index }: PastView): TemplateResult {
     const hl = this.hass;
     const m = months[index];

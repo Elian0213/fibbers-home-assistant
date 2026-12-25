@@ -39,7 +39,6 @@ export interface IncomeDialogConfig extends DialogBodyConfig {
   period?: number;
 }
 
-/** Where the income of one month came from, and the months next to it. */
 @customElement("fibbers-finance-income")
 export class FibbersFinanceIncome extends DialogBody<IncomeDialogConfig> {
   /** Every payment in place of the senders. */
@@ -74,12 +73,10 @@ export class FibbersFinanceIncome extends DialogBody<IncomeDialogConfig> {
     return this.config?.period != null;
   }
 
-  /** None: the window follows its queries. */
   protected watched(): string[] {
     return [];
   }
 
-  /** The senders or their payments, then the months. */
   protected content(): TemplateResult {
     const title = this._each
       ? "money.came_in.payments"

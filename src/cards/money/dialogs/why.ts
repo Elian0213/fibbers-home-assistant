@@ -36,12 +36,10 @@ const WORDS: Record<string, "income" | "bill" | "move"> = {
   savings: "move",
 };
 
-/** Why today's budget is what it is. */
 @customElement("fibbers-finance-why")
 export class FibbersFinanceWhy extends DialogBody {
   protected readonly defaultEntity = "sensor.household_day_budget";
 
-  /** What comes in and goes out, or today with the explanation. */
   protected content(): TemplateResult {
     return this.withSensor(() => {
       const m = this._model();

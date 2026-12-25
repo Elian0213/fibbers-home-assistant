@@ -37,7 +37,6 @@ const ALL_KINDS: TxKind[] = ["expense", "income", "reimbursement", "transfer"];
 export const byFilter = (txs: TxItem[], f: PaymentFilter): TxItem[] =>
   f === "all" ? txs : txs.filter((tx) => KINDS[f].includes(tx.kind));
 
-/** The payments of one kind. */
 export const byKind = (txs: TxItem[], kind: TxKind): TxItem[] =>
   txs.filter((tx) => tx.kind === kind);
 

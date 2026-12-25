@@ -25,7 +25,6 @@ const EDITOR_SCHEMA = [
   { name: "icon", selector: { icon: {} } },
 ];
 
-/** YAML/editor config accepted by `fibbers-datetime`. */
 export interface DateTimeConfig extends LovelaceCardConfig {
   entity: string;
   name?: string;
@@ -93,7 +92,6 @@ export class FibbersDateTime extends LitElement implements LovelaceCard {
     return fmtState(this.hass, st) || st.state || "—";
   }
 
-  /** Render the label and the big tappable value that opens more-info. */
   render(): TemplateResult {
     const cfg = this.config;
     if (!cfg) return html``;

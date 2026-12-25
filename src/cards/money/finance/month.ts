@@ -61,7 +61,6 @@ export class MonthSelection implements ReactiveController {
     SHOWN.set(this._joined, (SHOWN.get(this._joined) ?? 0) + 1);
   }
 
-  /** Stop listening when the card leaves. */
   hostDisconnected(): void {
     bus.removeEventListener(MONTH_CHANGED, this._onChange);
     if (this._joined == null) return;

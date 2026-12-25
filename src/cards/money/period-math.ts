@@ -17,7 +17,6 @@ import { cardTitle, TONE, type Tone } from "./finance/parts";
 
 const SCHEMA = [{ name: "entity", selector: { entity: { domain: "sensor" } } }];
 
-/** A normal pay period, line by line. */
 @customElement("fibbers-period-math")
 export class FibbersPeriodMath extends FinanceCard {
   protected readonly grid = { rows: 4 };
@@ -32,7 +31,6 @@ export class FibbersPeriodMath extends FinanceCard {
     return formEditor(SCHEMA);
   }
 
-  /** The sum, then the bars. */
   protected content(): TemplateResult {
     return this.withSensor((st) => {
       const hl = this.hass;

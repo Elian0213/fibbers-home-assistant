@@ -72,7 +72,6 @@ interface Balance {
   onTap?: () => void;
 }
 
-/** A figure per account and the savings. */
 @customElement("fibbers-accounts")
 export class FibbersAccounts extends FinanceCard<AccountsConfig> {
   protected readonly grid = { rows: 3 };
@@ -200,14 +199,12 @@ export class FibbersAccounts extends FinanceCard<AccountsConfig> {
     return this.config.savings === false ? "" : this.config.savings || SAVINGS;
   }
 
-  /** The balance sensors and the savings sensor. */
   protected watched(): string[] {
     return [...this._accounts().map((a) => a.entity), this._savings()].filter(
       Boolean,
     );
   }
 
-  /** The figures, divided by lines. */
   protected content(): TemplateResult {
     const accounts = this._accounts();
     return this.withAccounts(accounts, () => {

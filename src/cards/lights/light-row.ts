@@ -42,7 +42,6 @@ const EDITOR_SCHEMA = [
   { name: "icon", selector: { icon: {} } },
 ];
 
-/** YAML/editor config accepted by `fibbers-light-row`. */
 export interface LightRowConfig extends LovelaceCardConfig {
   entity: string;
   name?: string;
@@ -294,7 +293,6 @@ export class FibbersLightRow extends LitElement implements LovelaceCard {
     </div>`;
   }
 
-  /** Draw the row: icon action, name → more-info, and a dimmer slider or plain toggle. */
   render(): TemplateResult {
     const cfg = this.config;
     if (!cfg) return html``;

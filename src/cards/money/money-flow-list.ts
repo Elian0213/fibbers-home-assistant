@@ -69,7 +69,6 @@ const TOTAL: Record<Flow, { text: string; fill: string; line: string }> = {
   moved: { text: "text-ink", fill: "bg-card2", line: "border-ink2" },
 };
 
-/** The payments of this pay period, one flow at a time. */
 @customElement("fibbers-money-flow-list")
 export class FibbersMoneyFlowList extends FinanceCard<MoneyFlowListConfig> {
   protected readonly grid = { rows: 10 };
@@ -111,12 +110,10 @@ export class FibbersMoneyFlowList extends FinanceCard<MoneyFlowListConfig> {
     return formEditor(SCHEMA);
   }
 
-  /** `flow` is one of the four. */
   protected configProblem(config: MoneyFlowListConfig): string | null {
     return choiceProblem("flow", config.flow, CHOICES);
   }
 
-  /** None: the card follows its queries. */
   protected watched(): string[] {
     return [];
   }
@@ -145,7 +142,6 @@ export class FibbersMoneyFlowList extends FinanceCard<MoneyFlowListConfig> {
     }, TYPING_MS);
   }
 
-  /** The totals, the search and the list; or why there is nothing. */
   protected content(): TemplateResult {
     const hl = this.hass;
     const { value, error, rows } = this._pages;

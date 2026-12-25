@@ -49,7 +49,6 @@ const STATUS_TONE: Record<Outlook["status"], Tone> = {
   behind: "over",
 };
 
-/** The savings goal and whether the current pace reaches it. */
 @customElement("fibbers-goal")
 export class FibbersGoal extends FinanceCard<GoalConfig> {
   /** The compact row is lower. */
@@ -67,7 +66,6 @@ export class FibbersGoal extends FinanceCard<GoalConfig> {
     return formEditor(SCHEMA);
   }
 
-  /** A sensor, and a variant this card knows. */
   protected configProblem(config: GoalConfig): string | null {
     return (
       super.configProblem(config) ??
@@ -75,7 +73,6 @@ export class FibbersGoal extends FinanceCard<GoalConfig> {
     );
   }
 
-  /** What is saved, of how much, and how it is going. */
   protected content(): TemplateResult {
     return this.withSensor((st) => {
       const s = readSavings(st.state, st.attributes);

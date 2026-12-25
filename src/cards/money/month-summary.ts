@@ -26,7 +26,6 @@ const FILL = {
   elsewhere: "bg-track",
 };
 
-/** One month of the Past page: a bar and four figures. */
 @customElement("fibbers-month-summary")
 export class FibbersMonthSummary extends PastCard {
   protected readonly grid = { rows: 3 };
@@ -35,7 +34,6 @@ export class FibbersMonthSummary extends PastCard {
     return { type: "custom:fibbers-month-summary" };
   }
 
-  /** The month between its arrows, the bar and the figures. */
   protected past({ table, months, index }: PastView): TemplateResult {
     const hl = this.hass;
     const m = months[index];

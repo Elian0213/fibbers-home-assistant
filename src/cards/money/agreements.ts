@@ -103,7 +103,6 @@ function waitItems(st: HassEntity | undefined): WaitItem[] {
     : [];
 }
 
-/** The money agreements, one row each with a status icon and badge. */
 @customElement("fibbers-agreements")
 export class FibbersAgreements extends MoneyCard<AgreementsConfig> {
   static getStubConfig(): AgreementsConfig {

@@ -17,12 +17,10 @@ import {
 } from "../finance/insights";
 import { row, rowSection, sumRow } from "../finance/parts";
 
-/** The plan since payday, and what was spent. */
 @customElement("fibbers-finance-progress")
 export class FibbersFinanceProgress extends DialogBody {
   protected readonly defaultEntity = "sensor.household_day_budget";
 
-  /** The sum, then the days. */
   protected content(): TemplateResult {
     return this.withSensor((st) => {
       const hl = this.hass;

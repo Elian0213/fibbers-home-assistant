@@ -31,7 +31,6 @@ const TONES: Record<string, Tone> = {
   stop_savings_withdrawals: "over",
 };
 
-/** The household's next steps, in words. */
 @customElement("fibbers-next-steps")
 export class FibbersNextSteps extends FinanceCard {
   protected readonly grid = { rows: 4 };
@@ -48,7 +47,6 @@ export class FibbersNextSteps extends FinanceCard {
     return formEditor(SCHEMA);
   }
 
-  /** The question and up to three steps. */
   protected content(): TemplateResult {
     return this.withSensor((st) => {
       const hl = this.hass;

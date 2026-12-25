@@ -45,7 +45,6 @@ interface Answer {
   onTap: () => void;
 }
 
-/** The questions with their answers. */
 @customElement("fibbers-questions")
 export class FibbersQuestions extends FinanceCard<QuestionsConfig> {
   protected readonly grid = { rows: 5 };
@@ -83,7 +82,6 @@ export class FibbersQuestions extends FinanceCard<QuestionsConfig> {
     return null;
   }
 
-  /** None: the card follows its queries. */
   protected watched(): string[] {
     return [];
   }
@@ -106,7 +104,6 @@ export class FibbersQuestions extends FinanceCard<QuestionsConfig> {
     }
   }
 
-  /** The bridge's questions, as many as asked. */
   protected content(): TemplateResult {
     // The insights card leads here and moves the focus along.
     return html`${cardTitle(t(this.hass, "money.questions.title"), nothing, {

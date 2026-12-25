@@ -45,7 +45,6 @@ export interface RemoteDevice {
   power_off?: string | ActionConfig;
 }
 
-/** YAML/editor config accepted by `fibbers-remote`. */
 export interface RemoteConfig extends LovelaceCardConfig, RemoteDevice {
   devices?: RemoteDevice[];
   remember?: boolean;

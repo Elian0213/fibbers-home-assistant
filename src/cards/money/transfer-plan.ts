@@ -26,7 +26,6 @@ const DAY_BUDGET = "sensor.household_day_budget";
 // On a phone; the button shows the rest.
 const SHOWN = 4;
 
-/** The transfers to savings, payday by payday. */
 @customElement("fibbers-transfer-plan")
 export class FibbersTransferPlan extends FinanceCard {
   protected readonly grid = { rows: 7 };
@@ -50,7 +49,6 @@ export class FibbersTransferPlan extends FinanceCard {
     return [...super.watched(), DAY_BUDGET];
   }
 
-  /** A row per transfer, and the buttons. */
   protected content(): TemplateResult {
     return this.withSensor((st) => {
       const hl = this.hass;

@@ -54,7 +54,6 @@ export interface MonthTableConfig extends DialogBodyConfig {
   period?: number;
 }
 
-/** Which columns the table shows. */
 type Columns = "six" | "all" | "periods" | "months";
 
 const SIX = 6;
@@ -65,7 +64,6 @@ const HEAD = cx(CELL, "font-medium text-ink2");
 const NAME =
   "sticky left-0 whitespace-nowrap border-b border-line bg-sheet py-2.5 pr-3 text-left font-medium";
 
-/** Categories × months, with the usual month. */
 @customElement("fibbers-finance-month-table")
 export class FibbersFinanceMonthTable extends DialogBody<MonthTableConfig> {
   @state() private _picked?: Columns;
@@ -94,7 +92,6 @@ export class FibbersFinanceMonthTable extends DialogBody<MonthTableConfig> {
     this._wide.removeEventListener("change", this._onWidth);
   }
 
-  /** None: the window follows its query. */
   protected watched(): string[] {
     return [];
   }
@@ -116,7 +113,6 @@ export class FibbersFinanceMonthTable extends DialogBody<MonthTableConfig> {
     return this._picked ?? (this.config.basis === "period" ? "periods" : "all");
   }
 
-  /** The table, or one month of it. */
   protected content(): TemplateResult {
     return this.withQuery(this._table, (table) => {
       const months = readMonths(table);

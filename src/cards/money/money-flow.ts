@@ -43,7 +43,6 @@ interface Part {
   open?: () => void;
 }
 
-/** Bills, savings and free money until the next income. */
 @customElement("fibbers-money-flow")
 export class FibbersMoneyFlow extends FinanceCard<MoneyFlowConfig> {
   protected readonly grid = { rows: 4 };
@@ -69,7 +68,6 @@ export class FibbersMoneyFlow extends FinanceCard<MoneyFlowConfig> {
     return this.config.savings_entity || "sensor.household_savings";
   }
 
-  /** The day budget and the savings sensor. */
   protected watched(): string[] {
     return [...super.watched(), this._savingsId()];
   }

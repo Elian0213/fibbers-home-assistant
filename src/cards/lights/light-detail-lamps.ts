@@ -10,7 +10,6 @@ import type { Favourite } from "./light-favourites";
 
 const COLOR_MODES = ["hs", "rgb", "rgbw", "rgbww", "xy"];
 
-/** The lamp's state object, or undefined when hass/entity is missing. */
 export function lampState(
   hass: HomeAssistant | undefined,
   id: string,
@@ -18,7 +17,6 @@ export function lampState(
   return hass && hass.states[id];
 }
 
-/** True when the lamp exists and is on. */
 export function lampOn(hass: HomeAssistant | undefined, id: string): boolean {
   const st = lampState(hass, id);
   return !!st && st.state === "on";

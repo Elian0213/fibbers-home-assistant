@@ -65,7 +65,6 @@ const EDITOR_SCHEMA = [
   },
 ];
 
-/** YAML/editor config accepted by `fibbers-entities`. */
 export interface EntitiesConfig extends LovelaceCardConfig {
   filters: EntityFilter[];
   exclude?: EntityFilter[];
@@ -127,7 +126,6 @@ export class FibbersEntities extends LitElement implements LovelaceCard {
     return formEditor(EDITOR_SCHEMA);
   }
 
-  /** Seed config for the card picker — an "unavailable lights" example filter. */
   static getStubConfig(): EntitiesConfig {
     return {
       type: "custom:fibbers-entities",

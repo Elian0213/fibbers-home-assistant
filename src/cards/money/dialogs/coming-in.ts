@@ -9,7 +9,6 @@ import { readDayBudget } from "../finance/day-budget";
 import { DialogBody } from "../finance/dialog-body";
 import { incomeRows } from "../finance/income-rows";
 
-/** The incomes still expected. */
 @customElement("fibbers-finance-coming-in")
 export class FibbersFinanceComingIn extends DialogBody {
   protected readonly defaultEntity = "sensor.household_day_budget";

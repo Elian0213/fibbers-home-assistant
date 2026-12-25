@@ -16,7 +16,6 @@ import { amountText, moneyField, parseMoney } from "../finance/money-field";
 import { notice, row, rowSection, sectionTitle, TONE } from "../finance/parts";
 import { Preview } from "../finance/preview";
 
-/** What buying something would do. */
 @customElement("fibbers-finance-spend")
 export class FibbersFinanceSpend extends DialogBody {
   protected readonly defaultEntity = "sensor.household_day_budget";
@@ -26,7 +25,6 @@ export class FibbersFinanceSpend extends DialogBody {
 
   private _preview = new Preview(this);
 
-  /** None: the window follows its own question. */
   protected watched(): string[] {
     return [];
   }

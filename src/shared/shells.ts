@@ -18,7 +18,6 @@ import {
   type SectionLabelVariants,
 } from "@shared/variants";
 
-/** Options for {@link cardShell}. */
 export interface CardShellOptions {
   /** Extra layout classes on the surface (`flex items-center gap-2.5`, …). */
   cls?: string;
@@ -54,7 +53,6 @@ export function cardShell(
   </div>`;
 }
 
-/** Options for {@link iconBoxTpl}. */
 export interface IconBoxOptions {
   size?: IconBoxVariants["size"];
   tone?: IconBoxVariants["tone"];

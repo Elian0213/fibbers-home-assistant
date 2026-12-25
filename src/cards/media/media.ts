@@ -71,7 +71,6 @@ interface Favourite {
   icon?: string;
 }
 
-/** YAML/editor config accepted by `fibbers-media`. */
 export interface MediaConfig extends LovelaceCardConfig {
   entity: string;
   name?: string;
@@ -275,7 +274,6 @@ export class FibbersMedia extends LitElement implements LovelaceCard {
     }
   }
 
-  /** Stop the tick and drop trailing debounced writes on unmount. */
   disconnectedCallback(): void {
     super.disconnectedCallback();
     this._stopTick();

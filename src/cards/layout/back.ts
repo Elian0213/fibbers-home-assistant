@@ -18,7 +18,6 @@ import type {
 } from "@/types/home-assistant";
 import "@shared/icon";
 
-/** YAML/editor config accepted by `fibbers-back`. */
 export interface BackConfig extends LovelaceCardConfig {
   label?: string;
   fallback?: string;
@@ -64,7 +63,6 @@ export class FibbersBack extends LitElement implements LovelaceCard {
     return formEditor(EDITOR_SCHEMA);
   }
 
-  /** Store config and recompute the label. */
   setConfig(config: BackConfig): void {
     this.config = config || {};
     this._compute();

@@ -436,7 +436,6 @@ export function budgetTone(
   return usual && budget < LOW * usual ? "reserved" : "good";
 }
 
-/** The bills due on `date`. */
 export const billsOn = (bills: Bill[], date: string): Bill[] =>
   bills.filter((b) => b.date === date);
 

@@ -48,15 +48,12 @@ export interface LightDetailHost {
   lamps(): string[];
   /** The brightness/temp/group slider controller for a key. */
   slider(key: string): SliderController;
-  /** The displayed 0–100 value for a slider key. */
   pct(key: string): number;
   /** Active-lamp unavailable? (disables the single-light sliders.) */
   unavail(): boolean;
   /** Whole room gone? (gates the group slider.) */
   allUnavail(): boolean;
-  /** Toggle a lamp (or the active one). */
   toggle(id?: string): void;
-  /** The saved favourites, in order. */
   favourites(): Favourite[];
   /** Apply a favourite to the selected lamp (and its linked lamps). */
   applyFavourite(f: Favourite): void;

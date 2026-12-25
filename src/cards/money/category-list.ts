@@ -35,7 +35,6 @@ const SHOWN = 6;
 
 const BUTTON = "flex-1 whitespace-nowrap px-2";
 
-/** Where the money went in the month shown. */
 @customElement("fibbers-category-list")
 export class FibbersCategoryList extends PastCard {
   protected readonly grid = { rows: 8 };
@@ -47,7 +46,6 @@ export class FibbersCategoryList extends PastCard {
     return { type: "custom:fibbers-category-list" };
   }
 
-  /** The categories and the three ways on. */
   protected past({ table, months, index }: PastView): TemplateResult {
     const hl = this.hass;
     const m = months[index];

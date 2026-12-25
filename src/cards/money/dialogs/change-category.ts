@@ -21,11 +21,9 @@ export interface ChangeCategoryConfig extends DialogBodyConfig {
   shop: string;
   /** The payment, when one payment is changed. */
   transaction_id?: string;
-  /** Its category now. */
   category?: string | null;
 }
 
-/** Pick a category for a payment or a shop. */
 @customElement("fibbers-finance-change-category")
 export class FibbersFinanceChangeCategory extends DialogBody<ChangeCategoryConfig> {
   // Cancel already leads back.
@@ -51,7 +49,6 @@ export class FibbersFinanceChangeCategory extends DialogBody<ChangeCategoryConfi
       : "`shop` is required";
   }
 
-  /** None: the dialog follows its query. */
   protected watched(): string[] {
     return [];
   }
@@ -83,7 +80,6 @@ export class FibbersFinanceChangeCategory extends DialogBody<ChangeCategoryConfi
     }
   }
 
-  /** The categories to pick from. */
   protected content(): TemplateResult {
     const hl = this.hass;
     if (!hl?.user?.is_admin) return this.empty(t(hl, "money.state.admin_only"));

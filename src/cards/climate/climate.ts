@@ -37,7 +37,6 @@ const ACTION_KEY: Record<string, string> = {
   off: "action_off",
 };
 
-/** YAML/editor config accepted by `fibbers-climate`. */
 export interface ClimateConfig extends LovelaceCardConfig {
   entity: string;
   name?: string;
@@ -69,7 +68,6 @@ export class FibbersClimate extends LitElement implements LovelaceCard {
     `,
   ];
 
-  /** Card-picker stub: pick a real climate.* entity for the live preview. */
   static getStubConfig(
     _hass: HomeAssistant,
     entities: string[],

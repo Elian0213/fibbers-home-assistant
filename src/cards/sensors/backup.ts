@@ -17,7 +17,6 @@ import type {
 } from "@/types/home-assistant";
 import "@shared/icon";
 
-/** YAML/editor config accepted by `fibbers-backup`. */
 export interface BackupConfig extends LovelaceCardConfig {
   entity: string;
   name?: string;
@@ -70,7 +69,6 @@ export class FibbersBackup extends LitElement implements LovelaceCard {
     `,
   ];
 
-  /** Seed config for the card picker — a placeholder last-backup sensor. */
   static getStubConfig(): BackupConfig {
     return { type: "custom:fibbers-backup", entity: "sensor.backup_last" };
   }

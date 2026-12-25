@@ -229,7 +229,6 @@ export class FibbersWeatherSheet extends LitElement implements LovelaceCard {
     </div>`;
   }
 
-  /** The full detail view: current + metrics + hourly strip + multi-day list. */
   render(): TemplateResult {
     const cfg = this.config;
     if (!cfg) return html``;

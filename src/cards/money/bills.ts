@@ -21,7 +21,6 @@ const SCHEMA = [{ name: "entity", selector: { entity: { domain: "sensor" } } }];
 // The next few; the window has the rest.
 const SHOWN = 5;
 
-/** The bills still to pay this period. */
 @customElement("fibbers-bills")
 export class FibbersBills extends FinanceCard {
   protected readonly grid = { rows: 5 };
@@ -36,7 +35,6 @@ export class FibbersBills extends FinanceCard {
     return formEditor(SCHEMA);
   }
 
-  /** What is still to pay, the next bills and the button. */
   protected content(): TemplateResult {
     return this.withSensor((st) => {
       const m = readDayBudget(st.attributes);
