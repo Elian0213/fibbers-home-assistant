@@ -2,8 +2,9 @@
  * with an arrow when one is above or below usual. A category opens its window; the
  * buttons below show every category, the months in a table and the month's payments. */
 import { html, type TemplateResult } from "lit";
-import { customElement, state } from "lit/decorators.js";
+import { state } from "lit/decorators.js";
 
+import { registerCard } from "@core/register";
 import { t } from "@shared/i18n";
 import { cx, pressable } from "@shared/variants";
 
@@ -35,7 +36,11 @@ const SHOWN = 6;
 
 const BUTTON = "flex-1 whitespace-nowrap px-2";
 
-@customElement("fibbers-category-list")
+@registerCard(
+  "fibbers-category-list",
+  "Fibbers Category List",
+  "Where the money went in the month shown, largest first, with a table of every month. Needs Fibbers Bridge.",
+)
 export class FibbersCategoryList extends PastCard {
   protected readonly grid = { rows: 8 };
 

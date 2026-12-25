@@ -2,8 +2,9 @@
  * then the newest, which may scroll sideways; on a phone one month at a time with
  * arrows. */
 import { html, type TemplateResult } from "lit";
-import { customElement, state } from "lit/decorators.js";
+import { state } from "lit/decorators.js";
 
+import { registerElement } from "@core/register";
 import { t } from "@shared/i18n";
 import { cx } from "@shared/variants";
 
@@ -64,7 +65,7 @@ const HEAD = cx(CELL, "font-medium text-ink2");
 const NAME =
   "sticky left-0 whitespace-nowrap border-b border-line bg-sheet py-2.5 pr-3 text-left font-medium";
 
-@customElement("fibbers-finance-month-table")
+@registerElement("fibbers-finance-month-table")
 export class FibbersFinanceMonthTable extends DialogBody<MonthTableConfig> {
   @state() private _picked?: Columns;
 

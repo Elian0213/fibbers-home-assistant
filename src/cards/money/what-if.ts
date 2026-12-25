@@ -4,8 +4,9 @@
  * allows, the pace and a usual day; with `per_day` set, only those amounts. All are
  * asked in one call. Admin only, as the bridge's command is. */
 import { html, type TemplateResult } from "lit";
-import { customElement, state } from "lit/decorators.js";
+import { state } from "lit/decorators.js";
 
+import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { t } from "@shared/i18n";
 import { cx } from "@shared/variants";
@@ -49,7 +50,11 @@ const SCHEMA = [
   },
 ];
 
-@customElement("fibbers-what-if")
+@registerCard(
+  "fibbers-what-if",
+  "Fibbers What If",
+  "Slide over daily amounts to see where the savings end on the goal date. For an admin. Needs Fibbers Bridge.",
+)
 export class FibbersWhatIf extends FinanceCard<WhatIfConfig> {
   protected readonly grid = { rows: 5 };
 

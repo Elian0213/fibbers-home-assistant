@@ -4,8 +4,9 @@
  * Supersedes the scheduler + datetime pair on the Huis tab; reads/writes only the
  * existing input_* helpers. */
 import { LitElement, html, css, type TemplateResult } from "lit";
+import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
-import { customElement, property, state } from "lit/decorators.js";
+import { property, state } from "lit/decorators.js";
 
 import { openModal } from "@core/body-sheet";
 import { inEditor } from "@core/in-editor";
@@ -87,7 +88,11 @@ interface HassWithEntities {
  * fibbers-alarm — the whole wake-up alarm on one tile, with a master toggle and a
  * tap-through to the settings sheet.
  */
-@customElement("fibbers-alarm")
+@registerCard(
+  "fibbers-alarm",
+  "Fibbers Alarm",
+  "Wake-up alarm on one tile — time, days, light + radio — with a settings sheet.",
+)
 export class FibbersAlarm extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;
 

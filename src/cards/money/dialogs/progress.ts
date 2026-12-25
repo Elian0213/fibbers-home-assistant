@@ -2,8 +2,8 @@
  * cost and what they did, what that does to the budget of a day, and the last days with
  * their amounts. A day opens its payments. */
 import { html, type TemplateResult } from "lit";
-import { customElement } from "lit/decorators.js";
 
+import { registerElement } from "@core/register";
 import { t } from "@shared/i18n";
 
 import { readDayBudget } from "../finance/day-budget";
@@ -17,7 +17,7 @@ import {
 } from "../finance/insights";
 import { row, rowSection, sumRow } from "../finance/parts";
 
-@customElement("fibbers-finance-progress")
+@registerElement("fibbers-finance-progress")
 export class FibbersFinanceProgress extends DialogBody {
   protected readonly defaultEntity = "sensor.household_day_budget";
 

@@ -2,8 +2,9 @@
  * week, the late ones first. Bills that belong together are one row that unfolds in
  * place. */
 import { html, type TemplateResult } from "lit";
-import { customElement, state } from "lit/decorators.js";
+import { state } from "lit/decorators.js";
 
+import { registerElement } from "@core/register";
 import { t } from "@shared/i18n";
 
 import {
@@ -34,7 +35,7 @@ export interface BillsDialogConfig extends DialogBodyConfig {
   rent?: boolean;
 }
 
-@customElement("fibbers-finance-bills")
+@registerElement("fibbers-finance-bills")
 export class FibbersFinanceBills extends DialogBody<BillsDialogConfig> {
   protected readonly defaultEntity = "sensor.household_day_budget";
 

@@ -4,8 +4,9 @@
  * volume). Not a picker card — defined here and imported for its side-effect from
  * index.ts. */
 import { LitElement, html, css, type TemplateResult } from "lit";
-import { customElement, property, state } from "lit/decorators.js";
+import { property, state } from "lit/decorators.js";
 
+import { registerElement } from "@core/register";
 import { closeSheet } from "@core/body-sheet";
 import { t } from "@shared/i18n";
 import { twSheet } from "@shared/tw";
@@ -44,7 +45,7 @@ import "@shared/icon";
  * fibbers-alarm-sheet — the alarm sheet body (master toggle, ± time stepper, day
  * chips, wake-radio on/off + station + volume). Rendered inside the shared sheet.
  */
-@customElement("fibbers-alarm-sheet")
+@registerElement("fibbers-alarm-sheet")
 export class FibbersAlarmSheet extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;
 

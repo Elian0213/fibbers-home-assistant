@@ -3,8 +3,8 @@
  * shares; the shops from `bank_query`, which only an admin may ask, as with the
  * payments. */
 import { html, type TemplateResult } from "lit";
-import { customElement } from "lit/decorators.js";
 
+import { registerElement } from "@core/register";
 import { t } from "@shared/i18n";
 
 import type { SpendingTableResult } from "../bank-api";
@@ -43,7 +43,7 @@ export interface CategoryDialogConfig extends DialogBodyConfig {
 
 const SHOPS = 10;
 
-@customElement("fibbers-finance-category")
+@registerElement("fibbers-finance-category")
 export class FibbersFinanceCategory extends DialogBody<CategoryDialogConfig> {
   private _table = new BridgeQuery(this, () =>
     this.config

@@ -3,8 +3,9 @@
  * value sliders and the favourites; the wheel is in light-detail-wheel.ts, the views in
  * light-detail-views.ts, the geometry in light-detail-math.ts. */
 import { LitElement, html, unsafeCSS, type TemplateResult } from "lit";
-import { customElement, property, state } from "lit/decorators.js";
+import { property, state } from "lit/decorators.js";
 
+import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { showToast } from "@core/toast";
 import { t } from "@shared/i18n";
@@ -90,7 +91,11 @@ export interface LightDetailConfig extends LovelaceCardConfig {
  * temperature, favourites) and, when opened for a room/group, a multi-lamp room
  * picker.
  */
-@customElement("fibbers-light-detail")
+@registerCard(
+  "fibbers-light-detail",
+  "Fibbers Light Detail",
+  "Full single-light control — brightness, colour temperature and colour.",
+)
 export class FibbersLightDetail
   extends LitElement
   implements LovelaceCard, LightDetailHost

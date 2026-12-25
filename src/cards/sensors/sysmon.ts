@@ -7,8 +7,9 @@ import {
   type TemplateResult,
   type PropertyValues,
 } from "lit";
+import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
-import { customElement, property, state } from "lit/decorators.js";
+import { property, state } from "lit/decorators.js";
 
 import { cardShell, sectionLabel } from "@shared/shells";
 import { twSheet } from "@shared/tw";
@@ -70,7 +71,11 @@ const W = 300;
  * fibbers-sysmon — host telemetry tiles (cpu/temp/disk/ram/…) plus an optional
  * history sparkline (`graph` over `graph_hours`).
  */
-@customElement("fibbers-sysmon")
+@registerCard(
+  "fibbers-sysmon",
+  "Fibbers Sysmon",
+  "Host telemetry tiles with an optional sparkline.",
+)
 export class FibbersSysmon extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;
 

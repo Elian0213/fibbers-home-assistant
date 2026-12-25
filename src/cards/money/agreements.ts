@@ -5,8 +5,8 @@
  *   rule      a category that should stay at € 0
  *   task      a one-off job with a "Gedaan" button */
 import { html, nothing, type TemplateResult } from "lit";
-import { customElement } from "lit/decorators.js";
 
+import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { t } from "@shared/i18n";
 import { cx } from "@shared/variants";
@@ -103,7 +103,11 @@ function waitItems(st: HassEntity | undefined): WaitItem[] {
     : [];
 }
 
-@customElement("fibbers-agreements")
+@registerCard(
+  "fibbers-agreements",
+  "Fibbers Agreements",
+  "Money agreements with their status: caps, counters, a 48-hour waiting list, rules and tasks.",
+)
 export class FibbersAgreements extends MoneyCard<AgreementsConfig> {
   static getStubConfig(): AgreementsConfig {
     return {

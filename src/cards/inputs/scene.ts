@@ -1,8 +1,9 @@
 /* Scene tiles; the most-recently-applied one is highlighted. `favourites: N` shows the
  * first N and collapses the rest behind a drawer. */
 import { LitElement, html, css, type TemplateResult } from "lit";
+import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
-import { customElement, property, state } from "lit/decorators.js";
+import { property, state } from "lit/decorators.js";
 
 import { t } from "@shared/i18n";
 import { twSheet } from "@shared/tw";
@@ -63,7 +64,11 @@ export interface ScenesConfig extends LovelaceCardConfig {
  * fibbers-scene — scene tiles; the most-recently-applied one is highlighted.
  * `favourites: N` shows the first N and collapses the rest behind a drawer.
  */
-@customElement("fibbers-scene")
+@registerCard(
+  "fibbers-scene",
+  "Fibbers Scene",
+  "Scene tiles that highlight the active scene.",
+)
 export class FibbersScene extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;
 

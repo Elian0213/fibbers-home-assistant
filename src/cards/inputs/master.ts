@@ -3,8 +3,9 @@
  * with a progressive gesture, and every press snapshots to a scene first so it can be
  * undone for `undo` seconds. */
 import { LitElement, html, css, nothing, type TemplateResult } from "lit";
-import { customElement, property, state } from "lit/decorators.js";
+import { property, state } from "lit/decorators.js";
 
+import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { t, langOf } from "@shared/i18n";
 import { twSheet } from "@shared/tw";
@@ -137,7 +138,11 @@ const slug = (name: string): string =>
  * switches). Live blast-radius subline, optional hold-to-confirm, and a scene
  * snapshot so each press can be undone for a few seconds.
  */
-@customElement("fibbers-master")
+@registerCard(
+  "fibbers-master",
+  "Fibbers Master",
+  "Full-width master switch — lights, media and the lot, with hold-to-confirm and undo.",
+)
 export class FibbersMaster extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;
 

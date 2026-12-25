@@ -11,8 +11,9 @@ import {
   type PropertyValues,
   type TemplateResult,
 } from "lit";
-import { customElement, property, state } from "lit/decorators.js";
+import { property, state } from "lit/decorators.js";
 
+import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { ChildCards } from "@shared/child-cards";
 import { hassChanged } from "@shared/hass-gate";
@@ -66,7 +67,11 @@ type HassWithAttr = HomeAssistant & {
   ) => string;
 };
 
-@customElement("fibbers-collapse")
+@registerCard(
+  "fibbers-collapse",
+  "Fibbers Collapse",
+  "A titled card with a summary that opens to show other cards; remembers whether it is open.",
+)
 export class FibbersCollapse extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;
 

@@ -2,8 +2,9 @@
  * full, with the same transfers as a list. The middle opens what went in and out, the
  * next transfer the amount to save this period. */
 import { html, nothing, type TemplateResult } from "lit";
-import { customElement, query, state } from "lit/decorators.js";
+import { query, state } from "lit/decorators.js";
 
+import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { t } from "@shared/i18n";
 import { cx, pressable } from "@shared/variants";
@@ -60,7 +61,11 @@ const COLOR: Record<SliceKind, string> = {
   reaches: REACHED,
 };
 
-@customElement("fibbers-savings-circle")
+@registerCard(
+  "fibbers-savings-circle",
+  "Fibbers Savings Circle",
+  "The savings goal as a circle, with a slice and a row for every transfer until it is full. Needs Fibbers Bridge 0.14.",
+)
 export class FibbersSavingsCircle extends FinanceCard {
   protected readonly grid = { rows: 10 };
 

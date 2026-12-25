@@ -2,8 +2,9 @@
  * and the last months as bars. The months come from the spending table every Past card
  * shares; the payments from `bank_transactions`, which only an admin may ask. */
 import { html, type TemplateResult } from "lit";
-import { customElement, state } from "lit/decorators.js";
+import { state } from "lit/decorators.js";
 
+import { registerElement } from "@core/register";
 import { t } from "@shared/i18n";
 
 import type { TxItem } from "../bank-api";
@@ -39,7 +40,7 @@ export interface IncomeDialogConfig extends DialogBodyConfig {
   period?: number;
 }
 
-@customElement("fibbers-finance-income")
+@registerElement("fibbers-finance-income")
 export class FibbersFinanceIncome extends DialogBody<IncomeDialogConfig> {
   /** Every payment in place of the senders. */
   @state() private _each = false;

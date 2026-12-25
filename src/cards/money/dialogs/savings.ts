@@ -5,8 +5,8 @@
  * account's payments (`transactions`); which account is the goal's only an admin may ask
  * (`bank_accounts`), so anyone else sees the totals per month of the savings sensor. */
 import { html, type TemplateResult } from "lit";
-import { customElement } from "lit/decorators.js";
 
+import { registerElement } from "@core/register";
 import { t } from "@shared/i18n";
 
 import type { BankRequest, WhatIf } from "../bank-api";
@@ -53,7 +53,7 @@ export interface SavingsDialogConfig extends DialogBodyConfig {
   end?: string;
 }
 
-@customElement("fibbers-finance-savings")
+@registerElement("fibbers-finance-savings")
 export class FibbersFinanceSavings extends DialogBody<SavingsDialogConfig> {
   protected readonly defaultEntity = "sensor.household_savings";
 

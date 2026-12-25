@@ -1,9 +1,10 @@
 /* Invisible card (invisible-card.ts); registers {id, title, cards[]} with the sheet
  * layer (core/body-sheet.ts), which opens on hash `#<id>`. */
 import { html, type TemplateResult } from "lit";
+import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import type { ChildCards } from "@shared/child-cards";
-import { customElement, state } from "lit/decorators.js";
+import { state } from "lit/decorators.js";
 
 import {
   registerSheet,
@@ -42,7 +43,11 @@ export interface SheetCardConfig extends LovelaceCardConfig {
  * fibbers-sheet — invisible card that registers {id, title, cards[]} with the
  * sheet layer (core/body-sheet.ts), which opens on hash `#<id>`.
  */
-@customElement("fibbers-sheet")
+@registerCard(
+  "fibbers-sheet",
+  "Fibbers Sheet",
+  "Hash-routed modal bottom sheet.",
+)
 export class FibbersSheet extends InvisibleCard implements LovelaceCard {
   // Reactive config — kept as `_config` because the sheet singleton reads it by
   // that name off the card instance it's handed.

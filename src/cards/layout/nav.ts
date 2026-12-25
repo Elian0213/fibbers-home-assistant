@@ -2,8 +2,9 @@
  * reserves its own bottom space on the view (core/view-reserve.ts) and the card hides
  * its own grid cell (invisible-card.ts), so it can share a section with other cards. */
 import { html, type TemplateResult } from "lit";
-import { customElement, state } from "lit/decorators.js";
+import { state } from "lit/decorators.js";
 
+import { registerCard } from "@core/register";
 import {
   attach,
   detach,
@@ -61,7 +62,11 @@ export interface NavCardConfig extends LovelaceCardConfig, NavConfig {}
  * fibbers-nav — thin controller for the singleton bottom bar (core/body-layer.ts);
  * no UI of its own, it just attaches/detaches the body-portal bar.
  */
-@customElement("fibbers-nav")
+@registerCard(
+  "fibbers-nav",
+  "Fibbers Nav",
+  "Bottom navigation bar pinned to the viewport.",
+)
 export class FibbersNav extends InvisibleCard implements LovelaceCard {
   @state() private config!: NavCardConfig;
 

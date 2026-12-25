@@ -1,8 +1,9 @@
 /* Value tile: icon, label, value + unit, optional trend. Reads `entity` or a literal
  * `value`; tap runs `tap_action` (default more-info). */
 import { LitElement, html, css, nothing, type TemplateResult } from "lit";
-import { customElement, property, state } from "lit/decorators.js";
+import { property, state } from "lit/decorators.js";
 
+import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { runAction, type ActionConfig } from "@shared/actions";
 import { twSheet } from "@shared/tw";
@@ -85,7 +86,11 @@ const EDITOR_SCHEMA = [
  * fibbers-stat — value tile: icon, label, value + unit, optional trend. Reads
  * `entity` or a literal `value`; tap runs `tap_action` (default more-info).
  */
-@customElement("fibbers-stat")
+@registerCard(
+  "fibbers-stat",
+  "Fibbers Stat",
+  "Single value tile — icon, label, value and unit.",
+)
 export class FibbersStat extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;
 

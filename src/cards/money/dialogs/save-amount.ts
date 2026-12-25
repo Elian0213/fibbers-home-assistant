@@ -2,8 +2,9 @@
  * means: what is saved then, what is left per day, what each later payday needs, and
  * whether the bills are still covered. An amount that is too much can be saved too. */
 import { html, nothing, type TemplateResult } from "lit";
-import { customElement, state } from "lit/decorators.js";
+import { state } from "lit/decorators.js";
 
+import { registerElement } from "@core/register";
 import { t } from "@shared/i18n";
 
 import { errorText, type PreviewResult } from "../bank-api";
@@ -27,7 +28,7 @@ import { invalidate } from "../finance/store";
 
 type Choice = "plan" | "most";
 
-@customElement("fibbers-finance-save-amount")
+@registerElement("fibbers-finance-save-amount")
 export class FibbersFinanceSaveAmount extends DialogBody {
   protected readonly defaultEntity = "sensor.household_day_budget";
 

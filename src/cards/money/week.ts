@@ -5,8 +5,8 @@
  * the pay period. Columns on a phone, a list once the card is wide; a day opens its
  * window. */
 import { html, nothing, type TemplateResult } from "lit";
-import { customElement } from "lit/decorators.js";
 
+import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { t } from "@shared/i18n";
 import { cx, pressable } from "@shared/variants";
@@ -123,7 +123,11 @@ interface DayView {
   open: () => void;
 }
 
-@customElement("fibbers-week")
+@registerCard(
+  "fibbers-week",
+  "Fibbers Week",
+  "The next seven days: what each can take, and the income, bills, transfers and holidays on it. Needs Fibbers Bridge.",
+)
 export class FibbersWeek extends FinanceCard {
   protected readonly grid = { rows: 5 };
 

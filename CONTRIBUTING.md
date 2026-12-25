@@ -8,7 +8,7 @@ custom cards and the optional per-dashboard theming.
 - **Lit web components.** Lit is the runtime dependency (plus `class-variance-authority` for
   variants); styling is Tailwind utilities compiled into a shared adopted stylesheet. Vite bundles
   `src/` into one minified IIFE at `dist/fibbers.js`.
-- **`src/` layout**: `index.ts` (the card registry) · `cards/<domain>/` (`lights`, `media`,
+- **`src/` layout**: `index.ts` (loads every card; a card registers itself with `core/register.ts`) · `cards/<domain>/` (`lights`, `media`,
   `climate`, `sensors`, `inputs`, `layout`, `money`) · `core/` (body-portal singletons, theming, navigation, the form editor)
   · `shared/` (widgets and helpers: `ui`, `util`, `i18n`, `icon`, `actions`, `history`, `time`,
   `tw`, `tokens`) · `generated/` (`tailwind.gen.js`, `icons.core.gen.js`) · `translations/`.

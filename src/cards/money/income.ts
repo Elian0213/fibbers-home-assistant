@@ -2,8 +2,8 @@
  * `sensor.household_day_budget`. One that is overdue is marked late. A row opens what
  * came in this pay period. */
 import { html, type TemplateResult } from "lit";
-import { customElement } from "lit/decorators.js";
 
+import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { t } from "@shared/i18n";
 import type { LovelaceCardEditor } from "@/types/home-assistant";
@@ -16,7 +16,11 @@ import { cardTitle } from "./finance/parts";
 
 const SCHEMA = [{ name: "entity", selector: { entity: { domain: "sensor" } } }];
 
-@customElement("fibbers-income")
+@registerCard(
+  "fibbers-income",
+  "Fibbers Income",
+  "Every salary and allowance still to come, with its date. Needs Fibbers Bridge.",
+)
 export class FibbersIncome extends FinanceCard {
   protected readonly grid = { rows: 5 };
 

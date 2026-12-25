@@ -10,8 +10,9 @@
  *     - { name: Joint, entity: sensor.examplebank_joint_balance }
  *   limit: 8 */
 import { html, type TemplateResult } from "lit";
-import { customElement, state } from "lit/decorators.js";
+import { state } from "lit/decorators.js";
 
+import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { t } from "@shared/i18n";
 import type { LovelaceCardEditor } from "@/types/home-assistant";
@@ -64,7 +65,11 @@ const DAY_BUDGET = "sensor.household_day_budget";
 /** Every account, one account (by index), money in or transfers. */
 type Choice = "all" | "in" | "transfers" | `account-${number}`;
 
-@customElement("fibbers-transactions")
+@registerCard(
+  "fibbers-transactions",
+  "Fibbers Transactions",
+  "The latest payments, per account or kind, with a search field. Needs Fibbers Bridge.",
+)
 export class FibbersTransactions extends FinanceCard<TransactionsConfig> {
   protected readonly grid = { rows: 8 };
 

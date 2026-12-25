@@ -3,8 +3,8 @@
  * in, which opens the sum behind it, the days to payday, whether an income still has to
  * be recognised as the salary, and a button to see what buying something would do. */
 import { html, svg, type TemplateResult } from "lit";
-import { customElement } from "lit/decorators.js";
 
+import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import type { ActionConfig } from "@shared/actions";
 import { t } from "@shared/i18n";
@@ -48,7 +48,11 @@ const STROKE: Partial<Record<Tone, string>> = {
 // Longer amounts, like "−€1,235", get a smaller size to stay in the ring.
 const LONG_AMOUNT = 5;
 
-@customElement("fibbers-today")
+@registerCard(
+  "fibbers-today",
+  "Fibbers Today",
+  "What is left of today's budget, as a ring, and the days to payday. Calculate what buying something would do. Needs Fibbers Bridge.",
+)
 export class FibbersToday extends FinanceCard<TodayConfig> {
   protected readonly grid = { rows: 7 };
 

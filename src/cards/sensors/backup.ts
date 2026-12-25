@@ -1,8 +1,9 @@
 /* Last/next backup and result; amber when stale (> `stale_hours`) or the `result` entity
  * reports a failure. */
 import { LitElement, html, css, type TemplateResult } from "lit";
-import { customElement, property, state } from "lit/decorators.js";
+import { property, state } from "lit/decorators.js";
 
+import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { t, langOf } from "@shared/i18n";
 import { twSheet } from "@shared/tw";
@@ -52,7 +53,11 @@ const clock = (iso: string, lang: string): string =>
  * fibbers-backup — last/next backup and result; amber when stale
  * (> `stale_hours`) or the `result` entity reports a failure.
  */
-@customElement("fibbers-backup")
+@registerCard(
+  "fibbers-backup",
+  "Fibbers Backup",
+  "Backup status — last run, result and next.",
+)
 export class FibbersBackup extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;
 

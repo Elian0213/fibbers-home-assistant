@@ -3,8 +3,8 @@
  * payments that count, which add up to the title, and below them the fixed costs, which
  * don't. */
 import { html, type TemplateResult } from "lit";
-import { customElement } from "lit/decorators.js";
 
+import { registerElement } from "@core/register";
 import { t } from "@shared/i18n";
 
 import type { DaysResult, TxItem } from "../bank-api";
@@ -25,7 +25,7 @@ interface DayConfig extends DialogBodyConfig {
   past?: boolean;
 }
 
-@customElement("fibbers-finance-day")
+@registerElement("fibbers-finance-day")
 export class FibbersFinanceDay extends DialogBody<DayConfig> {
   protected readonly defaultEntity = "sensor.household_day_budget";
 

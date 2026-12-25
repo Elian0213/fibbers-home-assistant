@@ -12,8 +12,9 @@ import {
   type TemplateResult,
   type PropertyValues,
 } from "lit";
+import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
-import { customElement, property, state } from "lit/decorators.js";
+import { property, state } from "lit/decorators.js";
 import { ref } from "lit/directives/ref.js";
 
 import { twSheet } from "@shared/tw";
@@ -118,7 +119,11 @@ const EDITOR_SCHEMA = [
  * command names derived from the entity's integration; holds several `devices:` and
  * switches between them with a segmented tablist.
  */
-@customElement("fibbers-remote")
+@registerCard(
+  "fibbers-remote",
+  "Fibbers Remote",
+  "Universal remote — D-pad and buttons.",
+)
 export class FibbersRemote
   extends LitElement
   implements LovelaceCard, RemoteHost, SlideHost

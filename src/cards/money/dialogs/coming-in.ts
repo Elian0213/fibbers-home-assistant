@@ -1,15 +1,15 @@
 /* Every salary and allowance still to come, as on fibbers-income. A row opens what came
  * in this pay period. */
 import type { TemplateResult } from "lit";
-import { customElement } from "lit/decorators.js";
 
+import { registerElement } from "@core/register";
 import { t } from "@shared/i18n";
 
 import { readDayBudget } from "../finance/day-budget";
 import { DialogBody } from "../finance/dialog-body";
 import { incomeRows } from "../finance/income-rows";
 
-@customElement("fibbers-finance-coming-in")
+@registerElement("fibbers-finance-coming-in")
 export class FibbersFinanceComingIn extends DialogBody {
   protected readonly defaultEntity = "sensor.household_day_budget";
 

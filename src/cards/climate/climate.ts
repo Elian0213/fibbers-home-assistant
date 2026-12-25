@@ -1,8 +1,9 @@
 /* Thermostat: current temp + action, setpoint −/+, hvac-mode chips
  * (climate.set_temperature / set_hvac_mode). */
 import { LitElement, html, css, type TemplateResult } from "lit";
-import { customElement, property, state } from "lit/decorators.js";
+import { property, state } from "lit/decorators.js";
 
+import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { t } from "@shared/i18n";
 import { cardShell, sectionLabel, unavailNotice } from "@shared/shells";
@@ -51,7 +52,11 @@ const EDITOR_SCHEMA = [
  * fibbers-climate — thermostat tile: current temp + hvac action, a setpoint −/+
  * stepper and hvac-mode chips (climate.set_temperature / set_hvac_mode).
  */
-@customElement("fibbers-climate")
+@registerCard(
+  "fibbers-climate",
+  "Fibbers Climate",
+  "Thermostat — setpoint and hvac modes.",
+)
 export class FibbersClimate extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;
 

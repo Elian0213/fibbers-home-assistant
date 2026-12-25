@@ -2,8 +2,8 @@
  * was spent and was saved. The arrows move the whole page; each amount opens what it is
  * made of. */
 import { html, type TemplateResult } from "lit";
-import { customElement } from "lit/decorators.js";
 
+import { registerCard } from "@core/register";
 import { t } from "@shared/i18n";
 import { cx, pressable } from "@shared/variants";
 
@@ -18,7 +18,11 @@ import { fullPeriodDates } from "./finance/period-names";
 import { savingsDialog } from "./finance/savings";
 import type { SpendingMonth } from "./finance/spending";
 
-@customElement("fibbers-period")
+@registerCard(
+  "fibbers-period",
+  "Fibbers Period",
+  "One pay period: its dates, what came in, was spent and was saved, with arrows to the others.",
+)
 export class FibbersPayPeriod extends PeriodCard {
   protected readonly grid = { rows: 3 };
 

@@ -2,8 +2,8 @@
  * spending is since payday, the last days, what goes well and what to watch. The bridge
  * picks the lines and their order; each opens the window or page behind it. */
 import { html, type TemplateResult } from "lit";
-import { customElement } from "lit/decorators.js";
 
+import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import type { ActionConfig } from "@shared/actions";
 import { t } from "@shared/i18n";
@@ -54,7 +54,11 @@ interface Words {
   value: string;
 }
 
-@customElement("fibbers-insights")
+@registerCard(
+  "fibbers-insights",
+  "Fibbers Insights",
+  "How it is going: the last seven days next to a usual day, what goes well and what to watch. Needs Fibbers Bridge.",
+)
 export class FibbersInsights extends FinanceCard<InsightsConfig> {
   protected readonly grid = { rows: 6 };
 

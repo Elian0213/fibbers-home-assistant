@@ -2,8 +2,8 @@
  * spent and moved to savings. Money paid back and other savings pots have a line when
  * there was any. From the spending table every Past card shares. */
 import { html, type TemplateResult } from "lit";
-import { customElement } from "lit/decorators.js";
 
+import { registerElement } from "@core/register";
 import { t } from "@shared/i18n";
 
 import type { LeftPart } from "../bank-api";
@@ -36,7 +36,7 @@ const LINES: [LeftPart, string][] = [
 
 const ONLY_WHEN_ANY: LeftPart[] = ["reimbursed", "other_pots"];
 
-@customElement("fibbers-finance-left")
+@registerElement("fibbers-finance-left")
 export class FibbersFinanceLeft extends DialogBody<LeftDialogConfig> {
   private _table = new BridgeQuery(this, () =>
     this.config

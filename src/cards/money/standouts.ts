@@ -2,8 +2,8 @@
  * above or below usual, above first, and the savings when they stand out too. Each opens
  * its window. */
 import { html, type TemplateResult } from "lit";
-import { customElement } from "lit/decorators.js";
 
+import { registerCard } from "@core/register";
 import { t } from "@shared/i18n";
 import { cx, pressable } from "@shared/variants";
 
@@ -28,7 +28,11 @@ import {
 // The category list has the rest.
 const SHOWN = 3;
 
-@customElement("fibbers-standouts")
+@registerCard(
+  "fibbers-standouts",
+  "Fibbers Standouts",
+  "The categories above or below usual in the month shown. Needs Fibbers Bridge.",
+)
 export class FibbersStandouts extends PastCard {
   protected readonly grid = { rows: 4 };
 

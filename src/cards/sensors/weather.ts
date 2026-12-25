@@ -6,8 +6,9 @@ import {
   type TemplateResult,
   type PropertyValues,
 } from "lit";
-import { customElement, property, state } from "lit/decorators.js";
+import { property, state } from "lit/decorators.js";
 
+import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { t, langOf } from "@shared/i18n";
 import { cardShell, unavailNotice } from "@shared/shells";
@@ -59,7 +60,11 @@ const EDITOR_SCHEMA = [
  * fibbers-weather — current temp + condition and a short forecast strip from a
  * `weather.*` entity; tap for the detail sheet.
  */
-@customElement("fibbers-weather")
+@registerCard(
+  "fibbers-weather",
+  "Fibbers Weather",
+  "Current conditions and a short forecast.",
+)
 export class FibbersWeather extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;
 

@@ -1,8 +1,9 @@
 /* An "attention needed" card from real checks (offline lights, low batteries, updates,
  * stale backups). Green tick when everything's clear. */
 import { LitElement, html, css, type TemplateResult } from "lit";
+import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
-import { customElement, property, state } from "lit/decorators.js";
+import { property, state } from "lit/decorators.js";
 
 import { t } from "@shared/i18n";
 import { twSheet } from "@shared/tw";
@@ -187,7 +188,11 @@ function runCheck(
  * fibbers-alert — an "attention needed" card from real checks (offline lights,
  * low batteries, updates, stale backups). Green tick when everything's clear.
  */
-@customElement("fibbers-alert")
+@registerCard(
+  "fibbers-alert",
+  "Fibbers Alert",
+  "Attention card driven by real checks.",
+)
 export class FibbersAlert extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;
 

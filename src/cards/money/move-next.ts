@@ -2,8 +2,8 @@
  * fixed costs until payday, or back to it from the account set aside for those. The
  * first one is large. */
 import { html, type TemplateResult } from "lit";
-import { customElement } from "lit/decorators.js";
 
+import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { t } from "@shared/i18n";
 import { cx } from "@shared/variants";
@@ -27,7 +27,11 @@ const NEAR = ["today", "tomorrow"];
 /** The money for it is there: nothing runs short. */
 const isReady = (m: NextMove): boolean => m.to === "savings" || !!m.from;
 
-@customElement("fibbers-move-next")
+@registerCard(
+  "fibbers-move-next",
+  "Fibbers Move Next",
+  "What to move next, when and where: to savings, or to an account that can't pay its fixed costs. Needs Fibbers Bridge 0.14.",
+)
 export class FibbersMoveNext extends FinanceCard {
   protected readonly grid = { rows: 5 };
 

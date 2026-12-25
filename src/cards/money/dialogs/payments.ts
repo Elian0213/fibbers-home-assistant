@@ -6,8 +6,9 @@
  * `period` everything of one pay period (`money_flow`, any user), a move between two
  * accounts once. */
 import { html, nothing, type TemplateResult } from "lit";
-import { customElement, state } from "lit/decorators.js";
+import { state } from "lit/decorators.js";
 
+import { registerElement } from "@core/register";
 import { t } from "@shared/i18n";
 
 import {
@@ -79,7 +80,7 @@ const FLOW = {
   transfers: "moved",
 } as const satisfies Record<PaymentFilter, string>;
 
-@customElement("fibbers-finance-payments")
+@registerElement("fibbers-finance-payments")
 export class FibbersFinancePayments extends DialogBody<PaymentsDialogConfig> {
   @state() private _filter?: PaymentFilter;
 

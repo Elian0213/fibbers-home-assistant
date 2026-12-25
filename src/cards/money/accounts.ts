@@ -7,8 +7,9 @@
  *   accounts:              # optional; else every balance sensor
  *     - { name: Joint, entity: sensor.examplebank_joint_balance } */
 import { html, type TemplateResult } from "lit";
-import { customElement, state } from "lit/decorators.js";
+import { state } from "lit/decorators.js";
 
+import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { t } from "@shared/i18n";
 import { cx, pressable } from "@shared/variants";
@@ -72,7 +73,11 @@ interface Balance {
   onTap?: () => void;
 }
 
-@customElement("fibbers-accounts")
+@registerCard(
+  "fibbers-accounts",
+  "Fibbers Accounts",
+  "The balance of each bank account, and the savings. Tap one for its payments. Needs Fibbers Bridge.",
+)
 export class FibbersAccounts extends FinanceCard<AccountsConfig> {
   protected readonly grid = { rows: 3 };
 

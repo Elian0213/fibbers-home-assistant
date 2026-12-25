@@ -2,8 +2,9 @@
  * with how it compares with usual and what it took in six pay periods. A row opens its
  * window; the buttons show every pay period in a table and the period's payments. */
 import { html, type TemplateResult } from "lit";
-import { customElement, state } from "lit/decorators.js";
+import { state } from "lit/decorators.js";
 
+import { registerCard } from "@core/register";
 import { t } from "@shared/i18n";
 import { cx, pressable } from "@shared/variants";
 
@@ -22,7 +23,11 @@ import type { SpendingMonth } from "./finance/spending";
 // The largest few; a button shows the rest in place.
 const SHOWN = 8;
 
-@customElement("fibbers-category-trend")
+@registerCard(
+  "fibbers-category-trend",
+  "Fibbers Category Trend",
+  "What each category took in a pay period, next to usual and to the six before it.",
+)
 export class FibbersCategoryTrend extends PeriodCard {
   protected readonly grid = { rows: 10 };
 

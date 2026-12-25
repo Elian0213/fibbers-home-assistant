@@ -2,8 +2,9 @@
  * Sam home · 19.2 °C"). A light group is expanded to its members; offline lights counted
  * separately. */
 import { LitElement, html, css, type TemplateResult } from "lit";
-import { customElement, property, state } from "lit/decorators.js";
+import { property, state } from "lit/decorators.js";
 
+import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { t } from "@shared/i18n";
 import { twSheet } from "@shared/tw";
@@ -65,7 +66,11 @@ const EDITOR_SCHEMA = [
  * ("4 of 7 lights on · 2 offline · Sam home · 19.2 °C"). Light groups expand to
  * members; offline lights are counted separately.
  */
-@customElement("fibbers-greeting")
+@registerCard(
+  "fibbers-greeting",
+  "Fibbers Greeting",
+  "Time-of-day header with a lights / presence / sensor subline.",
+)
 export class FibbersGreeting extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;
 

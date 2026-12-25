@@ -2,8 +2,9 @@
  * payday: the amount per day before and after, the bills and the savings, and what helps
  * when it is too much. The bridge does the sum; nothing is saved. */
 import { html, type TemplateResult } from "lit";
-import { customElement, state } from "lit/decorators.js";
+import { state } from "lit/decorators.js";
 
+import { registerElement } from "@core/register";
 import { t } from "@shared/i18n";
 import { cx } from "@shared/variants";
 
@@ -16,7 +17,7 @@ import { amountText, moneyField, parseMoney } from "../finance/money-field";
 import { notice, row, rowSection, sectionTitle, TONE } from "../finance/parts";
 import { Preview } from "../finance/preview";
 
-@customElement("fibbers-finance-spend")
+@registerElement("fibbers-finance-spend")
 export class FibbersFinanceSpend extends DialogBody {
   protected readonly defaultEntity = "sensor.household_day_budget";
 

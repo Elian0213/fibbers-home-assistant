@@ -3,8 +3,9 @@
  * and which category a shop has. The amount opens the payments behind the question.
  * Admin only. */
 import { html, nothing, type TemplateResult } from "lit";
-import { customElement, state } from "lit/decorators.js";
+import { state } from "lit/decorators.js";
 
+import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { t } from "@shared/i18n";
 import { cx, pressable } from "@shared/variants";
@@ -45,7 +46,11 @@ interface Answer {
   onTap: () => void;
 }
 
-@customElement("fibbers-questions")
+@registerCard(
+  "fibbers-questions",
+  "Fibbers Questions",
+  "Shops without a category, and accounts that may be your own. For an admin. Needs Fibbers Bridge.",
+)
 export class FibbersQuestions extends FinanceCard<QuestionsConfig> {
   protected readonly grid = { rows: 5 };
 

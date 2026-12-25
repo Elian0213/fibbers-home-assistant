@@ -3,8 +3,9 @@
  * a rule; for a shop (from fibbers-questions) the rule is the answer. Both writes are
  * admin only. Saving goes back to the dialog it came from. */
 import { html, nothing, type TemplateResult } from "lit";
-import { customElement, state } from "lit/decorators.js";
+import { state } from "lit/decorators.js";
 
+import { registerElement } from "@core/register";
 import { showToast } from "@core/toast";
 import { t } from "@shared/i18n";
 import { cx } from "@shared/variants";
@@ -24,7 +25,7 @@ export interface ChangeCategoryConfig extends DialogBodyConfig {
   category?: string | null;
 }
 
-@customElement("fibbers-finance-change-category")
+@registerElement("fibbers-finance-change-category")
 export class FibbersFinanceChangeCategory extends DialogBody<ChangeCategoryConfig> {
   // Cancel already leads back.
   protected readonly backButton = false;

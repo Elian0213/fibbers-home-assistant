@@ -3,8 +3,9 @@
  * `compact: true` is the tight now-playing row. */
 import { entityPosition, fmtTime, type Position } from "@shared/time";
 import { LitElement, html, css, type TemplateResult } from "lit";
-import { customElement, property, state } from "lit/decorators.js";
+import { property, state } from "lit/decorators.js";
 
+import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { t } from "@shared/i18n";
 import { cardShell, sectionLabel } from "@shared/shells";
@@ -97,7 +98,11 @@ const EDITOR_SCHEMA = [
  * source chips, optional speaker `group:` (join/unjoin) and `favourites:`
  * (play_media). `compact: true` renders the tight now-playing row.
  */
-@customElement("fibbers-media")
+@registerCard(
+  "fibbers-media",
+  "Fibbers Media",
+  "Media player — now-playing, transport, volume, sources.",
+)
 export class FibbersMedia extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;
 

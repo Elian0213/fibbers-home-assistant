@@ -1,8 +1,9 @@
 /* "Who's home" summary over person tiles (home/away, green when home). `people` lists
  * them, or it auto-collects every `person.*`. */
 import { LitElement, html, css, type TemplateResult } from "lit";
-import { customElement, property, state } from "lit/decorators.js";
+import { property, state } from "lit/decorators.js";
 
+import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { t } from "@shared/i18n";
 import { cardShell } from "@shared/shells";
@@ -36,7 +37,11 @@ const EDITOR_SCHEMA = [
  * fibbers-presence — "who's home" summary over person tiles (home/away, green
  * when home). `people` lists them, or it auto-collects every `person.*`.
  */
-@customElement("fibbers-presence")
+@registerCard(
+  "fibbers-presence",
+  "Fibbers Presence",
+  "Who's home — person tiles with a summary.",
+)
 export class FibbersPresence extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;
 

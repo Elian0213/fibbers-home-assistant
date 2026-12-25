@@ -2,8 +2,8 @@
  * with an arrow down. A tap shows that month on every Past card of the same group. A
  * phone has room for six months, which move along with an older one. */
 import { html, type TemplateResult } from "lit";
-import { customElement } from "lit/decorators.js";
 
+import { registerCard } from "@core/register";
 import { t } from "@shared/i18n";
 import { cx, pressable } from "@shared/variants";
 
@@ -23,7 +23,11 @@ import {
 } from "./finance/spending";
 
 /** Months side by side; one is the month the page shows. */
-@customElement("fibbers-month-strip")
+@registerCard(
+  "fibbers-month-strip",
+  "Fibbers Month Strip",
+  "What was spent each month, above or below usual. Tap one to show it on the Past page. Needs Fibbers Bridge.",
+)
 export class FibbersMonthStrip extends PastCard {
   protected readonly grid = { rows: 5 };
 

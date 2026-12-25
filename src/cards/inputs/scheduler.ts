@@ -1,8 +1,9 @@
 /* Wake control over input_datetime/boolean/number helpers: big time (tap → more-info),
  * enable toggle, fade window, weekday chips. */
 import { LitElement, html, css, type TemplateResult } from "lit";
+import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
-import { customElement, property, state } from "lit/decorators.js";
+import { property, state } from "lit/decorators.js";
 
 import { t } from "@shared/i18n";
 import { cardShell } from "@shared/shells";
@@ -49,7 +50,11 @@ export interface SchedulerConfig extends LovelaceCardConfig {
  * fibbers-scheduler — wake control over input_datetime/boolean/number helpers:
  * big time (tap → more-info), enable toggle, fade window, weekday chips.
  */
-@customElement("fibbers-scheduler")
+@registerCard(
+  "fibbers-scheduler",
+  "Fibbers Scheduler",
+  "Wake/alarm control driven by HA helpers.",
+)
 export class FibbersScheduler extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;
 

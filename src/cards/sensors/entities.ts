@@ -7,8 +7,9 @@ import {
   type TemplateResult,
   type PropertyValues,
 } from "lit";
+import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
-import { customElement, property, state } from "lit/decorators.js";
+import { property, state } from "lit/decorators.js";
 
 import { langOf } from "@shared/i18n";
 import { cardShell, iconBoxTpl, sectionLabel } from "@shared/shells";
@@ -95,7 +96,11 @@ const ago = (iso: string, hl: HomeAssistant | undefined): string => {
  * fibbers-entities — the auto-entities replacement: a list filled from `filters`
  * (domain/state/attribute/entity_id regex/threshold/staleness). Row → more-info.
  */
-@customElement("fibbers-entities")
+@registerCard(
+  "fibbers-entities",
+  "Fibbers Entities",
+  "Self-maintaining filtered list of entities.",
+)
 export class FibbersEntities extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;
 

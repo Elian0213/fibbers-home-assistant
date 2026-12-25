@@ -3,8 +3,8 @@
  * them: the day budget sensor's `period_flow`. While no income is known, only the bills
  * and, from `sensor.household_savings`, what the goal asks per payday. */
 import { html, type TemplateResult } from "lit";
-import { customElement } from "lit/decorators.js";
 
+import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { t } from "@shared/i18n";
 import { cx, pressable } from "@shared/variants";
@@ -43,7 +43,11 @@ interface Part {
   open?: () => void;
 }
 
-@customElement("fibbers-money-flow")
+@registerCard(
+  "fibbers-money-flow",
+  "Fibbers Money Flow",
+  "What is available until payday: for the bills, for savings and free to spend. Needs Fibbers Bridge.",
+)
 export class FibbersMoneyFlow extends FinanceCard<MoneyFlowConfig> {
   protected readonly grid = { rows: 4 };
 

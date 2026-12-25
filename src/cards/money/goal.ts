@@ -3,8 +3,8 @@
  * full variant heads the Plan page and opens what went in and out; the compact one is
  * one row on the Today page that can lead to the Plan page through `tap_action`. */
 import { html, type TemplateResult } from "lit";
-import { customElement } from "lit/decorators.js";
 
+import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { runAction, type ActionConfig } from "@shared/actions";
 import { t } from "@shared/i18n";
@@ -49,7 +49,11 @@ const STATUS_TONE: Record<Outlook["status"], Tone> = {
   behind: "over",
 };
 
-@customElement("fibbers-goal")
+@registerCard(
+  "fibbers-goal",
+  "Fibbers Goal",
+  "What is saved, the goal, and whether the current pace gets there. Needs Fibbers Bridge.",
+)
 export class FibbersGoal extends FinanceCard<GoalConfig> {
   /** The compact row is lower. */
   protected get grid(): GridSize {

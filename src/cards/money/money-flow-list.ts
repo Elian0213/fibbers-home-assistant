@@ -6,8 +6,9 @@
  *   type: custom:fibbers-money-flow-list
  *   flow: all              # or in, out, moved */
 import { html, nothing, type TemplateResult } from "lit";
-import { customElement, state } from "lit/decorators.js";
+import { state } from "lit/decorators.js";
 
+import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { t } from "@shared/i18n";
 import { cx, pressable } from "@shared/variants";
@@ -69,7 +70,11 @@ const TOTAL: Record<Flow, { text: string; fill: string; line: string }> = {
   moved: { text: "text-ink", fill: "bg-card2", line: "border-ink2" },
 };
 
-@customElement("fibbers-money-flow-list")
+@registerCard(
+  "fibbers-money-flow-list",
+  "Fibbers Money Flow List",
+  "What came in, went out and was moved between accounts since payday.",
+)
 export class FibbersMoneyFlowList extends FinanceCard<MoneyFlowListConfig> {
   protected readonly grid = { rows: 10 };
 

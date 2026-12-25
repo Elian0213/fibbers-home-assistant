@@ -7,8 +7,9 @@
  *   accounts:              # optional, names for them; else every balance sensor
  *     - { name: Joint, entity: sensor.examplebank_joint_balance } */
 import { html, nothing, type TemplateResult } from "lit";
-import { customElement, state } from "lit/decorators.js";
+import { state } from "lit/decorators.js";
 
+import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { t } from "@shared/i18n";
 import { cx } from "@shared/variants";
@@ -39,7 +40,11 @@ export interface BankStatusConfig extends FinanceCardConfig {
 
 const SCHEMA = [{ name: "accounts", selector: { object: {} } }];
 
-@customElement("fibbers-bank-status")
+@registerCard(
+  "fibbers-bank-status",
+  "Fibbers Bank Status",
+  "When each bank was last read, the reads used today, and a button to read it now. Needs Fibbers Bridge.",
+)
 export class FibbersBankStatus extends FinanceCard<BankStatusConfig> {
   protected readonly grid = { rows: 4 };
 

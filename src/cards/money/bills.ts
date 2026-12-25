@@ -2,8 +2,8 @@
  * `sensor.household_day_budget`. The parts of one bill due on a day are one row. Every
  * row, and the button, opens the bills of the period. */
 import { html, nothing, type TemplateResult } from "lit";
-import { customElement } from "lit/decorators.js";
 
+import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { t } from "@shared/i18n";
 import type { LovelaceCardEditor } from "@/types/home-assistant";
@@ -21,7 +21,11 @@ const SCHEMA = [{ name: "entity", selector: { entity: { domain: "sensor" } } }];
 // The next few; the window has the rest.
 const SHOWN = 5;
 
-@customElement("fibbers-bills")
+@registerCard(
+  "fibbers-bills",
+  "Fibbers Bills",
+  "The next bills of this pay period, late ones marked. Tap one for all of them. Needs Fibbers Bridge.",
+)
 export class FibbersBills extends FinanceCard {
   protected readonly grid = { rows: 5 };
 

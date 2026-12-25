@@ -1,13 +1,14 @@
 /* The light row for sheets: icon, name, live value (`Warm · 70%`), and a drag slider
  * bound to brightness_pct. */
 import { LitElement, html, css, type TemplateResult } from "lit";
-import { customElement, property, state } from "lit/decorators.js";
+import { property, state } from "lit/decorators.js";
 
 import {
   runAction,
   setLightBrightness,
   type ActionConfig,
 } from "@shared/actions";
+import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { t } from "@shared/i18n";
 import { twSheet } from "@shared/tw";
@@ -57,7 +58,11 @@ export interface LightRowConfig extends LovelaceCardConfig {
  * fibbers-light-row — the light row for sheets: icon, name, live value
  * (`Warm · 70%`), and a drag slider bound to brightness_pct.
  */
-@customElement("fibbers-light-row")
+@registerCard(
+  "fibbers-light-row",
+  "Fibbers Light Row",
+  "Light row with a brightness slider, for sheets.",
+)
 export class FibbersLightRow extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;
 
