@@ -1,5 +1,5 @@
 /* Unit tests for the pure helpers in util.ts. DOM-bound helpers (deepFind,
- * capturePointer, moreInfo, here, navigate, fetchHistory) need a real
+ * capturePointer, moreInfo, here, navigate) need a real
  * document/window and are exercised through the storybook stories instead. */
 import { afterEach, beforeEach, describe, expect, jest, test } from "bun:test";
 

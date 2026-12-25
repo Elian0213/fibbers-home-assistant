@@ -108,6 +108,8 @@ export function story(config, opts = {}) {
     ...inEnglish(opts.play),
     parameters: {
       docs: { source: { code: toYaml(config), language: "yaml" } },
+      // The frame has 30 px around the card and is 360 px unless the story is wider.
+      ...(opts.width > 330 ? { frameWidth: `${opts.width + 30}px` } : {}),
       ...(opts.parameters || {}),
     },
   };

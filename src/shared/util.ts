@@ -289,34 +289,6 @@ export function capturePointer(
 }
 
 /**
- * One entity's recent history as an array of finite numbers (newest last), over
- * HA's websocket. Returns [] when history is unavailable. Shared by the graph and
- * sysmon sparklines.
- */
-export async function fetchHistory(
-  hass: HomeAssistant | null | undefined,
-  entityId: string,
-  hours = 24,
-): Promise<number[]> {
-  if (!hass || !hass.callWS) return [];
-  const end = new Date();
-  const start = new Date(end.getTime() - hours * 3600e3);
-  const res = await hass.callWS<
-    Record<string, { s?: unknown; state?: unknown }[]>
-  >({
-    type: "history/history_during_period",
-    start_time: start.toISOString(),
-    end_time: end.toISOString(),
-    entity_ids: [entityId],
-    minimal_response: true,
-    no_attributes: true,
-  });
-  return ((res && res[entityId]) || [])
-    .map((r) => Number(r.s != null ? r.s : r.state))
-    .filter((n) => Number.isFinite(n));
-}
-
-/**
  * Client-side navigate, then fire `location-changed` so HA's router repaints
  * without a full reload. A `#`-path just sets the hash (drives the modal sheet).
  * From an open window it takes the place of the window's step.
