@@ -3,7 +3,7 @@
 All notable changes to this project are documented here. This project adheres to
 [Semantic Versioning](https://semver.org/).
 
-## [2.12.0] — Unreleased
+## [2.12.0] — 2026-12-25
 
 Five home pages to paste, and a window behind every tile, room and row. Your dashboards don't
 have to change.
