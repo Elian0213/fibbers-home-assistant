@@ -366,7 +366,6 @@ export class FibbersWeather extends LitElement implements LovelaceCard {
       html`<button
         type="button"
         class="block w-full cursor-pointer rounded-[10px] py-2 text-left"
-        aria-label=${this._name()}
         @click=${this._open}
       >
         ${this._renderCurrent(st, hl)}${this._renderForecast(days, hl)}
