@@ -45,16 +45,27 @@ const inWindow = (...texts) =>
   shows(...texts)({ canvasElement: document.body });
 const rows = () => deepAll(dialog(), "li button");
 
-/** The first ten, the one that plays marked, and the rest behind the button at the bottom. */
+/** The first ten, the chosen one marked with a word, and the rest behind the button at the bottom. */
 export const Open = story(RADIO, {
   hass: homeHass(),
   play: async (ctx) => {
     await press(ctx.canvasElement, "All 18");
     await inWindow("Radio stations", "18 stations", "Rock Yard", "Show 8 more");
     await expect(rows()).toHaveLength(10);
-    await expect(rows()[0].textContent).toContain("playing");
+    await expect(rows()[0].textContent).toContain("Chosen");
+    await expect(rows()[1].textContent).not.toContain("Chosen");
     await expect(rows()[0]).toHaveAttribute("aria-pressed", "true");
     await expect(deepText(dialog())).not.toContain("Soul Street");
+  },
+});
+
+/** The speaker is off: the chosen station is marked, and nothing says it plays. */
+export const NotPlaying = story(RADIO, {
+  hass: homeHass({ "media_player.living_room": { state: "off" } }),
+  play: async (ctx) => {
+    await press(ctx.canvasElement, "All 18");
+    await inWindow("Radio stations", "Chosen");
+    await expect(deepText(dialog()).toLowerCase()).not.toContain("playing");
   },
 });
 
@@ -84,7 +95,8 @@ export const Pick = (() => {
       await expect(hass.states["input_select.radio_station"].state).toBe(
         "Jazz Corner",
       );
-      await expect(rows()[0].textContent).not.toContain("playing");
+      await expect(rows()[0].textContent).not.toContain("Chosen");
+      await expect(rows()[2].textContent).toContain("Chosen");
       const [picked] = deepAll(ctx.canvasElement, "button[aria-pressed=true]");
       await expect(picked.textContent).toContain("Jazz Corner");
     },
@@ -128,7 +140,7 @@ export const One = opened(
     },
   },
   async () => {
-    await inWindow("Radio stations", "1 station", "Radio One", "playing");
+    await inWindow("Radio stations", "1 station", "Radio One", "Chosen");
     await expect(deepText(dialog())).not.toContain("Show");
   },
 );

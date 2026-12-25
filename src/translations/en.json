@@ -8,6 +8,7 @@
     "loading": "Loading…",
     "retry": "Try again",
     "missing_entity": "{entity} doesn't exist (option {option})",
+    "just_now": "just now",
     "minutes_ago": "{n} min ago",
     "hours_ago": "{n} hr ago",
     "days_ago": "{count} d ago",
@@ -1006,7 +1007,7 @@
     "failed": "Couldn't load the automations."
   },
   "select": {
-    "playing": "playing",
+    "chosen": "Chosen",
     "stations": "{count} stations",
     "stations_one": "1 station",
     "none": "No stations"

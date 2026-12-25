@@ -8,6 +8,7 @@
     "loading": "Laden…",
     "retry": "Opnieuw proberen",
     "missing_entity": "{entity} bestaat niet (optie {option})",
+    "just_now": "zojuist",
     "minutes_ago": "{n} min geleden",
     "hours_ago": "{n} uur geleden",
     "days_ago": "{count} dagen geleden",
@@ -1006,7 +1007,7 @@
     "failed": "De automatiseringen konden niet worden geladen."
   },
   "select": {
-    "playing": "speelt nu",
+    "chosen": "Gekozen",
     "stations": "{count} zenders",
     "stations_one": "1 zender",
     "none": "Geen zenders"

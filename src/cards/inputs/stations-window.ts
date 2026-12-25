@@ -1,4 +1,5 @@
-/* The Radio stations window: every option of a select as a list, the one that is picked marked. */
+/* The Radio stations window: every option of a select as a list, the chosen one marked. It doesn't
+ * know which speaker plays it, so it says "chosen" and never "playing". */
 import { html, type TemplateResult } from "lit";
 import { state } from "lit/decorators.js";
 
@@ -59,8 +60,23 @@ export class FibbersStationsWindow extends WindowBody<{ entity: string }> {
         >
         ${
           picked
-            ? html`<span class="${type.small} flex-none text-accenttx"
-                >${t(this.hass, "select.playing")}</span
+            ? html`<span
+                class="${type.small} flex flex-none items-center gap-1 text-accenttx"
+                ><svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M5 12.5l4.5 4.5L19 7.5"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.4"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  ></path></svg
+                >${t(this.hass, "select.chosen")}</span
               >`
             : ""
         }
