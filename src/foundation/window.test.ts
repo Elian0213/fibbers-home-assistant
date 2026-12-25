@@ -29,13 +29,19 @@ describe("whose Escape and focus it is", () => {
     expect(otherDialog([node("button"), node("body")], host)).toBe(false);
   });
 
-  test.each(["ha-dialog", "ha-md-dialog", "md-dialog", "dialog"])(
-    "%s of Home Assistant keeps them",
-    async (name) => {
-      const { otherDialog } = await load();
-      expect(otherDialog([node("input"), node(name)], host)).toBe(true);
-    },
-  );
+  test.each([
+    "ha-dialog",
+    "ha-adaptive-dialog",
+    "ha-bottom-sheet",
+    "ha-md-dialog",
+    "md-dialog",
+    "wa-dialog",
+    "wa-drawer",
+    "dialog",
+  ])("%s of Home Assistant keeps them", async (name) => {
+    const { otherDialog } = await load();
+    expect(otherDialog([node("input"), node(name)], host)).toBe(true);
+  });
 
   test("so does anything else with the role", async () => {
     const { otherDialog } = await load();

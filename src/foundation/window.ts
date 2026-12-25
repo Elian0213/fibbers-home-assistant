@@ -1,6 +1,7 @@
 import { css, html, LitElement, nothing, type TemplateResult } from "lit";
-import { customElement, property, query, state } from "lit/decorators.js";
+import { property, query, state } from "lit/decorators.js";
 
+import { registerElement } from "@core/register";
 import { lockView } from "@core/view-reserve";
 import { t } from "@shared/i18n";
 import { ThemeController } from "@shared/theme-host";
@@ -203,7 +204,16 @@ export function windowFrame(
   </div>`;
 }
 
-const DIALOGS = ["ha-dialog", "ha-md-dialog", "md-dialog", "dialog"];
+const DIALOGS = [
+  "ha-dialog",
+  "ha-adaptive-dialog",
+  "ha-bottom-sheet",
+  "ha-md-dialog",
+  "md-dialog",
+  "wa-dialog",
+  "wa-drawer",
+  "dialog",
+];
 
 /**
  * Whether an event comes from a dialog that isn't the window at `host`: Home Assistant's own,
@@ -264,7 +274,7 @@ function ownLink(e: MouseEvent): string | null {
 }
 
 /** The one window: a sheet from the bottom on a phone, in the middle on a desktop. */
-@customElement("fibbers-window")
+@registerElement("fibbers-window")
 export class FibbersWindow extends LitElement {
   static styles = [
     twSheet,

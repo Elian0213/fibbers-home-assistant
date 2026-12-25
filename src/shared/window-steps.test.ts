@@ -142,6 +142,20 @@ test("replacing the page takes every step out first", async () => {
   expect(page.steps()).toEqual(["/plan"]);
 });
 
+test.each([1, 2])(
+  "a reload with a window at level %i open leaves no steps",
+  async (depth) => {
+    const { dropOldSteps } = await import("./window-steps");
+    dropOldSteps();
+    expect(page.listeners()).toBe(0);
+    for (let n = 1; n <= depth; n += 1)
+      page.window.history.pushState({ fibWindow: n }, "");
+    dropOldSteps();
+    await settled();
+    expect([page.steps(), page.listeners()]).toEqual([["/home"], 0]);
+  },
+);
+
 test("without a window it goes there at once, as before", async () => {
   const { navigate } = await load();
   navigate("/plan");

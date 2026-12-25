@@ -83,8 +83,11 @@ import { injectGlobalCss } from "./core/global-css";
 import { nav, goBack, previous } from "./core/nav-stack";
 import { T } from "./shared/tokens";
 import { navigate } from "./shared/util";
+import { dropOldSteps } from "./shared/window-steps";
 
 const VERSION = __FIBBERS_VERSION__;
+
+dropOldSteps();
 
 /* exposed for the test harnesses and console debugging */
 window.FIBBERS = {

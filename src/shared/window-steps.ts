@@ -60,6 +60,13 @@ export function setWindowLevel(
   if (!wanted && !moving) window.removeEventListener("popstate", onPopState);
 }
 
+/** After a reload the window is gone and its steps aren't: take them out. Once, at the start. */
+export function dropOldSteps(): void {
+  if (!at()) return;
+  window.addEventListener("popstate", onPopState);
+  settle();
+}
+
 /**
  * Leave for another page. The steps of a window go first; the last one stays for the page to
  * replace, and `then` hears whether it's there. With `all` that one goes too.
