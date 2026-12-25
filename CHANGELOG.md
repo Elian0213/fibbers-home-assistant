@@ -48,6 +48,7 @@ have to change.
 - **`fibbers-media`**: larger buttons, and the volume as the large slider.
 - **`fibbers-scene`**: three tiles in a row, six on a wide page, and "All 11 moods" for the rest.
 - The chip that is on is green, on `fibbers-chips` and `fibbers-select`.
+- `fibbers-section` under another card of its section is as far from it as a new section is.
 - `fibbers-alert` and `fibbers-weather` open their new windows.
 
 ### Fixed
@@ -58,6 +59,8 @@ have to change.
 - The color and warmth dots of a light are 44 px to tap, also on a narrow phone.
 - A long title on `fibbers-remote` takes two lines at most.
 - Long scene names break between words, on two lines at most.
+- `fibbers-weather`: the name a screen reader gets is what the card shows.
+- `fibbers-remote`: the power button has a plain icon that stands out from its red background.
 
 ## [2.11.0] — 2026-12-25
 
