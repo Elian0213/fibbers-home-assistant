@@ -5,12 +5,14 @@ import { state } from "lit/decorators.js";
 import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { inEditor } from "@core/in-editor";
+import { arrow } from "@/foundation/row";
+import { type } from "@/foundation/type";
 import { nav, previous, goBack, startNav, stopNav } from "@core/nav-stack";
 import { t } from "@shared/i18n";
 import { reflectTheme } from "@shared/theme-host";
 import { twSheet } from "@shared/tw";
 import { norm } from "@shared/util";
-import { pressable } from "@shared/variants";
+import { cx, pressable } from "@shared/variants";
 import type {
   HomeAssistant,
   LovelaceCard,
@@ -117,15 +119,22 @@ export class FibbersBack extends LitElement implements LovelaceCard {
     const c = this.config || {};
     return html`<button
       type="button"
-      class="flex w-full items-center gap-2 rounded-xl border border-line bg-card
-             px-3.5 py-3 text-[12.5px] font-medium text-ink2 active:bg-card2 ${pressable({ hover: "tint" })}"
+      class="${cx(
+        "flex min-h-[48px] w-full items-center gap-2 rounded-[14px] border border-line bg-card px-4 py-2 text-left font-semibold text-ink2 active:bg-card2",
+        type.small,
+        pressable({ hover: "tint" }),
+      )}"
       @click=${() => goBack(c.fallback)}
     >
-      <fib-icon
-        class="h-[18px] w-[18px] [--mdc-icon-size:18px] text-muted"
-        icon=${c.icon || "solar:alt-arrow-left-bold-duotone"}
-      ></fib-icon>
-      <span>${this._label}</span>
+      ${
+        c.icon
+          ? html`<fib-icon
+              class="h-[18px] w-[18px] flex-none [--mdc-icon-size:18px]"
+              icon=${c.icon}
+            ></fib-icon>`
+          : html`<span class="flex flex-none rotate-180">${arrow}</span>`
+      }
+      <span class="min-w-0 [overflow-wrap:anywhere]">${this._label}</span>
     </button>`;
   }
 

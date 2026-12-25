@@ -6,19 +6,19 @@ export default {
   parameters: {
     docs: {
       description: {
-        component: "Uppercase mono section label.",
+        component: "The title of a section.",
       },
     },
   },
 };
 
-/** The uppercase mono section label — replaces the HA heading card + card-mod. */
+/** The title of a section, a real heading. */
 export const Default = story({
   type: "custom:fibbers-section",
   label: "Kamers",
 });
 
-/** A longer label — the mono tracking and uppercase transform hold at width. */
+/** A longer title. */
 export const LongLabel = story({
   type: "custom:fibbers-section",
   label: "Verlichting & sferen",

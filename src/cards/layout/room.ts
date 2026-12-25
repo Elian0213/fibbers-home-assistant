@@ -8,6 +8,8 @@ import { property, state } from "lit/decorators.js";
 import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { inEditor } from "@core/in-editor";
+import { arrow } from "@/foundation/row";
+import { type } from "@/foundation/type";
 import { langOf, t } from "@shared/i18n";
 import { twSheet } from "@shared/tw";
 import { ThemeController } from "@shared/theme-host";
@@ -267,23 +269,18 @@ export class FibbersRoom extends LitElement implements LovelaceCard {
   }
 
   private _renderStatus(s: RoomState): TemplateResult {
-    if (!s.offline)
-      return html`<div class="mt-0.5 truncate text-[11px] text-muted">
-        ${s.label}
-      </div>`;
     return html`<div
-      class="mt-1 inline-flex max-w-full items-center gap-1 rounded-full bg-redbg px-1.5 py-0.5 text-[11px] font-medium text-redtx"
+      class=${cx(
+        type.small,
+        s.offline ? "font-semibold text-amber" : "text-ink2",
+      )}
     >
-      <fib-icon
-        class="h-3 w-3 flex-none [--mdc-icon-size:12px]"
-        icon="solar:wi-fi-router-minimalistic-bold-duotone"
-      ></fib-icon>
-      <span class="truncate">${this._offlineLabel(s.since)}</span>
+      ${s.offline ? this._offlineLabel(s.since) : s.label}
     </div>`;
   }
 
   // Two sibling buttons over one tile (never nested): the tile itself → sheet,
-  // the 44px corner key → whole-room power.
+  // the corner key → whole-room power, unless every lamp is offline.
   render(): TemplateResult {
     if (!this.config) return html``;
     const hl = this.hass;
@@ -292,14 +289,14 @@ export class FibbersRoom extends LitElement implements LovelaceCard {
     const { name } = this.config;
     return html`<div
       class="${cx(
-        "relative overflow-hidden rounded-[15px] border transition-colors",
+        "relative overflow-hidden rounded-[20px] border transition-colors",
         s.lit ? "fib-lit" : "border-line bg-card",
       )}"
     >
       <button
         type="button"
         class="${cx(
-          "block w-full px-[13px] pb-3.5 pt-[13px] text-left active:translate-y-[0.5px]",
+          "block w-full px-4 py-4 text-left active:translate-y-[0.5px]",
           pressable({ hover: "bright" }),
         )}"
         @pointerdown=${(e: PointerEvent) => this._hold.down(e)}
@@ -311,44 +308,48 @@ export class FibbersRoom extends LitElement implements LovelaceCard {
       >
         <fib-icon
           class="${cx(
-            "block h-[19px] w-[19px] [--mdc-icon-size:19px]",
-            s.lit ? "text-accent" : "text-muted",
+            "block h-[24px] w-[24px] [--mdc-icon-size:24px]",
+            s.lit ? "text-accent" : "text-ink2",
           )}"
           icon=${this.config.icon || "solar:home-angle-bold-duotone"}
         ></fib-icon>
-        <div
-          class="mt-2 truncate pr-8 text-[13px] font-semibold tracking-tight text-ink"
-        >
-          ${name}
+        <div class="mt-2 flex items-center gap-1">
+          <span
+            class="${type.name} min-w-0 text-ink hyphens-auto [overflow-wrap:anywhere]"
+            >${name}</span
+          >${this.config.sheet ? arrow : nothing}
         </div>
         ${this._renderStatus(s)}
         ${
           climate
-            ? html`<div class="mt-1 text-[11px] tabular-nums text-ink2">
+            ? html`<div class="${type.small} tabular-nums text-ink2">
                 ${climate}
               </div>`
             : nothing
         }
       </button>
-      <button
-        type="button"
-        class="${cx(
-          "absolute right-0 top-0 flex h-11 w-11 items-center justify-center rounded-[15px] disabled:cursor-default disabled:opacity-40",
-          pressable({ hover: "tint" }),
-          s.lit ? "text-accent" : "text-muted",
-        )}"
-        aria-label=${t(hl, s.lit ? "room.power_off" : "room.power_on", {
-          name,
-        })}
-        aria-pressed=${s.lit ? "true" : "false"}
-        ?disabled=${s.offline}
-        @click=${() => this._togglePower(s)}
-      >
-        <fib-icon
-          class="h-[18px] w-[18px] [--mdc-icon-size:18px]"
-          icon="solar:power-bold-duotone"
-        ></fib-icon>
-      </button>
+      ${
+        s.offline
+          ? nothing
+          : html`<button
+              type="button"
+              class="${cx(
+                "absolute right-0 top-0 flex h-[48px] w-[48px] items-center justify-center rounded-[20px]",
+                pressable({ hover: "tint" }),
+                s.lit ? "text-accent" : "text-ink2",
+              )}"
+              aria-label=${t(hl, s.lit ? "room.power_off" : "room.power_on", {
+                name,
+              })}
+              aria-pressed=${s.lit ? "true" : "false"}
+              @click=${() => this._togglePower(s)}
+            >
+              <fib-icon
+                class="h-[24px] w-[24px] [--mdc-icon-size:24px]"
+                icon="solar:power-bold-duotone"
+              ></fib-icon>
+            </button>`
+      }
       ${
         s.lit
           ? html`<div

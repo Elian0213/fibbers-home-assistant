@@ -202,7 +202,7 @@ export class FibbersNav extends InvisibleCard implements LovelaceCard {
         (tab, i) =>
           html`<div
             style="flex:1;display:flex;flex-direction:column;align-items:center;
-                 gap:3px;font:500 10px system-ui;color:${
+                 gap:3px;font:500 12px system-ui;color:${
                    i === 0
                      ? "var(--primary-color)"
                      : "var(--secondary-text-color)"

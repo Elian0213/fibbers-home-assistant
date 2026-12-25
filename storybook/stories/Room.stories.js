@@ -47,8 +47,7 @@ export const Off = story(
   { hass: HASS_ALL_CLEAR },
 );
 
-/** Every light unavailable — full-contrast tile with an offline badge saying since
- * when; the power key is disabled. */
+/** Every light unavailable: since when, in amber, and no power key. */
 export const Offline = story(
   {
     type: "custom:fibbers-room",

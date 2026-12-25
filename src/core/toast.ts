@@ -3,6 +3,7 @@
  * that triggered it. A new toast replaces the current one. */
 import { html, nothing, render } from "lit";
 
+import { type } from "@/foundation/type";
 import { reflectTheme } from "@shared/theme-host";
 import { twSheet } from "@shared/tw";
 
@@ -46,16 +47,18 @@ export function showToast(spec: ToastSpec): void {
       class="fixed inset-x-0 bottom-[calc(96px+env(safe-area-inset-bottom))] z-[1000] flex justify-center px-4"
     >
       <div
-        class="flex min-h-11 max-w-[420px] items-center gap-3 rounded-[14px] border border-line bg-card2 py-1.5 pl-4 pr-1.5 text-[13px] text-ink shadow-[0_8px_28px_rgba(0,0,0,.45)]"
+        class="${type.small} flex min-h-[48px] max-w-[420px] items-center gap-3 rounded-[14px] border border-line bg-card2 py-1.5 pl-4 pr-1.5 text-ink shadow-[0_8px_28px_rgba(0,0,0,.45)]"
         role="status"
         aria-live="polite"
       >
-        <span class="flex-1">${spec.message}</span>
+        <span class="min-w-0 flex-1 [overflow-wrap:anywhere]"
+          >${spec.message}</span
+        >
         ${
           act
             ? html`<button
                 type="button"
-                class="h-11 flex-none rounded-[10px] px-3 font-semibold text-accent hover:bg-hover"
+                class="h-[44px] min-w-[44px] flex-none rounded-[10px] px-3 font-semibold text-accent hover:bg-hover"
                 @click=${() => {
                   hideToast();
                   act.run();

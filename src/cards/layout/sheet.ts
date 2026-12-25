@@ -124,7 +124,7 @@ export class FibbersSheet extends InvisibleCard implements LovelaceCard {
         <div style="font:600 13px system-ui;color:var(--primary-text-color)">
           ${c.title || c.id || "Sheet"}
           <div
-            style="font:500 11px system-ui;color:var(--secondary-text-color)"
+            style="font:500 12px system-ui;color:var(--secondary-text-color)"
           >
             opens on #${c.id || "id"}
           </div>

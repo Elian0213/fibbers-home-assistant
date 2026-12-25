@@ -1,9 +1,10 @@
-// The uppercase mono section label.
+// The title of a section.
 import { LitElement, html, css, type TemplateResult } from "lit";
 import { state } from "lit/decorators.js";
 
 import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
+import { type } from "@/foundation/type";
 import { reflectTheme } from "@shared/theme-host";
 import { twSheet } from "@shared/tw";
 import type {
@@ -19,11 +20,7 @@ interface SectionConfig extends LovelaceCardConfig {
 
 const EDITOR_SCHEMA = [{ name: "label", selector: { text: {} } }];
 
-@registerCard(
-  "fibbers-section",
-  "Fibbers Section",
-  "Uppercase mono section label.",
-)
+@registerCard("fibbers-section", "Fibbers Section", "The title of a section.")
 export class FibbersSection extends LitElement implements LovelaceCard {
   @state() private config!: SectionConfig;
 
@@ -58,11 +55,11 @@ export class FibbersSection extends LitElement implements LovelaceCard {
 
   render(): TemplateResult {
     if (!this.config) return html``;
-    return html`<div
-      class="px-0.5 pt-0.5 font-mono text-[9.5px] font-medium uppercase tracking-[0.11em] text-muted"
+    return html`<h2
+      class="${type.heading} m-0 px-0.5 pt-0.5 text-ink [overflow-wrap:anywhere]"
     >
       ${this.config.label}
-    </div>`;
+    </h2>`;
   }
 
   getCardSize(): number {
