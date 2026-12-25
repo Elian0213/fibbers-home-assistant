@@ -1,8 +1,6 @@
-/* ================================================================== *
- * HISTORY — the recorder-backed sparkline series shared by fibbers-graph and
- * fibbers-sysmon: a cached, backed-off history fetch (HistoryController) and the
- * SVG path maths (sparklinePaths).
- * ================================================================== */
+/* The recorder-backed sparkline series shared by fibbers-graph and fibbers-sysmon: a
+ * cached, backed-off history fetch (HistoryController) and the SVG path maths
+ * (sparklinePaths). */
 import type { ReactiveControllerHost } from "lit";
 
 import { fetchHistory } from "@shared/util";

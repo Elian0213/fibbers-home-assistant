@@ -1,0 +1,119 @@
+import { html, nothing, type TemplateResult } from "lit";
+
+import { cx } from "@shared/variants";
+import "@shared/icon";
+
+import { type } from "./type";
+
+/** What a {@link row} shows. */
+export interface RowOptions {
+  name: string;
+  /** An icon, or for a person the first letter. */
+  icon?: string;
+  letter?: string;
+  /** The icon in the accent color: it's on. */
+  lit?: boolean;
+  second?: string;
+  /** The word for offline. It replaces the second line, the value and the control. */
+  offline?: string;
+  /** On the right, e.g. a number. */
+  value?: string;
+  /** On the right, a switch or a button of its own. */
+  control?: TemplateResult;
+  /** The row opens something: it's a button then, with an arrow. */
+  onOpen?: () => void;
+}
+
+const lead = ({ icon, letter, lit }: RowOptions): unknown => {
+  const box = "flex h-[44px] w-[44px] flex-none items-center justify-center";
+  if (letter)
+    return html`<span
+      class="${box} ${type.body} rounded-full bg-accentbg font-bold text-accenttx"
+      aria-hidden="true"
+      >${letter}</span
+    >`;
+  if (!icon) return nothing;
+  return html`<span
+    class=${cx(box, "rounded-[14px]", lit ? "bg-accentbg text-accent" : "bg-card2 text-ink2")}
+    ><fib-icon
+      class="h-[24px] w-[24px] [--mdc-icon-size:24px]"
+      icon=${icon}
+    ></fib-icon
+  ></span>`;
+};
+
+// The arrow of the icon set is a filled wedge, too faint at this size.
+const arrow = html`<svg
+  class="h-[18px] w-[18px] flex-none text-ink2"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+>
+  <path d="m9 5 7 7-7 7" />
+</svg>`;
+
+/**
+ * One row of a list, at least 68 px high. Names wrap, they are never cut off. With `onOpen` and a
+ * `control` the arrow is next to the name: that part opens, the control does its own thing.
+ */
+export function row(options: RowOptions): TemplateResult {
+  const { name, second, offline, value, onOpen } = options;
+  const control = offline ? undefined : options.control;
+  const inner = html`${lead(options)}
+    <span class="min-w-0 flex-1">
+      <span class="flex items-center gap-1">
+        <span
+          class="${type.name} min-w-0 text-ink hyphens-auto [overflow-wrap:anywhere]"
+          >${name}</span
+        >${onOpen && control ? arrow : nothing}
+      </span>
+      ${
+        offline || second
+          ? html`<span
+              class=${cx(
+                "block hyphens-auto [overflow-wrap:anywhere]",
+                type.small,
+                offline ? "font-semibold text-amber" : "text-ink2",
+              )}
+              >${offline || second}</span
+            >`
+          : nothing
+      }
+    </span>
+    ${
+      value && !offline
+        ? html`<span class="${type.heading} flex-none tabular-nums text-ink"
+            >${value}</span
+          >`
+        : nothing
+    }
+    ${onOpen && !control ? arrow : nothing}`;
+  const part =
+    "flex min-h-[68px] min-w-0 flex-1 items-center gap-3 py-2 text-left";
+  return html`<li
+    class="flex items-center gap-3 border-t border-line first:border-t-0"
+  >
+    ${
+      onOpen
+        ? html`<button
+            type="button"
+            class="${part} cursor-pointer rounded-[10px]"
+            @click=${onOpen}
+          >
+            ${inner}
+          </button>`
+        : html`<div class=${part}>${inner}</div>`
+    }
+    ${control ?? nothing}
+  </li>`;
+}
+
+/** Rows in one card. */
+export const rows = (found: RowOptions[]): TemplateResult =>
+  html`<ul class="rounded-[20px] border border-line bg-card px-4 py-1">
+    ${found.map(row)}
+  </ul>`;

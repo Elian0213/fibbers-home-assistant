@@ -1,10 +1,9 @@
-/* ================================================================== *
- * THEME — the per-dashboard palette, opt-in via `theme:` on fibbers-nav.
+/* The per-dashboard palette, opt-in via `theme:` on fibbers-nav.
  *
- * Scoped: it injects HA's theme vars into hui-root's shadow root (where
- * hide-tabs writes too), so only the mounted Fibbers dashboard is themed, and
- * it's removed when the last nav card detaches. Other dashboards, the
- * sidebar and the header keep the user's own theme.
+ * Scoped: it injects HA's theme vars into hui-root's shadow root (where hide-tabs writes
+ * too), so only the mounted Fibbers dashboard is themed, and it's removed when the last
+ * nav card detaches. Other dashboards, the sidebar and the header keep the user's own
+ * theme.
  *
  *   theme: none                 (default) — inject nothing
  *   theme: fibbers              — the dark forest-green palette (dashboard only)
@@ -12,8 +11,7 @@
  *   theme: auto                 — follow prefers-color-scheme (dashboard only)
  *   theme: fibbers-global       — the dark palette across ALL of Home Assistant
  *                                 (sidebar, header, Settings, dialogs) via <html>
- *   theme: fibbers-global-light — the light palette across all of Home Assistant
- * ================================================================== */
+ *   theme: fibbers-global-light — the light palette across all of Home Assistant */
 import {
   DARK_VARS,
   setGlobalVars,

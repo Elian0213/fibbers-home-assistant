@@ -1,12 +1,11 @@
-/* ================================================================== *
- * fibbers-room — room tile that computes its own light state (off / N of M on /
- * offline; green glow when lit). Tap → sheet, hold → more-info, the corner key
- * switches the whole room. Optional climate chip from a temperature/humidity
- * sensor pair, and a thin bar along the bottom edge for the average brightness.
- * ================================================================== */
+/* Room tile that computes its own light state (off / N of M on / offline; green glow
+ * when lit). Tap → sheet, hold → more-info, the corner key switches the whole room.
+ * Optional climate chip from a temperature/humidity sensor pair, and a thin bar along
+ * the bottom edge for the average brightness. */
 import { LitElement, html, css, nothing, type TemplateResult } from "lit";
-import { customElement, property, state } from "lit/decorators.js";
+import { property, state } from "lit/decorators.js";
 
+import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { inEditor } from "@core/in-editor";
 import { langOf, t } from "@shared/i18n";
@@ -76,8 +75,7 @@ interface RoomState {
   since?: number;
 }
 
-/** YAML/editor config accepted by `fibbers-room`. */
-export interface RoomConfig extends LovelaceCardConfig {
+interface RoomConfig extends LovelaceCardConfig {
   name: string;
   icon?: string;
   entities?: string[];
@@ -91,7 +89,11 @@ export interface RoomConfig extends LovelaceCardConfig {
  * fibbers-room — room tile that computes its own light state (off / N of M on /
  * offline, green glow when lit). Tap → sheet, hold → more-info.
  */
-@customElement("fibbers-room")
+@registerCard(
+  "fibbers-room",
+  "Fibbers Room",
+  "Room tile that computes its own light state.",
+)
 export class FibbersRoom extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;
 

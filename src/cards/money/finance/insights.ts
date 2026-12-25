@@ -1,8 +1,6 @@
-/* ================================================================== *
- * insights — reads the day budget's `insights`: what was spent against the
- * plan since payday, how the last days went, what goes well and what to
- * watch. The bridge picks the lines and their order.
- * ================================================================== */
+/* Reads the day budget's `insights`: what was spent against the plan since payday, how
+ * the last days went, what goes well and what to watch. The bridge picks the lines and
+ * their order. */
 import { isDay, list, numOr, obj, str, type Obj } from "./attrs";
 import type { Tone } from "./parts";
 

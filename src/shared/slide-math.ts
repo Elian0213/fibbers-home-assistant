@@ -1,9 +1,7 @@
-/* ================================================================== *
- * Shared pure math for a horizontal slide / paging gesture: axis lock, velocity,
- * rubber-band resistance, edge detection and the commit target. No DOM, no state,
- * so it's unit-tested directly (slide-math.test.ts). The gesture engine that calls
- * it lives in slide-controller.ts; any card that pages a surface can reuse both.
- * ================================================================== */
+/* Shared pure math for a horizontal slide / paging gesture: axis lock, velocity,
+ * rubber-band resistance, edge detection and the commit target. No DOM, no state, so
+ * it's unit-tested directly (slide-math.test.ts). The gesture engine that calls it lives
+ * in slide-controller.ts; any card that pages a surface can reuse both. */
 
 /** Axis lock: 'x' only inside a 30° cone of horizontal, so a diagonal thumb scroll
  *  keeps scrolling the dashboard. null = still inside the slop, undecided. */

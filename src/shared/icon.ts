@@ -1,11 +1,8 @@
-/* ================================================================== *
- * ICON — <fib-icon>. Inlines a bundled Solar duotone SVG for `solar:…`, else
- * delegates to HA's <ha-icon> (mdi:/hass:/custom). The bundle ships only the core
- * set (icons referenced in src/); any other `solar:` name is fetched once from the
- * sibling icons.full.json and cached, then the pending glyphs re-render. No eager
- * network; the svg paints with currentColor, so the duotone secondary tints along
- * with the primary.
- * ================================================================== */
+/* <fib-icon>. Inlines a bundled Solar duotone SVG for `solar:…`, else delegates to HA's
+ * <ha-icon> (mdi:/hass:/custom). The bundle ships only the core set (icons referenced in
+ * src/); any other `solar:` name is fetched once from the sibling icons.full.json and
+ * cached, then the pending glyphs re-render. No eager network; the svg paints with
+ * currentColor, so the duotone secondary tints along with the primary. */
 import { ICONS } from "../generated/icons.core.gen.js";
 
 /** A single icon definition: a viewBox and the inner SVG markup. */
@@ -92,7 +89,6 @@ class FibIcon extends HTMLElement {
     return ["icon"];
   }
 
-  /** Lock in the flex/decorative styling, then paint. */
   connectedCallback(): void {
     this.style.display = "inline-flex";
     this.style.alignItems = "center";

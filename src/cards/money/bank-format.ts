@@ -1,10 +1,5 @@
-/* ================================================================== *
- * bank-format — pure date helpers the bank cards share. Bank dates
- * are "YYYY-MM-DD" local days; they are parsed at noon so a DST switch never
- * moves them to another day.
- * ================================================================== */
-import { langOf } from "@shared/i18n";
-
+/* Pure date helpers the bank cards share. Bank dates are "YYYY-MM-DD" local days; they
+ * are parsed at noon so a DST switch never moves them to another day. */
 import { isoDay } from "./model";
 
 /** "YYYY-MM-DD" → a local Date at noon. */
@@ -23,9 +18,3 @@ export const addDays = (iso: string, n: number): string => {
 /** Whole days from `a` to `b` (b − a). */
 export const daysBetween = (a: string, b: string): number =>
   Math.round((parseDay(b).getTime() - parseDay(a).getTime()) / 86400e3);
-
-/** "dec 2026" for a "YYYY-MM" month key. */
-export const monthLabel = (hl: unknown, ym: string): string =>
-  parseDay(`${ym}-01`)
-    .toLocaleDateString(langOf(hl), { month: "short", year: "numeric" })
-    .replace(/\./g, "");

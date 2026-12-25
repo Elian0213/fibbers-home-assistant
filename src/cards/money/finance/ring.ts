@@ -1,8 +1,6 @@
-/* ================================================================== *
- * ring — a whole as a circle: its parts as arcs that start at the top and
- * go clockwise, and the labels around it. A ring is decoration for a screen
- * reader: its card has the same numbers as text.
- * ================================================================== */
+/* A whole as a circle: its parts as arcs that start at the top and go clockwise, and the
+ * labels around it. A ring is decoration for a screen reader: its card has the same
+ * numbers as text. */
 import { html, svg, type TemplateResult } from "lit";
 
 /** A part of the ring, from and to as shares of the whole. */

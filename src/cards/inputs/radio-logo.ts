@@ -1,10 +1,8 @@
-/* ================================================================== *
- * RADIO-LOGO — best-effort station logos from the radio-browser directory
- * (https://www.radio-browser.info), a free community API. Resolution is
- * asynchronous and cached; the caller shows a fallback icon until (and unless) a
- * logo resolves. Everything degrades to the icon on a blocked/failed request, so
- * it never breaks the sheet — HA frontends with a strict CSP simply see icons.
- * ================================================================== */
+/* Best-effort station logos from the radio-browser directory
+ * (https://www.radio-browser.info), a free community API. Resolution is asynchronous and
+ * cached; the caller shows a fallback icon until (and unless) a logo resolves.
+ * Everything degrades to the icon on a blocked/failed request, so it never breaks the
+ * sheet — HA frontends with a strict CSP simply see icons. */
 
 // station string → resolved https logo URL, or null once we know there is none.
 const cache = new Map<string, string | null>();

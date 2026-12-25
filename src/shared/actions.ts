@@ -1,8 +1,5 @@
-/* ================================================================== *
- * ACTIONS — runs a standard HA action object, plus the shared light-brightness
- * committer. Shared by chips + light-row; `fallbackEntity` is used by
- * toggle/more-info.
- * ================================================================== */
+/* Runs a standard HA action object, plus the shared light-brightness committer. Shared
+ * by chips + light-row; `fallbackEntity` is used by toggle/more-info. */
 import { navigate, moreInfo } from "@shared/util";
 import type { HomeAssistant } from "@/types/home-assistant";
 

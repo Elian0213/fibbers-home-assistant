@@ -1,9 +1,7 @@
-/* ================================================================== *
- * TIME — HH:MM helpers for input_datetime states ("09:00:00"): parse, shift
- * across midnight, and step hours/minutes independently. Anything that isn't a
- * time ("unavailable", "unknown") yields "" so cards render a dash, not garbage.
- * Also the media playback clock: live position and m:ss formatting.
- * ================================================================== */
+/* HH:MM helpers for input_datetime states ("09:00:00"): parse, shift across midnight,
+ * and step hours/minutes independently. Anything that isn't a time ("unavailable",
+ * "unknown") yields "" so cards render a dash, not garbage. Also the media playback
+ * clock: live position and m:ss formatting. */
 import type { HassEntity } from "@/types/home-assistant";
 import { t } from "./i18n";
 import { clamp } from "./util";

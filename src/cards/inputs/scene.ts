@@ -1,10 +1,9 @@
-/* ================================================================== *
- * fibbers-scene — scene tiles; the most-recently-applied one is highlighted.
- * `favourites: N` shows the first N and collapses the rest behind a drawer.
- * ================================================================== */
+/* Scene tiles; the most-recently-applied one is highlighted. `favourites: N` shows the
+ * first N and collapses the rest behind a drawer. */
 import { LitElement, html, css, type TemplateResult } from "lit";
+import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
-import { customElement, property, state } from "lit/decorators.js";
+import { property, state } from "lit/decorators.js";
 
 import { t } from "@shared/i18n";
 import { twSheet } from "@shared/tw";
@@ -50,14 +49,13 @@ const activatedAt = (st: HassEntity | null | undefined): number => {
 };
 
 /** A single scene tile in a `fibbers-scene` list. */
-export interface SceneConfig {
+interface SceneConfig {
   scene: string;
   name?: string;
   icon?: string;
 }
 
-/** YAML/editor config accepted by `fibbers-scene`. */
-export interface ScenesConfig extends LovelaceCardConfig {
+interface ScenesConfig extends LovelaceCardConfig {
   scenes: SceneConfig[];
   favourites?: number;
 }
@@ -66,7 +64,11 @@ export interface ScenesConfig extends LovelaceCardConfig {
  * fibbers-scene — scene tiles; the most-recently-applied one is highlighted.
  * `favourites: N` shows the first N and collapses the rest behind a drawer.
  */
-@customElement("fibbers-scene")
+@registerCard(
+  "fibbers-scene",
+  "Fibbers Scene",
+  "Scene tiles that highlight the active scene.",
+)
 export class FibbersScene extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;
 
@@ -142,7 +144,6 @@ export class FibbersScene extends LitElement implements LovelaceCard {
     return best;
   }
 
-  /** Render the scene tile grid plus a show-more toggle when favourites hide some. */
   render(): TemplateResult {
     const cfg = this.config;
     if (!cfg) return html``;

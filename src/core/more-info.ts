@@ -1,13 +1,7 @@
-/* ================================================================== *
- * MORE-INFO — replace Home Assistant's default more-info dialog with a Fibbers
- * modal for the domains we render well, and fall through to HA's (themed) dialog
- * for everything else.
- *
- * A single capture-phase `hass-more-info` listener on window fires before HA's own
- * handler on <home-assistant>; for a supported entity it stops the event and opens
- * a Fibbers modal (built from the existing cards). Enabled/torn down by the nav
- * (opt-in via `more_info: true`), so it never runs on a plain HA page.
- * ================================================================== */
+/* Opens a Fibbers modal instead of Home Assistant's more-info dialog for the domains it
+ * has a view for. A capture-phase `hass-more-info` listener on window is there before
+ * Home Assistant's own. The nav turns it on with `more_info: true`, so it never runs on
+ * another dashboard. */
 import {
   openModal,
   closeModal,

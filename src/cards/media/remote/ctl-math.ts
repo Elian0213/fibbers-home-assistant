@@ -1,8 +1,6 @@
-/* ================================================================== *
- * fibbers-remote — pure value-space math for the optional `controls:` sliders:
- * a light is always 0–100 (brightness_pct); a number uses its own min/max/step.
- * (hass, entity) in, numbers out — no element state, so unit-testable.
- * ================================================================== */
+/* Pure value-space math for the optional `controls:` sliders: a light is always 0–100
+ * (brightness_pct); a number uses its own min/max/step. (hass, entity) in, numbers out —
+ * no element state, so unit-testable. */
 import { pctFromX, brightnessPct, clamp } from "@shared/util";
 import type { HomeAssistant } from "@/types/home-assistant";
 

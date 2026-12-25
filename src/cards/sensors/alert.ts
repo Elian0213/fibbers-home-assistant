@@ -1,10 +1,9 @@
-/* ================================================================== *
- * fibbers-alert — an "attention needed" card from real checks (offline lights,
- * low batteries, updates, stale backups). Green tick when everything's clear.
- * ================================================================== */
+/* An "attention needed" card from real checks (offline lights, low batteries, updates,
+ * stale backups). Green tick when everything's clear. */
 import { LitElement, html, css, type TemplateResult } from "lit";
+import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
-import { customElement, property, state } from "lit/decorators.js";
+import { property, state } from "lit/decorators.js";
 
 import { t } from "@shared/i18n";
 import { twSheet } from "@shared/tw";
@@ -61,7 +60,7 @@ const EDITOR_SCHEMA = [
 ];
 
 /** A single check in a `fibbers-alert` config; `_excludeRe` is the compiled `exclude_pattern`. */
-export interface AlertCheck {
+interface AlertCheck {
   type?: string;
   exclude?: string[];
   exclude_pattern?: string;
@@ -71,8 +70,7 @@ export interface AlertCheck {
   _excludeRe?: RegExp;
 }
 
-/** YAML/editor config accepted by `fibbers-alert`. */
-export interface AlertConfig extends LovelaceCardConfig {
+interface AlertConfig extends LovelaceCardConfig {
   checks: AlertCheck[];
 }
 
@@ -190,7 +188,11 @@ function runCheck(
  * fibbers-alert — an "attention needed" card from real checks (offline lights,
  * low batteries, updates, stale backups). Green tick when everything's clear.
  */
-@customElement("fibbers-alert")
+@registerCard(
+  "fibbers-alert",
+  "Fibbers Alert",
+  "Attention card driven by real checks.",
+)
 export class FibbersAlert extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;
 
@@ -213,7 +215,6 @@ export class FibbersAlert extends LitElement implements LovelaceCard {
     return formEditor(EDITOR_SCHEMA);
   }
 
-  /** Seed config for the card picker — offline-lights and updates checks. */
   static getStubConfig(): AlertConfig {
     return {
       type: "custom:fibbers-alert",

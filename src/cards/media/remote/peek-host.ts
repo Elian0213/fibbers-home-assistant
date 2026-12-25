@@ -1,14 +1,6 @@
-/* ================================================================== *
- * fibbers-remote — a read-only host proxy bound to a NON-selected device, used to
- * render the neighbouring panel that slides in during a page swipe. Every read
- * resolves `devices[index]` (reusing the same pure device accessors the real host
- * uses); every action and every stateful controller is inert, because the neighbour
- * is a transient preview the user never interacts with mid-slide. Once the swipe
- * commits, the real host takes over the now-selected device and this proxy is dropped.
- *
- * Typed against the `RemoteHost` interface (not the element) so there's no import
- * cycle — it reads `devices`, `hass` and `kindOf` back off the real host.
- * ================================================================== */
+/* A read-only host for the neighbouring device, to draw the panel that slides in during
+ * a page swipe. Its actions and controllers do nothing. Typed against the `RemoteHost`
+ * interface and not the element, so there is no import cycle. */
 import type { SliderController } from "@shared/ui";
 import type { HassEntity } from "@/types/home-assistant";
 

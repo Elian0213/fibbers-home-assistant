@@ -1,8 +1,5 @@
-/* ================================================================== *
- * fibbers-remote — the side panel: source chips (media_player.select_source) and
- * the optional `controls:` list (select/light/number/toggle/button/scene). Pure
- * view functions over a RemoteHost.
- * ================================================================== */
+/* The side panel: source chips (media_player.select_source) and the optional `controls:`
+ * list (select/light/number/toggle/button/scene). Pure view functions over a RemoteHost. */
 import { html, nothing, type TemplateResult } from "lit";
 
 import { t } from "@shared/i18n";

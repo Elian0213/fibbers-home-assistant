@@ -1,11 +1,9 @@
-/* ================================================================== *
- * fibbers-day-pace — what to spend a day, and where the savings end on the
- * goal date with that, as we spend now and as usual: a circle each, full
- * when it reaches the goal. Every number is the bridge's.
- * ================================================================== */
+/* What to spend a day, and where the savings end on the goal date with that, as we spend
+ * now and as usual: a circle each, full when it reaches the goal. Every number is the
+ * bridge's. */
 import { html, type TemplateResult } from "lit";
-import { customElement } from "lit/decorators.js";
 
+import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { t } from "@shared/i18n";
 import { cx } from "@shared/variants";
@@ -34,8 +32,11 @@ function arcs(end: WhatIf, goal: number): Arc[] {
   ];
 }
 
-/** Three amounts a day and where each ends. */
-@customElement("fibbers-day-pace")
+@registerCard(
+  "fibbers-day-pace",
+  "Fibbers Day Pace",
+  "What to spend a day, and where the savings end with that, as now and as usual. Needs Fibbers Bridge 0.14.",
+)
 export class FibbersDayPace extends FinanceCard {
   protected readonly grid = { rows: 4 };
 
@@ -49,7 +50,6 @@ export class FibbersDayPace extends FinanceCard {
     return formEditor(SCHEMA);
   }
 
-  /** The amount to keep to, and the circles. */
   protected content(): TemplateResult {
     return this.withSensor((st) => {
       const hl = this.hass;

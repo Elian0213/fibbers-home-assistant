@@ -1,14 +1,11 @@
-/* ================================================================== *
- * finance-card — the base of the finance cards: hass and config wiring,
- * config validation, the size on the sections grid, the card surface, and
- * the loading, empty and error states around the card's own content. A card
- * re-renders when its own sensors change, when a bank syncs or when its
- * store data arrives — not on every state change in the house.
+/* The base of the finance cards: hass and config wiring, config validation, the size on
+ * the sections grid, the card surface, and the loading, empty and error states around
+ * the card's own content. A card re-renders when its own sensors change, when a bank
+ * syncs or when its store data arrives — not on every state change in the house.
  *
- * A subclass declares its grid size (the states take its height) and its
- * sensors, and renders its content through `withSensor` / `withQuery`,
- * which show the right state until the data is there.
- * ================================================================== */
+ * A subclass declares its grid size (the states take its height) and its sensors, and
+ * renders its content through `withSensor` / `withQuery`, which show the right state
+ * until the data is there. */
 import {
   LitElement,
   css,
@@ -114,7 +111,6 @@ export abstract class FinanceCard<
     this.config = config;
   }
 
-  /** What is wrong with `config`, or null; subclasses add their own checks. */
   protected configProblem(config: C): string | null {
     return sensorProblem(config.entity);
   }

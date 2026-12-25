@@ -1,7 +1,5 @@
-/* ================================================================== *
- * measure — how wide a text is in the font of an element, to choose a form
- * that fits before it is drawn.
- * ================================================================== */
+/* How wide a text is in the font of an element, to choose a form that fits before it is
+ * drawn. */
 const canvas = document.createElement("canvas").getContext("2d");
 
 /** The width in pixels of `text`, `size` pixels high, in the font of `like`. */

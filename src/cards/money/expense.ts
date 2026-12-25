@@ -1,14 +1,11 @@
-/* ================================================================== *
- * fibbers-expense — log a cash or card expense by hand. The card is one button;
- * it opens a sheet with a big keypad, the category chips and Opslaan. Saving
- * runs script.financien_uitgave (packages/finance.yaml), which books the amount
- * on the category's manual helper and later drops it again when the bank import
- * finds the same amount on the same day. A toast confirms with "Vandaag nog € y"
- * and offers Ongedaan.
- * ================================================================== */
+/* Log a cash or card expense by hand. The card is one button; it opens a sheet with a
+ * big keypad, the category chips and Opslaan. Saving runs script.financien_uitgave
+ * (packages/finance.yaml), which books the amount on the category's manual helper and
+ * later drops it again when the bank import finds the same amount on the same day. A
+ * toast confirms with "Vandaag nog € y" and offers Ongedaan. */
 import { html, type TemplateResult } from "lit";
-import { customElement } from "lit/decorators.js";
 
+import { registerCard } from "@core/register";
 import { openModal } from "@core/body-sheet";
 import { formEditor } from "@core/editor";
 import { inEditor } from "@core/in-editor";
@@ -35,8 +32,11 @@ const SCHEMA = [
   ...FINANCE_SCHEMA,
 ];
 
-/** A button that opens the keypad sheet to log an expense by hand. */
-@customElement("fibbers-expense")
+@registerCard(
+  "fibbers-expense",
+  "Fibbers Expense",
+  "Log an expense by hand: keypad, category, save — with undo.",
+)
 export class FibbersExpense extends MoneyCard<ExpenseConfig> {
   static getStubConfig(): ExpenseConfig {
     return { type: "custom:fibbers-expense" };

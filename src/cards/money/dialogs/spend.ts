@@ -1,12 +1,10 @@
-/* ================================================================== *
- * fibbers-finance-spend — "What does it cost?" An amount to fill in, and
- * what buying it today would do until payday: the amount per day before and
- * after, the bills and the savings, and what helps when it is too much. The
- * bridge does the sum; nothing is saved.
- * ================================================================== */
+/* "What does it cost?" An amount to fill in, and what buying it today would do until
+ * payday: the amount per day before and after, the bills and the savings, and what helps
+ * when it is too much. The bridge does the sum; nothing is saved. */
 import { html, type TemplateResult } from "lit";
-import { customElement, state } from "lit/decorators.js";
+import { state } from "lit/decorators.js";
 
+import { registerElement } from "@core/register";
 import { t } from "@shared/i18n";
 import { cx } from "@shared/variants";
 
@@ -19,8 +17,7 @@ import { amountText, moneyField, parseMoney } from "../finance/money-field";
 import { notice, row, rowSection, sectionTitle, TONE } from "../finance/parts";
 import { Preview } from "../finance/preview";
 
-/** What buying something would do. */
-@customElement("fibbers-finance-spend")
+@registerElement("fibbers-finance-spend")
 export class FibbersFinanceSpend extends DialogBody {
   protected readonly defaultEntity = "sensor.household_day_budget";
 
@@ -29,7 +26,6 @@ export class FibbersFinanceSpend extends DialogBody {
 
   private _preview = new Preview(this);
 
-  /** None: the window follows its own question. */
   protected watched(): string[] {
     return [];
   }

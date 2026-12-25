@@ -1,8 +1,6 @@
-/* ================================================================== *
- * month — the month the Past cards show, per `group` (a YAML option), so
- * cards with the same group stay in step without knowing about each other:
- * the month strip selects, the summary and the lists follow.
- * ================================================================== */
+/* The month the Past cards show, per `group` (a YAML option), so cards with the same
+ * group stay in step without knowing about each other: the month strip selects, the
+ * summary and the lists follow. */
 import type { ReactiveController, ReactiveControllerHost } from "lit";
 
 // Every card of the page listens to the same bus.
@@ -63,7 +61,6 @@ export class MonthSelection implements ReactiveController {
     SHOWN.set(this._joined, (SHOWN.get(this._joined) ?? 0) + 1);
   }
 
-  /** Stop listening when the card leaves. */
   hostDisconnected(): void {
     bus.removeEventListener(MONTH_CHANGED, this._onChange);
     if (this._joined == null) return;

@@ -1,14 +1,12 @@
-/* ================================================================== *
- * model — reads the budget helpers and sensors out of hass for
- * fibbers-agreements and fibbers-expense. All figures come from entities; the
- * entity ids follow packages/finance.yaml and each can be overridden in config.
+/* Reads the budget helpers and sensors out of hass for fibbers-agreements and
+ * fibbers-expense. All figures come from entities; the entity ids follow
+ * packages/finance.yaml and each can be overridden in config.
  *
  *   input_select.financieel_plan                 plan ("Zoals nu" / "Realistisch" / "Minimaal")
  *   input_number.budget_<categorie>_<plan>       budget per category per plan
  *   sensor.uitgaven_<categorie>_periode          spent this pay period (+ `transactions`)
  *   input_datetime.salarisdag                    payday (its day of the month)
- *   sensor.bank_next_payday                      fibbers-bridge pay period (wins when present)
- * ================================================================== */
+ *   sensor.bank_next_payday                      fibbers-bridge pay period (wins when present) */
 import { langOf } from "@shared/i18n";
 import type {
   HassEntity,
@@ -54,7 +52,7 @@ interface Transaction {
 }
 
 /** One budget category in the current plan and period. */
-export interface Category {
+interface Category {
   key: string;
   budget: number;
   spent: number;

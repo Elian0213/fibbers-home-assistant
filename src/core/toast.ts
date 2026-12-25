@@ -1,8 +1,6 @@
-/* ================================================================== *
- * TOAST — one short confirmation at the bottom of the screen, optionally with an
- * action ("Ongedaan"). A body portal like the bar and the sheet, so it shows
- * above the modal that triggered it. A new toast replaces the current one.
- * ================================================================== */
+/* One short confirmation at the bottom of the screen, optionally with an action
+ * ("Ongedaan"). A body portal like the bar and the sheet, so it shows above the modal
+ * that triggered it. A new toast replaces the current one. */
 import { html, nothing, render } from "lit";
 
 import { reflectTheme } from "@shared/theme-host";

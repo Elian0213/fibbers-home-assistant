@@ -1,10 +1,9 @@
-/* ================================================================== *
- * fibbers-number — slider/stepper for input_number & number.*
- * drag UI, debounced writes; respects entity min/max/step.
- * ================================================================== */
+/* Slider/stepper for input_number & number.* drag UI, debounced writes; respects entity
+ * min/max/step. */
 import { LitElement, html, css, type TemplateResult } from "lit";
-import { customElement, property, state } from "lit/decorators.js";
+import { property, state } from "lit/decorators.js";
 
+import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { t } from "@shared/i18n";
 import { cardShell, iconBoxTpl } from "@shared/shells";
@@ -44,8 +43,7 @@ const EDITOR_SCHEMA = [
   },
 ];
 
-/** YAML/editor config accepted by `fibbers-number`. */
-export interface NumberConfig extends LovelaceCardConfig {
+interface NumberConfig extends LovelaceCardConfig {
   entity: string;
   name?: string;
   icon?: string;
@@ -58,7 +56,11 @@ export interface NumberConfig extends LovelaceCardConfig {
  * fibbers-number — slider/stepper for input_number & number.*, with drag UI and
  * debounced writes; respects the entity min/max/step.
  */
-@customElement("fibbers-number")
+@registerCard(
+  "fibbers-number",
+  "Fibbers Number",
+  "Slider / stepper for input_number and number.",
+)
 export class FibbersNumber extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;
 
@@ -77,7 +79,6 @@ export class FibbersNumber extends LitElement implements LovelaceCard {
     `,
   ];
 
-  /** Seed config for the picker — an input_number entity from the dashboard, or a placeholder. */
   static getStubConfig(
     _hass: HomeAssistant,
     entities: string[],
@@ -198,7 +199,6 @@ export class FibbersNumber extends LitElement implements LovelaceCard {
     );
   }
 
-  /** Render the header plus either the stepper buttons or the drag slider per `mode`. */
   render(): TemplateResult {
     const cfg = this.config;
     if (!cfg) return html``;

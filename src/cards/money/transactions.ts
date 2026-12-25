@@ -1,20 +1,18 @@
-/* ================================================================== *
- * fibbers-transactions — the newest payments of the bank accounts, per
- * day, from the payments each balance sensor carries
- * (`recent_transactions`, the newest 25 per account), with chips for one
- * account, money in or transfers. The search also asks the bridge, which
- * looks further back. Above them what is paid and not booked yet, which can't
- * be opened. An admin can tap a payment to change its category;
- * "Show all payments" opens the payments dialog for the same accounts.
+/* The newest payments of the bank accounts, per day, from the payments each balance
+ * sensor carries (`recent_transactions`, the newest 25 per account), with chips for one
+ * account, money in or transfers. The search also asks the bridge, which looks further
+ * back. Above them what is paid and not booked yet, which can't be opened. An admin can
+ * tap a payment to change its category; "Show all payments" opens the payments dialog
+ * for the same accounts.
  *
  *   type: custom:fibbers-transactions
  *   accounts:              # optional; else every balance sensor
  *     - { name: Joint, entity: sensor.examplebank_joint_balance }
- *   limit: 8
- * ================================================================== */
+ *   limit: 8 */
 import { html, type TemplateResult } from "lit";
-import { customElement, state } from "lit/decorators.js";
+import { state } from "lit/decorators.js";
 
+import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { t } from "@shared/i18n";
 import type { LovelaceCardEditor } from "@/types/home-assistant";
@@ -48,7 +46,7 @@ import {
   type PaymentFilter,
 } from "./finance/payments";
 
-export interface TransactionsConfig extends FinanceCardConfig {
+interface TransactionsConfig extends FinanceCardConfig {
   accounts?: AccountRef[];
   /** Payments shown (default 8); a sensor carries 25 per account at most. */
   limit?: number;
@@ -67,8 +65,11 @@ const DAY_BUDGET = "sensor.household_day_budget";
 /** Every account, one account (by index), money in or transfers. */
 type Choice = "all" | "in" | "transfers" | `account-${number}`;
 
-/** The newest payments, with chips and a search field. */
-@customElement("fibbers-transactions")
+@registerCard(
+  "fibbers-transactions",
+  "Fibbers Transactions",
+  "The latest payments, per account or kind, with a search field. Needs Fibbers Bridge.",
+)
 export class FibbersTransactions extends FinanceCard<TransactionsConfig> {
   protected readonly grid = { rows: 8 };
 
@@ -86,7 +87,6 @@ export class FibbersTransactions extends FinanceCard<TransactionsConfig> {
     return formEditor(SCHEMA);
   }
 
-  /** `accounts` a list, `limit` a positive number. */
   protected configProblem(config: TransactionsConfig): string | null {
     const accounts = accountsProblem(config.accounts);
     if (accounts) return accounts;
@@ -133,7 +133,6 @@ export class FibbersTransactions extends FinanceCard<TransactionsConfig> {
     );
   }
 
-  /** Chips, search, the payments and the way to all of them. */
   protected content(): TemplateResult {
     const accounts = this._accounts();
     return this.withAccounts(accounts, () => {

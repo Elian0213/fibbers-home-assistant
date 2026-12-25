@@ -1,17 +1,7 @@
-/* ================================================================== *
- * fibbers-remote — the nav bar's slide-to-switch gesture (core/body-layer's
- * wireSwipe) on the device rail: put a finger anywhere on the rail and drag, and a
- * floating pill follows it, morphing between the tabs; release snaps to the nearest
- * one and commits, a flick advances at least one. Same touch model as wireSwipe —
- * slop, directional lock, capture only for mouse (touch rides the pointerdown
- * target's implicit capture), only the rail's own capture loss cancels — and the
- * same drag-swallows-the-click guard, so a swipe that lifts over a tab never also
- * presses it. Taps and the keyboard path are untouched.
- *
- * Mid-drag paint goes through data-* attributes and the pill's inline style, never
- * through Lit — the template binds neither, so a hass-driven re-render mid-drag
- * can't clobber the live state.
- * ================================================================== */
+/* The nav bar's slide-to-switch gesture (wireSwipe in core/body-layer) on the device
+ * rail, with the same touch model: capture only for the mouse, and a drag swallows the
+ * click. While dragging it paints through data-* attributes and the pill's inline style,
+ * which the template doesn't bind, so a render halfway can't undo it. */
 import type { ReactiveController, ReactiveControllerHost } from "lit";
 
 import { RAIL_RUBBER, railTarget } from "@shared/slide-math";

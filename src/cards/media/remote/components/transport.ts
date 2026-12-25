@@ -1,7 +1,5 @@
-/* ================================================================== *
- * fibbers-remote — the navigation row (back/home/menu) and the media transport
- * strip (previous · play/pause · next). Pure view functions over a RemoteHost.
- * ================================================================== */
+/* The navigation row (back/home/menu) and the media transport strip (previous ·
+ * play/pause · next). Pure view functions over a RemoteHost. */
 import { html, nothing, type TemplateResult } from "lit";
 
 import { t } from "@shared/i18n";

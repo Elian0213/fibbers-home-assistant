@@ -1,12 +1,10 @@
-/* ================================================================== *
- * fibbers-finance-category — one category of the Past page: the shops it
- * went to in the month shown, and what it took in the last months. The
- * months come from the spending table every Past card shares; the shops
- * from `bank_query`, which only an admin may ask, as with the payments.
- * ================================================================== */
+/* One category of the Past page: the shops it went to in the month shown, and what it
+ * took in the last months. The months come from the spending table every Past card
+ * shares; the shops from `bank_query`, which only an admin may ask, as with the
+ * payments. */
 import { html, type TemplateResult } from "lit";
-import { customElement } from "lit/decorators.js";
 
+import { registerElement } from "@core/register";
 import { t } from "@shared/i18n";
 
 import type { SpendingTableResult } from "../bank-api";
@@ -32,7 +30,7 @@ import {
 } from "../finance/spending";
 import { BridgeQuery } from "../finance/store";
 
-export interface CategoryDialogConfig extends DialogBodyConfig {
+interface CategoryDialogConfig extends DialogBodyConfig {
   category: string;
   /** The first and last day of the month the Past page shows. */
   start: string;
@@ -45,8 +43,7 @@ export interface CategoryDialogConfig extends DialogBodyConfig {
 
 const SHOPS = 10;
 
-/** The shops of a category in the month shown, and its last months. */
-@customElement("fibbers-finance-category")
+@registerElement("fibbers-finance-category")
 export class FibbersFinanceCategory extends DialogBody<CategoryDialogConfig> {
   private _table = new BridgeQuery(this, () =>
     this.config
@@ -71,12 +68,10 @@ export class FibbersFinanceCategory extends DialogBody<CategoryDialogConfig> {
       : null,
   );
 
-  /** None: the window follows its queries. */
   protected watched(): string[] {
     return [];
   }
 
-  /** The shops of the month shown, then the category's months. */
   protected content(): TemplateResult {
     return this.withQuery(this._table, (table) => {
       const hl = this.hass;

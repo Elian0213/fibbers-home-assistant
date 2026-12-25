@@ -1,12 +1,10 @@
-/* ================================================================== *
- * fibbers-finance-save-amount — choose how much still goes to savings this
- * pay period. The bridge says what an amount means: what is saved then,
- * what is left per day, what each later payday needs, and whether the
- * bills are still covered. An amount that is too much can be saved too.
- * ================================================================== */
+/* Choose how much still goes to savings this pay period. The bridge says what an amount
+ * means: what is saved then, what is left per day, what each later payday needs, and
+ * whether the bills are still covered. An amount that is too much can be saved too. */
 import { html, nothing, type TemplateResult } from "lit";
-import { customElement, state } from "lit/decorators.js";
+import { state } from "lit/decorators.js";
 
+import { registerElement } from "@core/register";
 import { t } from "@shared/i18n";
 
 import { errorText, type PreviewResult } from "../bank-api";
@@ -30,8 +28,7 @@ import { invalidate } from "../finance/store";
 
 type Choice = "plan" | "most";
 
-/** Choosing how much to save this period. */
-@customElement("fibbers-finance-save-amount")
+@registerElement("fibbers-finance-save-amount")
 export class FibbersFinanceSaveAmount extends DialogBody {
   protected readonly defaultEntity = "sensor.household_day_budget";
 
@@ -76,7 +73,6 @@ export class FibbersFinanceSaveAmount extends DialogBody {
     this._chosen = parseMoney(this.hass, text) ?? this._chosen;
   }
 
-  /** The amount, then what it means. */
   protected content(): TemplateResult {
     return this.withSensor(() => {
       const hl = this.hass;

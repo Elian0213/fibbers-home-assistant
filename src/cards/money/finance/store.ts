@@ -1,16 +1,13 @@
-/* ================================================================== *
- * store — the finance cards' shared data layer. Each bridge command is
- * fetched once per page for a given set of params and the result is shared
- * by every card that asks for it; it is fetched again when one of the
- * banks' last-sync sensors changes (a bank sync) or after a write.
- * month.ts holds the month the Past cards show.
+/* The finance cards' shared data layer. Each bridge command is fetched once per page for
+ * a given set of params and the result is shared by every card that asks for it; it is
+ * fetched again when one of the banks' last-sync sensors changes (a bank sync) or after
+ * a write. month.ts holds the month the Past cards show.
  *
  *   private _table = new BridgeQuery(this, () => [
  *     "spending_table",
  *     { months: 13 },
  *   ]);
- *   …  this._table.value?.rows
- * ================================================================== */
+ *   …  this._table.value?.rows */
 import type { ReactiveController, ReactiveControllerHost } from "lit";
 
 import { t } from "@shared/i18n";
@@ -226,7 +223,6 @@ export class BridgeQuery<C extends BankCommand> implements ReactiveController {
     bus.addEventListener(INVALIDATED, this._onInvalidated);
   }
 
-  /** Stop listening for writes. */
   hostDisconnected(): void {
     bus.removeEventListener(INVALIDATED, this._onInvalidated);
   }

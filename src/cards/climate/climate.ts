@@ -1,10 +1,9 @@
-/* ================================================================== *
- * fibbers-climate — thermostat: current temp + action, setpoint −/+, hvac-mode
- * chips (climate.set_temperature / set_hvac_mode).
- * ================================================================== */
+/* Thermostat: current temp + action, setpoint −/+, hvac-mode chips
+ * (climate.set_temperature / set_hvac_mode). */
 import { LitElement, html, css, type TemplateResult } from "lit";
-import { customElement, property, state } from "lit/decorators.js";
+import { property, state } from "lit/decorators.js";
 
+import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { t } from "@shared/i18n";
 import { cardShell, sectionLabel, unavailNotice } from "@shared/shells";
@@ -39,8 +38,7 @@ const ACTION_KEY: Record<string, string> = {
   off: "action_off",
 };
 
-/** YAML/editor config accepted by `fibbers-climate`. */
-export interface ClimateConfig extends LovelaceCardConfig {
+interface ClimateConfig extends LovelaceCardConfig {
   entity: string;
   name?: string;
 }
@@ -54,7 +52,11 @@ const EDITOR_SCHEMA = [
  * fibbers-climate — thermostat tile: current temp + hvac action, a setpoint −/+
  * stepper and hvac-mode chips (climate.set_temperature / set_hvac_mode).
  */
-@customElement("fibbers-climate")
+@registerCard(
+  "fibbers-climate",
+  "Fibbers Climate",
+  "Thermostat — setpoint and hvac modes.",
+)
 export class FibbersClimate extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;
 
@@ -71,7 +73,6 @@ export class FibbersClimate extends LitElement implements LovelaceCard {
     `,
   ];
 
-  /** Card-picker stub: pick a real climate.* entity for the live preview. */
   static getStubConfig(
     _hass: HomeAssistant,
     entities: string[],

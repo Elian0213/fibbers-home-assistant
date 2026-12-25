@@ -1,13 +1,11 @@
-/* ================================================================== *
- * fibbers-finance-change-category — give a payment, or a shop, its
- * category. For a payment the bridge's set_category overrides the rules
- * for that one payment, and "Also for every other payment to …" adds a
- * rule; for a shop (from fibbers-questions) the rule is the answer. Both
- * writes are admin only. Saving goes back to the dialog it came from.
- * ================================================================== */
+/* Give a payment, or a shop, its category. For a payment the bridge's set_category
+ * overrides the rules for that one payment, and "Also for every other payment to …" adds
+ * a rule; for a shop (from fibbers-questions) the rule is the answer. Both writes are
+ * admin only. Saving goes back to the dialog it came from. */
 import { html, nothing, type TemplateResult } from "lit";
-import { customElement, state } from "lit/decorators.js";
+import { state } from "lit/decorators.js";
 
+import { registerElement } from "@core/register";
 import { showToast } from "@core/toast";
 import { t } from "@shared/i18n";
 import { cx } from "@shared/variants";
@@ -19,17 +17,15 @@ import { categoryName } from "../finance/labels";
 import { actionButton, primaryButton } from "../finance/parts";
 import { addBankRule, bridgeWrite, BridgeQuery } from "../finance/store";
 
-export interface ChangeCategoryConfig extends DialogBodyConfig {
+interface ChangeCategoryConfig extends DialogBodyConfig {
   /** The shop: the rule's keyword. */
   shop: string;
   /** The payment, when one payment is changed. */
   transaction_id?: string;
-  /** Its category now. */
   category?: string | null;
 }
 
-/** Pick a category for a payment or a shop. */
-@customElement("fibbers-finance-change-category")
+@registerElement("fibbers-finance-change-category")
 export class FibbersFinanceChangeCategory extends DialogBody<ChangeCategoryConfig> {
   // Cancel already leads back.
   protected readonly backButton = false;
@@ -54,7 +50,6 @@ export class FibbersFinanceChangeCategory extends DialogBody<ChangeCategoryConfi
       : "`shop` is required";
   }
 
-  /** None: the dialog follows its query. */
   protected watched(): string[] {
     return [];
   }
@@ -86,7 +81,6 @@ export class FibbersFinanceChangeCategory extends DialogBody<ChangeCategoryConfi
     }
   }
 
-  /** The categories to pick from. */
   protected content(): TemplateResult {
     const hl = this.hass;
     if (!hl?.user?.is_admin) return this.empty(t(hl, "money.state.admin_only"));

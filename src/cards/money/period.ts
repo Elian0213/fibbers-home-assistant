@@ -1,8 +1,6 @@
-/* ================================================================== *
- * period — the money maths behind fibbers-agreements and fibbers-expense. Pure: dates and
- * amounts in, numbers out. A pay period runs from payday to the day before the
- * next payday (not from the 1st), and every budget question is asked against it.
- * ================================================================== */
+/* The money maths behind fibbers-agreements and fibbers-expense. Pure: dates and amounts
+ * in, numbers out. A pay period runs from payday to the day before the next payday (not
+ * from the 1st), and every budget question is asked against it. */
 
 const DAY = 86400e3;
 

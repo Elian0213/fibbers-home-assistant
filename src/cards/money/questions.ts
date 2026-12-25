@@ -1,13 +1,11 @@
-/* ================================================================== *
- * fibbers-questions — what the bridge doesn't know yet, a few at a time
- * and in its order: whether money that came in is a salary, an account is
- * the household's own, a large payment is a one-off, and which category a
- * shop has. The amount opens the payments behind the question.
- * Admin only.
- * ================================================================== */
+/* What the bridge doesn't know yet, a few at a time and in its order: whether money that
+ * came in is a salary, an account is the household's own, a large payment is a one-off,
+ * and which category a shop has. The amount opens the payments behind the question.
+ * Admin only. */
 import { html, nothing, type TemplateResult } from "lit";
-import { customElement, state } from "lit/decorators.js";
+import { state } from "lit/decorators.js";
 
+import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { t } from "@shared/i18n";
 import { cx, pressable } from "@shared/variants";
@@ -23,7 +21,7 @@ import { askedHere } from "./finance/open-questions";
 import { actionButton, cardTitle } from "./finance/parts";
 import { BridgeQuery, bridgeWrite } from "./finance/store";
 
-export interface QuestionsConfig extends FinanceCardConfig {
+interface QuestionsConfig extends FinanceCardConfig {
   /** How many questions at most, 1–5 (default 3). */
   count?: number;
   /**
@@ -48,8 +46,11 @@ interface Answer {
   onTap: () => void;
 }
 
-/** The questions with their answers. */
-@customElement("fibbers-questions")
+@registerCard(
+  "fibbers-questions",
+  "Fibbers Questions",
+  "Shops without a category, and accounts that may be your own. For an admin. Needs Fibbers Bridge.",
+)
 export class FibbersQuestions extends FinanceCard<QuestionsConfig> {
   protected readonly grid = { rows: 5 };
 
@@ -86,7 +87,6 @@ export class FibbersQuestions extends FinanceCard<QuestionsConfig> {
     return null;
   }
 
-  /** None: the card follows its queries. */
   protected watched(): string[] {
     return [];
   }
@@ -109,7 +109,6 @@ export class FibbersQuestions extends FinanceCard<QuestionsConfig> {
     }
   }
 
-  /** The bridge's questions, as many as asked. */
   protected content(): TemplateResult {
     // The insights card leads here and moves the focus along.
     return html`${cardTitle(t(this.hass, "money.questions.title"), nothing, {

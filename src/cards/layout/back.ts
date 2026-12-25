@@ -1,9 +1,8 @@
-/* ================================================================== *
- * fibbers-back — "Back to X" from the nav stack; `fallback` on cold deep-link.
- * ================================================================== */
+// "Back to X" from the nav stack; `fallback` on cold deep-link.
 import { LitElement, html, css, type TemplateResult } from "lit";
-import { customElement, state } from "lit/decorators.js";
+import { state } from "lit/decorators.js";
 
+import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { inEditor } from "@core/in-editor";
 import { nav, previous, goBack, startNav, stopNav } from "@core/nav-stack";
@@ -20,8 +19,7 @@ import type {
 } from "@/types/home-assistant";
 import "@shared/icon";
 
-/** YAML/editor config accepted by `fibbers-back`. */
-export interface BackConfig extends LovelaceCardConfig {
+interface BackConfig extends LovelaceCardConfig {
   label?: string;
   fallback?: string;
   labels?: Record<string, string>;
@@ -39,7 +37,11 @@ const EDITOR_SCHEMA = [
  * fibbers-back — "Back to X" button driven by the nav stack; falls back to
  * `fallback` on a cold deep-link where there's no history to pop.
  */
-@customElement("fibbers-back")
+@registerCard(
+  "fibbers-back",
+  "Fibbers Back",
+  "Back control driven by a real navigation stack.",
+)
 export class FibbersBack extends LitElement implements LovelaceCard {
   @state() private config!: BackConfig;
 
@@ -66,7 +68,6 @@ export class FibbersBack extends LitElement implements LovelaceCard {
     return formEditor(EDITOR_SCHEMA);
   }
 
-  /** Store config and recompute the label. */
   setConfig(config: BackConfig): void {
     this.config = config || {};
     this._compute();

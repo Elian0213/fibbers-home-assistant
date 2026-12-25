@@ -1,18 +1,9 @@
-/* ================================================================== *
- * fibbers-remote — the touchpad gesture controller: a Lit ReactiveController that
- * turns raw pointer events on the touchpad surface into a well-paced stream of
- * logical remote keys (via the step engine in touchpad-math), a long-press context
- * menu, held-direction repeat, flick momentum, and — during playback — a pause +
- * timeline-scrub gesture. All in-gesture feedback (finger dot, edge flashes, scrub
- * overlay) is written straight to cached DOM refs inside one rAF loop, so a drag
- * never triggers a Lit re-render (acceptance: zero updated() calls mid-drag).
- *
- * Touch handling (same rules as body-layer.ts): the surface has
- * `touch-action: none`; explicit pointer capture is taken ONLY for mouse (touch
- * relies on implicit capture — grabbing it fires a bubbling lostpointercapture that
- * kills the gesture); `lostpointercapture` is filtered by target; one pointerId owns
- * the gesture (a second finger is ignored, which doubles as palm rejection).
- * ================================================================== */
+/* Turns pointer events on the touchpad into remote keys (paced by touchpad-math), a
+ * long-press menu, held-direction repeat, flicks, and scrubbing during playback.
+ * Feedback is written straight to the DOM in one rAF loop, so a drag never renders.
+ * Pointer capture is only for the mouse: with touch it fires a bubbling
+ * lostpointercapture that ends the gesture. One pointerId owns the gesture, which also
+ * ignores a palm. */
 import { fmtTime } from "@shared/time";
 import type { ReactiveController, ReactiveControllerHost } from "lit";
 
@@ -76,7 +67,6 @@ export interface TouchpadHost extends ReactiveControllerHost {
   sendHold(key: string): void;
   /** Start the shared client-side long-press repeat around `fn`. */
   holdRepeat(fn: () => void): void;
-  /** Stop the shared long-press repeat. */
   holdRelease(): void;
   /** Fire-and-forget media_player service (pause/seek/play). */
   mediaDo(service: string, data?: Record<string, unknown>): void;
@@ -86,7 +76,6 @@ export interface TouchpadHost extends ReactiveControllerHost {
   nativeTouchReady(): boolean;
   /** Fire-and-forget a native touch phase (0–1000 coords) at the Apple TV surface. */
   nativeTouch(mode: "press" | "hold" | "release", x: number, y: number): void;
-  /** True when the current device is unavailable (gesture is a no-op). */
   unavail(): boolean;
   /** The resolved touchpad options for the current device. */
   opts(): Required<TouchpadOptions>;

@@ -1,10 +1,8 @@
-/* ================================================================== *
- * shells — the small markup "components" every card repeats: the card surface,
- * the leading icon box, the not-available notice, section labels and label/value
- * rows. Same idea as ui.ts's control factories, one level up. Where a card's
- * shell carries bespoke attributes these can't express, keep the markup in the
- * card and use the class recipes from variants.ts instead.
- * ================================================================== */
+/* The small markup "components" every card repeats: the card surface, the leading icon
+ * box, the not-available notice, section labels and label/value rows. Same idea as
+ * ui.ts's control factories, one level up. Where a card's shell carries bespoke
+ * attributes these can't express, keep the markup in the card and use the class recipes
+ * from variants.ts instead. */
 import { html, nothing, type TemplateResult } from "lit";
 
 import { t } from "@shared/i18n";
@@ -20,7 +18,6 @@ import {
   type SectionLabelVariants,
 } from "@shared/variants";
 
-/** Options for {@link cardShell}. */
 export interface CardShellOptions {
   /** Extra layout classes on the surface (`flex items-center gap-2.5`, …). */
   cls?: string;
@@ -56,7 +53,6 @@ export function cardShell(
   </div>`;
 }
 
-/** Options for {@link iconBoxTpl}. */
 export interface IconBoxOptions {
   size?: IconBoxVariants["size"];
   tone?: IconBoxVariants["tone"];

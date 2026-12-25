@@ -1,8 +1,6 @@
-/* ================================================================== *
- * dialog-body — opening the finance dialog, and the base of its bodies.
- * A body is a FinanceCard without the card surface (the dialog has its
- * own), so it gets the same states, store queries and re-render rules.
- * ================================================================== */
+/* Opening the finance dialog, and the base of its bodies. A body is a FinanceCard
+ * without the card surface (the dialog has its own), so it gets the same states, store
+ * queries and re-render rules. */
 import { css, html, type TemplateResult } from "lit";
 import { state } from "lit/decorators.js";
 

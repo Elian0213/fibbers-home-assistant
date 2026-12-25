@@ -1,12 +1,9 @@
-/* ================================================================== *
- * fibbers-period-math — what a normal pay period leaves: what comes in,
- * minus the bills and the savings, for the next full pay period (the day
- * budget sensor's `next_period`). Then what that is per day, next to what a
- * day usually costs.
- * ================================================================== */
+/* What a normal pay period leaves: what comes in, minus the bills and the savings, for
+ * the next full pay period (the day budget sensor's `next_period`). Then what that is
+ * per day, next to what a day usually costs. */
 import { html, nothing, type TemplateResult } from "lit";
-import { customElement } from "lit/decorators.js";
 
+import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { t } from "@shared/i18n";
 import { cx } from "@shared/variants";
@@ -20,8 +17,11 @@ import { cardTitle, TONE, type Tone } from "./finance/parts";
 
 const SCHEMA = [{ name: "entity", selector: { entity: { domain: "sensor" } } }];
 
-/** A normal pay period, line by line. */
-@customElement("fibbers-period-math")
+@registerCard(
+  "fibbers-period-math",
+  "Fibbers Period Math",
+  "A normal pay period: what comes in, bills, savings, and what is free per day. Needs Fibbers Bridge.",
+)
 export class FibbersPeriodMath extends FinanceCard {
   protected readonly grid = { rows: 4 };
 
@@ -35,7 +35,6 @@ export class FibbersPeriodMath extends FinanceCard {
     return formEditor(SCHEMA);
   }
 
-  /** The sum, then the bars. */
   protected content(): TemplateResult {
     return this.withSensor((st) => {
       const hl = this.hass;

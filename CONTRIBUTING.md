@@ -8,7 +8,7 @@ custom cards and the optional per-dashboard theming.
 - **Lit web components.** Lit is the runtime dependency (plus `class-variance-authority` for
   variants); styling is Tailwind utilities compiled into a shared adopted stylesheet. Vite bundles
   `src/` into one minified IIFE at `dist/fibbers.js`.
-- **`src/` layout**: `index.ts` (the card registry) · `cards/<domain>/` (`lights`, `media`,
+- **`src/` layout**: `index.ts` (loads every card; a card registers itself with `core/register.ts`) · `cards/<domain>/` (`lights`, `media`,
   `climate`, `sensors`, `inputs`, `layout`, `money`) · `core/` (body-portal singletons, theming, navigation, the form editor)
   · `shared/` (widgets and helpers: `ui`, `util`, `i18n`, `icon`, `actions`, `history`, `time`,
   `tw`, `tokens`) · `generated/` (`tailwind.gen.js`, `icons.core.gen.js`) · `translations/`.
@@ -25,7 +25,7 @@ custom cards and the optional per-dashboard theming.
 bun install
 bun run build         # src/ -> dist/fibbers.js
 bun run watch         # rebuild on change (unminified, with a source map)
-bun run check         # prettier + typecheck + eslint + unit tests + build + icon/i18n guards + parse
+bun run check         # prettier + typecheck + eslint + knip + unit tests + build + icon/i18n guards + parse
 bun run test:stories  # every story as a browser test + an axe a11y pass
                       # (STORYBOOK_THEME=light, STORYBOOK_LANG=nl)
 bun run storybook     # Storybook on :6009 with live rebuild

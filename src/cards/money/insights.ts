@@ -1,12 +1,9 @@
-/* ================================================================== *
- * fibbers-insights — "How is it going?" The day budget sensor's
- * `insights`: how far over or under plan the spending is since payday, the
- * last days, what goes well and what to watch. The bridge picks the lines
- * and their order; each opens the window or page behind it.
- * ================================================================== */
+/* "How is it going?" The day budget sensor's `insights`: how far over or under plan the
+ * spending is since payday, the last days, what goes well and what to watch. The bridge
+ * picks the lines and their order; each opens the window or page behind it. */
 import { html, type TemplateResult } from "lit";
-import { customElement } from "lit/decorators.js";
 
+import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import type { ActionConfig } from "@shared/actions";
 import { t } from "@shared/i18n";
@@ -41,7 +38,7 @@ import { openQuestions } from "./finance/questions-focus";
 import { savingsDialog } from "./finance/savings";
 import { billsWindow, planTitle, progressWindow } from "./finance/windows";
 
-export interface InsightsConfig extends FinanceCardConfig {
+interface InsightsConfig extends FinanceCardConfig {
   /** Where the open questions lead, usually the Accounts page. */
   tap_action?: ActionConfig;
 }
@@ -51,15 +48,17 @@ const SCHEMA = [
   { name: "tap_action", selector: { ui_action: {} } },
 ];
 
-/** A line in words. */
 interface Words {
   icon: IconName;
   text: string;
   value: string;
 }
 
-/** The plan since payday, what goes well and what to watch. */
-@customElement("fibbers-insights")
+@registerCard(
+  "fibbers-insights",
+  "Fibbers Insights",
+  "How it is going: the last seven days next to a usual day, what goes well and what to watch. Needs Fibbers Bridge.",
+)
 export class FibbersInsights extends FinanceCard<InsightsConfig> {
   protected readonly grid = { rows: 6 };
 
@@ -75,7 +74,6 @@ export class FibbersInsights extends FinanceCard<InsightsConfig> {
     return formEditor(SCHEMA);
   }
 
-  /** The plan with its days, then the lines that are there. */
   protected content(): TemplateResult {
     return this.withSensor((st) => {
       const m = readDayBudget(st.attributes);

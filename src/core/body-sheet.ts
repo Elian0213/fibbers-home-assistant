@@ -1,8 +1,6 @@
-/* ================================================================== *
- * BODY SHEET — the singleton modal sheet.
- * Rendered into document.body (position:fixed → viewport), one host shared by
- * every fibbers-sheet, reference-counted. The container CSS is load-bearing.
- * ================================================================== */
+/* The singleton modal sheet. Rendered into document.body (position:fixed → viewport),
+ * one host shared by every fibbers-sheet, reference-counted. The container CSS is
+ * load-bearing. */
 import { render, html } from "lit";
 
 import { ChildCards } from "@shared/child-cards";

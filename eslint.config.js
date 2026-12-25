@@ -4,40 +4,11 @@ import {
 } from "eslint-config-airbnb-extended";
 import prettier from "eslint-config-prettier";
 import checkFile from "eslint-plugin-check-file";
-import jsdoc from "eslint-plugin-jsdoc";
 import lit from "eslint-plugin-lit";
 import litA11y from "eslint-plugin-lit-a11y";
 import wc from "eslint-plugin-wc";
 import { defineConfig, globalIgnores } from "eslint/config";
 import globals from "globals";
-
-const jsdocRules = {
-  // Require a JSDoc block on the public surface — exported functions/classes and
-  // public (non-`_`) methods. The HA card contract (render, setConfig, getCardSize,
-  // getGridOptions, getStubConfig, getConfigElement) and the Lit lifecycle are
-  // documented upstream, so they're exempt; private `_` helpers keep their `//`
-  // WHY-comments.
-  "jsdoc/require-jsdoc": [
-    "error",
-    {
-      require: {
-        FunctionDeclaration: false,
-        ArrowFunctionExpression: false,
-        FunctionExpression: false,
-        ClassDeclaration: false,
-        MethodDefinition: false,
-      },
-      contexts: [
-        "ExportNamedDeclaration > FunctionDeclaration",
-        "ExportNamedDeclaration > VariableDeclaration > VariableDeclarator > ArrowFunctionExpression",
-        "ExportNamedDeclaration > ClassDeclaration",
-        "MethodDefinition[key.name!=/^(_|render$|setConfig$|getCardSize$|getGridOptions$|getStubConfig$|getConfigElement$|body$|connectedCallback$|disconnectedCallback$|updated$|firstUpdated$|willUpdate$)/]",
-      ],
-      checkConstructors: false,
-    },
-  ],
-  "jsdoc/require-description": "error",
-};
 
 export default defineConfig([
   globalIgnores([
@@ -69,10 +40,9 @@ export default defineConfig([
       sourceType: "module",
       globals: { ...globals.browser },
     },
-    plugins: { jsdoc, "lit-a11y": litA11y, "check-file": checkFile },
+    plugins: { "lit-a11y": litA11y, "check-file": checkFile },
     rules: {
       ...litA11y.configs.recommended.rules,
-      ...jsdocRules,
       "check-file/filename-naming-convention": [
         "error",
         { "**/*.{js,ts}": "KEBAB_CASE" },
@@ -109,7 +79,6 @@ export default defineConfig([
     files: ["src/**/*.test.ts"],
     rules: {
       "import-x/no-extraneous-dependencies": "off", // bun:test is the runtime
-      "jsdoc/require-jsdoc": "off", // test names document themselves
       "@typescript-eslint/no-floating-promises": "off", // bun's test() accepts async fns
     },
   },

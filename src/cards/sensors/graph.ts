@@ -1,7 +1,5 @@
-/* ================================================================== *
- * fibbers-graph — single-entity history sparkline with min/max labels. History
- * is fetched over the last `hours`; a literal `data: [numbers]` overrides it.
- * ================================================================== */
+/* Single-entity history sparkline with min/max labels. History is fetched over the last
+ * `hours`; a literal `data: [numbers]` overrides it. */
 import {
   LitElement,
   html,
@@ -9,8 +7,9 @@ import {
   type TemplateResult,
   type PropertyValues,
 } from "lit";
-import { customElement, property, state } from "lit/decorators.js";
+import { property, state } from "lit/decorators.js";
 
+import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { t } from "@shared/i18n";
 import { cardShell } from "@shared/shells";
@@ -25,8 +24,7 @@ import type {
   LovelaceCardEditor,
 } from "@/types/home-assistant";
 
-/** YAML/editor config accepted by `fibbers-graph`. */
-export interface GraphConfig extends LovelaceCardConfig {
+interface GraphConfig extends LovelaceCardConfig {
   entity?: string;
   data?: number[];
   name?: string;
@@ -76,7 +74,11 @@ const EDITOR_SCHEMA = [
  * fibbers-graph — single-entity history sparkline with min/max labels. History
  * is fetched over the last `hours`; a literal `data: [numbers]` overrides it.
  */
-@customElement("fibbers-graph")
+@registerCard(
+  "fibbers-graph",
+  "Fibbers Graph",
+  "Single-entity sparkline of recent history.",
+)
 export class FibbersGraph extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;
 

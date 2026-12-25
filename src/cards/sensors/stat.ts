@@ -1,10 +1,9 @@
-/* ================================================================== *
- * fibbers-stat — value tile: icon, label, value + unit, optional trend.
- * Reads `entity` or a literal `value`; tap runs `tap_action` (default more-info).
- * ================================================================== */
+/* Value tile: icon, label, value + unit, optional trend. Reads `entity` or a literal
+ * `value`; tap runs `tap_action` (default more-info). */
 import { LitElement, html, css, nothing, type TemplateResult } from "lit";
-import { customElement, property, state } from "lit/decorators.js";
+import { property, state } from "lit/decorators.js";
 
+import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { runAction, type ActionConfig } from "@shared/actions";
 import { twSheet } from "@shared/tw";
@@ -21,8 +20,7 @@ import type {
 } from "@/types/home-assistant";
 import "@shared/icon"; // registers <fib-icon>
 
-/** YAML/editor config accepted by `fibbers-stat`. */
-export interface StatConfig extends LovelaceCardConfig {
+interface StatConfig extends LovelaceCardConfig {
   entity?: string;
   value?: string | number;
   name?: string;
@@ -88,7 +86,11 @@ const EDITOR_SCHEMA = [
  * fibbers-stat — value tile: icon, label, value + unit, optional trend. Reads
  * `entity` or a literal `value`; tap runs `tap_action` (default more-info).
  */
-@customElement("fibbers-stat")
+@registerCard(
+  "fibbers-stat",
+  "Fibbers Stat",
+  "Single value tile — icon, label, value and unit.",
+)
 export class FibbersStat extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;
 
@@ -105,7 +107,6 @@ export class FibbersStat extends LitElement implements LovelaceCard {
     `,
   ];
 
-  /** Seed config for the card picker — picks a real sensor if one exists. */
   static getStubConfig(
     _hass: HomeAssistant,
     entities: string[],
@@ -157,7 +158,6 @@ export class FibbersStat extends LitElement implements LovelaceCard {
       runAction(tap, this.hass, this, cfg.entity);
   }
 
-  /** Render the tile — resolves value/unit/trend from config or entity state. */
   render(): TemplateResult {
     const cfg = this.config;
     if (!cfg) return html``;

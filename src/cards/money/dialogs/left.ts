@@ -1,12 +1,9 @@
-/* ================================================================== *
- * fibbers-finance-left — what was left in one month of the Past page, as a
- * sum: what came in, minus what was spent and moved to savings. Money paid
- * back and other savings pots have a line when there was any. From the
- * spending table every Past card shares.
- * ================================================================== */
+/* What was left in one month of the Past page, as a sum: what came in, minus what was
+ * spent and moved to savings. Money paid back and other savings pots have a line when
+ * there was any. From the spending table every Past card shares. */
 import { html, type TemplateResult } from "lit";
-import { customElement } from "lit/decorators.js";
 
+import { registerElement } from "@core/register";
 import { t } from "@shared/i18n";
 
 import type { LeftPart } from "../bank-api";
@@ -21,7 +18,7 @@ import {
 } from "../finance/spending";
 import { BridgeQuery } from "../finance/store";
 
-export interface LeftDialogConfig extends DialogBodyConfig {
+interface LeftDialogConfig extends DialogBodyConfig {
   /** The first day of the month the Past page shows. */
   start: string;
   basis?: Basis;
@@ -39,8 +36,7 @@ const LINES: [LeftPart, string][] = [
 
 const ONLY_WHEN_ANY: LeftPart[] = ["reimbursed", "other_pots"];
 
-/** The sum behind what was left. */
-@customElement("fibbers-finance-left")
+@registerElement("fibbers-finance-left")
 export class FibbersFinanceLeft extends DialogBody<LeftDialogConfig> {
   private _table = new BridgeQuery(this, () =>
     this.config
@@ -51,12 +47,10 @@ export class FibbersFinanceLeft extends DialogBody<LeftDialogConfig> {
       : null,
   );
 
-  /** None: the window follows its query. */
   protected watched(): string[] {
     return [];
   }
 
-  /** The lines, then what they add up to. */
   protected content(): TemplateResult {
     return this.withQuery(this._table, (table) => {
       const month = readMonths(table).find(

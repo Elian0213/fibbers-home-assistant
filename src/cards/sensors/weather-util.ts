@@ -1,8 +1,6 @@
-/* ================================================================== *
- * weather-util — the bits shared by fibbers-weather (the tile) and its detail
- * sheet (fibbers-weather-sheet): the forecast subscription, the condition→icon
- * map and small formatters.
- * ================================================================== */
+/* The bits shared by fibbers-weather (the tile) and its detail sheet
+ * (fibbers-weather-sheet): the forecast subscription, the condition→icon map and small
+ * formatters. */
 import type { ReactiveController, ReactiveControllerHost } from "lit";
 
 import { clockTime, weekdayShort } from "@shared/time";
@@ -85,7 +83,6 @@ export class ForecastFeed implements ReactiveController {
     });
   }
 
-  /** Unsubscribe when the host leaves the DOM. */
   hostDisconnected(): void {
     this.stop();
   }

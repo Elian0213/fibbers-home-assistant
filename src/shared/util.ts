@@ -1,9 +1,8 @@
-/* ================================================================== *
- * UTIL — dependency-free helpers every card can import: storage, number/state
- * formatting, DOM traversal, HA dialogs, routing. Kept import-free so no card
- * pulls in a dependency it doesn't want.
- * ================================================================== */
+/* Dependency-free helpers every card can import: storage, number/state formatting, DOM
+ * traversal, HA dialogs, routing. Kept import-free so no card pulls in a dependency it
+ * doesn't want. */
 import { langOf } from "@shared/i18n";
+import { leaveWindow } from "@shared/window-steps";
 import type { HomeAssistant, HassEntity } from "@/types/home-assistant";
 
 /**
@@ -320,6 +319,7 @@ export async function fetchHistory(
 /**
  * Client-side navigate, then fire `location-changed` so HA's router repaints
  * without a full reload. A `#`-path just sets the hash (drives the modal sheet).
+ * From an open window it takes the place of the window's step.
  * @param opts — `{ replace }` swaps history state instead of pushing
  */
 export function navigate(
@@ -327,15 +327,18 @@ export function navigate(
   { replace = false }: { replace?: boolean } = {},
 ): void {
   if (!path) return;
-  if (String(path).startsWith("#")) {
-    window.location.hash = path;
-    return;
-  }
-  if (replace) window.history.replaceState(null, "", path);
-  else window.history.pushState(null, "", path);
-  window.dispatchEvent(
-    new CustomEvent("location-changed", { detail: { replace } }),
-  );
+  leaveWindow((ownStep) => {
+    if (String(path).startsWith("#")) {
+      if (ownStep) window.location.replace(path);
+      else window.location.hash = path;
+      return;
+    }
+    if (replace || ownStep) window.history.replaceState(null, "", path);
+    else window.history.pushState(null, "", path);
+    window.dispatchEvent(
+      new CustomEvent("location-changed", { detail: { replace } }),
+    );
+  }, replace);
 }
 
 /** An entity's friendly_name, falling back to its entity id. */

@@ -1,11 +1,8 @@
-/* ================================================================== *
- * fibbers-collapse — a titled card that opens to show other cards. The header
- * is a real disclosure button with a one-line summary (static text, or an
- * entity's state or attribute); the child cards are created on the first open
- * (shared/child-cards.ts) and kept. Whether it is open is remembered on this
- * device (collapse-store.ts). Unlike the invisible cards it is an ordinary grid
- * card and never touches its section.
- * ================================================================== */
+/* A titled card that opens to show other cards. The header is a real disclosure button
+ * with a one-line summary (static text, or an entity's state or attribute); the child
+ * cards are created on the first open (shared/child-cards.ts) and kept. Whether it is
+ * open is remembered on this device (collapse-store.ts). Unlike the invisible cards it
+ * is an ordinary grid card and never touches its section. */
 import {
   LitElement,
   css,
@@ -14,8 +11,9 @@ import {
   type PropertyValues,
   type TemplateResult,
 } from "lit";
-import { customElement, property, state } from "lit/decorators.js";
+import { property, state } from "lit/decorators.js";
 
+import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { ChildCards } from "@shared/child-cards";
 import { hassChanged } from "@shared/hass-gate";
@@ -35,8 +33,7 @@ import "@shared/icon";
 
 import { collapseKey, loadOpen, saveOpen } from "./collapse-store";
 
-/** YAML/editor config accepted by `fibbers-collapse`. */
-export interface CollapseConfig extends LovelaceCardConfig {
+interface CollapseConfig extends LovelaceCardConfig {
   title: string;
   icon?: string;
   /** Static text beside the title. */
@@ -70,8 +67,11 @@ type HassWithAttr = HomeAssistant & {
   ) => string;
 };
 
-/** A titled card that opens to show other cards. */
-@customElement("fibbers-collapse")
+@registerCard(
+  "fibbers-collapse",
+  "Fibbers Collapse",
+  "A titled card with a summary that opens to show other cards; remembers whether it is open.",
+)
 export class FibbersCollapse extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;
 

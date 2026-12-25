@@ -1,8 +1,5 @@
-/* ================================================================== *
- * figures — amounts to compare: figures beside each other, shares of a
- * whole in one bar, a filled bar, and months as bars. Every bar has its
- * numbers as text beside it or in its label.
- * ================================================================== */
+/* Amounts to compare: figures beside each other, shares of a whole in one bar, a filled
+ * bar, and months as bars. Every bar has its numbers as text beside it or in its label. */
 import { html, nothing, type TemplateResult } from "lit";
 
 import { t } from "@shared/i18n";

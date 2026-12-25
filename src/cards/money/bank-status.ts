@@ -1,17 +1,15 @@
-/* ================================================================== *
- * fibbers-bank-status — when each bank connection was last read and
- * whether the last try failed, how many of the day's reads are used, and
- * for an admin a button that reads the bank now (bank_refresh). From the
- * bridge's last-sync sensors, and its reads-today sensors when those don't
- * say the reads. A connection without a person is named by its accounts:
+/* When each bank connection was last read and whether the last try failed, how many of
+ * the day's reads are used, and for an admin a button that reads the bank now
+ * (bank_refresh). From the bridge's last-sync sensors, and its reads-today sensors when
+ * those don't say the reads. A connection without a person is named by its accounts:
  *
  *   type: custom:fibbers-bank-status
  *   accounts:              # optional, names for them; else every balance sensor
- *     - { name: Joint, entity: sensor.examplebank_joint_balance }
- * ================================================================== */
+ *     - { name: Joint, entity: sensor.examplebank_joint_balance } */
 import { html, nothing, type TemplateResult } from "lit";
-import { customElement, state } from "lit/decorators.js";
+import { state } from "lit/decorators.js";
 
+import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { t } from "@shared/i18n";
 import { cx } from "@shared/variants";
@@ -36,14 +34,17 @@ import { bridgeWrite } from "./finance/store";
 // read was missed, which is worth a word.
 const STALE_MS = 16 * 60 * 60 * 1000;
 
-export interface BankStatusConfig extends FinanceCardConfig {
+interface BankStatusConfig extends FinanceCardConfig {
   accounts?: AccountRef[];
 }
 
 const SCHEMA = [{ name: "accounts", selector: { object: {} } }];
 
-/** When the bank was read, and a button to read it now. */
-@customElement("fibbers-bank-status")
+@registerCard(
+  "fibbers-bank-status",
+  "Fibbers Bank Status",
+  "When each bank was last read, the reads used today, and a button to read it now. Needs Fibbers Bridge.",
+)
 export class FibbersBankStatus extends FinanceCard<BankStatusConfig> {
   protected readonly grid = { rows: 4 };
 
@@ -87,7 +88,6 @@ export class FibbersBankStatus extends FinanceCard<BankStatusConfig> {
     return accountsProblem(config.accounts);
   }
 
-  /** The last-sync and reads-today sensors. */
   protected watched(): string[] {
     return [
       ...bankSensors(this.hass, "last_sync"),
@@ -133,7 +133,6 @@ export class FibbersBankStatus extends FinanceCard<BankStatusConfig> {
     });
   }
 
-  /** The connections, and the button. */
   protected content(): TemplateResult {
     const hl = this.hass;
     if (!hl) return this.loading();

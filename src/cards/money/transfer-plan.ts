@@ -1,12 +1,10 @@
-/* ================================================================== *
- * fibbers-transfer-plan — the transfers to savings until the goal date:
- * what is moved already, what this period still has to save and one per
- * payday, each with the savings after it. The next one stands out. The
- * amount of this period can be changed in a window.
- * ================================================================== */
+/* The transfers to savings until the goal date: what is moved already, what this period
+ * still has to save and one per payday, each with the savings after it. The next one
+ * stands out. The amount of this period can be changed in a window. */
 import { html, nothing, type TemplateResult } from "lit";
-import { customElement, query, state } from "lit/decorators.js";
+import { query, state } from "lit/decorators.js";
 
+import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { t } from "@shared/i18n";
 import { cx } from "@shared/variants";
@@ -29,8 +27,11 @@ const DAY_BUDGET = "sensor.household_day_budget";
 // On a phone; the button shows the rest.
 const SHOWN = 4;
 
-/** The transfers to savings, payday by payday. */
-@customElement("fibbers-transfer-plan")
+@registerCard(
+  "fibbers-transfer-plan",
+  "Fibbers Transfer Plan",
+  "Every transfer to savings until the goal date, with what is saved after it. Choose the amount for this period. Needs Fibbers Bridge.",
+)
 export class FibbersTransferPlan extends FinanceCard {
   protected readonly grid = { rows: 7 };
 
@@ -53,7 +54,6 @@ export class FibbersTransferPlan extends FinanceCard {
     return [...super.watched(), DAY_BUDGET];
   }
 
-  /** A row per transfer, and the buttons. */
   protected content(): TemplateResult {
     return this.withSensor((st) => {
       const hl = this.hass;

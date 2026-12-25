@@ -1,8 +1,6 @@
-/* ================================================================== *
- * questions-focus — from a card that says something waits for an answer to
- * the questions themselves: go where its `tap_action` leads, then bring
- * the Quick questions card into view with the focus on its heading.
- * ================================================================== */
+/* From a card that says something waits for an answer to the questions themselves: go
+ * where its `tap_action` leads, then bring the Quick questions card into view with the
+ * focus on its heading. */
 import { runAction, type ActionConfig } from "@shared/actions";
 import { deepFindAll } from "@shared/util";
 import type { HomeAssistant } from "@/types/home-assistant";

@@ -1,9 +1,6 @@
-/* ================================================================== *
- * past-weeks — which seven days fibbers-week shows, and the bridge's
- * numbers for them. Only the view asked for last is ever shown. Weeks stay
- * loaded until the day budget sensor changes, and the one before the week
- * shown is loaded in advance.
- * ================================================================== */
+/* Which seven days fibbers-week shows, and the bridge's numbers for them. Only the view
+ * asked for last is ever shown. Weeks stay loaded until the day budget sensor changes,
+ * and the one before the week shown is loaded in advance. */
 import type { ReactiveController, ReactiveControllerHost } from "lit";
 
 import type { HassEntity, HomeAssistant } from "@/types/home-assistant";
@@ -107,7 +104,6 @@ export class PastWeeks implements ReactiveController {
     );
   }
 
-  /** What to draw. */
   get view(): WeekView {
     const { back } = this;
     const { start } = weekRange(this._today, back);

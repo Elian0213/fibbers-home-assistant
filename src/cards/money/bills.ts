@@ -1,11 +1,9 @@
-/* ================================================================== *
- * fibbers-bills — the next bills of this pay period, a late one marked,
- * from `sensor.household_day_budget`. The parts of one bill due on a day
- * are one row. Every row, and the button, opens the bills of the period.
- * ================================================================== */
+/* The next bills of this pay period, a late one marked, from
+ * `sensor.household_day_budget`. The parts of one bill due on a day are one row. Every
+ * row, and the button, opens the bills of the period. */
 import { html, nothing, type TemplateResult } from "lit";
-import { customElement } from "lit/decorators.js";
 
+import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { t } from "@shared/i18n";
 import type { LovelaceCardEditor } from "@/types/home-assistant";
@@ -23,8 +21,11 @@ const SCHEMA = [{ name: "entity", selector: { entity: { domain: "sensor" } } }];
 // The next few; the window has the rest.
 const SHOWN = 5;
 
-/** The bills still to pay this period. */
-@customElement("fibbers-bills")
+@registerCard(
+  "fibbers-bills",
+  "Fibbers Bills",
+  "The next bills of this pay period, late ones marked. Tap one for all of them. Needs Fibbers Bridge.",
+)
 export class FibbersBills extends FinanceCard {
   protected readonly grid = { rows: 5 };
 
@@ -38,7 +39,6 @@ export class FibbersBills extends FinanceCard {
     return formEditor(SCHEMA);
   }
 
-  /** What is still to pay, the next bills and the button. */
   protected content(): TemplateResult {
     return this.withSensor((st) => {
       const m = readDayBudget(st.attributes);

@@ -1,11 +1,8 @@
-/* ================================================================== *
- * page-spacing — the distance between the cards of a finance page. Home
- * Assistant puts the cards of a section 8 px apart and sections 24 px; here
- * both are 16 px, so a page is even and the title stands as far from the first
- * card everywhere. Set on the view while a finance title is on it, so other
- * pages keep their own. The Plan page has two columns, to put two cards beside
- * each other, and is as wide as the pages with three.
- * ================================================================== */
+/* The distance between the cards of a finance page. Home Assistant puts the cards of a
+ * section 8 px apart and sections 24 px; here both are 16 px, so a page is even and the
+ * title stands as far from the first card everywhere. Set on the view while a finance
+ * title is on it, so other pages keep their own. The Plan page has two columns, to put
+ * two cards beside each other, and is as wide as the pages with three. */
 import { injectStyle, removeStyle } from "@core/hui-inject";
 
 // hui-sections-view and hui-grid-section read these.

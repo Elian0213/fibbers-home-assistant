@@ -1,10 +1,9 @@
-/* ================================================================== *
- * fibbers-datetime — input_datetime shown big and legible (not an ISO string);
- * handles has_date/has_time. Tap opens more-info to edit (no custom picker).
- * ================================================================== */
+/* `input_datetime` shown big and legible (not an ISO string); handles has_date/has_time.
+ * Tap opens more-info to edit (no custom picker). */
 import { LitElement, html, css, type TemplateResult } from "lit";
-import { customElement, property, state } from "lit/decorators.js";
+import { property, state } from "lit/decorators.js";
 
+import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { cardShell, unavailNotice } from "@shared/shells";
 import { twSheet } from "@shared/tw";
@@ -27,8 +26,7 @@ const EDITOR_SCHEMA = [
   { name: "icon", selector: { icon: {} } },
 ];
 
-/** YAML/editor config accepted by `fibbers-datetime`. */
-export interface DateTimeConfig extends LovelaceCardConfig {
+interface DateTimeConfig extends LovelaceCardConfig {
   entity: string;
   name?: string;
   icon?: string;
@@ -38,7 +36,11 @@ export interface DateTimeConfig extends LovelaceCardConfig {
  * fibbers-datetime — input_datetime shown big and legible (not an ISO string);
  * handles has_date/has_time. Tap opens more-info to edit (no custom picker).
  */
-@customElement("fibbers-datetime")
+@registerCard(
+  "fibbers-datetime",
+  "Fibbers Datetime",
+  "Time / date row for input_datetime.",
+)
 export class FibbersDateTime extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;
 
@@ -95,7 +97,6 @@ export class FibbersDateTime extends LitElement implements LovelaceCard {
     return fmtState(this.hass, st) || st.state || "—";
   }
 
-  /** Render the label and the big tappable value that opens more-info. */
   render(): TemplateResult {
     const cfg = this.config;
     if (!cfg) return html``;

@@ -1,10 +1,9 @@
-/* ================================================================== *
- * fibbers-toggle — switch row for input_boolean/switch/automation (shared pill).
- * Optional `secondary`/`secondary_entity` subline and `confirm` guard.
- * ================================================================== */
+/* Switch row for input_boolean/switch/automation (shared pill). Optional
+ * `secondary`/`secondary_entity` subline and `confirm` guard. */
 import { LitElement, html, css, type TemplateResult } from "lit";
-import { customElement, property, state } from "lit/decorators.js";
+import { property, state } from "lit/decorators.js";
 
+import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { cardShell, iconBoxTpl, unavailNotice } from "@shared/shells";
 import { twSheet } from "@shared/tw";
@@ -20,8 +19,7 @@ import type {
 } from "@/types/home-assistant";
 import "@shared/icon";
 
-/** YAML/editor config accepted by `fibbers-toggle`. */
-export interface ToggleConfig extends LovelaceCardConfig {
+interface ToggleConfig extends LovelaceCardConfig {
   entity: string;
   name?: string;
   icon?: string;
@@ -43,7 +41,11 @@ const EDITOR_SCHEMA = [
  * fibbers-toggle — switch row for input_boolean/switch/automation on a shared pill.
  * Optional `secondary`/`secondary_entity` subline and a `confirm` guard.
  */
-@customElement("fibbers-toggle")
+@registerCard(
+  "fibbers-toggle",
+  "Fibbers Toggle",
+  "Switch row for input_boolean, switch and automation.",
+)
 export class FibbersToggle extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;
 
@@ -60,7 +62,6 @@ export class FibbersToggle extends LitElement implements LovelaceCard {
     `,
   ];
 
-  /** Seed config for the picker — an input_boolean entity from the dashboard, or a placeholder. */
   static getStubConfig(
     _hass: HomeAssistant,
     entities: string[],

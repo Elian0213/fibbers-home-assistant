@@ -1,12 +1,9 @@
-/* ================================================================== *
- * fibbers-month-strip — what was spent per month, as bars: above usual is
- * red with an arrow up, below green with an arrow down. A tap shows that
- * month on every Past card of the same group. A phone has room for six
- * months, which move along with an older one.
- * ================================================================== */
+/* What was spent per month, as bars: above usual is red with an arrow up, below green
+ * with an arrow down. A tap shows that month on every Past card of the same group. A
+ * phone has room for six months, which move along with an older one. */
 import { html, type TemplateResult } from "lit";
-import { customElement } from "lit/decorators.js";
 
+import { registerCard } from "@core/register";
 import { t } from "@shared/i18n";
 import { cx, pressable } from "@shared/variants";
 
@@ -26,7 +23,11 @@ import {
 } from "./finance/spending";
 
 /** Months side by side; one is the month the page shows. */
-@customElement("fibbers-month-strip")
+@registerCard(
+  "fibbers-month-strip",
+  "Fibbers Month Strip",
+  "What was spent each month, above or below usual. Tap one to show it on the Past page. Needs Fibbers Bridge.",
+)
 export class FibbersMonthStrip extends PastCard {
   protected readonly grid = { rows: 5 };
 
@@ -34,7 +35,6 @@ export class FibbersMonthStrip extends PastCard {
     return { type: "custom:fibbers-month-strip" };
   }
 
-  /** The usual month and a bar per month. */
   protected past({ table, months, index }: PastView): TemplateResult {
     const hl = this.hass;
     const top = Math.max(1, ...months.map((m) => m.spent));

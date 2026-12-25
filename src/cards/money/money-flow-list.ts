@@ -1,16 +1,14 @@
-/* ================================================================== *
- * fibbers-money-flow-list — the payments since payday: what came in, went
- * out or was moved between accounts. With `flow: all` three totals that
- * choose the list below them, else one list with its total. A tap on a row
- * opens it in place. The bridge searches, adds up and pairs the two sides of
- * a move; a shop it has no category for can get one right here.
+/* The payments since payday: what came in, went out or was moved between accounts. With
+ * `flow: all` three totals that choose the list below them, else one list with its
+ * total. A tap on a row opens it in place. The bridge searches, adds up and pairs the
+ * two sides of a move; a shop it has no category for can get one right here.
  *
  *   type: custom:fibbers-money-flow-list
- *   flow: all              # or in, out, moved
- * ================================================================== */
+ *   flow: all              # or in, out, moved */
 import { html, nothing, type TemplateResult } from "lit";
-import { customElement, state } from "lit/decorators.js";
+import { state } from "lit/decorators.js";
 
+import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { t } from "@shared/i18n";
 import { cx, pressable } from "@shared/variants";
@@ -47,7 +45,7 @@ import { canChange, changeCategory } from "./finance/payments";
 import { TYPING_MS } from "./finance/preview";
 import { BridgeQuery } from "./finance/store";
 
-export interface MoneyFlowListConfig extends FinanceCardConfig {
+interface MoneyFlowListConfig extends FinanceCardConfig {
   /** One flow, or all three behind buttons (default). */
   flow?: MoneyFlowRequest["flow"];
 }
@@ -72,8 +70,11 @@ const TOTAL: Record<Flow, { text: string; fill: string; line: string }> = {
   moved: { text: "text-ink", fill: "bg-card2", line: "border-ink2" },
 };
 
-/** The payments of this pay period, one flow at a time. */
-@customElement("fibbers-money-flow-list")
+@registerCard(
+  "fibbers-money-flow-list",
+  "Fibbers Money Flow List",
+  "What came in, went out and was moved between accounts since payday.",
+)
 export class FibbersMoneyFlowList extends FinanceCard<MoneyFlowListConfig> {
   protected readonly grid = { rows: 10 };
 
@@ -114,12 +115,10 @@ export class FibbersMoneyFlowList extends FinanceCard<MoneyFlowListConfig> {
     return formEditor(SCHEMA);
   }
 
-  /** `flow` is one of the four. */
   protected configProblem(config: MoneyFlowListConfig): string | null {
     return choiceProblem("flow", config.flow, CHOICES);
   }
 
-  /** None: the card follows its queries. */
   protected watched(): string[] {
     return [];
   }
@@ -148,7 +147,6 @@ export class FibbersMoneyFlowList extends FinanceCard<MoneyFlowListConfig> {
     }, TYPING_MS);
   }
 
-  /** The totals, the search and the list; or why there is nothing. */
   protected content(): TemplateResult {
     const hl = this.hass;
     const { value, error, rows } = this._pages;

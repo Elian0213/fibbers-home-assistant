@@ -1,13 +1,10 @@
-/* ================================================================== *
- * fibbers-money-flow — "Where does the money go until payday?" What the
- * bills still need, what goes to savings and what is free to spend, as one
- * bar and three rows that open what is behind them: the day budget
- * sensor's `period_flow`. While no income is known, only the bills and, from
- * `sensor.household_savings`, what the goal asks per payday.
- * ================================================================== */
+/* "Where does the money go until payday?" What the bills still need, what goes to
+ * savings and what is free to spend, as one bar and three rows that open what is behind
+ * them: the day budget sensor's `period_flow`. While no income is known, only the bills
+ * and, from `sensor.household_savings`, what the goal asks per payday. */
 import { html, type TemplateResult } from "lit";
-import { customElement } from "lit/decorators.js";
 
+import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { t } from "@shared/i18n";
 import { cx, pressable } from "@shared/variants";
@@ -27,7 +24,7 @@ import { cardTitle, TONE } from "./finance/parts";
 import { readSavings } from "./finance/savings";
 import { billsWindow, saveAmountWindow, whyWindow } from "./finance/windows";
 
-export interface MoneyFlowConfig extends FinanceCardConfig {
+interface MoneyFlowConfig extends FinanceCardConfig {
   /** The savings sensor (default sensor.household_savings). */
   savings_entity?: string;
 }
@@ -46,8 +43,11 @@ interface Part {
   open?: () => void;
 }
 
-/** Bills, savings and free money until the next income. */
-@customElement("fibbers-money-flow")
+@registerCard(
+  "fibbers-money-flow",
+  "Fibbers Money Flow",
+  "What is available until payday: for the bills, for savings and free to spend. Needs Fibbers Bridge.",
+)
 export class FibbersMoneyFlow extends FinanceCard<MoneyFlowConfig> {
   protected readonly grid = { rows: 4 };
 
@@ -72,7 +72,6 @@ export class FibbersMoneyFlow extends FinanceCard<MoneyFlowConfig> {
     return this.config.savings_entity || "sensor.household_savings";
   }
 
-  /** The day budget and the savings sensor. */
   protected watched(): string[] {
     return [...super.watched(), this._savingsId()];
   }

@@ -1,9 +1,7 @@
-/* ================================================================== *
- * TAILWIND — one shared adopted stylesheet for every shadow root.
- * Compiled src/generated/tailwind.gen.js → one constructable sheet all cards adopt.
- * Tailwind v4's `@property` defaults don't reach shadow roots, so they're hoisted
- * to a document-level sheet; `:root` tokens are rewritten to `:host`.
- * ================================================================== */
+/* One shared adopted stylesheet for every shadow root. Compiled
+ * src/generated/tailwind.gen.js → one constructable sheet all cards adopt. Tailwind v4's
+ * `@property` defaults don't reach shadow roots, so they're hoisted to a document-level
+ * sheet; `:root` tokens are rewritten to `:host`. */
 import { unsafeCSS, type CSSResult } from "lit";
 
 import { TW_CSS } from "../generated/tailwind.gen.js";

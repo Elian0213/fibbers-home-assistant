@@ -1,12 +1,10 @@
-/* ================================================================== *
- * fibbers-savings-circle — the savings goal as a circle: what is saved and
- * a slice for each transfer until it is full, with the same transfers as a
- * list. The middle opens what went in and out, the next transfer the amount
- * to save this period.
- * ================================================================== */
+/* The savings goal as a circle: what is saved and a slice for each transfer until it is
+ * full, with the same transfers as a list. The middle opens what went in and out, the
+ * next transfer the amount to save this period. */
 import { html, nothing, type TemplateResult } from "lit";
-import { customElement, query, state } from "lit/decorators.js";
+import { query, state } from "lit/decorators.js";
 
+import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { t } from "@shared/i18n";
 import { cx, pressable } from "@shared/variants";
@@ -63,8 +61,11 @@ const COLOR: Record<SliceKind, string> = {
   reaches: REACHED,
 };
 
-/** The goal, how full it is and every transfer that fills it. */
-@customElement("fibbers-savings-circle")
+@registerCard(
+  "fibbers-savings-circle",
+  "Fibbers Savings Circle",
+  "The savings goal as a circle, with a slice and a row for every transfer until it is full. Needs Fibbers Bridge 0.14.",
+)
 export class FibbersSavingsCircle extends FinanceCard {
   protected readonly grid = { rows: 10 };
 
@@ -90,7 +91,6 @@ export class FibbersSavingsCircle extends FinanceCard {
     return [...super.watched(), DAY_BUDGET];
   }
 
-  /** The title, the circle and the transfers. */
   protected content(): TemplateResult {
     return this.withSensor((st) => {
       const hl = this.hass;

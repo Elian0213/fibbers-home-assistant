@@ -1,10 +1,8 @@
-/* ================================================================== *
- * light-detail-views — the presentational fragments (template functions) of the
- * light-detail card: the brightness bars, the temperature row, favourites, the
- * colour/warm wheel with its name tags and legend, the lamp list, the room
- * actions, the single-light header and the room header. Each is a pure function
- * over a narrow `LightDetailHost` the element implements.
- * ================================================================== */
+/* The presentational fragments (template functions) of the light-detail card: the
+ * brightness bars, the temperature row, favourites, the colour/warm wheel with its name
+ * tags and legend, the lamp list, the room actions, the single-light header and the room
+ * header. Each is a pure function over a narrow `LightDetailHost` the element
+ * implements. */
 import { html, nothing, type TemplateResult } from "lit";
 
 import { closeSheet } from "@core/body-sheet";
@@ -50,15 +48,12 @@ export interface LightDetailHost {
   lamps(): string[];
   /** The brightness/temp/group slider controller for a key. */
   slider(key: string): SliderController;
-  /** The displayed 0–100 value for a slider key. */
   pct(key: string): number;
   /** Active-lamp unavailable? (disables the single-light sliders.) */
   unavail(): boolean;
   /** Whole room gone? (gates the group slider.) */
   allUnavail(): boolean;
-  /** Toggle a lamp (or the active one). */
   toggle(id?: string): void;
-  /** The saved favourites, in order. */
   favourites(): Favourite[];
   /** Apply a favourite to the selected lamp (and its linked lamps). */
   applyFavourite(f: Favourite): void;

@@ -1,9 +1,7 @@
-/* ================================================================== *
- * NEXT-OCCURRENCE — pure alarm scheduling logic for fibbers-alarm.
- * Kept out of src/cards so the day-mode recogniser's keyword literals aren't
- * scanned by check-i18n (they are matched, never displayed). All functions are
- * pure and take `now` as an argument so they're deterministic under test.
- * ================================================================== */
+/* Pure alarm scheduling logic for fibbers-alarm. Kept out of src/cards so the day-mode
+ * recogniser's keyword literals aren't scanned by check-i18n (they are matched, never
+ * displayed). All functions are pure and take `now` as an argument so they're
+ * deterministic under test. */
 
 /** JS getDay() indices: 0 = Sunday … 6 = Saturday. */
 const EVERY_DAY = [0, 1, 2, 3, 4, 5, 6];

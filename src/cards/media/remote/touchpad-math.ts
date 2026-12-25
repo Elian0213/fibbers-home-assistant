@@ -1,15 +1,7 @@
-/* ================================================================== *
- * fibbers-remote — the touchpad step engine as pure math: velocity smoothing,
- * velocity-scaled step size, axis locking, the drain/drop accumulator, tap/edge
- * detection, momentum schedule, and the playback-scrub mapping. No DOM, no Lit,
- * no element state — the controller (touchpad-controller.ts) owns the mutable
- * gesture state and calls these; the maths is unit-tested directly.
- *
- * The engine emits a well-paced stream of logical directional steps: tvOS focus
- * animates at ~200ms, so emitting faster than MIN_INTERVAL only queues commands
- * and overshoots after the finger stops. Faster drag → smaller step → more
- * elements per centimetre (the acceleration curve the real Siri remote has).
- * ================================================================== */
+/* The touchpad's step engine as pure math; touchpad-controller.ts holds the state. tvOS
+ * moves its focus in about 200 ms, so sending faster than MIN_INTERVAL only queues
+ * commands and overshoots after the finger stops. A faster drag makes smaller steps,
+ * like the real Siri remote. */
 import { emaVelocity } from "@shared/slide-math";
 import { clamp } from "@shared/util";
 

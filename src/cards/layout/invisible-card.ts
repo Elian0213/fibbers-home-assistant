@@ -1,11 +1,8 @@
-/* ================================================================== *
- * invisible-card — the base of the cards that take no room in a view
- * (fibbers-nav, fibbers-sheet): their UI lives in a document.body portal.
- * Outside the editor the card hides itself the way Home Assistant's own
- * conditional and markdown cards do, so its <hui-card> wrapper and its grid
- * cell collapse while the rest of the section stays. In the editor (`preview`)
- * it shows an inert mock of what it configures instead.
- * ================================================================== */
+/* The base of the cards that take no room in a view (fibbers-nav, fibbers-sheet): their
+ * UI lives in a document.body portal. Outside the editor the card hides itself the way
+ * Home Assistant's own conditional and markdown cards do, so its <hui-card> wrapper and
+ * its grid cell collapse while the rest of the section stays. In the editor (`preview`)
+ * it shows an inert mock of what it configures instead. */
 import { LitElement, css, html, nothing, type TemplateResult } from "lit";
 import { property } from "lit/decorators.js";
 

@@ -1,7 +1,5 @@
-/* ================================================================== *
- * entities-filter — the pure filter logic behind fibbers-entities, kept
- * DOM-free (no Lit import) so it can be unit-tested and reused as data.
- * ================================================================== */
+/* The pure filter logic behind fibbers-entities, kept DOM-free (no Lit import) so it can
+ * be unit-tested and reused as data. */
 import type { HassEntity } from "@/types/home-assistant";
 
 /** A single entity filter (`filters`/`exclude` entry); `_re` is the compiled `entity_id` regex. */

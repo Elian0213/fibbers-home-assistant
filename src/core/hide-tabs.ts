@@ -1,9 +1,7 @@
-/* ================================================================== *
- * HIDE HA TABS — suppress HA's top tab strip so a bottom-nav dashboard can drop
- * kiosk-mode. Injects a scoped <style> into hui-root's shadow root (the way
- * card-mod does) through the shared hui-inject machine.
- * Modes: false = untouched; true = hide the tab strip; "header" = hide .header.
- * ================================================================== */
+/* Suppress HA's top tab strip so a bottom-nav dashboard can drop kiosk-mode. Injects a
+ * scoped <style> into hui-root's shadow root (the way card-mod does) through the shared
+ * hui-inject machine. Modes: false = untouched; true = hide the tab strip; "header" =
+ * hide .header. */
 import { injectStyle, removeStyle, findHuiRoot } from "@core/hui-inject";
 
 /** Tab-hiding mode: `true` hides the tab strip, `"header"` hides the header, `false` leaves HA untouched. */

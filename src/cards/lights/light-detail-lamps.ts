@@ -1,8 +1,6 @@
-/* ================================================================== *
- * light-detail-lamps — pure lamp accessors over `(hass, id)`.
- * No config, no state: read one lamp's state/attributes/derived colour. The
- * element's active-lamp shorthands are thin wrappers that pass `config.entity`.
- * ================================================================== */
+/* Pure lamp accessors over `(hass, id)`. No config, no state: read one lamp's
+ * state/attributes/derived colour. The element's active-lamp shorthands are thin
+ * wrappers that pass `config.entity`. */
 import { hsToRgb, readableFill } from "@shared/color";
 import { clamp, isUnavail } from "@shared/util";
 import type { HomeAssistant, HassEntity } from "@/types/home-assistant";
@@ -12,7 +10,6 @@ import type { Favourite } from "./light-favourites";
 
 const COLOR_MODES = ["hs", "rgb", "rgbw", "rgbww", "xy"];
 
-/** The lamp's state object, or undefined when hass/entity is missing. */
 export function lampState(
   hass: HomeAssistant | undefined,
   id: string,
@@ -20,7 +17,6 @@ export function lampState(
   return hass && hass.states[id];
 }
 
-/** True when the lamp exists and is on. */
 export function lampOn(hass: HomeAssistant | undefined, id: string): boolean {
   const st = lampState(hass, id);
   return !!st && st.state === "on";

@@ -1,14 +1,10 @@
-/* ================================================================== *
- * fibbers-today — "What can we spend today?" From
- * `sensor.household_day_budget`: a ring with what is left of today's
- * budget and what isn't booked yet, or else up to when the payments are in,
- * which opens the sum behind it,
- * the days to payday, whether an income still has to be recognised as the
- * salary, and a button to see what buying something would do.
- * ================================================================== */
+/* "What can we spend today?" From `sensor.household_day_budget`: a ring with what is
+ * left of today's budget and what isn't booked yet, or else up to when the payments are
+ * in, which opens the sum behind it, the days to payday, whether an income still has to
+ * be recognised as the salary, and a button to see what buying something would do. */
 import { html, svg, type TemplateResult } from "lit";
-import { customElement } from "lit/decorators.js";
 
+import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import type { ActionConfig } from "@shared/actions";
 import { t } from "@shared/i18n";
@@ -29,7 +25,7 @@ import { TONE, type Tone } from "./finance/parts";
 import { openQuestions } from "./finance/questions-focus";
 import { whyWindow } from "./finance/windows";
 
-export interface TodayConfig extends FinanceCardConfig {
+interface TodayConfig extends FinanceCardConfig {
   /** Where the open questions are, usually the Accounts page. */
   tap_action?: ActionConfig;
 }
@@ -52,8 +48,11 @@ const STROKE: Partial<Record<Tone, string>> = {
 // Longer amounts, like "−€1,235", get a smaller size to stay in the ring.
 const LONG_AMOUNT = 5;
 
-/** What is left of today's budget. */
-@customElement("fibbers-today")
+@registerCard(
+  "fibbers-today",
+  "Fibbers Today",
+  "What is left of today's budget, as a ring, and the days to payday. Calculate what buying something would do. Needs Fibbers Bridge.",
+)
 export class FibbersToday extends FinanceCard<TodayConfig> {
   protected readonly grid = { rows: 7 };
 
@@ -69,7 +68,6 @@ export class FibbersToday extends FinanceCard<TodayConfig> {
     return formEditor(SCHEMA);
   }
 
-  /** The ring, the days to payday and the button. */
   protected content(): TemplateResult {
     return this.withSensor((st) => {
       const hl = this.hass;

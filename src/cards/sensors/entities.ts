@@ -1,7 +1,5 @@
-/* ================================================================== *
- * fibbers-entities — the auto-entities replacement: a list filled from `filters`
- * (domain/state/attribute/entity_id regex/threshold/staleness). Row → more-info.
- * ================================================================== */
+/* The auto-entities replacement: a list filled from `filters`
+ * (domain/state/attribute/entity_id regex/threshold/staleness). Row → more-info. */
 import {
   LitElement,
   html,
@@ -9,8 +7,9 @@ import {
   type TemplateResult,
   type PropertyValues,
 } from "lit";
+import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
-import { customElement, property, state } from "lit/decorators.js";
+import { property, state } from "lit/decorators.js";
 
 import { langOf } from "@shared/i18n";
 import { cardShell, iconBoxTpl, sectionLabel } from "@shared/shells";
@@ -67,8 +66,7 @@ const EDITOR_SCHEMA = [
   },
 ];
 
-/** YAML/editor config accepted by `fibbers-entities`. */
-export interface EntitiesConfig extends LovelaceCardConfig {
+interface EntitiesConfig extends LovelaceCardConfig {
   filters: EntityFilter[];
   exclude?: EntityFilter[];
   title?: string;
@@ -98,7 +96,11 @@ const ago = (iso: string, hl: HomeAssistant | undefined): string => {
  * fibbers-entities — the auto-entities replacement: a list filled from `filters`
  * (domain/state/attribute/entity_id regex/threshold/staleness). Row → more-info.
  */
-@customElement("fibbers-entities")
+@registerCard(
+  "fibbers-entities",
+  "Fibbers Entities",
+  "Self-maintaining filtered list of entities.",
+)
 export class FibbersEntities extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;
 
@@ -129,7 +131,6 @@ export class FibbersEntities extends LitElement implements LovelaceCard {
     return formEditor(EDITOR_SCHEMA);
   }
 
-  /** Seed config for the card picker — an "unavailable lights" example filter. */
   static getStubConfig(): EntitiesConfig {
     return {
       type: "custom:fibbers-entities",

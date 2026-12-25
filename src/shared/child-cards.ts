@@ -1,15 +1,7 @@
-/* ================================================================== *
- * child-cards — nests Lovelace cards inside a Fibbers card or sheet the way
- * Home Assistant's own stack and conditional cards do: each child is wrapped
- * in <hui-card>, which shows error cards, waits for lazy card code
- * (ll-upgrade / ll-rebuild), applies visibility conditions and hands a custom
- * child its hass. Where <hui-card> isn't defined (outside a dashboard) the
- * children come from loadCardHelpers().createCardElement, and the upgrade /
- * rebuild events are handled here instead.
- *
- * Children are created once per config and kept, so a markdown card keeps its
- * template subscription across renders; hass and preview are pushed to them.
- * ================================================================== */
+/* Nests Lovelace cards in <hui-card>, like Home Assistant's own stacks: that shows error
+ * cards, waits for lazy card code and applies visibility. Outside a dashboard <hui-card>
+ * doesn't exist, and loadCardHelpers().createCardElement makes them. Children are made
+ * once per config and kept, so a markdown card keeps its template subscription. */
 import type { HomeAssistant } from "@/types/home-assistant";
 
 /** One child: a <hui-card> wrapper, or the card element itself. */
@@ -50,7 +42,6 @@ export class ChildCards {
    */
   constructor(private readonly onChange: () => void = () => {}) {}
 
-  /** Push hass to every child. */
   set hass(hass: HomeAssistant | undefined) {
     this._hass = hass;
     this.cards.forEach((c) => {

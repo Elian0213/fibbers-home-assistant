@@ -1,10 +1,8 @@
-/* ================================================================== *
- * fibbers-plan-links — what is behind the plan, a window each: the savings
- * in and out, the fixed costs and what is still coming in.
- * ================================================================== */
+/* What is behind the plan, a window each: the savings in and out, the fixed costs and
+ * what is still coming in. */
 import { html, type TemplateResult } from "lit";
-import { customElement } from "lit/decorators.js";
 
+import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { t } from "@shared/i18n";
 import { cx, pressable } from "@shared/variants";
@@ -20,8 +18,11 @@ import { billsWindow, comingInWindow } from "./finance/windows";
 
 const SCHEMA = [{ name: "entity", selector: { entity: { domain: "sensor" } } }];
 
-/** Three ways on from the plan. */
-@customElement("fibbers-plan-links")
+@registerCard(
+  "fibbers-plan-links",
+  "Fibbers Plan Links",
+  "Opens the savings in and out, the fixed costs and what is still coming in. Needs Fibbers Bridge.",
+)
 export class FibbersPlanLinks extends FinanceCard {
   protected readonly grid = { rows: 3 };
 

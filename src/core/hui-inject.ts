@@ -1,11 +1,8 @@
-/* ================================================================== *
- * HUI-INJECT — one shared machine for the scoped styles Fibbers writes into
- * hui-root's shadow root (hide-tabs, view-reserve, theme). Each feature subscribes
- * a `(id, computeCss)`; a single MutationObserver on partial-panel-resolver, one
- * 60ms debounce, and one location-changed/popstate pair re-apply all of them on
- * every HA re-render — instead of three observers and three debounces each walking
- * the whole document on their own.
- * ================================================================== */
+/* One shared machine for the scoped styles Fibbers writes into hui-root's shadow root
+ * (hide-tabs, view-reserve, theme). Each feature subscribes a `(id, computeCss)`; a
+ * single MutationObserver on partial-panel-resolver, one 60ms debounce, and one
+ * location-changed/popstate pair re-apply all of them on every HA re-render — instead of
+ * three observers and three debounces each walking the whole document on their own. */
 import { deepFind } from "@shared/util";
 
 /** A subscriber's CSS producer — returns the CSS to inject, or "" / null to remove it. */

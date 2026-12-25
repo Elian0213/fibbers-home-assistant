@@ -1,7 +1,5 @@
-/* ================================================================== *
- * fibbers-remote — the direction pad: an SVG donut wheel (with an optional swipe
- * surface + arrow-key handling) or a 3×3 grid. Pure view functions over a RemoteHost.
- * ================================================================== */
+/* The direction pad: an SVG donut wheel (with an optional swipe surface + arrow-key
+ * handling) or a 3×3 grid. Pure view functions over a RemoteHost. */
 import { html, svg, nothing, type TemplateResult } from "lit";
 
 import { t } from "@shared/i18n";

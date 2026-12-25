@@ -1,7 +1,5 @@
-/* ================================================================== *
- * fibbers-sysmon — host telemetry tiles (cpu/temp/disk/ram/…) + an optional
- * history sparkline (`graph` over `graph_hours`).
- * ================================================================== */
+/* Host telemetry tiles (cpu/temp/disk/ram/…) + an optional history sparkline (`graph`
+ * over `graph_hours`). */
 import {
   LitElement,
   html,
@@ -9,8 +7,9 @@ import {
   type TemplateResult,
   type PropertyValues,
 } from "lit";
+import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
-import { customElement, property, state } from "lit/decorators.js";
+import { property, state } from "lit/decorators.js";
 
 import { cardShell, sectionLabel } from "@shared/shells";
 import { twSheet } from "@shared/tw";
@@ -51,7 +50,7 @@ const EDITOR_SCHEMA = [
 ];
 
 /** A single telemetry metric in a `fibbers-sysmon` config. */
-export interface SysmonMetric {
+interface SysmonMetric {
   label?: string;
   entity: string;
   unit?: string;
@@ -59,8 +58,7 @@ export interface SysmonMetric {
   decimals?: number;
 }
 
-/** YAML/editor config accepted by `fibbers-sysmon`. */
-export interface SysmonConfig extends LovelaceCardConfig {
+interface SysmonConfig extends LovelaceCardConfig {
   metrics: SysmonMetric[];
   title?: string;
   graph?: string;
@@ -73,7 +71,11 @@ const W = 300;
  * fibbers-sysmon — host telemetry tiles (cpu/temp/disk/ram/…) plus an optional
  * history sparkline (`graph` over `graph_hours`).
  */
-@customElement("fibbers-sysmon")
+@registerCard(
+  "fibbers-sysmon",
+  "Fibbers Sysmon",
+  "Host telemetry tiles with an optional sparkline.",
+)
 export class FibbersSysmon extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;
 
@@ -96,7 +98,6 @@ export class FibbersSysmon extends LitElement implements LovelaceCard {
     return formEditor(EDITOR_SCHEMA);
   }
 
-  /** Seed config for the card picker — two example metrics. */
   static getStubConfig(): SysmonConfig {
     return {
       type: "custom:fibbers-sysmon",
@@ -183,7 +184,6 @@ export class FibbersSysmon extends LitElement implements LovelaceCard {
     </div>`;
   }
 
-  /** Render the metric grid and, if configured, the history sparkline below it. */
   render(): TemplateResult {
     const cfg = this.config;
     if (!cfg) return html``;

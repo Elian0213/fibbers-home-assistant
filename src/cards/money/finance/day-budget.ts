@@ -1,9 +1,7 @@
-/* ================================================================== *
- * day-budget — reads `sensor.household_day_budget` into what the Today
- * and Plan cards show: today, the coming days, the pay period, the next
- * income and the bills of the period. Only reading: every amount is the
- * bridge's own. A malformed part is left out instead of breaking a card.
- * ================================================================== */
+/* Reads `sensor.household_day_budget` into what the Today and Plan cards show: today,
+ * the coming days, the pay period, the next income and the bills of the period. Only
+ * reading: every amount is the bridge's own. A malformed part is left out instead of
+ * breaking a card. */
 import { addDays, daysBetween } from "../bank-format";
 import type { Message } from "./labels";
 import { isDay, list, numOr, obj, str, type Obj } from "./attrs";
@@ -19,7 +17,7 @@ export interface PlanDay {
   holiday: string | null;
 }
 
-export interface Today {
+interface Today {
   date: string;
   budget: number;
   spent: number;
@@ -27,19 +25,19 @@ export interface Today {
 }
 
 /** The last day every bank reported in full. */
-export interface Reported {
+interface Reported {
   until: string;
   /** Whether that is the day before today. */
   yesterday: boolean;
 }
 
 /** What yesterday cost, and what it could. */
-export interface Yesterday {
+interface Yesterday {
   spent: number;
   budget: number | null;
 }
 
-export interface Period {
+interface Period {
   start: string;
   end: string;
   /** Which day of the period today is, from 1. */
@@ -47,7 +45,7 @@ export interface Period {
   days: number;
 }
 
-export interface NextIncome {
+interface NextIncome {
   date: string;
   person: string;
   amount: number;
@@ -66,10 +64,10 @@ export interface Income {
   expected: boolean;
 }
 
-export const BILL_GROUPS = ["rent", "bank_fees"] as const;
+const BILL_GROUPS = ["rent", "bank_fees"] as const;
 export type BillGroup = (typeof BILL_GROUPS)[number];
 
-export type BillStatus = "paid" | "open" | "late";
+type BillStatus = "paid" | "open" | "late";
 
 /** An amount that is ready, and whether that is all of the bill. */
 export interface Ready {
@@ -78,7 +76,7 @@ export interface Ready {
 }
 
 /** What the account set aside for fixed costs has for a bill. */
-export interface SetAside {
+interface SetAside {
   account: string;
   own: Ready;
   /** For the unpaid bills of its group together, and how many those are. */
@@ -102,7 +100,7 @@ export interface Bill {
   setAside: SetAside | null;
 }
 
-export interface BillTotals {
+interface BillTotals {
   paid: { count: number; total: number };
   open: { count: number; total: number };
   late: { count: number; total: number };
@@ -144,7 +142,7 @@ export interface Saving {
 }
 
 /** What a day usually costs, when the budget is far below it. */
-export interface BelowUsual {
+interface BelowUsual {
   perDay: number;
   /** The last day with money at that pace. */
   lastsUntil: string;
@@ -438,7 +436,6 @@ export function budgetTone(
   return usual && budget < LOW * usual ? "reserved" : "good";
 }
 
-/** The bills due on `date`. */
 export const billsOn = (bills: Bill[], date: string): Bill[] =>
   bills.filter((b) => b.date === date);
 

@@ -1,12 +1,10 @@
-/* ================================================================== *
- * fibbers-category-trend — where the money of the pay period shown went:
- * a row per category, the largest first, with how it compares with usual
- * and what it took in six pay periods. A row opens its window; the buttons
- * show every pay period in a table and the period's payments.
- * ================================================================== */
+/* Where the money of the pay period shown went: a row per category, the largest first,
+ * with how it compares with usual and what it took in six pay periods. A row opens its
+ * window; the buttons show every pay period in a table and the period's payments. */
 import { html, type TemplateResult } from "lit";
-import { customElement, state } from "lit/decorators.js";
+import { state } from "lit/decorators.js";
 
+import { registerCard } from "@core/register";
 import { t } from "@shared/i18n";
 import { cx, pressable } from "@shared/variants";
 
@@ -25,8 +23,11 @@ import type { SpendingMonth } from "./finance/spending";
 // The largest few; a button shows the rest in place.
 const SHOWN = 8;
 
-/** The categories of one pay period, each with its last six. */
-@customElement("fibbers-category-trend")
+@registerCard(
+  "fibbers-category-trend",
+  "Fibbers Category Trend",
+  "What each category took in a pay period, next to usual and to the six before it.",
+)
 export class FibbersCategoryTrend extends PeriodCard {
   protected readonly grid = { rows: 10 };
 
@@ -37,7 +38,6 @@ export class FibbersCategoryTrend extends PeriodCard {
     return { type: "custom:fibbers-category-trend" };
   }
 
-  /** The categories and the two ways on. */
   protected past({ table, months, index }: PastView): TemplateResult {
     const hl = this.hass;
     const m = months[index];

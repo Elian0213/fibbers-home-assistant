@@ -1,11 +1,8 @@
-/* ================================================================== *
- * variants — cva class recipes for the shells every card repeats. One source for
- * each recurring class set (the card surface, the icon box, section labels), with
- * state expressed as typed variants instead of ternaries inside class strings.
- * Recipes return class strings only — markup lives in shells.ts or the card.
- * NOTE: keep every utility a literal string; Tailwind's scanner can't see
- * constructed class names.
- * ================================================================== */
+/* cva class recipes for the shells every card repeats. One source for each recurring
+ * class set (the card surface, the icon box, section labels), with state expressed as
+ * typed variants instead of ternaries inside class strings. Recipes return class strings
+ * only — markup lives in shells.ts or the card. NOTE: keep every utility a literal
+ * string; Tailwind's scanner can't see constructed class names. */
 import { cva, cx, type VariantProps } from "class-variance-authority";
 
 export { cx };

@@ -1,10 +1,7 @@
-/* ================================================================== *
- * bank-sensors — finding fibbers-bridge's bank sensors. Their entity ids
- * come from names in the Home Assistant language ("…_last_sync",
- * "…_laatst_opgehaald"), so they are found in the entity registry by the
- * bridge's translation key instead, with the English id as a fallback for
- * a frontend without the registry.
- * ================================================================== */
+/* Finding fibbers-bridge's bank sensors. Their entity ids come from names in the Home
+ * Assistant language ("…_last_sync", "…_laatst_opgehaald"), so they are found in the
+ * entity registry by the bridge's translation key instead, with the English id as a
+ * fallback for a frontend without the registry. */
 import { numOr, obj, str, type Obj } from "./attrs";
 
 const PLATFORM = "fibbers_bridge";

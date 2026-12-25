@@ -1,0 +1,10 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": ["scripts/*.mjs", "storybook/src/foundation-*.js"],
+  "project": [
+    "src/**/*.{ts,js}",
+    "scripts/**/*.mjs",
+    "storybook/src/foundation-*.js"
+  ],
+  "ignoreDependencies": ["@iconify-json/solar", "tailwindcss"]
+}

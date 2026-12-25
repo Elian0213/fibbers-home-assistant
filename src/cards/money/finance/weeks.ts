@@ -1,8 +1,6 @@
-/* ================================================================== *
- * weeks — the seven days fibbers-week shows, from the next ones back to the
- * first payments: which days, how they are called and how a past day did.
- * Also when a touch is a swipe to other days.
- * ================================================================== */
+/* The seven days fibbers-week shows, from the next ones back to the first payments:
+ * which days, how they are called and how a past day did. Also when a touch is a swipe
+ * to other days. */
 import { t } from "@shared/i18n";
 
 import type { PastDayResult } from "../bank-api";
@@ -49,7 +47,6 @@ export function scaleOf(amounts: number[], usual: number | null): Scale {
   return { top, cut: (amount) => amount > top };
 }
 
-/** The seven days of a range. */
 export const daysOf = ({ start }: DayRange): string[] =>
   Array.from({ length: WEEK }, (_, i) => addDays(start, i));
 

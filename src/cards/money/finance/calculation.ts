@@ -1,8 +1,5 @@
-/* ================================================================== *
- * calculation — reads the day budget's `calculation`: the sum behind the
- * amount per day. The bridge adds up; here only lines and days that belong
- * together become one.
- * ================================================================== */
+/* Reads the day budget's `calculation`: the sum behind the amount per day. The bridge
+ * adds up; here only lines and days that belong together become one. */
 import { isDay, list, numOr, obj, str } from "./attrs";
 
 /** One line of the sum. Amounts are signed: money out is negative. */
@@ -24,7 +21,7 @@ export interface CalcLine {
 }
 
 /** Days that share one budget. */
-export interface CalcPart {
+interface CalcPart {
   start: string;
   end: string;
   days: number;

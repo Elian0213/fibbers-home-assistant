@@ -1,8 +1,6 @@
-/* ================================================================== *
- * fibbers-remote — the now-playing strip under the device rail (artwork, title,
- * episode, "12:40 / 43:45" and a progress bar; tap → the player's more-info) and
- * the power key beside it. Pure view functions over a RemoteHost.
- * ================================================================== */
+/* The now-playing strip under the device rail (artwork, title, episode, "12:40 / 43:45"
+ * and a progress bar; tap → the player's more-info) and the power key beside it. Pure
+ * view functions over a RemoteHost. */
 import { html, nothing, type TemplateResult } from "lit";
 
 import { t } from "@shared/i18n";

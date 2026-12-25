@@ -1,8 +1,6 @@
-/* ================================================================== *
- * bill-groups — bills that belong together as one row (the parts of a
- * rent, the fees of every bank account), and the sections the bills window
- * shows them in: late, this week, next week, after that, and paid.
- * ================================================================== */
+/* Bills that belong together as one row (the parts of a rent, the fees of every bank
+ * account), and the sections the bills window shows them in: late, this week, next week,
+ * after that, and paid. */
 import { t } from "@shared/i18n";
 
 import { addDays, parseDay } from "../bank-format";
@@ -21,7 +19,7 @@ export interface BillRow {
 }
 
 /** What the bills cost together. */
-export const billsTotal = (bills: Bill[]): number =>
+const billsTotal = (bills: Bill[]): number =>
   bills.reduce((sum, b) => sum + b.amount, 0);
 
 function billRow(parts: Bill[]): BillRow {
@@ -71,8 +69,7 @@ export function readyFor({
 
 // ---- the sections of the bills window ---------------------------------------
 
-export type BillSectionKey =
-  "late" | "this_week" | "next_week" | "after" | "paid";
+type BillSectionKey = "late" | "this_week" | "next_week" | "after" | "paid";
 
 const SECTIONS: BillSectionKey[] = [
   "late",

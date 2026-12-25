@@ -1,12 +1,10 @@
-/* ================================================================== *
- * fibbers-savings-growth — the savings after each pay period as bars from
- * zero, with what was added as a brighter block on top, or what was taken
- * out as a dashed one. A tap shows that period on the whole page. A phone
- * has room for six, which move along; a wide card for twelve.
- * ================================================================== */
+/* The savings after each pay period as bars from zero, with what was added as a brighter
+ * block on top, or what was taken out as a dashed one. A tap shows that period on the
+ * whole page. A phone has room for six, which move along; a wide card for twelve. */
 import { html, type TemplateResult } from "lit";
-import { customElement, state } from "lit/decorators.js";
+import { state } from "lit/decorators.js";
 
+import { registerCard } from "@core/register";
 import { t } from "@shared/i18n";
 import { cx, pressable } from "@shared/variants";
 
@@ -39,8 +37,11 @@ const WIDE_PX = 720;
 // Room between an amount and the border of its bar, both sides together.
 const MARGIN = 4;
 
-/** How much was saved, period by period. */
-@customElement("fibbers-savings-growth")
+@registerCard(
+  "fibbers-savings-growth",
+  "Fibbers Savings Growth",
+  "The savings after each pay period, and what was added or taken out.",
+)
 export class FibbersSavingsGrowth extends PeriodCard {
   protected readonly grid = { rows: 5 };
 
@@ -85,7 +86,6 @@ export class FibbersSavingsGrowth extends PeriodCard {
     return { type: "custom:fibbers-savings-growth" };
   }
 
-  /** The savings after the period shown, and a bar per period. */
   protected past({ table, months, index }: PastView): TemplateResult {
     const hl = this.hass;
     if (!table.savings.after)

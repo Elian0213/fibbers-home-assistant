@@ -1,7 +1,5 @@
-/* ================================================================== *
- * fibbers-remote — the device switcher (segmented tablist) and the card header
- * (badge · name · state chip). Pure view functions over a RemoteHost.
- * ================================================================== */
+/* The device switcher (segmented tablist) and the card header (badge · name · state
+ * chip). Pure view functions over a RemoteHost. */
 import { html, nothing, type TemplateResult } from "lit";
 import { ref } from "lit/directives/ref.js";
 

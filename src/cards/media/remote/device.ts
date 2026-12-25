@@ -1,8 +1,6 @@
-/* ================================================================== *
- * fibbers-remote — pure device accessors over (hass, device): the resolved
- * command family, icon, on/off state, per-key command string, supported-features
- * bits, and the source/favourite chip lists. No element state, so unit-testable.
- * ================================================================== */
+/* Pure device accessors over (hass, device): the resolved command family, icon, on/off
+ * state, per-key command string, supported-features bits, and the source/favourite chip
+ * lists. No element state, so unit-testable. */
 import type { ActionConfig } from "@shared/actions";
 import { isUnavail } from "@shared/util";
 import type { HomeAssistant, HassEntity } from "@/types/home-assistant";

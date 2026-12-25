@@ -1,12 +1,10 @@
-/* ================================================================== *
- * fibbers-finance-income — what came in during one month of the Past page:
- * who it came from, or every payment, and the last months as bars. The
- * months come from the spending table every Past card shares; the payments
- * from `bank_transactions`, which only an admin may ask.
- * ================================================================== */
+/* What came in during one month of the Past page: who it came from, or every payment,
+ * and the last months as bars. The months come from the spending table every Past card
+ * shares; the payments from `bank_transactions`, which only an admin may ask. */
 import { html, type TemplateResult } from "lit";
-import { customElement, state } from "lit/decorators.js";
+import { state } from "lit/decorators.js";
 
+import { registerElement } from "@core/register";
 import { t } from "@shared/i18n";
 
 import type { TxItem } from "../bank-api";
@@ -32,7 +30,7 @@ import {
 import { readMonths, spendingRequest, type Basis } from "../finance/spending";
 import { BridgeQuery } from "../finance/store";
 
-export interface IncomeDialogConfig extends DialogBodyConfig {
+interface IncomeDialogConfig extends DialogBodyConfig {
   /** The first and last day of the month the Past page shows. */
   start: string;
   end: string;
@@ -42,8 +40,7 @@ export interface IncomeDialogConfig extends DialogBodyConfig {
   period?: number;
 }
 
-/** Where the income of one month came from, and the months next to it. */
-@customElement("fibbers-finance-income")
+@registerElement("fibbers-finance-income")
 export class FibbersFinanceIncome extends DialogBody<IncomeDialogConfig> {
   /** Every payment in place of the senders. */
   @state() private _each = false;
@@ -77,12 +74,10 @@ export class FibbersFinanceIncome extends DialogBody<IncomeDialogConfig> {
     return this.config?.period != null;
   }
 
-  /** None: the window follows its queries. */
   protected watched(): string[] {
     return [];
   }
 
-  /** The senders or their payments, then the months. */
   protected content(): TemplateResult {
     const title = this._each
       ? "money.came_in.payments"

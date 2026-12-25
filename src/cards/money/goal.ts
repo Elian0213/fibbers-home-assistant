@@ -1,14 +1,10 @@
-/* ================================================================== *
- * fibbers-goal — "Are we on track for the goal?" From
- * `sensor.household_savings`: what is saved towards the goal and, from the
- * bridge's outlook, whether the pace since payday gets there. The full
- * variant heads the Plan page and opens what went in and out; the compact
- * one is one row on the Today page that can lead to the Plan page through
- * `tap_action`.
- * ================================================================== */
+/* "Are we on track for the goal?" From `sensor.household_savings`: what is saved towards
+ * the goal and, from the bridge's outlook, whether the pace since payday gets there. The
+ * full variant heads the Plan page and opens what went in and out; the compact one is
+ * one row on the Today page that can lead to the Plan page through `tap_action`. */
 import { html, type TemplateResult } from "lit";
-import { customElement } from "lit/decorators.js";
 
+import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { runAction, type ActionConfig } from "@shared/actions";
 import { t } from "@shared/i18n";
@@ -31,7 +27,7 @@ import {
 
 const VARIANTS = ["compact", "full"] as const;
 
-export interface GoalConfig extends FinanceCardConfig {
+interface GoalConfig extends FinanceCardConfig {
   /** `full` (default) for the Plan page, `compact` for Today. */
   variant?: (typeof VARIANTS)[number];
   /** Where the compact row leads, usually the Plan page. */
@@ -53,8 +49,11 @@ const STATUS_TONE: Record<Outlook["status"], Tone> = {
   behind: "over",
 };
 
-/** The savings goal and whether the current pace reaches it. */
-@customElement("fibbers-goal")
+@registerCard(
+  "fibbers-goal",
+  "Fibbers Goal",
+  "What is saved, the goal, and whether the current pace gets there. Needs Fibbers Bridge.",
+)
 export class FibbersGoal extends FinanceCard<GoalConfig> {
   /** The compact row is lower. */
   protected get grid(): GridSize {
@@ -71,7 +70,6 @@ export class FibbersGoal extends FinanceCard<GoalConfig> {
     return formEditor(SCHEMA);
   }
 
-  /** A sensor, and a variant this card knows. */
   protected configProblem(config: GoalConfig): string | null {
     return (
       super.configProblem(config) ??
@@ -79,7 +77,6 @@ export class FibbersGoal extends FinanceCard<GoalConfig> {
     );
   }
 
-  /** What is saved, of how much, and how it is going. */
   protected content(): TemplateResult {
     return this.withSensor((st) => {
       const s = readSavings(st.state, st.attributes);

@@ -1,12 +1,10 @@
-/* ================================================================== *
- * VIEW RESERVE — keep the pinned bottom bar from covering the last card.
+/* Keep the pinned bottom bar from covering the last card.
  *
  * The old approach was an in-flow spacer inside the nav card, but on a multi-column
- * Sections view a spacer only adds height to *its own* column. Instead we reserve on
- * the view itself: padding-bottom on hui-root's scroll container (#view), injected
- * through the shared hui-inject machine, so it clears every column at once. Removed
- * when the last nav card detaches.
- * ================================================================== */
+ * Sections view a spacer only adds height to *its own* column. Instead we reserve on the
+ * view itself: padding-bottom on hui-root's scroll container (#view), injected through
+ * the shared hui-inject machine, so it clears every column at once. Removed when the
+ * last nav card detaches. */
 import { injectStyle, removeStyle } from "@core/hui-inject";
 
 const STYLE_ID = "fibbers-view-reserve";

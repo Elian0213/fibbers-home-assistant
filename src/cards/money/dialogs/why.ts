@@ -1,13 +1,10 @@
-/* ================================================================== *
- * fibbers-finance-why — the "Why this amount?" window: the bridge's sum
- * from what comes in and goes out this period to what is left, then what
- * yesterday cost and a usual day next to it, and in the bar below what is left
- * and what that is per day. A line opens what is in it. While no
- * income is known there is no sum, only today and the bridge's explanation in words.
- * ================================================================== */
+/* The "Why this amount?" window: the bridge's sum from what comes in and goes out this
+ * period to what is left, then what yesterday cost and a usual day next to it, and in
+ * the bar below what is left and what that is per day. A line opens what is in it. While
+ * no income is known there is no sum, only today and the bridge's explanation in words. */
 import { html, type TemplateResult } from "lit";
-import { customElement } from "lit/decorators.js";
 
+import { registerElement } from "@core/register";
 import { t } from "@shared/i18n";
 import { cx } from "@shared/variants";
 
@@ -39,12 +36,10 @@ const WORDS: Record<string, "income" | "bill" | "move"> = {
   savings: "move",
 };
 
-/** Why today's budget is what it is. */
-@customElement("fibbers-finance-why")
+@registerElement("fibbers-finance-why")
 export class FibbersFinanceWhy extends DialogBody {
   protected readonly defaultEntity = "sensor.household_day_budget";
 
-  /** What comes in and goes out, or today with the explanation. */
   protected content(): TemplateResult {
     return this.withSensor(() => {
       const m = this._model();

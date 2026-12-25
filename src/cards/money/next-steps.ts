@@ -1,12 +1,9 @@
-/* ================================================================== *
- * fibbers-next-steps — "What should we do next?" Two or three steps, the
- * largest amount at stake first, each a short title and one line. Advice
- * this version has no words for is left out.
- * Takes over fibbers-money-health.
- * ================================================================== */
+/* "What should we do next?" Two or three steps, the largest amount at stake first, each
+ * a short title and one line. Advice this version has no words for is left out. Takes
+ * over fibbers-money-health. */
 import { html, type TemplateResult } from "lit";
-import { customElement } from "lit/decorators.js";
 
+import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { t } from "@shared/i18n";
 import { cx } from "@shared/variants";
@@ -34,8 +31,11 @@ const TONES: Record<string, Tone> = {
   stop_savings_withdrawals: "over",
 };
 
-/** The household's next steps, in words. */
-@customElement("fibbers-next-steps")
+@registerCard(
+  "fibbers-next-steps",
+  "Fibbers Next Steps",
+  "Two or three steps in words, the largest amount at stake first. Needs Fibbers Bridge.",
+)
 export class FibbersNextSteps extends FinanceCard {
   protected readonly grid = { rows: 4 };
 
@@ -51,7 +51,6 @@ export class FibbersNextSteps extends FinanceCard {
     return formEditor(SCHEMA);
   }
 
-  /** The question and up to three steps. */
   protected content(): TemplateResult {
     return this.withSensor((st) => {
       const hl = this.hass;

@@ -1,7 +1,5 @@
-/* ================================================================== *
- * day-events — what happens on a day of the coming week: income, bills
- * still to pay, the transfer to savings and a holiday.
- * ================================================================== */
+/* What happens on a day of the coming week: income, bills still to pay, the transfer to
+ * savings and a holiday. */
 import { groupBills, type BillRow } from "./bill-groups";
 import {
   billsOn,

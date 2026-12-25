@@ -1,10 +1,9 @@
-/* ================================================================== *
- * fibbers-expense-sheet — the keypad sheet behind fibbers-expense: amount,
- * category chips and Opslaan, then a toast with "Vandaag nog € y" and Ongedaan.
- * ================================================================== */
+/* The keypad sheet behind fibbers-expense: amount, category chips and Opslaan, then a
+ * toast with "Vandaag nog € y" and Ongedaan. */
 import { html, type TemplateResult } from "lit";
-import { customElement, state } from "lit/decorators.js";
+import { state } from "lit/decorators.js";
 
+import { registerElement } from "@core/register";
 import { closeModal } from "@core/body-sheet";
 import { showToast } from "@core/toast";
 import { t } from "@shared/i18n";
@@ -29,8 +28,7 @@ const book = (
     }),
   );
 
-/** The keypad sheet behind fibbers-expense. */
-@customElement("fibbers-expense-sheet")
+@registerElement("fibbers-expense-sheet")
 export class FibbersExpenseSheet extends MoneyCard<ExpenseConfig> {
   @state() private _amount = "";
 

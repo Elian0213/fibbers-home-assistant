@@ -1,16 +1,14 @@
-/* ================================================================== *
- * fibbers-finance-payments — a list of payments, newest first under a
- * heading per day, each with what it was, the account and the amount in
- * cents; 25 at a time, with chips for money out, money in and transfers,
- * and a search field for a longer list. Either one or more accounts'
- * payments (`transactions`, any user), or (`bank_transactions`, admin only)
- * every payment between two days, those in one line of the day budget's sum
- * or those behind a question. With `period` everything of one pay period
- * (`money_flow`, any user), a move between two accounts once.
- * ================================================================== */
+/* A list of payments, newest first under a heading per day, each with what it was, the
+ * account and the amount in cents; 25 at a time, with chips for money out, money in and
+ * transfers, and a search field for a longer list. Either one or more accounts' payments
+ * (`transactions`, any user), or (`bank_transactions`, admin only) every payment between
+ * two days, those in one line of the day budget's sum or those behind a question. With
+ * `period` everything of one pay period (`money_flow`, any user), a move between two
+ * accounts once. */
 import { html, nothing, type TemplateResult } from "lit";
-import { customElement, state } from "lit/decorators.js";
+import { state } from "lit/decorators.js";
 
+import { registerElement } from "@core/register";
 import { t } from "@shared/i18n";
 
 import {
@@ -55,7 +53,7 @@ import {
 import { TYPING_MS } from "../finance/preview";
 import { BridgeQuery } from "../finance/store";
 
-export interface PaymentsDialogConfig
+interface PaymentsDialogConfig
   extends
     DialogBodyConfig,
     Pick<BankTransactionsRequest, "line" | "person" | "name" | "question"> {
@@ -72,7 +70,6 @@ export interface PaymentsDialogConfig
   period?: number;
   /** The chip to start on. */
   filter?: PaymentFilter;
-  /** The search to start with. */
   search?: string;
 }
 
@@ -83,8 +80,7 @@ const FLOW = {
   transfers: "moved",
 } as const satisfies Record<PaymentFilter, string>;
 
-/** Payments of accounts, of a period or behind an amount, newest first. */
-@customElement("fibbers-finance-payments")
+@registerElement("fibbers-finance-payments")
 export class FibbersFinancePayments extends DialogBody<PaymentsDialogConfig> {
   @state() private _filter?: PaymentFilter;
 
@@ -162,7 +158,6 @@ export class FibbersFinancePayments extends DialogBody<PaymentsDialogConfig> {
     if (config.search) this._search.look(config.search, 0);
   }
 
-  /** None: the dialog follows its query. */
   protected watched(): string[] {
     return [];
   }
@@ -181,7 +176,6 @@ export class FibbersFinancePayments extends DialogBody<PaymentsDialogConfig> {
     return page(byFilter(found, this._chip), this.pages);
   }
 
-  /** The search, the chips, then the payments under a heading per day. */
   protected content(): TemplateResult {
     if (this._ofPeriod) return this._period();
     return this.withQuery(this._payments, () => {

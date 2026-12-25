@@ -1,11 +1,10 @@
-/* ================================================================== *
- * fibbers-finance-bills — the bills of this pay period: to pay, paid or
- * all. What is still to pay stands per week, the late ones first. Bills
- * that belong together are one row that unfolds in place.
- * ================================================================== */
+/* The bills of this pay period: to pay, paid or all. What is still to pay stands per
+ * week, the late ones first. Bills that belong together are one row that unfolds in
+ * place. */
 import { html, type TemplateResult } from "lit";
-import { customElement, state } from "lit/decorators.js";
+import { state } from "lit/decorators.js";
 
+import { registerElement } from "@core/register";
 import { t } from "@shared/i18n";
 
 import {
@@ -29,15 +28,14 @@ import { DialogBody, type DialogBodyConfig } from "../finance/dialog-body";
 import { date, day, exactEuros, plainEuros } from "../finance/format";
 import { chips, row, rowSection, sectionNote, subLine } from "../finance/parts";
 
-export interface BillsDialogConfig extends DialogBodyConfig {
+interface BillsDialogConfig extends DialogBodyConfig {
   /** The filter to start on (default to pay). */
   filter?: BillFilter;
   /** Only the rent, or everything but the rent. */
   rent?: boolean;
 }
 
-/** This period's bills and where each one stands. */
-@customElement("fibbers-finance-bills")
+@registerElement("fibbers-finance-bills")
 export class FibbersFinanceBills extends DialogBody<BillsDialogConfig> {
   protected readonly defaultEntity = "sensor.household_day_budget";
 
@@ -50,7 +48,6 @@ export class FibbersFinanceBills extends DialogBody<BillsDialogConfig> {
     return this._picked ?? this.config.filter ?? "to_pay";
   }
 
-  /** The filter, then its bills. */
   protected content(): TemplateResult {
     return this.withSensor((st) => {
       const hl = this.hass;

@@ -1,15 +1,12 @@
-/* ================================================================== *
- * fibbers-what-if — what if we spend more or less? A slider over daily
- * amounts; for each, Fibbers Bridge's `bank_budget` says where the savings
- * end on the goal date and how far that is from the goal. It has every
- * whole euro, starts at the pace since payday and marks what the goal allows,
- * the pace and a usual day; with `per_day` set, only those amounts. All are
- * asked in one call.
- * Admin only, as the bridge's command is.
- * ================================================================== */
+/* What if we spend more or less? A slider over daily amounts; for each, Fibbers Bridge's
+ * `bank_budget` says where the savings end on the goal date and how far that is from the
+ * goal. It has every whole euro, starts at the pace since payday and marks what the goal
+ * allows, the pace and a usual day; with `per_day` set, only those amounts. All are
+ * asked in one call. Admin only, as the bridge's command is. */
 import { html, type TemplateResult } from "lit";
-import { customElement, state } from "lit/decorators.js";
+import { state } from "lit/decorators.js";
 
+import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { t } from "@shared/i18n";
 import { cx } from "@shared/variants";
@@ -22,7 +19,7 @@ import { cardTitle, TONE } from "./finance/parts";
 import { goalDifference, readSavings, sliderAmounts } from "./finance/savings";
 import { BridgeQuery } from "./finance/store";
 
-export interface WhatIfConfig extends FinanceCardConfig {
+interface WhatIfConfig extends FinanceCardConfig {
   /** The daily amounts the slider offers, 1 to 10, in place of every euro. */
   per_day?: number[];
 }
@@ -53,8 +50,11 @@ const SCHEMA = [
   },
 ];
 
-/** Where the savings end for another daily amount. */
-@customElement("fibbers-what-if")
+@registerCard(
+  "fibbers-what-if",
+  "Fibbers What If",
+  "Slide over daily amounts to see where the savings end on the goal date. For an admin. Needs Fibbers Bridge.",
+)
 export class FibbersWhatIf extends FinanceCard<WhatIfConfig> {
   protected readonly grid = { rows: 5 };
 
@@ -109,7 +109,6 @@ export class FibbersWhatIf extends FinanceCard<WhatIfConfig> {
     return marks.length ? sliderAmounts(marks.map((m) => m.perDay)) : [];
   }
 
-  /** The slider and where the savings end. */
   protected content(): TemplateResult {
     const noGoal = (): TemplateResult =>
       this.empty(t(this.hass, "money.goal.no_goal"));

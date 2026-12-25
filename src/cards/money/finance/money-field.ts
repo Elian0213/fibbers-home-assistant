@@ -1,7 +1,5 @@
-/* ================================================================== *
- * money-field — an amount to type, between a minus and a plus button. It
- * reads what is typed in the reader's own notation, cents included.
- * ================================================================== */
+/* An amount to type, between a minus and a plus button. It reads what is typed in the
+ * reader's own notation, cents included. */
 import { html, type TemplateResult } from "lit";
 
 import { langOf } from "@shared/i18n";
@@ -10,7 +8,7 @@ import { cx } from "@shared/variants";
 import { euros, exactEuros } from "./format";
 import { iconButton } from "./parts";
 
-export const STEP = 10;
+const STEP = 10;
 
 /** "€180", or "€12.50" when there are cents. */
 export const amountText = (hl: unknown, n: number): string =>

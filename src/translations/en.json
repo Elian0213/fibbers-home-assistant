@@ -199,6 +199,9 @@
     "close": "Close",
     "load_error": "Couldn't load the cards."
   },
+  "switch": {
+    "no_answer": "{name} didn't answer"
+  },
   "weather": {
     "default_name": "Weather",
     "feels_like": "Feels like",

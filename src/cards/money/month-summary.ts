@@ -1,11 +1,8 @@
-/* ================================================================== *
- * fibbers-month-summary — the month the Past page shows: what came in and
- * how it was divided over spent, saved and left. The arrows move the whole
- * page; each figure opens what it is made of.
- * ================================================================== */
+/* The month the Past page shows: what came in and how it was divided over spent, saved
+ * and left. The arrows move the whole page; each figure opens what it is made of. */
 import { html, type TemplateResult } from "lit";
-import { customElement } from "lit/decorators.js";
 
+import { registerCard } from "@core/register";
 import { t } from "@shared/i18n";
 
 import type { SpendingTableResult } from "./bank-api";
@@ -29,8 +26,11 @@ const FILL = {
   elsewhere: "bg-track",
 };
 
-/** One month of the Past page: a bar and four figures. */
-@customElement("fibbers-month-summary")
+@registerCard(
+  "fibbers-month-summary",
+  "Fibbers Month Summary",
+  "One month: what came in, was spent, was saved and is left. Needs Fibbers Bridge.",
+)
 export class FibbersMonthSummary extends PastCard {
   protected readonly grid = { rows: 3 };
 
@@ -38,7 +38,6 @@ export class FibbersMonthSummary extends PastCard {
     return { type: "custom:fibbers-month-summary" };
   }
 
-  /** The month between its arrows, the bar and the figures. */
   protected past({ table, months, index }: PastView): TemplateResult {
     const hl = this.hass;
     const m = months[index];

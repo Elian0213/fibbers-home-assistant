@@ -1,8 +1,6 @@
-/* ================================================================== *
- * savings — reads `sensor.household_savings` (state: the savings balance)
- * into what the goal, plan and Past cards show, and finds the money moved
- * into and out of savings among the payments.
- * ================================================================== */
+/* Reads `sensor.household_savings` (state: the savings balance) into what the goal, plan
+ * and Past cards show, and finds the money moved into and out of savings among the
+ * payments. */
 import { t } from "@shared/i18n";
 import type { HomeAssistant } from "@/types/home-assistant";
 
@@ -13,7 +11,7 @@ import type { DialogSpec } from "./dialog";
 import { euros, exactEuros } from "./format";
 import { newestFirst } from "./payments";
 
-export interface Payday {
+interface Payday {
   date: string;
   person: string;
 }
@@ -21,7 +19,7 @@ export interface Payday {
 const STATUSES = ["on_track", "almost", "behind"] as const;
 
 /** What spending at the pace so far leads to. */
-export interface Pace extends WhatIf {
+interface Pace extends WhatIf {
   /** Since when: the last payday, or the pay period before it. */
   since: "payday" | "last_period";
 }
@@ -221,7 +219,6 @@ export interface SavingsMove {
   amount: number;
   /** Where it came from or went to. */
   other: string;
-  /** The savings account. */
   savings: string;
 }
 

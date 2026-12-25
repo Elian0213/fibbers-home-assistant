@@ -1,8 +1,6 @@
-/* ================================================================== *
- * grid — a finance card's size on Home Assistant's sections grid and the
- * config checks every finance card shares. Pure, so the card base stays
- * thin and these are tested on their own.
- * ================================================================== */
+/* A finance card's size on Home Assistant's sections grid and the config checks every
+ * finance card shares. Pure, so the card base stays thin and these are tested on their
+ * own. */
 
 /**
  * A finance card's height in sections-grid rows, for getCardSize(). On the grid every finance

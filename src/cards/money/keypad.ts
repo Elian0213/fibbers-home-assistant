@@ -1,6 +1,4 @@
-/* ================================================================== *
- * keypad — the amount string behind the expense keypad ("12,50"). Pure.
- * ================================================================== */
+// The amount string behind the expense keypad ("12,50"). Pure.
 
 /** Append a keypad key to an amount string ("12,5" style, max two decimals). */
 export function typeKey(current: string, key: string): string {

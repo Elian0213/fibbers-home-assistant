@@ -1,13 +1,11 @@
-/* ================================================================== *
- * fibbers-light-group — a master light control, heavier than a row: card
- * surface, room icon, a power toggle, and a 44px master bar driving
- * `brightness_pct` on the group (or an `entities` list), with a tick per lit lamp
- * at its own level. Tapping the tile or holding the bar opens the multi-lamp
- * light-detail sheet for the members.
- * ================================================================== */
+/* A master light control, heavier than a row: card surface, room icon, a power toggle,
+ * and a 44px master bar driving `brightness_pct` on the group (or an `entities` list),
+ * with a tick per lit lamp at its own level. Tapping the tile or holding the bar opens
+ * the multi-lamp light-detail sheet for the members. */
 import { LitElement, html, css, type TemplateResult } from "lit";
-import { customElement, property, state } from "lit/decorators.js";
+import { property, state } from "lit/decorators.js";
 
+import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { setLightBrightness } from "@shared/actions";
 import { t } from "@shared/i18n";
@@ -62,7 +60,7 @@ interface GroupState {
 
 /** YAML/editor config accepted by `fibbers-light-group`. Unknown keys (e.g. the
  * retired `expanded`/`show_scenes`) are ignored. */
-export interface LightGroupConfig extends LovelaceCardConfig {
+interface LightGroupConfig extends LovelaceCardConfig {
   entity?: string;
   entities?: string[];
   members?: string[];
@@ -75,7 +73,11 @@ export interface LightGroupConfig extends LovelaceCardConfig {
  * room icon, a power toggle, and a taller master slider. Tapping anywhere except
  * the slider or the toggle opens the multi-lamp light-detail sheet.
  */
-@customElement("fibbers-light-group")
+@registerCard(
+  "fibbers-light-group",
+  "Fibbers Light Group",
+  "Master light control — power toggle and one brightness bar for the whole group; hold the bar for the lamps.",
+)
 export class FibbersLightGroup extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;
 

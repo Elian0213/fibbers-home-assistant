@@ -41,6 +41,27 @@
   --color-redtx: #f3c3bc;
   --color-sheet: #171e20;
   --color-track: #2c3639; /* slider/progress track */
+
+  /* The type scale. The heading and the figure are larger on a desktop, below. */
+  --text-caption: 12px; /* the menu bar, labels along a graph */
+  --text-caption--line-height: 16px;
+  --text-small: 14px; /* second lines */
+  --text-small--line-height: 20px;
+  --text-body: 16px; /* names in rows and tiles, those bold */
+  --text-body--line-height: 22px;
+  --text-heading: 18px; /* the title of a card or a section */
+  --text-heading--line-height: 1.25;
+  --text-title: 24px; /* the title of a page */
+  --text-title--line-height: 1.3;
+  --text-figure: 26px; /* the number a tile is about */
+  --text-figure--line-height: 1.2;
+}
+
+@media (min-width: 900px) {
+  :host {
+    --text-heading: 20px;
+    --text-figure: 30px;
+  }
 }
 
 /* LIGHT palette — opt-in via `data-fib-theme="light"` on the card host, which

@@ -1,9 +1,6 @@
-/* ================================================================== *
- * attrs — small readers for the attributes of fibbers-bridge's
- * sensors. Attributes are untyped JSON, so each model reads them through
- * these: a wrong type becomes null, "", the fallback or an empty list
- * instead of an exception.
- * ================================================================== */
+/* Small readers for the attributes of fibbers-bridge's sensors. Attributes are untyped
+ * JSON, so each model reads them through these: a wrong type becomes null, "", the
+ * fallback or an empty list instead of an exception. */
 
 /** A JSON object as the sensor sends it. */
 export type Obj = Record<string, unknown>;

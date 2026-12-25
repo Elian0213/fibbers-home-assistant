@@ -1,10 +1,9 @@
-/* ================================================================== *
- * fibbers-chips — a pill row; each chip runs an HA action, with an optional
- * `active_when: {entity, state}` blue tint.
- * ================================================================== */
+/* A pill row; each chip runs an HA action, with an optional `active_when: {entity,
+ * state}` blue tint. */
 import { LitElement, html, css, type TemplateResult } from "lit";
+import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
-import { customElement, property, state } from "lit/decorators.js";
+import { property, state } from "lit/decorators.js";
 
 import { runAction, type ActionConfig } from "@shared/actions";
 import { twSheet } from "@shared/tw";
@@ -38,7 +37,7 @@ const EDITOR_SCHEMA = [
 ];
 
 /** A single chip in a `fibbers-chips` row. */
-export interface ChipConfig {
+interface ChipConfig {
   name?: string;
   icon?: string;
   entity?: string;
@@ -47,8 +46,7 @@ export interface ChipConfig {
   active_when?: { entity?: string; state?: string };
 }
 
-/** YAML/editor config accepted by `fibbers-chips`. */
-export interface ChipsConfig extends LovelaceCardConfig {
+interface ChipsConfig extends LovelaceCardConfig {
   chips: ChipConfig[];
 }
 
@@ -56,7 +54,7 @@ export interface ChipsConfig extends LovelaceCardConfig {
  * fibbers-chips — a pill row; each chip runs an HA action, with an optional
  * `active_when: {entity, state}` blue tint.
  */
-@customElement("fibbers-chips")
+@registerCard("fibbers-chips", "Fibbers Chips", "A row of action pills.")
 export class FibbersChips extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;
 
@@ -108,7 +106,6 @@ export class FibbersChips extends LitElement implements LovelaceCard {
     );
   }
 
-  /** Render the chip row; each chip tints when its `active_when` matches. */
   render(): TemplateResult {
     const cfg = this.config;
     if (!cfg) return html``;

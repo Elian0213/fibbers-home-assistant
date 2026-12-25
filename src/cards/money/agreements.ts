@@ -1,15 +1,12 @@
-/* ================================================================== *
- * fibbers-agreements — the money agreements, one row each with a status icon
- * and a badge:
+/* The money agreements, one row each with a status icon and a badge:
  *   cap       a category's budget is the cap
  *   counter   a counter against a maximum, e.g. once a month
  *   waitlist  purchases wait a number of hours first (chips with time left)
  *   rule      a category that should stay at € 0
- *   task      a one-off job with a "Gedaan" button
- * ================================================================== */
+ *   task      a one-off job with a "Gedaan" button */
 import { html, nothing, type TemplateResult } from "lit";
-import { customElement } from "lit/decorators.js";
 
+import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { t } from "@shared/i18n";
 import { cx } from "@shared/variants";
@@ -19,7 +16,7 @@ import { fmtEuro, type FinanceConfig, type FinanceModel } from "./model";
 import { MoneyCard, catName, heading } from "./money-card";
 import { budgetStatus, schedule } from "./period";
 
-export interface AgreementRow {
+interface AgreementRow {
   type: "cap" | "counter" | "waitlist" | "rule" | "task";
   name: string;
   category?: string;
@@ -28,7 +25,7 @@ export interface AgreementRow {
   hours?: number;
 }
 
-export interface AgreementsConfig extends FinanceConfig {
+interface AgreementsConfig extends FinanceConfig {
   rows: AgreementRow[];
 }
 
@@ -106,8 +103,11 @@ function waitItems(st: HassEntity | undefined): WaitItem[] {
     : [];
 }
 
-/** The money agreements, one row each with a status icon and badge. */
-@customElement("fibbers-agreements")
+@registerCard(
+  "fibbers-agreements",
+  "Fibbers Agreements",
+  "Money agreements with their status: caps, counters, a 48-hour waiting list, rules and tasks.",
+)
 export class FibbersAgreements extends MoneyCard<AgreementsConfig> {
   static getStubConfig(): AgreementsConfig {
     return {

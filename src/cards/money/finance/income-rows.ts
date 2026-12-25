@@ -1,7 +1,5 @@
-/* ================================================================== *
- * income-rows — the salaries and allowances still to come, one row each,
- * for the card and the window that list them.
- * ================================================================== */
+/* The salaries and allowances still to come, one row each, for the card and the window
+ * that list them. */
 import { html, nothing, type TemplateResult } from "lit";
 
 import { t } from "@shared/i18n";

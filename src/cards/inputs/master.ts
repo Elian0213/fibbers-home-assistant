@@ -1,12 +1,11 @@
-/* ================================================================== *
- * fibbers-master — full-width master switch that turns off a whole scope at once
- * (lamps + media + switches). The subline lists the live blast radius, `hold`
- * guards the heavy instance with a progressive gesture, and every press snapshots
- * to a scene first so it can be undone for `undo` seconds.
- * ================================================================== */
+/* Full-width master switch that turns off a whole scope at once (lamps + media +
+ * switches). The subline lists the live blast radius, `hold` guards the heavy instance
+ * with a progressive gesture, and every press snapshots to a scene first so it can be
+ * undone for `undo` seconds. */
 import { LitElement, html, css, nothing, type TemplateResult } from "lit";
-import { customElement, property, state } from "lit/decorators.js";
+import { property, state } from "lit/decorators.js";
 
+import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { t, langOf } from "@shared/i18n";
 import { twSheet } from "@shared/tw";
@@ -23,7 +22,7 @@ import type {
 import "@shared/icon";
 
 /** The four target lists a master switch resolves. */
-export interface MasterTargets {
+interface MasterTargets {
   /** `light.*` — off via light.turn_off. */
   lights?: string[];
   /** media_player entities that support turn_off. */
@@ -34,8 +33,7 @@ export interface MasterTargets {
   switches?: string[];
 }
 
-/** YAML/editor config accepted by `fibbers-master`. */
-export interface MasterConfig extends LovelaceCardConfig {
+interface MasterConfig extends LovelaceCardConfig {
   name?: string;
   /** `auto` builds a live inventory; a string pins it; `false` hides it. */
   subtitle?: "auto" | string | false;
@@ -140,7 +138,11 @@ const slug = (name: string): string =>
  * switches). Live blast-radius subline, optional hold-to-confirm, and a scene
  * snapshot so each press can be undone for a few seconds.
  */
-@customElement("fibbers-master")
+@registerCard(
+  "fibbers-master",
+  "Fibbers Master",
+  "Full-width master switch — lights, media and the lot, with hold-to-confirm and undo.",
+)
 export class FibbersMaster extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;
 
@@ -510,7 +512,6 @@ export class FibbersMaster extends LitElement implements LovelaceCard {
     return this._autoSubtitle();
   }
 
-  /** The row — icon tile, name + live subline, and the physical switch. */
   render(): TemplateResult {
     const cfg = this.config;
     if (!cfg) return html``;

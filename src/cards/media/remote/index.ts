@@ -1,21 +1,8 @@
-/* ================================================================== *
- * fibbers-remote — a real TV/speaker remote over `remote.send_command`, with the
- * correct command names per platform (derived from the entity's integration:
- * apple_tv → pyatv lowercase, philips_js → Cursor…/Standby, Android TV → DPAD_…);
- * `device:` overrides the guess, `commands:` overrides per key. Point `media_player:`
- * at the player for now-playing, source chips and a volume slider.
- *
- * Flat, Fibbers-native design: card2 surfaces, 1px lines, 14px radii, accent green
- * only where something is live. The d-pad is one SVG donut with four true annular
- * sectors (no clip-path corner-clipping); below it the controls sit in separate,
- * well-spaced groups — navigation (back/home/menu), media transport (prev/play/next),
- * then volume — so nav never reads as "part of" transport. Volume is a real slider
- * when the player reports a level, else a slider-shaped scrub strip (drag to change).
- * An optional per-device `controls:` list surfaces extra entities the remote can't
- * infer — a picture-style select → chips, a light/number → slider, a switch → toggle.
- * One card holds several `devices:` behind a segmented tablist; a legacy top-level
- * `entity:`/`media_player:` normalises to a single-device, switcher-less card.
- * ================================================================== */
+/* A TV remote over `remote.send_command`. The command names follow the entity's
+ * integration; `device:` overrides that guess and `commands:` a single key. The d-pad is
+ * one SVG donut with four real annular sectors, as a clip-path cuts off the corners.
+ * Without a volume level the slider is a scrub strip. An old top-level
+ * `entity:`/`media_player:` becomes a card with one device. */
 import { entityPosition } from "@shared/time";
 import {
   LitElement,
@@ -25,8 +12,9 @@ import {
   type TemplateResult,
   type PropertyValues,
 } from "lit";
+import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
-import { customElement, property, state } from "lit/decorators.js";
+import { property, state } from "lit/decorators.js";
 import { ref } from "lit/directives/ref.js";
 
 import { twSheet } from "@shared/tw";
@@ -131,7 +119,11 @@ const EDITOR_SCHEMA = [
  * command names derived from the entity's integration; holds several `devices:` and
  * switches between them with a segmented tablist.
  */
-@customElement("fibbers-remote")
+@registerCard(
+  "fibbers-remote",
+  "Fibbers Remote",
+  "Universal remote — D-pad and buttons.",
+)
 export class FibbersRemote
   extends LitElement
   implements LovelaceCard, RemoteHost, SlideHost
@@ -387,7 +379,6 @@ export class FibbersRemote
     });
   }
 
-  /** Tear down the repeat timer, flash timer, pending volume write and listeners. */
   disconnectedCallback(): void {
     super.disconnectedCallback();
     this.release(); // a held button must not keep firing after unmount
@@ -506,7 +497,6 @@ export class FibbersRemote
     return this._devices;
   }
 
-  /** The selected device index. */
   get sel(): number {
     return this._sel;
   }
@@ -536,7 +526,6 @@ export class FibbersRemote
     return this._railSwipe;
   }
 
-  /** Toggle the source-chip overflow drawer. */
   toggleSrc(): void {
     this._srcOpen = !this._srcOpen;
   }
@@ -613,7 +602,6 @@ export class FibbersRemote
     return cmdFor(this.dev(), this._device(), key);
   }
 
-  /** The current device's media_player entity, or null. */
   mp(): HassEntity | null {
     const id = this.dev().media_player;
     return id && this.hass ? this.hass.states[id] : null;
@@ -650,7 +638,6 @@ export class FibbersRemote
     return volumeDelegated(this.dev());
   }
 
-  /** True when the current device's primary entity is unavailable. */
   unavail(): boolean {
     return deviceUnavail(this.hass, this.dev());
   }

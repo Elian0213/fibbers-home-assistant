@@ -1,8 +1,6 @@
-/* ================================================================== *
- * flows — how a payment, or a move between two accounts, reads in the money
- * list and in the window with all payments of a pay period: its title, the
- * line under it, its label, and its amount with a sign and a colour.
- * ================================================================== */
+/* How a payment, or a move between two accounts, reads in the money list and in the
+ * window with all payments of a pay period: its title, the line under it, its label, and
+ * its amount with a sign and a colour. */
 import { t } from "@shared/i18n";
 
 import type { FlowItem } from "../bank-api";

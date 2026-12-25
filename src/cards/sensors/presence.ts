@@ -1,10 +1,9 @@
-/* ================================================================== *
- * fibbers-presence — "who's home" summary over person tiles (home/away, green
- * when home). `people` lists them, or it auto-collects every `person.*`.
- * ================================================================== */
+/* "Who's home" summary over person tiles (home/away, green when home). `people` lists
+ * them, or it auto-collects every `person.*`. */
 import { LitElement, html, css, type TemplateResult } from "lit";
-import { customElement, property, state } from "lit/decorators.js";
+import { property, state } from "lit/decorators.js";
 
+import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { t } from "@shared/i18n";
 import { cardShell } from "@shared/shells";
@@ -21,8 +20,7 @@ import type {
 } from "@/types/home-assistant";
 import "@shared/icon";
 
-/** YAML/editor config accepted by `fibbers-presence`. */
-export interface PresenceConfig extends LovelaceCardConfig {
+interface PresenceConfig extends LovelaceCardConfig {
   people?: string[];
   title?: boolean;
 }
@@ -39,7 +37,11 @@ const EDITOR_SCHEMA = [
  * fibbers-presence — "who's home" summary over person tiles (home/away, green
  * when home). `people` lists them, or it auto-collects every `person.*`.
  */
-@customElement("fibbers-presence")
+@registerCard(
+  "fibbers-presence",
+  "Fibbers Presence",
+  "Who's home — person tiles with a summary.",
+)
 export class FibbersPresence extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;
 
@@ -56,7 +58,6 @@ export class FibbersPresence extends LitElement implements LovelaceCard {
     `,
   ];
 
-  /** Seed config for the card picker — no config needed, it auto-collects people. */
   static getStubConfig(): PresenceConfig {
     return { type: "custom:fibbers-presence" };
   }
@@ -157,7 +158,6 @@ export class FibbersPresence extends LitElement implements LovelaceCard {
     </button>`;
   }
 
-  /** Render the home-count header and a wrapped row of tappable person tiles. */
   render(): TemplateResult {
     const people = this._people();
     const hl = this.hass;

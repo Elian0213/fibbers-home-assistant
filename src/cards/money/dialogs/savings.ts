@@ -1,16 +1,12 @@
-/* ================================================================== *
- * fibbers-finance-savings — how the balance is known when the bank isn't
- * read for it, then the longer view of the savings: where they end
- * on the goal date as we spend now, on usual days and by the plan, and what
- * was really saved per payday. Then the money that went in and out, newest
- * first, a section per month with that month's totals. The moves
- * come from every account's payments (`transactions`); which account is the
- * goal's only an admin may ask (`bank_accounts`), so anyone else sees the
- * totals per month of the savings sensor.
- * ================================================================== */
+/* How the balance is known when the bank isn't read for it, then the longer view of the
+ * savings: where they end on the goal date as we spend now, on usual days and by the
+ * plan, and what was really saved per payday. Then the money that went in and out,
+ * newest first, a section per month with that month's totals. The moves come from every
+ * account's payments (`transactions`); which account is the goal's only an admin may ask
+ * (`bank_accounts`), so anyone else sees the totals per month of the savings sensor. */
 import { html, type TemplateResult } from "lit";
-import { customElement } from "lit/decorators.js";
 
+import { registerElement } from "@core/register";
 import { t } from "@shared/i18n";
 
 import type { BankRequest, WhatIf } from "../bank-api";
@@ -52,13 +48,12 @@ const keptTone = (kept: number): string =>
   TONE[kept < 0 ? "over" : "savings"].text;
 
 /** `start` and `end`: only what was moved from the one day to the other. */
-export interface SavingsDialogConfig extends DialogBodyConfig {
+interface SavingsDialogConfig extends DialogBodyConfig {
   start?: string;
   end?: string;
 }
 
-/** Money into and out of savings, month by month. */
-@customElement("fibbers-finance-savings")
+@registerElement("fibbers-finance-savings")
 export class FibbersFinanceSavings extends DialogBody<SavingsDialogConfig> {
   protected readonly defaultEntity = "sensor.household_savings";
 

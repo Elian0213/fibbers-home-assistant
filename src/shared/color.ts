@@ -1,7 +1,5 @@
-/* ================================================================== *
- * colour — the tiny conversions the light cards share, kept pure so a
- * mixed room can commit one drag across colour and white-only lamps.
- * ================================================================== */
+/* The tiny conversions the light cards share, kept pure so a mixed room can commit one
+ * drag across colour and white-only lamps. */
 
 /**
  * hue°/sat% (full value) → [r,g,b] 0-255.

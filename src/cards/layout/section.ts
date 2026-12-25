@@ -1,9 +1,8 @@
-/* ================================================================== *
- * fibbers-section — the uppercase mono section label.
- * ================================================================== */
+// The uppercase mono section label.
 import { LitElement, html, css, type TemplateResult } from "lit";
-import { customElement, state } from "lit/decorators.js";
+import { state } from "lit/decorators.js";
 
+import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { reflectTheme } from "@shared/theme-host";
 import { twSheet } from "@shared/tw";
@@ -14,15 +13,17 @@ import type {
   LovelaceCardEditor,
 } from "@/types/home-assistant";
 
-/** YAML/editor config accepted by `fibbers-section`. */
-export interface SectionConfig extends LovelaceCardConfig {
+interface SectionConfig extends LovelaceCardConfig {
   label: string;
 }
 
 const EDITOR_SCHEMA = [{ name: "label", selector: { text: {} } }];
 
-/** fibbers-section — uppercase mono divider label between stacks of cards. */
-@customElement("fibbers-section")
+@registerCard(
+  "fibbers-section",
+  "Fibbers Section",
+  "Uppercase mono section label.",
+)
 export class FibbersSection extends LitElement implements LovelaceCard {
   @state() private config!: SectionConfig;
 
@@ -43,7 +44,6 @@ export class FibbersSection extends LitElement implements LovelaceCard {
     return formEditor(EDITOR_SCHEMA);
   }
 
-  /** Require a `label` and store the config. */
   setConfig(config: SectionConfig): void {
     if (!config || !config.label) {
       throw new Error("fibbers-section: `label` is required");

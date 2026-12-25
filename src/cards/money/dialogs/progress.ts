@@ -1,12 +1,9 @@
-/* ================================================================== *
- * fibbers-finance-progress — the window behind "over plan" and "under
- * plan": what the full days since payday could cost and what they did,
- * what that does to the budget of a day, and the last days with their
- * amounts. A day opens its payments.
- * ================================================================== */
+/* The window behind "over plan" and "under plan": what the full days since payday could
+ * cost and what they did, what that does to the budget of a day, and the last days with
+ * their amounts. A day opens its payments. */
 import { html, type TemplateResult } from "lit";
-import { customElement } from "lit/decorators.js";
 
+import { registerElement } from "@core/register";
 import { t } from "@shared/i18n";
 
 import { readDayBudget } from "../finance/day-budget";
@@ -20,12 +17,10 @@ import {
 } from "../finance/insights";
 import { row, rowSection, sumRow } from "../finance/parts";
 
-/** The plan since payday, and what was spent. */
-@customElement("fibbers-finance-progress")
+@registerElement("fibbers-finance-progress")
 export class FibbersFinanceProgress extends DialogBody {
   protected readonly defaultEntity = "sensor.household_day_budget";
 
-  /** The sum, then the days. */
   protected content(): TemplateResult {
     return this.withSensor((st) => {
       const hl = this.hass;

@@ -1,10 +1,7 @@
-/* ================================================================== *
- * fibbers-weather-sheet — the body of the weather detail sheet (opened by
- * fibbers-weather via openModal, in the shared sheet chrome). Shows the current
- * conditions with feels-like / humidity / wind / pressure / sun times, an hourly
- * strip, and a multi-day list. Not a picker card — defined here and imported for
- * its side effect from fibbers-weather.
- * ================================================================== */
+/* The body of the weather detail sheet (opened by fibbers-weather via openModal, in the
+ * shared sheet chrome). Shows the current conditions with feels-like / humidity / wind /
+ * pressure / sun times, an hourly strip, and a multi-day list. Not a picker card —
+ * defined here and imported for its side effect from fibbers-weather. */
 import {
   LitElement,
   html,
@@ -12,9 +9,10 @@ import {
   type TemplateResult,
   type PropertyValues,
 } from "lit";
-import { customElement, property, state } from "lit/decorators.js";
+import { property, state } from "lit/decorators.js";
 import { ref } from "lit/directives/ref.js";
 
+import { registerElement } from "@core/register";
 import { t, langOf } from "@shared/i18n";
 import { unavailNotice } from "@shared/shells";
 import { twSheet } from "@shared/tw";
@@ -42,7 +40,7 @@ import {
  * fibbers-weather-sheet — the weather detail sheet body (current metrics + hourly
  * strip + multi-day list). Rendered inside the shared sheet by openModal.
  */
-@customElement("fibbers-weather-sheet")
+@registerElement("fibbers-weather-sheet")
 export class FibbersWeatherSheet extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;
 
@@ -232,7 +230,6 @@ export class FibbersWeatherSheet extends LitElement implements LovelaceCard {
     </div>`;
   }
 
-  /** The full detail view: current + metrics + hourly strip + multi-day list. */
   render(): TemplateResult {
     const cfg = this.config;
     if (!cfg) return html``;

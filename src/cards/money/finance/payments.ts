@@ -1,10 +1,7 @@
-/* ================================================================== *
- * payments — reading and sifting payments (the bridge's transaction
- * items) for the payments dialog and fibbers-transactions: the kind
- * filters, the search in what is loaded and at the bridge, several
- * accounts as one list and the items a balance sensor carries in
- * `recent_transactions`.
- * ================================================================== */
+/* Reading and sifting payments (the bridge's transaction items) for the payments dialog
+ * and fibbers-transactions: the kind filters, the search in what is loaded and at the
+ * bridge, several accounts as one list and the items a balance sensor carries in
+ * `recent_transactions`. */
 import type { ReactiveController, ReactiveControllerHost } from "lit";
 
 import { t } from "@shared/i18n";
@@ -16,12 +13,6 @@ import type { DialogSpec } from "./dialog";
 import { day, signedEuros } from "./format";
 import { TYPING_MS } from "./preview";
 import { BridgeQuery } from "./store";
-
-/**
- * The bridge's catch-all category: payments no rule has a category for
- * (fibbers-bridge finance/rules.py, FALLBACK_CATEGORY).
- */
-export const CATCH_ALL = "overig";
 
 /** The filter chips: everything, money out, money in, moves between own accounts. */
 export const PAYMENT_FILTERS = ["all", "out", "in", "transfers"] as const;
@@ -40,7 +31,6 @@ const ALL_KINDS: TxKind[] = ["expense", "income", "reimbursement", "transfer"];
 export const byFilter = (txs: TxItem[], f: PaymentFilter): TxItem[] =>
   f === "all" ? txs : txs.filter((tx) => KINDS[f].includes(tx.kind));
 
-/** The payments of one kind. */
 export const byKind = (txs: TxItem[], kind: TxKind): TxItem[] =>
   txs.filter((tx) => tx.kind === kind);
 
@@ -88,7 +78,7 @@ export function byDay<T extends TxItem>(
 // ---- searching ------------------------------------------------------------
 
 /** The most payments the bridge sends for one account in one call. */
-export const PER_ACCOUNT = 500;
+const PER_ACCOUNT = 500;
 
 type Source = "transactions" | "bank_transactions";
 

@@ -1,12 +1,10 @@
-/* ================================================================== *
- * icons — the line icons of the finance cards and windows, each a path on
- * a 24 px grid. The text or label beside an icon says what it means.
- * ================================================================== */
+/* The line icons of the finance cards and windows, each a path on a 24 px grid. The text
+ * or label beside an icon says what it means. */
 import { html, svg, type TemplateResult } from "lit";
 
 import { cx } from "@shared/variants";
 
-export const ICON = {
+const ICON = {
   open: "M9 6l6 6-6 6",
   forward: "M5 6l6 6-6 6M12 6l6 6-6 6",
   back: "M15 6l-6 6 6 6",

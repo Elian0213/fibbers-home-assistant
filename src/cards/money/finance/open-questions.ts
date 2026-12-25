@@ -1,8 +1,5 @@
-/* ================================================================== *
- * open-questions — which questions the Quick questions card has to ask next
- * to the money list. The list asks for the category of a shop, but only has
- * the payments of this pay period.
- * ================================================================== */
+/* Which questions the Quick questions card has to ask next to the money list. The list
+ * asks for the category of a shop, but only has the payments of this pay period. */
 import type { FlowItem, Question } from "../bank-api";
 
 /** Without the shops that a payment in `rows`, those of this pay period, asks about. */

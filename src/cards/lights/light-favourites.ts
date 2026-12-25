@@ -1,13 +1,10 @@
-/* ================================================================== *
- * light-favourites — the saved lamp colours shared by every light-detail card.
+/* The saved lamp colours shared by every light-detail card.
  *
- * A favourite is a white ({ k }) or a colour ({ h, s }). The list lives in an
- * input_text when one is configured (or the conventional
- * `input_text.fibbers_light_favourites` exists), so every device sees the same
- * list; otherwise in this browser's localStorage. The stored form is compact JSON
- * — `[[2700],[30,90]]`, one number for kelvin, two for hue/sat — so a 255-char
- * input_text holds the whole capped list.
- * ================================================================== */
+ * A favourite is a white ({ k }) or a colour ({ h, s }). The list lives in an input_text
+ * when one is configured (or the conventional `input_text.fibbers_light_favourites`
+ * exists), so every device sees the same list; otherwise in this browser's localStorage.
+ * The stored form is compact JSON — `[[2700],[30,90]]`, one number for kelvin, two for
+ * hue/sat — so a 255-char input_text holds the whole capped list. */
 import { GROUP_K, sameColour } from "./light-detail-math";
 
 export type Favourite = { k: number } | { h: number; s: number };
@@ -52,7 +49,6 @@ export function parseFavourites(raw: unknown): Favourite[] | null {
   return list.length ? list.slice(0, MAX_FAVOURITES) : null;
 }
 
-/** The compact stored form. */
 export const serializeFavourites = (list: Favourite[]): string =>
   JSON.stringify(list.map((f) => ("k" in f ? [f.k] : [f.h, f.s])));
 
@@ -69,7 +65,6 @@ export function addFavourite(list: Favourite[], f: Favourite): Favourite[] {
   return [...list, f].slice(-MAX_FAVOURITES);
 }
 
-/** Drop the favourite at `index`. */
 export const removeFavourite = (
   list: Favourite[],
   index: number,

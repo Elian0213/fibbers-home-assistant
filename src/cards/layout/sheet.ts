@@ -1,11 +1,10 @@
-/* ================================================================== *
- * fibbers-sheet — invisible card (invisible-card.ts); registers {id, title,
- * cards[]} with the sheet layer (core/body-sheet.ts), which opens on hash `#<id>`.
- * ================================================================== */
+/* Invisible card (invisible-card.ts); registers {id, title, cards[]} with the sheet
+ * layer (core/body-sheet.ts), which opens on hash `#<id>`. */
 import { html, type TemplateResult } from "lit";
+import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import type { ChildCards } from "@shared/child-cards";
-import { customElement, state } from "lit/decorators.js";
+import { state } from "lit/decorators.js";
 
 import {
   registerSheet,
@@ -32,8 +31,7 @@ const EDITOR_SCHEMA = [
   { name: "cards", selector: { object: {} } },
 ];
 
-/** YAML/editor config accepted by `fibbers-sheet`. */
-export interface SheetCardConfig extends LovelaceCardConfig {
+interface SheetCardConfig extends LovelaceCardConfig {
   id: string;
   title?: string;
   subtitle?: string;
@@ -45,7 +43,11 @@ export interface SheetCardConfig extends LovelaceCardConfig {
  * fibbers-sheet — invisible card that registers {id, title, cards[]} with the
  * sheet layer (core/body-sheet.ts), which opens on hash `#<id>`.
  */
-@customElement("fibbers-sheet")
+@registerCard(
+  "fibbers-sheet",
+  "Fibbers Sheet",
+  "Hash-routed modal bottom sheet.",
+)
 export class FibbersSheet extends InvisibleCard implements LovelaceCard {
   // Reactive config — kept as `_config` because the sheet singleton reads it by
   // that name off the card instance it's handed.
@@ -61,7 +63,6 @@ export class FibbersSheet extends InvisibleCard implements LovelaceCard {
     return formEditor(EDITOR_SCHEMA);
   }
 
-  /** Minimal room-sheet starter config for the card picker. */
   static getStubConfig(): SheetCardConfig {
     return {
       type: "custom:fibbers-sheet",
@@ -108,14 +109,12 @@ export class FibbersSheet extends InvisibleCard implements LovelaceCard {
       registerSheet(this._config.id, this as unknown as SheetCard);
   }
 
-  /** Unregister from the sheet layer. */
   disconnectedCallback(): void {
     super.disconnectedCallback();
     if (!this.preview && this._config)
       unregisterSheet(this._config.id, this as unknown as SheetCard);
   }
 
-  /** A summary tile of the sheet it defines. */
   protected previewMock(): TemplateResult {
     const c = this._config || ({} as SheetCardConfig);
     return mockFrame(

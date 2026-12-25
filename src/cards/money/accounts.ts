@@ -1,17 +1,15 @@
-/* ================================================================== *
- * fibbers-accounts — what is on each account: a figure per bank account,
- * from the bridge's balance sensors, that opens the account's payments.
- * Then the savings, from the household savings sensor, that open the money
- * that went in and out.
+/* What is on each account: a figure per bank account, from the bridge's balance sensors,
+ * that opens the account's payments. Then the savings, from the household savings
+ * sensor, that open the money that went in and out.
  *
  *   type: custom:fibbers-accounts
  *   variant: compact       # small tiles in one row, or two per row
  *   accounts:              # optional; else every balance sensor
- *     - { name: Joint, entity: sensor.examplebank_joint_balance }
- * ================================================================== */
+ *     - { name: Joint, entity: sensor.examplebank_joint_balance } */
 import { html, type TemplateResult } from "lit";
-import { customElement, state } from "lit/decorators.js";
+import { state } from "lit/decorators.js";
 
+import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { t } from "@shared/i18n";
 import { cx, pressable } from "@shared/variants";
@@ -31,7 +29,7 @@ import { icon } from "./finance/icons";
 import { textWidth } from "./finance/measure";
 import { cardTitle, TONE } from "./finance/parts";
 
-export interface AccountsConfig extends FinanceCardConfig {
+interface AccountsConfig extends FinanceCardConfig {
   accounts?: AccountRef[];
   /** `compact`: small tiles beside each other, also on a phone. */
   variant?: "full" | "compact";
@@ -75,8 +73,11 @@ interface Balance {
   onTap?: () => void;
 }
 
-/** A figure per account and the savings. */
-@customElement("fibbers-accounts")
+@registerCard(
+  "fibbers-accounts",
+  "Fibbers Accounts",
+  "The balance of each bank account, and the savings. Tap one for its payments. Needs Fibbers Bridge.",
+)
 export class FibbersAccounts extends FinanceCard<AccountsConfig> {
   protected readonly grid = { rows: 3 };
 
@@ -203,14 +204,12 @@ export class FibbersAccounts extends FinanceCard<AccountsConfig> {
     return this.config.savings === false ? "" : this.config.savings || SAVINGS;
   }
 
-  /** The balance sensors and the savings sensor. */
   protected watched(): string[] {
     return [...this._accounts().map((a) => a.entity), this._savings()].filter(
       Boolean,
     );
   }
 
-  /** The figures, divided by lines. */
   protected content(): TemplateResult {
     const accounts = this._accounts();
     return this.withAccounts(accounts, () => {

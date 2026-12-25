@@ -1,8 +1,5 @@
-/* ================================================================== *
- * parts — the markup every finance card and window repeats: headings,
- * buttons, rows, the one-meaning colours and the loading, empty and error
- * states.
- * ================================================================== */
+/* The markup every finance card and window repeats: headings, buttons, rows, the
+ * one-meaning colours and the loading, empty and error states. */
 import { html, nothing, type TemplateResult } from "lit";
 
 import { t } from "@shared/i18n";
@@ -519,7 +516,7 @@ export const paymentWhat = (hl: unknown, tx: TxItem): string =>
  * One payment: its name, what it was and the account, the amount in cents.
  * `onTap` makes the row a button that opens something.
  */
-export const paymentRow = (
+const paymentRow = (
   hl: unknown,
   tx: TxItem,
   { onTap }: Pick<RowOptions, "onTap"> = {},
