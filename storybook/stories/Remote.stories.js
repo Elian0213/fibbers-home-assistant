@@ -1,6 +1,8 @@
+import { expect } from "storybook/test";
+
 import { story } from "../src/story.js";
 import { makeHass } from "../src/hass.js";
-import { fits } from "../src/shows.js";
+import { deepAll, deepText, fits } from "../src/shows.js";
 import {
   APPLE_TV,
   REMOTE,
@@ -79,6 +81,62 @@ export const Speaker = story(one(SPEAKER), {
   hass: tvHass(),
   width: 374,
   play: fits("Speaker is on", "Playing", "Radio One", "Volume 25%"),
+});
+
+const LONG_TITLE =
+  "The lighthouse keeper who counted every wave between the harbour and the far islands, part twelve of twenty-four";
+const longTitle = (id, state, attributes) => ({
+  [id]: {
+    state,
+    attributes: { ...attributes, media_title: LONG_TITLE },
+  },
+});
+// Two lines at most, and the name of the button has what it shows.
+const twoLines = (selector) => async (ctx) => {
+  await fits("The lighthouse keeper")(ctx);
+  const [title] = deepAll(ctx.canvasElement, selector);
+  const lines =
+    title.getBoundingClientRect().height /
+    parseFloat(getComputedStyle(title).lineHeight);
+  await expect(Math.round(lines)).toBe(2);
+  deepAll(ctx.canvasElement, "button.st").forEach((b) => {
+    const name = b.getAttribute("aria-label");
+    deepAll(b, ".st-txt > *:not([aria-hidden])").forEach((part) =>
+      expect(name).toContain(deepText(part).replace(/\s+/g, " ").trim()),
+    );
+  });
+};
+
+/** A very long title under the name: two lines, then an ellipsis. */
+export const LongTitle = story(one(TELEVISION), {
+  hass: tvHass(
+    longTitle("media_player.television", "paused", {
+      friendly_name: "Television",
+      media_series_title: "The lighthouse keeper",
+      media_season: 2,
+      media_episode: 12,
+      media_duration: 3000,
+      media_position: 600,
+      volume_level: 0.47,
+      supported_features: 4 + 8 + 128 + 256,
+    }),
+  ),
+  width: 304,
+  play: twoLines(".st-title"),
+});
+
+/** The same under the cover of a speaker. */
+export const LongTitleSpeaker = story(one(SPEAKER), {
+  hass: tvHass(
+    longTitle("media_player.living_room", "playing", {
+      friendly_name: "Living room",
+      media_artist: "Live radio",
+      volume_level: 0.25,
+      supported_features: 4,
+    }),
+  ),
+  width: 304,
+  play: twoLines(".htitle"),
 });
 
 /** Off: the power button is no longer red, and the volume says "Off". */

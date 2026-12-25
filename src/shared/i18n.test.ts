@@ -67,8 +67,8 @@ describe("t — catalog resolution", () => {
 
 describe("t — interpolation", () => {
   test("replaces {vars}", () => {
-    expect(t("en", "greeting.lights_on", { on: 3, total: 7 })).toBe(
-      "3 of 7 lights on",
+    expect(t("en", "room.lamps_on", { on: 3, total: 7 })).toBe(
+      "3 of 7 lamps on",
     );
     expect(t("nl", "room.state_count", { on: 2, total: 5 })).toBe(
       "2 van 5 aan",
@@ -76,9 +76,7 @@ describe("t — interpolation", () => {
   });
 
   test("a missing var stays verbatim in the string", () => {
-    expect(t("en", "greeting.lights_on", { on: 3 })).toBe(
-      "3 of {total} lights on",
-    );
+    expect(t("en", "room.lamps_on", { on: 3 })).toBe("3 of {total} lamps on");
   });
 
   test("no vars at all leaves placeholders untouched", () => {

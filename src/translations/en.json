@@ -19,7 +19,6 @@
     "off": "Off",
     "offline": "Offline",
     "state_count": "{on} of {total} on",
-    "offline_since": "Offline · since {time}",
     "power_on": "{name}: all on",
     "power_off": "{name}: all off",
     "brightness": "Average brightness",
@@ -76,10 +75,7 @@
   "light_group": {
     "default_name": "Lights",
     "off": "Off",
-    "offline": "Offline",
-    "state_count": "{on} of {total} on · {pct}%",
-    "offline_count": "{off} offline",
-    "toggle": "All lights on/off"
+    "offline": "Offline"
   },
   "alarm": {
     "title": "Alarm",
@@ -115,9 +111,6 @@
     "afternoon": "Good afternoon",
     "evening": "Good evening",
     "night": "Good night",
-    "lights_on": "{on} of {total} lights on",
-    "offline_count": "{n} offline",
-    "someone_home": "{names} home",
     "nobody_home": "Nobody home",
     "at_home": "{names} are home",
     "at_home_one": "{names} is home"

@@ -56,6 +56,19 @@ export function renderStatus(
   if (strip && np.active) title = np.title;
   else if (strip && on) title = t(hl, "remote.nothing_playing");
   const sub = strip ? episodeLine(mp.attributes) || np.subtitle : "";
+  const times = [
+    word,
+    sub,
+    pos ? `${fmtTime(pos.pos)} / ${fmtTime(pos.dur)}` : "",
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  // Everything the button shows, in that order, then what a tap does.
+  const said = (
+    offline ? [first, t(hl, "common.offline")] : [first, title, times]
+  )
+    .filter(Boolean)
+    .join(", ");
   const inner = html`<span
       class="st-sq ${art ? "img" : ""}"
       style=${art ? `background-image:url("${art}")` : nothing}
@@ -74,18 +87,14 @@ export function renderStatus(
       ${
         offline
           ? html`<span class="st-sub offline">${t(hl, "common.offline")}</span>`
-          : html`${title ? html`<span class="st-sub">${title}</span>` : nothing}
+          : html`${
+              title
+                ? html`<span class="st-sub st-title">${title}</span>`
+                : nothing
+            }
             ${
-              word || sub || pos
-                ? html`<span class="st-sub st-time"
-                    >${[
-                      word,
-                      sub,
-                      pos ? `${fmtTime(pos.pos)} / ${fmtTime(pos.dur)}` : "",
-                    ]
-                      .filter(Boolean)
-                      .join(" · ")}</span
-                  >`
+              times
+                ? html`<span class="st-sub st-time">${times}</span>`
                 : nothing
             }
             ${
@@ -103,7 +112,7 @@ export function renderStatus(
         ? html`<button
             type="button"
             class="st"
-            aria-label=${`${first}${title ? `, ${title}` : ""} — ${t(hl, "common.more_info")}`}
+            aria-label=${`${said} — ${t(hl, "common.more_info")}`}
             @click=${() => host.openMoreInfo(mp.entity_id)}
           >
             ${inner}

@@ -47,6 +47,7 @@ import {
   daysOf,
   dayState,
   scaleOf,
+  shownFirst,
   swipeStep,
   weekRange,
   weekTitle,
@@ -484,7 +485,11 @@ export class FibbersWeek extends FinanceCard {
         "flex w-full flex-col gap-2 border-0 bg-transparent p-0 text-ink",
         pressable({ hover: "bright" }),
       )}"
-      aria-label=${c.label}
+      aria-label=${shownFirst(
+        c.label,
+        this._rowName(c.date),
+        columnEuros(hl, c.amount),
+      )}
       @click=${c.open}
     >
       <span
@@ -595,6 +600,8 @@ export class FibbersWeek extends FinanceCard {
       cut: boolean;
       amount: number;
       tone?: string;
+      /** The pills in words, where the label doesn't have them. */
+      also?: string[];
     },
     sign: unknown,
     pills: unknown,
@@ -602,7 +609,7 @@ export class FibbersWeek extends FinanceCard {
     return html`<button
       type="button"
       class="${cx(ROW, pressable({ hover: "bright" }))}"
-      aria-label=${r.label}
+      aria-label=${shownFirst(r.label, r.name, ...(r.also ?? []))}
       @click=${r.open}
     >
       <span class="${cx("text-[15px] font-semibold", r.today && "text-accent")}"
@@ -743,6 +750,7 @@ export class FibbersWeek extends FinanceCard {
         usualAt: usual ? share(usual, scale, full) : null,
         cut: scale.cut(d.spent),
         amount: d.spent,
+        also: this._categoryWords(d),
       },
       this._sign(state, 20),
       this._categories(d),
@@ -755,6 +763,19 @@ export class FibbersWeek extends FinanceCard {
         >${this._rowName(iso)}</span
       >
     </div>`;
+  }
+
+  // What `_categories` shows, for the name of the row.
+  private _categoryWords({ categories, complete }: PastDayResult): string[] {
+    const hl = this.hass;
+    const more = categories.length - MAX_PILLS;
+    return [
+      ...categories
+        .slice(0, MAX_PILLS)
+        .map((c) => `${categoryName(hl, c.label)} ${euros(hl, c.amount)}`),
+      more > 0 ? `+${more}` : "",
+      complete ? "" : t(hl, "money.week.so_far"),
+    ];
   }
 
   // The largest categories; one line, or the row would grow.

@@ -173,7 +173,7 @@ export function favouritesRow(
         const on = !!current && sameFavourite(current, f);
         return html`<button
           type="button"
-          class="flex h-11 w-11 flex-none items-center justify-center rounded-full ${pressable(
+          class="flex h-[44px] w-[44px] flex-none items-center justify-center rounded-full ${pressable(
             { hover: "none" },
           )}"
           aria-label=${label(f)}
@@ -198,7 +198,7 @@ export function favouritesRow(
       })}
       <button
         type="button"
-        class="flex h-11 w-11 flex-none items-center justify-center rounded-full disabled:opacity-40"
+        class="flex h-[44px] w-[44px] flex-none items-center justify-center rounded-full disabled:opacity-40"
         aria-label=${t(hl, "light_detail.save_favourite")}
         ?disabled=${!current}
         @click=${() => host.saveFavourite()}

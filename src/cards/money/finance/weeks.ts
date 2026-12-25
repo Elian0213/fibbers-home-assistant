@@ -114,6 +114,21 @@ export function dayLabel(hl: unknown, name: string, d: PastDayResult): string {
 }
 
 /**
+ * The name of a day's button: what it shows first ("Sat 1"), then `label`, then
+ * whatever else it shows that `label` doesn't say.
+ */
+export function shownFirst(
+  label: string,
+  first: string,
+  ...also: string[]
+): string {
+  const rest = also.filter((text) => text && !label.includes(text));
+  return [...(label.startsWith(first) ? [] : [first]), label, ...rest].join(
+    ", ",
+  );
+}
+
+/**
  * Which way a touch that ended `dx`, `dy` from its start goes: 1 is back in
  * time, -1 forward, 0 no swipe. Scrolling the page is mostly up or down.
  */

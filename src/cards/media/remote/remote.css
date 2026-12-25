@@ -250,6 +250,15 @@ button.st {
   line-height: var(--text-small--line-height);
   color: var(--color-ink2);
 }
+/* A long title: two lines, then an ellipsis. */
+.st-title,
+.hero .htitle,
+.hero .hsub {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
 .st-sub.offline {
   font-weight: 600;
   color: var(--color-amber);

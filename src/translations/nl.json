@@ -19,7 +19,6 @@
     "off": "Uit",
     "offline": "Offline",
     "state_count": "{on} van {total} aan",
-    "offline_since": "Offline · sinds {time}",
     "power_on": "{name}: alles aan",
     "power_off": "{name}: alles uit",
     "brightness": "Gemiddelde helderheid",
@@ -76,10 +75,7 @@
   "light_group": {
     "default_name": "Lampen",
     "off": "Uit",
-    "offline": "Offline",
-    "state_count": "{on} van {total} aan · {pct}%",
-    "offline_count": "{off} offline",
-    "toggle": "Alle lampen aan/uit"
+    "offline": "Offline"
   },
   "alarm": {
     "title": "Wekker",
@@ -115,9 +111,6 @@
     "afternoon": "Goedemiddag",
     "evening": "Goedenavond",
     "night": "Goedenacht",
-    "lights_on": "{on} van {total} lampen aan",
-    "offline_count": "{n} offline",
-    "someone_home": "{names} thuis",
     "nobody_home": "Niemand thuis",
     "at_home": "{names} zijn thuis",
     "at_home_one": "{names} is thuis"

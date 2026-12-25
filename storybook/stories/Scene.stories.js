@@ -113,3 +113,43 @@ export const Narrow = at(171, moods(4), async (ctx) => {
   await fits("Romantic", "Cozy fire")(ctx);
   expect(inARow(ctx.canvasElement)).toBe(2);
 });
+
+const LONG = [
+  "Reading in the evening",
+  "Breakfast together",
+  "Watching a film",
+  "Dinner with friends",
+  "Cleaning the house",
+  "Good night everyone",
+].map((name, i) => ({ name, scene: `scene.long_${i}` }));
+
+// How many lines each word of the tile's name is on.
+const wordLines = (tile) => {
+  const [name] = deepAll(tile, "span");
+  const text = [...name.childNodes].find(
+    (n) => n.nodeType === Node.TEXT_NODE && n.textContent.trim(),
+  );
+  return [...text.textContent.matchAll(/\S+/g)].map((word) => {
+    const range = document.createRange();
+    range.setStart(text, word.index);
+    range.setEnd(text, word.index + word[0].length);
+    return range.getClientRects().length;
+  });
+};
+
+/** Long names on the narrowest phone: they break between words, on two lines at most. */
+export const LongNames = at(
+  304,
+  { type: "custom:fibbers-scene", scenes: LONG },
+  async (ctx) => {
+    await fits("Reading in the evening", "Breakfast together")(ctx);
+    tiles(ctx.canvasElement).forEach((tile) => {
+      const [name] = deepAll(tile, "span");
+      const line = parseFloat(getComputedStyle(name).lineHeight);
+      expect(name.getBoundingClientRect().height).toBeLessThanOrEqual(
+        2 * line + 1,
+      );
+      expect(wordLines(tile).every((lines) => lines === 1)).toBe(true);
+    });
+  },
+);

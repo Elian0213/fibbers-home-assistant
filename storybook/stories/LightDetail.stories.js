@@ -1,3 +1,6 @@
+import { expect, waitFor } from "storybook/test";
+
+import { deepAll } from "../src/shows.js";
 import { story } from "../src/story.js";
 
 export default {
@@ -21,6 +24,24 @@ export const Colour = story({
   type: "custom:fibbers-light-detail",
   entity: "light.tv_led_strip",
 });
+
+/** On the narrowest phone: every saved colour and white is a button of 44 by 44 px,
+ * and they go to a next row instead of getting smaller. */
+export const FavouritesNarrow = story(
+  { type: "custom:fibbers-light-detail", entity: "light.tv_led_strip" },
+  {
+    width: 304,
+    play: async ({ canvasElement }) => {
+      const dots = () =>
+        deepAll(canvasElement, ".flex-wrap > button").map((b) => {
+          const { width, height } = b.getBoundingClientRect();
+          return Math.min(width, height);
+        });
+      await waitFor(() => expect(dots().length).toBeGreaterThan(3));
+      expect(Math.min(...dots())).toBeGreaterThanOrEqual(44);
+    },
+  },
+);
 
 /** Opened from a room/group: "Hele kamer" drives every lamp; the wheel carries a
  * named marker per lamp (linked lamps share one, "Bank + Gitaar"); the bar under it
@@ -78,7 +99,12 @@ export const RoomLinked = story({
   type: "custom:fibbers-light-detail",
   entity: "light.spot_1",
   groupName: "Keuken",
-  siblings: ["light.spot_1", "light.spot_2", "light.spot_3", "light.kitchen_lsc_led_strip"],
+  siblings: [
+    "light.spot_1",
+    "light.spot_2",
+    "light.spot_3",
+    "light.kitchen_lsc_led_strip",
+  ],
 });
 
 /** More than four lamps: the list scrolls and the two actions stay pinned under it. */

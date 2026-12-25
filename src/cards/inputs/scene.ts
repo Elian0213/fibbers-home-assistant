@@ -181,7 +181,8 @@ export class FibbersScene extends LitElement implements LovelaceCard {
         )}"
         icon=${s.icon || "solar:palette-bold-duotone"}
       ></fib-icon>
-      <span class="max-w-full text-center hyphens-auto [overflow-wrap:anywhere]"
+      <span
+        class="line-clamp-2 max-w-full text-center [overflow-wrap:break-word]"
         >${s.name || s.scene}</span
       >
     </button>`;

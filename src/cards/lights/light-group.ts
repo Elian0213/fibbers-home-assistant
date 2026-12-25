@@ -45,7 +45,6 @@ const EDITOR_SCHEMA = [
 interface GroupState {
   on: number;
   total: number;
-  off: number;
   pct: number;
   /** Brightness of each lit member that reports one. */
   levels: number[];
@@ -190,7 +189,6 @@ export class FibbersLightGroup extends LitElement implements LovelaceCard {
       return {
         on: 0,
         total: 0,
-        off: 0,
         pct: 0,
         levels: [],
         mixed: false,
@@ -198,14 +196,10 @@ export class FibbersLightGroup extends LitElement implements LovelaceCard {
       };
     let on = 0;
     let avail = 0;
-    let off = 0;
     const levels: number[] = [];
     members.forEach((id) => {
       const st = hass.states[id];
-      if (isUnavail(st)) {
-        off += 1;
-        return;
-      }
+      if (isUnavail(st)) return;
       avail += 1;
       if (st.state === "on") {
         on += 1;
@@ -220,7 +214,6 @@ export class FibbersLightGroup extends LitElement implements LovelaceCard {
     return {
       on,
       total: members.length,
-      off,
       pct,
       levels,
       mixed: Math.max(...levels) - Math.min(...levels) > 2,
