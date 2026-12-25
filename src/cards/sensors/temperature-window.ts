@@ -367,32 +367,39 @@ export function openTemperature(
   entityId: string,
   name?: string,
 ): void {
-  const st = hass.states[entityId];
-  if (!st) return;
-  const label = name || st.attributes.friendly_name || entityId;
+  const first = hass.states[entityId];
+  if (!first) return;
+  const label = name || first.attributes.friendly_name || entityId;
   const { entities, devices, areas } = registries(hass);
   const entry = entities?.[entityId];
   const area =
     areas?.[entry?.area_id ?? devices?.[entry?.device_id ?? ""]?.area_id ?? ""]
       ?.name;
-  const value = st.state === "" ? NaN : Number(st.state);
-  const numeric = !isUnavail(st) && Number.isFinite(value);
-  const measured = Date.parse(st.last_updated);
+  const valueOf = (now: HomeAssistant): number => {
+    const st = now.states[entityId];
+    return !st || isUnavail(st) || st.state === "" ? NaN : Number(st.state);
+  };
   openBody<Config>(
     "fibbers-temperature-window",
     { entity: entityId, name: label },
     {
-      heading: numeric
-        ? `${reading(hass, value, unitOf(hass, entityId), decimalsOf(hass, entityId))} ${afterNumber(label, langOf(hass))}`
-        : label,
-      line: [
-        area,
-        numeric
-          ? Number.isFinite(measured) && agoText(measured, hass)
-          : t(hass, "common.offline"),
-      ]
-        .filter(Boolean)
-        .join(", "),
+      heading: (now) => {
+        const value = valueOf(now);
+        return Number.isFinite(value)
+          ? `${reading(now, value, unitOf(now, entityId), decimalsOf(now, entityId))} ${afterNumber(label, langOf(now))}`
+          : label;
+      },
+      line: (now) => {
+        const measured = Date.parse(now.states[entityId]?.last_updated ?? "");
+        return [
+          area,
+          Number.isFinite(valueOf(now))
+            ? Number.isFinite(measured) && agoText(measured, now)
+            : t(now, "common.offline"),
+        ]
+          .filter(Boolean)
+          .join(", ");
+      },
       hass,
       entity: entityId,
     },

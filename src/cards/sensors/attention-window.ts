@@ -175,11 +175,13 @@ export class FibbersNeedsYou extends WindowBody<AlertConfig> {
 
 /** Open the Needs you window of an alert card. */
 export function openNeedsYou(hass: HomeAssistant, config: AlertConfig): void {
-  const n = findItems(hass, config.checks).length;
   openBody("fibbers-needs-you", config, {
-    heading: n
-      ? t(hass, "alert.need", { n, count: n })
-      : t(hass, "alert.all_clear"),
+    heading: (now) => {
+      const n = findItems(now, config.checks).length;
+      return n
+        ? t(now, "alert.need", { n, count: n })
+        : t(now, "alert.all_clear");
+    },
     hass,
   });
 }

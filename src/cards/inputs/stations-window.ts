@@ -98,14 +98,16 @@ export class FibbersStationsWindow extends WindowBody<{ entity: string }> {
 
 /** Open the window with every option of this select. */
 export function openStations(hass: HomeAssistant, entityId: string): void {
-  const st = hass.states[entityId];
-  const count = ((st?.attributes.options as string[]) ?? []).length;
   openBody(
     "fibbers-stations-window",
     { entity: entityId },
     {
-      heading: friendlyName(st, entityId),
-      line: isUnavail(st) ? undefined : t(hass, "select.stations", { count }),
+      heading: (now) => friendlyName(now.states[entityId], entityId),
+      line: (now) => {
+        const st = now.states[entityId];
+        const count = ((st?.attributes.options as string[]) ?? []).length;
+        return isUnavail(st) ? undefined : t(now, "select.stations", { count });
+      },
       hass,
       entity: entityId,
     },

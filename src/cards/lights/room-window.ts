@@ -253,11 +253,14 @@ export class FibbersRoomWindow extends WindowBody<Room> {
 
 /** Open the window of a room, or of one lamp as a room of its own. */
 export function openRoom(hass: HomeAssistant, room: Room): void {
-  const found = lamps(hass, room);
-  const { on } = lampsNow(hass, found);
-  let line: string | undefined;
-  if (found.length > 1)
-    line = t(hass, "room.lamps_on", { on, total: found.length });
-  else if (found.length) line = stateWord(hass, hass.states[found[0]]);
+  const line = (now: HomeAssistant): string | undefined => {
+    const found = lamps(now, room);
+    if (found.length > 1)
+      return t(now, "room.lamps_on", {
+        on: lampsNow(now, found).on,
+        total: found.length,
+      });
+    return found.length ? stateWord(now, now.states[found[0]]) : undefined;
+  };
   openBody("fibbers-room-window", room, { heading: room.name, line, hass });
 }

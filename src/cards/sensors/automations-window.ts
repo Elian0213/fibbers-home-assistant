@@ -192,13 +192,16 @@ export class FibbersAutomations extends WindowBody {
 
 /** Open the window with every automation and its switch. */
 export function openAutomations(hass: HomeAssistant): void {
-  const { all, off } = automationCount(hass);
   openBody(
     "fibbers-automations",
     {},
     {
-      heading: t(hass, "automation.count", { count: all }),
-      line: off ? t(hass, "automation.off_count", { count: off }) : undefined,
+      heading: (now) =>
+        t(now, "automation.count", { count: automationCount(now).all }),
+      line: (now) => {
+        const { off } = automationCount(now);
+        return off ? t(now, "automation.off_count", { count: off }) : undefined;
+      },
       hass,
     },
   );

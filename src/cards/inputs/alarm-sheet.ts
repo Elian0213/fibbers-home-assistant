@@ -306,7 +306,7 @@ export class FibbersAlarmWindow extends WindowBody<AlarmConfig> {
 export function openAlarm(hass: HomeAssistant, config: AlarmConfig): void {
   openBody("fibbers-alarm-window", config, {
     heading: config.name || t(hass, "alarm.title"),
-    line: alarmTexts(hass, config).line,
+    line: (now) => alarmTexts(now, config).line,
     hass,
     entity: config.enable || config.time,
   });

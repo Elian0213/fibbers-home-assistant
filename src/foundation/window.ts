@@ -15,12 +15,20 @@ import { type } from "./type";
 const SWIPE_AWAY = 80; // px
 const CLOSING = 300; // ms, a little more than the movement in the styles
 
+/** A text, or how to make it from the states of now, so it follows them while the window is open. */
+export type Words<T = string> = T | ((hass: HomeAssistant) => T);
+
+const say = <T>(words: Words<T>, hass?: HomeAssistant): T | undefined => {
+  if (typeof words !== "function") return words;
+  return hass ? (words as (hass: HomeAssistant) => T)(hass) : undefined;
+};
+
 /** What a window shows. */
 export interface WindowSpec {
   /** Starts with the answer: "20.4° inside". */
-  heading: string;
+  heading: Words;
   /** One line under it. */
-  line?: string;
+  line?: Words<string | undefined>;
   content: TemplateResult;
   /** Stays in view under the content. */
   footer?: TemplateResult;
@@ -177,9 +185,12 @@ interface FrameActions {
 
 /** One level of a window: the title, the content that scrolls and the footer. */
 export function windowFrame(
-  { heading, line, content, footer, hass }: WindowSpec,
+  spec: WindowSpec,
   { close, back, hidden = false, id = "heading" }: FrameActions,
 ): TemplateResult {
+  const { content, footer, hass } = spec;
+  const heading = say(spec.heading, hass);
+  const line = say(spec.line, hass);
   return html`<div class="level" ?hidden=${hidden}>
     <div class="grab" aria-hidden="true"></div>
     <div class="head">

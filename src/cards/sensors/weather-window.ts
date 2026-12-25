@@ -281,16 +281,25 @@ export class FibbersWeatherWindow extends WindowBody<WeatherWindowConfig> {
 
 /** Open the Weather window of `entityId`. */
 export function openWeather(hass: HomeAssistant, entityId: string): void {
-  const st = hass.states[entityId];
-  const live = st && st.state !== "unavailable";
+  const live = (now: HomeAssistant): HassEntity | undefined => {
+    const st = now.states[entityId];
+    return st && st.state !== "unavailable" ? st : undefined;
+  };
   openBody<WeatherWindowConfig>(
     "fibbers-weather-window",
     { entity: entityId },
     {
-      heading: live
-        ? heading(hass, st)
-        : st?.attributes.friendly_name || t(hass, "weather.default_name"),
-      line: live ? outlook(hass, st, knownHours(entityId)) : undefined,
+      heading: (now) => {
+        const st = live(now);
+        return st
+          ? heading(now, st)
+          : now.states[entityId]?.attributes.friendly_name ||
+              t(now, "weather.default_name");
+      },
+      line: (now) => {
+        const st = live(now);
+        return st ? outlook(now, st, knownHours(entityId)) : undefined;
+      },
       hass,
       entity: entityId,
     },

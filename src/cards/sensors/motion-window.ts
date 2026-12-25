@@ -184,14 +184,19 @@ export function openMotion(
   entityId: string,
   related: string[] = [],
 ): void {
-  const st = hass.states[entityId];
-  if (!st) return;
+  const name = hass.states[entityId]?.attributes.friendly_name;
+  if (!hass.states[entityId]) return;
   openBody<Config>(
     "fibbers-motion-window",
     { entity: entityId, related },
     {
-      heading: st.attributes.friendly_name || entityId,
-      line: isUnavail(st) ? t(hass, "common.offline") : fmtState(hass, st),
+      heading: name || entityId,
+      line: (now) => {
+        const st = now.states[entityId];
+        return !st || isUnavail(st)
+          ? t(now, "common.offline")
+          : fmtState(now, st);
+      },
       hass,
       entity: entityId,
     },

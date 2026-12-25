@@ -188,3 +188,11 @@ export const NoLamps = opened(
     expect(switches()).toHaveLength(0);
   },
 );
+
+/** The line under the title counts again when a lamp is switched off in the window. */
+export const LineFollows = opened(LIVING, async () => {
+  await has("2 of 3 lamps on");
+  switches()[0].click();
+  await has("1 of 3 lamps on");
+  expect(dialogText()).not.toContain("2 of 3 lamps on");
+});
