@@ -47,9 +47,18 @@ Arrive at `System` from `More` and it reads *Back to More*. Arrive from
 
 ### Tab highlighting from a page
 
-A page is not a tab, so nothing would light up. `activeIndex()` resolves it in
-three steps: exact path match, then `match: prefix` if the tab declares it, then
-the stack's root — so opening `System` from `More` keeps **More** lit.
+A page is not a tab, so nothing lights up, wherever you came from. To light a tab
+on the pages that belong to it, list them in `pages`:
+
+```yaml
+- name: More
+  icon: solar:widget-bold-duotone
+  path: /dashboard-home/more
+  pages: [/dashboard-home/alarm, /dashboard-home/system]
+```
+
+`match: prefix` does the same for every page under the path of the tab itself.
+`activeIndex()` looks for the tab's own path first, then `pages`, then the prefix.
 
 ## The two stories that prove it
 
