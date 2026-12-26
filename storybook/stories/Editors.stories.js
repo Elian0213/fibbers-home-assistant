@@ -1,3 +1,5 @@
+import { expect } from "storybook/test";
+
 import { HASS } from "../src/hass.js";
 
 export default {
@@ -35,5 +37,25 @@ export const AllCards = {
         wrap.appendChild(box);
       });
     return wrap;
+  },
+};
+
+/** Picked in a home without entities, a card still starts: its own stub config is valid. */
+export const EmptyHome = {
+  tags: ["!autodocs"],
+  render: () => document.createElement("div"),
+  play: () => {
+    const refused = (window.customCards || [])
+      .filter((c) => c.type.startsWith("fibbers-"))
+      .flatMap(({ type }) => {
+        const stub = customElements.get(type).getStubConfig(HASS, [], []);
+        try {
+          document.createElement(type).setConfig(stub);
+          return [];
+        } catch (e) {
+          return [e.message];
+        }
+      });
+    expect(refused).toEqual([]);
   },
 };

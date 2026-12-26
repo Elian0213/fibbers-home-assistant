@@ -1,6 +1,6 @@
 // Every card in the picker can be set up from the Home Assistant screen: a stub config for the
 // live preview and a visual editor. Read from the source, so it runs without a DOM.
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { describe, expect, test } from "bun:test";
@@ -17,19 +17,42 @@ const loaded = [...read("index").matchAll(/^import "\.\/(cards\/[^"]+)";/gm)]
   .map(([, path]) => read(path))
   .filter((src) => src.includes("@registerCard("));
 const registered = loaded.map((src) => {
+  const [, options = ""] =
+    src.match(/@registerCard\(([\s\S]*?)\)\s*export (?:default )?class/) ?? [];
   const [, tag, name, description] =
-    src.match(
-      /@registerCard\(\s*"(fibbers-[a-z-]+)",\s*"([^"]+)",\s*"([^"]+)",?\s*\)/,
-    ) ?? [];
-  return { tag, name, description, src };
+    options.match(/^\s*"(fibbers-[a-z-]+)",\s*"([^"]+)",\s*"([^"]+)"/) ?? [];
+  return {
+    tag,
+    name,
+    description,
+    src,
+    docs: options.match(/\bdocs: "([^"]+)"/)?.[1],
+    preview: !options.includes("preview: false"),
+    suggests: options.includes("suggest:"),
+  };
 });
+const short = (tag?: string) => tag?.replace("fibbers-", "");
+
+// The ids of the docs pages, from the story titles as Storybook makes them.
+const stories = join(import.meta.dir, "../storybook/stories");
+const docsPages = readdirSync(stories, { recursive: true, encoding: "utf8" })
+  .filter((file) => file.endsWith(".stories.js"))
+  .map((file) => readFileSync(join(stories, file), "utf8"))
+  .filter((src) => src.includes('"autodocs"'))
+  .map((src) => src.match(/^ {2}title: "([^"]+)",$/m)?.[1] ?? "")
+  .map((title) =>
+    title
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, ""),
+  );
 
 // The Past cards inherit their editor from this base.
-const pastCard = read("cards/money/finance/past-card");
+const pastCard = read("cards/finance/lib/past-card");
 
 describe("card registry", () => {
   test("the picker shows every card, in this order", () => {
-    expect(registered.map(({ tag }) => tag?.replace("fibbers-", ""))).toEqual([
+    expect(registered.map(({ tag }) => short(tag))).toEqual([
       "nav",
       "back",
       "sheet",
@@ -61,8 +84,6 @@ describe("card registry", () => {
       "datetime",
       "alarm",
       "greeting",
-      "agreements",
-      "expense",
       "accounts",
       "today",
       "finance-title",
@@ -70,29 +91,52 @@ describe("card registry", () => {
       "insights",
       "goal",
       "money-flow",
-      "next-steps",
       "savings-circle",
       "move-next",
       "day-pace",
       "plan-links",
-      "bills",
-      "income",
-      "transfer-plan",
-      "what-if",
-      "period-math",
-      "month-strip",
-      "month-summary",
-      "standouts",
       "period",
       "savings-growth",
       "category-trend",
-      "category-list",
       "questions",
       "money-flow-list",
-      "transactions",
       "bank-status",
     ]);
     expect(registered.filter((c) => !c.name || !c.description)).toEqual([]);
+  });
+
+  test("the help link of every card opens its own docs page", () => {
+    expect(
+      registered.filter(({ docs }) => !docs || !docsPages.includes(docs)),
+    ).toEqual([]);
+  });
+
+  test("these cards are offered for an entity", () => {
+    expect(
+      registered.filter((c) => c.suggests).map(({ tag }) => short(tag)),
+    ).toEqual([
+      "room",
+      "light-group",
+      "light-row",
+      "stat",
+      "graph",
+      "presence",
+      "weather",
+      "media",
+      "climate",
+      "number",
+      "select",
+      "toggle",
+      "datetime",
+    ]);
+  });
+
+  test("a card that needs Fibbers Bridge has no live preview, every other card has", () => {
+    registered.forEach(({ tag, docs, preview }) => {
+      const needsBridge =
+        docs?.startsWith("cards-finance-") && tag !== "fibbers-finance-title";
+      expect(`${tag} ${preview}`).toBe(`${tag} ${!needsBridge}`);
+    });
   });
 
   registered.forEach(({ tag, src: own }) => {
