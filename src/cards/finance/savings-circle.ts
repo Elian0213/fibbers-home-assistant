@@ -74,7 +74,9 @@ export class FibbersSavingsCircle extends FinanceCard {
 
   protected readonly defaultEntity = "sensor.household_savings";
 
-  // The third column is there only when something is placed in it.
+  // The third column is there only when something is placed in it. The circle spans the rows
+  // of the title and the list and makes both higher by as much, so aligned to each other
+  // they are in the middle.
   protected readonly surfaceClass =
     "grid grid-cols-1 content-start gap-3.5 @[900px]:grid-cols-[480px_minmax(0,1fr)] @[900px]:gap-x-12 @[900px]:gap-y-3 @[1280px]:auto-cols-fr";
 
@@ -108,11 +110,15 @@ export class FibbersSavingsCircle extends FinanceCard {
       const title = t(hl, `money.circle.${milestone(s.balance, amount)}`, {
         amount: euros(hl, amount - s.balance),
       });
-      return html`<div class="@[900px]:col-start-2">${bigTitle(title)}</div>
+      return html`<div class="@[900px]:col-start-2 @[900px]:self-end">
+          ${bigTitle(title)}
+        </div>
         ${this._circle(s.balance, s.goal, parts)}
         ${
           parts.length
-            ? html`<div class="@[900px]:col-start-2">${this._rows(parts)}</div>
+            ? html`<div class="@[900px]:col-start-2 @[900px]:self-start">
+                  ${this._rows(parts)}
+                </div>
                 ${this._pace(s.goal, parts[parts.length - 1])}`
             : nothing
         }`;
@@ -144,7 +150,7 @@ export class FibbersSavingsCircle extends FinanceCard {
       at: (p.from + p.to) / 2,
     }));
     return html`<div
-      class="relative mx-auto h-[188px] w-[250px] max-w-full shrink-0 @[302px]:h-[206px] @[302px]:w-[268px] @[358px]:h-[272px] @[358px]:w-[324px] @[900px]:col-start-1 @[900px]:row-span-2 @[900px]:row-start-1 @[900px]:h-[392px] @[900px]:w-[480px]"
+      class="relative mx-auto h-[188px] w-[250px] max-w-full shrink-0 @[302px]:h-[206px] @[302px]:w-[268px] @[358px]:h-[272px] @[358px]:w-[324px] @[900px]:col-start-1 @[900px]:row-span-2 @[900px]:row-start-1 @[900px]:h-[392px] @[900px]:w-[480px] @[900px]:self-center"
     >
       ${STAGES.map(([from, stage]) => this._drawing(from, stage, arcs, labels))}
       <button

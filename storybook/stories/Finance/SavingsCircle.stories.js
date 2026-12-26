@@ -9,7 +9,7 @@ import {
   press,
   shows,
 } from "../../src/shows.js";
-import { story } from "../../src/story.js";
+import { renderCard, story } from "../../src/story.js";
 
 export default {
   title: "Cards/Finance/Savings Circle",
@@ -117,6 +117,56 @@ export const Wide = story(CIRCLE, {
     );
   },
 });
+
+const withoutPace = (hass) => {
+  const [balance, { outlook, ...attributes }] = [
+    hass.states[ID].state,
+    hass.states[ID].attributes,
+  ];
+  return householdHass({
+    [ID]: [
+      balance,
+      { ...attributes, outlook: { ...outlook, habits: undefined } },
+    ],
+  });
+};
+
+/** Wide, with one, five and eight transfers: the title and the list are one block beside the circle. */
+export const TitleWithItsList = {
+  render: () => {
+    const column = document.createElement("div");
+    column.style.cssText = "display:grid;gap:24px;justify-items:start";
+    [1, 5, 8].forEach((count) =>
+      [inSlices(count), withoutPace(inSlices(count))].forEach((hass) =>
+        [1030, 1564].forEach((width) => {
+          const card = renderCard(CIRCLE, hass);
+          card.style.width = `${width}px`;
+          column.append(card);
+        }),
+      ),
+    );
+    return column;
+  },
+  parameters: { frameWidth: "1594px" },
+  play: async ({ canvasElement }) => {
+    const cards = [...canvasElement.querySelectorAll("fibbers-savings-circle")];
+    await waitFor(() =>
+      cards.forEach((card) => expect(deepAll(card, "ol")[0]).toBeTruthy()),
+    );
+    cards.forEach((card) => {
+      const [title, list, circle] = [
+        deepAll(card, "h2")[0],
+        deepAll(card, "ol")[0],
+        shown(card, "svg")[0],
+      ].map((el) => el.getBoundingClientRect());
+      expect(list.top - title.bottom).toBeCloseTo(12, 0);
+      const middle = (title.top + list.bottom) / 2;
+      expect(Math.abs(middle - (circle.top + circle.bottom) / 2)).toBeLessThan(
+        2,
+      );
+    });
+  },
+};
 
 /** The narrowest phone. */
 export const Narrow = story(CIRCLE, {

@@ -18,6 +18,11 @@ Needs Fibbers Bridge 0.17 for the new part. With an older one the card is as it 
 - The savings window has the average per pay period, the same number as the card. It had the one
   of the last six calendar months. With an older bridge that line isn't there.
 
+### Fixed
+
+- `fibbers-savings-circle` from 900 px: with few transfers there was a gap between the title and
+  the list. They are together now, in the middle beside the circle.
+
 ## [3.1.0] — 2026-12-26
 
 Needs Home Assistant 2026.10 or newer.
