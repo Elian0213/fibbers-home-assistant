@@ -512,7 +512,6 @@ export class TouchpadController implements ReactiveController {
     this.phase = "scrub";
     this.scrubTransport = transport;
     if (this.host.debug())
-      // eslint-disable-next-line no-console -- behind the `debug:` flag only
       console.debug(
         `[fibbers-remote] scrub entry: state=${pb.state} seekable=${pb.seekable} transport=${transport}`,
       );
@@ -786,7 +785,6 @@ export class TouchpadController implements ReactiveController {
     const sorted = [...this.lat].sort((a, b) => a - b);
     const q = (p: number): number =>
       sorted[Math.min(sorted.length - 1, Math.floor(p * sorted.length))];
-    // eslint-disable-next-line no-console -- behind the `debug:` flag only
     console.debug(
       `[fibbers-remote] touchpad emit→ack p50=${Math.round(q(0.5))}ms p95=${Math.round(q(0.95))}ms (n=${this.lat.length})`,
     );

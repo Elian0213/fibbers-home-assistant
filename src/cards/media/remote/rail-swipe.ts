@@ -1,4 +1,4 @@
-/* The nav bar's slide-to-switch gesture (wireSwipe in core/body-layer) on the device
+/* The nav bar's slide-to-switch gesture (wireSwipe in core/nav-swipe) on the device
  * rail, with the same touch model: capture only for the mouse, and a drag swallows the
  * click. While dragging it paints through data-* attributes and the pill's inline style,
  * which the template doesn't bind, so a render halfway can't undo it. */
