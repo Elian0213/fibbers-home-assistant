@@ -3,7 +3,7 @@
 All notable changes to this project are documented here. This project adheres to
 [Semantic Versioning](https://semver.org/).
 
-## [3.2.0] — Unreleased
+## [3.2.0] — 2026-12-26
 
 Needs Fibbers Bridge 0.17 for the new part. With an older one the card is as it was.
 
