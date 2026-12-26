@@ -1,6 +1,6 @@
 import { html, type TemplateResult } from "lit";
 
-import { cx } from "@shared/variants";
+import { cx } from "@/foundation/variants";
 
 import { type } from "./type";
 

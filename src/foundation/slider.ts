@@ -12,9 +12,9 @@ import {
   type PointerDragHandlers,
   SliderHold,
   stepFromKey,
-} from "@shared/ui";
+} from "@shared/gestures";
 import { clamp, pctFromX, snapToStep } from "@shared/util";
-import { cx } from "@shared/variants";
+import { cx } from "@/foundation/variants";
 
 import { Sender } from "./sender";
 import { type } from "./type";

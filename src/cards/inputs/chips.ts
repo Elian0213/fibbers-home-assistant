@@ -48,7 +48,9 @@ interface ChipsConfig extends LovelaceCardConfig {
   chips: ChipConfig[];
 }
 
-@registerCard("fibbers-chips", "Fibbers Chips", "A row of action pills.")
+@registerCard("fibbers-chips", "Fibbers Chips", "A row of action pills.", {
+  docs: "cards-rooms-lights-scenes-chips",
+})
 export class FibbersChips extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;
 

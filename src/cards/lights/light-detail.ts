@@ -101,6 +101,7 @@ export interface LightDetailConfig extends LovelaceCardConfig {
   "fibbers-light-detail",
   "Fibbers Light Detail",
   "Full single-light control — brightness, colour temperature and colour.",
+  { docs: "cards-rooms-lights-scenes-light-detail" },
 )
 export class FibbersLightDetail
   extends LitElement

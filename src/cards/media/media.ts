@@ -5,7 +5,7 @@ import { entityPosition, fmtTime, type Position } from "@shared/time";
 import { LitElement, html, css, type TemplateResult } from "lit";
 import { property, state } from "lit/decorators.js";
 
-import { registerCard } from "@core/register";
+import { forDomains, registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { chip, chipRow } from "@/foundation/chip";
 import { line, tile } from "@/foundation/row";
@@ -21,15 +21,16 @@ import {
   SliderHold,
   stepFromKey,
   type SliderDragHandlers,
-} from "@shared/ui";
+} from "@shared/gestures";
 import {
   pctFromX,
   pickEntity,
   cssUrl,
   debounce,
+  friendlyName,
   type Debounced,
 } from "@shared/util";
-import { cx } from "@shared/variants";
+import { cx } from "@/foundation/variants";
 import type {
   HomeAssistant,
   HassEntity,
@@ -120,6 +121,10 @@ const EDITOR_SCHEMA = [
   "fibbers-media",
   "Fibbers Media",
   "Media player — now-playing, transport, volume, sources.",
+  {
+    docs: "cards-devices-media-media",
+    suggest: forDomains("media_player"),
+  },
 )
 export class FibbersMedia extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;
@@ -491,7 +496,7 @@ export class FibbersMedia extends LitElement implements LovelaceCard {
   private _compactTexts(st: HassEntity): { title: string; second: string } {
     const hl = this.hass;
     const a = st.attributes;
-    const name = this.config.name || a.friendly_name || this.config.entity;
+    const name = this.config.name || friendlyName(st, this.config.entity);
     const what = this._idle()
       ? ""
       : a.media_title || a.app_name || a.source || "";
@@ -640,7 +645,7 @@ export class FibbersMedia extends LitElement implements LovelaceCard {
     if (st.state === "unavailable")
       return tile(
         line({
-          name: cfg.name || st.attributes.friendly_name || cfg.entity,
+          name: cfg.name || friendlyName(st, cfg.entity),
           icon: this._contentIcon(),
           offline: t(hl, "common.offline"),
         }),
@@ -681,8 +686,7 @@ export class FibbersMedia extends LitElement implements LovelaceCard {
           return chip({
             label:
               (typeof g === "object" && g.name) ||
-              hl?.states[gid]?.attributes.friendly_name ||
-              gid,
+              friendlyName(hl?.states[gid], gid),
             icon: "solar:speaker-bold-duotone",
             on: joined,
             onTap: () => (joined ? this._unjoin(gid) : this._join(gid)),

@@ -6,7 +6,6 @@ import {
   contrast,
   deltaE76,
   hsToRgb,
-  inkOn,
   readableFill,
   luminance,
   rgbToKelvin,
@@ -96,13 +95,6 @@ describe("rgbToLab / deltaE76", () => {
     const other = rgbToLab([60, 200, 90]); // clearly different colour
     expect(deltaE76(base, nudged)).toBeLessThan(4);
     expect(deltaE76(base, other)).toBeGreaterThan(20);
-  });
-});
-
-describe("inkOn", () => {
-  test("picks dark text on light colours and white on dark ones", () => {
-    expect(inkOn([255, 230, 194])).toBe("#111516");
-    expect(inkOn([20, 40, 160])).toBe("#ffffff");
   });
 });
 

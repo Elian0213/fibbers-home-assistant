@@ -117,6 +117,7 @@ function rowsOf(items: AlertItem[], hl: unknown): RowOptions[] {
   "fibbers-alert",
   "Fibbers Alert",
   "Attention card driven by real checks.",
+  { docs: "cards-status-data-alert" },
 )
 export class FibbersAlert extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;

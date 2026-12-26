@@ -10,7 +10,12 @@ import {
 } from "lit";
 import { property, state } from "lit/decorators.js";
 
-import { registerCard } from "@core/register";
+import {
+  isNumericSensor,
+  pickWhere,
+  withTile,
+  registerCard,
+} from "@core/register";
 import { formEditor } from "@core/editor";
 import { arrow, tile } from "@/foundation/row";
 import { missing } from "@/foundation/states";
@@ -26,7 +31,7 @@ import {
   timePaths,
 } from "@shared/history";
 import "@shared/icon";
-import { fmtNum, isUnavail, pickEntity } from "@shared/util";
+import { fmtNum, friendlyName, isUnavail } from "@shared/util";
 import type {
   HomeAssistant,
   LovelaceCard,
@@ -106,6 +111,13 @@ const EDITOR_SCHEMA = [
   "fibbers-graph",
   "Fibbers Graph",
   "Single-entity sparkline of recent history.",
+  {
+    docs: "cards-status-data-graph",
+    suggest: (hass, id) =>
+      isNumericSensor(hass.states[id], "temperature", "humidity")
+        ? withTile({ entity: id })
+        : null,
+  },
 )
 export class FibbersGraph extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;
@@ -129,19 +141,23 @@ export class FibbersGraph extends LitElement implements LovelaceCard {
 
   /** Seed config for the card picker — picks a real sensor if one exists, defaults to 24h. */
   static getStubConfig(
-    _hass: HomeAssistant,
+    hass: HomeAssistant,
     entities: string[],
     entitiesFallback: string[],
   ): GraphConfig {
+    const entity =
+      pickWhere(hass, entities, entitiesFallback, (st) =>
+        isNumericSensor(st, "temperature", "humidity"),
+      ) ?? pickWhere(hass, entities, entitiesFallback, isNumericSensor);
     return {
       type: "custom:fibbers-graph",
-      entity: pickEntity(
-        "sensor",
-        entities,
-        entitiesFallback,
-        "sensor.example",
-      ),
-      hours: 24,
+      ...(entity
+        ? { entity, hours: 24 }
+        : {
+            name: "Temperature",
+            unit: "°C",
+            data: [20.4, 20.1, 19.8, 19.6, 20.2, 21, 21.4, 21.1],
+          }),
     };
   }
 
@@ -186,9 +202,8 @@ export class FibbersGraph extends LitElement implements LovelaceCard {
   }
 
   private _name(): string {
-    const { entity, name } = this.config;
-    const st = entity && this.hass?.states[entity];
-    return name || (st && st.attributes.friendly_name) || entity || "";
+    const { entity = "", name } = this.config;
+    return name || friendlyName(this.hass?.states[entity], entity);
   }
 
   private _open = (): void => {

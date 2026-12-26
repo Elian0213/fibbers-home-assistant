@@ -3,7 +3,7 @@
 import { LitElement, html, css, type TemplateResult } from "lit";
 import { property, state } from "lit/decorators.js";
 
-import { registerCard } from "@core/register";
+import { forDomains, registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { arrow, line, tile } from "@/foundation/row";
 import { type } from "@/foundation/type";
@@ -11,8 +11,8 @@ import { t } from "@shared/i18n";
 import { twSheet } from "@shared/tw";
 import { ThemeController } from "@shared/theme-host";
 import { hhmm } from "@shared/time";
-import { moreInfo, fmtState, pickEntity } from "@shared/util";
-import { cx } from "@shared/variants";
+import { friendlyName, moreInfo, fmtState, pickEntity } from "@shared/util";
+import { cx } from "@/foundation/variants";
 import type {
   HomeAssistant,
   HassEntity,
@@ -42,6 +42,10 @@ interface DateTimeConfig extends LovelaceCardConfig {
   "fibbers-datetime",
   "Fibbers Datetime",
   "Time / date row for input_datetime.",
+  {
+    docs: "cards-inputs-controls-datetime",
+    suggest: forDomains("input_datetime"),
+  },
 )
 export class FibbersDateTime extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;
@@ -103,7 +107,7 @@ export class FibbersDateTime extends LitElement implements LovelaceCard {
     const cfg = this.config;
     if (!cfg) return html``;
     const st = this._st();
-    const name = cfg.name || st?.attributes.friendly_name || cfg.entity;
+    const name = cfg.name || friendlyName(st, cfg.entity);
     if (!st)
       return tile(
         line({ name, offline: t(this.hass, "common.not_available") }),

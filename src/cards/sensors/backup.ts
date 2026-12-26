@@ -3,7 +3,7 @@
 import { LitElement, html, css, type TemplateResult } from "lit";
 import { property, state } from "lit/decorators.js";
 
-import { registerCard } from "@core/register";
+import { pickWhere, registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { type } from "@/foundation/type";
 import { t } from "@shared/i18n";
@@ -58,6 +58,7 @@ const clock = (hl: unknown, iso: string): string =>
   "fibbers-backup",
   "Fibbers Backup",
   "Backup status — last run, result and next.",
+  { docs: "cards-status-data-backup" },
 )
 export class FibbersBackup extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;
@@ -76,8 +77,23 @@ export class FibbersBackup extends LitElement implements LovelaceCard {
     `,
   ];
 
-  static getStubConfig(): BackupConfig {
-    return { type: "custom:fibbers-backup", entity: "sensor.backup_last" };
+  static getStubConfig(
+    hass: HomeAssistant,
+    entities: string[],
+    entitiesFallback: string[],
+  ): BackupConfig {
+    return {
+      type: "custom:fibbers-backup",
+      entity:
+        pickWhere(
+          hass,
+          entities,
+          entitiesFallback,
+          (st) =>
+            st.attributes.device_class === "timestamp" &&
+            /^sensor\..*backup/.test(st.entity_id),
+        ) ?? "sensor.backup_last_successful_automatic_backup",
+    };
   }
 
   static getConfigElement(): LovelaceCardEditor {

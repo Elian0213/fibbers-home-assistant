@@ -3,7 +3,7 @@
 import { LitElement, html, css, type TemplateResult } from "lit";
 import { property, state } from "lit/decorators.js";
 
-import { registerCard } from "@core/register";
+import { forDomains, registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { chip, chipRow } from "@/foundation/chip";
 import { line, tile } from "@/foundation/row";
@@ -12,7 +12,7 @@ import { t } from "@shared/i18n";
 import { twSheet } from "@shared/tw";
 import { ThemeController } from "@shared/theme-host";
 import { pickEntity, isUnavail, clamp } from "@shared/util";
-import { cx, pressable } from "@shared/variants";
+import { cx, pressable } from "@/foundation/variants";
 import type {
   HomeAssistant,
   HassEntity,
@@ -58,6 +58,10 @@ const EDITOR_SCHEMA = [
   "fibbers-climate",
   "Fibbers Climate",
   "Thermostat — setpoint and hvac modes.",
+  {
+    docs: "cards-devices-media-climate",
+    suggest: forDomains("climate"),
+  },
 )
 export class FibbersClimate extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;

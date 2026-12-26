@@ -8,7 +8,7 @@ import {
 } from "@/foundation/window";
 import { cardsContent } from "@/foundation/window-cards";
 import { ChildCards } from "@shared/child-cards";
-import { sheetStep } from "@shared/window-steps";
+import { sheetStep } from "@core/window-steps";
 import type { HomeAssistant } from "@/types/home-assistant";
 
 /** What the window needs of a fibbers-sheet. */

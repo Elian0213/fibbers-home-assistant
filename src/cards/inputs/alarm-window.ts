@@ -13,7 +13,7 @@ import { type } from "@/foundation/type";
 import { closeWindow } from "@/foundation/window";
 import { openBody, WindowBody } from "@/foundation/window-body";
 import { t } from "@shared/i18n";
-import { activateOnKey } from "@shared/ui";
+import { activateOnKey } from "@shared/gestures";
 import { isUnavail, navigate, debounce } from "@shared/util";
 import type { HomeAssistant, HassEntity } from "@/types/home-assistant";
 import { alarmTexts, type AlarmConfig } from "@cards/inputs/alarm-config";

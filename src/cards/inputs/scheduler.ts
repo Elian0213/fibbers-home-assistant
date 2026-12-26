@@ -54,6 +54,7 @@ interface SchedulerConfig extends LovelaceCardConfig {
   "fibbers-scheduler",
   "Fibbers Scheduler",
   "Wake/alarm control driven by HA helpers.",
+  { docs: "cards-inputs-controls-scheduler" },
 )
 export class FibbersScheduler extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;

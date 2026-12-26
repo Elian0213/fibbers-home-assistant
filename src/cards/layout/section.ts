@@ -33,7 +33,9 @@ const EDITOR_SCHEMA = [
   { name: "entity", selector: { entity: { domain: "light" } } },
 ];
 
-@registerCard("fibbers-section", "Fibbers Section", "The title of a section.")
+@registerCard("fibbers-section", "Fibbers Section", "The title of a section.", {
+  docs: "cards-shell-navigation-section",
+})
 export class FibbersSection extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;
 

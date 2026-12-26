@@ -24,11 +24,6 @@ describe("langOf", () => {
     expect(langOf({ locale: { language: "nl" } })).toBe("nl");
   });
 
-  test("legacy hass.language works, but locale.language wins", () => {
-    expect(langOf({ language: "nl" })).toBe("nl");
-    expect(langOf({ locale: { language: "nl" }, language: "en" })).toBe("nl");
-  });
-
   test("an object with neither field resolves to en", () => {
     expect(langOf({})).toBe("en");
   });

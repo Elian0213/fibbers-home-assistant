@@ -10,7 +10,7 @@ import {
 } from "lit";
 import { property, state } from "lit/decorators.js";
 
-import { registerCard } from "@core/register";
+import { withTile, registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { arrow, line, tile } from "@/foundation/row";
 import { missing } from "@/foundation/states";
@@ -87,6 +87,11 @@ const EDITOR_SCHEMA = [
   "fibbers-weather",
   "Fibbers Weather",
   "Current conditions and a short forecast.",
+  {
+    docs: "cards-status-data-weather",
+    suggest: (_hass, id) =>
+      id.startsWith("weather.") ? withTile({ entity: id }) : null,
+  },
 )
 export class FibbersWeather extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;

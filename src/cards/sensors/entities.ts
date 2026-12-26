@@ -100,6 +100,7 @@ const ago = (iso: string, hl: HomeAssistant | undefined): string => {
   "fibbers-entities",
   "Fibbers Entities",
   "Self-maintaining filtered list of entities.",
+  { docs: "cards-status-data-entities" },
 )
 export class FibbersEntities extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;

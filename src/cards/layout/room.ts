@@ -14,9 +14,16 @@ import { lampsNow, lampsOf, openRoom } from "@/cards/lights/room-window";
 import { t } from "@shared/i18n";
 import { twSheet } from "@shared/tw";
 import { ThemeController } from "@shared/theme-host";
-import { longPress } from "@shared/ui";
-import { fmtNum, isLight, isUnavail, pickEntity } from "@shared/util";
-import { cx } from "@shared/variants";
+import { longPress } from "@shared/gestures";
+import {
+  areaIdOf,
+  fmtNum,
+  friendlyName,
+  isLight,
+  isUnavail,
+  pickEntity,
+} from "@shared/util";
+import { cx } from "@/foundation/variants";
 import type {
   HomeAssistant,
   LovelaceCard,
@@ -24,21 +31,6 @@ import type {
   LovelaceCardEditor,
 } from "@/types/home-assistant";
 import "@shared/icon";
-
-// HA's entity/device registries aren't on custom-card-helpers' HomeAssistant type;
-// read them through a widened view (mirrors body-layer's dockedSidebar cast).
-interface RegistryEntry {
-  entity_id: string;
-  area_id?: string | null;
-  device_id?: string | null;
-}
-interface DeviceEntry {
-  area_id?: string | null;
-}
-interface HassRegistries {
-  entities?: Record<string, RegistryEntry>;
-  devices?: Record<string, DeviceEntry>;
-}
 
 const EDITOR_SCHEMA = [
   { name: "name", selector: { text: {} } },
@@ -78,6 +70,18 @@ interface RoomConfig extends LovelaceCardConfig {
   "fibbers-room",
   "Fibbers Room",
   "A room: how many lights are on, a button for all of them, and its window.",
+  {
+    docs: "cards-rooms-lights-scenes-room",
+    suggest: (hass, id) => {
+      const st = hass.states[id];
+      return isLight(id) && Array.isArray(st?.attributes.entity_id)
+        ? {
+            name: friendlyName(st),
+            entities: st.attributes.entity_id.filter(isLight),
+          }
+        : null;
+    },
+  },
 )
 export class FibbersRoom extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;
@@ -102,13 +106,12 @@ export class FibbersRoom extends LitElement implements LovelaceCard {
     entities: string[],
     entitiesFallback: string[],
   ): RoomConfig {
+    const light = pickEntity("light", entities, entitiesFallback, "");
     return {
       type: "custom:fibbers-room",
       name: "Room",
       icon: "solar:sofa-2-bold-duotone",
-      entities: [
-        pickEntity("light", entities, entitiesFallback, "light.example"),
-      ],
+      entities: light ? [light] : [],
     };
   }
 
@@ -132,15 +135,10 @@ export class FibbersRoom extends LitElement implements LovelaceCard {
   private _entities(): string[] {
     const c = this.config;
     if (Array.isArray(c.entities)) return c.entities;
-    const hass = this.hass as unknown as HassRegistries | undefined;
-    if (!c.area || !hass || !hass.entities) return [];
-    const devices = hass.devices || {};
-    return Object.values(hass.entities)
-      .filter((e) => {
-        const area = e.area_id || (devices[e.device_id ?? ""] || {}).area_id;
-        return area === c.area && isLight(e.entity_id);
-      })
-      .map((e) => e.entity_id);
+    if (!c.area) return [];
+    return Object.keys(this.hass?.entities ?? {}).filter(
+      (id) => isLight(id) && areaIdOf(this.hass, id) === c.area,
+    );
   }
 
   private _lights(): string[] {

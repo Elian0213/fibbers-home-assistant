@@ -9,7 +9,8 @@ import { type } from "@/foundation/type";
 import { t } from "@shared/i18n";
 import { twSheet } from "@shared/tw";
 import { ThemeController } from "@shared/theme-host";
-import { cx } from "@shared/variants";
+import { pickEntity } from "@shared/util";
+import { cx } from "@/foundation/variants";
 import { activatedAt } from "@/cards/lights/room-window";
 import type {
   HomeAssistant,
@@ -57,6 +58,7 @@ interface ScenesConfig extends LovelaceCardConfig {
   "fibbers-scene",
   "Fibbers Scene",
   "Scene tiles that highlight the active scene.",
+  { docs: "cards-rooms-lights-scenes-scene" },
 )
 export class FibbersScene extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;
@@ -82,15 +84,22 @@ export class FibbersScene extends LitElement implements LovelaceCard {
   }
 
   /** Seed config with one example scene — this card takes a list, not a single entity. */
-  static getStubConfig(): ScenesConfig {
+  static getStubConfig(
+    _hass: HomeAssistant,
+    entities: string[],
+    entitiesFallback: string[],
+  ): ScenesConfig {
+    const scene = pickEntity("scene", entities, entitiesFallback, "");
     return {
       type: "custom:fibbers-scene",
       scenes: [
-        {
-          name: "Evening",
-          icon: "solar:moon-bold-duotone",
-          scene: "scene.example",
-        },
+        scene
+          ? { scene }
+          : {
+              name: "Evening",
+              icon: "solar:moon-bold-duotone",
+              scene: "scene.example",
+            },
       ],
     };
   }

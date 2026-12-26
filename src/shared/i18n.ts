@@ -24,16 +24,14 @@ function catalog(lang: string): Catalog {
 }
 
 /**
- * Resolve a language tag from a hass object — its `locale.language` (the Home
- * Assistant account language), falling back to legacy `hass.language` — or a bare
- * language string.
+ * The language tag of a hass object (`locale.language`, the Home Assistant account
+ * language), or of a bare language string.
  * @returns language tag, or "en"
  */
 export function langOf(hl: unknown): string {
   if (!hl) return "en";
   if (typeof hl === "string") return hl;
-  const o = hl as { locale?: { language?: string }; language?: string };
-  return (o.locale && o.locale.language) || o.language || "en";
+  return (hl as { locale?: { language?: string } }).locale?.language || "en";
 }
 
 // Walk a dotted key ("weather.conditions.sunny") into a catalog.

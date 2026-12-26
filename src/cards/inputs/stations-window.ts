@@ -1,5 +1,5 @@
-/* The Radio stations window: every option of a select as a list, the chosen one marked. It doesn't
- * know which speaker plays it, so it says "chosen" and never "playing". */
+/* The Radio stations window: every option of a select as a list, the chosen one marked. It says
+ * "playing" only while the speaker of `player` plays, else "chosen". */
 import { html, type TemplateResult } from "lit";
 import { state } from "lit/decorators.js";
 
@@ -10,7 +10,7 @@ import { type } from "@/foundation/type";
 import { openBody, WindowBody } from "@/foundation/window-body";
 import { t } from "@shared/i18n";
 import { friendlyName, isUnavail } from "@shared/util";
-import { cx } from "@shared/variants";
+import { cx } from "@/foundation/variants";
 import type { HomeAssistant } from "@/types/home-assistant";
 import "@shared/icon";
 
@@ -18,7 +18,10 @@ const PAGE = 10;
 
 /** fibbers-stations-window — what the Radio stations window shows. */
 @registerElement("fibbers-stations-window")
-export class FibbersStationsWindow extends WindowBody<{ entity: string }> {
+export class FibbersStationsWindow extends WindowBody<{
+  entity: string;
+  player?: string;
+}> {
   @state() private _shown = PAGE;
 
   private get _options(): string[] {
@@ -37,6 +40,8 @@ export class FibbersStationsWindow extends WindowBody<{ entity: string }> {
   }
 
   private _row(option: string, picked: boolean): TemplateResult {
+    const playing =
+      this.hass?.states[this.config.player ?? ""]?.state === "playing";
     return html`<li class="border-t border-line first:border-transparent">
       <button
         type="button"
@@ -76,7 +81,7 @@ export class FibbersStationsWindow extends WindowBody<{ entity: string }> {
                     stroke-linecap="round"
                     stroke-linejoin="round"
                   ></path></svg
-                >${t(this.hass, "select.chosen")}</span
+                >${t(this.hass, playing ? "select.playing" : "select.chosen")}</span
               >`
             : ""
         }
@@ -112,11 +117,15 @@ export class FibbersStationsWindow extends WindowBody<{ entity: string }> {
   }
 }
 
-/** Open the window with every option of this select. */
-export function openStations(hass: HomeAssistant, entityId: string): void {
+/** Open the window with every option of this select; `player` is the speaker that plays it. */
+export function openStations(
+  hass: HomeAssistant,
+  entityId: string,
+  player?: string,
+): void {
   openBody(
     "fibbers-stations-window",
-    { entity: entityId },
+    { entity: entityId, player },
     {
       heading: (now) => friendlyName(now.states[entityId], entityId),
       line: (now) => {

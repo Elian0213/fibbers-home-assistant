@@ -12,7 +12,7 @@ import { openBody, WindowBody } from "@/foundation/window-body";
 import { fetchRows, onTimes, perHour } from "@shared/history";
 import { t } from "@shared/i18n";
 import { agoText, timeOfDay } from "@shared/time";
-import { fmtState, isUnavail } from "@shared/util";
+import { fmtState, friendlyName, isUnavail } from "@shared/util";
 import type { HomeAssistant } from "@/types/home-assistant";
 
 const HOUR = 3600e3;
@@ -147,7 +147,7 @@ export class FibbersMotionWindow extends WindowBody<Config> {
       ${related.map((id) => {
         const st = hass.states[id];
         if (!st) return missing(hass, id, "related");
-        const name = st.attributes.friendly_name || id;
+        const name = friendlyName(st, id);
         return html`<div class="border-t border-line">
           ${line({
             name,

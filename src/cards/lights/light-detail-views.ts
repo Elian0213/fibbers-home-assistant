@@ -9,9 +9,9 @@ import { type SlideBar, slider } from "@/foundation/slider";
 import { onOff, type Toggle } from "@/foundation/switch";
 import { type } from "@/foundation/type";
 import { t } from "@shared/i18n";
-import { activateOnKey, longPress } from "@shared/ui";
+import { activateOnKey, longPress } from "@shared/gestures";
 import { friendlyName } from "@shared/util";
-import { cx, pressable } from "@shared/variants";
+import { cx, pressable } from "@/foundation/variants";
 import type { HomeAssistant } from "@/types/home-assistant";
 import "@shared/icon";
 

@@ -7,7 +7,7 @@ import {
   type TemplateResult,
   type PropertyValues,
 } from "lit";
-import { registerCard } from "@core/register";
+import { isNumericSensor, registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { property, state } from "lit/decorators.js";
 
@@ -17,7 +17,7 @@ import { t } from "@shared/i18n";
 import { twSheet } from "@shared/tw";
 import { ThemeController } from "@shared/theme-host";
 import { HistoryController, sparklinePaths } from "@shared/history";
-import { fmtNum, fmtState, isUnavail } from "@shared/util";
+import { fmtNum, fmtState, friendlyName, isUnavail } from "@shared/util";
 import type {
   HomeAssistant,
   HassEntity,
@@ -78,6 +78,7 @@ const W = 300;
   "fibbers-sysmon",
   "Fibbers Sysmon",
   "Host telemetry tiles with an optional sparkline.",
+  { docs: "cards-status-data-sysmon" },
 )
 export class FibbersSysmon extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;
@@ -102,14 +103,21 @@ export class FibbersSysmon extends LitElement implements LovelaceCard {
     return formEditor(EDITOR_SCHEMA);
   }
 
-  static getStubConfig(): SysmonConfig {
+  static getStubConfig(
+    hass: HomeAssistant,
+    entities: string[],
+    entitiesFallback: string[],
+  ): SysmonConfig {
+    const metrics = [...entities, ...entitiesFallback]
+      .filter((id) => isNumericSensor(hass.states[id]))
+      .slice(0, 2)
+      .map((entity) => ({ label: friendlyName(hass.states[entity]), entity }));
     return {
       type: "custom:fibbers-sysmon",
-      title: "Raspberry Pi",
-      metrics: [
-        { label: "CPU", entity: "sensor.cpu_percent", unit: "%" },
-        { label: "Temp", entity: "sensor.cpu_temp", unit: "°C" },
-      ],
+      title: "System",
+      metrics: metrics.length
+        ? metrics
+        : [{ label: "CPU", entity: "sensor.example" }],
     };
   }
 

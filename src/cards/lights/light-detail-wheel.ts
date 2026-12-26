@@ -5,7 +5,7 @@
 import type { ReactiveController, ReactiveControllerHost } from "lit";
 
 import { clamp, debounce, type Debounced } from "@shared/util";
-import { pointerDrag, type PointerDragHandlers } from "@shared/ui";
+import { pointerDrag, type PointerDragHandlers } from "@shared/gestures";
 import type { HomeAssistant } from "@/types/home-assistant";
 
 import {

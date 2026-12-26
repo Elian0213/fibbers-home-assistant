@@ -2,7 +2,7 @@
  * state machine, the relative sliderDrag built on it, and stepFromKey. */
 import { describe, expect, test } from "bun:test";
 
-import { pointerDrag, sliderDrag, stepFromKey } from "./ui";
+import { pointerDrag, sliderDrag, stepFromKey } from "./gestures";
 
 // A PointerEvent stand-in: the gesture code only reads pointerId/clientX/clientY/
 // currentTarget, and capturePointer no-ops on an element without setPointerCapture.

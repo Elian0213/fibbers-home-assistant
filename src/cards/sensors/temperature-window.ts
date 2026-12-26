@@ -9,16 +9,10 @@ import { row } from "@/foundation/row";
 import { empty, failed, loading } from "@/foundation/states";
 import { type } from "@/foundation/type";
 import { openBody, WindowBody } from "@/foundation/window-body";
-import {
-  fetchRows,
-  reading,
-  timed,
-  timePaths,
-  type Point,
-} from "@shared/history";
+import { reading, sharedHistory, timePaths, type Point } from "@shared/history";
 import { langOf, t } from "@shared/i18n";
 import { agoText, timeOfDay, weekdayShort } from "@shared/time";
-import { fmtState, isUnavail } from "@shared/util";
+import { areaOf, fmtState, friendlyName, isUnavail } from "@shared/util";
 import type { HomeAssistant } from "@/types/home-assistant";
 
 const HOUR = 3600e3;
@@ -42,33 +36,12 @@ interface Hour {
   max?: number | null;
 }
 
-/** The registries Home Assistant keeps next to the states. */
-interface Registries {
-  entities?: Record<
-    string,
-    {
-      entity_id: string;
-      device_id?: string | null;
-      area_id?: string | null;
-      name?: string | null;
-      hidden?: boolean;
-      entity_category?: string | null;
-      display_precision?: number | null;
-    }
-  >;
-  devices?: Record<string, { area_id?: string | null }>;
-  areas?: Record<string, { name?: string }>;
-}
-
-const registries = (hass: HomeAssistant | undefined): Registries =>
-  (hass ?? {}) as unknown as Registries;
-
 const unitOf = (hass: HomeAssistant | undefined, id: string): string =>
   hass?.states[id]?.attributes.unit_of_measurement ?? "";
 
 /** The decimals Home Assistant shows it with, else those of the state. */
 function decimalsOf(hass: HomeAssistant | undefined, id: string): number {
-  const set = registries(hass).entities?.[id]?.display_precision;
+  const set = hass?.entities?.[id]?.display_precision;
   if (set != null) return set;
   const shown = hass?.states[id]?.state.split(".")[1] ?? "";
   return Math.min(shown.length, 2);
@@ -114,8 +87,8 @@ export class FibbersTemperatureWindow extends WindowBody<Config> {
     this._at = Date.now();
     this._step = "loading";
     try {
-      const [rows, hours] = await Promise.all([
-        fetchRows(hass, entity, new Date(this._at - DAY), new Date(this._at)),
+      const [day, hours] = await Promise.all([
+        sharedHistory(hass, entity, DAY / HOUR),
         // A sensor without statistics, or a recorder that doesn't keep them.
         hass
           .callWS<Record<string, Hour[]>>({
@@ -131,7 +104,7 @@ export class FibbersTemperatureWindow extends WindowBody<Config> {
             () => [],
           ),
       ]);
-      this._day = timed(rows);
+      this._day = day;
       this._hours = hours.filter((h) => h.mean != null);
       this._step = "ready";
     } catch (_e) {
@@ -295,7 +268,7 @@ export class FibbersTemperatureWindow extends WindowBody<Config> {
   /** What else the device of this sensor measures. */
   private _others(): TemplateResult | typeof nothing {
     const { hass } = this;
-    const { entities = {} } = registries(hass);
+    const entities = hass?.entities ?? {};
     const device = entities[this.config.entity]?.device_id;
     if (!hass || !device) return nothing;
     const others = Object.values(entities).filter(
@@ -314,7 +287,7 @@ export class FibbersTemperatureWindow extends WindowBody<Config> {
       <ul class="m-0 list-none border-t border-line p-0">
         ${others.map((e) => {
           const st = hass.states[e.entity_id];
-          const name = e.name || st.attributes.friendly_name || e.entity_id;
+          const name = e.name || friendlyName(st, e.entity_id);
           if (isUnavail(st))
             return row({ name, offline: t(hass, "common.offline") });
           const n = st.state === "" ? NaN : Number(st.state);
@@ -368,12 +341,8 @@ export function openTemperature(
 ): void {
   const first = hass.states[entityId];
   if (!first) return;
-  const label = name || first.attributes.friendly_name || entityId;
-  const { entities, devices, areas } = registries(hass);
-  const entry = entities?.[entityId];
-  const area =
-    areas?.[entry?.area_id ?? devices?.[entry?.device_id ?? ""]?.area_id ?? ""]
-      ?.name;
+  const label = name || friendlyName(first, entityId);
+  const area = areaOf(hass, entityId);
   const valueOf = (now: HomeAssistant): number => {
     const st = now.states[entityId];
     return !st || isUnavail(st) || st.state === "" ? NaN : Number(st.state);

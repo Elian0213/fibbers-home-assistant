@@ -3,7 +3,7 @@
 import { LitElement, html, css, type TemplateResult } from "lit";
 import { property, state } from "lit/decorators.js";
 
-import { registerCard } from "@core/register";
+import { forDomains, registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { line, tile } from "@/foundation/row";
 import { type Range, SlideBar, slider } from "@/foundation/slider";
@@ -11,7 +11,13 @@ import { type } from "@/foundation/type";
 import { t } from "@shared/i18n";
 import { twSheet } from "@shared/tw";
 import { ThemeController } from "@shared/theme-host";
-import { fmtNum, isUnavail, pickEntity, snapToStep } from "@shared/util";
+import {
+  fmtNum,
+  friendlyName,
+  isUnavail,
+  pickEntity,
+  snapToStep,
+} from "@shared/util";
 import type {
   HomeAssistant,
   HassEntity,
@@ -60,6 +66,10 @@ interface NumberConfig extends LovelaceCardConfig {
   "fibbers-number",
   "Fibbers Number",
   "Slider / stepper for input_number and number.",
+  {
+    docs: "cards-inputs-controls-number",
+    suggest: forDomains("input_number", "number"),
+  },
 )
 export class FibbersNumber extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;
@@ -97,7 +107,12 @@ export class FibbersNumber extends LitElement implements LovelaceCard {
         "input_number",
         entities,
         entitiesFallback,
-        "input_number.example",
+        pickEntity(
+          "number",
+          entities,
+          entitiesFallback,
+          "input_number.example",
+        ),
       ),
     };
   }
@@ -159,7 +174,7 @@ export class FibbersNumber extends LitElement implements LovelaceCard {
     if (!cfg) return html``;
     const hl = this.hass;
     const st = this._st();
-    const name = cfg.name || (st && st.attributes.friendly_name) || cfg.entity;
+    const name = cfg.name || friendlyName(st, cfg.entity);
     const head = {
       name,
       icon:

@@ -3,7 +3,7 @@
 import { LitElement, html, css, type TemplateResult } from "lit";
 import { property, state } from "lit/decorators.js";
 
-import { registerCard } from "@core/register";
+import { isNumericSensor, pickWhere, registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { arrow, tile } from "@/foundation/row";
 import { type } from "@/foundation/type";
@@ -11,7 +11,7 @@ import { t } from "@shared/i18n";
 import { runAction, type ActionConfig } from "@shared/actions";
 import { twSheet } from "@shared/tw";
 import { ThemeController } from "@shared/theme-host";
-import { fmtNum, fmtState, isUnavail, pickEntity } from "@shared/util";
+import { fmtNum, fmtState, friendlyName, isUnavail } from "@shared/util";
 import type {
   HomeAssistant,
   HassEntity,
@@ -94,6 +94,16 @@ const EDITOR_SCHEMA = [
   "fibbers-stat",
   "Fibbers Stat",
   "Single value tile — icon, label, value and unit.",
+  {
+    docs: "cards-status-data-stat",
+    suggest: (hass, id) => {
+      const st = hass.states[id];
+      return isNumericSensor(st) &&
+        !isNumericSensor(st, "temperature", "humidity")
+        ? { entity: id }
+        : null;
+    },
+  },
 )
 export class FibbersStat extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;
@@ -113,18 +123,16 @@ export class FibbersStat extends LitElement implements LovelaceCard {
   ];
 
   static getStubConfig(
-    _hass: HomeAssistant,
+    hass: HomeAssistant,
     entities: string[],
     entitiesFallback: string[],
   ): StatConfig {
+    const entity = pickWhere(hass, entities, entitiesFallback, isNumericSensor);
     return {
       type: "custom:fibbers-stat",
-      entity: pickEntity(
-        "sensor",
-        entities,
-        entitiesFallback,
-        "sensor.example",
-      ),
+      ...(entity
+        ? { entity }
+        : { name: "Temperature", value: 21.4, unit: "°C" }),
     };
   }
 
@@ -172,8 +180,7 @@ export class FibbersStat extends LitElement implements LovelaceCard {
 
     const icon =
       cfg.icon || (st && st.attributes.icon) || "solar:widget-bold-duotone";
-    const label =
-      cfg.name || (st && st.attributes.friendly_name) || cfg.entity || "";
+    const label = cfg.name || friendlyName(st, cfg.entity ?? "");
     // A literal `value` is kept verbatim through `fmt`. A timestamp entity renders
     // relative ("2 days ago", live-updating) so an absolute date can't overflow the
     // tile — `absolute_time: true` opts back into the full value. Numeric states go

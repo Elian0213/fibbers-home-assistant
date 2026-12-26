@@ -70,7 +70,7 @@ beforeEach(() => {
 });
 const load = async () => {
   const { setWindowLevel } = await import("./window-steps");
-  const { navigate } = await import("./util");
+  const { navigate } = await import("../shared/util");
   return {
     navigate,
     show: (n: number) =>

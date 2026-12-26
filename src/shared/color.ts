@@ -97,14 +97,6 @@ export const contrast = (a: number, b: number): number =>
 
 const DARK_INK: [number, number, number] = [17, 21, 22];
 
-/** Near-black or white, whichever reads better as text on `rgb`. */
-export function inkOn(rgb: [number, number, number]): string {
-  const l = luminance(rgb);
-  return contrast(l, luminance(DARK_INK)) >= contrast(l, 1)
-    ? "#111516"
-    : "#ffffff";
-}
-
 /**
  * A fill + ink pair for text printed on a lamp's colour. Mid-luminance colours
  * (a saturated purple) clear 4.5:1 with neither black nor white, so the fill is

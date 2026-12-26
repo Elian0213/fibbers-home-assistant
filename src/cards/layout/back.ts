@@ -12,7 +12,7 @@ import { t } from "@shared/i18n";
 import { reflectTheme } from "@shared/theme-host";
 import { twSheet } from "@shared/tw";
 import { norm } from "@shared/util";
-import { cx, pressable } from "@shared/variants";
+import { cx, pressable } from "@/foundation/variants";
 import type {
   HomeAssistant,
   LovelaceCard,
@@ -43,6 +43,7 @@ const EDITOR_SCHEMA = [
   "fibbers-back",
   "Fibbers Back",
   "Back control driven by a real navigation stack.",
+  { docs: "cards-shell-navigation-back" },
 )
 export class FibbersBack extends LitElement implements LovelaceCard {
   @state() private config!: BackConfig;
