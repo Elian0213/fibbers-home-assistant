@@ -10,7 +10,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # Pinned: the committed dist/ is byte-compared against a fresh build below,
       # so CI must bundle with the same bun the artifact was built with.
@@ -43,14 +43,14 @@ jobs:
           - { theme: light, lang: en }
           - { theme: dark, lang: nl }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # the stories import the built bundle
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: "1.3.9"
       - run: bun install --frozen-lockfile
       - run: bun run build
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 20
       - name: Install Storybook deps
