@@ -37,8 +37,28 @@ export interface Outlook {
   usual: WhatIf | null;
   /** Keeping to the plan. */
   plan: WhatIf | null;
-  /** What was really saved per payday, and when that reaches the goal. */
-  sixMonths: { perPayday: number; reachedOn: string | null } | null;
+  /** Null when too little is known, and with an older bridge. */
+  habits: Habits | null;
+}
+
+/** What was saved in one pay period, less what was taken out. */
+export interface SavedPeriod {
+  start: string;
+  saved: number;
+  /** Still running. */
+  partial: boolean;
+}
+
+/** What was really saved per pay period, and when that reaches the goal. */
+export interface Habits {
+  perPayday: number;
+  /** Null when it never does. */
+  reachedOn: string | null;
+  /** In how many `of` the periods the plan's amount was saved. */
+  made: number;
+  of: number;
+  /** Oldest first, the running one last. */
+  periods: SavedPeriod[];
 }
 
 export interface Goal {
@@ -113,11 +133,34 @@ function pace(v: unknown): Pace | null {
   return w && { ...w, since };
 }
 
+function savedPeriod(v: unknown): SavedPeriod | null {
+  const p = obj(v);
+  return p && isDay(p.start)
+    ? {
+        start: str(p.start),
+        saved: num(p.saved),
+        partial: p.partial === true,
+      }
+    : null;
+}
+
+function habits(v: unknown): Habits | null {
+  const h = obj(v);
+  return (
+    h && {
+      perPayday: num(h.per_payday),
+      reachedOn: isDay(h.reached_on) ? str(h.reached_on) : null,
+      made: num(h.made),
+      of: num(h.of),
+      periods: list(h.periods, savedPeriod),
+    }
+  );
+}
+
 function outlook(v: unknown): Outlook | null {
   const o = obj(v);
   const status = STATUSES.find((s) => s === o?.status);
   if (!o || !status) return null;
-  const six = obj(o.six_months);
   return {
     status,
     maxPerDay: num(o.max_per_day),
@@ -125,10 +168,7 @@ function outlook(v: unknown): Outlook | null {
     pace: pace(o.pace),
     usual: whatIf(o.usual),
     plan: whatIf(o.plan),
-    sixMonths: six && {
-      perPayday: num(six.per_payday),
-      reachedOn: isDay(six.reached_on) ? str(six.reached_on) : null,
-    },
+    habits: habits(o.habits),
   };
 }
 

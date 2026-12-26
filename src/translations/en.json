@@ -468,7 +468,7 @@
       "on": "On {date}",
       "usual": "With your usual day",
       "plan": "Keeping to the plan",
-      "six_months": "Saved per payday, last six months",
+      "average": "Saved per pay period, on average",
       "old_pace": "At that pace the goal is reached on {date}.",
       "no_goal": "No savings goal is set yet.",
       "for": "{amount} for {name}",
@@ -834,6 +834,21 @@
       "almost": "Almost there!",
       "reached": "We made it!",
       "list": "Transfers to savings"
+    },
+    "on_pace": {
+      "title": "Are we on pace?",
+      "plan": "Our plan",
+      "habits": "Our current habits",
+      "never": "Not in sight",
+      "needs": "The plan needs *{amount} a month*.",
+      "made": "We made that in *{made} of {of} months*.",
+      "made_none": "We haven't made that yet.",
+      "average": "Our average is *{amount}*.",
+      "line": "what the plan needs, {amount}",
+      "list": "Saved per pay period",
+      "saved": "{name}, {amount} saved",
+      "saved_so_far": "{name}, {amount} saved so far",
+      "taken": "{name}, {amount} taken out"
     },
     "move": {
       "title": "Move this next",

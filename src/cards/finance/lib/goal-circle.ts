@@ -11,6 +11,11 @@ export const STAGES: [number, Stage][] = [
   [284, { width: 250, height: 188, size: 132, stroke: 22 }],
 ];
 
+/** What is saved, and the transfers after the next one. */
+export const SAVED = "var(--color-blue)";
+export const LATER =
+  "color-mix(in srgb, var(--color-blue) 70%, var(--color-card))";
+
 export type SliceKind = "next" | "later" | "reaches";
 
 export interface Slice {

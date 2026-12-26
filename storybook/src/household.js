@@ -403,10 +403,32 @@ const whatIf = (perDay) => {
 
 const goalPerDay = data.whatif.per + (data.whatif.end - data.goal.amount) / 211;
 
-/** What was really saved per payday in the last six complete months. */
-const perPayday = cents(
-  data.savedLine.v.slice(-7, -1).reduce((a, b) => a + b, 0) / 6,
-);
+// Sam is paid on the 21st, or on the Friday before a weekend.
+const PERIODS = [
+  ["2030-06-21", "2030-07-18"],
+  ["2030-07-19", "2030-08-20"],
+  ["2030-08-21", "2030-09-19"],
+  ["2030-09-20", "2030-10-20"],
+  ["2030-10-21", "2030-11-20"],
+  ["2030-11-21", "2030-12-19"],
+  ["2030-12-20", "2031-01-20"],
+  ["2031-01-21", "2031-02-20"],
+  ["2031-02-21", data.today],
+];
+
+/** The bridge's `outlook.habits`: what was `saved` in the last pay periods. */
+export const habits = (saved, { average, reachedOn, made, of }) => ({
+  per_payday: average,
+  reached_on: reachedOn,
+  made,
+  of,
+  periods: PERIODS.slice(-saved.length).map(([start, end], i, all) => ({
+    start,
+    end,
+    saved: saved[i],
+    partial: i === all.length - 1,
+  })),
+});
 
 const outlook = {
   status: "almost",
@@ -421,12 +443,12 @@ const outlook = {
     projected: data.goal.amount,
     difference: 0,
   },
-  six_months: {
-    per_payday: perPayday,
-    projected: cents(data.goal.saved + data.goal.count * perPayday),
-    // The tenth payday from now.
-    reached_on: "2031-12-19",
-  },
+  habits: habits(data.savedLine.v.slice(-10, -1), {
+    average: 287.5,
+    reachedOn: "2032-06-21",
+    made: 1,
+    of: 9,
+  }),
 };
 
 const toSavings = ({ date, amount }) => ({

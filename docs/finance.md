@@ -75,7 +75,7 @@ next: the next payday, what goes to savings then and what is left today.
 
 | Card | Shows | Opens |
 | --- | --- | --- |
-| `fibbers-savings-circle` | The goal as a circle: what is saved, and a slice for each transfer until it is full, with its date. The same transfers as a list, with what is saved after each. | The middle: savings in and out; the next transfer: the amount to save this period |
+| `fibbers-savings-circle` | The goal as a circle: what is saved, and a slice for each transfer until it is full, with its date. The same transfers as a list, with what is saved after each. Then *Are we on pace?* (below). | The middle: savings in and out; the next transfer: the amount to save this period |
 | `fibbers-move-next` | What to move next: to savings, back from the account set aside for fixed costs, or in amber to an account that can't pay them until payday | |
 | `fibbers-day-pace` | What to spend a day, and where the savings end on the goal date with that, as you spend now and as usual. A full circle is the goal, amber is what you'd be short. | |
 | `fibbers-plan-links` | | Savings in and out; the fixed costs; what is still coming in |
@@ -83,6 +83,17 @@ next: the next payday, what goes to savings then and what is left today.
 The view has two columns. `fibbers-move-next` and `fibbers-day-pace` have
 `grid_options: { columns: 12 }`, half of it, so they stand beside each other on a wide
 screen and below each other on a phone.
+
+**Are we on pace?** in `fibbers-savings-circle` puts two dates next to each other: when the plan
+reaches the goal, and when you reach it if you keep saving as you do now. Green is on time, amber
+is later. Under it a bar for each of the last pay periods, with a dashed line at what the plan
+needs:
+
+- Blue made it, dimmed blue didn't, and red is a pay period with more taken out than put in.
+- The running one is striped until it made it, and isn't in the average.
+- It needs Fibbers Bridge 0.17 and two complete pay periods. It isn't there once the goal is
+  reached, nor in the last pay period before the goal date.
+- The savings window has the same average.
 
 ### Set aside for fixed costs
 

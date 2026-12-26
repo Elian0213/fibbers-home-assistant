@@ -1,6 +1,6 @@
 /* How the balance is known when the bank isn't read for it, then the longer view of the
  * savings: where they end on the goal date as we spend now, on usual days and by the
- * plan, and what was really saved per payday. Then the money that went in and out,
+ * plan, and what was really saved per pay period. Then the money that went in and out,
  * newest first, a section per month with that month's totals. The moves come from every
  * account's payments (`transactions`); which account is the goal's only an admin may ask
  * (`bank_accounts`), so anyone else sees the totals per month of the savings sensor. */
@@ -86,8 +86,8 @@ export class FibbersFinanceSavings extends DialogBody<SavingsDialogConfig> {
   private _outlook({ date, outlook }: Goal): TemplateResult | "" {
     if (!outlook) return "";
     const hl = this.hass;
-    const { pace, usual, plan, sixMonths } = outlook;
-    const reachedOn = sixMonths?.reachedOn;
+    const { pace, usual, plan, habits } = outlook;
+    const reachedOn = habits?.reachedOn;
     return html`<div>
       ${rowSection(
         t(hl, "money.goal.on", { date: fullDate(hl, date) }),
@@ -96,11 +96,8 @@ export class FibbersFinanceSavings extends DialogBody<SavingsDialogConfig> {
         ${pace ? this._outcome(`money.goal.pace.${pace.since}`, pace) : ""}
         ${plan ? this._planned(plan) : ""}
         ${
-          sixMonths
-            ? row(
-                t(hl, "money.goal.six_months"),
-                exactEuros(hl, sixMonths.perPayday),
-              )
+          habits
+            ? row(t(hl, "money.goal.average"), exactEuros(hl, habits.perPayday))
             : ""
         }`,
       )}

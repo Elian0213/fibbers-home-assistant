@@ -50,7 +50,9 @@ const inSlices = (count, balance = 4000, end = GOAL) => {
 const shown = (canvas, selector) =>
   deepAll(canvas, selector).filter((el) => el.getClientRects().length);
 const dates = (canvas) => shown(canvas, "[data-label]");
-const rows = (canvas) => shown(canvas, "li");
+// The transfers, without the pay periods of "Are we on pace?".
+const rows = (canvas) =>
+  shown(canvas, "li").filter((li) => !li.closest("[data-pace]"));
 
 /** The dates are inside the card and none covers another. */
 async function datesAreClear(canvas, count) {

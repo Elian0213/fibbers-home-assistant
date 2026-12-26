@@ -11,7 +11,7 @@ export default {
     docs: {
       description: {
         component:
-          "Where the savings end on the goal date as we spend now, on usual days and by the plan, and what was really saved per payday. Then the money that went in and out, a section per month with what was kept. Someone who is not an admin sees only the totals. Invented household.",
+          "Where the savings end on the goal date as we spend now, on usual days and by the plan, and what was really saved per pay period. Then the money that went in and out, a section per month with what was kept. Someone who is not an admin sees only the totals. Invented household.",
       },
     },
   },
@@ -29,8 +29,8 @@ export const Filled = story(SAVINGS, {
       "With your usual day €90.00 a day, €4,921 short of the goal €7,079",
       "At your pace since payday €92.80 a day, €5,512 short of the goal €6,488",
       "To end exactly on the goal €66.68 a day on average €12,000",
-      "Saved per payday, last six months €483.33",
-      "At that pace the goal is reached on 19 December 2031.",
+      "Saved per pay period, on average €287.50",
+      "At that pace the goal is reached on 21 June 2032.",
       "February 2031 Kept +€1,000.00 €1,000.00 in, €0.00 out",
       "Trip pot Wed 26 Feb, from Joint +€1,000.00",
       "December 2030 Kept +€450.00 €650.00 in, €200.00 out, taken out once",
@@ -77,6 +77,25 @@ export const ManyMoves = story(SAVINGS, {
     "−€12,345.67",
     "to The joint account",
   ),
+});
+
+const { attributes: ATTRS } = householdHass().states[SENSOR];
+
+/** An older bridge: without what was saved per pay period. */
+export const OlderBridge = story(SAVINGS, {
+  hass: householdHass({
+    ...syncedAt(3),
+    [SENSOR]: [
+      "7450",
+      { ...ATTRS, outlook: { ...ATTRS.outlook, habits: undefined } },
+    ],
+  }),
+  play: async (ctx) => {
+    await shows("To end exactly on the goal")(ctx);
+    const text = deepText(ctx.canvasElement);
+    await expect(text).not.toContain("on average €");
+    await expect(text).not.toContain("At that pace");
+  },
 });
 
 /** Nothing was moved yet. */
