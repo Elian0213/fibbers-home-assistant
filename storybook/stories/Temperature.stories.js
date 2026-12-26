@@ -79,6 +79,25 @@ export const Filled = opened(tilesHass(), async () => {
   expect(inDialog("ul li")).toHaveLength(3);
 });
 
+// The times under the graph.
+const moments = () => dialogText().match(/\b\d{1,2}:\d\d(?: [AP]M)?/g) ?? [];
+
+/** A 24-hour clock in the profile: two digits under the graph. */
+export const TwentyFourHours = opened(tilesHass(), async () => {
+  await says("20.4° inside", "Now");
+  expect(moments().length).toBeGreaterThanOrEqual(4);
+  moments().forEach((time) => expect(time).toMatch(/^\d\d:00$/));
+});
+
+/** A 12-hour clock in the profile: "2:00 PM", without a zero in front. */
+export const TwelveHours = opened(tilesHass({ clock: "12" }), async () => {
+  await says("20.4° inside", "Now");
+  expect(moments().length).toBeGreaterThanOrEqual(4);
+  moments().forEach((time) =>
+    expect(time).toMatch(/^([1-9]|1[0-2]):00 [AP]M$/),
+  );
+});
+
 /** 7 days and 30 days come from the statistics; the usual value stays that of 30 days. */
 export const SevenDays = opened(tilesHass(), async () => {
   await says("Usual");

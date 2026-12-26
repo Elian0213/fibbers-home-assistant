@@ -42,6 +42,7 @@ interface SheetCardConfig extends LovelaceCardConfig {
   "fibbers-sheet",
   "Fibbers Sheet",
   "Hash-routed modal bottom sheet.",
+  { docs: "cards-shell-navigation-sheet" },
 )
 export class FibbersSheet extends InvisibleCard implements LovelaceCard {
   // Reactive config — kept as `_config` because the sheet singleton reads it by

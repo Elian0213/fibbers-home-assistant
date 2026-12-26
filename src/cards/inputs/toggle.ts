@@ -3,14 +3,14 @@
 import { LitElement, html, css, type TemplateResult } from "lit";
 import { property, state } from "lit/decorators.js";
 
-import { registerCard } from "@core/register";
+import { forDomains, registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { line, tile } from "@/foundation/row";
 import { entityToggles, onOff } from "@/foundation/switch";
 import { t } from "@shared/i18n";
 import { twSheet } from "@shared/tw";
 import { ThemeController } from "@shared/theme-host";
-import { fmtState, pickEntity } from "@shared/util";
+import { fmtState, friendlyName, pickEntity } from "@shared/util";
 import type {
   HomeAssistant,
   HassEntity,
@@ -46,6 +46,10 @@ const EDITOR_SCHEMA = [
   "fibbers-toggle",
   "Fibbers Toggle",
   "Switch row for input_boolean, switch and automation.",
+  {
+    docs: "cards-inputs-controls-toggle",
+    suggest: forDomains("input_boolean", "switch"),
+  },
 )
 export class FibbersToggle extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;
@@ -57,6 +61,7 @@ export class FibbersToggle extends LitElement implements LovelaceCard {
   private _toggles = entityToggles(this, {
     ask: () => {
       const { confirm, name, entity } = this.config;
+      // eslint-disable-next-line no-alert -- `confirm: true` asks with the browser's own dialog
       return !confirm || window.confirm(`${name || entity}?`);
     },
   });
@@ -81,7 +86,12 @@ export class FibbersToggle extends LitElement implements LovelaceCard {
         "input_boolean",
         entities,
         entitiesFallback,
-        "input_boolean.example",
+        pickEntity(
+          "switch",
+          entities,
+          entitiesFallback,
+          "input_boolean.example",
+        ),
       ),
     };
   }
@@ -117,7 +127,7 @@ export class FibbersToggle extends LitElement implements LovelaceCard {
     const cfg = this.config;
     if (!cfg) return html``;
     const st = this._st();
-    const name = cfg.name || st?.attributes.friendly_name || cfg.entity;
+    const name = cfg.name || friendlyName(st, cfg.entity);
     let offline: string | undefined;
     if (!st) offline = t(this.hass, "common.not_available");
     else if (st.state === "unavailable")

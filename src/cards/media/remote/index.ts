@@ -1,9 +1,8 @@
 /* A TV remote over `remote.send_command`. The command names follow the entity's
  * integration; `device:` overrides that guess and `commands:` a single key. The d-pad is
  * one SVG donut with four real annular sectors, as a clip-path cuts off the corners.
- * Without a volume level the slider is a scrub strip. An old top-level
- * `entity:`/`media_player:` becomes a card with one device. */
-import { entityPosition } from "@shared/time";
+ * Without a volume level the slider is a scrub strip. A top-level
+ * `entity:`/`media_player:` is a card with one device. */
 import {
   LitElement,
   html,
@@ -21,36 +20,37 @@ import { ref } from "lit/directives/ref.js";
 
 import { twSheet } from "@shared/tw";
 import { ThemeController } from "@shared/theme-host";
-import { pickEntity, store, capturePointer, moreInfo } from "@shared/util";
-import { runAction, setLightBrightness } from "@shared/actions";
-import { cx } from "@shared/variants";
-import { SlideController, type SlideHost } from "@shared/slide-controller";
+import { pickEntity, store, moreInfo } from "@shared/util";
+import { setLightBrightness } from "@shared/actions";
+import { cx } from "@/foundation/variants";
 import type {
   HomeAssistant,
   HassEntity,
   LovelaceCard,
   LovelaceCardEditor,
 } from "@/types/home-assistant";
+import { SlideController, type SlideHost } from "./slide-controller";
 // Real component CSS (SVG donut sectors, container queries, hover chains) — genuinely
 // CSS-shaped styling utilities can't express. Vite inlines it; one-file bundle unchanged.
 import remoteCss from "./remote.css?inline";
 import "@shared/icon";
-import { GONE_STATES, MF_SEEK, MF_PLAY, MF_PAUSE } from "./const";
 import {
   deviceKind,
   cmdFor,
   deviceUnavail,
-  mpSupports,
+  playbackInfo,
   powerPlan,
   volumeEntityId,
   volumeDelegated,
+  volumeLevel,
 } from "./device";
 import { ctlBounds, ctlRawValue, ctlSnap } from "./ctl-math";
 import { resolveTouchpadOptions } from "./touchpad-math";
-import { TouchpadController, type PlaybackInfo } from "./touchpad-controller";
+import { TouchpadController } from "./touchpad-controller";
 import { RailSwipe } from "./rail-swipe";
 
 import {
+  EDITOR_SCHEMA,
   validateRemoteConfig,
   sliderControlEntities,
   persistKey,
@@ -65,48 +65,11 @@ import { renderNav, renderTransport } from "./components/transport";
 import { renderVolRow, renderChannelRow } from "./components/volume";
 import { renderSources, renderControls } from "./components/panel";
 import { makePeekHost } from "./peek-host";
-
-const EDITOR_SCHEMA = [
-  { name: "entity", selector: { entity: { domain: "remote" } } },
-  { name: "media_player", selector: { entity: { domain: "media_player" } } },
-  { name: "volume_entity", selector: { entity: { domain: "media_player" } } },
-  { name: "name", selector: { text: {} } },
-  { name: "icon", selector: { icon: {} } },
-  {
-    name: "device",
-    selector: {
-      select: { options: ["appletv", "philips", "androidtv", "generic"] },
-    },
-  },
-  {
-    name: "dpad",
-    selector: {
-      select: { options: ["touchpad", "buttons", "swipe", "both", "grid"] },
-    },
-  },
-  {
-    type: "expandable",
-    name: "",
-    title: "More devices, sources and controls (YAML)",
-    schema: [
-      { name: "devices", selector: { object: {} } },
-      { name: "sources", selector: { object: {} } },
-      { name: "favourites", selector: { object: {} } },
-      { name: "controls", selector: { object: {} } },
-      { name: "commands", selector: { object: {} } },
-      { name: "touchpad", selector: { object: {} } },
-      { name: "power_on", selector: { object: {} } },
-      { name: "power_off", selector: { object: {} } },
-    ],
-  },
-  { name: "remember", selector: { boolean: {} } },
-  {
-    name: "auto_select",
-    selector: { select: { options: ["playing"], custom_value: true } },
-  },
-  { name: "keyboard", selector: { boolean: {} } },
-  { name: "haptics", selector: { boolean: {} } },
-];
+import { DpadSwipe } from "./dpad-swipe";
+import { VolumeScrub } from "./volume-scrub";
+import { remoteKey } from "./keyboard";
+import { nativeTouch, nativeTouchReady } from "./native-touch";
+import { runPowerSteps } from "./power";
 
 /**
  * fibbers-remote — a TV/speaker remote over `remote.send_command` with per-platform
@@ -117,6 +80,7 @@ const EDITOR_SCHEMA = [
   "fibbers-remote",
   "Fibbers Remote",
   "Universal remote — D-pad and buttons.",
+  { docs: "cards-devices-media-remote" },
 )
 export class FibbersRemote
   extends LitElement
@@ -138,8 +102,6 @@ export class FibbersRemote
 
   private _platform = new Map<string, string>();
 
-  private _tried = new Set<string>();
-
   private _warned = new Set<string>();
 
   private _restored = false;
@@ -148,7 +110,7 @@ export class FibbersRemote
 
   /** The volume slider. */
   readonly vol = new SlideBar(this, {
-    current: () => this._volLevel(),
+    current: () => volumeLevel(this.volMp()),
     commit: (v) => this._volService("volume_set", { volume_level: v / 100 }),
     keyStep: 5,
   });
@@ -178,13 +140,9 @@ export class FibbersRemote
 
   private _switches = new Map<string, ReturnType<typeof entityToggles>>();
 
-  private _sw: { x: number; y: number } | null = null;
+  readonly swipe = new DpadSwipe(this);
 
-  private _scrub: { lastX: number; moved: boolean } | null = null;
-
-  private _scrubLock = false;
-
-  private _scrubLockT?: ReturnType<typeof setTimeout>;
+  readonly scrub = new VolumeScrub(this);
 
   private _repeat: ReturnType<typeof setInterval> | null = null;
 
@@ -233,7 +191,6 @@ export class FibbersRemote
     // Per-entity platform resolution and warn-once sets — keyed so device B never
     // inherits device A's resolved command family.
     this._platform = this._platform || new Map();
-    this._tried = this._tried || new Set();
     this._warned = this._warned || new Set();
     // Belt and braces: a live page swipe must not survive a re-config. Registered
     // here (not in _resetTransient) because select() calls _resetTransient mid-commit
@@ -271,8 +228,8 @@ export class FibbersRemote
         holdRepeat: (fn) => this.hold(fn),
         holdRelease: () => this.release(),
         mediaDo: (s, d) => this.mpDo(s, d),
-        playback: () => this._playbackInfo(),
-        nativeTouchReady: () => this._nativeTouchReady(),
+        playback: () => playbackInfo(this.mp()),
+        nativeTouchReady: () => nativeTouchReady(this.hass, this.dev()),
         nativeTouch: (mode, x, y) => this._nativeTouch(mode, x, y),
         unavail: () => this.unavail(),
         opts: () => resolveTouchpadOptions(this.dev().touchpad),
@@ -317,15 +274,13 @@ export class FibbersRemote
   private _resetTransient(): void {
     this._srcOpen = false;
     this._flash = null;
-    this._sw = null; // an in-flight swipe must not carry across a device switch
+    this.swipe.cancel(); // an in-flight swipe must not carry across a device switch
     // The volume goes to the device on screen, so what is on its way goes out before
     // the switch: a value meant for device A can't land on B.
     this.vol.pointer.abort();
     this.vol.settle();
     // Drop any in-flight scrub gesture + its throttle timer / hold-repeat.
-    this._scrub = null;
-    this._scrubLock = false;
-    clearTimeout(this._scrubLockT);
+    this.scrub.reset();
     this.release();
     // Kill any live touchpad gesture (momentum/scrub/edge-repeat) so nothing bleeds
     // across a device switch (this funnels through _select) or a re-config.
@@ -356,7 +311,7 @@ export class FibbersRemote
     super.disconnectedCallback();
     this.release(); // a held button must not keep firing after unmount
     clearTimeout(this._flashTimer);
-    clearTimeout(this._scrubLockT);
+    this.scrub.stopTimer();
     clearInterval(this._clock);
     this._clock = undefined;
     if (this._onHidden)
@@ -425,16 +380,14 @@ export class FibbersRemote
     }
   }
 
-  // Resolve the current device's integration once, so the default command family is
-  // right without the user picking. Unknown platform → generic (needs `commands:`).
-  private async _resolvePlatform(): Promise<void> {
+  // The current device's integration, so the default command family is right without
+  // the user picking. Unknown platform → generic (needs `commands:`).
+  private _resolvePlatform(): void {
     const d = this.dev();
     if (!d || !d.entity) return;
     const id = d.entity;
-    if (this._tried.has(id) || !this.hass) return;
-    this._tried.add(id);
-    // hass.entities (the registry display entries) already carries the platform;
-    // only ask the WS registry when an older frontend doesn't expose it.
+    if (this._platform.has(id) || !this.hass) return;
+    // `hass.entities` isn't in the custom-card-helpers type; cast to reach it.
     const known = (
       this.hass as unknown as {
         entities?: Record<string, { platform?: string }>;
@@ -443,20 +396,6 @@ export class FibbersRemote
     if (known) {
       this._platform.set(id, known);
       this.requestUpdate();
-      return;
-    }
-    if (!this.hass.callWS) return;
-    try {
-      const reg = await this.hass.callWS<{ platform?: string }>({
-        type: "config/entity_registry/get",
-        entity_id: id,
-      });
-      if (reg && reg.platform) {
-        this._platform.set(id, reg.platform);
-        this.requestUpdate();
-      }
-    } catch (_) {
-      /* left unresolved → generic */
     }
   }
 
@@ -654,76 +593,19 @@ export class FibbersRemote
     ).catch((e) => this._flashFail(id, key, e, cmd));
   }
 
-  // Live playback for the touchpad scrub gesture: null only when the device has no
-  // media_player at all. `seekable` requires the SEEK bit AND a usable position/
-  // duration (drift-corrected while playing); unseekable players (Netflix reports
-  // no timeline to pyatv) still report their state so the controller can choose
-  // the press-scrub transport.
-  private _playbackInfo(): PlaybackInfo | null {
-    const mp = this.mp();
-    if (!mp) return null;
-    const a = mp.attributes;
-    const lp = mpSupports(mp, MF_SEEK) ? entityPosition(mp) : null;
-    // The foreground app's bundle id — the only reliable "is an app open?" signal for
-    // Netflix-class apps, which report `idle` (no timeline) even while paused. "" on
-    // the tvOS home screen; the scrub gate uses it to pick native touch over nav.
-    const appId = typeof a.app_id === "string" ? a.app_id : "";
-    return lp
-      ? { state: mp.state, appId, seekable: true, pos: lp.pos, dur: lp.dur }
-      : { state: mp.state, appId, seekable: false, pos: NaN, dur: NaN };
-  }
-
-  // True when the Fibbers Bridge backend can stream a native touch for this device:
-  // the touchpad option is on, the socket + ws command exist, and the media_player
-  // resolves to a device_id. Guarded end-to-end so the card degrades silently to the
-  // seek-scrub / inert fallback whenever the bridge isn't installed.
-  private _nativeTouchReady(): boolean {
-    if (!this.hass) return false;
-    if (!resolveTouchpadOptions(this.dev().touchpad).native_touch) return false;
-    const hasCmd = !!this.hass.services?.fibbers_bridge?.atv_touch;
-    const hasSocket =
-      typeof this.hass.connection?.sendMessagePromise === "function";
-    return hasCmd && hasSocket && !!this._nativeTouchDeviceId();
-  }
-
-  // The Apple TV device_id backing the current media_player, from the entity
-  // registry (`hass.entities` — not in the custom-card-helpers type; cast to reach it).
-  private _nativeTouchDeviceId(): string | undefined {
-    const mp = this.dev().media_player;
-    if (!mp || !this.hass) return undefined;
-    const reg = (
-      this.hass as unknown as {
-        entities?: Record<string, { device_id?: string } | undefined>;
-      }
-    ).entities;
-    return reg?.[mp]?.device_id;
-  }
-
-  // Fire-and-forget one native touch phase to the Apple TV surface (0–1000 coords)
-  // over the bridge's websocket. A rejection (bridge missing, `fibbers_bridge_error`,
-  // a dropped socket frame) is warned once per key via `_flashFail` rather than
-  // swallowed, since a dead surface looks the same as a working one. The controller
-  // still releases at gesture end.
+  // A rejection (bridge missing, `fibbers_bridge_error`, a dropped socket frame) is
+  // warned once per key via `_flashFail` rather than swallowed, since a dead surface
+  // looks the same as a working one. The controller still releases at gesture end.
   private _nativeTouch(
     mode: "press" | "hold" | "release",
     x: number,
     y: number,
   ): void {
-    const deviceId = this._nativeTouchDeviceId();
     // The entity id, as everywhere else: `_flashFail` only flashes the device on screen.
     const id = this.dev().entity || this.dev().media_player || "atv";
-    if (!deviceId || !this.hass) return;
-    this.hass.connection
-      .sendMessagePromise({
-        type: "fibbers_bridge/atv_touch",
-        device_id: deviceId,
-        x,
-        y,
-        mode,
-      })
-      .catch((e) =>
-        this._flashFail(id, "native_touch", e, "fibbers_bridge/atv_touch"),
-      );
+    nativeTouch(this.hass, this.dev(), mode, x, y)?.catch((e) =>
+      this._flashFail(id, "native_touch", e, "fibbers_bridge/atv_touch"),
+    );
   }
 
   private _flashFail(id: string, key: string, e: unknown, cmd?: string): void {
@@ -765,43 +647,9 @@ export class FibbersRemote
       return;
     }
     this._tick(8);
-    let label = "power";
-    try {
-      // Sequential on purpose: a wake must reconnect before it can turn_on.
-      for (const s of steps) {
-        if (s.kind === "call") {
-          label = `${s.domain}.${s.service}`;
-          // eslint-disable-next-line no-await-in-loop -- each step depends on the last
-          await this.hass.callService(s.domain, s.service, {
-            entity_id: s.entity,
-          });
-        } else if (s.kind === "wait_on") {
-          label = `${s.entity} reconnect`;
-          // eslint-disable-next-line no-await-in-loop -- see above
-          await this._waitForOn(s.entity, s.timeoutMs);
-        } else if (s.kind === "action") {
-          label = "power action";
-          runAction(s.action, this.hass, this);
-        }
-      }
-    } catch (e) {
-      this._flashFail(id, "power", e, label);
-    }
-  }
-
-  // Resolve once `entity` reports `on` (Home Assistant reconnected to the Apple TV),
-  // reject after `timeoutMs`. hass pushes land on this.hass, so a short poll is enough.
-  private _waitForOn(entity: string, timeoutMs: number): Promise<void> {
-    const deadline = Date.now() + timeoutMs;
-    return new Promise((resolve, reject) => {
-      const check = (): void => {
-        if (this.hass?.states[entity]?.state === "on") resolve();
-        else if (Date.now() >= deadline)
-          reject(new Error(`${entity} did not reconnect`));
-        else setTimeout(check, 250);
-      };
-      check();
-    });
+    await runPowerSteps(this, steps, (e, label) =>
+      this._flashFail(id, "power", e, label),
+    );
   }
 
   // Returns the call promise so callers can react to a rejection (a stuck optimistic
@@ -905,179 +753,10 @@ export class FibbersRemote
     );
   }
 
-  // The level the volume player reports, in percent.
-  private _volLevel(): number {
-    const level = this.volMp()?.attributes.volume_level;
-    return level != null ? Math.round(Number(level) * 100) : 0;
-  }
-
-  // D-pad swipe surface (swipe/both modes): tap → ok, flick → the dominant
-  // direction. Pre-bound bundle so the dpad view can wire stable listeners.
-  readonly swipe = {
-    start: (e: PointerEvent): void => {
-      capturePointer(e.currentTarget as Element, e.pointerId);
-      this._sw = { x: e.clientX, y: e.clientY };
-    },
-    end: (e: PointerEvent): void => {
-      const s = this._sw;
-      this._sw = null;
-      if (!s) return;
-      const dx = e.clientX - s.x;
-      const dy = e.clientY - s.y;
-      if (Math.hypot(dx, dy) < 24) {
-        this.send("ok"); // tap
-        return;
-      }
-      let dir: string;
-      if (Math.abs(dx) > Math.abs(dy)) dir = dx > 0 ? "right" : "left";
-      else dir = dy > 0 ? "down" : "up";
-      this.send(dir);
-    },
-    cancel: (): void => {
-      this._sw = null;
-    },
-  };
-
-  // Volume scrub strip (a device with no `volume_level`): one step per ~STEP_PX of
-  // horizontal drag past the slop, throttled 120ms; the throttle is shared with the
-  // end-button keyboard path. `step` recomputes the route each call — both directions
-  // gate on the presence of the `volume_up` command (remote), else media_player step.
-  // Pre-bound bundle so the volume view wires stable listeners.
-  readonly scrub = {
-    step: (dir: number): void => {
-      if (this.unavail()) return;
-      const key = dir > 0 ? "volume_up" : "volume_down";
-      // A delegated volume never routes through the device's own remote — the Apple
-      // TV accepts pyatv volume_up and changes nothing, because the sound leaves the TV.
-      if (!this.volDelegated() && this.cmd("volume_up")) this.send(key);
-      else this.volDo(key);
-    },
-    stepThrottled: (dir: number): void => {
-      if (this._scrubLock) return;
-      this.scrub.step(dir);
-      this._scrubLock = true;
-      clearTimeout(this._scrubLockT);
-      this._scrubLockT = setTimeout(() => {
-        this._scrubLock = false;
-      }, 120);
-    },
-    down: (e: PointerEvent): void => {
-      if (this.unavail()) return;
-      capturePointer(e.currentTarget as Element, e.pointerId);
-      this._scrub = { lastX: e.clientX, moved: false };
-      this.requestUpdate(); // reflect the .dragging grip state
-    },
-    move: (e: PointerEvent): void => {
-      const s = this._scrub;
-      if (!s) return;
-      const SLOP = 4;
-      const STEP_PX = 22;
-      if (!s.moved && Math.abs(e.clientX - s.lastX) < SLOP) return;
-      s.moved = true;
-      if (Math.abs(e.clientX - s.lastX) >= STEP_PX && !this._scrubLock) {
-        this.scrub.stepThrottled(e.clientX > s.lastX ? 1 : -1);
-        s.lastX = e.clientX;
-      }
-    },
-    up: (): void => {
-      this._scrub = null;
-      this.requestUpdate(); // clear the .dragging grip state
-    },
-    active: (): boolean => !!this._scrub,
-  };
-
-  // Keyboard control, scoped to when the card has focus (the WCAG 2.1.4 conformance
-  // route, and what stops the card stealing keys from the dashboard). `defaultPrevented`
-  // first: dpadKey and switcherKey both preventDefault, so their arrow handling wins and
-  // this never double-fires. preventDefault only on keys actually handled, or Tab /
-  // find-in-page / HA's own shortcuts break.
   private _onKey = (e: KeyboardEvent): void => {
     if (this.config.keyboard === false) return;
-    if (e.defaultPrevented) return;
-    if (e.ctrlKey || e.metaKey || e.altKey) return;
-    const t = e.composedPath()[0] as HTMLElement | undefined;
-    if (
-      t?.isContentEditable ||
-      ["INPUT", "TEXTAREA", "SELECT"].includes(t?.tagName ?? "")
-    )
-      return;
-
-    switch (e.key) {
-      case "ArrowUp":
-      case "ArrowDown":
-      case "ArrowLeft":
-      case "ArrowRight":
-        this.send(e.key.slice(5).toLowerCase());
-        break;
-      case "Enter":
-        this.send("ok");
-        break;
-      case "Escape":
-      case "Backspace":
-        this.send("back");
-        break;
-      case " ":
-        this._playPause();
-        break;
-      case "+":
-      case "=":
-        this._volStep(1);
-        break;
-      case "-":
-      case "_":
-        this._volStep(-1);
-        break;
-      case "m":
-      case "M":
-        this._muteToggle();
-        break;
-      case "[":
-        this.slideSelect(Math.max(0, this._sel - 1));
-        break;
-      case "]":
-        this.slideSelect(Math.min(this._devices.length - 1, this._sel + 1));
-        break;
-      default:
-        return; // unhandled: let it bubble to HA's own shortcuts
-    }
-    e.preventDefault();
-    e.stopPropagation();
+    remoteKey(this, e);
   };
-
-  // Mirrors components/transport.ts — prefer the media_player when it advertises
-  // PLAY or PAUSE, else the remote command.
-  private _playPause(): void {
-    const mp = this.mp();
-    if (mp && (mpSupports(mp, MF_PLAY) || mpSupports(mp, MF_PAUSE)))
-      this.mpDo("media_play_pause");
-    else this.send("play");
-  }
-
-  // Mirrors components/volume.ts — a real level steps by 5, else the scrub route
-  // (which already respects §A's delegation).
-  private _volStep(dir: number): void {
-    const mp = this.volMp();
-    if (mp && mp.attributes.volume_level != null) {
-      const gone = GONE_STATES.includes(mp.state);
-      const now = gone ? this._volLevel() : Math.round(this.vol.value);
-      const next = Math.min(100, Math.max(0, now + dir * 5));
-      this._volService("volume_set", { volume_level: next / 100 }).catch(
-        () => {},
-      );
-    } else this.scrub.stepThrottled(dir);
-  }
-
-  // Mirrors renderVolRow's muteClick, including the delegation gate.
-  private _muteToggle(): void {
-    if (!this.volDelegated() && this.cmd("volume_mute")) {
-      this.send("volume_mute");
-      return;
-    }
-    const mp = this.volMp();
-    this.volDo("volume_mute", {
-      is_volume_muted: !(mp && mp.attributes.is_volume_muted),
-    });
-  }
 
   // One device panel's controls (state · d-pad · nav · transport · volume · channel),
   // rendered against `host` — the element itself for the current device, or a read-only

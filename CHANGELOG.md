@@ -3,6 +3,76 @@
 All notable changes to this project are documented here. This project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [3.0.0] — 2026-12-26
+
+Thirteen finance cards that were on no page are gone, with `packages/finance.yaml`. If a dashboard
+uses one of the thirteen cards below, it shows "Custom element doesn't exist" after the update:
+take the card out, or put the one from the table in its place. The other 48 cards and their
+options are the same.
+
+### Removed
+
+| Card | What shows it now |
+| --- | --- |
+| `fibbers-next-steps` | `fibbers-insights` |
+| `fibbers-bills` | `fibbers-plan-links` and `fibbers-money-flow`: the fixed costs window |
+| `fibbers-income` | `fibbers-plan-links` and `fibbers-money-flow`: what is still coming in |
+| `fibbers-transfer-plan` | `fibbers-savings-circle` |
+| `fibbers-what-if` | `fibbers-day-pace` and the savings window |
+| `fibbers-period-math` | `fibbers-money-flow` and its "Why this amount?" window |
+| `fibbers-month-strip` | `fibbers-savings-growth` and the arrows of `fibbers-period` |
+| `fibbers-month-summary` | `fibbers-period` |
+| `fibbers-standouts` | `fibbers-category-trend` |
+| `fibbers-category-list` | `fibbers-category-trend` |
+| `fibbers-transactions` | `fibbers-money-flow-list` and the payments window of `fibbers-accounts` |
+| `fibbers-agreements` | Nothing |
+| `fibbers-expense` | Nothing |
+
+- `packages/finance.yaml`, the helpers of `fibbers-agreements` and `fibbers-expense`. It also made
+  `input_text.fibbers_light_favourites`, where the window of a light keeps the favourite colours
+  for every device. A copy in your Home Assistant keeps working. Without it, make that helper by
+  hand: see [Favourite colours](README.md#favourite-colours).
+- `window.FIBBERS` has only `VERSION`, `nav` and `navigate`. `goBack`, `previous`, `tokens`, `bar`
+  and `injectGlobalCss` are gone.
+
+### Added
+
+- `player` on `fibbers-select`, a media player: the radio stations window says "Playing" at the
+  chosen station while that player plays.
+- **The card picker suggests Fibbers cards for an entity**, on Home Assistant 2026.6 and later: a
+  lamp or a light group, a temperature or humidity sensor (as a card and as a tile), another
+  sensor with a number, a weather entity (as a card and as a tile), a media player, a thermostat,
+  a person, and the number, dropdown, toggle and date and time helpers.
+
+### Changed
+
+- **Radio stations window**: the station you chose says "Chosen" with a check mark. It said
+  "playing", also while the speaker was silent.
+- The help link in the editor of a card opens the page of that card in the demo.
+- The finance cards have no live preview in the card picker.
+
+### Fixed
+
+- **Times follow the clock of your Home Assistant profile**, everywhere: "2:00 PM" on a 12-hour
+  clock, without a zero in front, and "14:00" on a 24-hour clock. The temperature and motion
+  windows always showed 24 hours, and the weather showed "02:00 PM". The hours of the weather
+  window read "2 PM" on a 12-hour clock, so they fit a narrow phone.
+- "just now" instead of "0 min ago" for anything under a minute.
+- The form of `fibbers-rows` lists a row by its name, with its entity under it.
+- The radio example in [docs/setup.md](docs/setup.md) plays nothing for a station without an
+  address. It played an empty address.
+
+### Internal
+
+- The finance cards are in `src/cards/finance`, with `lib/` and `windows/`.
+- The code of the bottom bar is split into `src/core/nav-*.ts`.
+- The keyboard, the swipes and the power button of the remote are files of their own.
+- One typed registry of entities, devices and areas, and one `areaOf`.
+- The stories use one invented English household.
+- Lint fails on any warning.
+- Two Nav stories replace the HTML test pages.
+- About 80 unused texts are gone.
+
 ## [2.12.0] — 2026-12-25
 
 Five home pages to paste, and a window behind every tile, room and row. Your dashboards don't

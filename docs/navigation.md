@@ -11,8 +11,8 @@ Three concepts, deliberately few:
 
 | Concept | Meaning | Behaviour |
 |---|---|---|
-| **Tab** | A top-level destination (`Huis`, `Licht`, `Muziek`, `TV`, `Meer`) | A stack **root**. Entering a tab clears the stack. |
-| **Page** | A subview reached from a tab (`Wekker`, `Keuken`, `Systeem`) | **Pushed** onto the stack. |
+| **Tab** | A top-level destination (`Home`, `Lights`, `Music`, `TV`, `More`) | A stack **root**. Entering a tab clears the stack. |
+| **Page** | A subview reached from a tab (`Alarm`, `Kitchen`, `System`) | **Pushed** onto the stack. |
 | **Sheet** | A modal over the current page (room controls, all scenes) | Hash-based, never touches the stack. |
 
 The stack lives in `sessionStorage` under `fibbers:navstack`, so it survives a
@@ -34,36 +34,39 @@ only records real view changes gives predictable behaviour, and falls back to
 
 ```yaml
 type: custom:fibbers-back
-fallback: /dashboard-thuis/meer      # used on a cold deep-link
+fallback: /dashboard-home/more       # used on a cold deep-link
 labels:                              # path -> human name
-  /dashboard-thuis/meer: Meer
-  /dashboard-thuis/licht: Licht
-  /dashboard-thuis/huis: Huis
+  /dashboard-home/more: More
+  /dashboard-home/lights: Lights
+  /dashboard-home/home: Home
 ```
 
-Arrive at `Systeem` from `Meer` and it reads *Terug naar Meer*. Arrive from
-`Licht` and it reads *Terug naar Licht*. Open the URL directly and it uses
+Arrive at `System` from `More` and it reads *Back to More*. Arrive from
+`Lights` and it reads *Back to Lights*. Open the URL directly and it uses
 `fallback`. Set `label:` to pin the text and skip all of that.
 
 ### Tab highlighting from a page
 
 A page is not a tab, so nothing would light up. `activeIndex()` resolves it in
 three steps: exact path match, then `match: prefix` if the tab declares it, then
-the stack's root — so opening `Systeem` from `Meer` keeps **Meer** lit.
+the stack's root — so opening `System` from `More` keeps **More** lit.
 
-## The HA fixture (required for any positional test)
+## The two stories that prove it
 
 The whole architecture rests on one claim: *`position: fixed` does not pin to the
-viewport inside a Lovelace view.* A plain harness page does **not** reproduce
-that, so a bar tested there pins correctly whether it renders to `document.body`
-or in-tree — the assertion passes for the wrong reason.
+viewport inside a Lovelace view.* A plain page does **not** reproduce that, so a
+bar tested there pins correctly whether it renders to `document.body` or
+in-tree, and the test passes for the wrong reason. Two stories in the
+[demo](https://elian0213.github.io/fibbers-home-assistant/), under Cards → Shell
+& Navigation → Nav, have what a plain page lacks.
 
-Lovelace's structure, reduced to what matters:
+**`Nav › Pinned`** puts the card inside a transformed block taller than the
+window, as Lovelace has around a view:
 
 ```html
-<div class="ha-fixture">   <!-- transform: translateZ(0); overflow-y: auto; height: 100dvh -->
-  <div class="ha-view">    <!-- content taller than the viewport -->
-    …cards…
+<div>   <!-- overflow-y: auto; height: 100vh -->
+  <div> <!-- transform: translateZ(0); min-height: 260vh -->
+    …the card, and a plain fixed block…
   </div>
 </div>
 ```
@@ -73,17 +76,23 @@ block for fixed descendants, so `bottom: 0` resolves to the bottom of the
 *scrolling content*, not the window. `filter`, `contain`, `backdrop-filter` and
 `will-change` all have the same effect.
 
-A correct fixture needs both arms:
+The story has both arms:
 
-- **Positive** — `fibbers-nav` renders into `document.body`, so inside the
-  fixture it must still report `getBoundingClientRect().bottom ≈ window.innerHeight`
-  after scrolling the fixture to the middle of its range.
-- **Negative control** — a throwaway `fibbers-nav-naive` defined *only in the
-  harness*, identical but appending its bar in-tree. Inside the fixture it must
-  **fail** the same assertion. If it passes, the fixture is wrong, not the code.
+- **Positive**: the bar of `fibbers-nav` hangs in `document.body`, so after the
+  block is scrolled its `getBoundingClientRect().bottom` is still the height of
+  the window.
+- **Negative control**: a plain `position: fixed; bottom: 0` block beside the
+  card must not be at the bottom of the window. If it is, the story is wrong,
+  not the code.
 
-Scroll the fixture, not the window, and assert after scroll — an unscrolled
-container hides the bug entirely.
+It scrolls the block, not the window, and checks after the scroll: a block that
+wasn't scrolled hides the bug.
+
+**`Nav › HidesHaTabsInShell`** has the header of Home Assistant around the card
+and checks `hide_ha_tabs`: nothing without the option, `true` hides only the
+tabs, `"header"` the whole header. There is one style however often the page
+changes, it is written again when Home Assistant draws the header anew, and it
+is gone with the last card.
 
 ## The iOS checklist
 
@@ -104,9 +113,9 @@ appears.
 | Last card hidden behind the bar | Fixed element is out of flow, reserves no space | The card renders a spacer sized from the measured bar height, not a guess. |
 | Duplicate bars after switching tabs | One card instance per view, each appending to body | Singleton with reference counting in `attach`/`detach`. |
 
-### Still unverified on device
+### Not checked on a device yet
 
-I have no iOS device in this session. These need checking on your phone:
+These still need a check on an iPhone:
 
 - **Landscape**: the 250 ms `orientationchange` delay is a guess; if the spacer
   is briefly wrong, raise it.

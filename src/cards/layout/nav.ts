@@ -66,6 +66,7 @@ interface NavCardConfig extends LovelaceCardConfig, NavConfig {}
   "fibbers-nav",
   "Fibbers Nav",
   "Bottom navigation bar pinned to the viewport.",
+  { docs: "cards-shell-navigation-nav" },
 )
 export class FibbersNav extends InvisibleCard implements LovelaceCard {
   @state() private config!: NavCardConfig;

@@ -19,28 +19,28 @@ export default {
 /** Full player: title/artist, transport, volume slider and auto source chips. */
 export const Playing = story({
   type: "custom:fibbers-media",
-  entity: "media_player.keuken_sonos",
-  name: "Keuken",
+  entity: "media_player.kitchen",
+  name: "Kitchen",
   sources: "auto",
 });
 
 /** Paused player with a custom-labelled source list. */
 export const Paused = story({
   type: "custom:fibbers-media",
-  entity: "media_player.keuken_sonos",
-  name: "Keuken",
+  entity: "media_player.bedroom",
+  name: "Bedroom",
   sources: [
-    { name: "Spotify", source: "Spotify" },
-    { name: "538", source: "Radio 538" },
-    { name: "TuneIn", source: "TuneIn" },
+    { name: "One", source: "Radio One" },
+    { name: "Jazz", source: "Jazz Corner" },
+    { name: "Harbor", source: "Harbor FM" },
   ],
 });
 
-/** A TV playing Netflix: video tile icon, transport + sources but no volume
+/** A film on the Apple TV: video tile icon, transport + sources but no volume
  * slider (advertises VOLUME_SET yet reports no level, so it stays hidden). */
 export const Video = story({
   type: "custom:fibbers-media",
-  entity: "media_player.appletv",
+  entity: "media_player.apple_tv",
   name: "Apple TV",
   sources: "auto",
 });
@@ -48,34 +48,34 @@ export const Video = story({
 /** Powered-on TV with nothing playing: idle placeholder, volume-only. */
 export const Idle = story({
   type: "custom:fibbers-media",
-  entity: "media_player.philips",
-  name: "Philips TV",
+  entity: "media_player.television",
+  name: "Television",
 });
 
 /** Favourites grid: preset tiles that call play_media on tap. */
 export const Favourites = story({
   type: "custom:fibbers-media",
-  entity: "media_player.keuken_sonos",
-  name: "Keuken",
+  entity: "media_player.kitchen",
+  name: "Kitchen",
   favourites: [
     {
-      name: "Focus",
-      media_content_id: "spotify:playlist:37i9dQZF1DWZeKCadgRdKQ",
+      name: "Night Waves",
+      media_content_id: "Night Waves",
       icon: "solar:headphones-round-bold-duotone",
     },
     {
-      name: "Radio 2",
-      media_content_id: "TuneIn:NPO Radio 2",
+      name: "Radio Two",
+      media_content_id: "Radio Two",
       icon: "solar:radio-bold-duotone",
     },
     {
-      name: "Jazz",
-      media_content_id: "spotify:playlist:37i9dQZF1DXbITWG1ZJKYt",
+      name: "Jazz Corner",
+      media_content_id: "Jazz Corner",
       icon: "solar:music-notes-bold-duotone",
     },
     {
-      name: "80s",
-      media_content_id: "spotify:playlist:37i9dQZF1DX4UtSsGT1Sbe",
+      name: "Old Town Radio",
+      media_content_id: "Old Town Radio",
       icon: "solar:vinyl-record-bold-duotone",
     },
   ],
@@ -84,27 +84,27 @@ export const Favourites = story({
 /** The compact now-playing row for the home view. */
 export const Compact = story({
   type: "custom:fibbers-media",
-  entity: "media_player.keuken_sonos",
+  entity: "media_player.kitchen",
   compact: true,
 });
 
-/** Speaker group: a GROUPING player with join/unjoin chips (Badkamer joined). */
+/** Speaker group: a GROUPING player with join/unjoin chips (the hall has joined). */
 export const SpeakerGroup = story({
   type: "custom:fibbers-media",
-  entity: "media_player.badkamer",
-  name: "Badkamer",
+  entity: "media_player.hall",
+  name: "Hall",
   group: [
-    { name: "Woonkamer", entity: "media_player.woonkamer" },
-    { name: "Keuken", entity: "media_player.keuken_sonos" },
-    { name: "Slaapkamer", entity: "media_player.slaapkamer" },
+    { name: "Living room", entity: "media_player.living_room" },
+    { name: "Kitchen", entity: "media_player.kitchen" },
+    { name: "Bedroom", entity: "media_player.bedroom" },
   ],
 });
 
 /** Unavailable player: the name with "Offline", nothing to press. */
 export const Unavailable = story({
   type: "custom:fibbers-media",
-  entity: "media_player.zolder",
-  name: "Zolder",
+  entity: "media_player.attic",
+  name: "Attic",
 });
 
 const SPEAKER = {

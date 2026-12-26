@@ -1,8 +1,8 @@
 {
   "name": "fibbers",
-  "version": "2.12.0",
+  "version": "3.0.0",
   "private": true,
-  "description": "A bottom-nav dashboard plugin for Home Assistant: a viewport-pinned bottom bar, modal sheets, self-computing room tiles, and automatic light/dark theming. Lit + Tailwind web components, bundled to a single file.",
+  "description": "Phone-first dashboard cards for Home Assistant in one file: a bottom bar that stays on screen, home and finance pages, and a window with the detail behind every tile, in the light or dark theme of Home Assistant.",
   "homepage": "https://elian0213.github.io/fibbers-home-assistant/",
   "repository": {
     "type": "git",
@@ -19,11 +19,11 @@
     "storybook": "concurrently --kill-others-on-fail -n BUILD,SB,OPEN \"bun run watch\" \"cd storybook && npm run storybook\" \"bun scripts/open-storybook.mjs\"",
     "gen-icons": "bun scripts/gen-icons.mjs",
     "gen-tw": "bun scripts/gen-tw.mjs",
-    "format": "prettier --write \"src/**/*.{js,ts}\" \"test/fixtures/*.html\"",
-    "lint": "eslint .",
+    "format": "prettier --write \"src/**/*.{js,ts}\"",
+    "lint": "eslint . --max-warnings 0",
     "knip": "knip --preprocessor ./scripts/knip-cards.mjs",
     "lint:fix": "eslint . --fix",
-    "check": "prettier --check \"src/**/*.{js,ts}\" \"test/fixtures/*.html\" && bun run typecheck && bun run lint && bun run knip && bun test src && bun run build && bun scripts/check-icons.mjs && bun scripts/check-i18n.mjs && node -e \"new Function(require('fs').readFileSync('dist/fibbers.js','utf8'))\""
+    "check": "prettier --check \"src/**/*.{js,ts}\" && bun run typecheck && bun run lint && bun run knip && bun test src && bun run build && bun scripts/check-icons.mjs && bun scripts/check-i18n.mjs && node -e \"new Function(require('fs').readFileSync('dist/fibbers.js','utf8'))\""
   },
   "devDependencies": {
     "@iconify-json/solar": "1.2.10",

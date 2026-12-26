@@ -2,6 +2,7 @@
  * state, per-key command string, supported-features bits, and the source/favourite chip
  * lists. No element state, so unit-testable. */
 import type { ActionConfig } from "@shared/actions";
+import { entityPosition } from "@shared/time";
 import { isUnavail } from "@shared/util";
 import type { HomeAssistant, HassEntity } from "@/types/home-assistant";
 
@@ -11,9 +12,11 @@ import {
   DEVICE_ICON,
   SPEAKER_ICON,
   OFF_STATES,
+  MF_SEEK,
 } from "./const";
 import type { ChipItem } from "./const";
 import type { RemoteDevice } from "./config";
+import type { PlaybackInfo } from "./touchpad-controller";
 
 /** The device's command family: explicit `device:` wins, else the resolved platform, else generic. */
 export function deviceKind(
@@ -168,6 +171,12 @@ export function volumeDelegated(d: RemoteDevice): boolean {
   return !!d.volume_entity && d.volume_entity !== d.media_player;
 }
 
+/** The level a volume player reports, in percent (0 without one). */
+export function volumeLevel(mp: HassEntity | null): number {
+  const level = mp?.attributes.volume_level;
+  return level != null ? Math.round(Number(level) * 100) : 0;
+}
+
 /** Now-playing summary a header/hero can render without re-deriving it. */
 export interface NowPlaying {
   /** Primary line: media title, else app, else source. */
@@ -206,6 +215,25 @@ export function nowPlaying(mp: HassEntity | null): NowPlaying {
 export function mpSupports(mp: HassEntity | null, bit: number): boolean {
   // eslint-disable-next-line no-bitwise -- supported_features is a bitmask
   return (((mp && mp.attributes.supported_features) || 0) & bit) === bit;
+}
+
+/**
+ * Live playback for the touchpad scrub gesture: null only without a media_player.
+ * `seekable` requires the SEEK bit AND a usable position/duration (drift-corrected
+ * while playing); unseekable players (Netflix reports no timeline to pyatv) still
+ * report their state so the controller can choose the press-scrub transport.
+ */
+export function playbackInfo(mp: HassEntity | null): PlaybackInfo | null {
+  if (!mp) return null;
+  const a = mp.attributes;
+  const lp = mpSupports(mp, MF_SEEK) ? entityPosition(mp) : null;
+  // The foreground app's bundle id — the only reliable "is an app open?" signal for
+  // Netflix-class apps, which report `idle` (no timeline) even while paused. "" on
+  // the tvOS home screen; the scrub gate uses it to pick native touch over nav.
+  const appId = typeof a.app_id === "string" ? a.app_id : "";
+  return lp
+    ? { state: mp.state, appId, seekable: true, pos: lp.pos, dur: lp.dur }
+    : { state: mp.state, appId, seekable: false, pos: NaN, dur: NaN };
 }
 
 /** All source chips for a device: the player's `source_list` when `auto`, else the configured list. */

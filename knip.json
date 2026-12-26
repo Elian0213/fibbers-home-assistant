@@ -1,10 +1,39 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "entry": ["scripts/*.mjs", "storybook/src/foundation-*.js"],
-  "project": [
-    "src/**/*.{ts,js}",
-    "scripts/**/*.mjs",
-    "storybook/src/foundation-*.js"
-  ],
-  "ignoreDependencies": ["@iconify-json/solar", "tailwindcss"]
+  "workspaces": {
+    ".": {
+      "entry": [
+        "scripts/*.mjs"
+      ],
+      "project": [
+        "src/**/*.{ts,js}",
+        "scripts/**/*.mjs"
+      ],
+      "ignoreDependencies": [
+        "@iconify-json/solar",
+        "tailwindcss"
+      ]
+    },
+    "storybook": {
+      "entry": [
+        ".storybook/*.js",
+        "stories/**/*.stories.js"
+      ],
+      "project": [
+        "src/**/*.js",
+        "stories/**/*.js",
+        ".storybook/*.js"
+      ],
+      "ignoreDependencies": [
+        ".+"
+      ],
+      "ignoreBinaries": [
+        "storybook",
+        "vitest"
+      ],
+      "storybook": false,
+      "vitest": false,
+      "vite": false
+    }
+  }
 }

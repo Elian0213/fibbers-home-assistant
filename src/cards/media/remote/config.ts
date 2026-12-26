@@ -55,15 +55,57 @@ export interface RemoteConfig extends LovelaceCardConfig, RemoteDevice {
   debug?: boolean;
 }
 
+/** The form of the card editor. */
+export const EDITOR_SCHEMA = [
+  { name: "entity", selector: { entity: { domain: "remote" } } },
+  { name: "media_player", selector: { entity: { domain: "media_player" } } },
+  { name: "volume_entity", selector: { entity: { domain: "media_player" } } },
+  { name: "name", selector: { text: {} } },
+  { name: "icon", selector: { icon: {} } },
+  {
+    name: "device",
+    selector: {
+      select: { options: ["appletv", "philips", "androidtv", "generic"] },
+    },
+  },
+  {
+    name: "dpad",
+    selector: {
+      select: { options: ["touchpad", "buttons", "swipe", "both", "grid"] },
+    },
+  },
+  {
+    type: "expandable",
+    name: "",
+    title: "More devices, sources and controls (YAML)",
+    schema: [
+      { name: "devices", selector: { object: {} } },
+      { name: "sources", selector: { object: {} } },
+      { name: "favourites", selector: { object: {} } },
+      { name: "controls", selector: { object: {} } },
+      { name: "commands", selector: { object: {} } },
+      { name: "touchpad", selector: { object: {} } },
+      { name: "power_on", selector: { object: {} } },
+      { name: "power_off", selector: { object: {} } },
+    ],
+  },
+  { name: "remember", selector: { boolean: {} } },
+  {
+    name: "auto_select",
+    selector: { select: { options: ["playing"], custom_value: true } },
+  },
+  { name: "keyboard", selector: { boolean: {} } },
+  { name: "haptics", selector: { boolean: {} } },
+];
+
 /**
  * Validate a raw config and normalise it into a device list — `devices:` if given,
- * else the legacy flat config as a single device. Throws on a bad device so the
+ * else the options of one device at the top level. Throws on a bad device so the
  * editor surfaces it; the messages are the card's public contract.
  */
 export function validateRemoteConfig(config: RemoteConfig): RemoteDevice[] {
   if (!config) throw new Error("fibbers-remote: config is required");
-  // Normalise to a device list: `devices:` if given, else the legacy flat config
-  // as a single device. A one-device card renders no switcher.
+  // A one-device card renders no switcher.
   const devices: RemoteDevice[] =
     Array.isArray(config.devices) && config.devices.length
       ? config.devices

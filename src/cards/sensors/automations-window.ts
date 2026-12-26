@@ -10,19 +10,17 @@ import { entityToggles, onOff } from "@/foundation/switch";
 import { type } from "@/foundation/type";
 import { openBody, WindowBody } from "@/foundation/window-body";
 import { langOf, t } from "@shared/i18n";
+import { timeOfDay } from "@shared/time";
+import { friendlyName } from "@shared/util";
 import type { HassEntity, HomeAssistant } from "@/types/home-assistant";
-import { hourAt } from "./weather-util";
 
 const STEP = 25;
-
-const nameOf = (st: HassEntity): string =>
-  st.attributes.friendly_name || st.entity_id;
 
 /** Every automation, by name. */
 const automations = (hass: HomeAssistant | undefined): HassEntity[] =>
   Object.values(hass?.states ?? {})
     .filter((st) => st.entity_id.startsWith("automation."))
-    .sort((a, b) => nameOf(a).localeCompare(nameOf(b)));
+    .sort((a, b) => friendlyName(a).localeCompare(friendlyName(b)));
 
 const isOff = (st: HassEntity): boolean => st.state === "off";
 
@@ -42,7 +40,7 @@ function when(hl: unknown, then: Date): string {
   const relative = new Intl.RelativeTimeFormat(lang, { numeric: "auto" });
   if (minutes >= 0 && minutes < 60) return relative.format(-minutes, "minute");
   if (then.toDateString() === now.toDateString())
-    return `${relative.format(0, "day")} ${hourAt(hl, then.toISOString())}`;
+    return `${relative.format(0, "day")} ${timeOfDay(hl, then)}`;
   return then.toLocaleDateString(lang, {
     day: "numeric",
     month: "long",
@@ -138,7 +136,7 @@ export class FibbersAutomations extends WindowBody {
 
   private _row(st: HassEntity): TemplateResult {
     const hl = this.hass;
-    const name = nameOf(st);
+    const name = friendlyName(st);
     return html`<li class="border-t border-line">
       ${line({
         name,

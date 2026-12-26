@@ -7,7 +7,7 @@ import type { PropertyValues } from "lit";
 
 import type { HomeAssistant } from "@/types/home-assistant";
 
-type HassLike = Pick<HomeAssistant, "states" | "locale" | "language"> & {
+type HassLike = Pick<HomeAssistant, "states" | "locale"> & {
   themes?: unknown;
 };
 
@@ -29,7 +29,6 @@ export function hassChanged(
   return (
     ids.some((id) => !!id && old.states[id] !== hass.states[id]) ||
     old.locale !== hass.locale ||
-    old.language !== hass.language ||
     old.themes !== hass.themes
   );
 }

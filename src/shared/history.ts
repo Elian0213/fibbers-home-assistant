@@ -103,16 +103,31 @@ export function perHour(
 const MAX_BACKOFF_MS = 8000;
 const SHARE_MS = 30e3;
 
-// Cards charting the same entity over the same window (a graph and a sysmon tile,
-// or one card on two dashboards) share one recorder query instead of each firing
-// their own.
-const recent = new Map<string, { at: number; req: Promise<Point[]> }>();
+type Recent = Map<string, { at: number; req: Promise<Point[]> }>;
 
-function sharedHistory(
+// Per connection: what one Home Assistant answered says nothing about another.
+const perConnection = new WeakMap<object, Recent>();
+const anyConnection: Recent = new Map();
+
+function recentOf(hass: HomeAssistant): Recent {
+  const { connection } = hass;
+  if (!connection) return anyConnection;
+  let recent = perConnection.get(connection);
+  if (!recent) perConnection.set(connection, (recent = new Map()));
+  return recent;
+}
+
+/**
+ * The numbers of an entity over the last `hours`. Whoever charts the same entity over
+ * the same hours within half a minute (a graph and a sysmon tile, a tile and its
+ * window, one card on two dashboards) shares one recorder query.
+ */
+export function sharedHistory(
   hass: HomeAssistant,
   entityId: string,
   hours: number,
 ): Promise<Point[]> {
+  const recent = recentOf(hass);
   const key = `${entityId}|${hours}`;
   const now = Date.now();
   const hit = recent.get(key);
@@ -325,11 +340,3 @@ export function reading(
   if (unit.startsWith("°")) return `${n}°`;
   return unit && unit !== "%" ? `${n} ${unit}` : n + unit;
 }
-
-/** The time of day as 22:00, in every language. */
-export const clock = (time: number, lang: string): string =>
-  new Date(time).toLocaleTimeString(lang || "en", {
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-  });

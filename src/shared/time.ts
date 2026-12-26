@@ -3,7 +3,7 @@
  * "unknown") yields "" so cards render a dash, not garbage. Also the media playback
  * clock: live position and m:ss formatting. */
 import type { HassEntity } from "@/types/home-assistant";
-import { t } from "./i18n";
+import { langOf, t } from "./i18n";
 import { clamp } from "./util";
 
 /**
@@ -76,17 +76,34 @@ export const weekdayShort = (d: Date | string, lang: string): string => {
 };
 
 /**
- * Localised HH:MM wall-clock time; "" on a bad date.
- * @param d — a Date or anything Date.parse reads
- * @param lang — BCP-47 language tag
+ * The time of day on the clock of the user's Home Assistant profile: "2:00 PM" or "14:00". Without
+ * a choice there the language decides. "" on a bad date.
+ * @param hl — hass, or a language tag
+ * @param when — a Date, epoch ms, or anything Date.parse reads
+ * @param short — a whole hour on a 12-hour clock as "2 PM", for a narrow column
  */
-export const clockTime = (d: Date | string, lang: string): string => {
-  const date = typeof d === "string" ? new Date(Date.parse(d)) : d;
+export const timeOfDay = (
+  hl: unknown,
+  when: Date | number | string,
+  { short = false }: { short?: boolean } = {},
+): string => {
+  const date = new Date(typeof when === "string" ? Date.parse(when) : when);
   if (Number.isNaN(date.getTime())) return "";
-  return date.toLocaleTimeString(lang || "en", {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+  const lang = langOf(hl);
+  const chosen = (hl as { locale?: { time_format?: string } } | null)?.locale
+    ?.time_format;
+  const twelve =
+    chosen === "12" ||
+    (chosen !== "24" &&
+      !!new Intl.DateTimeFormat(lang, { hour: "numeric" }).resolvedOptions()
+        .hour12);
+  return date
+    .toLocaleTimeString(lang, {
+      hour: twelve ? "numeric" : "2-digit",
+      ...(short && twelve && !date.getMinutes() ? {} : { minute: "2-digit" }),
+      hourCycle: twelve ? "h12" : "h23",
+    })
+    .replace(/[\u202f\u00a0]/g, " ");
 };
 
 /** A live playback position + duration, or null when the media isn't seekable. */
@@ -142,13 +159,14 @@ export function entityPosition(
   );
 }
 
-/** Localised "N minutes/hours/days ago" for an epoch-ms timestamp. */
+/** Localised "N minutes/hours/days ago" for an epoch-ms timestamp; "just now" under a minute. */
 export function agoText(
   time: number,
   hl: Parameters<typeof t>[0],
   now = Date.now(),
 ): string {
-  const mins = Math.max(0, Math.round((now - time) / 6e4));
+  if (now - time < 6e4) return t(hl, "common.just_now");
+  const mins = Math.round((now - time) / 6e4);
   if (mins < 60) return t(hl, "common.minutes_ago", { n: mins });
   const hrs = Math.round(mins / 60);
   if (hrs < 24) return t(hl, "common.hours_ago", { n: hrs });

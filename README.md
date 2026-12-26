@@ -5,7 +5,7 @@
 ### A phone-first dashboard plugin for Home Assistant
 
 A bottom navigation bar that stays pinned to the screen, modal sheets you drag up from the bottom,
-and 60+ cards that read their own entities and follow your light/dark theme. One file, installed
+and 48 cards that read their own entities and follow your light/dark theme. One file, installed
 through the Marketplace (HACS before Home Assistant 2026.11). It changes nothing else about your Home Assistant.
 
 [![Validate](https://github.com/Elian0213/fibbers-home-assistant/actions/workflows/validate.yml/badge.svg)](https://github.com/Elian0213/fibbers-home-assistant/actions/workflows/validate.yml)
@@ -56,7 +56,11 @@ Tested on Home Assistant 2026.9.
    `/hacsfiles/fibbers-home-assistant/fibbers.js`, type **JavaScript module**.
 4. Hard-refresh the browser (Ctrl/Cmd-Shift-R).
 
-The cards are now in the card picker; search for "fibbers".
+The cards are now in the card picker; search for "fibbers". On Home Assistant 2026.6 and later the
+picker also suggests them for an entity: a lamp or a light group, a temperature or humidity sensor,
+another sensor with a number, a weather entity, a media player, a thermostat, a person, and the
+number, dropdown, toggle and date and time helpers. The help link in the editor of a card opens its
+page in the demo.
 
 ## Quick start
 
@@ -88,12 +92,12 @@ sections:
           - { name: Lights, icon: solar:lightbulb-bolt-bold-duotone, path: /lovelace/1 }
 ```
 
-Every card has a visual editor. List options (alert checks, chips, entity filters, agreements) are
+Every card has a visual editor. List options (alert checks, chips, entity filters, rows) are
 edited as a list of small forms on Home Assistant 2025.7 and later, and as YAML before that. Deeply
 nested options (a sheet's cards, the remote's per-device `commands`) are a YAML field.
 
 **[docs/setup.md](docs/setup.md)** has five whole pages to paste (Home, Lights, Music, TV and More),
-with the entities and helpers they need. A full "Huis" view built only from Fibbers is on the
+with the entities and helpers they need. A whole view built only from Fibbers is on the
 [Usage](https://elian0213.github.io/fibbers-home-assistant/?path=/docs/getting-started-usage--docs)
 page; screenshots of every card are in [docs/GALLERY.md](docs/GALLERY.md).
 
@@ -103,13 +107,17 @@ All tags start with `custom:fibbers-`.
 
 | Group | Cards |
 | --- | --- |
-| Shell and navigation | `nav`, `back`, `sheet`, `section`, `greeting` |
+| Shell and navigation | `nav`, `back`, `sheet`, `section`, `greeting`, `collapse` |
 | Rooms, lights and scenes | `room`, `light-group`, `light-row`, `light-detail`, `scene`, `chips`, `master` |
 | Status and data | `alert`, `stat`, `graph`, `entities`, `rows`, `presence`, `backup`, `weather`, `sysmon` |
 | Devices | `media`, `climate`, `remote` ([docs/remote.md](docs/remote.md)), `scheduler`, `alarm` |
 | Inputs | `number`, `select`, `toggle`, `datetime` |
-| Finance, with Fibbers Bridge | `finance-title` · Today: `today`, `insights`, `week`, `money-flow`, `goal`, `next-steps` · Plan: `savings-circle`, `move-next`, `day-pace`, `plan-links`, and to add yourself `transfer-plan`, `period-math`, `what-if`, `bills`, `income` · Past: `period`, `savings-growth`, `category-trend`, and to add yourself `month-strip`, `month-summary`, `standouts`, `category-list` · Accounts: `accounts`, `money-flow-list`, `questions`, `bank-status`, and to add yourself `transactions` |
-| Finance, from helpers | `agreements`, `expense` |
+| Finance, with Fibbers Bridge | `finance-title` · Today: `today`, `insights`, `week`, `money-flow`, `goal` · Plan: `savings-circle`, `move-next`, `day-pace`, `plan-links` · Past: `period`, `savings-growth`, `category-trend` · Accounts: `accounts`, `money-flow-list`, `questions`, `bank-status` |
+
+`collapse` is a card with a `title`, an `icon` and one line beside the title (`summary`, or the state
+of `summary_entity`, or its `summary_attribute`) that opens to show the cards in `cards`. It
+remembers on each device whether it is open, under `id` or else its title; `open: true` opens it the
+first time.
 
 ## Home pages
 
@@ -156,6 +164,7 @@ The options the pages use on the other cards:
 | `greeting` | `people` | Who is home, next to the title |
 | `section` | `variant: page`, `entity` | The title of a page. With `entity`, a light group, how many of its lamps are on |
 | `select` | `header: false` | Only the chips, for under a section title. With `chips_max`, the last chip opens a window with every option |
+| `select` | `player` | The media player that plays the option, for radio stations. The window says "Playing" at the chosen station while that player plays, and "Chosen" otherwise or without `player` |
 | `presence` | `count: false` | Without "2 home" |
 | `nav` | `more_info: true` | Every card on the page, also Home Assistant's own, opens the Fibbers window of a light, a player, a thermostat, a sensor with a number, a motion sensor and a weather entity |
 
@@ -285,8 +294,8 @@ configure on the cards.
 
 - **Bank data** for the finance cards above (websocket queries plus a few sensors).
 - **Native Apple TV touch** for the `remote` touchpad: a horizontal drag during playback scrubs the
-  app's own timeline, in any app, Netflix included. Without the bridge the touchpad seeks apps that
-  report a timeline and does nothing on apps that don't. Opt a device out with
+  app's own timeline, in any app, also one that reports no timeline to Home Assistant. Without the
+  bridge the touchpad seeks apps that report a timeline and does nothing on apps that don't. Opt a device out with
   `touchpad: { native_touch: false }`.
 
 Install: add `https://github.com/Elian0213/fibbers-bridge` under **Settings → Marketplace → Add
@@ -313,6 +322,14 @@ Home Assistant for the browser session; for a permanent version install
 nav to open Fibbers windows for `media_player`, `climate`, `light`, `weather`, numeric `sensor` and motion
 `binary_sensor` entities.
 
+## Favourite colours
+
+The window of a light keeps favourite colours. Without a helper each browser has its own. To share
+them between devices, make a text helper: **Settings → Devices & services → Helpers → Create helper
+→ Text**, with the name "Fibbers light favourites", so its entity is
+`input_text.fibbers_light_favourites`, and maximum length 255. A helper with another id goes in
+`favourites_entity` on `fibbers-light-detail`.
+
 ## Icons
 
 Fibbers ships the Solar Bold Duotone set. Icons the code uses are inlined in the bundle; any other
@@ -327,7 +344,7 @@ HACS serves it: edit `src/`, then `bun run build`.
 ```bash
 bun install
 bun run build         # src/ -> dist/fibbers.js
-bun run check         # prettier + typecheck + eslint + unit tests + build + guards
+bun run check         # prettier + typecheck + eslint + knip + unit tests + build + guards
 bun run test:stories  # every story as a browser test + an axe a11y pass
 bun run storybook     # Storybook with live rebuild on :6009
 ```

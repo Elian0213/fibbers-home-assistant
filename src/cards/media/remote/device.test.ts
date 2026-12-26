@@ -16,6 +16,8 @@ import {
   volumeEntityId,
   volumeDelegated,
   powerPlan,
+  playbackInfo,
+  volumeLevel,
   RECONNECT_TIMEOUT_MS,
   type PowerStep,
 } from "./device";
@@ -359,5 +361,59 @@ describe("favSources", () => {
   test("no favourites → null", () => {
     expect(favSources(undefined, all)).toBeNull();
     expect(favSources([], all)).toBeNull();
+  });
+});
+
+const player = (state: string, attributes: Record<string, unknown>) =>
+  ({ state, attributes }) as unknown as HassEntity;
+
+describe("volumeLevel", () => {
+  test("is the level in percent, rounded", () => {
+    expect(volumeLevel(player("on", { volume_level: 0.474 }))).toBe(47);
+    expect(volumeLevel(player("on", { volume_level: 1 }))).toBe(100);
+  });
+
+  test("is 0 without a level or a player", () => {
+    expect(volumeLevel(player("on", {}))).toBe(0);
+    expect(volumeLevel(null)).toBe(0);
+  });
+});
+
+describe("playbackInfo", () => {
+  test("no player → null", () => {
+    expect(playbackInfo(null)).toBeNull();
+  });
+
+  test("seekable with the SEEK bit and a position", () => {
+    const mp = player("paused", {
+      supported_features: 2,
+      media_position: 600,
+      media_duration: 3000,
+      app_id: "tv.filmbox",
+    });
+    expect(playbackInfo(mp)).toEqual({
+      state: "paused",
+      appId: "tv.filmbox",
+      seekable: true,
+      pos: 600,
+      dur: 3000,
+    });
+  });
+
+  test("a position without the SEEK bit is not seekable", () => {
+    const mp = player("playing", { media_position: 600, media_duration: 3000 });
+    expect(playbackInfo(mp)).toEqual({
+      state: "playing",
+      appId: "",
+      seekable: false,
+      pos: NaN,
+      dur: NaN,
+    });
+  });
+
+  test("the SEEK bit without a timeline is not seekable", () => {
+    const mp = player("idle", { supported_features: 2, app_id: "tv.filmbox" });
+    expect(playbackInfo(mp)?.seekable).toBe(false);
+    expect(playbackInfo(mp)?.appId).toBe("tv.filmbox");
   });
 });

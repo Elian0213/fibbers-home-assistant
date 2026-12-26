@@ -13,13 +13,14 @@ import { openBody, WindowBody } from "@/foundation/window-body";
 import { setLightBrightness } from "@shared/actions";
 import { t } from "@shared/i18n";
 import {
+  areaIdOf,
   brightnessPct,
   friendlyName,
   isLight,
   isUnavail,
   moreInfo,
 } from "@shared/util";
-import { cx } from "@shared/variants";
+import { cx } from "@/foundation/variants";
 import type { HassEntity, HomeAssistant } from "@/types/home-assistant";
 import "@shared/icon";
 
@@ -79,21 +80,6 @@ export const activatedAt = (st: HassEntity | null | undefined): number => {
   return Number.isNaN(at) ? 0 : at;
 };
 
-// The registries are on the object Home Assistant gives a card, not on its type.
-interface Registries {
-  entities?: Record<
-    string,
-    { area_id?: string | null; device_id?: string | null }
-  >;
-  devices?: Record<string, { area_id?: string | null }>;
-}
-
-const areaOf = (hass: Hass, id: string): string | null => {
-  const { entities, devices } = (hass ?? {}) as unknown as Registries;
-  const entry = entities?.[id];
-  return entry?.area_id || devices?.[entry?.device_id ?? ""]?.area_id || null;
-};
-
 const lamps = (hass: Hass, { entity, entities }: Room): string[] =>
   lampsOf(hass, entities ?? [entity]);
 
@@ -138,11 +124,11 @@ export class FibbersRoomWindow extends WindowBody<Room> {
     if (own?.length) return own.filter((id) => hass.states[id]);
     const areas = new Set(
       [...this._lamps(), ...[this._target()].flat()]
-        .map((id) => areaOf(hass, id))
+        .map((id) => areaIdOf(hass, id))
         .filter(Boolean),
     );
     return Object.keys(hass.states)
-      .filter((id) => id.startsWith("scene.") && areas.has(areaOf(hass, id)))
+      .filter((id) => id.startsWith("scene.") && areas.has(areaIdOf(hass, id)))
       .sort((a, b) =>
         friendlyName(hass.states[a]).localeCompare(
           friendlyName(hass.states[b]),

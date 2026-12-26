@@ -17,7 +17,7 @@ import { t, langOf } from "@shared/i18n";
 import { twSheet } from "@shared/tw";
 import { ThemeController } from "@shared/theme-host";
 import { isUnavail, pickEntity } from "@shared/util";
-import { cx } from "@shared/variants";
+import { cx } from "@/foundation/variants";
 import type {
   HomeAssistant,
   HassEntity,
@@ -29,7 +29,7 @@ import {
   assertAlarmConfig,
   type AlarmConfig,
 } from "@cards/inputs/alarm-config";
-import { openAlarm } from "@cards/inputs/alarm-sheet";
+import { openAlarm } from "@cards/inputs/alarm-window";
 import { hhmm, weekdayShort } from "@shared/time";
 import { dayModeToWeekdays, nextAlarm } from "./next-occurrence";
 import "@shared/icon";
@@ -95,11 +95,6 @@ const EDITOR_SCHEMA = [
   { name: "config_path", selector: { text: {} } },
 ];
 
-/** The HA entity registry, narrowed to the labels we read for `lights_label`. */
-interface HassWithEntities {
-  entities?: Record<string, { labels?: string[] }>;
-}
-
 /**
  * fibbers-alarm — the whole wake-up alarm on one tile, with a master toggle and a
  * tap-through to the settings sheet.
@@ -108,6 +103,7 @@ interface HassWithEntities {
   "fibbers-alarm",
   "Fibbers Alarm",
   "Wake-up alarm on one tile — time, days, light + radio — with a settings sheet.",
+  { docs: "cards-inputs-controls-alarm" },
 )
 export class FibbersAlarm extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;
@@ -185,8 +181,7 @@ export class FibbersAlarm extends LitElement implements LovelaceCard {
     if (Array.isArray(cfg.lights)) return cfg.lights;
     if (!cfg.lights_label) return null;
     const label = cfg.lights_label;
-    const reg = this.hass as unknown as HassWithEntities | undefined;
-    const ents = reg && reg.entities;
+    const ents = this.hass?.entities;
     if (!ents) return null; // labels not exposed on this HA — can't tell
     return Object.keys(ents).filter((id) => {
       const { labels } = ents[id];

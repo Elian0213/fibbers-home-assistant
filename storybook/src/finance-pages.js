@@ -31,7 +31,7 @@ const ASIDE = [
 ];
 
 /** Per page its sections: `[column span, cards, only on a phone or a desktop]`. */
-export const PAGES = {
+const PAGES = {
   today: [
     [3, [title("today")]],
     [

@@ -87,7 +87,7 @@ const room = (name, entity, icon) =>
   });
 
 /** The menu every page has. */
-export const NAV = card("nav", {
+const NAV = card("nav", {
   tabs: [
     ["Home", "home-2"],
     ["Lights", "lightbulb-bolt"],
@@ -131,7 +131,7 @@ const TILES = (half, whole) => [
 ];
 
 /** Per page its columns and its sections: `[column span, cards]`. */
-export const PAGES = {
+const PAGES = {
   home: [
     3,
     [
@@ -297,6 +297,7 @@ export const PAGES = {
           section("Radio"),
           card("select", {
             entity: "input_select.radio_station",
+            player: "media_player.living_room",
             mode: "chips",
             chips_max: 5,
             header: false,

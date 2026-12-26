@@ -10,7 +10,7 @@ import { runAction, type ActionConfig } from "@shared/actions";
 import { t } from "@shared/i18n";
 import { twSheet } from "@shared/tw";
 import { ThemeController } from "@shared/theme-host";
-import { fmtNum, fmtState, moreInfo } from "@shared/util";
+import { areaOf, fmtNum, fmtState, moreInfo } from "@shared/util";
 import type {
   HomeAssistant,
   HassEntity,
@@ -38,20 +38,6 @@ interface RowsConfig extends LovelaceCardConfig {
   rows: RowConfig[];
 }
 
-// The registries of Home Assistant, which the published type leaves out.
-interface Registries {
-  entities?: Record<
-    string,
-    {
-      area_id?: string | null;
-      device_id?: string | null;
-      display_precision?: number | null;
-    }
-  >;
-  devices?: Record<string, { area_id?: string | null }>;
-  areas?: Record<string, { name?: string }>;
-}
-
 const EDITOR_SCHEMA = [
   {
     name: "rows",
@@ -59,8 +45,8 @@ const EDITOR_SCHEMA = [
     selector: {
       object: {
         multiple: true,
-        label_field: "entity",
-        description_field: "name",
+        label_field: "name",
+        description_field: "entity",
         fields: {
           entity: { label: "Entity", selector: { entity: {} } },
           domain: {
@@ -98,6 +84,7 @@ const DOMAIN_ICON: Record<string, string> = {
   "fibbers-rows",
   "Fibbers Rows",
   "Rows that open an entity, the automations or a page.",
+  { docs: "cards-status-data-rows" },
 )
 export class FibbersRows extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;
@@ -134,13 +121,6 @@ export class FibbersRows extends LitElement implements LovelaceCard {
     if (this.hass) updateWindow(this.hass);
   }
 
-  private _area(id: string): string | undefined {
-    const { entities, devices, areas } = this.hass as unknown as Registries;
-    const entry = entities?.[id];
-    const area = entry?.area_id || devices?.[entry?.device_id ?? ""]?.area_id;
-    return areas?.[area ?? ""]?.name;
-  }
-
   /** The number of a sensor, as "20.4°" or "45%". */
   private _figure(st: HassEntity): string | undefined {
     const n = Number(st.state);
@@ -150,9 +130,8 @@ export class FibbersRows extends LitElement implements LovelaceCard {
       !Number.isFinite(n)
     )
       return undefined;
-    const { entities } = this.hass as unknown as Registries;
     const decimals =
-      entities?.[st.entity_id]?.display_precision ??
+      this.hass?.entities?.[st.entity_id]?.display_precision ??
       st.state.split(".")[1]?.length ??
       0;
     const number = fmtNum(this.hass, n, decimals);
@@ -207,7 +186,7 @@ export class FibbersRows extends LitElement implements LovelaceCard {
         "solar:widget-bold-duotone",
       second:
         row.secondary ??
-        [this._area(id), value ? undefined : fmtState(hl, st)]
+        [areaOf(hl, id), value ? undefined : fmtState(hl, st)]
           .filter(Boolean)
           .join(", "),
       offline: st.state === "unavailable" ? t(hl, "common.offline") : undefined,

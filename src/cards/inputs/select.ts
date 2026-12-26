@@ -4,7 +4,7 @@
 import { LitElement, html, css, type TemplateResult } from "lit";
 import { property, state } from "lit/decorators.js";
 
-import { registerCard } from "@core/register";
+import { forDomains, registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { chip, chipRow } from "@/foundation/chip";
 import { arrow, arrowTo, line, tile } from "@/foundation/row";
@@ -15,8 +15,8 @@ import { inEditor } from "@core/in-editor";
 import { t } from "@shared/i18n";
 import { twSheet } from "@shared/tw";
 import { ThemeController } from "@shared/theme-host";
-import { pickEntity } from "@shared/util";
-import { cx, pressable } from "@shared/variants";
+import { friendlyName, pickEntity } from "@shared/util";
+import { cx, pressable } from "@/foundation/variants";
 import type {
   HomeAssistant,
   HassEntity,
@@ -46,6 +46,7 @@ const EDITOR_SCHEMA = [
     },
   },
   { name: "chips_max", selector: { number: { min: 1, mode: "box" } } },
+  { name: "player", selector: { entity: { domain: "media_player" } } },
   { name: "header", selector: { boolean: {} } },
 ];
 
@@ -55,6 +56,8 @@ interface SelectConfig extends LovelaceCardConfig {
   icon?: string;
   mode?: "chips" | "dropdown";
   chips_max?: number;
+  /** The speaker that plays the option: its window says "Playing" while it does. */
+  player?: string;
   /** `false` leaves the row with the name out, and the tile: for under a section title. */
   header?: boolean;
 }
@@ -67,6 +70,10 @@ interface SelectConfig extends LovelaceCardConfig {
   "fibbers-select",
   "Fibbers Select",
   "Option picker (chips or dropdown) for input_select and select.",
+  {
+    docs: "cards-inputs-controls-select",
+    suggest: forDomains("input_select", "select"),
+  },
 )
 export class FibbersSelect extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;
@@ -99,7 +106,12 @@ export class FibbersSelect extends LitElement implements LovelaceCard {
         "input_select",
         entities,
         entitiesFallback,
-        "input_select.example",
+        pickEntity(
+          "select",
+          entities,
+          entitiesFallback,
+          "input_select.example",
+        ),
       ),
     };
   }
@@ -186,7 +198,7 @@ export class FibbersSelect extends LitElement implements LovelaceCard {
     if (!cfg) return html``;
     const st = this._st();
     const head = {
-      name: cfg.name || st?.attributes.friendly_name || cfg.entity,
+      name: cfg.name || friendlyName(st, cfg.entity),
       icon: cfg.icon || st?.attributes.icon || "solar:list-bold-duotone",
     };
     if (!st) return missing(this.hass, cfg.entity, "entity", head.name);
@@ -234,7 +246,7 @@ export class FibbersSelect extends LitElement implements LovelaceCard {
           class="${type.small} inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border border-line bg-card2 px-4 py-1 font-semibold text-ink2 hover:brightness-110"
           @click=${() => {
             if (this.hass && !inEditor(this))
-              openStations(this.hass, cfg.entity);
+              openStations(this.hass, cfg.entity, cfg.player);
           }}
         >
           ${t(this.hass, "common.show_all", { n: options.length })} ${arrow}

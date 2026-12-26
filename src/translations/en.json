@@ -8,6 +8,7 @@
     "loading": "Loading…",
     "retry": "Try again",
     "missing_entity": "{entity} doesn't exist (option {option})",
+    "just_now": "just now",
     "minutes_ago": "{n} min ago",
     "hours_ago": "{n} hr ago",
     "days_ago": "{count} d ago",
@@ -21,7 +22,6 @@
     "state_count": "{on} of {total} on",
     "power_on": "{name}: all on",
     "power_off": "{name}: all off",
-    "brightness": "Average brightness",
     "on_count": "{count} lights on, {pct}%",
     "on_count_one": "1 light on, {pct}%",
     "on_plain": "{count} lights on",
@@ -80,17 +80,12 @@
   "alarm": {
     "title": "Alarm",
     "alarm_on": "Alarm on",
-    "radio_on": "Radio on",
     "off": "Off",
     "today": "today",
     "tomorrow": "tomorrow",
     "light_from": "light from {time}",
-    "radio_section": "Wake radio",
     "radio_off": "Radio off",
-    "volume": "Volume",
-    "station": "Station",
     "days": "Days",
-    "full_config": "Full configuration",
     "no_light": "no lamp reachable",
     "hour_up": "Hour up",
     "hour_down": "Hour down",
@@ -209,7 +204,6 @@
     "off": "Off",
     "playing": "Playing",
     "paused": "Paused",
-    "idle": "Idle",
     "touchpad_hint": "Touchpad — drag to move, tap to select, hold for options",
     "volume_via": "Volume via {name}",
     "nothing_playing": "Nothing playing",
@@ -218,7 +212,6 @@
     "previous": "Previous",
     "next": "Next",
     "play_pause": "Play / pause",
-    "sources": "Sources",
     "fewer": "Fewer",
     "volume_down": "Volume down",
     "volume_up": "Volume up",
@@ -232,7 +225,6 @@
   },
   "scene": {
     "show_less": "Less",
-    "show_all": "All {n} scenes",
     "all": "All {n} moods"
   },
   "scheduler": {
@@ -248,13 +240,7 @@
   },
   "weather": {
     "default_name": "Weather",
-    "feels_like": "Feels like",
-    "humidity": "Humidity",
     "wind": "Wind",
-    "pressure": "Pressure",
-    "sunrise": "Sunrise",
-    "sunset": "Sunset",
-    "hourly": "Hourly",
     "daily": "Next days",
     "conditions": {
       "clear-night": "Clear",
@@ -314,25 +300,9 @@
       "eenmalig": "One-off",
       "overig": "Other"
     },
-    "agreements": "Agreements",
-    "kept": "Kept",
-    "done": "Done",
-    "open": "Open",
-    "mark_done": "Done",
-    "may_buy": "may buy now",
-    "hours_left": "{n} h left",
-    "n_waiting": "{count} waiting",
-    "n_waiting_one": "1 waiting",
-    "add_expense": "Add expense",
-    "today_left": "{amount} left today",
-    "category": "Category",
-    "backspace": "Delete",
-    "save": "Save",
-    "saved_toast": "{amount} saved · {left} left today",
     "bank": {
       "unavailable": "Fibbers Bridge (bank) isn't installed.",
-      "error": "Couldn't load bank data: {message}",
-      "loading": "Loading…"
+      "error": "Couldn't load bank data: {message}"
     }
   },
   "money": {
@@ -393,17 +363,11 @@
     },
     "calc": {
       "in": "Comes in",
-      "total_in": "Total in",
       "out": "Goes out",
       "remaining": "Left to spend",
-      "today": "Today",
-      "days": "{count} days",
-      "days_one": "1 day",
       "per_day": "{amount} a day",
-      "until": "until {date}",
       "raise": "Less until {date}, because {person}'s income is not in yet.",
       "nothing": "Nothing is free to spend until {date}.",
-      "payments": "Since {date}, bills and today included",
       "line": {
         "other_income": "Other income",
         "opening": "Already on the accounts",
@@ -535,8 +499,6 @@
       "none": "No fixed costs this period.",
       "late": "{count} days late",
       "late_one": "1 day late",
-      "title": "Upcoming fixed costs",
-      "all_paid": "All fixed costs of this period are paid.",
       "filter": {
         "to_pay": "To pay",
         "paid": "Paid",
@@ -547,8 +509,6 @@
       "none_paid": "No fixed costs are paid yet this period.",
       "none_all": "No fixed costs this period.",
       "not_seen": "due {date}, no payment seen yet",
-      "all_n": "All {count} fixed costs",
-      "all_n_one": "1 fixed cost",
       "dialog_sub": "Still to pay until {date}",
       "group": {
         "late": "Late",
@@ -567,10 +527,6 @@
       },
       "ready": "ready in {account}",
       "ready_part": "{amount} ready in {account}"
-    },
-    "steps": {
-      "title": "What should we do next?",
-      "none": "Nothing needs doing right now."
     },
     "advice": {
       "save_this_period": {
@@ -595,7 +551,6 @@
       }
     },
     "income": {
-      "title": "Coming in",
       "salary": "{person}, salary",
       "allowance": "{name}, {person}",
       "none": "No income is known yet."
@@ -609,40 +564,17 @@
       "toeslag": "Allowance"
     },
     "transfers": {
-      "title": "Transfers",
-      "next": "Next",
-      "now": "Now",
-      "none": "No paydays are left before the goal date.",
       "after": "Saved after",
-      "change": "Change amount",
-      "done": "Moved",
       "show_all": "Show all {count}",
-      "show_all_one": "Show 1",
-      "taken_out": "{amount} taken out"
+      "show_all_one": "Show 1"
     },
     "whatif": {
-      "title": "What if?",
-      "label": "We spend per day",
       "per_day": "{amount} a day",
-      "on": "Saved on {date}",
       "above": "{amount} above the goal",
       "short": "{amount} short of the goal",
-      "exact": "Exactly on the goal",
-      "mark": {
-        "goal": "Goal",
-        "pace": "Your pace",
-        "usual": "Usual"
-      }
+      "exact": "Exactly on the goal"
     },
     "period": {
-      "title": "Normal pay period",
-      "from": "from {date}",
-      "comes_in": "Comes in",
-      "bills": "Fixed costs",
-      "savings": "To savings",
-      "free": "Free to spend",
-      "the_plan": "Plan",
-      "your_usual": "Usual",
       "now": "This pay period",
       "now_days": "This pay period, {count} days to payday",
       "now_days_one": "This pay period, {count} day to payday",
@@ -654,19 +586,11 @@
       "came_in": "Came in",
       "dates": "{from} to {until}"
     },
-    "usual": {
-      "above": "above usual",
-      "below": "below usual",
-      "normal": "about usual",
-      "running": "still running"
-    },
     "past": {
       "empty": "There is no spending to show yet.",
       "period": "From {date}"
     },
     "strip": {
-      "title": "Spent per month",
-      "label": "{month}: {spent} spent, {usual}; {saved} to savings",
       "note": "↑ more, ↓ less than usual",
       "last_six": "Last six months",
       "usually": "usually {amount}",
@@ -677,8 +601,7 @@
       "next": "Next month",
       "came_in": "Came in",
       "spent": "Spent",
-      "saved": "Saved",
-      "left": "Left"
+      "saved": "Saved"
     },
     "category": {
       "shops": "Where it went",
@@ -691,8 +614,7 @@
       "no_shops_period": "No payments in this pay period."
     },
     "left": {
-      "paid_back": "Paid back",
-      "paid_on": "Fixed costs count here on the day they were paid."
+      "paid_back": "Paid back"
     },
     "came_in": {
       "sources": "Who it came from",
@@ -704,10 +626,7 @@
       "none_period": "Nothing came in during this pay period."
     },
     "standouts": {
-      "title": "Compared with usual",
-      "above": "More than usual on {category}",
-      "none": "Nothing stood out this month.",
-      "running": "This month is still running; it is compared once it is over."
+      "above": "More than usual on {category}"
     },
     "payments": {
       "none": "No payments to show.",
@@ -754,7 +673,6 @@
       "fewer": "Only the largest",
       "table": "By month",
       "payments": "All payments",
-      "pay": "Payments",
       "bills": "Bills",
       "other_bills": "Other bills"
     },
@@ -802,11 +720,8 @@
       "from_transfers": "Worked out from your transfers, not read from the bank."
     },
     "transactions": {
-      "title": "Latest payments",
       "search": "Search",
-      "search_hint": "Search a shop, category or amount",
-      "none": "No payments match.",
-      "all": "Show all payments"
+      "search_hint": "Search a shop, category or amount"
     },
     "status": {
       "title": "Bank updates",
@@ -1006,10 +921,11 @@
     "failed": "Couldn't load the automations."
   },
   "select": {
-    "playing": "playing",
+    "chosen": "Chosen",
     "stations": "{count} stations",
     "stations_one": "1 station",
-    "none": "No stations"
+    "none": "No stations",
+    "playing": "Playing"
   },
   "sensor": {
     "last_night": "{value} last night",

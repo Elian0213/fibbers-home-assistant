@@ -10,7 +10,7 @@ import {
 } from "lit";
 import { property, state } from "lit/decorators.js";
 
-import { registerCard } from "@core/register";
+import { withTile, registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { arrow, line, tile } from "@/foundation/row";
 import { missing } from "@/foundation/states";
@@ -18,6 +18,7 @@ import { type } from "@/foundation/type";
 import { updateWindow } from "@/foundation/window";
 import { sparklinePaths } from "@shared/history";
 import { t, langOf } from "@shared/i18n";
+import { timeOfDay } from "@shared/time";
 import { twSheet } from "@shared/tw";
 import { ThemeController } from "@shared/theme-host";
 import { pickEntity } from "@shared/util";
@@ -35,7 +36,6 @@ import {
   ahead,
   conditionText,
   degrees,
-  hourAt,
   iconFor,
   isWet,
   onDay,
@@ -87,6 +87,11 @@ const EDITOR_SCHEMA = [
   "fibbers-weather",
   "Fibbers Weather",
   "Current conditions and a short forecast.",
+  {
+    docs: "cards-status-data-weather",
+    suggest: (_hass, id) =>
+      id.startsWith("weather.") ? withTile({ entity: id }) : null,
+  },
 )
 export class FibbersWeather extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;
@@ -232,7 +237,7 @@ export class FibbersWeather extends LitElement implements LovelaceCard {
     const until = (condition: string): string =>
       t(hl, "weather.until", {
         condition,
-        time: hourAt(hl, next!.datetime as string),
+        time: timeOfDay(hl, next!.datetime as string),
       });
     if (isWet(st.state)) return next ? until(words) : words;
     return next && onDay(next.datetime as string, now, 0)

@@ -1,6 +1,6 @@
 /* The kitchen sensor of the invented household: 20.4° inside, 17.5° last night, and motion
  * 34 times today. The answers follow the clock, so the pictures are the same at any hour. */
-import { HASS } from "../hass.js";
+import { fakeHass } from "../fake-hass.js";
 
 const MINUTE = 6e4;
 const HOUR = 60 * MINUTE;
@@ -92,7 +92,7 @@ const average =
   ).reduce((sum, v) => sum + v, 0) / 24;
 
 /** A measurement every quarter of an hour, the last one a minute ago. */
-export function insideHistory(msg) {
+function insideHistory(msg) {
   const start = Date.parse(msg.start_time);
   const end = Date.parse(msg.end_time);
   const quarter = 15 * MINUTE;
@@ -108,7 +108,7 @@ export function insideHistory(msg) {
 }
 
 /** An hour of statistics for each of the last 30 days, 19.6° on average. */
-export function insideStatistics(msg) {
+function insideStatistics(msg) {
   const end = Math.floor(Date.parse(msg.end_time) / HOUR) * HOUR;
   return Array.from({ length: 30 * 24 }, (_, n) => {
     const start = end - (30 * 24 - n) * HOUR;
@@ -132,7 +132,7 @@ const EARLIER = [
 const LAST = [49, 28, 4];
 
 /** 34 times since midnight, the last ones 49, 28 and 4 minutes ago. */
-export function motionHistory(msg) {
+function motionHistory(msg) {
   const start = Date.parse(msg.start_time);
   const end = Date.parse(msg.end_time);
   const room = end - start > 2 * HOUR;
@@ -180,12 +180,20 @@ const formatEntityState = (st) => {
  * out; `answer` replaces what a question gets. A toggle changes the state and `onChange` hears
  * of the new Home Assistant, as a page would.
  */
-export function tilesHass({ change = {}, answer = {}, onChange } = {}) {
+export function tilesHass({
+  change = {},
+  answer = {},
+  onChange,
+  clock = "24",
+} = {}) {
   const all = structuredClone({ ...states, ...change });
   Object.keys(all).forEach((id) => all[id] ?? delete all[id]);
   const asked = { ...answers, ...answer };
+  const base = fakeHass();
   const hass = {
-    ...HASS,
+    ...base,
+    // The clock of the profile in Home Assistant.
+    locale: { ...base.locale, time_format: clock },
     states: all,
     entities,
     devices,

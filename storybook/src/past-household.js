@@ -1,6 +1,6 @@
 /* The household of past-accounts.json, for the pay period cards: thirteen pay
  * periods up to Monday 3 March 2031, as fibbers-bridge 0.16.0 gives them. */
-import data from "../../src/cards/money/finance/past-accounts.json";
+import data from "../../src/cards/finance/lib/fixtures/past-accounts.json";
 import { answering, dayBudget, householdHass, named } from "./household.js";
 
 const PERIODS = data.pay_periods;
@@ -235,7 +235,7 @@ export const moneyFlow =
   };
 
 /** What this household's bridge answers; `change` makes another table. */
-export const pastAnswers = (change = (table) => table, more = {}) => ({
+const pastAnswers = (change = (table) => table, more = {}) => ({
   spending_table: (q, usual) =>
     q.periods ? named(change(periodTable(q))) : usual,
   money_flow: moneyFlow(),

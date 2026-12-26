@@ -1,6 +1,5 @@
-import { expect } from "storybook/test";
 import { answering, householdHass, refused } from "../../src/household.js";
-import { deepText, fits, press, shows } from "../../src/shows.js";
+import { fits, press, shows } from "../../src/shows.js";
 import { story } from "../../src/story.js";
 
 export default {

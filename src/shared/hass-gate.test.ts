@@ -9,7 +9,6 @@ const st = (state: string) => ({ state });
 const base = {
   states: { "sensor.a": st("1"), "sensor.b": st("2") },
   locale: { language: "en" },
-  language: "en",
   themes: { darkMode: true },
 } as never;
 

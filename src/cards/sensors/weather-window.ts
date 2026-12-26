@@ -7,6 +7,7 @@ import { empty, failed, loading, missing } from "@/foundation/states";
 import { type } from "@/foundation/type";
 import { openBody, WindowBody } from "@/foundation/window-body";
 import { t, langOf } from "@shared/i18n";
+import { timeOfDay } from "@shared/time";
 import type { HomeAssistant, HassEntity } from "@/types/home-assistant";
 import "@shared/icon";
 
@@ -18,7 +19,6 @@ import {
   dayLong,
   daysAhead,
   ForecastFeed,
-  hourAt,
   iconFor,
   isDark,
   isWet,
@@ -62,7 +62,7 @@ const outlook = (
   if (feels) parts.push(t(hass, "weather.feels", { value: feels }));
   const next = turn(st.state, ahead(hours, Date.now()));
   if (next?.datetime) {
-    const time = hourAt(hass, next.datetime);
+    const time = timeOfDay(hass, next.datetime);
     parts.push(
       isWet(st.state)
         ? t(hass, "weather.dry_after", { time })
@@ -123,7 +123,7 @@ export class FibbersWeatherWindow extends WindowBody<WeatherWindowConfig> {
         chance: current?.precipitation_probability,
       },
       ...next.map((f) => ({
-        label: hourAt(hass, f.datetime as string),
+        label: timeOfDay(hass, f.datetime as string, { short: true }),
         condition: f.condition,
         dark: isDark(sun, f.datetime),
         temperature: f.temperature,
@@ -222,10 +222,13 @@ export class FibbersWeatherWindow extends WindowBody<WeatherWindowConfig> {
       ]);
     if (sun)
       boxes.push(
-        [t(hass, "weather.sun_up"), hourAt(hass, sun.attributes.next_rising)],
+        [
+          t(hass, "weather.sun_up"),
+          timeOfDay(hass, sun.attributes.next_rising),
+        ],
         [
           t(hass, "weather.sun_down"),
-          hourAt(hass, sun.attributes.next_setting),
+          timeOfDay(hass, sun.attributes.next_setting),
         ],
       );
     const known = boxes.filter(([, value]) => value);
@@ -239,7 +242,9 @@ export class FibbersWeatherWindow extends WindowBody<WeatherWindowConfig> {
               <dt class="${type.small} text-ink2 [overflow-wrap:anywhere]">
                 ${label}
               </dt>
-              <dd class="${type.heading} m-0 tabular-nums text-ink">
+              <dd
+                class="${type.heading} m-0 whitespace-nowrap tabular-nums text-ink max-[359px]:text-body"
+              >
                 ${value}
               </dd>
             </div>`,

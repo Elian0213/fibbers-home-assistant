@@ -1,7 +1,7 @@
 import { expect, waitFor } from "storybook/test";
 
 import { menu } from "../src/shows.js";
-import { story } from "../src/story.js";
+import { renderCard, story } from "../src/story.js";
 
 export default {
   title: "Cards/Shell & Navigation/Nav",
@@ -20,31 +20,31 @@ const NAV = {
   type: "custom:fibbers-nav",
   tabs: [
     {
-      name: "Huis",
+      name: "Home",
       icon: "solar:home-2-bold-duotone",
-      path: "/dashboard-thuis/huis",
+      path: "/dashboard-home/home",
     },
     {
-      name: "Licht",
+      name: "Lights",
       icon: "solar:lightbulb-bolt-bold-duotone",
-      path: "/dashboard-thuis/licht",
+      path: "/dashboard-home/lights",
     },
     {
-      name: "Muziek",
+      name: "Music",
       icon: "solar:music-note-bold-duotone",
-      path: "/dashboard-thuis/muziek",
+      path: "/dashboard-home/music",
     },
-    { name: "TV", icon: "solar:tv-bold-duotone", path: "/dashboard-thuis/tv" },
+    { name: "TV", icon: "solar:tv-bold-duotone", path: "/dashboard-home/tv" },
     {
-      name: "Meer",
+      name: "More",
       icon: "solar:menu-dots-bold-duotone",
-      path: "/dashboard-thuis/meer",
+      path: "/dashboard-home/more",
       badge: { entity: "update.home_assistant_core", when: "on" },
     },
   ],
 };
 
-/** Five tabs with a live notification badge on "Meer" (update pending). The bar renders
+/** Five tabs with a live notification badge on "More" (update pending). The bar renders
  * into the story iframe's document.body and pins to its bottom. */
 export const Default = story(NAV);
 
@@ -82,6 +82,114 @@ export const GlobalTheme = story({ ...NAV, theme: "fibbers-global" });
  * media players, climate, lights and numeric sensors (24h history); other domains
  * fall through to HA's dialog. */
 export const MoreInfoModals = story({ ...NAV, more_info: true });
+
+const block = (style) => {
+  const el = document.createElement("div");
+  el.style.cssText = style;
+  return el;
+};
+const bottom = (el) => Math.round(el.getBoundingClientRect().bottom);
+
+/** The card inside a transformed block taller than the window, as Lovelace has around
+ * a view: `position: fixed` in there is caught by that block. The bar hangs in the body
+ * and stays at the bottom of the window after scrolling; the plain fixed block beside
+ * the card scrolls away. */
+export const Pinned = {
+  ...story(NAV),
+  tags: ["!autodocs"],
+  render: () => {
+    const scroller = block("height:100vh;overflow-y:auto");
+    scroller.tabIndex = 0;
+    scroller.setAttribute("role", "region");
+    scroller.setAttribute("aria-label", "View");
+    const view = block("transform:translateZ(0);min-height:260vh");
+    const caught = block("position:fixed;left:0;right:0;bottom:0;height:8px");
+    caught.id = "caught";
+    view.append(renderCard(NAV), caught);
+    scroller.append(view);
+    return scroller;
+  },
+  play: async ({ canvasElement }) => {
+    const scroller = canvasElement.querySelector("[role=region]");
+    await waitFor(() => expect(menu().querySelector("button")).toBeTruthy());
+    scroller.scrollTop = (scroller.scrollHeight - scroller.clientHeight) / 2;
+    await waitFor(() => expect(scroller.scrollTop).toBeGreaterThan(0));
+    const bar = document.querySelector("#fibbers-nav");
+    await expect(bar.parentElement).toBe(document.body);
+    await expect(Math.abs(bottom(bar) - window.innerHeight)).toBeLessThan(2);
+    await expect(
+      bottom(canvasElement.querySelector("#caught")),
+    ).toBeGreaterThan(window.innerHeight);
+  },
+};
+
+// The part of Home Assistant that `hide_ha_tabs` writes its style into.
+const haShell = () => {
+  const panel = document.createElement("partial-panel-resolver");
+  const root = document.createElement("hui-root");
+  root.attachShadow({ mode: "open" }).innerHTML = `
+    <div class="header" style="display:block">
+      <ha-menu-button style="display:block"></ha-menu-button>
+      <ha-tab-group style="display:block"></ha-tab-group>
+      <div class="action-items"></div>
+    </div>`;
+  panel.append(root);
+  return panel;
+};
+
+/** `hide_ha_tabs` against that part of Home Assistant: nothing without the option,
+ * `true` hides only the tabs, `"header"` the whole header. One style however often the
+ * page changes, written again when Home Assistant draws the header anew, and gone with
+ * the last card. */
+export const HidesHaTabsInShell = {
+  ...story(NAV),
+  tags: ["!autodocs"],
+  render: () => {
+    const stage = document.createElement("div");
+    stage.append(haShell(), renderCard(NAV));
+    return stage;
+  },
+  play: async ({ canvasElement }) => {
+    const card = canvasElement.querySelector("fibbers-nav");
+    const panel = canvasElement.querySelector("partial-panel-resolver");
+    const inRoot = (selector) =>
+      panel.querySelector("hui-root").shadowRoot.querySelector(selector);
+    const display = (selector) => getComputedStyle(inRoot(selector)).display;
+    const styles = () =>
+      panel
+        .querySelector("hui-root")
+        .shadowRoot.querySelectorAll("#fibbers-hide-tabs").length;
+
+    await waitFor(() => expect(menu().querySelector("button")).toBeTruthy());
+    await expect(styles()).toBe(0);
+    await expect(display("ha-tab-group")).toBe("block");
+
+    card.setConfig({ ...NAV, hide_ha_tabs: true });
+    await waitFor(() => expect(display("ha-tab-group")).toBe("none"));
+    await expect(display("ha-menu-button")).toBe("block");
+    await expect(display(".action-items")).toBe("block");
+
+    for (let i = 0; i < 20; i += 1)
+      window.dispatchEvent(new Event("location-changed"));
+    await new Promise((done) => {
+      setTimeout(done, 150);
+    });
+    await expect(styles()).toBe(1);
+
+    panel.querySelector("hui-root").remove();
+    panel.append(haShell().firstElementChild);
+    await waitFor(() => expect(display("ha-tab-group")).toBe("none"));
+    await expect(styles()).toBe(1);
+
+    card.setConfig({ ...NAV, hide_ha_tabs: "header" });
+    await waitFor(() => expect(display(".header")).toBe("none"));
+
+    card.remove();
+    await waitFor(() => expect(styles()).toBe(0));
+    await expect(display(".header")).toBe("block");
+    await expect(display("ha-tab-group")).toBe("block");
+  },
+};
 
 const FINANCE_ICONS = ["sun", "wallet-money", "calendar", "card", "home-2"];
 

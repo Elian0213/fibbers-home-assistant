@@ -7,6 +7,7 @@ import {
   perHour,
   reading,
   segments,
+  sharedHistory,
   sparklinePaths,
   timePaths,
   timed,
@@ -38,6 +39,61 @@ describe("HistoryController", () => {
     h.reset();
     expect(h.series).toBeNull();
     expect(h.settled).toBe(false);
+  });
+});
+
+describe("sharedHistory", () => {
+  const recorder = (answers: (object[] | Error)[]) => {
+    const asked: string[] = [];
+    const hass = {
+      callWS: ({ entity_ids: [id] }: { entity_ids: string[] }) => {
+        asked.push(id);
+        const answer = answers.shift() ?? [];
+        return answer instanceof Error
+          ? Promise.reject(answer)
+          : Promise.resolve({ [id]: answer });
+      },
+    } as never;
+    return { hass, asked };
+  };
+
+  test("the same entity and hours ask the recorder once", async () => {
+    const { hass, asked } = recorder([[{ s: "20.5", lu: 10 }]]);
+    const tile = await sharedHistory(hass, "sensor.shared_hall", 24);
+    const window = await sharedHistory(hass, "sensor.shared_hall", 24);
+    expect(asked).toEqual(["sensor.shared_hall"]);
+    expect(window).toBe(tile);
+    expect(window).toEqual([{ t: 10e3, v: 20.5 }]);
+  });
+
+  test("other hours ask again", async () => {
+    const { hass, asked } = recorder([[{ s: "1", lu: 1 }]]);
+    await sharedHistory(hass, "sensor.shared_attic", 24);
+    await sharedHistory(hass, "sensor.shared_attic", 48);
+    expect(asked).toHaveLength(2);
+  });
+
+  test("after a failure it asks again", async () => {
+    const { hass, asked } = recorder([
+      new Error("no recorder"),
+      [{ s: "3", lu: 1 }],
+    ]);
+    await expect(
+      sharedHistory(hass, "sensor.shared_kitchen", 24),
+    ).rejects.toThrow("no recorder");
+    expect(await sharedHistory(hass, "sensor.shared_kitchen", 24)).toEqual([
+      { t: 1e3, v: 3 },
+    ]);
+    expect(asked).toHaveLength(2);
+  });
+
+  test("an empty answer isn't kept", async () => {
+    const { hass, asked } = recorder([[], [{ s: "4", lu: 1 }]]);
+    expect(await sharedHistory(hass, "sensor.shared_bedroom", 24)).toEqual([]);
+    expect(await sharedHistory(hass, "sensor.shared_bedroom", 24)).toEqual([
+      { t: 1e3, v: 4 },
+    ]);
+    expect(asked).toHaveLength(2);
   });
 });
 

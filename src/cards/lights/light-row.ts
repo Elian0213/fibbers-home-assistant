@@ -16,7 +16,14 @@ import { entityToggles, onOff } from "@/foundation/switch";
 import { t } from "@shared/i18n";
 import { twSheet } from "@shared/tw";
 import { ThemeController } from "@shared/theme-host";
-import { moreInfo, isUnavail, brightnessPct, pickEntity } from "@shared/util";
+import {
+  moreInfo,
+  isUnavail,
+  brightnessPct,
+  friendlyName,
+  isLight,
+  pickEntity,
+} from "@shared/util";
 import type {
   HomeAssistant,
   HassEntity,
@@ -50,6 +57,13 @@ interface LightRowConfig extends LovelaceCardConfig {
   "fibbers-light-row",
   "Fibbers Light Row",
   "Light row with a brightness slider, for sheets.",
+  {
+    docs: "cards-rooms-lights-scenes-light-row",
+    suggest: (hass, id) =>
+      isLight(id) && !Array.isArray(hass.states[id]?.attributes.entity_id)
+        ? { entity: id }
+        : null,
+  },
 )
 export class FibbersLightRow extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;
@@ -161,7 +175,7 @@ export class FibbersLightRow extends LitElement implements LovelaceCard {
     const offline = isUnavail(st);
     const on = !offline && st!.state === "on";
     const dimmable = this._dimmable();
-    const name = cfg.name || (st && st.attributes.friendly_name) || cfg.entity;
+    const name = cfg.name || friendlyName(st, cfg.entity);
     return html`<div class=${cfg.compact ? "" : "py-1"}>
       ${line({
         name,

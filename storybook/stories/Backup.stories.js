@@ -31,7 +31,7 @@ export const Stale = story({
 export const Named = story({
   type: "custom:fibbers-backup",
   entity: "sensor.backup_last",
-  name: "Nextcloud",
+  name: "Off-site",
 });
 
 /** A `result` entity reporting failure — amber tile with the failed line. */

@@ -20,23 +20,23 @@ export default {
 /** Few options → a chip row (auto), the active option accented. */
 export const Chips = story({
   type: "custom:fibbers-select",
-  entity: "input_select.wake_days",
-  name: "Wek-dagen",
+  entity: "input_select.alarm_days",
+  name: "Alarm days",
 });
 
 /** Many options → a self-styled dropdown (auto), never ha-select. */
 export const Dropdown = story({
   type: "custom:fibbers-select",
-  entity: "input_select.keuken_kleur_dag",
-  name: "Kleur overdag",
+  entity: "input_select.kitchen_colour",
+  name: "Daytime colour",
   icon: "solar:palette-bold-duotone",
 });
 
 /** `mode: dropdown` forces the collapsed picker even for few options. */
 export const DropdownForced = story({
   type: "custom:fibbers-select",
-  entity: "input_select.wake_days",
-  name: "Wek-dagen",
+  entity: "input_select.alarm_days",
+  name: "Alarm days",
   mode: "dropdown",
 });
 
@@ -45,7 +45,7 @@ export const DropdownForced = story({
 export const ChipsForced = story({
   type: "custom:fibbers-select",
   entity: "input_select.tv_picture_style",
-  name: "Beeldstijl",
+  name: "Picture style",
   icon: "solar:tv-bold-duotone",
   mode: "chips",
 });
@@ -54,7 +54,7 @@ export const ChipsForced = story({
 export const ChipsMax = story({
   type: "custom:fibbers-select",
   entity: "input_select.tv_picture_style",
-  name: "Beeldstijl",
+  name: "Picture style",
   chips_max: 3,
 });
 
@@ -62,7 +62,7 @@ export const ChipsMax = story({
 export const Unavailable = story({
   type: "custom:fibbers-select",
   entity: "input_select.does_not_exist",
-  name: "Kleur overdag",
+  name: "Daytime colour",
 });
 
 const RADIO = {

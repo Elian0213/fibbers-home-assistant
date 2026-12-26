@@ -44,6 +44,11 @@ const EDITOR_SCHEMA = [
   "fibbers-presence",
   "Fibbers Presence",
   "Who's home — person tiles with a summary.",
+  {
+    docs: "cards-status-data-presence",
+    suggest: (_hass, id) =>
+      id.startsWith("person.") ? { people: [id] } : null,
+  },
 )
 export class FibbersPresence extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;

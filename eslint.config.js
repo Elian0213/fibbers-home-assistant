@@ -63,6 +63,8 @@ export default defineConfig([
       "no-plusplus": "off",
       "no-restricted-syntax": "off",
       "no-continue": "off",
+      // What the cards say on purpose; a stray console.log still warns.
+      "no-console": ["warn", { allow: ["debug", "info", "warn", "error"] }],
       "@typescript-eslint/no-unused-vars": [
         "warn",
         {

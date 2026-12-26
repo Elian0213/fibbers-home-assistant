@@ -13,32 +13,32 @@ export default {
 };
 
 /** A time-only helper, shown big like the scheduler's wake time. */
-export const Tijd = story({
+export const Time = story({
   type: "custom:fibbers-datetime",
-  entity: "input_datetime.keuken_dag_start",
-  name: "Dag begint om",
+  entity: "input_datetime.day_start",
+  name: "Day starts at",
   icon: "solar:sunrise-bold-duotone",
 });
 
 /** Time-only, falling back to the entity's own icon and friendly name. */
-export const Wektijd = story({
+export const AlarmTime = story({
   type: "custom:fibbers-datetime",
-  entity: "input_datetime.wake_time",
+  entity: "input_datetime.alarm_time",
 });
 
 /** A date-only helper, localised (not an ISO string). */
-export const Datum = story({
+export const DateOnly = story({
   type: "custom:fibbers-datetime",
-  entity: "input_datetime.vakantie_start",
-  name: "Vakantie",
+  entity: "input_datetime.holiday_start",
+  name: "Holiday",
   icon: "solar:calendar-bold-duotone",
 });
 
 /** Both has_date and has_time — the combined date+time value, localised. */
-export const DatumTijd = story({
+export const DateAndTime = story({
   type: "custom:fibbers-datetime",
-  entity: "input_datetime.vergadering",
-  name: "Vergadering",
+  entity: "input_datetime.appointment",
+  name: "Appointment",
   icon: "solar:calendar-mark-bold-duotone",
 });
 
@@ -46,5 +46,5 @@ export const DatumTijd = story({
 export const Unavailable = story({
   type: "custom:fibbers-datetime",
   entity: "input_datetime.does_not_exist",
-  name: "Vakantie",
+  name: "Holiday",
 });

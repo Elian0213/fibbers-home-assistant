@@ -23,7 +23,7 @@ import { t } from "@shared/i18n";
 import { ThemeController } from "@shared/theme-host";
 import { twSheet } from "@shared/tw";
 import { fmtState, isUnavail } from "@shared/util";
-import { cx, pressable } from "@shared/variants";
+import { cx, pressable } from "@/foundation/variants";
 import type {
   HomeAssistant,
   LovelaceCard,
@@ -72,6 +72,7 @@ type HassWithAttr = HomeAssistant & {
   "fibbers-collapse",
   "Fibbers Collapse",
   "A titled card with a summary that opens to show other cards; remembers whether it is open.",
+  { docs: "cards-shell-navigation-collapse" },
 )
 export class FibbersCollapse extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;

@@ -8,16 +8,32 @@ custom cards and the optional per-dashboard theming.
 - **Lit web components.** Lit is the runtime dependency (plus `class-variance-authority` for
   variants); styling is Tailwind utilities compiled into a shared adopted stylesheet. Vite bundles
   `src/` into one minified IIFE at `dist/fibbers.js`.
-- **`src/` layout**: `index.ts` (loads every card; a card registers itself with `core/register.ts`) · `cards/<domain>/` (`lights`, `media`,
-  `climate`, `sensors`, `inputs`, `layout`, `money`) · `core/` (body-portal singletons, theming, navigation, the form editor)
-  · `shared/` (widgets and helpers: `ui`, `util`, `i18n`, `icon`, `actions`, `history`, `time`,
-  `tw`, `tokens`) · `generated/` (`tailwind.gen.js`, `icons.core.gen.js`) · `translations/`.
 - **`dist/fibbers.js` is committed** because HACS serves it. Edit `src/`, run `bun run build`;
   never hand-edit the bundle.
-- Anything that must pin to the viewport (nav bar, sheet, backdrop) renders into `document.body`,
-  because inside a Lovelace view `position: fixed` resolves against the scrolling content box, not
-  the window. These body-rendered elements are reference-counted singletons, so several card
-  instances (one per view) never stack duplicates.
+- Anything that must pin to the viewport (the bar, a window, its backdrop) renders into
+  `document.body`, because inside a Lovelace view `position: fixed` resolves against the scrolling
+  content box, not the window. These body-rendered elements are reference-counted singletons, so
+  several card instances (one per view) never stack duplicates.
+
+### `src/`
+
+`index.ts` loads every card; a card registers itself with `registerCard` from `core/register.ts`.
+`registry.test.ts` checks that each one has a stub config and an editor.
+
+| Folder                   | What goes there                                                                                                                                                                                                                                          |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `core/`                  | Singletons that touch Home Assistant's page: the bottom bar (`body-layer.ts` and `nav-*.ts`), the sheets with an address, the theme and global CSS, the styles written into Home Assistant's header, more-info, the toast, the form editor, registration |
+| `foundation/`            | How controls look: button, row, slider, switch, chip, the window, the type scale, the class recipes (`variants.ts`), the loading, empty and error states                                                                                                 |
+| `shared/`                | Helpers without a look: `i18n`, `time`, `history`, `color`, `actions`, `gestures`, `util`, `icon`, `tokens`, `tw`, and what a card needs to follow the theme and the states (`theme-host`, `hass-gate`, `child-cards`)                                   |
+| `cards/<group>/`         | One file per card, with the windows and helpers only that group uses beside it. The groups: `climate`, `finance`, `inputs`, `layout`, `lights`, `media`, `sensors`. `media/remote/` is the one card with a folder of its own                             |
+| `cards/finance/lib/`     | What the finance cards share: the money logic (formats, pay periods, flows, savings), each with its test, and the base classes and parts the cards are built from                                                                                        |
+| `cards/finance/windows/` | The windows of the finance cards                                                                                                                                                                                                                         |
+| `generated/`             | `tailwind.gen.js` and `icons.core.gen.js`, written by `gen-tw` and `gen-icons`. Never edited by hand                                                                                                                                                     |
+| `translations/`          | `en.json` and `nl.json`                                                                                                                                                                                                                                  |
+| `types/`                 | The types of Home Assistant that the cards use                                                                                                                                                                                                           |
+
+A **window** is what opens over the page: `foundation/window.ts`. `fibbers-sheet` is the public
+card that opens one from the address (`#hall`), and keeps its name.
 
 ## Build and test
 
@@ -25,23 +41,29 @@ custom cards and the optional per-dashboard theming.
 bun install
 bun run build         # src/ -> dist/fibbers.js
 bun run watch         # rebuild on change (unminified, with a source map)
-bun run check         # prettier + typecheck + eslint + knip + unit tests + build + icon/i18n guards + parse
-bun run test:stories  # every story as a browser test + an axe a11y pass
+bun run check         # see below
+bun run test:stories  # build, then every story as a browser test with an axe pass
                       # (STORYBOOK_THEME=light, STORYBOOK_LANG=nl)
 bun run storybook     # Storybook on :6009 with live rebuild
 ```
 
+`bun run check` runs, in this order: prettier on `src/`, the type check, eslint (a warning fails
+it), knip for unused files and exports, the unit tests (`bun test src`), the build, the icon check,
+the check for Dutch text outside the translations, and a parse of `dist/fibbers.js`. It builds
+late: when an earlier step fails, `dist/` is still the old one.
+
+The root uses bun (`bun.lock`). `storybook/` is a package of its own with npm and its own
+`package-lock.json`: `cd storybook && npm ci` once.
+
 No Home Assistant instance is needed. **Storybook** is the main tool: every card against a stubbed
-`hass`, each state its own story, YAML under **Show code**. Two standalone harnesses cover what
-Storybook can't (they load `../../dist/fibbers.js` against a stubbed `hass`, no network):
+`hass`, each state its own story, YAML under **Show code**. Every story is also a test, with axe.
+What needs Lovelace around the card has a story that builds it: `Nav › Pinned` has the card in a
+transformed block, as a view is, with a plain fixed block beside it that _must_ fail; and
+`Nav › HidesHaTabsInShell` checks `hide_ha_tabs` against Home Assistant's header.
 
-- **`test/fixtures/fixture.html`** proves the nav bar pins by reproducing Lovelace's containing
-  block (a transformed ancestor), with a naive in-tree control that _must_ fail.
-- **`test/fixtures/hatabs-fixture.html`** asserts the six `hide_ha_tabs` acceptance criteria.
-
-CI runs `bun run check`, a "dist is in sync with src" check (`git diff --exit-code` on `dist/` and
-`src/generated/`) and the story tests, so always `bun run build` and commit `dist/` with your
-`src/` change.
+CI runs `bun run gen-icons`, `bun run check`, a `git diff --exit-code` on `dist/` and
+`src/generated/`, and the story tests. So commit `dist/` and `src/generated/` with your `src/`
+change.
 
 ## Design tokens
 
@@ -61,7 +83,7 @@ only), **red** = error, **blue** = info. Lit rooms/scenes glow
 - **HA sets theme variables inline on `document.documentElement`**, so the global CSS injector
   must use `html { --x: … !important }` to win. Custom properties inherit into shadow DOM,
   which is how it restyles more-info dialogs.
-- **`ha-icon` is globally available** in HA; outside HA (the harnesses) it's stubbed. Fibbers'
+- **`ha-icon` is globally available** in HA; in Storybook it's stubbed. Fibbers'
   own icons use `<fib-icon>`, which inlines Solar SVGs or falls back to `ha-icon` for `mdi:`.
 - **"Updates pending" is the `update` domain, not a named entity** — count `states.update`
   with state `on`.
@@ -70,27 +92,33 @@ only), **red** = error, **blue** = info. Lit rooms/scenes glow
 
 ## Adding an icon
 
-The full Solar Bold Duotone style is bundled, so just use `icon: solar:<name>-bold-duotone` in a
-card — no generator step. `bun run check` fails if a card or story references a name that isn't a
-real bold-duotone icon (or a non-duotone Solar style). Any `mdi:` / `hass:` icon still works too
-(rendered by HA's `ha-icon`).
+Use `icon: solar:<name>-bold-duotone` and run `bun run gen-icons`. It writes two files:
+
+- `src/generated/icons.core.gen.js`: only the `solar:` names found in `src/` and
+  `storybook/stories/`. These are in the bundle.
+- `dist/icons.full.json`: the whole Solar Bold Duotone style. `<fib-icon>` (`src/shared/icon.ts`)
+  fetches it once, the first time a dashboard names an icon that isn't in the bundle, from
+  `/hacsfiles/fibbers-home-assistant/icons.full.json` or `window.FIBBERS_ICONS_URL`.
+
+`bun run check` fails when `src/` or a story names a `solar:` icon that isn't in the core file:
+`gen-icons` wasn't run, or the name isn't a bold-duotone icon. An `mdi:` or `hass:` icon is drawn by
+Home Assistant's `ha-icon`.
 
 ## Releasing
 
-1. Bump `version` in `package.json` (the bundle banner and `window.FIBBERS.VERSION` read it) and update `CHANGELOG.md`.
-2. `bun run check`, commit, push to `main`; CI and HACS validation run.
-3. Tag and push: `git tag 2.3.0 && git push origin 2.3.0` (a `v2.3.0` tag works too). The
-   **release** workflow cuts a GitHub Release with `fibbers.js` and `icons.full.json` (what HACS
-   reads).
-4. Set the repo description + topics (required by HACS), once:
-   ```bash
-   gh repo edit Elian0213/fibbers-home-assistant \
-     --description "A phone-first, bottom-nav dashboard for Home Assistant: a pinned bottom bar, drag-away sheets, and 40+ self-computing cards that match your light/dark theme. One file, no card-mod, no kiosk-mode. Lit + Tailwind." \
-     --add-topic home-assistant --add-topic lovelace --add-topic hacs --add-topic custom-card
-   ```
-5. **Default HACS store** (optional, one-time, manual): open a PR adding the repo to
-   [`hacs/default`](https://github.com/hacs/default) under `plugin`, alphabetically. Until then
-   users install via **HACS → Custom repositories** (category **Dashboard**).
+1. On a branch: `version` in `package.json` (the bundle banner and `window.FIBBERS.VERSION` read
+   it) and in `docs/accessibility.md`, and the section `## [X.Y.Z] — Unreleased` in `CHANGELOG.md`.
+   A version number is never used twice.
+2. `bun run check` and the story tests, then a pull request. CI and the HACS validation run on it.
+3. Merge with a merge commit. On `main`, set the date in the changelog.
+4. When `main` is green, tag it `X.Y.Z`, without a `v`, and push the tag. The **release** workflow
+   runs the check again, compares `dist/` with the commit, and makes a GitHub release with
+   `fibbers.js` and `icons.full.json`, which is what HACS reads.
+5. Give the release the title `[0X.0Y.0Z] Short title` and the changelog section as notes.
+
+The default HACS store (optional, once, by hand): a pull request that adds the repository to
+[`hacs/default`](https://github.com/hacs/default) under `plugin`, alphabetically. Until then users
+add it as a custom repository.
 
 ## License
 

@@ -71,8 +71,8 @@ for (const c of ["up", "DPAD_UP", "select", "DPAD_CENTER", "home", "HOME"]) {
 }
 ```
 
-The platform is under **Developer Tools → Entities → your remote → (settings) →**
-or `config/entity_registry/get`.
+The card reads the platform from Home Assistant's entity registry (`hass.entities`). To see it
+yourself: **Settings → Devices & services → Entities → your remote**, the column **Integration**.
 
 ## Card options
 
@@ -194,9 +194,9 @@ entity: remote.tv
 media_player: media_player.tv
 controls:
   - entity: input_select.tv_picture_style # → preset chips
-    name: Beeldstijl
+    name: Picture style
   - entity: switch.tv_screen_off # → toggle
-    name: Scherm uit
+    name: Screen off
 ```
 
 ### Picture-style presets — 🧪 beta, and TV-dependent

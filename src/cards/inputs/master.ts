@@ -8,11 +8,12 @@ import { property, state } from "lit/decorators.js";
 import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { type } from "@/foundation/type";
-import { t, langOf } from "@shared/i18n";
+import { t } from "@shared/i18n";
+import { timeOfDay } from "@shared/time";
 import { twSheet } from "@shared/tw";
 import { ThemeController } from "@shared/theme-host";
-import { isUnavail, pickEntity } from "@shared/util";
-import { cx } from "@shared/variants";
+import { friendlyName, isUnavail, pickEntity } from "@shared/util";
+import { cx } from "@/foundation/variants";
 import type {
   HomeAssistant,
   HassEntity,
@@ -143,6 +144,7 @@ const slug = (name: string): string =>
   "fibbers-master",
   "Fibbers Master",
   "Full-width master switch — lights, media and the lot, with hold-to-confirm and undo.",
+  { docs: "cards-rooms-lights-scenes-master" },
 )
 export class FibbersMaster extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;
@@ -327,9 +329,9 @@ export class FibbersMaster extends LitElement implements LovelaceCard {
     const parts: string[] = [];
     if (a.lights.length)
       parts.push(t(hl, "master.n_lamps", { count: a.lights.length }));
-    const name = (id: string) =>
-      this._stateOf(id)?.attributes.friendly_name || id;
-    [...a.media, ...a.switches].forEach((id) => parts.push(String(name(id))));
+    [...a.media, ...a.switches].forEach((id) =>
+      parts.push(friendlyName(this._stateOf(id), id)),
+    );
     return parts.length ? parts.join(" · ") : t(hl, "master.all_off");
   }
 
@@ -409,10 +411,7 @@ export class FibbersMaster extends LitElement implements LovelaceCard {
   }
 
   private _setReceipt(sceneId: string, secs: number): void {
-    const time = new Date().toLocaleTimeString(langOf(this.hass), {
-      hour: "2-digit",
-      minute: "2-digit",
-    });
+    const time = timeOfDay(this.hass, new Date());
     this._receipt = { time, sceneId };
     clearTimeout(this._undoTimer);
     this._undoTimer = setTimeout(() => this._clearReceipt(), secs * 1000);

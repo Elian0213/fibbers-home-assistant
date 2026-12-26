@@ -80,6 +80,31 @@ export const Open = story(TILE, {
   },
 });
 
+/** A 12-hour clock in the profile: the hours, midnight and the sun without a zero in front. */
+export const TwelveHours = story(TILE, {
+  hass: { ...weatherHass(), locale: { time_format: "12" } },
+  play: async (ctx) => {
+    await opens(
+      "dry after 10:00 PM",
+      "10 PM",
+      "11 PM",
+      "12 AM",
+      "1 AM",
+      "7:14 AM",
+      "6:21 PM",
+    )(ctx);
+    expect(words()).not.toMatch(/\b0\d:\d\d [AP]M/);
+    expect(words()).not.toMatch(/\b\d\d:\d\d(?! [AP]M)/);
+    // Every time is on one line of its own column.
+    deepAll(sheet(), "ol > li > span:first-child").forEach((el) => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      expect(range.getClientRects()).toHaveLength(1);
+      expect(el.scrollWidth).toBeLessThanOrEqual(el.clientWidth + 1);
+    });
+  },
+});
+
 /** The same in the light theme. */
 export const OpenLight = { ...Open, globals: { theme: "light" } };
 

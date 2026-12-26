@@ -10,6 +10,7 @@ import {
   deviceUnavail,
   volumeEntityId,
   volumeDelegated,
+  volumeLevel,
 } from "./device";
 import type { RemoteDevice } from "./config";
 import type { RailSwipe } from "./rail-swipe";
@@ -82,8 +83,7 @@ export function makePeekHost(real: RemoteHost, index: number): RemoteHost {
     flash: null,
     srcOpen: false,
     get vol() {
-      const level = state(volumeEntityId(dev()))?.attributes.volume_level;
-      return inertVol(level != null ? Math.round(Number(level) * 100) : 0);
+      return inertVol(volumeLevel(state(volumeEntityId(dev()))));
     },
     touchpad: INERT_TOUCHPAD,
     swipe: INERT_SWIPE,

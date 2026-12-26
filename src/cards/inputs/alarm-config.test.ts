@@ -12,7 +12,7 @@ const CONFIG: AlarmConfig = {
 
 const hass = (states: Record<string, string>): HomeAssistant =>
   ({
-    language: "en",
+    locale: { language: "en" },
     states: Object.fromEntries(
       Object.entries(states).map(([id, state]) => [id, { state }]),
     ),

@@ -1,8 +1,7 @@
 # Finance
 
 Four pages, **Today**, **Plan**, **Past** and **Accounts**, with the household's
-money from [fibbers-bridge](https://github.com/Elian0213/fibbers-bridge) 0.14; what is set
-aside for fixed costs needs 0.15.
+money from [fibbers-bridge](https://github.com/Elian0213/fibbers-bridge) 0.16.
 The [README](../README.md#finance) has the YAML of each page.
 
 A page shows numbers: short titles, amounts and bars. Every amount, day, bill and
@@ -25,7 +24,7 @@ is known from the balance before that.
    `sensor.household_savings` and `sensor.household_money_health`.
 4. Add the four views from the [README](../README.md#finance).
 
-Some commands are admin only: payments by date, a category change, the what-if, the
+Some commands are admin only: payments by date, a category change, Calculate a spend, the
 questions and reading the bank now. Another user sees that an admin is needed;
 everything else works.
 
@@ -72,9 +71,6 @@ plan_path: /dashboard-finance/plan
 The tile opens a window: the bar, what is still to go, what this pay period put in, and what comes
 next: the next payday, what goes to savings then and what is left today.
 
-`fibbers-next-steps` (two or three steps, the most money at stake first) is not on
-the page, but can be added to it.
-
 ### Plan
 
 | Card | Shows | Opens |
@@ -87,16 +83,6 @@ the page, but can be added to it.
 The view has two columns. `fibbers-move-next` and `fibbers-day-pace` have
 `grid_options: { columns: 12 }`, half of it, so they stand beside each other on a wide
 screen and below each other on a phone.
-
-These are not on the page, but can be added to it:
-
-| Card | Shows | Opens |
-| --- | --- | --- |
-| `fibbers-transfer-plan` | Every transfer to savings until the goal date, and what is saved after it | The amount to save this period |
-| `fibbers-period-math` | A normal pay period: in, bills, savings, free, and per day next to a usual day | |
-| `fibbers-what-if` | Where the savings end for another daily amount, from the pace since payday on, with marks for the goal, the pace and a usual day. `per_day`: amounts of your own, without marks. | |
-| `fibbers-bills` | The next five fixed costs. Those that belong together, such as rent in two parts, are one row. | All of them |
-| `fibbers-income` | Every salary and allowance still to come | What came in |
 
 ### Set aside for fixed costs
 
@@ -125,26 +111,9 @@ with the same `group`. Every visit opens on the running one.
 | `count` | `13` | pay periods asked for, 1–13 |
 | `group` | `period` | cards with the same group show the same pay period |
 
-These show calendar months. They are not on the page, but can be added to it. A month picked in
-the strip, or with the arrows, moves every one with the same `group`.
-
-| Card | Shows | Opens |
-| --- | --- | --- |
-| `fibbers-month-strip` | What was spent each month, with an arrow when it was above or below usual | |
-| `fibbers-month-summary` | What came in, was spent, was saved and is left | Its payments; what is left as a sum |
-| `fibbers-standouts` | The categories above or below usual | The category |
-| `fibbers-category-list` | Where the money went, largest first | The category; the month table; the payments |
-
-| Key | Default | |
-| --- | --- | --- |
-| `basis` | `month` | `period`: pay periods instead of calendar months |
-| `count` | `13` | months asked for, 1–13 |
-| `group` | `past` | Past cards with the same group show the same month |
-
 ### Accounts
 
-`accounts` (on `fibbers-accounts`, `fibbers-transactions` and
-`fibbers-bank-status`) names the bank accounts: `[{ name, entity }]` with each
+`accounts` (on `fibbers-accounts` and `fibbers-bank-status`) names the bank accounts: `[{ name, entity }]` with each
 account's balance sensor. Without it the cards take every balance sensor of the
 bridge.
 
@@ -152,7 +121,6 @@ bridge.
 | --- | --- | --- |
 | `fibbers-accounts` | The balances and the savings. `savings`: its sensor, or `false`. `variant: compact`: small tiles in one row, or two per row when a name doesn't fit or there are more than four. | The payments of an account; savings in and out |
 | `fibbers-money-flow-list` | The payments since payday. `flow`: `in`, `out` or `moved` is one list with its total, `all` (default) has the three totals as buttons. A tap opens a row in place; the search is on `all` and `out`. A move between two accounts is one row. | A payment's category; at the end older payments |
-| `fibbers-transactions` | The latest payments, per account or kind, with a search field. On top what is paid but not booked yet, per account. `limit`: rows, 1–25. | A payment's category; all payments |
 | `fibbers-questions` | What only you know: whose an account is, whether a payment is a salary or a one-off, and what a shop sells (admin only). `count`: 1–5. `categories: false`, next to `fibbers-money-flow-list`: only asks what a shop sells when the list can't, because none of its payments is from this pay period. | The payments behind a question |
 | `fibbers-bank-status` | When each bank was last read, the reads used today, and a button to read it now | |
 
@@ -173,7 +141,6 @@ From the Past page the windows show the same pay period as the page.
 | Fixed costs | Late, this week, next week and after that; to pay, paid or all |
 | Move to savings | How much to save this period, and what that leaves. The bridge keeps the choice until the next pay period. |
 | Savings | Where they end at a usual day, at your pace and on plan; every transfer, with what each month put in, took out and kept. It says so when the balance is worked out from your transfers, because the bank isn't read for it: interest is missing until you set the balance again. |
-| Left | What a month left on the accounts, as a sum |
 | Came in, a category | Who or where, and the last six months |
 | Payments | Every payment, with a search field and filters |
 | Change a category | For one payment, with the day and time it was made and the day it was booked, or for the shop everywhere |
@@ -209,34 +176,4 @@ response_variable: weeks
 
 `bank_preview` (`spend` or `save`: what an amount would do), `bank_budget` (period,
 goal, `per_day` what-ifs), `bank_transactions` (dates, `search`, `category`, `kind`)
-and `bank_accounts` are the ones you will want most; `src/cards/money/bank-api.ts` has the types.
-
-## Agreements and expenses by hand
-
-`fibbers-agreements` (caps, counters, a 48-hour waiting list, rules, tasks) and
-`fibbers-expense` (a keypad for a cash expense) work without the bridge, from
-helpers. Copy [`packages/finance.yaml`](../packages/finance.yaml) into your Home
-Assistant `packages/` folder (`homeassistant: packages: !include_dir_named packages`),
-restart, and fill in the helpers.
-
-```yaml
-type: custom:fibbers-agreements
-rows:
-  - { type: cap, name: Uitjes, category: uitjes }
-  - { type: counter, name: Karaoke-avond 1× per maand, entity: counter.afspraak_per_maand, max: 1 }
-  - { type: waitlist, name: Online aankopen wachten 48 uur, entity: input_text.wachtlijst }
-  - { type: rule, name: Geen nieuwe kamerplanten, category: eenmalig }
-  - { type: task, name: Oude racefiets verkopen, entity: input_boolean.afspraak_taak }
-```
-
-| Key | Default |
-| --- | --- |
-| `plan_entity` | `input_select.financieel_plan`: which set of budgets applies |
-| `payday_entity` | `input_datetime.salarisdag` (or an `input_number` 1–31); with the bridge, `sensor.bank_next_payday` wins |
-| `today_entity` | none: today's spending is summed from the transactions |
-| `categories` | the flexible categories |
-
-Budgets are `input_number.budget_<categorie>_<plan>`, with the plan in lower case and
-underscores (`Zoals nu` → `zoals_nu`). Spending is
-`sensor.uitgaven_<categorie>_periode`, with a `transactions: [{ date, amount, shop }]`
-attribute.
+and `bank_accounts` are the ones you will want most; `src/cards/finance/bank-api.ts` has the types.

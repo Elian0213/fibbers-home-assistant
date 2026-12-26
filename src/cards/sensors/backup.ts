@@ -3,13 +3,13 @@
 import { LitElement, html, css, type TemplateResult } from "lit";
 import { property, state } from "lit/decorators.js";
 
-import { registerCard } from "@core/register";
+import { pickWhere, registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { type } from "@/foundation/type";
-import { t, langOf } from "@shared/i18n";
+import { t } from "@shared/i18n";
 import { twSheet } from "@shared/tw";
 import { ThemeController } from "@shared/theme-host";
-import { agoText, clockTime } from "@shared/time";
+import { agoText, timeOfDay } from "@shared/time";
 import { isUnavail } from "@shared/util";
 import type {
   HomeAssistant,
@@ -47,8 +47,8 @@ function ago(
   return { text: agoText(time, hl), hours: (Date.now() - time) / 3.6e6 };
 }
 /** Localised HH:MM for a timestamp; echoes the raw string when it isn't one. */
-const clock = (iso: string, lang: string): string =>
-  clockTime(iso, lang) || String(iso);
+const clock = (hl: unknown, iso: string): string =>
+  timeOfDay(hl, iso) || String(iso);
 
 /**
  * fibbers-backup — last/next backup and result; amber when stale
@@ -58,6 +58,7 @@ const clock = (iso: string, lang: string): string =>
   "fibbers-backup",
   "Fibbers Backup",
   "Backup status — last run, result and next.",
+  { docs: "cards-status-data-backup" },
 )
 export class FibbersBackup extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;
@@ -76,8 +77,23 @@ export class FibbersBackup extends LitElement implements LovelaceCard {
     `,
   ];
 
-  static getStubConfig(): BackupConfig {
-    return { type: "custom:fibbers-backup", entity: "sensor.backup_last" };
+  static getStubConfig(
+    hass: HomeAssistant,
+    entities: string[],
+    entitiesFallback: string[],
+  ): BackupConfig {
+    return {
+      type: "custom:fibbers-backup",
+      entity:
+        pickWhere(
+          hass,
+          entities,
+          entitiesFallback,
+          (st) =>
+            st.attributes.device_class === "timestamp" &&
+            /^sensor\..*backup/.test(st.entity_id),
+        ) ?? "sensor.backup_last_successful_automatic_backup",
+    };
   }
 
   static getConfigElement(): LovelaceCardEditor {
@@ -123,7 +139,7 @@ export class FibbersBackup extends LitElement implements LovelaceCard {
       if (cfg.next) {
         const n = this.hass!.states[cfg.next];
         if (n && !isUnavail(n))
-          bits.push(t(hl, "backup.next", { time: clock(n.state, langOf(hl)) }));
+          bits.push(t(hl, "backup.next", { time: clock(hl, n.state) }));
       }
       sub = bits.join(" · ");
       warn = stale || failed;

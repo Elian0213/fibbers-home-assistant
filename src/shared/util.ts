@@ -2,7 +2,7 @@
  * traversal, HA dialogs, routing. Kept import-free so no card pulls in a dependency it
  * doesn't want. */
 import { langOf } from "@shared/i18n";
-import { leaveWindow } from "@shared/window-steps";
+import { leaveWindow } from "@core/window-steps";
 import type { HomeAssistant, HassEntity } from "@/types/home-assistant";
 
 /**
@@ -315,6 +315,25 @@ export function navigate(
 
 /** An entity's friendly_name, falling back to its entity id. */
 export const friendlyName = (
-  st: HassEntity | undefined,
+  st: HassEntity | null | undefined,
   id = st?.entity_id ?? "",
 ): string => st?.attributes.friendly_name || id;
+
+/** The id of the area of an entity, through its device when it has none itself. */
+export function areaIdOf(
+  hass: HomeAssistant | null | undefined,
+  entityId: string,
+): string | undefined {
+  const entry = hass?.entities?.[entityId];
+  return (
+    entry?.area_id ||
+    hass?.devices?.[entry?.device_id ?? ""]?.area_id ||
+    undefined
+  );
+}
+
+/** The name of the area of an entity. */
+export const areaOf = (
+  hass: HomeAssistant | null | undefined,
+  entityId: string,
+): string | undefined => hass?.areas?.[areaIdOf(hass, entityId) ?? ""]?.name;

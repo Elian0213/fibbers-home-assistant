@@ -376,6 +376,9 @@ each other on a desktop need a section each. The conditions are on the sections,
 
 ### Music
 
+`player` on the radio select is the speaker that plays the stations: the stations window says
+"Playing" at the chosen station only while that speaker plays.
+
 ```yaml
 - title: Music
   path: music
@@ -404,6 +407,7 @@ each other on a desktop need a section each. The conditions are on the sections,
         - { type: custom:fibbers-section, label: Radio }
         - type: custom:fibbers-select
           entity: input_select.radio_station
+          player: media_player.living_room
           mode: chips
           chips_max: 5
           header: false
@@ -682,20 +686,25 @@ The station that is picked on the Music page:
 
 ```yaml
 alias: Play the radio station
+variables:
+  addresses:
+    Radio One: https://example.com/radio-one.mp3
+    Radio Two: https://example.com/radio-two.mp3
 triggers:
   - trigger: state
     entity_id: input_select.radio_station
+conditions:
+  - condition: template
+    value_template: "{{ trigger.to_state.state in addresses }}"
 actions:
   - action: media_player.play_media
     target: { entity_id: media_player.living_room }
     data:
       media_content_type: music
-      media_content_id: >
-        {{ {
-          "Radio One": "https://example.com/radio-one.mp3",
-          "Radio Two": "https://example.com/radio-two.mp3"
-        }.get(trigger.to_state.state, "") }}
+      media_content_id: "{{ addresses[trigger.to_state.state] }}"
 ```
+
+A station without an address in `addresses` plays nothing.
 
 The alarm: the light at its own time, the radio at the alarm time.
 

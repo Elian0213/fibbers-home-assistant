@@ -5,6 +5,8 @@ import { afterEach, beforeEach, describe, expect, jest, test } from "bun:test";
 
 import type { HassEntity, HomeAssistant } from "@/types/home-assistant";
 import {
+  areaIdOf,
+  areaOf,
   brightnessPct,
   clamp,
   cssUrl,
@@ -61,7 +63,9 @@ describe("fmtNum", () => {
   });
 
   test("legacy hass.language works when locale is absent", () => {
-    expect(fmtNum(hassWith({ language: "nl" }), 1234.5, 1)).toBe("1.234,5");
+    expect(fmtNum(hassWith({ locale: { language: "nl" } }), 1234.5, 1)).toBe(
+      "1.234,5",
+    );
   });
 
   test("an invalid language tag falls back to en instead of throwing", () => {
@@ -334,5 +338,49 @@ describe("fmtState", () => {
 
   test("no state object yields the empty string", () => {
     expect(fmtState(null, null)).toBe("");
+  });
+});
+
+describe("areaOf", () => {
+  const hass = hassWith({
+    entities: {
+      "light.sofa": { entity_id: "light.sofa", area_id: "living_room" },
+      "light.desk": {
+        entity_id: "light.desk",
+        area_id: "attic",
+        device_id: "lamp",
+      },
+      "sensor.hall": { entity_id: "sensor.hall", device_id: "meter" },
+      "sensor.loose": { entity_id: "sensor.loose" },
+      "sensor.moved": { entity_id: "sensor.moved", area_id: "cellar" },
+    },
+    devices: { meter: { area_id: "hall" }, lamp: { area_id: "hall" } },
+    areas: {
+      living_room: { name: "Living room" },
+      hall: { name: "Hall" },
+      attic: { name: "Attic" },
+    },
+  });
+
+  test("the area of the entity itself", () => {
+    expect(areaIdOf(hass, "light.sofa")).toBe("living_room");
+    expect(areaOf(hass, "light.sofa")).toBe("Living room");
+  });
+
+  test("its own area before that of its device", () => {
+    expect(areaOf(hass, "light.desk")).toBe("Attic");
+  });
+
+  test("the area of its device when it has none itself", () => {
+    expect(areaIdOf(hass, "sensor.hall")).toBe("hall");
+    expect(areaOf(hass, "sensor.hall")).toBe("Hall");
+  });
+
+  test("nothing without an area, an entry, a known area or registries", () => {
+    expect(areaOf(hass, "sensor.loose")).toBeUndefined();
+    expect(areaOf(hass, "sensor.unknown")).toBeUndefined();
+    expect(areaOf(hass, "sensor.moved")).toBeUndefined();
+    expect(areaOf(hassWith({}), "light.sofa")).toBeUndefined();
+    expect(areaOf(undefined, "light.sofa")).toBeUndefined();
   });
 });

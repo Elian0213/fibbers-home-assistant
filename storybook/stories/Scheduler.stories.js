@@ -13,35 +13,35 @@ export default {
 };
 
 /** The full card: enabled wake time, fade window and weekday chips. */
-export const Wekker = story({
+export const Alarm = story({
   type: "custom:fibbers-scheduler",
-  name: "Wekker",
-  time: "input_datetime.wake_time",
-  enable: "input_boolean.wake_alarm_enabled",
-  duration: "input_number.wake_fade",
-  days: ["Ma", "Di", "Wo", "Do", "Vr"],
+  name: "Alarm",
+  time: "input_datetime.alarm_time",
+  enable: "input_boolean.alarm",
+  duration: "input_number.alarm_fade",
+  days: ["Mo", "Tu", "We", "Th", "Fr"],
 });
 
 /** Just the big time and enable pill — no fade window, no weekday chips. */
 export const TimeOnly = story({
   type: "custom:fibbers-scheduler",
-  name: "Wekker",
-  time: "input_datetime.wake_time",
-  enable: "input_boolean.wake_alarm_enabled",
+  name: "Alarm",
+  time: "input_datetime.alarm_time",
+  enable: "input_boolean.alarm",
 });
 
 /** No enable entity: the pill is dropped and the card reads as always-on. */
 export const NoToggle = story({
   type: "custom:fibbers-scheduler",
-  name: "Zonsopgang",
-  time: "input_datetime.keuken_dag_start",
-  duration: "input_number.opkomst_duur",
+  name: "Sunrise",
+  time: "input_datetime.day_start",
+  duration: "input_number.sunrise_duration",
 });
 
 /** A time-only helper with a date-only entity: the big time falls back to "—". */
 export const NoTime = story({
   type: "custom:fibbers-scheduler",
-  name: "Vakantie",
-  time: "input_datetime.vakantie_start",
-  enable: "input_boolean.wake_alarm_enabled",
+  name: "Holiday",
+  time: "input_datetime.holiday_start",
+  enable: "input_boolean.alarm",
 });

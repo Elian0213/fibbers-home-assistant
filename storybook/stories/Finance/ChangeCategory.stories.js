@@ -80,7 +80,7 @@ export const BookedLater = story(FEBRUARY, {
 
 /** Booked the day it was paid: that day and the time. */
 export const BookedSameDay = story(
-  { type: "custom:fibbers-transactions" },
+  { ...FEBRUARY, start: "2031-03-01", end: "2031-03-31" },
   {
     hass: householdHass(),
     play: async ({ canvasElement }) => {

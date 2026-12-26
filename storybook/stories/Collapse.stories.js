@@ -18,12 +18,12 @@ const BASE = {
   title: "Living room",
   icon: "solar:lightbulb-bold-duotone",
   cards: [
-    { type: "custom:fibbers-light-row", entity: "light.tv_led_strip" },
-    { type: "custom:fibbers-light-row", entity: "light.kitchen" },
-    { type: "custom:fibbers-light-row", entity: "light.hue_go_1" },
+    { type: "custom:fibbers-light-row", entity: "light.tv_strip" },
+    { type: "custom:fibbers-light-row", entity: "light.floor_lamp" },
+    { type: "custom:fibbers-light-row", entity: "light.bedroom" },
   ],
 };
-const LIGHTS = { ...BASE, summary_entity: "light.kitchen" };
+const LIGHTS = { ...BASE, summary_entity: "light.floor_lamp" };
 
 /** Closed: the title, an entity's state as the summary, and the chevron. */
 export const Closed = story({ ...LIGHTS, id: "story-lights-closed" });

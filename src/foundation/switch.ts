@@ -8,7 +8,7 @@ import {
 
 import { showToast } from "@core/toast";
 import { t } from "@shared/i18n";
-import { cx } from "@shared/variants";
+import { cx } from "@/foundation/variants";
 import type { HomeAssistant } from "@/types/home-assistant";
 
 const ANSWER_MS = 5000;

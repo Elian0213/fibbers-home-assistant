@@ -14,9 +14,9 @@ import { setLightBrightness } from "@shared/actions";
 import { t } from "@shared/i18n";
 import { twSheet } from "@shared/tw";
 import { ThemeController } from "@shared/theme-host";
-import { longPress } from "@shared/ui";
+import { longPress } from "@shared/gestures";
 import { isUnavail, brightnessPct, isLight, pickEntity } from "@shared/util";
-import { cx } from "@shared/variants";
+import { cx } from "@/foundation/variants";
 import type {
   HomeAssistant,
   LovelaceCard,
@@ -67,6 +67,13 @@ interface LightGroupConfig extends LovelaceCardConfig {
   "fibbers-light-group",
   "Fibbers Light Group",
   "One lamp or a whole room: a switch, and a slider while a light is on.",
+  {
+    docs: "cards-rooms-lights-scenes-light-group",
+    suggest: (hass, id) =>
+      isLight(id) && Array.isArray(hass.states[id]?.attributes.entity_id)
+        ? { entity: id }
+        : null,
+  },
 )
 export class FibbersLightGroup extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;
@@ -115,11 +122,10 @@ export class FibbersLightGroup extends LitElement implements LovelaceCard {
     entities: string[],
     entitiesFallback: string[],
   ): LightGroupConfig {
+    const light = pickEntity("light", entities, entitiesFallback, "");
     return {
       type: "custom:fibbers-light-group",
-      entities: [
-        pickEntity("light", entities, entitiesFallback, "light.example"),
-      ],
+      entities: light ? [light] : [],
       name: "Lights",
     };
   }

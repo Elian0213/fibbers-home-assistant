@@ -40,7 +40,7 @@ const opened = (options, look, related = [MOTION_LIGHT]) => ({
     // As the page does for a card: the language and the theme of the toolbar.
     const dressed = (plain) => ({
       ...plain,
-      language: previewLanguage(),
+      locale: { ...plain.locale, language: previewLanguage() },
       themes: { darkMode: ctx.globals.theme !== "light" },
     });
     const hass = dressed(
@@ -114,6 +114,31 @@ export const Once = opened(
   },
   async () => {
     await says("1 time", "00:00");
+    expect(dialogText()).not.toContain("1 times");
+    expect(inDialog("ul li")).toHaveLength(1);
+  },
+);
+
+/** A 12-hour clock in the profile: midnight is "12:00 AM", and no time has a zero in front. */
+export const OnceTwelveHours = opened(
+  {
+    clock: "12",
+    answer: {
+      [HISTORY]: (msg) => {
+        const start = Date.parse(msg.start_time) / 1000;
+        return {
+          [MOTION]: [
+            { s: "off", lu: start },
+            { s: "on", lu: start + 1 },
+            { s: "off", lu: start + 2 },
+          ],
+        };
+      },
+    },
+  },
+  async () => {
+    await says("1 time", "12:00 AM");
+    expect(dialogText()).not.toMatch(/\b0\d:\d\d/);
     expect(dialogText()).not.toContain("1 times");
     expect(inDialog("ul li")).toHaveLength(1);
   },

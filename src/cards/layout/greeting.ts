@@ -48,6 +48,7 @@ const EDITOR_SCHEMA = [
   "fibbers-greeting",
   "Fibbers Greeting",
   "The title of the home page: the time of day, and who is home.",
+  { docs: "cards-shell-navigation-greeting" },
 )
 export class FibbersGreeting extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;

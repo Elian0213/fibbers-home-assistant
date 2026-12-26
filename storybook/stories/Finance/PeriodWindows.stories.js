@@ -1,12 +1,7 @@
 import { expect, waitFor } from "storybook/test";
-import { flowHass, pastHass } from "../../src/past-household.js";
-import {
-  closeDialog,
-  deepAll,
-  deepText,
-  press,
-  shows,
-} from "../../src/shows.js";
+import { sync } from "../../src/household.js";
+import { moneyFlow, pastHass } from "../../src/past-household.js";
+import { closeDialog, deepAll, deepText, press } from "../../src/shows.js";
 import { inEnglish, renderCard, story } from "../../src/story.js";
 
 export default {
@@ -26,9 +21,16 @@ export default {
 const PERIOD = { type: "custom:fibbers-period" };
 const TREND = { type: "custom:fibbers-category-trend" };
 const text = (el) => deepText(el).replace(/\s+/g, " ").trim();
+const dialog = () => deepAll(document.body, "[role=dialog]")[0];
+const windowText = () => text(dialog());
+
+/** Passes once the window is open and shows every text. */
 const inWindow = (...texts) =>
-  shows(...texts)({ canvasElement: document.body });
-const windowText = () => text(deepAll(document.body, "[role=dialog]")[0]);
+  waitFor(() => {
+    expect(dialog()).toBeTruthy();
+    const shown = windowText();
+    texts.forEach((t) => expect(shown).toContain(t));
+  });
 
 /** Open the window behind `button` of a card. */
 const opens = (config, button, play, hass = pastHass()) =>
@@ -81,18 +83,25 @@ export const CameInPaidBack = opens(
   PERIOD,
   "Came in",
   () => inWindow("Tax Office", "Paid back Alex, Robin €260.00"),
-  flowHass((all) => [
-    ...all,
-    ...["Alex", "Robin"].map((title) => ({
-      ...all.find((r) => r.flow === "in"),
-      id: `back-${title}`,
-      kind: "reimbursement",
-      income: null,
-      amount: 130,
-      title,
-      counterparty: title,
-    })),
-  ]),
+  // Its own last sync: the answers are shared by command, and Came In asks the same.
+  pastHass(
+    undefined,
+    { "sensor.examplebank_sam_last_sync": sync("Sam", 2, 7) },
+    {
+      money_flow: moneyFlow((all) => [
+        ...all,
+        ...["Alex", "Robin"].map((title) => ({
+          ...all.find((r) => r.flow === "in"),
+          id: `back-${title}`,
+          kind: "reimbursement",
+          income: null,
+          amount: 130,
+          title,
+          counterparty: title,
+        })),
+      ]),
+    },
+  ),
 );
 
 /** Spent: the payments of the period that went out, a refund among them. */
@@ -154,17 +163,17 @@ export const AllPayments = opens(TREND, "All payments", async () => {
     "Northwind Ltd Salary, Robin +€1,960.00",
   );
   expect(windowText().match(/Robin to Joint/g)).toHaveLength(1);
-  await press(document.body, "Load 25 more");
+  await press(dialog(), "Load 25 more");
   await inWindow("Metro Card Transport, Robin −€8.15");
 });
 
 /** The chips and the search go through the bridge. */
 export const AllPaymentsFiltered = opens(TREND, "All payments", async () => {
   await inWindow("Noodle Bar");
-  await press(document.body, "Money in");
+  await press(dialog(), "Money in");
   await waitFor(() => expect(windowText()).not.toContain("Noodle Bar"));
   await inWindow("Harbor Café");
-  await press(document.body, "Transfers");
+  await press(dialog(), "Transfers");
   await inWindow("Robin to Joint");
 });
 
@@ -182,9 +191,9 @@ export const ByPayPeriod = opens(TREND, "By pay period", async () => {
   await inWindow("Spending by pay period", "Total", "To savings");
   if (window.matchMedia("(min-width: 640px)").matches) {
     await inWindow("6 pay periods", "13 pay periods", "Months", "↓€234");
-    await press(document.body, "6 pay periods");
+    await press(dialog(), "6 pay periods");
     await waitFor(() => expect(windowText()).not.toContain("Aug"));
-    await press(document.body, "Months");
+    await press(dialog(), "Months");
     await inWindow("€2,152");
   } else await inWindow("€57 left of €428", "€958.96");
 });
@@ -199,8 +208,7 @@ export const ByPayPeriodPhone = {
       "Total €958.96",
       "To savings €1,000.00",
     );
-    const [dialog] = deepAll(document.body, "[role=dialog]");
-    const [back] = deepAll(dialog, "button[aria-label='Earlier pay period']");
+    const [back] = deepAll(dialog(), "button[aria-label='Earlier pay period']");
     back.focus();
     back.click();
     await inWindow("Last pay period", "€194 less", "Total €1,526.00");

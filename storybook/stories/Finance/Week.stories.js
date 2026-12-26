@@ -213,7 +213,6 @@ const card = (canvas) => deepAll(canvas, "fibbers-week")[0];
 const back = async (canvas, times = 1) => {
   for (let i = 0; i < times; i += 1) {
     button(canvas, EARLIER).click();
-    // eslint-disable-next-line no-await-in-loop -- as someone taps
     await card(canvas).updateComplete;
   }
 };
@@ -295,9 +294,7 @@ export const Oldest = {
         "3 – 9 Feb €378 spent",
         "27 Jan – 2 Feb €356 spent",
       ]) {
-        // eslint-disable-next-line no-await-in-loop -- one view after the other
         await back(canvasElement);
-        // eslint-disable-next-line no-await-in-loop
         await reads(canvasElement, text);
       }
       await expect(button(canvasElement, EARLIER).disabled).toBe(true);
@@ -468,11 +465,9 @@ const SAME_HEIGHT = async ({ canvasElement }) => {
   const first = height();
   const seen = [];
   for (let i = 0; i < 5; i += 1) {
-    // eslint-disable-next-line no-await-in-loop -- one state after the other
     await back(canvasElement);
     for (let n = 0; n < 9; n += 1) {
       seen.push(height());
-      // eslint-disable-next-line no-await-in-loop
       await new Promise((done) => {
         setTimeout(done, 60);
       });

@@ -3,7 +3,7 @@ import { expect } from "storybook/test";
 import { moreHass } from "../src/home/more.js";
 import { deepAll, deepText, fits, shows } from "../src/shows.js";
 import { story } from "../src/story.js";
-import { HASS, HASS_HOME } from "../src/hass.js";
+import { makeHass } from "../src/hass.js";
 
 export default {
   title: "Cards/Status & Data/Presence",
@@ -17,53 +17,52 @@ export default {
   },
 };
 
+const robin = (state) => makeHass({ change: { "person.robin": { state } } });
+const NOBODY = makeHass({
+  change: {
+    "person.robin": { state: "not_home" },
+    "person.sam": { state: "not_home" },
+  },
+});
+
 /** No `people` given — auto-collects every `person.*`. Nobody home. */
-export const NiemandThuis = story(
+export const NobodyHome = story(
   { type: "custom:fibbers-presence" },
-  { hass: HASS },
+  { hass: NOBODY },
 );
 
 /** One of two home — Sam's icon is lit and the summary counts them. */
-export const IemandThuis = story(
+export const SomeoneHome = story(
   {
     type: "custom:fibbers-presence",
-    people: ["person.sam", "person.alex"],
+    people: ["person.sam", "person.robin"],
   },
-  { hass: HASS_HOME },
+  { hass: robin("not_home") },
 );
 
 /** Explicit single-person list — one row, not home yet (away state). */
-export const EnkelePersoon = story(
+export const OnePerson = story(
   {
     type: "custom:fibbers-presence",
-    people: ["person.alex"],
+    people: ["person.robin"],
   },
-  { hass: HASS },
+  { hass: robin("not_home") },
 );
 
 /** `title: false` drops the "Presence" header, leaving only the count and the rows. */
-export const ZonderTitel = story(
+export const WithoutTitle = story(
   {
     type: "custom:fibbers-presence",
     title: false,
-    people: ["person.sam", "person.alex"],
+    people: ["person.sam", "person.robin"],
   },
-  { hass: HASS_HOME },
+  { hass: robin("not_home") },
 );
 
 /** Home Assistant doesn't know where someone is, e.g. without a phone. That isn't offline. */
 export const Unknown = story(
-  { type: "custom:fibbers-presence", people: ["person.sam"] },
-  {
-    hass: {
-      ...HASS,
-      states: {
-        ...HASS.states,
-        "person.sam": { ...HASS.states["person.sam"], state: "unknown" },
-      },
-    },
-    play: shows("Unknown"),
-  },
+  { type: "custom:fibbers-presence", people: ["person.robin"] },
+  { hass: robin("unknown"), play: shows("Unknown") },
 );
 
 const PEOPLE = {

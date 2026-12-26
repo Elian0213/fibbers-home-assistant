@@ -7,7 +7,7 @@ import { t } from "@shared/i18n";
 import { ThemeController } from "@shared/theme-host";
 import { twSheet } from "@shared/tw";
 import { navigate } from "@shared/util";
-import { atSheet, setWindowLevel } from "@shared/window-steps";
+import { atSheet, setWindowLevel } from "@core/window-steps";
 import type { HomeAssistant } from "@/types/home-assistant";
 
 import { type } from "./type";

@@ -3,7 +3,7 @@
 import { html, svg, nothing, type TemplateResult } from "lit";
 
 import { t } from "@shared/i18n";
-import { activateOnKey } from "@shared/ui";
+import { activateOnKey } from "@shared/gestures";
 
 import { SEG, CHEV, ARROW } from "../const";
 import type { RemoteHost } from "../host";

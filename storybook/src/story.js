@@ -1,10 +1,11 @@
 /* The heart of the showcase: one `config` object drives BOTH the live card and
  * the YAML shown in the "Show code" / Docs panel — so they can never drift.
  *
- *   export const Lit = story({ type: "custom:fibbers-room", name: "Woonkamer", ... });
+ *   export const Lit = story({ type: "custom:fibbers-room", name: "Living room", ... });
  */
 import yaml from "js-yaml";
-import { HASS, onLiveUpdate } from "./hass.js";
+import { onLiveUpdate } from "./fake-hass.js";
+import { HASS } from "./hass.js";
 
 const tagOf = (type) => String(type || "").replace(/^custom:/, "");
 
@@ -19,7 +20,7 @@ export function setPreviewDark(dark) {
 }
 
 // The language toolbar (see .storybook/preview.js) sets this before a story
-// renders; snapshot seeds the mock hass's `language` / `locale.language` from it,
+// renders; snapshot seeds the mock hass's `locale.language` from it,
 // so each card's i18n (`t` / `langOf`) resolves exactly as it would from a real
 // Home Assistant account language. English is the default.
 let previewLang = "en";
@@ -48,7 +49,6 @@ const liveCards = new Set();
 function snapshot(base) {
   return {
     ...base,
-    language: previewLang,
     locale: { ...(base && base.locale), language: previewLang },
     themes: { ...(base && base.themes), darkMode: previewDark },
   };

@@ -35,72 +35,46 @@ import "./cards/inputs/master";
 import "./cards/inputs/datetime";
 import "./cards/inputs/alarm";
 import "./cards/layout/greeting";
-import "./cards/money/agreements";
-import "./cards/money/expense";
-import "./cards/money/accounts";
-import "./cards/money/today";
-import "./cards/money/finance-title";
-import "./cards/money/week";
-import "./cards/money/insights";
-import "./cards/money/goal";
-import "./cards/money/money-flow";
-import "./cards/money/next-steps";
-import "./cards/money/savings-circle";
-import "./cards/money/move-next";
-import "./cards/money/day-pace";
-import "./cards/money/plan-links";
-import "./cards/money/bills";
-import "./cards/money/income";
-import "./cards/money/transfer-plan";
-import "./cards/money/what-if";
-import "./cards/money/period-math";
-import "./cards/money/month-strip";
-import "./cards/money/month-summary";
-import "./cards/money/standouts";
-import "./cards/money/pay-period";
-import "./cards/money/savings-growth";
-import "./cards/money/category-trend";
-import "./cards/money/category-list";
-import "./cards/money/questions";
-import "./cards/money/money-flow-list";
-import "./cards/money/transactions";
-import "./cards/money/bank-status";
-import "./cards/money/dialogs/bills";
-import "./cards/money/dialogs/category";
-import "./cards/money/dialogs/change-category";
-import "./cards/money/dialogs/coming-in";
-import "./cards/money/dialogs/day";
-import "./cards/money/dialogs/income";
-import "./cards/money/dialogs/left";
-import "./cards/money/dialogs/save-amount";
-import "./cards/money/dialogs/savings";
-import "./cards/money/dialogs/spend";
-import "./cards/money/dialogs/month-table";
-import "./cards/money/dialogs/payments";
-import "./cards/money/dialogs/progress";
-import "./cards/money/dialogs/why";
-import { bar } from "./core/body-layer";
-import { injectGlobalCss } from "./core/global-css";
-import { nav, goBack, previous } from "./core/nav-stack";
-import { T } from "./shared/tokens";
+import "./cards/finance/accounts";
+import "./cards/finance/today";
+import "./cards/finance/finance-title";
+import "./cards/finance/week";
+import "./cards/finance/insights";
+import "./cards/finance/goal";
+import "./cards/finance/money-flow";
+import "./cards/finance/savings-circle";
+import "./cards/finance/move-next";
+import "./cards/finance/day-pace";
+import "./cards/finance/plan-links";
+import "./cards/finance/pay-period";
+import "./cards/finance/savings-growth";
+import "./cards/finance/category-trend";
+import "./cards/finance/questions";
+import "./cards/finance/money-flow-list";
+import "./cards/finance/bank-status";
+import "./cards/finance/windows/bills";
+import "./cards/finance/windows/category";
+import "./cards/finance/windows/change-category";
+import "./cards/finance/windows/coming-in";
+import "./cards/finance/windows/day";
+import "./cards/finance/windows/income";
+import "./cards/finance/windows/save-amount";
+import "./cards/finance/windows/savings";
+import "./cards/finance/windows/spend";
+import "./cards/finance/windows/month-table";
+import "./cards/finance/windows/payments";
+import "./cards/finance/windows/progress";
+import "./cards/finance/windows/why";
+import { nav } from "./core/nav-stack";
 import { navigate } from "./shared/util";
-import { dropOldSteps } from "./shared/window-steps";
+import { dropOldSteps } from "./core/window-steps";
 
 const VERSION = __FIBBERS_VERSION__;
 
 dropOldSteps();
 
 /* exposed for the test harnesses and console debugging */
-window.FIBBERS = {
-  VERSION,
-  nav,
-  goBack,
-  previous,
-  navigate,
-  tokens: T,
-  injectGlobalCss,
-  bar,
-};
+window.FIBBERS = { VERSION, nav, navigate };
 
 console.info(
   `%c FIBBERS %c v${VERSION} `,

@@ -14,21 +14,21 @@ export default {
 
 const BACK = {
   type: "custom:fibbers-back",
-  fallback: "/dashboard-thuis/huis",
+  fallback: "/dashboard-home/home",
   labels: {
-    "/dashboard-thuis/huis": "Huis",
-    "/dashboard-thuis/licht": "Licht",
+    "/dashboard-home/home": "Home",
+    "/dashboard-home/lights": "Lights",
   },
 };
 
-/** Reads a seeded navigation stack — "Terug naar Huis" — instead of the bare fallback. */
+/** Reads a seeded navigation stack — "Back to Home" — instead of the bare fallback. */
 export const Default = {
   ...story(BACK),
   render: () => {
     if (window.FIBBERS) {
       window.FIBBERS.nav.stack = [
-        "/dashboard-thuis/huis",
-        "/dashboard-thuis/licht",
+        "/dashboard-home/home",
+        "/dashboard-home/lights",
       ];
     }
     return renderCard(BACK);
@@ -44,22 +44,22 @@ export const Fallback = {
   },
 };
 
-/** A static `label` override — ignores the nav stack and always reads "Terug naar overzicht". */
+/** A static `label` override — ignores the nav stack and always reads "Back to overview". */
 export const StaticLabel = story({
   type: "custom:fibbers-back",
-  fallback: "/dashboard-thuis/huis",
-  label: "Terug naar overzicht",
+  fallback: "/dashboard-home/home",
+  label: "Back to overview",
 });
 
 /** Custom leading icon instead of the default left-arrow. */
 export const CustomIcon = story({
   type: "custom:fibbers-back",
-  fallback: "/dashboard-thuis/huis",
-  label: "Terug naar Huis",
+  fallback: "/dashboard-home/home",
+  label: "Back to Home",
   icon: "solar:home-2-bold-duotone",
 });
 
-/** No labels map and empty stack: the bare, unnamed "Terug" button. */
+/** No labels map and empty stack: the bare, unnamed "Back" button. */
 export const Bare = {
   ...story({ type: "custom:fibbers-back", fallback: "/lovelace/0" }),
   render: () => {
