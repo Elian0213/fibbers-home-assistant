@@ -43,7 +43,7 @@ view, and pinning a bar usually takes `card-mod`. Fibbers handles this without a
   opens a window with the detail, in the look of the cards.
 - **Cards size themselves** in a Sections view, so there's no `grid_options`.
 
-Tested on Home Assistant 2026.9.
+Needs Home Assistant 2026.10 or newer. Tested on 2026.12.
 
 ## Install
 
@@ -56,8 +56,8 @@ Tested on Home Assistant 2026.9.
    `/hacsfiles/fibbers-home-assistant/fibbers.js`, type **JavaScript module**.
 4. Hard-refresh the browser (Ctrl/Cmd-Shift-R).
 
-The cards are now in the card picker; search for "fibbers". On Home Assistant 2026.6 and later the
-picker also suggests them for an entity: a lamp or a light group, a temperature or humidity sensor,
+The cards are now in the card picker; search for "fibbers". The picker
+also suggests them for an entity: a lamp or a light group, a temperature or humidity sensor,
 another sensor with a number, a weather entity, a media player, a thermostat, a person, and the
 number, dropdown, toggle and date and time helpers. The help link in the editor of a card opens its
 page in the demo.
@@ -93,8 +93,7 @@ sections:
 ```
 
 Every card has a visual editor. List options (alert checks, chips, entity filters, rows) are
-edited as a list of small forms on Home Assistant 2025.7 and later, and as YAML before that. Deeply
-nested options (a sheet's cards, the remote's per-device `commands`) are a YAML field.
+edited as a list of small forms. Deeply nested options (a sheet's cards, the remote's per-device `commands`) are a YAML field.
 
 **[docs/setup.md](docs/setup.md)** has five whole pages to paste (Home, Lights, Music, TV and More),
 with the entities and helpers they need. A whole view built only from Fibbers is on the
