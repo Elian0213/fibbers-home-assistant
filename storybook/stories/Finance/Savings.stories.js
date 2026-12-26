@@ -130,11 +130,3 @@ export const NotAdmin = story(SAVINGS, {
     "July 2030 €0.00 in, €200.00 out, taken out once −€200.00",
   ),
 });
-
-const older = {
-  outlook: undefined,
-  balance_source: undefined,
-  months: householdHass().states[SENSOR].attributes.months.map(
-    ({ times_out: _, ...month }) => month,
-  ),
-};

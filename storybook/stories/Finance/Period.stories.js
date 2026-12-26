@@ -26,7 +26,6 @@ const back = (times) => async (ctx) => {
   for (let i = 0; i < times; i += 1) {
     arrows(ctx.canvasElement)[0].focus();
     arrows(ctx.canvasElement)[0].click();
-    // eslint-disable-next-line no-await-in-loop -- one press after the other
     await new Promise((done) => {
       setTimeout(done);
     });

@@ -6,7 +6,7 @@ import {
   householdHass,
   sync,
 } from "../../src/household.js";
-import { deepAll, deepText, fits, press, shows } from "../../src/shows.js";
+import { deepAll, fits, press, shows } from "../../src/shows.js";
 import { story } from "../../src/story.js";
 
 export default {

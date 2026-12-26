@@ -362,7 +362,7 @@ export const KeepsTheAmount = keeps(
   "60",
 );
 export const KeepsTheSaving = keeps(
-  { type: "custom:fibbers-transfer-plan" },
-  "Change amount",
+  { type: "custom:fibbers-money-flow" },
+  "To savings",
   "321",
 );

@@ -1,23 +1,22 @@
-import { expect, waitFor } from "storybook/test";
+import { expect } from "storybook/test";
 
 import { dayBudget, householdHass, setAside } from "../../src/household.js";
 import { deepAll, deepText, fits, press, shows } from "../../src/shows.js";
 import { story } from "../../src/story.js";
 
 export default {
-  title: "Cards/Finance/Bills",
+  title: "Cards/Finance/Bills Dialog",
   tags: ["autodocs"],
   parameters: {
     docs: {
       description: {
         component:
-          "The next five bills of this pay period, a late one marked; the parts of one bill on a day are one row. A row or the button opens every bill of the period: to pay per week, paid, or all, with bills that belong together in a row that unfolds. Invented household.",
+          "Every bill of the pay period: to pay per week, paid, or all, with bills that belong together in a row that unfolds. Invented household.",
       },
     },
   },
 };
 
-const BILLS = { type: "custom:fibbers-bills" };
 const WINDOW = { type: "custom:fibbers-finance-bills" };
 const ID = "sensor.household_day_budget";
 
@@ -45,62 +44,6 @@ const hundred = Array.from({ length: 100 }, (_, i) => ({
   ...ATTRS.fixed_costs_due[2],
   name: `Bill ${i + 1}`,
 }));
-
-/** Filled: the next bills by date, the late one marked, the rent as one. */
-export const Filled = story(BILLS, {
-  hass: householdHass(),
-  play: shows(
-    "Upcoming fixed costs €1,099",
-    "1 Mar Blinkfone Late €24",
-    "Haven Insurance",
-    "7 Mar Rent €845",
-    "All 9 fixed costs",
-  ),
-});
-
-/** A row opens the window. */
-export const Opens = story(BILLS, {
-  hass: householdHass(),
-  play: async ({ canvasElement }) => {
-    await press(canvasElement, "Haven Insurance");
-    await waitFor(() => {
-      const text = deepText(document.body);
-      expect(text).toContain("€1,098.99 in fixed costs");
-      expect(text).toContain("Still to pay until 20 Mar");
-    });
-  },
-});
-
-/** A long name and a large amount, on the narrowest phone. */
-export const Narrow = story(BILLS, {
-  hass: withBills(long),
-  width: 320,
-  play: fits("Late €12,346", "1 fixed cost"),
-});
-
-/** Every bill is paid. */
-export const AllPaid = story(BILLS, {
-  hass: withBills(paid),
-  play: shows("All fixed costs of this period are paid.", "All 9 fixed costs"),
-});
-
-/** Loading. */
-export const Loading = story(BILLS, {
-  hass: householdHass({ [ID]: ["unknown", {}] }),
-  play: shows("Loading…"),
-});
-
-/** Empty: no bills in this period. */
-export const Empty = story(BILLS, {
-  hass: withBills([]),
-  play: shows("No fixed costs this period."),
-});
-
-/** Error. */
-export const Error = story(BILLS, {
-  hass: householdHass({ [ID]: ["unavailable", {}] }),
-  play: shows("Try again"),
-});
 
 /** The window: per week, and the bank fees unfold in place. */
 export const Window = story(WINDOW, {

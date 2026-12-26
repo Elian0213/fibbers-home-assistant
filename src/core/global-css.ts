@@ -1,9 +1,8 @@
-/* The opt-in "restyle all of Home Assistant" route (`theme: fibbers-global` on the nav,
- * or `window.FIBBERS.injectGlobalCss()`). Sets HA's theme vars on <html> with
- * !important; they inherit into shadow DOM, so more-info dialogs match too. Mirrors
- * themes/fibbers.yaml. Not called on load. `DARK_VARS` is also used by src/core/theme.ts
- * for the per-dashboard `theme:` option. `window.FIBBERS_DISABLE_GLOBAL_CSS = true`
- * turns it off. */
+/* The opt-in "restyle all of Home Assistant" route (`theme: fibbers-global` on the nav).
+ * Sets HA's theme vars on <html> with !important; they inherit into shadow DOM, so
+ * more-info dialogs match too. Mirrors themes/fibbers.yaml. `DARK_VARS` is also used by
+ * src/core/theme.ts for the per-dashboard `theme:` option.
+ * `window.FIBBERS_DISABLE_GLOBAL_CSS = true` turns it off. */
 import { T } from "@shared/tokens";
 
 /** A map of HA theme-var names to their CSS values. */
@@ -96,9 +95,4 @@ export function setGlobalVars(vars: ThemeVars = DARK_VARS): void {
 export function clearGlobalVars(): void {
   const style = document.getElementById(STYLE_ID);
   if (style) style.remove();
-}
-
-/** The dark palette on <html>; exposed as `window.FIBBERS.injectGlobalCss()`. */
-export function injectGlobalCss(): void {
-  setGlobalVars(DARK_VARS);
 }

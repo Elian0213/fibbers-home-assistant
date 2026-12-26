@@ -22,7 +22,6 @@
     "state_count": "{on} van {total} aan",
     "power_on": "{name}: alles aan",
     "power_off": "{name}: alles uit",
-    "brightness": "Gemiddelde helderheid",
     "on_count": "{count} lampen aan, {pct}%",
     "on_count_one": "1 lamp aan, {pct}%",
     "on_plain": "{count} lampen aan",
@@ -81,17 +80,12 @@
   "alarm": {
     "title": "Wekker",
     "alarm_on": "Wekker aan",
-    "radio_on": "Radio aan",
     "off": "Uit",
     "today": "vandaag",
     "tomorrow": "morgen",
     "light_from": "licht vanaf {time}",
-    "radio_section": "Wekradio",
     "radio_off": "Radio uit",
-    "volume": "Volume",
-    "station": "Station",
     "days": "Dagen",
-    "full_config": "Volledige configuratie",
     "no_light": "geen lamp bereikbaar",
     "hour_up": "Uur omhoog",
     "hour_down": "Uur omlaag",
@@ -210,7 +204,6 @@
     "off": "Uit",
     "playing": "Speelt af",
     "paused": "Gepauzeerd",
-    "idle": "Inactief",
     "touchpad_hint": "Touchpad — sleep om te bewegen, tik om te kiezen, houd vast voor opties",
     "volume_via": "Volume via {name}",
     "nothing_playing": "Er speelt niets",
@@ -219,7 +212,6 @@
     "previous": "Vorige",
     "next": "Volgende",
     "play_pause": "Afspelen / pauzeren",
-    "sources": "Bronnen",
     "fewer": "Minder",
     "volume_down": "Volume omlaag",
     "volume_up": "Volume omhoog",
@@ -233,7 +225,6 @@
   },
   "scene": {
     "show_less": "Minder",
-    "show_all": "Alle {n} scènes",
     "all": "Alle {n} sferen"
   },
   "scheduler": {
@@ -249,13 +240,7 @@
   },
   "weather": {
     "default_name": "Weer",
-    "feels_like": "Gevoel",
-    "humidity": "Vochtigheid",
     "wind": "Wind",
-    "pressure": "Luchtdruk",
-    "sunrise": "Zonsopkomst",
-    "sunset": "Zonsondergang",
-    "hourly": "Per uur",
     "daily": "Komende dagen",
     "conditions": {
       "clear-night": "Helder",
@@ -315,25 +300,9 @@
       "eenmalig": "Eenmalig",
       "overig": "Overig"
     },
-    "agreements": "Afspraken",
-    "kept": "Gehouden",
-    "done": "Gedaan",
-    "open": "Open",
-    "mark_done": "Gedaan",
-    "may_buy": "mag nu",
-    "hours_left": "nog {n} u",
-    "n_waiting": "{count} wachten",
-    "n_waiting_one": "1 wacht",
-    "add_expense": "Uitgave toevoegen",
-    "today_left": "Vandaag nog {amount}",
-    "category": "Categorie",
-    "backspace": "Wissen",
-    "save": "Opslaan",
-    "saved_toast": "{amount} opgeslagen · Vandaag nog {left}",
     "bank": {
       "unavailable": "Fibbers Bridge (bank) is niet geïnstalleerd.",
-      "error": "Bankgegevens laden lukte niet: {message}",
-      "loading": "Laden…"
+      "error": "Bankgegevens laden lukte niet: {message}"
     }
   },
   "money": {
@@ -394,17 +363,11 @@
     },
     "calc": {
       "in": "Komt binnen",
-      "total_in": "Totaal binnen",
       "out": "Gaat eruit",
       "remaining": "Over om uit te geven",
-      "today": "Vandaag",
-      "days": "{count} dagen",
-      "days_one": "1 dag",
       "per_day": "{amount} per dag",
-      "until": "tot {date}",
       "raise": "Minder tot {date}, want het inkomen van {person} is nog niet binnen.",
       "nothing": "Tot {date} is er niets vrij te besteden.",
-      "payments": "Sinds {date}, met rekeningen en vandaag",
       "line": {
         "other_income": "Overig inkomen",
         "opening": "Stond al op de rekeningen",
@@ -536,8 +499,6 @@
       "none": "Geen vaste lasten deze periode.",
       "late": "{count} dagen te laat",
       "late_one": "1 dag te laat",
-      "title": "Komende vaste lasten",
-      "all_paid": "Alle vaste lasten van deze periode zijn betaald.",
       "filter": {
         "to_pay": "Te betalen",
         "paid": "Betaald",
@@ -548,8 +509,6 @@
       "none_paid": "Deze periode zijn nog geen vaste lasten betaald.",
       "none_all": "Geen vaste lasten deze periode.",
       "not_seen": "verwacht {date}, nog geen betaling gezien",
-      "all_n": "Alle {count} vaste lasten",
-      "all_n_one": "1 vaste last",
       "dialog_sub": "Nog te betalen tot en met {date}",
       "group": {
         "late": "Te laat",
@@ -568,10 +527,6 @@
       },
       "ready": "staat klaar op {account}",
       "ready_part": "{amount} staat klaar op {account}"
-    },
-    "steps": {
-      "title": "Wat moeten we nu doen?",
-      "none": "Er hoeft nu niets te gebeuren."
     },
     "advice": {
       "save_this_period": {
@@ -596,7 +551,6 @@
       }
     },
     "income": {
-      "title": "Komt nog binnen",
       "salary": "{person}, salaris",
       "allowance": "{name}, {person}",
       "none": "Er is nog geen inkomen bekend."
@@ -610,40 +564,17 @@
       "toeslag": "Toeslag"
     },
     "transfers": {
-      "title": "Overboekingen",
-      "next": "Volgende",
-      "now": "Nu",
-      "none": "Er zijn geen betaaldagen meer voor de doeldatum.",
       "after": "Daarna gespaard",
-      "change": "Bedrag wijzigen",
-      "done": "Overgezet",
       "show_all": "Toon alle {count}",
-      "show_all_one": "Toon 1",
-      "taken_out": "{amount} opgenomen"
+      "show_all_one": "Toon 1"
     },
     "whatif": {
-      "title": "Wat als?",
-      "label": "We geven per dag uit",
       "per_day": "{amount} per dag",
-      "on": "Gespaard op {date}",
       "above": "{amount} boven het doel",
       "short": "{amount} onder het doel",
-      "exact": "Precies op het doel",
-      "mark": {
-        "goal": "Doel",
-        "pace": "Jullie tempo",
-        "usual": "Normaal"
-      }
+      "exact": "Precies op het doel"
     },
     "period": {
-      "title": "Normale periode",
-      "from": "vanaf {date}",
-      "comes_in": "Komt binnen",
-      "bills": "Vaste lasten",
-      "savings": "Naar sparen",
-      "free": "Vrij te besteden",
-      "the_plan": "Plan",
-      "your_usual": "Normaal",
       "now": "Deze loonperiode",
       "now_days": "Deze loonperiode, nog {count} dagen",
       "now_days_one": "Deze loonperiode, nog {count} dag",
@@ -655,19 +586,11 @@
       "came_in": "Binnengekomen",
       "dates": "{from} tot en met {until}"
     },
-    "usual": {
-      "above": "meer dan normaal",
-      "below": "minder dan normaal",
-      "normal": "zoals normaal",
-      "running": "loopt nog"
-    },
     "past": {
       "empty": "Er zijn nog geen uitgaven om te laten zien.",
       "period": "Vanaf {date}"
     },
     "strip": {
-      "title": "Uitgegeven per maand",
-      "label": "{month}: {spent} uitgegeven, {usual}; {saved} naar sparen",
       "note": "↑ meer, ↓ minder dan normaal",
       "last_six": "Laatste zes maanden",
       "usually": "normaal {amount}",
@@ -678,8 +601,7 @@
       "next": "Volgende maand",
       "came_in": "Binnen",
       "spent": "Uitgegeven",
-      "saved": "Gespaard",
-      "left": "Over"
+      "saved": "Gespaard"
     },
     "category": {
       "shops": "Waar het heen ging",
@@ -692,8 +614,7 @@
       "no_shops_period": "Geen betalingen in deze loonperiode."
     },
     "left": {
-      "paid_back": "Terugbetaald",
-      "paid_on": "Vaste lasten tellen hier op de dag dat ze betaald zijn."
+      "paid_back": "Terugbetaald"
     },
     "came_in": {
       "sources": "Van wie het kwam",
@@ -705,10 +626,7 @@
       "none_period": "Er kwam niets binnen in deze loonperiode."
     },
     "standouts": {
-      "title": "Vergeleken met normaal",
-      "above": "Meer dan normaal aan {category}",
-      "none": "Niets viel op deze maand.",
-      "running": "Deze maand loopt nog; hij wordt vergeleken als hij voorbij is."
+      "above": "Meer dan normaal aan {category}"
     },
     "payments": {
       "none": "Geen betalingen om te tonen.",
@@ -755,7 +673,6 @@
       "fewer": "Alleen de grootste",
       "table": "Per maand",
       "payments": "Alle betalingen",
-      "pay": "Betalingen",
       "bills": "Rekeningen",
       "other_bills": "Overige rekeningen"
     },
@@ -803,11 +720,8 @@
       "from_transfers": "Berekend uit je overboekingen, niet gelezen bij de bank."
     },
     "transactions": {
-      "title": "Laatste betalingen",
       "search": "Zoeken",
-      "search_hint": "Zoek een winkel, categorie of bedrag",
-      "none": "Geen betalingen gevonden.",
-      "all": "Toon alle betalingen"
+      "search_hint": "Zoek een winkel, categorie of bedrag"
     },
     "status": {
       "title": "Bank bijgewerkt",
@@ -1010,7 +924,8 @@
     "chosen": "Gekozen",
     "stations": "{count} zenders",
     "stations_one": "1 zender",
-    "none": "Geen zenders"
+    "none": "Geen zenders",
+    "playing": "Speelt nu"
   },
   "sensor": {
     "last_night": "{value} vannacht",

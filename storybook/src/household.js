@@ -799,7 +799,7 @@ function transactions(q) {
 // ---- past days --------------------------------------------------------------
 
 /** The first day with payments: in the view five steps back. */
-export const FIRST_DAY = "2031-01-28";
+const FIRST_DAY = "2031-01-28";
 
 const OLDER = [41, 0, 87.2, 133, 22, 58.4, 36];
 const SPLIT = [
@@ -1041,18 +1041,12 @@ const bankQuery = (q) =>
         })),
   );
 
-const bankBudget = (q) => ({
-  goal: { goal_date: data.goal.date, goal: data.goal.amount },
-  what_if: (q.per_day ?? []).map(whatIf),
-});
-
 const COMMANDS = {
   days: pastDays(),
   spending_table: spendingTable,
   bank_transactions: bankTransactions,
   transactions,
   bank_query: bankQuery,
-  bank_budget: bankBudget,
   bank_preview: preview,
   questions: () => ({ questions: QUESTIONS }),
   answer_question: ({ question, yes }) => ({ question, yes }),

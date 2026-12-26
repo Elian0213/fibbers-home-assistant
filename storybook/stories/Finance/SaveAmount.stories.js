@@ -11,7 +11,7 @@ export default {
     docs: {
       description: {
         component:
-          "The save-amount dialog, from fibbers-transfer-plan: how much still goes to savings this pay period. Fibbers Bridge's `bank_preview` says what an amount means before it is saved. Saving sets the bridge's number; the amount of the plan presses its button to go back to it. Invented household.",
+          "The save-amount dialog, from fibbers-savings-circle and fibbers-money-flow: how much still goes to savings this pay period. Fibbers Bridge's `bank_preview` says what an amount means before it is saved. Saving sets the bridge's number; the amount of the plan presses its button to go back to it. Invented household.",
       },
     },
   },
