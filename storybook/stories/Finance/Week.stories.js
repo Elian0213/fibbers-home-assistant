@@ -81,11 +81,11 @@ export const Wide = {
       await expect(rows).toHaveLength(7);
       rows.forEach((row) =>
         expect(row.getAttribute("aria-label")).toMatch(
-          new RegExp(`^${deepText(row.firstElementChild).trim()}, `),
+          new RegExp(`^${deepText(row.firstElementChild).trim()} [−€\\d]`),
         ),
       );
       await expect(rows[0].getAttribute("aria-label")).toMatch(
-        /^Today, Monday 3 March, /,
+        /^Today €\d+, Monday 3 March/,
       );
     },
   }),
@@ -249,10 +249,10 @@ export const LastWeek = at(1, { hass: SO_FAR }, async ({ canvasElement }) => {
   await waitFor(() =>
     expect(labels(canvasElement)).toEqual(
       expect.arrayContaining([
-        "Tue 25, Tuesday 25 February, €140 spent, over budget",
-        "Wed 26, Wednesday 26 February, €29 spent, within budget",
-        "Sun 2, Sunday 2 March, €37 spent, not complete",
-        "Sun 2, Sunday 2 March, €37 spent, not complete, Groceries €20, Eating out €17, So far",
+        "Tue 25 €140, Tuesday 25 February, €140 spent, over budget",
+        "Wed 26 €29, Wednesday 26 February, €29 spent, within budget",
+        "Sun 2 €37, Sunday 2 March, €37 spent, not complete",
+        "Sun 2 €37 Groceries €20 Eating out €17 So far, Sunday 2 March, €37 spent, not complete",
       ]),
     ),
   );
@@ -347,7 +347,7 @@ export const LargeAndRefund = at(
   async (ctx) => {
     await fits("1.2k", "−€45")(ctx);
     await expect(labels(ctx.canvasElement)).toContain(
-      "Sat 1, Saturday 1 March, −€45 spent",
+      "Sat 1 −€45, Saturday 1 March, −€45 spent",
     );
   },
 );
@@ -522,7 +522,7 @@ export const OpensPastDay = at(
     await reads(canvasElement, "Last 7 days 24 Feb – 2 Mar · €432 spent");
     button(
       canvasElement,
-      "Sun 2, Sunday 2 March, €37 spent, not complete",
+      "Sun 2 €37, Sunday 2 March, €37 spent, not complete",
     ).click();
     await shows(
       "€37 so far on Sun 2 Mar",

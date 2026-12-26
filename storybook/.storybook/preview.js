@@ -18,6 +18,8 @@ const preview = {
           "wcag22aa",
           "best-practice",
         ],
+        // Experimental in axe, so no tag above includes it.
+        rules: { "label-content-name-mismatch": { enabled: true } },
       },
     },
     layout: "centered",

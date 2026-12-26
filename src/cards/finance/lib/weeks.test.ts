@@ -111,14 +111,20 @@ describe("how a day did", () => {
     );
   });
 
-  test("a day's name starts with what it shows, and has the rest of it", () => {
-    const label = "Saturday 1 March, €64 spent";
-    expect(shownFirst(label, "Sat 1")).toBe(`Sat 1, ${label}`);
-    expect(shownFirst(label, "Today", "€64")).toBe(`Today, ${label}`);
-    expect(shownFirst(label, "Sat 1", "Groceries €20", "", "So far")).toBe(
-      `Sat 1, ${label}, Groceries €20, So far`,
+  test("a day's name has what it shows, in that order, and then the rest", () => {
+    const long = "Monday 3 March";
+    expect(shownFirst(["Mon 3", "€42"], [long, "€42", "Rent −€845"])).toBe(
+      `Mon 3 €42, ${long}, Rent −€845`,
     );
-    expect(shownFirst(label, "Saturday 1 March")).toBe(label);
+    expect(
+      shownFirst(["Today", "€42", "Rent −€845"], [long, "€42", "Rent −€845"]),
+    ).toBe(`Today €42 Rent −€845, ${long}`);
+    expect(shownFirst(["Mon 3", "1.9k"], [long, "€1,923", ""])).toBe(
+      `Mon 3 1.9k, ${long}, €1,923`,
+    );
+    expect(shownFirst(["Sat 1", "€64", ""], [`${long}, €64 spent`])).toBe(
+      `Sat 1 €64, ${long}, €64 spent`,
+    );
   });
 });
 
