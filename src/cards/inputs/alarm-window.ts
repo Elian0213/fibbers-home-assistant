@@ -17,7 +17,7 @@ import { activateOnKey } from "@shared/gestures";
 import { isUnavail, navigate, debounce } from "@shared/util";
 import type { HomeAssistant, HassEntity } from "@/types/home-assistant";
 import { alarmTexts, type AlarmConfig } from "@cards/inputs/alarm-config";
-import { hhmm, stepTime } from "@shared/time";
+import { clockParts, clockTime, hhmm, stepTime } from "@shared/time";
 
 const chevron = (way: "up" | "down"): TemplateResult =>
   html`<svg
@@ -137,17 +137,22 @@ export class FibbersAlarmWindow extends WindowBody<AlarmConfig> {
       (option) => cfg[option] && !this._st(cfg[option]),
     );
     if (wrong) return missing(hl, cfg[wrong]!, wrong);
-    const time = this._displayTime();
+    const time = clockParts(hl, this._displayTime());
     return html`<div class="grid grid-cols-1">
       ${this._renderMaster(hl)}
       ${
         time
           ? html`<div class="mb-[14px] flex items-center justify-center gap-2">
-              ${this._stepper(time, "h")}
+              ${this._stepper(time.hour, "h")}
               <b class="text-[44px] leading-[60px] text-ink" aria-hidden="true"
                 >:</b
               >
-              ${this._stepper(time, "m")}
+              ${this._stepper(time.minute, "m")}
+              ${
+                time.half
+                  ? html`<b class="${type.heading} text-ink">${time.half}</b>`
+                  : nothing
+              }
             </div>`
           : empty(t(hl, "common.not_available"))
       }
@@ -173,9 +178,8 @@ export class FibbersAlarmWindow extends WindowBody<AlarmConfig> {
   }
 
   // The hours or the minutes: an arrow up, the two large digits, an arrow down.
-  private _stepper(time: string, field: "h" | "m"): TemplateResult {
+  private _stepper(value: string, field: "h" | "m"): TemplateResult {
     const hl = this.hass;
-    const value = time.split(":")[field === "h" ? 0 : 1];
     const dH = field === "h" ? 1 : 0;
     const dM = field === "m" ? 1 : 0;
     const up = t(hl, field === "h" ? "alarm.hour_up" : "alarm.minute_up");
@@ -246,7 +250,7 @@ export class FibbersAlarmWindow extends WindowBody<AlarmConfig> {
   // "Slowly brighter from 07:15", else "20 min → 100%".
   private _lightLine(hl: unknown): string {
     const cfg = this.config;
-    const from = hhmm(this._st(cfg.light_start)?.state);
+    const from = clockTime(hl, this._st(cfg.light_start)?.state);
     if (from) return t(hl, "alarm.light_line", { time: from });
     const dur = Number(this._st(cfg.duration)?.state);
     const bri = Number(this._st(cfg.brightness)?.state);

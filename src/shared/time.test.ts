@@ -1,6 +1,13 @@
 import { describe, expect, test } from "bun:test";
 
-import { agoText, fmtTime, livePosition, timeOfDay } from "./time";
+import {
+  agoText,
+  clockParts,
+  clockTime,
+  fmtTime,
+  livePosition,
+  timeOfDay,
+} from "./time";
 
 describe("livePosition", () => {
   test("adds elapsed wall time while playing", () => {
@@ -81,6 +88,40 @@ describe("timeOfDay", () => {
 
   test("only plain spaces, so a text can be matched and wraps as usual", () => {
     expect(timeOfDay(profile("12"), at(2))).not.toMatch(/[\u202f\u00a0]/);
+  });
+});
+
+describe("the time of a helper", () => {
+  const profile = (time_format: string, language = "en") => ({
+    locale: { language, time_format },
+  });
+
+  test("follows the clock of the profile", () => {
+    expect(clockTime(profile("24"), "07:30:00")).toBe("07:30");
+    expect(clockTime(profile("12"), "07:30:00")).toBe("7:30 AM");
+    expect(clockTime(profile("12"), "00:05:00")).toBe("12:05 AM");
+    expect(clockTime(profile("12"), "12:00:00")).toBe("12:00 PM");
+  });
+
+  test("no time gives nothing", () => {
+    expect(clockTime(profile("12"), "unavailable")).toBe("");
+    expect(clockTime(profile("12"), "2031-03-03")).toBe("");
+    expect(clockTime(profile("12"), undefined)).toBe("");
+    expect(clockParts(profile("12"), "")).toBeNull();
+  });
+
+  test("in parts, for the arrows", () => {
+    expect(clockParts(profile("24"), "19:05")).toEqual({
+      hour: "19",
+      minute: "05",
+      half: "",
+    });
+    expect(clockParts(profile("12"), "19:05")).toEqual({
+      hour: "7",
+      minute: "05",
+      half: "PM",
+    });
+    expect(clockParts(profile("12", "nl"), "07:05")?.half).toBe("a.m.");
   });
 });
 

@@ -5,6 +5,19 @@ import { join } from "node:path";
 
 import { describe, expect, test } from "bun:test";
 
+const root = (file: string): string =>
+  readFileSync(join(import.meta.dir, "..", file), "utf8");
+
+test("the docs name the Home Assistant version HACS asks for", () => {
+  const { homeassistant } = JSON.parse(root("hacs.json"));
+  expect(homeassistant).toBe("2026.10.0");
+  const version = homeassistant.replace(/\.0$/, "");
+  expect(root("README.md")).toContain(`Home Assistant ${version} or newer`);
+  expect(root("storybook/stories/Installation.mdx")).toContain(
+    `Home Assistant **${version}** or newer`,
+  );
+});
+
 const read = (path: string): string => {
   const file = join(import.meta.dir, `${path}.ts`);
   return readFileSync(

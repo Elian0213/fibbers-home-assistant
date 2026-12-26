@@ -4,7 +4,6 @@ import type { LitElement } from "lit";
 import { norm } from "@shared/util";
 
 import type { TabHideMode } from "@core/hide-tabs";
-import { nav } from "@core/nav-stack";
 import type { ThemeMode } from "@core/theme";
 
 /** A badge dot config for a tab — lit when the entity is active (or equals `when`). */
@@ -19,6 +18,8 @@ interface NavTab {
   name?: string;
   icon?: string;
   match?: "prefix" | "exact";
+  /** Paths of pages without a tab of their own that belong to this one. */
+  pages?: string[];
   badge?: NavBadge;
 }
 
@@ -58,18 +59,13 @@ export const bar: Bar = {
   lastScroll: 0,
 };
 
-function tabMatches(tab: NavTab, path: string): boolean {
-  const target = norm(tab.path);
-  if (tab.match === "prefix")
-    return path === target || path.startsWith(`${target}/`);
-  return path === target;
-}
+const isUnder = (tab: NavTab, path: string): boolean =>
+  tab.match === "prefix" && path.startsWith(`${norm(tab.path)}/`);
 
+/** The tab of `path`: its own, else the one it belongs to, else -1. */
 export function activeIndex(tabs: NavTab[], path: string): number {
-  const exact = tabs.findIndex((t) => norm(t.path) === path);
-  if (exact !== -1) return exact;
-  const pre = tabs.findIndex((t) => tabMatches(t, path));
-  if (pre !== -1) return pre;
-  const root = nav.stack.length ? norm(nav.stack[0]) : null;
-  return root ? tabs.findIndex((t) => norm(t.path) === root) : -1;
+  const own = tabs.findIndex((t) => norm(t.path) === path);
+  if (own !== -1) return own;
+  const parent = tabs.findIndex((t) => t.pages?.some((p) => norm(p) === path));
+  return parent !== -1 ? parent : tabs.findIndex((t) => isUnder(t, path));
 }

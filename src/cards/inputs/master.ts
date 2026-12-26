@@ -2,7 +2,7 @@
  * switches). The subline lists the live blast radius, `hold` guards the heavy instance
  * with a progressive gesture, and every press snapshots to a scene first so it can be
  * undone for `undo` seconds. */
-import { LitElement, html, css, nothing, type TemplateResult } from "lit";
+import { LitElement, html, css, type TemplateResult } from "lit";
 import { property, state } from "lit/decorators.js";
 
 import { registerCard } from "@core/register";
@@ -537,8 +537,7 @@ export class FibbersMaster extends LitElement implements LovelaceCard {
       role="switch"
       tabindex="0"
       aria-checked=${on ? "true" : "false"}
-      aria-label=${name || nothing}
-      aria-describedby="sub"
+      aria-labelledby="name sub"
       @pointerdown=${(e: PointerEvent) => this._down(e)}
       @pointerup=${() => this._abortHold()}
       @pointercancel=${() => this._abortHold()}
@@ -559,7 +558,10 @@ export class FibbersMaster extends LitElement implements LovelaceCard {
         ></fib-icon>
       </div>
       <div class="min-w-0 flex-1 select-none">
-        <div class="${type.heading} text-ink [overflow-wrap:anywhere]">
+        <div
+          id="name"
+          class="${type.heading} text-ink [overflow-wrap:anywhere]"
+        >
           ${name}
         </div>
         <div id="sub" class="${type.small} text-ink2 [overflow-wrap:anywhere]">

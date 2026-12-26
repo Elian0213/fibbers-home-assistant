@@ -10,9 +10,12 @@ const CONFIG: AlarmConfig = {
   time: "input_datetime.alarm_time",
 };
 
-const hass = (states: Record<string, string>): HomeAssistant =>
+const hass = (
+  states: Record<string, string>,
+  time_format = "24",
+): HomeAssistant =>
   ({
-    locale: { language: "en" },
+    locale: { language: "en", time_format },
     states: Object.fromEntries(
       Object.entries(states).map(([id, state]) => [id, { state }]),
     ),
@@ -50,6 +53,24 @@ describe("alarmTexts", () => {
     );
     expect(texts.second).toBe("Tomorrow, 07:30");
     expect(texts.line).toBe("On. The next one is tomorrow, 07:30");
+  });
+
+  test("a 12-hour clock in the profile", () => {
+    const at = (enabled: string) =>
+      alarmTexts(
+        hass(
+          {
+            "input_boolean.alarm": enabled,
+            "input_datetime.alarm_time": "19:30:00",
+          },
+          "12",
+        ),
+        CONFIG,
+        NOW,
+      );
+    expect(at("on").time).toBe("7:30 PM");
+    expect(at("on").second).toBe("Today, 7:30 PM");
+    expect(at("off").line).toBe("Off. The next one would be today, 7:30 PM");
   });
 
   test("the days of the helper, in small letters", () => {

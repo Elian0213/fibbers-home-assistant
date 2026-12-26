@@ -75,9 +75,29 @@ export const weekdayShort = (d: Date | string, lang: string): string => {
     .replace(".", "");
 };
 
+// Chrome puts a narrow or a hard space before AM and PM.
+const plainSpaces = (text: string): string =>
+  text.replace(/[\u202f\u00a0]/g, " ");
+
+/** The clock of the user's Home Assistant profile; without a choice there the language decides. */
+function clockOf(hl: unknown, minutes = true): Intl.DateTimeFormat {
+  const lang = langOf(hl);
+  const chosen = (hl as { locale?: { time_format?: string } } | null)?.locale
+    ?.time_format;
+  const twelve =
+    chosen === "12" ||
+    (chosen !== "24" &&
+      !!new Intl.DateTimeFormat(lang, { hour: "numeric" }).resolvedOptions()
+        .hour12);
+  return new Intl.DateTimeFormat(lang, {
+    hour: twelve ? "numeric" : "2-digit",
+    ...(minutes || !twelve ? { minute: "2-digit" } : {}),
+    hourCycle: twelve ? "h12" : "h23",
+  });
+}
+
 /**
- * The time of day on the clock of the user's Home Assistant profile: "2:00 PM" or "14:00". Without
- * a choice there the language decides. "" on a bad date.
+ * The time of day on the clock of the profile: "2:00 PM" or "14:00". "" on a bad date.
  * @param hl — hass, or a language tag
  * @param when — a Date, epoch ms, or anything Date.parse reads
  * @param short — a whole hour on a 12-hour clock as "2 PM", for a narrow column
@@ -89,22 +109,32 @@ export const timeOfDay = (
 ): string => {
   const date = new Date(typeof when === "string" ? Date.parse(when) : when);
   if (Number.isNaN(date.getTime())) return "";
-  const lang = langOf(hl);
-  const chosen = (hl as { locale?: { time_format?: string } } | null)?.locale
-    ?.time_format;
-  const twelve =
-    chosen === "12" ||
-    (chosen !== "24" &&
-      !!new Intl.DateTimeFormat(lang, { hour: "numeric" }).resolvedOptions()
-        .hour12);
-  return date
-    .toLocaleTimeString(lang, {
-      hour: twelve ? "numeric" : "2-digit",
-      ...(short && twelve && !date.getMinutes() ? {} : { minute: "2-digit" }),
-      hourCycle: twelve ? "h12" : "h23",
-    })
-    .replace(/[\u202f\u00a0]/g, " ");
+  return plainSpaces(clockOf(hl, !short || date.getMinutes() > 0).format(date));
 };
+
+// Any day will do: only its time is shown.
+const onSomeDay = (time: string): string => `2000-01-01T${time}`;
+
+/** The time of a helper ("07:30:00") on the clock of the profile; "" when it isn't a time. */
+export const clockTime = (hl: unknown, s: string | null | undefined): string =>
+  timeOfDay(hl, onSomeDay(hhmm(s)));
+
+/** The same in parts; `half` is AM or PM in the reader's language, "" on a 24-hour clock. */
+export function clockParts(
+  hl: unknown,
+  s: string | null | undefined,
+): { hour: string; minute: string; half: string } | null {
+  const date = new Date(onSomeDay(hhmm(s)));
+  if (Number.isNaN(date.getTime())) return null;
+  const parts = clockOf(hl).formatToParts(date);
+  const part = (type: Intl.DateTimeFormatPartTypes): string =>
+    plainSpaces(parts.find((p) => p.type === type)?.value ?? "");
+  return {
+    hour: part("hour"),
+    minute: part("minute"),
+    half: part("dayPeriod"),
+  };
+}
 
 /** A live playback position + duration, or null when the media isn't seekable. */
 export interface Position {

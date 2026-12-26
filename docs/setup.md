@@ -139,7 +139,7 @@ Open the dashboard → the pencil → **⋮ → Raw configuration editor**. Past
 
 Save. Every view works on its own, and every view has the same `fibbers-nav`: leave out the tabs
 of views you didn't paste. Its `more_info: true` makes a tap on a sensor, the weather or a light
-open the Fibbers window.
+open the Fibbers window. `pages` are the views that belong to a tab: on those, that tab is lit.
 
 One card instead of a view also works: **Add card → Manual**, and paste the card.
 
@@ -171,7 +171,7 @@ One card instead of a view also works: **Add card → Manual**, and paste the ca
             - { name: Lights, icon: solar:lightbulb-bolt-bold-duotone, path: /your-dashboard/lights }
             - { name: Music, icon: solar:music-notes-bold-duotone, path: /your-dashboard/music }
             - { name: TV, icon: solar:tv-bold-duotone, path: /your-dashboard/tv }
-            - { name: More, icon: solar:widget-bold-duotone, path: /your-dashboard/more }
+            - { name: More, icon: solar:widget-bold-duotone, path: /your-dashboard/more, pages: [/your-dashboard/alarm, /your-dashboard/kitchen, /your-dashboard/system] }
     # A card takes a fixed number of grid columns: one section for one or two page columns, one for three (from 1350 px, next to the open menu).
     - type: grid
       column_span: 3
@@ -329,7 +329,7 @@ each other on a desktop need a section each. The conditions are on the sections,
             - { name: Lights, icon: solar:lightbulb-bolt-bold-duotone, path: /your-dashboard/lights }
             - { name: Music, icon: solar:music-notes-bold-duotone, path: /your-dashboard/music }
             - { name: TV, icon: solar:tv-bold-duotone, path: /your-dashboard/tv }
-            - { name: More, icon: solar:widget-bold-duotone, path: /your-dashboard/more }
+            - { name: More, icon: solar:widget-bold-duotone, path: /your-dashboard/more, pages: [/your-dashboard/alarm, /your-dashboard/kitchen, /your-dashboard/system] }
     - type: grid
       column_span: 2
       cards:
@@ -397,7 +397,7 @@ each other on a desktop need a section each. The conditions are on the sections,
             - { name: Lights, icon: solar:lightbulb-bolt-bold-duotone, path: /your-dashboard/lights }
             - { name: Music, icon: solar:music-notes-bold-duotone, path: /your-dashboard/music }
             - { name: TV, icon: solar:tv-bold-duotone, path: /your-dashboard/tv }
-            - { name: More, icon: solar:widget-bold-duotone, path: /your-dashboard/more }
+            - { name: More, icon: solar:widget-bold-duotone, path: /your-dashboard/more, pages: [/your-dashboard/alarm, /your-dashboard/kitchen, /your-dashboard/system] }
     - type: grid
       cards:
         - { type: custom:fibbers-section, label: Speaker }
@@ -437,7 +437,7 @@ each other on a desktop need a section each. The conditions are on the sections,
             - { name: Lights, icon: solar:lightbulb-bolt-bold-duotone, path: /your-dashboard/lights }
             - { name: Music, icon: solar:music-notes-bold-duotone, path: /your-dashboard/music }
             - { name: TV, icon: solar:tv-bold-duotone, path: /your-dashboard/tv }
-            - { name: More, icon: solar:widget-bold-duotone, path: /your-dashboard/more }
+            - { name: More, icon: solar:widget-bold-duotone, path: /your-dashboard/more, pages: [/your-dashboard/alarm, /your-dashboard/kitchen, /your-dashboard/system] }
     - type: grid
       cards:
         - type: custom:fibbers-remote
@@ -487,7 +487,7 @@ The remote has more options, such as other brands and what the power button does
             - { name: Lights, icon: solar:lightbulb-bolt-bold-duotone, path: /your-dashboard/lights }
             - { name: Music, icon: solar:music-notes-bold-duotone, path: /your-dashboard/music }
             - { name: TV, icon: solar:tv-bold-duotone, path: /your-dashboard/tv }
-            - { name: More, icon: solar:widget-bold-duotone, path: /your-dashboard/more }
+            - { name: More, icon: solar:widget-bold-duotone, path: /your-dashboard/more, pages: [/your-dashboard/alarm, /your-dashboard/kitchen, /your-dashboard/system] }
     - type: grid
       cards:
         - { type: custom:fibbers-section, label: Who is home }
@@ -557,7 +557,7 @@ view. Three small ones to start from:
             - { name: Lights, icon: solar:lightbulb-bolt-bold-duotone, path: /your-dashboard/lights }
             - { name: Music, icon: solar:music-notes-bold-duotone, path: /your-dashboard/music }
             - { name: TV, icon: solar:tv-bold-duotone, path: /your-dashboard/tv }
-            - { name: More, icon: solar:widget-bold-duotone, path: /your-dashboard/more }
+            - { name: More, icon: solar:widget-bold-duotone, path: /your-dashboard/more, pages: [/your-dashboard/alarm, /your-dashboard/kitchen, /your-dashboard/system] }
 
 - title: Kitchen
   path: kitchen
@@ -581,7 +581,7 @@ view. Three small ones to start from:
             - { name: Lights, icon: solar:lightbulb-bolt-bold-duotone, path: /your-dashboard/lights }
             - { name: Music, icon: solar:music-notes-bold-duotone, path: /your-dashboard/music }
             - { name: TV, icon: solar:tv-bold-duotone, path: /your-dashboard/tv }
-            - { name: More, icon: solar:widget-bold-duotone, path: /your-dashboard/more }
+            - { name: More, icon: solar:widget-bold-duotone, path: /your-dashboard/more, pages: [/your-dashboard/alarm, /your-dashboard/kitchen, /your-dashboard/system] }
 
 - title: System
   path: system
@@ -600,7 +600,7 @@ view. Three small ones to start from:
             - { name: Lights, icon: solar:lightbulb-bolt-bold-duotone, path: /your-dashboard/lights }
             - { name: Music, icon: solar:music-notes-bold-duotone, path: /your-dashboard/music }
             - { name: TV, icon: solar:tv-bold-duotone, path: /your-dashboard/tv }
-            - { name: More, icon: solar:widget-bold-duotone, path: /your-dashboard/more }
+            - { name: More, icon: solar:widget-bold-duotone, path: /your-dashboard/more, pages: [/your-dashboard/alarm, /your-dashboard/kitchen, /your-dashboard/system] }
 ```
 
 ## 6. Or from the browser's console

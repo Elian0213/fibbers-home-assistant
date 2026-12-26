@@ -250,3 +250,65 @@ export const FinanceNamesDutch = fiveNames([
   "Rekeningen",
   "Thuis",
 ]);
+
+const lit = () =>
+  [...menu().querySelectorAll("[aria-current=page]")].map((tab) =>
+    tab.textContent.trim(),
+  );
+const pill = () => getComputedStyle(menu().querySelector(".ind")).opacity;
+
+/** From Home to a page behind More: the tab that has it in `pages` is lit, and none on a page
+ * that belongs to none. */
+export const PagesOfATab = {
+  ...story({
+    ...NAV,
+    tabs: NAV.tabs.map((tab) =>
+      tab.name === "More" ? { ...tab, pages: ["/dashboard-home/alarm"] } : tab,
+    ),
+  }),
+  tags: ["!autodocs"],
+  play: async () => {
+    const start = window.location.href;
+    const go = (path) => {
+      window.history.replaceState(null, "", path);
+      window.dispatchEvent(new Event("location-changed"));
+    };
+    await waitFor(() => expect(menu().querySelector("button")).toBeTruthy());
+    try {
+      go("/dashboard-home/home");
+      await expect(lit()).toEqual(["Home"]);
+      go("/dashboard-home/alarm");
+      await expect(lit()).toEqual(["More"]);
+      go("/dashboard-home/home");
+      go("/dashboard-home/kitchen");
+      await expect(lit()).toEqual([]);
+      await waitFor(() => expect(pill()).toBe("0"));
+
+      // The arrow keys go on from the tab with the focus, a swipe from the one under the finger.
+      const music = menu().querySelectorAll("button")[2];
+      music.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }),
+      );
+      await expect(lit()).toEqual(["TV"]);
+      go("/dashboard-home/kitchen");
+      const { left, width, top } = music.getBoundingClientRect();
+      const touch = (type, x) =>
+        music.dispatchEvent(
+          new PointerEvent(type, {
+            bubbles: true,
+            pointerId: 1,
+            pointerType: "touch",
+            clientX: x,
+            clientY: top + 10,
+          }),
+        );
+      touch("pointerdown", left + width / 2);
+      touch("pointermove", left + width);
+      touch("pointermove", left + width * 1.5);
+      touch("pointerup", left + width * 1.5);
+      await expect(lit()).toEqual(["TV"]);
+    } finally {
+      go(start);
+    }
+  },
+};

@@ -114,18 +114,14 @@ export function dayLabel(hl: unknown, name: string, d: PastDayResult): string {
 }
 
 /**
- * The name of a day's button: what it shows first ("Sat 1"), then `label`, then
- * whatever else it shows that `label` doesn't say.
+ * The name of a day's button: what it shows, in the order it shows it ("Sat 1 €64"), then
+ * the parts it doesn't show like that.
  */
-export function shownFirst(
-  label: string,
-  first: string,
-  ...also: string[]
-): string {
-  const rest = also.filter((text) => text && !label.includes(text));
-  return [...(label.startsWith(first) ? [] : [first]), label, ...rest].join(
-    ", ",
-  );
+export function shownFirst(shown: string[], parts: string[]): string {
+  return [
+    shown.filter(Boolean).join(" "),
+    ...parts.filter((part) => part && !shown.includes(part)),
+  ].join(", ");
 }
 
 /**

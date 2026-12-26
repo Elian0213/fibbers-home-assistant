@@ -129,6 +129,12 @@ function formatEntityState(st) {
   return st.state;
 }
 
+/** The same Home Assistant, with a 12-hour clock in the profile. */
+export const twelveHours = (hass) => ({
+  ...hass,
+  locale: { ...hass.locale, time_format: "12" },
+});
+
 /**
  * A Home Assistant with `states` in it; an entry that is null is left out. `answers` holds, per
  * type of question, what the websocket answers; without one the history is a wave and the rest
@@ -152,7 +158,7 @@ export function fakeHass(states = {}, { answers = {}, bridge = false } = {}) {
   const answer = (msg) => answers[msg.type]?.(msg);
   return {
     states: all,
-    locale: { language: "en" },
+    locale: { language: "en", time_format: "24" },
     themes: { darkMode: true },
     user: { name: "Sam", is_admin: true },
     localize: (key) => key,

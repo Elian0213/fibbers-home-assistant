@@ -26,7 +26,8 @@ function wireArrows(tabsDiv: HTMLElement): void {
     const cfg = bar.config?.tabs || [];
     const btns = buttonList(tabsDiv);
     const cur = activeIndex(cfg, here());
-    const from = cur < 0 ? 0 : cur;
+    // On a page without a tab: from the one that has the focus.
+    const from = cur < 0 ? btns.indexOf(e.target as HTMLElement) : cur;
     const next = Math.max(0, Math.min(btns.length - 1, from + dir));
     if (next === cur) return;
     e.preventDefault();
@@ -80,7 +81,15 @@ export function wireSwipe(barDiv: HTMLElement, tabsDiv: HTMLElement): void {
     const g = btns.map((_, i) => tabGeoAt(btns, i));
     if (g.some((x) => !x)) return;
     geo = g as Geo[];
-    startIdx = Math.max(0, Math.min(geo.length - 1, activeIndex(cfg, here())));
+    const active = activeIndex(cfg, here());
+    // On a page without a tab: from the one under the finger.
+    startIdx =
+      active < 0
+        ? Math.max(
+            0,
+            btns.findIndex((b) => b.contains(e.target as Node)),
+          )
+        : active;
     curIdx = startIdx;
     baseX = geo[startIdx].x;
     pid = e.pointerId;

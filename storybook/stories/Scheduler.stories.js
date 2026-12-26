@@ -1,3 +1,6 @@
+import { twelveHours } from "../src/fake-hass.js";
+import { makeHass } from "../src/hass.js";
+import { shows } from "../src/shows.js";
 import { story } from "../src/story.js";
 
 export default {
@@ -45,3 +48,23 @@ export const NoTime = story({
   time: "input_datetime.holiday_start",
   enable: "input_boolean.alarm",
 });
+
+/** A 12-hour clock in the profile: the time, and the end of the fade. */
+export const TwelveHours = story(
+  {
+    type: "custom:fibbers-scheduler",
+    time: "input_datetime.alarm_time",
+    duration: "input_number.alarm_fade",
+  },
+  {
+    hass: twelveHours(
+      makeHass({
+        change: {
+          "input_datetime.alarm_time": { state: "11:50:00" },
+          "input_number.alarm_fade": { state: "20" },
+        },
+      }),
+    ),
+    play: shows("11:50 AM", "→ 12:10 PM"),
+  },
+);

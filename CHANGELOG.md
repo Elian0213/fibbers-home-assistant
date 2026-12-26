@@ -3,6 +3,27 @@
 All notable changes to this project are documented here. This project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [3.1.0] — 2026-12-26
+
+Needs Home Assistant 2026.10 or newer.
+
+### Added
+
+- `pages` on a tab of `fibbers-nav`: the pages that belong to that tab. It is lit on those too.
+
+### Changed
+
+- `fibbers-nav` lights no tab on a page that belongs to none. It used to light the tab you came
+  from, so a page behind More could light Home. List such pages in `pages` of their tab.
+
+### Fixed
+
+- `fibbers-alarm`, its window, `fibbers-scheduler` and `fibbers-datetime` follow the clock of the
+  profile: "7:30 AM" on a 12-hour clock. What is saved stays the same.
+- `fibbers-week`: the name of a day for screen readers has the same words in the same order as the
+  day itself, "Mon 3 €42", and then the full date.
+- `fibbers-master`: its name for screen readers has the second line too.
+
 ## [3.0.0] — 2026-12-26
 
 Thirteen finance cards that were on no page are gone, with `packages/finance.yaml`. If a dashboard

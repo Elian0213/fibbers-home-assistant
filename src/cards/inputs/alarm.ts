@@ -30,7 +30,7 @@ import {
   type AlarmConfig,
 } from "@cards/inputs/alarm-config";
 import { openAlarm } from "@cards/inputs/alarm-window";
-import { hhmm, weekdayShort } from "@shared/time";
+import { clockTime, weekdayShort } from "@shared/time";
 import { dayModeToWeekdays, nextAlarm } from "./next-occurrence";
 import "@shared/icon";
 
@@ -213,11 +213,10 @@ export class FibbersAlarm extends LitElement implements LovelaceCard {
   private _nextText(on: boolean): string {
     const hl = this.hass;
     if (!on) return t(hl, "alarm.off");
-    const time = hhmm(this._st(this.config.time)?.state);
     const daysSt = this._st(this.config.days);
     const na = nextAlarm(
       new Date(),
-      time,
+      this._st(this.config.time)?.state,
       dayModeToWeekdays(daysSt ? daysSt.state : null),
     );
     if (na.when === "today") return t(hl, "alarm.today");
@@ -323,10 +322,10 @@ export class FibbersAlarm extends LitElement implements LovelaceCard {
     const on = enSt ? enSt.state === "on" : true;
     const name = cfg.name || t(hl, "alarm.title");
     const icon = cfg.icon || "solar:alarm-bold-duotone";
-    const time = hhmm(this._st(cfg.time)?.state) || "—";
+    const time = clockTime(hl, this._st(cfg.time)?.state) || "—";
     const daysSt = this._st(cfg.days);
     const dayMode = daysSt ? daysSt.state : "";
-    const fadeStart = hhmm(this._st(cfg.light_start)?.state);
+    const fadeStart = clockTime(hl, this._st(cfg.light_start)?.state);
     const noLight = this._noReachableLight();
     const light = this._lightSummary();
     const radio = this._radioSummary();

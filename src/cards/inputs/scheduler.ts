@@ -12,7 +12,7 @@ import { type } from "@/foundation/type";
 import { t } from "@shared/i18n";
 import { twSheet } from "@shared/tw";
 import { ThemeController } from "@shared/theme-host";
-import { addMinutes, hhmm } from "@shared/time";
+import { addMinutes, clockTime } from "@shared/time";
 import { moreInfo, pickEntity } from "@shared/util";
 import type {
   HomeAssistant,
@@ -138,10 +138,11 @@ export class FibbersScheduler extends LitElement implements LovelaceCard {
 
   private _renderTime(on: boolean): TemplateResult {
     const cfg = this.config;
-    const time = hhmm(this._state(cfg.time)?.state);
+    const start = this._state(cfg.time)?.state;
+    const time = clockTime(this.hass, start);
     const durSt = this._state(cfg.duration);
     const dur = durSt ? Number(durSt.state) : null;
-    const windowEnd = dur ? addMinutes(time, dur) : "";
+    const windowEnd = dur ? clockTime(this.hass, addMinutes(start, dur)) : "";
     return html`<button
       type="button"
       class="flex min-h-[48px] w-full cursor-pointer flex-wrap items-center gap-x-2 rounded-[10px] text-left"

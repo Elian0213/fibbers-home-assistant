@@ -113,6 +113,10 @@ const PAST: Record<
   quiet: { column: "bg-line text-ink", bar: "bg-muted", sign: null, mark: "" },
 };
 
+// Pills side by side would read as one word.
+const spaced = (pills: TemplateResult[]): unknown[] =>
+  pills.flatMap((pill) => [pill, " "]);
+
 const dayOfMonth = (iso: string): number => Number(iso.slice(8, 10));
 
 /** One day, ready to draw. */
@@ -420,13 +424,12 @@ export class FibbersWeek extends FinanceCard {
     usual: number | null,
   ): TemplateResult {
     const { fill, soft } = TONE[tone];
-    const words = this._eventWords(events);
     return html`<li class="min-w-0">
       ${this._columnButton(
         {
           date: d.date,
           today,
-          label: this._nextLabel(d, words),
+          says: this._nextSays(d, events),
           open,
           fill: today ? cx(fill, "text-bg") : soft,
           amount: d.budget,
@@ -447,21 +450,21 @@ export class FibbersWeek extends FinanceCard {
     </li>`;
   }
 
-  // "Friday 7 March, €42, Rent −€845".
-  private _nextLabel(d: PlanDay, words: string): string {
+  // "Friday 7 March", "€42", "Rent −€845".
+  private _nextSays(d: PlanDay, events: DayEvent[]): string[] {
     const hl = this.hass;
-    return [longDay(hl, d.date), euros(hl, d.budget), words]
-      .filter(Boolean)
-      .join(", ");
+    return [
+      longDay(hl, d.date),
+      euros(hl, d.budget),
+      ...this._eventWords(events),
+    ];
   }
 
-  private _eventWords(events: DayEvent[]): string {
-    return events
-      .map((e) => {
-        const { name, amount } = this._words(e);
-        return `${name} ${amount}`.trim();
-      })
-      .join(", ");
+  private _eventWords(events: DayEvent[]): string[] {
+    return events.map((e) => {
+      const { name, amount } = this._words(e);
+      return `${name} ${amount}`.trim();
+    });
   }
 
   /** A day as a column: filled up to its amount, with `below` under it. */
@@ -469,7 +472,7 @@ export class FibbersWeek extends FinanceCard {
     c: {
       date: string;
       today?: boolean;
-      label: string;
+      says: string[];
       open: () => void;
       fill: string;
       style?: string;
@@ -487,15 +490,15 @@ export class FibbersWeek extends FinanceCard {
         pressable({ hover: "bright" }),
       )}"
       aria-label=${shownFirst(
-        c.label,
-        this._rowName(c.date),
-        columnEuros(hl, c.amount),
+        [this._rowName(c.date), columnEuros(hl, c.amount)],
+        c.says,
       )}
       @click=${c.open}
     >
       <span
         class="relative flex h-[170px] w-full flex-col items-center overflow-hidden rounded-[14px] bg-card2 pt-2"
       >
+        ${this._columnName(c.date, c.today)}
         <span
           class="${cx("absolute inset-x-0 bottom-0", c.fill)}"
           style="height: max(34px, ${share(c.amount, scale, COLUMN_PCT)}%); ${c.style ?? ""}"
@@ -529,7 +532,6 @@ export class FibbersWeek extends FinanceCard {
               ></span>`
             : ""
         }
-        ${this._columnName(c.date, c.today)}
       </span>
       <span
         class="flex h-4 items-center justify-center self-center"
@@ -565,7 +567,7 @@ export class FibbersWeek extends FinanceCard {
         {
           name: today ? t(hl, "money.today.today") : this._rowName(d.date),
           today,
-          label: this._nextLabel(d, this._eventWords(events)),
+          says: this._nextSays(d, events),
           open,
           width: Math.max(4, share(d.budget, scale, full)),
           fill: TONE[tone].fill,
@@ -573,10 +575,11 @@ export class FibbersWeek extends FinanceCard {
           cut: scale.cut(d.budget),
           amount: d.budget,
           tone: tone === "over" ? "text-red" : "",
+          pills: this._eventWords(events),
         },
         "",
         html`<span class="flex flex-wrap gap-1.5"
-          >${events.map((e) => this._pill(e))}</span
+          >${spaced(events.map((e) => this._pill(e)))}</span
         >`,
       )}
     </li>`;
@@ -591,7 +594,7 @@ export class FibbersWeek extends FinanceCard {
     r: {
       name: string;
       today?: boolean;
-      label: string;
+      says: string[];
       open: () => void;
       width: number;
       fill: string;
@@ -601,8 +604,8 @@ export class FibbersWeek extends FinanceCard {
       cut: boolean;
       amount: number;
       tone?: string;
-      /** The pills in words, where the label doesn't have them. */
-      also?: string[];
+      /** The pills in words. */
+      pills: string[];
     },
     sign: unknown,
     pills: unknown,
@@ -610,7 +613,10 @@ export class FibbersWeek extends FinanceCard {
     return html`<button
       type="button"
       class="${cx(ROW, pressable({ hover: "bright" }))}"
-      aria-label=${shownFirst(r.label, r.name, ...(r.also ?? []))}
+      aria-label=${shownFirst(
+        [r.name, euros(this.hass, r.amount), ...r.pills],
+        r.says,
+      )}
       @click=${r.open}
     >
       <span class="${cx("text-[15px] font-semibold", r.today && "text-accent")}"
@@ -709,7 +715,7 @@ export class FibbersWeek extends FinanceCard {
     return this._columnButton(
       {
         date: d.date,
-        label: dayLabel(this.hass, longDay(this.hass, d.date), d),
+        says: [dayLabel(this.hass, longDay(this.hass, d.date), d)],
         open: () => this._openPast(d),
         fill: d.spent < 0 ? "" : PAST[state].column,
         style: state === "open" ? stripes(5) : "",
@@ -740,7 +746,7 @@ export class FibbersWeek extends FinanceCard {
     return this._rowButton(
       {
         name: this._rowName(d.date),
-        label: dayLabel(hl, longDay(hl, d.date), d),
+        says: [dayLabel(hl, longDay(hl, d.date), d)],
         open: () => this._openPast(d),
         width: d.spent > 0 ? Math.max(3, share(d.spent, scale, full)) : 0,
         fill: PAST[state].bar,
@@ -751,7 +757,7 @@ export class FibbersWeek extends FinanceCard {
         usualAt: usual ? share(usual, scale, full) : null,
         cut: scale.cut(d.spent),
         amount: d.spent,
-        also: this._categoryWords(d),
+        pills: this._categoryWords(d),
       },
       this._sign(state, 20),
       this._categories(d),
@@ -785,21 +791,23 @@ export class FibbersWeek extends FinanceCard {
     const more = categories.length - MAX_PILLS;
     const cls = "rounded-full bg-hover px-2.5 py-1 text-[13px] text-ink";
     return html`<span class="flex min-w-0 items-center gap-1.5"
-      >${categories
-        .slice(0, MAX_PILLS)
-        .map(
-          (c) =>
-            html`<span class="${cx(cls, "min-w-0 truncate")}"
-              >${categoryName(hl, c.label)}
-              <b class="font-semibold tabular-nums"
-                >${euros(hl, c.amount)}</b
-              ></span
-            >`,
-        )}${
+      >${spaced(
+        categories
+          .slice(0, MAX_PILLS)
+          .map(
+            (c) =>
+              html`<span class="${cx(cls, "min-w-0 truncate")}"
+                >${categoryName(hl, c.label)}
+                <b class="font-semibold tabular-nums"
+                  >${euros(hl, c.amount)}</b
+                ></span
+              >`,
+          ),
+      )}${
         more > 0
           ? html`<span class="${cx(cls, "shrink-0 tabular-nums")}"
               >${`+${more}`}</span
-            >`
+            > `
           : ""
       }${
         complete

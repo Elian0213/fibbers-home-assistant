@@ -106,6 +106,10 @@ export class FibbersNav extends InvisibleCard implements LovelaceCard {
     config.tabs.forEach((t, i) => {
       if (!t || !t.path)
         throw new Error(`fibbers-nav: tabs[${i}] is missing \`path\``);
+      if (t.pages != null && !Array.isArray(t.pages))
+        throw new Error(
+          `fibbers-nav: tabs[${i}].pages must be a list of paths`,
+        );
     });
     if (
       config.offset_bottom != null &&
