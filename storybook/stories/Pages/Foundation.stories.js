@@ -433,7 +433,9 @@ export const AnotherPageFromAWindow = test(
     await waitFor(() => expect(titles(shown)).toEqual(["Station 1"]));
     const link = document.createElement("a");
     link.href = `${window.location.pathname}${window.location.search}#plan`;
-    shown.shadowRoot.querySelector(".level:not([hidden]) .content").append(link);
+    shown.shadowRoot
+      .querySelector(".level:not([hidden]) .content")
+      .append(link);
     link.click();
     await there(shown);
     link.remove();

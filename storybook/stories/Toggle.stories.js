@@ -13,36 +13,36 @@ export default {
 };
 
 /** On state: accent icon tile and the pill switched to the right, with a static subline. */
-export const Aan = story({
+export const On = story({
   type: "custom:fibbers-toggle",
-  entity: "input_boolean.wake_radio_enabled",
-  name: "Radio aan",
+  entity: "input_boolean.alarm_radio",
+  name: "Radio",
   icon: "solar:soundwave-bold-duotone",
-  secondary: "Speelt NPO Radio 2",
+  secondary: "Plays Radio Two",
 });
 
 /** Off state: muted icon tile, pill to the left. */
-export const Uit = story({
+export const Off = story({
   type: "custom:fibbers-toggle",
   entity: "switch.tv_screen_off",
-  name: "Scherm uit",
+  name: "Screen off",
   icon: "solar:tv-bold-duotone",
 });
 
 /** Secondary subline pulled live from another entity's formatted state. */
 export const SecondaryEntity = story({
   type: "custom:fibbers-toggle",
-  entity: "input_boolean.wake_alarm_enabled",
-  name: "Wekker",
+  entity: "input_boolean.alarm",
+  name: "Alarm",
   icon: "solar:alarm-bold-duotone",
-  secondary_entity: "input_datetime.wake_time",
+  secondary_entity: "input_datetime.alarm_time",
 });
 
 /** Confirm guard: toggling pops a window.confirm before calling the service. */
 export const Confirm = story({
   type: "custom:fibbers-toggle",
-  entity: "input_boolean.wake_alarm_enabled",
-  name: "Wekker uitschakelen",
+  entity: "input_boolean.alarm",
+  name: "Alarm off",
   icon: "solar:alarm-turn-off-bold-duotone",
   confirm: true,
 });
@@ -51,13 +51,13 @@ export const Confirm = story({
 export const Unavailable = story({
   type: "custom:fibbers-toggle",
   entity: "input_boolean.does_not_exist",
-  name: "Radio aan",
+  name: "Radio",
 });
 
 /** Automation domain: an enabled automation renders on the shared pill switched to the right. */
 export const Automation = story({
   type: "custom:fibbers-toggle",
-  entity: "automation.verlichting_avond",
-  name: "Avondlicht",
+  entity: "automation.lights_on_at_sunset",
+  name: "Lights at sunset",
   icon: "solar:lightbulb-bolt-bold-duotone",
 });

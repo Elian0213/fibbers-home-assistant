@@ -44,37 +44,24 @@ const next = () => {
   return now.getHours() * 60 + now.getMinutes() < 450 ? "today" : "tomorrow";
 };
 
-// The full drop-in config (mirrors the live dashboard).
+// Every helper the tile can show.
 const ALARM = {
   type: "custom:fibbers-alarm",
-  name: "Wekker",
   icon: "solar:alarm-bold-duotone",
-  enable: "input_boolean.wake_alarm_enabled",
-  time: "input_datetime.wake_up_time",
-  light_start: "input_datetime.wake_fade_start",
-  duration: "input_number.wake_fade",
-  brightness: "input_number.wake_brightness",
-  days: "input_select.wake_days",
-  radio_enable: "input_boolean.wake_radio_enabled",
-  station: "input_select.wake_radio_station",
-  volume: "input_number.wake_volume",
-  status: "input_text.wake_status",
-  config_path: "/dashboard-main/wekker",
+  enable: "input_boolean.alarm",
+  time: "input_datetime.alarm_time",
+  light_start: "input_datetime.alarm_light_start",
+  duration: "input_number.alarm_fade",
+  brightness: "input_number.alarm_brightness",
+  days: "input_select.alarm_days",
+  radio_enable: "input_boolean.alarm_radio",
+  station: "input_select.alarm_station",
+  volume: "input_number.alarm_volume",
+  status: "input_text.alarm_status",
+  config_path: "/home/alarm",
 };
 
-// A hass with specific states patched onto a fresh mock.
-const hassWith = (overrides) => {
-  const h = makeHass();
-  for (const [id, patch] of Object.entries(overrides)) {
-    if (!h.states[id])
-      h.states[id] = { entity_id: id, state: "", attributes: {} };
-    Object.assign(
-      h.states[id],
-      typeof patch === "string" ? { state: patch } : patch,
-    );
-  }
-  return h;
-};
+const hassWith = (id, state) => makeHass({ change: { [id]: { state } } });
 
 /** The whole alarm at a glance: time, day mode, fade start, light + radio
  * summaries and the last-run status, with the master toggle armed. Tap opens the
@@ -84,58 +71,58 @@ export const Armed = story(ALARM);
 /** Disarmed — the tile drops into its off treatment, the next-occurrence reads
  * "Off" and the summaries dim; the toggle stays live. */
 export const Disarmed = story(ALARM, {
-  hass: hassWith({ "input_boolean.wake_alarm_enabled": "off" }),
+  hass: hassWith("input_boolean.alarm", "off"),
 });
 
 /** Wake radio off — the radio summary reads "Radio off". */
 export const RadioOff = story(ALARM, {
-  hass: hassWith({ "input_boolean.wake_radio_enabled": "off" }),
+  hass: hassWith("input_boolean.alarm_radio", "off"),
 });
 
 /** No radio entities configured — the radio summary is absent entirely. */
 export const NoRadio = story({
   type: "custom:fibbers-alarm",
-  name: "Wekker",
-  enable: "input_boolean.wake_alarm_enabled",
-  time: "input_datetime.wake_up_time",
-  light_start: "input_datetime.wake_fade_start",
-  duration: "input_number.wake_fade",
-  brightness: "input_number.wake_brightness",
-  days: "input_select.wake_days",
+  enable: "input_boolean.alarm",
+  time: "input_datetime.alarm_time",
+  light_start: "input_datetime.alarm_light_start",
+  duration: "input_number.alarm_fade",
+  brightness: "input_number.alarm_brightness",
+  days: "input_select.alarm_days",
 });
 
 /** An unavailable time entity — the big time falls back to "—" and the next
  * occurrence can't be computed. */
 export const Unavailable = story(ALARM, {
-  hass: hassWith({ "input_datetime.wake_up_time": "unavailable" }),
+  hass: hassWith("input_datetime.alarm_time", "unavailable"),
 });
 
 /** No reachable wake lamp — the exact state that makes the alarm silently fail,
  * flagged in the warning colour in place of the light summary. */
 export const NoReachableLight = story({
   ...ALARM,
-  lights: ["light.slaapkamer_defect"],
+  lights: ["light.bedroom"],
 });
 
 /** A `FOUT` status from the light automation — the status line turns amber. */
-export const FoutStatus = story(ALARM, {
-  hass: hassWith({
-    "input_text.wake_status": "FOUT: geen enkele lamp bereikbaar om 08:40",
-  }),
+export const ErrorState = story(ALARM, {
+  hass: hassWith(
+    "input_text.alarm_status",
+    "FOUT: no lamp could be reached at 07:15",
+  ),
 });
 
 /** The window: the switch, the time with its arrows, the days, the light and the radio,
  * and the way to the alarm's own page at the bottom. */
 export const Window = story(ALARM, {
   play: async (ctx) => {
-    await openedBy(ctx, "Wekker");
+    await openedBy(ctx, "Alarm");
     await inWindow(
-      "Wekker",
-      "09",
-      "00",
-      "Werkdagen",
-      "Slowly brighter from 08:40",
-      "IE · SPIN 1038, volume 15%",
+      "Alarm",
+      "07",
+      "30",
+      "Every day",
+      "Slowly brighter from 07:15",
+      "Radio Two, volume 25%",
       "All alarm settings",
     );
   },
@@ -143,11 +130,11 @@ export const Window = story(ALARM, {
 
 /** Only a time: the window has the arrows and nothing else. */
 export const WindowTimeOnly = story(
-  { type: "custom:fibbers-alarm", time: "input_datetime.wake_up_time" },
+  { type: "custom:fibbers-alarm", time: "input_datetime.alarm_time" },
   {
     play: async (ctx) => {
       await openedBy(ctx, "Alarm");
-      await inWindow("Alarm", "09", "00");
+      await inWindow("Alarm", "07", "30");
       const text = deepText(document.querySelector("fibbers-window"));
       await expect(text).not.toContain("All alarm settings");
     },
@@ -241,9 +228,9 @@ export const CompactNarrow = story(HOME, {
 export const HalfColumn = story(ALARM, {
   width: 171,
   play: async (ctx) => {
-    await fits("Wekker", "09:00", "Werkdagen")(ctx);
+    await fits("Alarm", "07:30", "Every day")(ctx);
     const name = deepAll(ctx.canvasElement, "span").find(
-      (el) => el.textContent.trim() === "Wekker" && !el.children.length,
+      (el) => el.textContent.trim() === "Alarm" && !el.children.length,
     );
     await expect(name.getClientRects()).toHaveLength(1);
     await expect(name.getBoundingClientRect().height).toBeLessThan(30);

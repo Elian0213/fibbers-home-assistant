@@ -40,7 +40,7 @@ const opened = (options, look, related = [MOTION_LIGHT]) => ({
     // As the page does for a card: the language and the theme of the toolbar.
     const dressed = (plain) => ({
       ...plain,
-      language: previewLanguage(),
+      locale: { ...plain.locale, language: previewLanguage() },
       themes: { darkMode: ctx.globals.theme !== "light" },
     });
     const hass = dressed(

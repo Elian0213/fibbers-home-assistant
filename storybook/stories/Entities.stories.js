@@ -14,10 +14,10 @@ export default {
 };
 
 /** Everything unavailable — fills itself from hass, no hardcoded entity list. */
-export const Onbereikbaar = story(
+export const Unreachable = story(
   {
     type: "custom:fibbers-entities",
-    title: "Onbereikbaar",
+    title: "Unreachable",
     icon: "solar:danger-triangle-bold-duotone",
     filters: [{ domain: "light", state: ["unavailable", "unknown"] }],
     secondary: "state",
@@ -29,7 +29,7 @@ export const Onbereikbaar = story(
 export const LowBattery = story(
   {
     type: "custom:fibbers-entities",
-    title: "Batterij laag",
+    title: "Battery low",
     filters: [{ attributes: { device_class: "battery" }, below: 30 }],
     secondary: "state",
   },
@@ -40,9 +40,9 @@ export const LowBattery = story(
 export const AllClear = story(
   {
     type: "custom:fibbers-entities",
-    title: "Onbereikbaar",
+    title: "Unreachable",
     filters: [{ domain: "light", state: ["unavailable", "unknown"] }],
-    empty: "Alles bereikbaar",
+    empty: "Everything reachable",
   },
   { hass: HASS_ALL_CLEAR },
 );
@@ -51,7 +51,7 @@ export const AllClear = story(
 export const LightsOn = story(
   {
     type: "custom:fibbers-entities",
-    title: "Lampen aan",
+    title: "Lights on",
     icon: "solar:lightbulb-bold-duotone",
     filters: [{ domain: "light", state: "on" }],
     secondary: "state",
@@ -74,7 +74,7 @@ export const AttributeSecondary = story(
 export const RecentScenes = story(
   {
     type: "custom:fibbers-entities",
-    title: "Recente scenes",
+    title: "Recent scenes",
     icon: "solar:magic-stick-3-bold-duotone",
     filters: [{ domain: "scene" }],
     sort: "last_changed",

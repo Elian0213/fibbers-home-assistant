@@ -1,5 +1,5 @@
 /* What needs someone on the home pages: a battery, a lamp and three updates. */
-import { makeHass } from "../hass.js";
+import { fakeHass } from "../fake-hass.js";
 
 const BATTERY = "sensor.dimmer_switch_battery";
 
@@ -55,21 +55,11 @@ export const ALERT = {
  * A Home Assistant with only these things in it. `patch` changes states, null takes one out.
  */
 export function alertHass(patch = {}) {
-  const base = makeHass();
-  Object.keys(base.states).forEach((id) => delete base.states[id]);
-  Object.entries({ ...states, ...patch }).forEach(([id, st]) => {
-    if (st)
-      base.states[id] = {
-        entity_id: id,
-        attributes: {},
-        last_changed: "",
-        last_updated: "",
-        ...states[id],
-        ...st,
-      };
-  });
-  return {
-    ...base,
-    ...hass,
-  };
+  const all = Object.fromEntries(
+    Object.entries({ ...states, ...patch }).map(([id, st]) => [
+      id,
+      st && { ...states[id], ...st },
+    ]),
+  );
+  return { ...fakeHass(all), ...hass };
 }

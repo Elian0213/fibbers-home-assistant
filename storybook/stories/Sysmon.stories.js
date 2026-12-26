@@ -12,54 +12,54 @@ export default {
   },
 };
 
-/** Raspberry-Pi telemetry: four metric tiles + a CPU history sparkline. */
-export const RaspberryPi = story({
+/** A server: four metric tiles + a CPU history sparkline. */
+export const Server = story({
   type: "custom:fibbers-sysmon",
-  title: "Raspberry Pi",
+  title: "Server",
   metrics: [
     {
       label: "CPU",
-      entity: "sensor.pi_cpu",
+      entity: "sensor.server_cpu",
       unit: "%",
       icon: "solar:cpu-bold-duotone",
     },
     {
       label: "Temp",
-      entity: "sensor.pi_temp",
+      entity: "sensor.server_temperature",
       unit: "°C",
       decimals: 1,
       icon: "solar:temperature-bold-duotone",
     },
     {
-      label: "Schijf",
-      entity: "sensor.pi_disk",
+      label: "Disk",
+      entity: "sensor.server_disk",
       unit: "%",
       icon: "solar:ssd-square-bold-duotone",
     },
     {
-      label: "RAM",
-      entity: "sensor.pi_ram",
+      label: "Memory",
+      entity: "sensor.server_memory",
       unit: "%",
       icon: "solar:ssd-round-bold-duotone",
     },
   ],
-  graph: "sensor.pi_cpu",
+  graph: "sensor.server_cpu",
 });
 
 /** Tiles only, no `graph:` — the sparkline area renders nothing. */
 export const TilesOnly = story({
   type: "custom:fibbers-sysmon",
-  title: "Systeem",
+  title: "System",
   metrics: [
     {
       label: "CPU",
-      entity: "sensor.pi_cpu",
+      entity: "sensor.server_cpu",
       unit: "%",
       icon: "solar:cpu-bold-duotone",
     },
     {
-      label: "RAM",
-      entity: "sensor.pi_ram",
+      label: "Memory",
+      entity: "sensor.server_memory",
       unit: "%",
       icon: "solar:ssd-round-bold-duotone",
     },
@@ -72,14 +72,14 @@ export const Untitled = story({
   metrics: [
     {
       label: "Temp",
-      entity: "sensor.pi_temp",
+      entity: "sensor.server_temperature",
       unit: "°C",
       decimals: 1,
       icon: "solar:temperature-bold-duotone",
     },
     {
-      label: "Schijf",
-      entity: "sensor.pi_disk",
+      label: "Disk",
+      entity: "sensor.server_disk",
       unit: "%",
       icon: "solar:ssd-square-bold-duotone",
     },
@@ -94,11 +94,11 @@ export const TextStates = story({
   metrics: [
     {
       label: "Uptime",
-      entity: "sensor.pi_uptime",
+      entity: "sensor.server_uptime",
       icon: "solar:clock-circle-bold-duotone",
     },
     {
-      label: "Laatste herstart",
+      label: "Last boot",
       entity: "sensor.system_monitor_last_boot",
       icon: "solar:refresh-circle-bold-duotone",
     },
@@ -109,17 +109,17 @@ export const TextStates = story({
  * tiles. */
 export const Unavailable = story({
   type: "custom:fibbers-sysmon",
-  title: "Raspberry Pi",
+  title: "Server",
   metrics: [
     {
       label: "CPU",
-      entity: "sensor.pi_cpu",
+      entity: "sensor.server_cpu",
       unit: "%",
       icon: "solar:cpu-bold-duotone",
     },
     {
-      label: "GPU",
-      entity: "sensor.pi_gpu_temp",
+      label: "Board",
+      entity: "sensor.server_board",
       unit: "°C",
       icon: "solar:temperature-bold-duotone",
     },

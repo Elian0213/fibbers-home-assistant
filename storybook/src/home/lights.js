@@ -1,6 +1,6 @@
 /* The lights of the invented household: three lamps in the living room, one in the kitchen,
  * the hall and the bedroom, and eleven scenes of which four belong to the living room. */
-import { makeHass } from "../hass.js";
+import { fakeHass } from "../fake-hass.js";
 
 const lamp = (name, pct) => ({
   state: pct ? "on" : "off",
@@ -78,7 +78,7 @@ export const hass = {
   ),
 };
 
-const PEOPLE = {
+export const PEOPLE = {
   "person.robin": { state: "home", attributes: { friendly_name: "Robin" } },
   "person.sam": { state: "home", attributes: { friendly_name: "Sam" } },
 };
@@ -88,17 +88,7 @@ const PEOPLE = {
  * states, null takes one out. A call to a group reaches its lamps, as it does in a house.
  */
 export function lightsHass(patch = {}) {
-  const base = makeHass();
-  Object.keys(base.states).forEach((id) => delete base.states[id]);
-  Object.entries({ ...states, ...PEOPLE, ...patch }).forEach(([id, st]) => {
-    if (st)
-      base.states[id] = {
-        entity_id: id,
-        last_changed: "",
-        last_updated: "",
-        ...JSON.parse(JSON.stringify(st)),
-      };
-  });
+  const base = fakeHass({ ...states, ...PEOPLE, ...patch });
   const reached = (id) => base.states[id]?.state !== "unavailable";
   const calls = [];
   return {

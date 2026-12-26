@@ -21,34 +21,34 @@ export default {
 const ROOM = {
   type: "custom:fibbers-sheet",
   id: "demo-sheet",
-  title: "Woonkamer",
+  title: "Living room",
   icon: "solar:sofa-2-bold-duotone",
-  subtitle: "3 lampen · 21,4 °C",
+  subtitle: "3 lights · 21.4 °C",
   cards: [
-    { type: "custom:fibbers-section", label: "Verlichting" },
-    { type: "custom:fibbers-light-row", entity: "light.tv_led_strip" },
-    { type: "custom:fibbers-light-row", entity: "light.kitchen" },
-    { type: "custom:fibbers-light-row", entity: "light.hue_go_1" },
+    { type: "custom:fibbers-section", label: "Lights" },
+    { type: "custom:fibbers-light-row", entity: "light.tv_strip" },
+    { type: "custom:fibbers-light-row", entity: "light.floor_lamp" },
+    { type: "custom:fibbers-light-row", entity: "light.bedroom" },
   ],
 };
 
 const MIXED = {
   type: "custom:fibbers-sheet",
   id: "demo-mixed",
-  title: "Klimaat",
+  title: "Climate",
   icon: "solar:temperature-bold-duotone",
   cards: [
-    { type: "custom:fibbers-section", label: "Verwarming" },
-    { type: "custom:fibbers-climate", entity: "climate.woonkamer" },
+    { type: "custom:fibbers-section", label: "Heating" },
+    { type: "custom:fibbers-climate", entity: "climate.living_room" },
     { type: "custom:fibbers-section", label: "Media" },
-    { type: "custom:fibbers-media", entity: "media_player.woonkamer" },
+    { type: "custom:fibbers-media", entity: "media_player.living_room" },
   ],
 };
 
 const EMPTY = {
   type: "custom:fibbers-sheet",
   id: "demo-empty",
-  title: "Leeg",
+  title: "Empty",
   icon: "solar:widget-bold-duotone",
   cards: [],
 };
@@ -131,23 +131,23 @@ export const ByAddress = {
   ...inEnglish(async () => {
     const page = window.location.href;
     window.location.hash = ROOM.id;
-    await opened("Woonkamer");
+    await opened("Living room");
     window.history.back();
     await closed(page);
 
     window.location.hash = ROOM.id;
-    await opened("Woonkamer");
+    await opened("Living room");
     sheet().show({ heading: "Lamp", content: "" });
     await opened("Lamp");
     await waitFor(() => expect(step()).toBe(2));
     window.history.back();
-    await opened("Woonkamer");
+    await opened("Living room");
     expect(window.location.hash).toBe(`#${ROOM.id}`);
 
     window.location.hash = EMPTY.id;
-    await opened("Leeg");
+    await opened("Empty");
     window.history.back();
-    await opened("Woonkamer");
+    await opened("Living room");
     deepAll(sheet(), ".close")[0].click();
     // The browser may tell of an earlier address only now.
     window.dispatchEvent(new HashChangeEvent("hashchange", { newURL: page }));

@@ -1,6 +1,6 @@
 /* The weather of the home pages: rain until 22:00, then four days. The forecast starts at the
  * next 22:00, so the hours read the same at any time of day. */
-import { makeHass } from "../hass.js";
+import { fakeHass } from "../fake-hass.js";
 
 const HOUR = 3600e3;
 const ENTITY = "weather.home";
@@ -104,15 +104,9 @@ export const weatherHass = (
   patch = {},
   subscribe = (cb, msg) => cb(forecast(msg)),
 ) => {
-  const base = makeHass();
-  Object.entries(states).forEach(([id, st]) => {
-    base.states[id] = {
-      entity_id: id,
-      last_changed: "",
-      last_updated: "",
-      ...st,
-      ...(id === ENTITY ? patch : {}),
-    };
+  const base = fakeHass({
+    ...states,
+    [ENTITY]: { ...states[ENTITY], ...patch },
   });
   return {
     ...base,

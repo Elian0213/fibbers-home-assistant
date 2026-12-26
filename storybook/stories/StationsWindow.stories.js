@@ -26,7 +26,7 @@ export default {
     docs: {
       description: {
         component:
-          'The window "All 18" of fibbers-select opens: every option as a row, the one that is picked marked, ten at a time. A tap picks it. Invented household.',
+          'The window "All 18" of fibbers-select opens: every option as a row, the one that is picked marked, ten at a time. A tap picks it. With `player` the mark says "Playing" while that speaker plays. Invented household.',
       },
     },
   },
@@ -40,34 +40,65 @@ const RADIO = {
   chips_max: 5,
   header: false,
 };
+const WITH_SPEAKER = { ...RADIO, player: "media_player.living_room" };
 
 const inWindow = (...texts) =>
   shows(...texts)({ canvasElement: document.body });
 const rows = () => deepAll(dialog(), "li button");
 
-/** The first ten, the chosen one marked with a word, and the rest behind the button at the bottom. */
-export const Open = story(RADIO, {
+/** The first ten, and the rest behind the button at the bottom. The speaker of `player` plays, so
+ * the chosen one says "Playing". */
+export const Open = story(WITH_SPEAKER, {
   hass: homeHass(),
   play: async (ctx) => {
     await press(ctx.canvasElement, "All 18");
     await inWindow("Radio stations", "18 stations", "Rock Yard", "Show 8 more");
     await expect(rows()).toHaveLength(10);
-    await expect(rows()[0].textContent).toContain("Chosen");
-    await expect(rows()[1].textContent).not.toContain("Chosen");
+    await expect(rows()[0].textContent).toContain("Playing");
+    await expect(rows()[0].textContent).not.toContain("Chosen");
+    await expect(rows()[1].textContent).not.toContain("Playing");
     await expect(rows()[0]).toHaveAttribute("aria-pressed", "true");
+    await expect(rows()[0].querySelector("svg")).not.toBeNull();
     await expect(deepText(dialog())).not.toContain("Soul Street");
   },
 });
 
+const chosenOnly = (config, patch) =>
+  story(config, {
+    hass: homeHass(patch),
+    play: async (ctx) => {
+      await press(ctx.canvasElement, "All 18");
+      await inWindow("Radio stations");
+      await expect(rows()[0].textContent).toContain("Chosen");
+      await expect(rows()[0]).toHaveAttribute("aria-pressed", "true");
+      await expect(rows()[0].querySelector("svg")).not.toBeNull();
+      await expect(deepText(dialog()).toLowerCase()).not.toContain("playing");
+    },
+  });
+
 /** The speaker is off: the chosen station is marked, and nothing says it plays. */
-export const NotPlaying = story(RADIO, {
-  hass: homeHass({ "media_player.living_room": { state: "off" } }),
-  play: async (ctx) => {
-    await press(ctx.canvasElement, "All 18");
-    await inWindow("Radio stations", "Chosen");
-    await expect(deepText(dialog()).toLowerCase()).not.toContain("playing");
-  },
+export const NotPlaying = chosenOnly(WITH_SPEAKER, {
+  "media_player.living_room": { state: "off" },
 });
+
+/** The speaker is paused. */
+export const Paused = chosenOnly(WITH_SPEAKER, {
+  "media_player.living_room": { state: "paused" },
+});
+
+/** The speaker doesn't answer. */
+export const SpeakerNotAvailable = chosenOnly(WITH_SPEAKER, {
+  "media_player.living_room": { state: "unavailable" },
+});
+
+/** A `player` that doesn't exist. */
+export const WrongSpeaker = chosenOnly(
+  { ...RADIO, player: "media_player.living_rum" },
+  {},
+);
+
+/** Without `player` the window doesn't know a speaker, also while one plays. */
+export const NoSpeaker = chosenOnly(RADIO, {});
 
 /** "Show 8 more" shows the rest, and goes. */
 export const ShowMore = story(RADIO, {
@@ -115,7 +146,6 @@ const opened = (entity, patch, play) => ({
       openStations(
         {
           ...homeHass(patch),
-          language,
           locale: { language },
           themes: { darkMode: ctx.globals.theme !== "light" },
         },

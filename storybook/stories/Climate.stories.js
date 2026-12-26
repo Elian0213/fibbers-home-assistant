@@ -12,41 +12,41 @@ export default {
   },
 };
 
-/** Heating: current 21.4° above a 21° setpoint, "verwarmen" action, heat chip lit. */
+/** Heating: current 21.4° above a 21° setpoint, heating, heat chip lit. */
 export const Heating = story({
   type: "custom:fibbers-climate",
-  entity: "climate.woonkamer",
+  entity: "climate.living_room",
 });
 
 /** Cooling: current 24.2° driven down to a 21° setpoint, cool chip active. */
 export const Cooling = story({
   type: "custom:fibbers-climate",
-  entity: "climate.slaapkamer",
+  entity: "climate.bedroom",
 });
 
 /** Idle at setpoint: heat mode but current temp equals target, so the action reads idle. */
 export const Idle = story({
   type: "custom:fibbers-climate",
-  entity: "climate.kantoor",
+  entity: "climate.kitchen",
 });
 
 /** Off: no active action, off chip lit; stepper stays interactive at the last setpoint. */
 export const Off = story({
   type: "custom:fibbers-climate",
-  entity: "climate.zolder",
+  entity: "climate.attic",
 });
 
 /** Custom name override replacing the entity's friendly_name in the header. */
 export const NamedOverride = story({
   type: "custom:fibbers-climate",
-  entity: "climate.woonkamer",
-  name: "Woonkamer",
+  entity: "climate.living_room",
+  name: "Downstairs",
 });
 
 /** Heat_cool range: no single setpoint, so a 19–24° low–high band shows and the −/+ steppers are inert. */
 export const HeatCoolRange = story({
   type: "custom:fibbers-climate",
-  entity: "climate.serre",
+  entity: "climate.hall",
 });
 
 /** Unavailable: the name with "Offline", nothing to press. */

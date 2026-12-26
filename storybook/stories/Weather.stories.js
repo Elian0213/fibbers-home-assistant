@@ -16,53 +16,49 @@ export default {
   },
 };
 
-/** Current conditions plus the default five-day forecast strip. */
-export const Default = story({
+const CARD = {
   type: "custom:fibbers-weather",
-  entity: "weather.thuis",
-  name: "Thuis",
-});
+  entity: "weather.home",
+  name: "Outside",
+};
+// The same weather with another condition, now and in the forecast.
+const weather = (condition, temperature) =>
+  weatherHass(
+    {
+      state: condition,
+      attributes: {
+        friendly_name: "Home",
+        temperature,
+        temperature_unit: "°C",
+      },
+    },
+    (cb, msg) => cb(forecast(msg, (f) => ({ ...f, condition }))),
+  );
+
+/** Current conditions plus the default five-day forecast strip. */
+export const Default = story(CARD, { hass: weatherHass() });
 
 /** A trimmed strip: `days: 3` keeps only the next three forecast columns. */
-export const Compact = story({
-  type: "custom:fibbers-weather",
-  entity: "weather.thuis",
-  name: "Thuis",
-  days: 3,
-});
+export const Compact = story({ ...CARD, days: 3 }, { hass: weatherHass() });
 
 /** No `name` — the card falls back to the entity's friendly name for the label. */
-export const FriendlyNameFallback = story({
-  type: "custom:fibbers-weather",
-  entity: "weather.thuis",
-});
+export const FriendlyNameFallback = story(
+  { type: "custom:fibbers-weather", entity: "weather.home" },
+  { hass: weatherHass() },
+);
 
 /** A `sunny` entity — the sun icon with a warm temperature. */
-export const Sunny = story({
-  type: "custom:fibbers-weather",
-  entity: "weather.thuis_zonnig",
-  name: "Thuis",
-});
+export const Sunny = story(CARD, { hass: weather("sunny", 24) });
 
 /** A `rainy` entity — the rain-cloud icon over a cool, wet forecast. */
-export const Rainy = story({
-  type: "custom:fibbers-weather",
-  entity: "weather.thuis_regen",
-  name: "Thuis",
-});
+export const Rainy = story(CARD, { hass: weather("rainy", 13) });
 
 /** A `clear-night` entity — the moon icon for an overnight reading. */
-export const ClearNight = story({
-  type: "custom:fibbers-weather",
-  entity: "weather.thuis_nacht",
-  name: "Thuis",
-});
+export const ClearNight = story(CARD, { hass: weather("clear-night", 11) });
 
 /** An `unavailable` entity — its name with "Offline". */
-export const Unavailable = story({
-  type: "custom:fibbers-weather",
-  entity: "weather.onbeschikbaar",
-  name: "Weerstation",
+export const Unavailable = story(CARD, {
+  hass: weatherHass({ state: "unavailable" }),
 });
 
 const TILE = {

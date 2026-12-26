@@ -22,13 +22,13 @@ export default {
  * the current one is ringed, "+" saves the current colour, holding one removes it. */
 export const Colour = story({
   type: "custom:fibbers-light-detail",
-  entity: "light.tv_led_strip",
+  entity: "light.tv_strip",
 });
 
 /** On the narrowest phone: every saved colour and white is a button of 44 by 44 px,
  * and they go to a next row instead of getting smaller. */
 export const FavouritesNarrow = story(
-  { type: "custom:fibbers-light-detail", entity: "light.tv_led_strip" },
+  { type: "custom:fibbers-light-detail", entity: "light.tv_strip" },
   {
     width: 304,
     play: async ({ canvasElement }) => {
@@ -43,21 +43,20 @@ export const FavouritesNarrow = story(
   },
 );
 
-/** Opened from a room/group: "Hele kamer" drives every lamp; the wheel carries a
- * named marker per lamp (linked lamps share one, "Bank + Gitaar"); the bar under it
- * drives the selected lamp and its linked ones; the list selects a lamp (and rings
- * its marker); "Alles deze kleur" copies the selected colour, "Bewaar als scène"
- * snapshots the room. Switch the toolbar's Frame to Desktop for the two-column
+/** Opened from a room/group: "Whole room" drives every lamp; the wheel carries a
+ * named marker per lamp (linked lamps share one); the bar under it drives the
+ * selected lamp and its linked ones; the list selects a lamp (and rings its marker);
+ * "All this colour" copies the selected colour, "Save as scene" snapshots the room. Switch the toolbar's Frame to Desktop for the two-column
  * layout. */
 export const Room = story({
   type: "custom:fibbers-light-detail",
-  entity: "light.tv_led_strip",
-  groupName: "Woonkamer",
+  entity: "light.tv_strip",
+  groupName: "Living room",
   siblings: [
-    "light.tv_led_strip",
-    "light.kitchen_lsc_led_strip",
+    "light.tv_strip",
     "light.kitchen",
-    "light.woonkamer_computer",
+    "light.floor_lamp",
+    "light.desk",
   ],
 });
 
@@ -65,32 +64,28 @@ export const Room = story({
  * at 0% (dragging it turns the lamp on), instead of collapsing to an empty line. */
 export const RoomOffLamp = story({
   type: "custom:fibbers-light-detail",
-  entity: "light.woonkamer_computer",
-  groupName: "Woonkamer",
-  siblings: [
-    "light.woonkamer_computer",
-    "light.tv_led_strip",
-    "light.kitchen_lsc_led_strip",
-  ],
+  entity: "light.desk",
+  groupName: "Living room",
+  siblings: ["light.desk", "light.tv_strip", "light.kitchen"],
 });
 
 /** A colour-temperature-only light — brightness, a warmth slider and the white
  * favourites; no hue/saturation. */
 export const TemperatureOnly = story({
   type: "custom:fibbers-light-detail",
-  entity: "light.leeslamp",
+  entity: "light.reading_lamp",
 });
 
 /** A plain dimmable light — brightness only. */
 export const Brightness = story({
   type: "custom:fibbers-light-detail",
-  entity: "light.kitchen",
+  entity: "light.floor_lamp",
 });
 
 /** Unavailable — the controls collapse to the header, which says "Offline". */
 export const Offline = story({
   type: "custom:fibbers-light-detail",
-  entity: "light.hue_go_1",
+  entity: "light.bedroom",
 });
 
 /** Two lamps showing the same colour are linked: one marker, one tag ("Spot 1 +
@@ -98,27 +93,22 @@ export const Offline = story({
 export const RoomLinked = story({
   type: "custom:fibbers-light-detail",
   entity: "light.spot_1",
-  groupName: "Keuken",
-  siblings: [
-    "light.spot_1",
-    "light.spot_2",
-    "light.spot_3",
-    "light.kitchen_lsc_led_strip",
-  ],
+  groupName: "Kitchen",
+  siblings: ["light.spot_1", "light.spot_2", "light.spot_3", "light.kitchen"],
 });
 
 /** More than four lamps: the list scrolls and the two actions stay pinned under it. */
 export const RoomManyLamps = story({
   type: "custom:fibbers-light-detail",
-  entity: "light.tv_led_strip",
-  groupName: "Woonkamer",
+  entity: "light.tv_strip",
+  groupName: "Living room",
   siblings: [
-    "light.tv_led_strip",
-    "light.kitchen_lsc_led_strip",
+    "light.tv_strip",
     "light.kitchen",
-    "light.woonkamer_computer",
-    "light.leeslamp",
-    "light.stekker_lamp",
+    "light.floor_lamp",
+    "light.desk",
+    "light.reading_lamp",
+    "light.christmas_lights",
   ],
 });
 
@@ -126,13 +116,13 @@ export const RoomManyLamps = story({
 export const RoomWide = story(
   {
     type: "custom:fibbers-light-detail",
-    entity: "light.tv_led_strip",
-    groupName: "Woonkamer",
+    entity: "light.tv_strip",
+    groupName: "Living room",
     siblings: [
-      "light.tv_led_strip",
-      "light.kitchen_lsc_led_strip",
+      "light.tv_strip",
       "light.kitchen",
-      "light.woonkamer_computer",
+      "light.floor_lamp",
+      "light.desk",
     ],
   },
   { parameters: { frameWidth: "900px" } },

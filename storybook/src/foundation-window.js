@@ -36,7 +36,7 @@ const TEXTS = {
   },
   nl: {
     open: ["Kort", "Lang", "Met een schuifbalk", "Met een knop", "Lange titel"],
-    inside: ["20,4° binnen", "Keuken, 1 minuut geleden"],
+    inside: ["20,4° binnen", "Kitchen, 1 minuut geleden"],
     measured: [
       ["Laagste", "17,5°"],
       ["Hoogste", "20,7°"],
@@ -50,7 +50,7 @@ const TEXTS = {
       "Laat Home Assistant opnieuw zoeken, of open het apparaat",
     ],
     signal: ["Signaal", "0%"],
-    room: "Woonkamer",
+    room: "Living room",
     lampsOn: (n) => `${n} van 3 lampen aan`,
     allOff: "Alles uit",
   },
@@ -167,7 +167,7 @@ if (!customElements.get("window-picture"))
 export function windowExamples(dark = true) {
   const hass = {
     ...HASS,
-    language: previewLanguage(),
+    locale: { language: previewLanguage() },
     themes: { darkMode: dark },
   };
   const all = specs(hass);

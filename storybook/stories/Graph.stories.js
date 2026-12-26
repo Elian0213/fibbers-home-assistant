@@ -168,26 +168,26 @@ export const Opens = story(
 /** Default accent sparkline: reads the entity's last 24 h via `history/history_during_period`, unit + current value from the state. */
 export const History = story({
   type: "custom:fibbers-graph",
-  entity: "sensor.pi_temp",
-  name: "Pi · temperatuur",
+  entity: "sensor.server_temperature",
+  name: "Server · temperature",
   hours: 24,
 });
 
 /** Reads an entity's last 24 h of history with min/max stats and 1 decimal. */
-export const Klimaat = story({
+export const Climate = story({
   type: "custom:fibbers-graph",
-  entity: "sensor.hue_motion_sensor_1_temperature",
-  name: "Klimaat · woonkamer",
+  entity: "sensor.living_room_temperature",
+  name: "Climate · living room",
   hours: 24,
   decimals: 1,
   color: "amber",
   show_stats: true,
 });
 
-/** A literal `data` series overrides the fetch — the Pi's CPU load. */
+/** A literal `data` series overrides the fetch — the load of the server. */
 export const Cpu = story({
   type: "custom:fibbers-graph",
-  name: "Pi · CPU",
+  name: "Server · CPU",
   unit: "%",
   color: "blue",
   data: [
@@ -199,7 +199,7 @@ export const Cpu = story({
 /** Line only (no area fill). */
 export const LineOnly = story({
   type: "custom:fibbers-graph",
-  name: "Vochtigheid",
+  name: "Humidity",
   unit: "%",
   fill: false,
   color: "green",
@@ -209,7 +209,7 @@ export const LineOnly = story({
 /** A red, taller trace for a spiky metric emphasised via `height`. */
 export const Tall = story({
   type: "custom:fibbers-graph",
-  name: "Pi · RAM",
+  name: "Server · memory",
   unit: "%",
   color: "red",
   height: 80,
@@ -220,7 +220,7 @@ export const Tall = story({
 /** Fewer than two points: the "no history" line instead of a sparkline. */
 export const NoHistory = story({
   type: "custom:fibbers-graph",
-  name: "Geen historie",
+  name: "No history",
   unit: "%",
   data: [42],
 });

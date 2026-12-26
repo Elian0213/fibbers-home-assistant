@@ -17,20 +17,20 @@ export default {
 /** The everyday case — one tap, accent tone, the whole light group. */
 export const AllLightsOff = story({
   type: "custom:fibbers-master",
-  name: "Alle lampen uit",
+  name: "All lights off",
   icon: "solar:lightbulb-bolt-bold-duotone",
   tone: "accent",
   confirm: "none",
   targets: {
-    lights: ["light.all_color_lights"],
+    lights: ["light.all_lights"],
   },
 });
 
-/** The heavy case — red, hold-to-confirm, lamps + both TVs + the Sonos. Lamps are
- *  counted (offline bulbs ignored), media named: "3 lampen · Apple TV · …". */
+/** The heavy case — red, hold-to-confirm, lamps + both TVs + the speaker. Lamps are
+ *  counted (offline bulbs ignored), media named: "3 lights · Apple TV · …". */
 export const Everything = story({
   type: "custom:fibbers-master",
-  name: "Alles uit",
+  name: "Everything off",
   icon: "solar:power-bold-duotone",
   tone: "red",
   confirm: "hold",
@@ -38,39 +38,39 @@ export const Everything = story({
   undo: 12,
   targets: {
     lights: [
-      "light.tv_led_strip",
+      "light.tv_strip",
+      "light.floor_lamp",
+      "light.desk",
       "light.kitchen",
-      "light.woonkamer_computer",
-      "light.kitchen_lsc_led_strip",
-      "light.hue_lightstrip_plus_1",
+      "light.bedroom",
     ],
-    media_off: ["media_player.appletv", "media_player.philips"],
-    media_stop: ["media_player.woonkamer"],
+    media_off: ["media_player.apple_tv", "media_player.television"],
+    media_stop: ["media_player.living_room"],
   },
 });
 
-/** Nothing on → the subline reads "Alles is al uit" and the press is a no-op. */
+/** Nothing on → the subline says everything is off already, and the press is a no-op. */
 export const AlreadyOff = story({
   type: "custom:fibbers-master",
-  name: "Alles uit",
+  name: "Everything off",
   icon: "solar:power-bold-duotone",
   tone: "red",
   confirm: "hold",
   targets: {
-    lights: ["light.hal_1", "light.hal_2"],
+    lights: ["light.hall", "light.desk"],
   },
 });
 
 /** A pinned `subtitle` replaces the auto inventory with a fixed line. */
 export const FixedSubtitle = story({
   type: "custom:fibbers-master",
-  name: "Alles uit",
-  subtitle: "Lampen, tv en muziek",
+  name: "Everything off",
+  subtitle: "Lights, TV and music",
   icon: "solar:power-bold-duotone",
   tone: "red",
   confirm: "hold",
   targets: {
-    lights: ["light.all_color_lights"],
-    media_stop: ["media_player.woonkamer"],
+    lights: ["light.all_lights"],
+    media_stop: ["media_player.living_room"],
   },
 });

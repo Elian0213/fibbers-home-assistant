@@ -12,32 +12,32 @@ export default {
   },
 };
 
-/** An action pill row mixing toggle, call-service and navigate chips; "Wekker"
+/** An action pill row mixing toggle, call-service and navigate chips; "Alarm"
  * is marked as on via `active_when`. */
 export const Default = story({
   type: "custom:fibbers-chips",
   chips: [
     {
-      name: "Wekker",
+      name: "Alarm",
       icon: "solar:alarm-bold-duotone",
-      action: { action: "toggle", entity: "input_boolean.wake_alarm_enabled" },
-      active_when: { entity: "input_boolean.wake_alarm_enabled", state: "on" },
+      action: { action: "toggle", entity: "input_boolean.alarm" },
+      active_when: { entity: "input_boolean.alarm", state: "on" },
     },
     {
-      name: "Alles uit",
+      name: "All off",
       icon: "solar:power-bold-duotone",
       action: {
         action: "call-service",
         service: "light.turn_off",
-        target: { entity_id: "light.all_color_lights" },
+        target: { entity_id: "light.all_lights" },
       },
     },
     {
-      name: "Muziek",
+      name: "Music",
       icon: "solar:music-note-bold-duotone",
       action: {
         action: "navigate",
-        navigation_path: "/dashboard-thuis/muziek",
+        navigation_path: "/home/music",
       },
     },
   ],
@@ -49,16 +49,16 @@ export const ActiveVsInactive = story({
   type: "custom:fibbers-chips",
   chips: [
     {
-      name: "Radio aan",
+      name: "Radio on",
       icon: "solar:radio-bold-duotone",
-      action: { action: "toggle", entity: "input_boolean.wake_radio_enabled" },
-      active_when: { entity: "input_boolean.wake_radio_enabled", state: "on" },
+      action: { action: "toggle", entity: "input_boolean.alarm_radio" },
+      active_when: { entity: "input_boolean.alarm_radio", state: "on" },
     },
     {
-      name: "Radio uit",
+      name: "Radio off",
       icon: "solar:radio-bold-duotone",
-      action: { action: "toggle", entity: "input_boolean.wake_radio_enabled" },
-      active_when: { entity: "input_boolean.wake_radio_enabled", state: "off" },
+      action: { action: "toggle", entity: "input_boolean.alarm_radio" },
+      active_when: { entity: "input_boolean.alarm_radio", state: "off" },
     },
   ],
 });
@@ -69,16 +69,16 @@ export const IconOnly = story({
   chips: [
     {
       icon: "solar:home-bold-duotone",
-      action: { action: "navigate", navigation_path: "/dashboard-thuis" },
+      action: { action: "navigate", navigation_path: "/home" },
     },
     {
       icon: "solar:lightbulb-bolt-bold-duotone",
-      action: { action: "toggle", entity: "light.all_color_lights" },
-      active_when: { entity: "light.all_color_lights", state: "on" },
+      action: { action: "toggle", entity: "light.all_lights" },
+      active_when: { entity: "light.all_lights", state: "on" },
     },
     {
       icon: "solar:settings-bold-duotone",
-      action: { action: "more-info", entity: "light.all_color_lights" },
+      action: { action: "more-info", entity: "light.all_lights" },
     },
   ],
 });
@@ -87,9 +87,12 @@ export const IconOnly = story({
 export const TextOnly = story({
   type: "custom:fibbers-chips",
   chips: [
-    { name: "Avond", action: { action: "toggle", entity: "scene.avond" } },
-    { name: "Film", action: { action: "toggle", entity: "scene.film" } },
-    { name: "Nacht", action: { action: "toggle", entity: "scene.nacht" } },
+    { name: "Relax", action: { action: "toggle", entity: "scene.relax" } },
+    { name: "Films", action: { action: "toggle", entity: "scene.films" } },
+    {
+      name: "Night light",
+      action: { action: "toggle", entity: "scene.night_light" },
+    },
   ],
 });
 
@@ -98,44 +101,44 @@ export const Wrapping = story({
   type: "custom:fibbers-chips",
   chips: [
     {
-      name: "Avond",
+      name: "Relax",
       icon: "solar:moon-bold-duotone",
-      action: { action: "toggle", entity: "scene.avond" },
+      action: { action: "toggle", entity: "scene.relax" },
     },
     {
-      name: "Helder",
+      name: "Bright",
       icon: "solar:sun-bold-duotone",
-      action: { action: "toggle", entity: "scene.helder" },
+      action: { action: "toggle", entity: "scene.bright" },
     },
     {
-      name: "Film",
+      name: "Films",
       icon: "solar:clapperboard-play-bold-duotone",
-      action: { action: "toggle", entity: "scene.film" },
+      action: { action: "toggle", entity: "scene.films" },
     },
     {
-      name: "Eten",
+      name: "Romantic",
       icon: "solar:cup-hot-bold-duotone",
-      action: { action: "toggle", entity: "scene.eten" },
+      action: { action: "toggle", entity: "scene.romantic" },
     },
     {
-      name: "Ontspannen",
+      name: "Sunset",
       icon: "solar:bath-bold-duotone",
-      action: { action: "toggle", entity: "scene.ontspannen" },
+      action: { action: "toggle", entity: "scene.sunset" },
     },
     {
-      name: "Lezen",
+      name: "Read",
       icon: "solar:book-bold-duotone",
-      action: { action: "toggle", entity: "scene.lezen" },
+      action: { action: "toggle", entity: "scene.read" },
     },
     {
-      name: "Feest",
+      name: "Party",
       icon: "solar:star-fall-bold-duotone",
-      action: { action: "toggle", entity: "scene.feest" },
+      action: { action: "toggle", entity: "scene.party" },
     },
     {
-      name: "Nacht",
+      name: "Night light",
       icon: "solar:moon-stars-bold-duotone",
-      action: { action: "toggle", entity: "scene.nacht" },
+      action: { action: "toggle", entity: "scene.night_light" },
     },
   ],
 });
