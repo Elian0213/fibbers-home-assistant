@@ -3,7 +3,7 @@
 All notable changes to this project are documented here. This project adheres to
 [Semantic Versioning](https://semver.org/).
 
-## [3.1.0] — Unreleased
+## [3.1.0] — 2026-12-26
 
 Needs Home Assistant 2026.10 or newer.
 
