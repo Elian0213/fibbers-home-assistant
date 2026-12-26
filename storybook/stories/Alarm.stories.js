@@ -1,5 +1,6 @@
 import { expect, waitFor } from "storybook/test";
 
+import { twelveHours } from "../src/fake-hass.js";
 import { ALARM as HOME } from "../src/home/music.js";
 import { homeHass } from "../src/home-pages.js";
 import {
@@ -236,3 +237,43 @@ export const HalfColumn = story(ALARM, {
     await expect(name.getBoundingClientRect().height).toBeLessThan(30);
   },
 });
+
+/** A 12-hour clock in the profile, in half a column. */
+export const TwelveHours = story(ALARM, {
+  hass: twelveHours(makeHass()),
+  width: 171,
+  play: fits("7:30 AM", "light from 7:15 AM"),
+});
+
+/** The latest hours are the widest. */
+export const TwelveHoursLate = story(ALARM, {
+  hass: twelveHours(hassWith("input_datetime.alarm_time", "22:30:00")),
+  width: 171,
+  play: fits("10:30 PM"),
+});
+
+/** The window on a 12-hour clock: past noon the hours start again. What is saved has 24. */
+export const TwelveHoursWindow = (() => {
+  const hass = twelveHours(
+    homeHass({ "input_datetime.alarm_time": { state: "11:30:00" } }),
+  );
+  const saved = [];
+  hass.callService = async (_domain, _service, data) => {
+    saved.push(data.time);
+  };
+  return story(HOME, {
+    hass,
+    width: 320,
+    play: async (ctx) => {
+      saved.length = 0;
+      await press(ctx.canvasElement, "Alarm 11:30 AM");
+      await inWindow("11", "30", "AM", "Slowly brighter from 7:15 AM");
+      const dialog = document.querySelector("fibbers-window");
+      const [up] = deepAll(dialog, 'button[aria-label="Hour up"]');
+      up.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+      up.dispatchEvent(new PointerEvent("pointerup", { bubbles: true }));
+      await inWindow("12", "30", "PM");
+      await waitFor(() => expect(saved).toEqual(["12:30:00"]));
+    },
+  });
+})();

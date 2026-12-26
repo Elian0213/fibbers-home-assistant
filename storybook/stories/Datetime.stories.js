@@ -1,3 +1,6 @@
+import { twelveHours } from "../src/fake-hass.js";
+import { makeHass } from "../src/hass.js";
+import { shows } from "../src/shows.js";
 import { story } from "../src/story.js";
 
 export default {
@@ -48,3 +51,9 @@ export const Unavailable = story({
   entity: "input_datetime.does_not_exist",
   name: "Holiday",
 });
+
+/** A 12-hour clock in the profile. */
+export const TwelveHours = story(
+  { type: "custom:fibbers-datetime", entity: "input_datetime.alarm_time" },
+  { hass: twelveHours(makeHass()), play: shows("7:30 AM") },
+);

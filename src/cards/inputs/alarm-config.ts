@@ -1,8 +1,8 @@
 /* The config surface shared by the fibbers-alarm tile and its sheet body. Kept in one
- * place so the two elements can't drift; the HH:MM helpers they both use live in
+ * place so the two elements can't drift; the time helpers they both use live in
  * @shared/time. */
 import { langOf, t } from "@shared/i18n";
-import { hhmm, weekdayShort } from "@shared/time";
+import { clockTime, weekdayShort } from "@shared/time";
 import type { HomeAssistant, LovelaceCardConfig } from "@/types/home-assistant";
 
 import { dayModeToWeekdays, nextAlarm } from "./next-occurrence";
@@ -60,12 +60,12 @@ export function alarmTexts(
   const state = (id?: string): string | undefined =>
     id ? hass?.states[id]?.state : undefined;
   const on = config.enable ? state(config.enable) === "on" : true;
-  const time = hhmm(state(config.time));
+  const time = clockTime(hass, state(config.time));
   // Without a helper for the days it goes off every day.
   const mode = state(config.days);
   const next = nextAlarm(
     now,
-    time,
+    state(config.time),
     config.days ? dayModeToWeekdays(mode) : EVERY_DAY,
   );
   let when = "";

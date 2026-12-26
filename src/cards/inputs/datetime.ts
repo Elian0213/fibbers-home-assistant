@@ -10,7 +10,7 @@ import { type } from "@/foundation/type";
 import { t } from "@shared/i18n";
 import { twSheet } from "@shared/tw";
 import { ThemeController } from "@shared/theme-host";
-import { hhmm } from "@shared/time";
+import { clockTime } from "@shared/time";
 import { friendlyName, moreInfo, fmtState, pickEntity } from "@shared/util";
 import { cx } from "@/foundation/variants";
 import type {
@@ -96,10 +96,10 @@ export class FibbersDateTime extends LitElement implements LovelaceCard {
     return this.hass && this.hass.states[this.config.entity];
   }
 
-  // time-only → big HH:MM; otherwise HA's localised value (falls back to state).
+  // time-only → the big time on the clock of the profile; otherwise HA's localised value (falls back to state).
   private _display(st: HassEntity): string {
     const a = st.attributes || {};
-    if (a.has_time && !a.has_date) return hhmm(st.state) || "—";
+    if (a.has_time && !a.has_date) return clockTime(this.hass, st.state) || "—";
     return fmtState(this.hass, st) || st.state || "—";
   }
 
