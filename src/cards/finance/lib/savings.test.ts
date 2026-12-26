@@ -65,10 +65,15 @@ const OUTLOOK = {
   pace: { per_day: 80, since: "payday", projected: 9000, difference: -3000 },
   usual: { per_day: 90, projected: 7000, difference: -5000 },
   plan: { per_day: 66.5, projected: 12000, difference: 0 },
-  six_months: {
-    per_payday: 500,
-    projected: 11000,
-    reached_on: "2031-12-19",
+  habits: {
+    per_payday: 287.5,
+    reached_on: "2032-06-21",
+    made: 1,
+    of: 2,
+    periods: [
+      { start: "2031-01-21", end: "2031-02-20", saved: 250, partial: false },
+      { start: "2031-02-21", end: "2031-03-03", saved: 1000, partial: true },
+    ],
   },
 };
 const outlookOf = (over: object) =>
@@ -76,7 +81,7 @@ const outlookOf = (over: object) =>
     ?.outlook;
 
 describe("the outlook", () => {
-  test("reads the pace, the usual day, the plan and six months", () => {
+  test("reads the pace, the usual day, the plan and the habits", () => {
     expect(outlookOf({})).toEqual({
       status: "almost",
       maxPerDay: 66,
@@ -84,21 +89,34 @@ describe("the outlook", () => {
       pace: OUTLOOK.pace as never,
       usual: OUTLOOK.usual,
       plan: OUTLOOK.plan,
-      sixMonths: { perPayday: 500, reachedOn: "2031-12-19" },
+      habits: {
+        perPayday: 287.5,
+        reachedOn: "2032-06-21",
+        made: 1,
+        of: 2,
+        periods: [
+          { start: "2031-01-21", saved: 250, partial: false },
+          { start: "2031-02-21", saved: 1000, partial: true },
+        ],
+      },
     });
   });
 
   test("leaves out what isn't known yet", () => {
+    expect(outlookOf({ pace: null, usual: null, habits: null })).toMatchObject({
+      pace: null,
+      usual: null,
+      habits: null,
+    });
     expect(
-      outlookOf({ pace: null, usual: null, six_months: null }),
-    ).toMatchObject({ pace: null, usual: null, sixMonths: null });
-    expect(
-      outlookOf({ six_months: { per_payday: 0, reached_on: null } }),
-    ).toMatchObject({ sixMonths: { perPayday: 0, reachedOn: null } });
+      outlookOf({ habits: { ...OUTLOOK.habits, reached_on: null } })?.habits
+        ?.reachedOn,
+    ).toBeNull();
   });
 
-  test("an older bridge has no amount to keep to", () => {
+  test("an older bridge has no amount to keep to and no habits", () => {
     expect(outlookOf({ keep_to: undefined })?.keepTo).toBeNull();
+    expect(outlookOf({ habits: undefined })?.habits).toBeNull();
   });
 
   test("reaches the goal in whole euros", () => {

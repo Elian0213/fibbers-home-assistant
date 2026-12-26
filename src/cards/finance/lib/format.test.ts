@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 
 import {
   ago,
+  columnAmount,
   compact,
   date,
   day,
@@ -22,6 +23,27 @@ describe("money", () => {
   test("whole euros on cards, rounded", () => {
     expect(euros("en", 1234.6)).toBe("€1,235");
     expect(plain(euros("nl", 1234.6))).toBe("€ 1.235");
+  });
+
+  test("an amount above a bar, without a euro sign", () => {
+    const amounts = [1000, -200, -1234, 9999, 12345, 123456];
+    const written = (hl: string) => amounts.map((n) => columnAmount(hl, n));
+    expect(written("en")).toEqual([
+      "1,000",
+      "−200",
+      "−1.2k",
+      "9,999",
+      "12k",
+      "123k",
+    ]);
+    expect(written("nl")).toEqual([
+      "1.000",
+      "−200",
+      "−1,2k",
+      "9.999",
+      "12k",
+      "123k",
+    ]);
   });
 
   test("cents in payment lists", () => {

@@ -468,7 +468,7 @@
       "on": "Op {date}",
       "usual": "Met jullie normale dag",
       "plan": "Volgens het plan",
-      "six_months": "Gespaard per salaris, laatste zes maanden",
+      "average": "Gemiddeld gespaard per betaalperiode",
       "old_pace": "In dat tempo is het doel op {date} gehaald.",
       "no_goal": "Er is nog geen spaardoel ingesteld.",
       "for": "{amount} voor {name}",
@@ -834,6 +834,21 @@
       "almost": "Bijna!",
       "reached": "Gelukt!",
       "list": "Overboekingen naar sparen"
+    },
+    "on_pace": {
+      "title": "Liggen we op schema?",
+      "plan": "Ons plan",
+      "habits": "Zoals we nu sparen",
+      "never": "Nog niet in zicht",
+      "needs": "Het plan vraagt *{amount} per maand*.",
+      "made": "Dat lukte in *{made} van de {of} maanden*.",
+      "made_none": "Dat is nog niet gelukt.",
+      "average": "Gemiddeld sparen we *{amount}*.",
+      "line": "wat het plan vraagt, {amount}",
+      "list": "Gespaard per betaalperiode",
+      "saved": "{name}, {amount} gespaard",
+      "saved_so_far": "{name}, tot nu toe {amount} gespaard",
+      "taken": "{name}, {amount} opgenomen"
     },
     "move": {
       "title": "Zet dit over",

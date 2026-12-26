@@ -1,0 +1,44 @@
+[
+  {
+    "name": "filled",
+    "needed": 600,
+    "saved": [300, -200, 300, 400, 300, 500, 450, 250, 1000],
+    "made": 1
+  },
+  {
+    "name": "running_not_there_yet",
+    "needed": 600,
+    "saved": [300, -200, 300, 400, 300, 500, 450, 250, 100],
+    "made": 0
+  },
+  {
+    "name": "ahead",
+    "needed": 600,
+    "saved": [700, 800, 900, 650, 1000, 900, 800, 1000, 1000],
+    "made": 9
+  },
+  {
+    "name": "never",
+    "needed": 600,
+    "saved": [100, -400, 0, 200, -300, 100, 0, 50, 0],
+    "made": 0
+  },
+  {
+    "name": "more_than_eight",
+    "needed": 600,
+    "saved": [300, -200, 300, 400, 300, 500, 450, 250, 1000],
+    "made": 1
+  },
+  {
+    "name": "rounded",
+    "needed": 600,
+    "saved": [599.6, 599.4, 600, 0, 0, 0, 0, 0, 0],
+    "made": 2
+  },
+  {
+    "name": "two_complete",
+    "needed": 600,
+    "saved": [400, 500, 0],
+    "made": 0
+  }
+]

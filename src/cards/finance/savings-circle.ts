@@ -1,6 +1,6 @@
 /* The savings goal as a circle: what is saved and a slice for each transfer until it is
  * full, with the same transfers as a list. The middle opens what went in and out, the
- * next transfer the amount to save this period. */
+ * next transfer the amount to save this period. Then whether we are on pace. */
 import { html, nothing, type TemplateResult } from "lit";
 import { query, state } from "lit/decorators.js";
 
@@ -15,13 +15,16 @@ import { openFinanceDialog } from "./lib/dialog-body";
 import { FinanceCard, type FinanceCardConfig } from "./lib/finance-card";
 import { date, euros, signedEuros } from "./lib/format";
 import {
+  LATER,
   milestone,
+  SAVED,
   slices,
   STAGES,
   type Slice,
   type SliceKind,
 } from "./lib/goal-circle";
 import { icon } from "./lib/icons";
+import { pacePart } from "./lib/pace-part";
 import { actionButton, bigTitle } from "./lib/parts";
 import {
   placeLabels,
@@ -53,11 +56,10 @@ const SHOWN: Record<number, string> = {
 // A card narrower than this has the circle, without the dates.
 const NARROWEST = 284;
 
-const SAVED = "var(--color-blue)";
 const REACHED = "var(--color-accent)";
 const COLOR: Record<SliceKind, string> = {
   next: "var(--color-blueink)",
-  later: "color-mix(in srgb, var(--color-blue) 70%, var(--color-card))",
+  later: LATER,
   reaches: REACHED,
 };
 
@@ -72,8 +74,11 @@ export class FibbersSavingsCircle extends FinanceCard {
 
   protected readonly defaultEntity = "sensor.household_savings";
 
+  // The third column is there only when something is placed in it. The circle spans the rows
+  // of the title and the list and makes both higher by as much, so aligned to each other
+  // they are in the middle.
   protected readonly surfaceClass =
-    "grid grid-cols-1 content-start gap-3.5 @[900px]:grid-cols-[480px_minmax(0,1fr)] @[900px]:gap-x-12 @[900px]:gap-y-3";
+    "grid grid-cols-1 content-start gap-3.5 @[900px]:grid-cols-[480px_minmax(0,1fr)] @[900px]:gap-x-12 @[900px]:gap-y-3 @[1280px]:auto-cols-fr";
 
   @state() private _all = false;
 
@@ -105,14 +110,30 @@ export class FibbersSavingsCircle extends FinanceCard {
       const title = t(hl, `money.circle.${milestone(s.balance, amount)}`, {
         amount: euros(hl, amount - s.balance),
       });
-      return html`<div class="@[900px]:col-start-2">${bigTitle(title)}</div>
+      return html`<div class="@[900px]:col-start-2 @[900px]:self-end">
+          ${bigTitle(title)}
+        </div>
         ${this._circle(s.balance, s.goal, parts)}
         ${
           parts.length
-            ? html`<div class="@[900px]:col-start-2">${this._rows(parts)}</div>`
+            ? html`<div class="@[900px]:col-start-2 @[900px]:self-start">
+                  ${this._rows(parts)}
+                </div>
+                ${this._pace(s.goal, parts[parts.length - 1])}`
             : nothing
         }`;
     });
+  }
+
+  // In the last period before the goal date there is no payday left to compare with.
+  private _pace(
+    { neededPerPayday, outlook }: Goal,
+    last: Slice,
+  ): TemplateResult | typeof nothing {
+    const habits = outlook?.habits;
+    return habits && neededPerPayday
+      ? pacePart(this.hass, last.move.date, neededPerPayday, habits)
+      : nothing;
   }
 
   private _circle(balance: number, goal: Goal, parts: Slice[]): TemplateResult {
@@ -129,7 +150,7 @@ export class FibbersSavingsCircle extends FinanceCard {
       at: (p.from + p.to) / 2,
     }));
     return html`<div
-      class="relative mx-auto h-[188px] w-[250px] max-w-full shrink-0 @[302px]:h-[206px] @[302px]:w-[268px] @[358px]:h-[272px] @[358px]:w-[324px] @[900px]:col-start-1 @[900px]:row-span-2 @[900px]:row-start-1 @[900px]:h-[392px] @[900px]:w-[480px]"
+      class="relative mx-auto h-[188px] w-[250px] max-w-full shrink-0 @[302px]:h-[206px] @[302px]:w-[268px] @[358px]:h-[272px] @[358px]:w-[324px] @[900px]:col-start-1 @[900px]:row-span-2 @[900px]:row-start-1 @[900px]:h-[392px] @[900px]:w-[480px] @[900px]:self-center"
     >
       ${STAGES.map(([from, stage]) => this._drawing(from, stage, arcs, labels))}
       <button

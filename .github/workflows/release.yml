@@ -12,7 +12,7 @@ jobs:
   release:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # Pinned: the released dist/ must byte-match the committed one (checked below).
       - uses: oven-sh/setup-bun@v2
@@ -35,7 +35,7 @@ jobs:
         run: test -f dist/fibbers.js && test -f dist/icons.full.json
 
       - name: Create release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           # icons.full.json ships next to fibbers.js so <fib-icon> can fetch the
           # full Solar set on demand (see icon.js).

@@ -69,13 +69,19 @@ export function shortEuros(hl: unknown, n: number): string {
 // What fits in a column: "€123", "−€12".
 const MAX_CHARS = 5;
 
-/** An amount in a narrow column; a long one short and without its euro sign. */
-export function columnEuros(hl: unknown, n: number): string {
-  const amount = euros(hl, n);
+function inColumn(hl: unknown, n: number, amount: string): string {
   if (amount.length <= MAX_CHARS) return amount;
   // "12.3k" is still too wide with a minus.
   return compact(hl, Math.abs(n) < 10_000 ? n : Math.round(n / 1000) * 1000);
 }
+
+/** An amount in a narrow column; a long one short and without its euro sign. */
+export const columnEuros = (hl: unknown, n: number): string =>
+  inColumn(hl, n, euros(hl, n));
+
+/** "1,000", "−200", "12k": the same, never with a euro sign. */
+export const columnAmount = (hl: unknown, n: number): string =>
+  inColumn(hl, n, euros(hl, n).replace(/\s*€\s*/, ""));
 
 /**
  * "+€140" / "−€11": an amount with its sign, money in or out.
