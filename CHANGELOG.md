@@ -3,6 +3,21 @@
 All notable changes to this project are documented here. This project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [3.2.0] — Unreleased
+
+Needs Fibbers Bridge 0.17 for the new part. With an older one the card is as it was.
+
+### Added
+
+- "Are we on pace?" in `fibbers-savings-circle`: when the plan reaches the goal, when you reach it
+  if you keep saving as you do now, and what was saved in each pay period next to what the plan
+  needs. On a wide screen it's a third column.
+
+### Changed
+
+- The savings window has the average per pay period, the same number as the card. It had the one
+  of the last six calendar months. With an older bridge that line isn't there.
+
 ## [3.1.0] — 2026-12-26
 
 Needs Home Assistant 2026.10 or newer.
