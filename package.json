@@ -1,6 +1,6 @@
 {
   "name": "fibbers",
-  "version": "3.2.1",
+  "version": "4.0.0",
   "private": true,
   "description": "Phone-first dashboard cards for Home Assistant in one file: a bottom bar that stays on screen, home and finance pages, and a window with the detail behind every tile.",
   "homepage": "https://elian0213.github.io/fibbers-home-assistant/",

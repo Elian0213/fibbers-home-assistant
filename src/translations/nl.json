@@ -1011,5 +1011,8 @@
     "keys": "Kleur van {name}: {color}. De pijltjestoetsen veranderen hem.",
     "brightness": "Helderheid van {name}",
     "on_at": "Aan, {pct}%"
+  },
+  "nav": {
+    "label": "Pagina's"
   }
 }

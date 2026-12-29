@@ -3,7 +3,12 @@ import { expect } from "storybook/test";
 import { parse } from "yaml";
 import { migrateCard, migrateText } from "../../../scripts/migrate-4.mjs";
 import SETUP from "../../../scripts/fixtures/setup-3.yaml?raw";
+import README from "../../../README.md?raw";
+import FINANCE from "../../../docs/finance.md?raw";
+import NAVIGATION from "../../../docs/navigation.md?raw";
+import REMOTE from "../../../docs/remote.md?raw";
 import GUIDE from "../../../docs/setup.md?raw";
+import USAGE from "../Usage.mdx?raw";
 import { homeHass, viewOf } from "../../src/home-pages.js";
 import { inEnglish } from "../../src/story.js";
 
@@ -129,3 +134,12 @@ export const Guide = {
     await expect(guide()).toEqual(PAGES.map(viewOf));
   }),
 };
+
+/** The examples in the other texts. */
+export const Docs = accepts(() =>
+  [README, FINANCE, NAVIGATION, REMOTE, USAGE].flatMap((text) =>
+    [...text.matchAll(/```yaml\n([\s\S]*?)```/g)].flatMap(([, yaml]) =>
+      cardsIn(parse(yaml.replaceAll("[...]", "[{ path: /home }]"))),
+    ),
+  ),
+);

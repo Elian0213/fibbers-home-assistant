@@ -18,8 +18,8 @@ import hero from "./hero.png";
 # Fibbers
 
 A phone-first, bottom-nav dashboard for Home Assistant: a **viewport-pinned bottom bar**, a
-back-stack, drag-away **modal sheets**, self-computing **room tiles**, an **alert card** built
-from real checks.
+way back that remembers where you came from, **windows** with the detail behind every card, and rooms
+that count their own lamps.
 
 Built with Lit. This Storybook renders the real shipped bundle (`dist/fibbers.js`) against a
 stubbed Home Assistant, so every card in the sidebar is live. Open a card's **Docs** tab, or hit
@@ -59,15 +59,14 @@ palette and the global CSS injector.
 
 ## What's inside
 
-48 cards, grouped in the sidebar by role:
+24 cards, grouped in the sidebar:
 
-- **Shell & Navigation** — nav, back, section, sheet, greeting
-- **Rooms, Lights & Scenes** — room, light-group, light-row, light-detail, scene, chips, master
-- **Status & Data** — alert, stat, graph, entities, presence, backup, weather, sysmon
-- **Devices & Media** — media, remote, climate
-- **Inputs & Controls** — number, select, toggle, datetime, scheduler, alarm
-- **Finance** — with [Fibbers Bridge](https://github.com/Elian0213/fibbers-bridge): goal,
-  accounts, period, insights, money-flow and the other cards of the finance pages
+- **Home**: title, buttons, list, light, value, sensor, player, remote
+- **Shell & Navigation**: nav
+- **Finance**, with [Fibbers Bridge](https://github.com/Elian0213/fibbers-bridge): today, week, goal,
+  savings-circle, period, accounts and the other cards of the finance pages
+
+**Windows** has what opens behind them, and **Pages** the whole pages.
 
 Each card has its own sidebar section with live examples and copy-paste YAML.
 

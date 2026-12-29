@@ -22,18 +22,20 @@ custom cards and the optional per-dashboard theming.
 
 | Folder                   | What goes there                                                                                                                                                                                                                                          |
 | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `core/`                  | Singletons that touch Home Assistant's page: the bottom bar (`body-layer.ts` and `nav-*.ts`), the sheets with an address, the theme and global CSS, the styles written into Home Assistant's header, more-info, the toast, the form editor, registration |
+| `core/`                  | Singletons that touch Home Assistant's page: the bottom bar (`body-layer.ts` and `nav-*.ts`), the theme and global CSS, the styles written into Home Assistant's header, more-info, the toast, the form editor, registration |
 | `foundation/`            | How controls look: button, row, slider, stepper, switch, the status row, bars and charts, the window, the type scale                                                                                                 |
 | `shared/`                | Helpers without a look: `i18n`, `time`, `history`, `color`, `actions`, `gestures`, `util`, `icon`, `assets`, `tw`, and what a card needs to follow the states (`hass-gate`, `child-cards`)                                   |
-| `cards/<group>/`         | One file per card, with the windows and helpers only that group uses beside it. The groups: `climate`, `finance`, `inputs`, `layout`, `lights`, `media`, `sensors`. `media/remote/` is the one card with a folder of its own                             |
+| `cards/<group>/`         | One file per card, with the windows and helpers only that group uses beside it. The groups: `finance`, `home`, `layout`, `lights`, `media`, `sensors`. `media/remote/` is the one card with a folder of its own                             |
 | `cards/finance/lib/`     | What the finance cards share: the money logic (formats, pay periods, flows, savings), each with its test, and the base classes and parts the cards are built from                                                                                        |
 | `cards/finance/windows/` | The windows of the finance cards                                                                                                                                                                                                                         |
 | `generated/`             | `tailwind.gen.js`, `tokens.gen.js` and `icons.core.gen.js`, written by `gen-tw` and `gen-icons`. Never edited by hand                                                                                                                                                     |
 | `translations/`          | `en.json` and `nl.json`                                                                                                                                                                                                                                  |
 | `types/`                 | The types of Home Assistant that the cards use                                                                                                                                                                                                           |
 
-A **window** is what opens over the page: `foundation/window.ts`. `fibbers-sheet` is the public
-card that opens one from the address (`#hall`), and keeps its name.
+A **window** is what opens over the page: `foundation/window.ts`.
+
+`scripts/migrate-4.mjs` moves a dashboard of version 3 to these cards. The story **Pages › Moved** gives
+what it writes, and the YAML in the docs, to the cards themselves.
 
 ## Build and test
 

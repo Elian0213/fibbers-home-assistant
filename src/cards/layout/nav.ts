@@ -5,7 +5,13 @@ import { html, type TemplateResult } from "lit";
 import { state } from "lit/decorators.js";
 
 import { registerCard } from "@core/register";
-import { attach, detach, renderBar, type NavConfig } from "@core/body-layer";
+import {
+  attach,
+  detach,
+  nameBar,
+  renderBar,
+  type NavConfig,
+} from "@core/body-layer";
 import { formEditor } from "@core/editor";
 import { updateWindow } from "@/foundation/window";
 import { nav } from "@core/nav-stack";
@@ -150,6 +156,7 @@ export class FibbersNav extends InvisibleCard implements LovelaceCard {
   /** Feed hass to the nav stack; only re-render the bar when a tab carries a live badge. */
   set hass(hass: HomeAssistant) {
     if (this.preview) return; // card picker: never touch the nav singleton
+    if (nav.hassRef?.language !== hass.language) nameBar(hass);
     nav.hassRef = hass;
     updateWindow(hass);
     // HA replaces a state object whenever it changes, so identity is enough to

@@ -1011,5 +1011,8 @@
     "keys": "Color of {name}: {color}. The arrow keys change it.",
     "brightness": "Brightness of {name}",
     "on_at": "On, {pct}%"
+  },
+  "nav": {
+    "label": "Pages"
   }
 }

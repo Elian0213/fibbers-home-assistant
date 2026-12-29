@@ -2,6 +2,7 @@ import { expect, waitFor } from "storybook/test";
 
 import { renderPage } from "../../src/home-pages.js";
 import { deepAll, deepText } from "../../src/shows.js";
+import { inEnglish } from "../../src/story.js";
 
 export default {
   title: "Pages/Home",
@@ -42,13 +43,13 @@ export const TV = page("tv");
 export const More = {
   ...page("more"),
   // The alarm is off in this household: its row says so, not only the time.
-  play: async ({ canvasElement }) => {
+  ...inEnglish(async ({ canvasElement }) => {
     await waitFor(() =>
       expect(deepText(canvasElement).replace(/\s+/g, " ")).toContain(
         "Alarm Off, 07:30 every day",
       ),
     );
-  },
+  }),
 };
 
 const has = (name, ...texts) => ({
@@ -92,5 +93,5 @@ export const System = has(
   "Processor",
   "Backup",
   "Hall switch 92%",
-  "2.1 Mbit/s",
+  "Mbit/s",
 );

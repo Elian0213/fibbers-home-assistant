@@ -58,6 +58,56 @@ const part = (title) => card("title", { title, variant: "part" });
 
 const compact = (o) => (o.take("compact") ? "small" : undefined);
 
+// What a device of the remote could have.
+const DEVICE = [
+  "entity",
+  "media_player",
+  "volume_entity",
+  "name",
+  "icon",
+  "device",
+  "commands",
+  "dpad",
+  "touchpad",
+  "sources",
+  "favourites",
+  "controls",
+  "power_on",
+  "power_off",
+  "typing",
+];
+const PADS = { swipe: "touchpad", both: "touchpad", grid: "buttons" };
+
+/** A device of the remote, without what it has no longer. */
+function remoteDevice(old, say) {
+  const device = { ...old };
+  const name = old.name ?? old.entity;
+  const drop = (key) => {
+    if (key in old) say(`${name}: ${key}: ${gone(old[key])}`);
+    delete device[key];
+  };
+  if (PADS[old.dpad]) {
+    device.dpad = PADS[old.dpad];
+    say(`${name}: dpad: ${old.dpad} is ${device.dpad} now`);
+  }
+  if (old.touchpad?.size !== undefined) {
+    const { size, ...rest } = old.touchpad;
+    say(`${name}: touchpad.size: ${gone(size)}`);
+    if (Object.keys(rest).length) device.touchpad = rest;
+    else delete device.touchpad;
+  }
+  if (Array.isArray(old.sources))
+    device.sources = old.sources.map((app) => {
+      if (!app?.picture) return app;
+      const { picture, ...rest } = app;
+      say(`${name}: ${gone(`the picture of ${app.name ?? app.source}`)}`);
+      return rest;
+    });
+  drop("icon");
+  drop("controls");
+  return device;
+}
+
 /** Per old card what comes in its place: one card, or a list. */
 const MOVES = {
   section: (o) => {
@@ -313,6 +363,35 @@ const MOVES = {
   media: (o) =>
     card("player", o.same("entity", "name", "compact", "group", "favourites")),
 
+  remote: (o) => {
+    const many = o.left.devices?.length > 0;
+    const all = many ? o.take("devices") : [o.same(...DEVICE)];
+    const players = all.filter((d) => !d.entity && d.media_player);
+    const kept = all
+      .filter((d) => !players.includes(d))
+      .map((d) => remoteDevice(d, o.say));
+    const after = players.map(({ media_player: entity, name, ...rest }) => {
+      const known = name ?? entity;
+      const where = kept.length ? "a player under it" : "a player";
+      o.say(`${known} has no remote: it's ${where} now`);
+      Object.entries(rest).forEach(([key, value]) =>
+        o.say(`${known}: ${key}: ${gone(value)}`),
+      );
+      return card("player", { entity, name });
+    });
+    if (!kept.length) return after;
+    const more = o.same(
+      "shortcuts",
+      "remember",
+      "auto_select",
+      "keyboard",
+      "haptics",
+      "debug",
+    );
+    const devices = many ? { devices: kept } : kept[0];
+    return [card("remote", { ...devices, ...more }), ...after];
+  },
+
   collapse: (o, at) => {
     o.say("doesn't fold any more: its cards stand under a title");
     const cards = (o.take("cards") ?? []).flatMap(at.nested);
@@ -337,33 +416,10 @@ const STAYS = {
   accounts: (o) => {
     if (o.left.variant === "compact") o.take("variant");
   },
-  remote: (o) => {
-    const devices = o.take("devices");
-    if (!devices) return {};
-    const kept = devices.map(({ controls, swipe, ...device }) => {
-      const name = device.name ?? device.entity ?? "a device";
-      if (controls) o.say(`${name}: controls: ${gone(controls)}`);
-      if (swipe !== undefined) o.say(`${name}: swipe: ${gone(swipe)}`);
-      return device;
-    });
-    const players = kept.filter((d) => !d.entity && d.media_player);
-    players.forEach((d) =>
-      o.say(
-        `${d.name ?? d.media_player} has no remote: it's a player under it now`,
-      ),
-    );
-    return {
-      devices: kept.filter((d) => !players.includes(d)),
-      after: players.map(({ media_player: entity, name }) =>
-        card("player", { entity, name }),
-      ),
-    };
-  },
 };
 const GONE = {
   goal: (o) => o.left.variant && o.left.variant !== "home" && ["variant"],
   accounts: (o) => o.left.variant && ["variant"],
-  remote: () => ["swipe", "controls"],
 };
 
 /**
@@ -389,11 +445,9 @@ export function migrateCard(old, at = {}) {
   let { left } = o;
   if (move) cards = [move(o, { ...at, nested })].flat();
   else {
-    const { after = [], ...changed } = STAYS[name](o) ?? {};
+    STAYS[name](o);
     left = o.same(...(GONE[name](o) || []));
-    const stays = { type, ...changed, ...o.left };
-    // Every device of a remote can be a player by now.
-    cards = [...(changed.devices?.length === 0 ? [] : [stays]), ...after];
+    cards = [{ type, ...o.left }];
   }
   Object.entries(left).forEach(([key, value]) =>
     o.say(`${key}: ${gone(value)}`),
@@ -427,7 +481,9 @@ const TAGS = [
   stringify: ({ value }) => value.value,
 }));
 
-const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+// The order of the options doesn't matter.
+const sorted = (o) => JSON.stringify(Object.entries(o).sort());
+const same = (a, b) => sorted(a) === sorted(b);
 
 /** "Home, section 2, card 3": where a node is, for a person. */
 function whereIs(path) {

@@ -379,6 +379,79 @@ describe("player and remote", () => {
     expect(notes.join("\n")).toContain("swipe: false");
   });
 
+  test("remote: the shape of the arrows has other names, for one device and for more", () => {
+    const names = { swipe: "touchpad", both: "touchpad", grid: "buttons" };
+    Object.entries(names).forEach(([old, now]) => {
+      const one = { entity: "remote.a", dpad: old };
+      const single = move("remote", one);
+      expect(single.cards).toEqual([card("remote", { ...one, dpad: now })]);
+      expect(single.notes).toEqual([`remote.a: dpad: ${old} is ${now} now`]);
+      expect(move("remote", { devices: [one] }).cards).toEqual([
+        card("remote", { devices: [{ ...one, dpad: now }] }),
+      ]);
+    });
+    ["touchpad", "buttons"].forEach((dpad) =>
+      becomes("remote", { entity: "remote.a", dpad }, "remote", {
+        entity: "remote.a",
+        dpad,
+      }),
+    );
+  });
+
+  test("remote: what a device has no longer is said", () => {
+    const { cards, notes } = move("remote", {
+      entity: "remote.a",
+      name: "Box",
+      icon: "mdi:tv",
+      touchpad: { size: "large", momentum: false },
+      sources: ["One", { name: "Two", picture: "/local/two.png" }],
+      controls: [{ entity: "switch.a" }],
+      swipe: false,
+      keyboard: false,
+    });
+    expect(cards).toEqual([
+      card("remote", {
+        entity: "remote.a",
+        name: "Box",
+        touchpad: { momentum: false },
+        sources: ["One", { name: "Two" }],
+        keyboard: false,
+      }),
+    ]);
+    expect(notes).toEqual([
+      "Box: touchpad.size: large isn't used any more",
+      "Box: the picture of Two isn't used any more",
+      "Box: icon: mdi:tv isn't used any more",
+      'Box: controls: [{"entity":"switch.a"}] isn\'t used any more',
+      "swipe: false isn't used any more",
+    ]);
+    expect(
+      move("remote", { entity: "remote.a", touchpad: { size: 300 } }).cards,
+    ).toEqual([card("remote", { entity: "remote.a" })]);
+  });
+
+  test("remote: only a speaker is a player", () => {
+    const { cards, notes } = move("remote", {
+      media_player: "media_player.a",
+      name: "Speaker",
+      volume_entity: "media_player.b",
+      remember: false,
+      grid_options: { columns: 6 },
+    });
+    expect(cards).toEqual([
+      card("player", {
+        entity: "media_player.a",
+        name: "Speaker",
+        grid_options: { columns: 6 },
+      }),
+    ]);
+    expect(notes).toEqual([
+      "Speaker has no remote: it's a player now",
+      "Speaker: volume_entity: media_player.b isn't used any more",
+      "remember: false isn't used any more",
+    ]);
+  });
+
   test("remote: a speaker in it is a player under it", () => {
     const speaker = { name: "Speaker", media_player: "media_player.s" };
     const { cards, notes } = move("remote", {
