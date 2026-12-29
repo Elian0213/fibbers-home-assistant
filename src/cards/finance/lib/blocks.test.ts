@@ -49,6 +49,29 @@ describe("the blocks of the goal", () => {
     });
   });
 
+  test("almost there: the transfers that are left still show", () => {
+    const two = slices(11900, 12000, [move(11950), move(12000)]);
+    expect(count(goalBlocks(11900, 12000, two))).toEqual({
+      ink: 38,
+      mintsoft: 1,
+      mint: 1,
+    });
+    const last = slices(11990, 12000, [move(12000)]);
+    expect(count(goalBlocks(11990, 12000, last))).toEqual({ ink: 39, mint: 1 });
+  });
+
+  test("without a plan it is only full once it's reached", () => {
+    expect(count(goalBlocks(11999, 12000, []))).toEqual({ ink: 39, track: 1 });
+  });
+
+  test("the first savings show", () => {
+    const parts = slices(100, 12000, [move(200), move(12000)]);
+    expect(goalBlocks(100, 12000, parts).slice(0, 2)).toEqual([
+      "ink",
+      "mintsoft",
+    ]);
+  });
+
   test("a goal that is reached is all mint, one below zero is empty", () => {
     expect(count(goalBlocks(12500, 12000, []))).toEqual({ mint: 40 });
     expect(count(goalBlocks(-10, 12000, []))).toEqual({ track: 40 });

@@ -101,7 +101,7 @@ export const Mixed = story(WEEK, {
   play: shows("−€15", "€0", "€32", "€96"),
 });
 
-/** Without a usual day: no dashed line and no legend, green or red. */
+/** Without a usual day: no dashed line and no legend, mint or orange. */
 export const NoUsualDay = story(WEEK, {
   hass: patched({ usual_per_day: null }),
   play: async (ctx) => {

@@ -64,8 +64,13 @@ interface Balance {
 export class FibbersAccounts extends FinanceCard<AccountsConfig> {
   protected readonly grid = { rows: 2 };
 
-  /** Each tile has a surface of its own. */
-  protected readonly plain = true;
+  /** Each tile has a surface of its own; a state needs that of the card. */
+  protected plain(): boolean {
+    const states = this._accounts().map((a) => this.hass?.states[a.entity]);
+    return (
+      states.every(Boolean) && states.some((st) => st?.state !== "unknown")
+    );
+  }
 
   /** Whether every tile fits beside the others in one row. */
   @state() private _oneRow = true;

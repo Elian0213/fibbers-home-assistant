@@ -527,8 +527,8 @@ export const paymentList = (
   </div>`;
 
 /**
- * The colour of a comparison with usual. More spending than usual is red
- * and less is green; for savings (`saving`) it is the other way round.
+ * The colour of a comparison with usual. More spending than usual is orange
+ * and less is mint; for savings (`saving`) it is the other way round.
  */
 export function usualTone(flag: UsualFlag, saving = false): Tone {
   if (flag === "above") return saving ? "good" : "over";

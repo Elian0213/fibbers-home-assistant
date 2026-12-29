@@ -1,6 +1,13 @@
 import { expect, waitFor } from "storybook/test";
 
-import { DAYS, dayBudget, householdHass } from "../../src/household.js";
+import {
+  answering,
+  DAYS,
+  dayBudget,
+  householdHass,
+  refused,
+  sync,
+} from "../../src/household.js";
 import { KIOSK, pastHass } from "../../src/past-household.js";
 import {
   closeDialog,
@@ -348,6 +355,36 @@ export const OpensQuestions = {
       const { top } = heading.getBoundingClientRect();
       expect(top).toBeGreaterThanOrEqual(0);
       expect(top).toBeLessThan(window.innerHeight);
+    });
+  }),
+};
+
+/** Someone who isn't an admin gets there too, and reads why there is nothing to answer. */
+export const OpensQuestionsNotAdmin = {
+  render: () => {
+    const page = document.createElement("div");
+    const space = document.createElement("div");
+    space.style.height = "1500px";
+    const hass = householdHass(
+      { "sensor.examplebank_sam_last_sync": sync("Sam", 2, 21) },
+      { send: answering({ questions: refused }) },
+    );
+    page.append(
+      renderCard(INSIGHTS, hass),
+      space,
+      renderCard({ type: "custom:fibbers-questions" }, hass),
+    );
+    return page;
+  },
+  ...inEnglish(async ({ canvasElement }) => {
+    const { pathname, search } = window.location;
+    await press(canvasElement, "Questions to answer");
+    window.history.replaceState(null, "", pathname + search);
+    const card = canvasElement.querySelector("fibbers-questions");
+    await waitFor(() => {
+      const [heading] = deepAll(card, "h2");
+      expect(card.shadowRoot.activeElement).toBe(heading);
+      expect(deepText(card)).toContain("Only a Home Assistant admin");
     });
   }),
 };

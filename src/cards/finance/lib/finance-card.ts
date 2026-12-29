@@ -78,7 +78,9 @@ export abstract class FinanceCard<
     "grid grid-cols-1 content-start gap-3.5";
 
   /** Without a surface around the content. */
-  protected readonly plain: boolean = false;
+  protected plain(): boolean {
+    return false;
+  }
 
   /**
    * Whether the card waits while it isn't shown: it draws and asks nothing.
@@ -249,7 +251,7 @@ export abstract class FinanceCard<
 
   render(): TemplateResult {
     if (!this.config) return html``;
-    if (this.plain) return html`<div class="h-full">${this.content()}</div>`;
+    if (this.plain()) return html`<div class="h-full">${this.content()}</div>`;
     return html`<div
       class="${cx(
         "h-full rounded-box border border-card bg-card p-4 text-ink @[400px]:p-6",

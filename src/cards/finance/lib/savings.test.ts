@@ -86,7 +86,6 @@ describe("the outlook", () => {
   test("reads the pace, the usual day, the plan and the habits", () => {
     expect(outlookOf({})).toEqual({
       status: "almost",
-      maxPerDay: 66,
       keepTo: OUTLOOK.keep_to,
       pace: OUTLOOK.pace as never,
       usual: OUTLOOK.usual,

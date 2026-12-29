@@ -81,7 +81,7 @@ function monthBar(
 export interface PeriodBar {
   label: string;
   value: number;
-  /** Above usual: red, with an arrow. */
+  /** Above usual: orange, with an arrow. */
   over: boolean;
   shown: boolean;
 }

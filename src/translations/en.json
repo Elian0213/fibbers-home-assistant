@@ -416,13 +416,11 @@
       "on_track": "On track",
       "behind": "Behind",
       "of": "of {goal}",
-      "meter": "Saved towards the goal",
       "almost": "Almost",
       "pace": {
         "payday": "At your pace since payday",
         "last_period": "At your pace last period"
       },
-      "max": "Goal: at most {amount} a day",
       "on": "On {date}",
       "usual": "With your usual day",
       "plan": "Keeping to the plan",

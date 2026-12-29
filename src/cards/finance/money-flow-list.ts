@@ -184,7 +184,9 @@ export class FibbersMoneyFlowList extends FinanceCard<MoneyFlowListConfig> {
         </div>`;
     const flow = this._flow;
     return html`<div class="flex items-baseline justify-between gap-3">
-      <h2 class="m-0 min-w-0 text-heading font-bold leading-tight text-ink">
+      <h2
+        class="m-0 min-w-0 text-heading font-bold leading-tight text-ink @[720px]:text-[20px]"
+      >
         ${t(hl, `money.flow_list.title_${flow}`)}
         <span class="whitespace-nowrap text-small font-normal text-muted"
           >${t(hl, "money.flow_list.since", from)}</span

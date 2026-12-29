@@ -70,7 +70,7 @@ export const Out = story(
   },
 );
 
-/** What was moved: no sign, and blue for savings. */
+/** What was moved: no sign, and white. */
 export const Moved = story(
   { ...LIST, flow: "moved" },
   {
@@ -163,7 +163,7 @@ export const ShowMore = story(LIST, {
   },
 });
 
-/** A refund is green in the Out list. */
+/** A refund is mint in the Out list. */
 export const Refund = story(LIST, {
   hass: flowHass((all) => all.filter((r) => r.flow !== "out" || r.amount > 0)),
   play: shows("Gadget Hub +€24.95", "Gridline Energy +€24.00"),

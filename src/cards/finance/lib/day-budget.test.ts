@@ -172,7 +172,7 @@ describe("readDayBudget", () => {
 });
 
 describe("days and bills", () => {
-  test("a budget is judged against a usual day", () => {
+  test("a budget is over once nothing is left", () => {
     expect(budgetTone(53)).toBe("good");
     expect(budgetTone(0)).toBe("over");
     expect(budgetTone(60, 0)).toBe("good");

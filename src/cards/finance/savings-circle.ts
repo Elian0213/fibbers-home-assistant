@@ -15,7 +15,7 @@ import { GOAL_BLOCKS, goalBlocks } from "./lib/blocks";
 import { readDayBudget } from "./lib/day-budget";
 import { openFinanceDialog } from "./lib/dialog-body";
 import { FinanceCard, type FinanceCardConfig } from "./lib/finance-card";
-import { date, euros, signedEuros } from "./lib/format";
+import { date, euros, exactEuros, signedEuros } from "./lib/format";
 import {
   milestone,
   slices,
@@ -132,6 +132,7 @@ export class FibbersSavingsCircle extends FinanceCard {
   private _circle(balance: number, goal: Goal, parts: Slice[]): TemplateResult {
     const hl = this.hass;
     const drawn = parts.filter((p) => p.to > p.from);
+    const block = goal.amount / GOAL_BLOCKS;
     const fills = goalBlocks(balance, goal.amount, parts);
     const labels = drawn.map((p) => ({
       text: date(hl, p.move.date),
@@ -167,7 +168,9 @@ export class FibbersSavingsCircle extends FinanceCard {
         class="absolute inset-x-0 top-full m-0 text-center text-caption text-muted"
       >
         ${t(hl, "money.circle.block", {
-          amount: euros(hl, goal.amount / GOAL_BLOCKS),
+          amount: Number.isInteger(block)
+            ? euros(hl, block)
+            : exactEuros(hl, block),
         })}
       </p>
     </div>`;

@@ -416,13 +416,11 @@
       "on_track": "Op schema",
       "behind": "Achter",
       "of": "van {goal}",
-      "meter": "Gespaard voor het doel",
       "almost": "Bijna",
       "pace": {
         "payday": "In jullie tempo sinds salaris",
         "last_period": "In jullie tempo van de vorige periode"
       },
-      "max": "Doel: hoogstens {amount} per dag",
       "on": "Op {date}",
       "usual": "Met jullie normale dag",
       "plan": "Volgens het plan",

@@ -409,7 +409,7 @@ export class FibbersWeek extends FinanceCard {
     return {
       day: d,
       today,
-      // Today shows what is left, coloured by what it started with.
+      // Today is over when more was spent than it had.
       tone: today
         ? budgetTone(m.today.budget, m.today.left)
         : budgetTone(d.budget),

@@ -22,7 +22,7 @@ import { actionButton, cardTitle } from "./lib/parts";
 import { BridgeQuery, bridgeWrite } from "./lib/store";
 
 interface QuestionsConfig extends FinanceCardConfig {
-  /** How many questions at most, 1–5 (default 3). */
+  /** How many questions at most, 1–5 (default 1). */
   count?: number;
   /**
    * False leaves out which category a shop has when the money list asks it: a
@@ -111,14 +111,25 @@ export class FibbersQuestions extends FinanceCard<QuestionsConfig> {
   }
 
   protected content(): TemplateResult {
-    return this.withQuery(this._questions, ({ questions }) =>
+    const { value, available } = this._questions;
+    const shown = this.withQuery(this._questions, ({ questions }) =>
       this._open(questions),
     );
+    return value && available ? shown : this._titled(shown);
+  }
+
+  /** The insights card leads here and moves the focus to the heading, so there always is one. */
+  private _titled(text: TemplateResult): TemplateResult {
+    return html`${cardTitle(t(this.hass, "money.questions.title"), nothing, {
+      focusable: true,
+    })}
+    ${text}`;
   }
 
   private _open(questions: Question[]): TemplateResult {
     const { value, error } = this._payments;
-    if (this._besideList && !value && !error) return this.loading();
+    if (this._besideList && !value && !error)
+      return this._titled(this.loading());
     // When the payments can't be read every question is here, so none is lost.
     const open = this._besideList
       ? askedHere(questions, value?.transactions ?? [])
@@ -129,16 +140,14 @@ export class FibbersQuestions extends FinanceCard<QuestionsConfig> {
   private _list(questions: (TemplateResult | null)[]): TemplateResult {
     const shown = questions.filter((q) => q != null).slice(0, this._count);
     if (!shown.length)
-      // The insights card leads here and moves the focus to the heading.
-      return html`${cardTitle(t(this.hass, "money.questions.title"), nothing, {
-        focusable: true,
-      })}
-      ${this.empty(
-        t(
-          this.hass,
-          `money.questions.${this._besideList ? "none_now" : "none"}`,
+      return this._titled(
+        this.empty(
+          t(
+            this.hass,
+            `money.questions.${this._besideList ? "none_now" : "none"}`,
+          ),
         ),
-      )}`;
+      );
     return html`<ul class="m-0 grid list-none grid-cols-1 gap-4 p-0">
         ${shown}
       </ul>
@@ -218,7 +227,7 @@ export class FibbersQuestions extends FinanceCard<QuestionsConfig> {
       class="grid grid-cols-1 gap-1 border-t border-line pt-4 first:border-t-0 first:pt-0"
     >
       <h2
-        class="m-0 text-heading font-bold leading-tight text-ink"
+        class="m-0 text-heading font-bold leading-tight text-ink @[720px]:text-[20px]"
         tabindex="-1"
       >
         ${text}

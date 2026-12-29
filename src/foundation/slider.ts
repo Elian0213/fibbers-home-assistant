@@ -54,6 +54,7 @@ export class SlideBar implements ReactiveController {
 
   private _hold: SliderHold;
 
+  /** The last value that was asked for, also when it still has to go out. */
   private _asked?: number;
 
   private _live = new Sender((value) => this._commit(value));
@@ -88,6 +89,7 @@ export class SlideBar implements ReactiveController {
     });
     if (next == null) return;
     e.preventDefault();
+    this._asked = next;
     this._hold.hold(next);
     this._live.send(next);
     this._host.requestUpdate();

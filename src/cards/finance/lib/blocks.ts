@@ -25,11 +25,17 @@ export function goalBlocks(
     const part = parts.find((p) => middle > p.from && middle <= p.to);
     return part ? FILL[part.kind] : "track";
   });
-  // The next transfer is what it's about, however small.
-  const next = parts.find((p) => p.kind === "next" && p.to > p.from);
-  const free = fills.findIndex((f) => f !== "ink");
-  if (next && free >= 0 && !fills.includes("mintsoft"))
-    fills[free] = "mintsoft";
+  // However little: what is saved, that it isn't full yet, and the next transfer.
+  const last = GOAL_BLOCKS - 1;
+  if (balance > 0) fills[0] = "ink";
+  if (fills[last] === "ink")
+    fills[last] = parts.some((p) => p.kind === "reaches") ? "mint" : "track";
+  const next = parts.some((p) => p.kind === "next" && p.to > p.from);
+  if (next && !fills.includes("mintsoft")) {
+    const free = fills.findIndex((f) => f !== "ink");
+    fills[free === last && fills[last] === "mint" ? last - 1 : free] =
+      "mintsoft";
+  }
   return fills;
 }
 
