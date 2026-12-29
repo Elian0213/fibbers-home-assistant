@@ -265,7 +265,14 @@ export class FibbersSavingsCircle extends FinanceCard {
       ></span>
       <span class="whitespace-nowrap text-muted">${date(hl, move.date)}</span>
       <span class="whitespace-nowrap font-bold text-ink"
-        >${signedEuros(hl, move.amount)}</span
+        >${signedEuros(hl, move.amount)}${
+          move.chosen
+            ? html`<span
+                class="block text-caption font-normal ${move.short > 0 ? "text-orange" : "text-muted"}"
+                >${t(hl, "money.circle.own")}</span
+              >`
+            : nothing
+        }</span
       >
       <span
         class="${cx(

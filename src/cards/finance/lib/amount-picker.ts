@@ -10,14 +10,18 @@ import { moneyField } from "./money-field";
 import { amountText, parseMoney } from "./money-text";
 
 interface PickerOptions {
-  /** The amount without a choice, and the most that can be missed. */
+  /** The amount without a choice, and the most there is. */
   calculated: number;
-  most: number;
+  /** Null while no income is known. */
+  most: number | null;
   /** What a day keeps. */
   left: string;
   /** More than there is. */
   over: boolean;
 }
+
+// How far the slider goes when nothing says how much there is.
+const NO_PLAN = 1000;
 
 export class AmountPicker {
   private _chosen?: number;
@@ -63,8 +67,8 @@ export class AmountPicker {
     const { hass } = this._host;
     const amount = this.amount ?? 0;
     // Rounded down: a cent more would be too much.
-    const top = Math.max(0, Math.floor(most));
-    this._most = Math.max(1, top);
+    const top = most == null ? null : Math.max(0, Math.floor(most));
+    this._most = top || Math.ceil(calculated) * 2 || NO_PLAN;
     const label = t(hass, "money.save.type");
     const pick = (key: string, value: number): Option => ({
       label: t(hass, `money.save.${key}`, { amount: amountText(hass, value) }),
@@ -89,11 +93,18 @@ export class AmountPicker {
           this._host.requestUpdate();
         },
       })}
-      ${slider({ bar: this._bar, label, text: left, tall: true, short: true })}
-      ${choice([pick("plan", calculated), pick("most", top)], {
-        grid: "grid-cols-2",
-        label,
+      ${slider({
+        bar: this._bar,
+        label: t(hass, "money.save.slide"),
+        text: left,
+        says: amountText(hass, this._bar.value),
+        tall: true,
+        short: true,
       })}
+      ${choice(
+        [pick("plan", calculated), ...(top == null ? [] : [pick("most", top)])],
+        { grid: "grid-cols-2", label: t(hass, "money.save.ready") },
+      )}
     </section>`;
   }
 }

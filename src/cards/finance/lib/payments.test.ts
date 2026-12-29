@@ -6,6 +6,8 @@ import type { HomeAssistant } from "@/types/home-assistant";
 
 import type { TxItem } from "../bank-api";
 import {
+  incompleteUntil,
+  spentIn,
   accountCall,
   byDay,
   byFilter,
@@ -290,5 +292,36 @@ describe("PaymentSearch", () => {
     field.look("fuel", 0);
     await wait();
     expect(ids()).toEqual(["b"]);
+  });
+});
+
+describe("what a day cost", () => {
+  const moved = { ...tx({ amount: 25 }), flow: "moved" } as TxItem;
+
+  test("money out, less what came back; not what was moved or came in", () => {
+    expect(
+      spentIn([
+        tx({ amount: -40 }),
+        tx({ amount: 10 }),
+        moved,
+        tx({ kind: "income", amount: 1960 }),
+      ]),
+    ).toBe(-30);
+  });
+
+  test("a day is only complete when no account goes on before it", () => {
+    const page = (has_more: boolean, ...dates: string[]) => ({
+      transactions: dates.map((date) => tx({ date })),
+      has_more,
+    });
+    expect(
+      incompleteUntil([
+        page(true, "2031-02-28", "2031-02-10"),
+        page(true, "2031-02-27", "2031-02-20"),
+        page(false, "2031-02-26", "2031-02-01"),
+      ]),
+    ).toBe("2031-02-20");
+    expect(incompleteUntil([page(false, "2031-02-26")])).toBe("");
+    expect(incompleteUntil([page(true)])).toBe("");
   });
 });

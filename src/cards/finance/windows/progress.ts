@@ -60,7 +60,12 @@ export class FibbersFinanceProgress extends DialogBody {
         known.length
           ? t(hl, "money.progress.over", { over, count: known.length })
           : "",
-        [...days].reverse().map((d) => this._day(d, perDay / most, most)),
+        // One grid, so every bar is as long as the others.
+        html`<div
+          class="grid grid-cols-[auto_minmax(0,1fr)_auto_18px] gap-x-2.5"
+        >
+          ${[...days].reverse().map((d) => this._day(d, perDay / most, most))}
+        </div>`,
       )}
       <p class="m-0 mt-3 flex items-center gap-2 text-small text-muted">
         <span
@@ -76,7 +81,7 @@ export class FibbersFinanceProgress extends DialogBody {
     const hl = this.hass;
     const name = day(hl, d.date);
     const cls =
-      "grid min-h-[49px] w-full grid-cols-[88px_minmax(0,1fr)_auto_18px] items-center gap-2.5 border-0 border-b border-solid border-line bg-transparent p-0 text-left text-[15px] text-ink last:border-b-0";
+      "col-span-4 grid min-h-[49px] w-full grid-cols-subgrid items-center border-0 border-b border-solid border-line bg-transparent p-0 text-left text-[15px] text-ink last:border-b-0";
     if (!d.known && d.spent <= 0)
       return html`<div class="${cls}">
         <span>${name}</span>

@@ -118,11 +118,17 @@ export class FibbersFinanceSavings extends DialogBody<SavingsDialogConfig> {
         value: p.saved,
         over: p.saved <= -0.5,
         shown: Math.round(p.saved) >= Math.round(neededPerPayday),
+        says:
+          neededPerPayday > 0 &&
+          Math.round(p.saved) >= Math.round(neededPerPayday)
+            ? t(hl, "money.savings_window.made")
+            : undefined,
       })),
       {
         line: neededPerPayday || null,
         says: "money.on_pace.line",
         fill: "ink",
+        label: t(hl, "money.on_pace.list"),
       },
     )}`;
   }

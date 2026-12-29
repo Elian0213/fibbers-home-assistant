@@ -248,6 +248,8 @@ export class FibbersFinanceSpend extends DialogBody {
   private _options({ before, after, period }: PreviewResult): TemplateResult {
     const hl = this.hass;
     const saved = after.from_savings;
+    // With amounts of their own the later paydays don't share evenly.
+    const own = before.share_per_payday !== before.per_payday;
     return html`<section class="grid grid-cols-1 gap-1.5">
       ${sectionTitle(t(hl, "money.spend.options"))}
       <ul
@@ -257,7 +259,7 @@ export class FibbersFinanceSpend extends DialogBody {
         ${
           saved
             ? html`<li>
-                ${t(hl, "money.spend.savings", {
+                ${t(hl, `money.spend.savings${own ? "_own" : ""}`, {
                   amount: exactEuros(hl, saved.amount),
                   later: exactEuros(hl, saved.per_payday),
                   before: exactEuros(hl, before.per_payday ?? 0),

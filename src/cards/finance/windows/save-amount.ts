@@ -33,7 +33,7 @@ export class FibbersFinanceSaveAmount extends AmountWindow<PreviewResult> {
   protected field({ after, most }: PreviewResult): TemplateResult {
     return this.picker.field({
       calculated: this._saving?.calculated ?? 0,
-      most: most ?? 0,
+      most,
       left: t(this.hass, "money.save.left", {
         amount: euros(this.hass, after.per_day),
       }),
@@ -52,13 +52,17 @@ export class FibbersFinanceSaveAmount extends AmountWindow<PreviewResult> {
     const now = (amount: number): string =>
       t(hl, "money.save.total_sub", { amount: exactEuros(hl, amount) });
     const later =
-      after.per_payday != null && paydays && goalDate
-        ? row(t(hl, "money.save.later"), exactEuros(hl, after.per_payday), {
-            sub: t(hl, "money.save.later_sub", {
-              count: paydays,
-              date: fullDate(hl, goalDate),
-            }),
-          })
+      after.share_per_payday != null && paydays && goalDate
+        ? row(
+            t(hl, "money.save.later"),
+            exactEuros(hl, after.share_per_payday),
+            {
+              sub: t(hl, "money.save.later_sub", {
+                count: paydays,
+                date: fullDate(hl, goalDate),
+              }),
+            },
+          )
         : nothing;
     const short = after.shortfall > 0;
     return html`${rowSection(

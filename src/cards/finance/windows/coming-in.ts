@@ -34,7 +34,7 @@ export class FibbersFinanceComingIn extends DialogBody {
       // While no payday is known there is nothing to divide them by.
       const before = payday ? m.incomes.filter((i) => i.date < payday) : [];
       const from = m.incomes.filter((i) => !before.includes(i));
-      return html`${lead(comingInSays(hl, sum(before), sum(from)))}
+      return html`${lead(comingInSays(hl, sum(before), sum(from), !!payday))}
       ${this._part(t(hl, "money.coming_in.before"), before, m)}
       ${this._part(
         payday
@@ -54,7 +54,7 @@ export class FibbersFinanceComingIn extends DialogBody {
     if (!incomes.length) return "";
     return rowSection(
       title,
-      signedEuros(this.hass, sum(incomes), true),
+      title ? signedEuros(this.hass, sum(incomes), true) : "",
       incomes.map((i) => this._row(i, m.today.date)),
     );
   }

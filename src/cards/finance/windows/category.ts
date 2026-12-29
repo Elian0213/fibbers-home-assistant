@@ -147,6 +147,8 @@ export class FibbersFinanceCategory extends DialogBody<CategoryDialogConfig> {
   }
 
   private _daysLeft(): number {
+    // A month ends on another day than the pay period.
+    if (this.config.period == null) return 0;
     const attrs = this.hass?.states[DAY_BUDGET]?.attributes;
     return (attrs && readDayBudget(attrs)?.flow?.days) || 0;
   }

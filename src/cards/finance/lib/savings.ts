@@ -80,6 +80,10 @@ export interface PlannedMove {
   /** Taken out again in the same period. */
   takenOut: number;
   done: boolean;
+  /** The payday has an amount of its own, not the share. */
+  chosen: boolean;
+  /** What that amount is above what the period has. */
+  short: number;
   /** The savings once it is moved. */
   after: number;
 }
@@ -112,6 +116,8 @@ function plannedMove(v: unknown): PlannedMove | null {
     amount: num(m.amount),
     takenOut: num(m.taken_out),
     done: m.done === true,
+    chosen: m.chosen === true,
+    short: num(m.short),
     after: num(m.after),
   };
 }

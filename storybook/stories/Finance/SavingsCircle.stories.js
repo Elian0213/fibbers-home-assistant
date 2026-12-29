@@ -302,6 +302,28 @@ export const NothingToChoose = story(CIRCLE, {
   },
 });
 
+/** A payday with an amount of its own says so, in orange when it's more than there is. */
+export const OwnAmounts = story(CIRCLE, {
+  hass: saved(7450, {
+    plan: ATTRS.plan.map((m, i) => ({
+      ...m,
+      chosen: i === 2 || i === 3,
+      short: i === 3 ? 120 : 0,
+    })),
+  }),
+  width: 320,
+  play: async (ctx) => {
+    await fits("own amount")(ctx);
+    const own = deepAll(ctx.canvasElement, "li span").filter(
+      (el) => deepText(el).trim() === "own amount",
+    );
+    expect(own.map((el) => el.className.includes("text-orange"))).toEqual([
+      false,
+      true,
+    ]);
+  },
+});
+
 /** A later payday opens its own amount. */
 export const OpensPayday = story(CIRCLE, {
   hass: householdHass(),

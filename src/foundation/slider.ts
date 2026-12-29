@@ -194,6 +194,8 @@ interface SliderOptions {
   label: string;
   /** The value in words, e.g. `20.5 °C`; without it a percentage. */
   text?: string;
+  /** What a screen reader says, when that is another thing than `text`. */
+  says?: string;
   /** 56 px instead of 48. */
   tall?: boolean;
   /** It's short: the number only fits in the filled part from about halfway. */
@@ -207,6 +209,7 @@ export function slider({
   bar,
   label,
   text,
+  says,
   tall = false,
   short = false,
   hold,
@@ -227,7 +230,7 @@ export function slider({
     aria-valuemin=${min}
     aria-valuemax=${max}
     aria-valuenow=${Math.round(value * 100) / 100}
-    aria-valuetext=${said}
+    aria-valuetext=${says ?? said}
     @pointerdown=${(e: PointerEvent) => {
       pointer.down(e);
       hold?.down(e);

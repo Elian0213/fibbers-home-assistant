@@ -158,7 +158,7 @@ export const DayWindow = story(
   {
     hass: householdHass(),
     play: shows(
-      "€42 to spend that day. Everything below is already taken off.",
+      "€42 to spend that day. Everything below is already counted in it.",
       "Money in Care allowance Robin +€87.00",
       "Money out Rent Joint, in 2 parts −€845.00",
       "To savings not spent Move to savings €350.00",

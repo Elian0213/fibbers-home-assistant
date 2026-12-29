@@ -47,7 +47,8 @@ import {
   accountCall,
   byDay,
   byFilter,
-  byKind,
+  incompleteUntil,
+  spentIn,
   canChange,
   changeCategory,
   newestFirst,
@@ -255,15 +256,17 @@ export class FibbersFinancePayments extends DialogBody<PaymentsDialogConfig> {
   ): TemplateResult {
     const hl = this.hass;
     const days = byDay(rows);
-    const spends = this._tab === "all" || this._tab === "out";
+    const cut = incompleteUntil(this._payments.values ?? []);
+    // Of what was found the sum isn't that of the day.
+    const spends =
+      !this._asked &&
+      !this._search.text.trim() &&
+      (this._tab === "all" || this._tab === "out");
     return html`<div class="grid grid-cols-1 gap-5">
         ${days.map(({ date, payments }, i) => {
-          const spent = byKind(payments, "expense").reduce(
-            (sum, tx) => sum + tx.amount,
-            0,
-          );
-          // The last day can go on after this page.
-          const whole = !more || i < days.length - 1;
+          const spent = spentIn(payments);
+          // The last day can go on after this page, or in an account that has more.
+          const whole = date > cut && (!more || i < days.length - 1);
           return rowSection(
             day(hl, date),
             spends && whole && spent < 0
@@ -293,10 +296,16 @@ export class FibbersFinancePayments extends DialogBody<PaymentsDialogConfig> {
     tx: TxItem,
     title: string,
     amount: string,
-    { sub, tone, look }: { sub: string; tone: string; look: Mark },
+    {
+      sub,
+      tone,
+      look,
+      moved = false,
+    }: { sub: string; tone: string; look: Mark; moved?: boolean },
   ): TemplateResult {
     const hl = this.hass;
-    const change = canChange(hl, tx);
+    // What was moved has no category, whatever its kind.
+    const change = canChange(hl, tx) && !moved;
     return row(title, amount, {
       lead: mark(look),
       sub,
@@ -341,10 +350,15 @@ export class FibbersFinancePayments extends DialogBody<PaymentsDialogConfig> {
         : flowWhere({ ...item, time: null });
     const count = item.count ?? 1;
     const times = count > 1 ? t(hl, "money.flow_list.times", { count }) : "";
+    const moved = item.flow === "moved";
+    const look: Mark = moved
+      ? { glyph: "moved", tone: "moved" }
+      : this._look(item);
     return this._line(item, flowTitle(hl, item), flowAmount(hl, item), {
       sub: [what, where, times].filter(Boolean).join(", "),
-      tone: item.flow === "moved" && !savings ? "text-muted" : flowTone(item),
-      look: savings ? { glyph: "saved", tone: "saved" } : this._look(item),
+      tone: moved && !savings ? "text-muted" : flowTone(item),
+      look: savings ? { glyph: "saved", tone: "saved" } : look,
+      moved,
     });
   }
 

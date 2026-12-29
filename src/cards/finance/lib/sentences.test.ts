@@ -71,7 +71,7 @@ describe("are we on plan", () => {
 });
 
 describe("the house", () => {
-  const goal = { amount: 12000, progressPct: 62.08 };
+  const goal = 12000;
 
   test("what is still to go", () => {
     expect(houseSays(EN, 7450, goal)).toEqual({
@@ -82,15 +82,24 @@ describe("the house", () => {
   });
 
   test("reached, and past it", () => {
-    const full = { amount: 12000, progressPct: 100 };
-    expect(houseSays(EN, 12000, full).text).toBe("saved. The goal is reached.");
-    expect(houseSays(EN, 12500, full).text).toBe("saved. The goal is reached.");
+    expect(houseSays(EN, 12000, goal).text).toBe("saved. The goal is reached.");
+    expect(houseSays(EN, 12500, goal).text).toBe("saved. The goal is reached.");
   });
 
   test("nearly there is never 100% done", () => {
-    expect(
-      houseSays(EN, 11999, { amount: 12000, progressPct: 99.99 }).text,
-    ).toBe("saved. €1 to go, that is 99% done.");
+    expect(houseSays(EN, 11995, goal).text).toBe(
+      "saved. €5 to go, that is 99% done.",
+    );
+    // Not even a euro is still not all of it.
+    expect(houseSays(EN, 11999.8, goal).text).toBe(
+      "saved. €0 to go, that is 99% done.",
+    );
+  });
+
+  test("below zero is nothing yet", () => {
+    expect(houseSays(EN, -50, goal).text).toBe(
+      "saved. €12,050 to go, that is 0% done.",
+    );
   });
 
   test("without amounts only the percentage", () => {
@@ -107,7 +116,7 @@ describe("a day to come", () => {
     expect(daySays(EN, 42.05, true)).toEqual({
       number: "€42",
       tone: "good",
-      text: "to spend that day. Everything below is already taken off.",
+      text: "to spend that day. Everything below is already counted in it.",
     });
     expect(daySays(EN, 42.05, false).text).toBe(
       "to spend that day. No income or fixed costs are expected.",
@@ -164,6 +173,8 @@ describe("what still comes in", () => {
     expect(comingInSays(EN, 0, 3757).text).toBe(
       "in total, all from payday on.",
     );
+    // No payday is known, so nothing is before or after it.
+    expect(comingInSays(EN, 0, 3757, false).text).toBe("in total.");
   });
 });
 
@@ -190,6 +201,15 @@ describe("money in", () => {
     ).toBe(
       "came in so far. That is €118 less than usual. €87 still comes on 7 Mar.",
     );
+    // Several incomes, or one that is late: there is no one day to name.
+    expect(
+      incomeSays(EN, {
+        total: 3793.5,
+        usual: null,
+        running: true,
+        still: { amount: 1637, date: null },
+      }).text,
+    ).toBe("came in so far. €1,637 still comes before payday.");
     expect(incomeSays(EN, { total: 0, usual: 3912, running: true }).text).toBe(
       "came in so far.",
     );
@@ -247,6 +267,12 @@ describe("a category", () => {
       tone: "savings",
       text: "spent so far. €845 still has to be paid, on 7 Mar.",
     });
+  });
+
+  test("a running month, of which the end is another day than payday", () => {
+    expect(
+      categorySays(EN, 136, { is: "over", amount: 9 }, { days: 0 }).text,
+    ).toBe("spent so far. That is €9 more than usual.");
   });
 
   test("one day to go", () => {

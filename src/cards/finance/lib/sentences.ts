@@ -47,12 +47,12 @@ export function progressSays(hl: unknown, plan: Plan, now: number): Says {
 export function houseSays(
   hl: unknown,
   balance: number,
-  goal: { amount: number; progressPct: number },
+  goal: number,
   amounts = true,
 ): Says {
-  const left = goal.amount - balance;
+  const left = goal - balance;
   // Rounded down: 100% is only for a goal that is reached.
-  const pct = left > 0 ? Math.floor(goal.progressPct) : 100;
+  const pct = left > 0 ? Math.max(0, Math.floor((100 * balance) / goal)) : 100;
   if (!amounts)
     return {
       number: `${pct}%`,
@@ -101,10 +101,16 @@ export function pastDaySays(
   };
 }
 
-/** Every income still to come, before payday and from then on. */
-export function comingInSays(hl: unknown, before: number, from: number): Says {
+/** Every income still to come, before payday and from then on; without a known `payday` only the sum. */
+export function comingInSays(
+  hl: unknown,
+  before: number,
+  from: number,
+  payday = true,
+): Says {
   let when = "some";
-  if (!from) when = "before";
+  if (!payday) when = "total";
+  else if (!from) when = "before";
   else if (!before) when = "after";
   return {
     number: signedEuros(hl, before + from),
@@ -125,7 +131,8 @@ export function incomeSays(
     total: number;
     usual: number | null;
     running?: boolean;
-    still?: { amount: number; date: string };
+    /** Without a day when it is more than one, or late. */
+    still?: { amount: number; date: string | null };
   },
 ): Says {
   const parts = [t(hl, `money.says.income${running ? "_so_far" : ""}`)];
@@ -134,9 +141,9 @@ export function incomeSays(
   if (usual && (total || !running)) parts.push(versus(hl, more));
   if (still)
     parts.push(
-      t(hl, "money.says.income_still", {
+      t(hl, `money.says.income_still${still.date ? "" : "_some"}`, {
         amount: euros(hl, still.amount),
-        date: date(hl, still.date),
+        date: still.date ? date(hl, still.date) : "",
       }),
     );
   return {
@@ -146,7 +153,7 @@ export function incomeSays(
   };
 }
 
-/** What a category took; `running` while the pay period isn't over. */
+/** What a category took; `running` while the period isn't over, with the days to payday if that ends it. */
 export function categorySays(
   hl: unknown,
   value: number,
@@ -162,7 +169,7 @@ export function categorySays(
         usual: euros(hl, against.usual),
       }),
     );
-  else if (against?.is === "over" && running)
+  else if (against?.is === "over" && running?.days)
     parts.push(
       t(hl, "money.says.more_to_go", {
         amount: euros(hl, against.amount),

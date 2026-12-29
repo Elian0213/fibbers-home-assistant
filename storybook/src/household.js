@@ -984,6 +984,7 @@ const outcome = (rest) => ({
   to_save: data.savingsDue,
   save_on: data.moveOn,
   per_payday: data.goal.per,
+  share_per_payday: data.goal.per,
   from_savings: null,
   ...rest,
 });
@@ -1033,6 +1034,7 @@ function saveOutcome(amount) {
     ],
     to_save: amount,
     per_payday: cents((toGoal - amount) / data.goal.count),
+    share_per_payday: cents((toGoal - amount) / data.goal.count),
   });
 }
 

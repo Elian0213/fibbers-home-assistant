@@ -276,7 +276,7 @@
       "house_reached": "saved. The goal is reached.",
       "house_share": "of the goal is saved.",
       "day": "to spend that day.",
-      "day_busy": "Everything below is already taken off.",
+      "day_busy": "Everything below is already counted in it.",
       "day_quiet": "No income or fixed costs are expected.",
       "past_day": "spent.",
       "past_day_open": "spent so far. More payments can still come in.",
@@ -312,7 +312,9 @@
       "average_none": "The plan needs {amount}, and no month made that yet.",
       "average_some": "The plan needs {amount}, and {made} of {of} months made that.",
       "saved": "went to savings.",
-      "saved_both": "went to savings: {in} in and {out} out."
+      "saved_both": "went to savings: {in} in and {out} out.",
+      "coming_total": "in total.",
+      "income_still_some": "{amount} still comes before payday."
     },
     "state": {
       "loading": "Loading…",
@@ -416,8 +418,6 @@
       },
       "usual": "Your usual: {amount} a day",
       "lasts": "At that pace it lasts through {date}",
-      "days_until": "Days until payday, {date}",
-      "per_day_label": "Per day",
       "range": "{from} to {to}, {count} days",
       "range_one": "{from}, 1 day",
       "set_aside": {
@@ -430,7 +430,6 @@
       "budget": "Budget for today",
       "spent": "Already spent",
       "left": "Left today",
-      "yesterday": "Yesterday",
       "day_after": "Card payments show up the day after.",
       "in": "Came in or still comes",
       "bills": "Rent and fixed costs",
@@ -453,8 +452,6 @@
       "spent_on": "{amount} spent on {day}",
       "so_far_on": "{amount} so far on {day}",
       "amount_so_far": "{amount} so far",
-      "budget": "Budget {amount}",
-      "no_budget": "No budget known for that day",
       "fixed_costs": "Fixed costs, not counted",
       "more": "More payments can still come in.",
       "nothing": "Nothing spent.",
@@ -483,8 +480,6 @@
       "on": "On {date}",
       "usual": "With your usual day",
       "plan": "Keeping to the plan",
-      "average": "Saved per pay period, on average",
-      "old_pace": "At that pace the goal is reached on {date}.",
       "no_goal": "No savings goal is set yet.",
       "by": "{amount} by {date}",
       "next": "What comes next",
@@ -505,32 +500,17 @@
       "free_hint_one": "Budget for today"
     },
     "bills": {
-      "dialog_title": "{amount} in fixed costs",
       "none": "No fixed costs this period.",
       "late": "{count} days late",
       "late_one": "1 day late",
       "filter": {
         "to_pay": "To pay",
-        "paid": "Paid",
-        "all": "All"
+        "paid": "Paid"
       },
       "filter_label": "Which fixed costs",
       "none_to_pay": "Nothing is left to pay this period.",
       "none_paid": "No fixed costs are paid yet this period.",
-      "none_all": "No fixed costs this period.",
       "not_seen": "due {date}, no payment seen yet",
-      "dialog_sub": "Still to pay until {date}",
-      "group": {
-        "late": "Late",
-        "this_week": "This week",
-        "range": "{from} to {to}",
-        "after": "After that",
-        "paid": "Paid since {date}"
-      },
-      "parts": "{day}, in {count} parts",
-      "parts_one": "{day}, in 1 part",
-      "payments": "{from} to {to}, {count} payments",
-      "payments_one": "{from} to {to}, 1 payment",
       "name": {
         "rent": "Rent",
         "bank_fees": "Bank fees"
@@ -807,7 +787,8 @@
       "options": "What you can do",
       "wait": "Wait until payday, {date}.",
       "days": "That is {count} days of your budget",
-      "days_one": "That is 1 day of your budget"
+      "days_one": "That is 1 day of your budget",
+      "savings_own": "Take {amount} from savings."
     },
     "save": {
       "title": "Move to savings",
@@ -834,7 +815,10 @@
       "plan_end": "The plan ends on",
       "payday_short": "{amount} more than is left after the fixed costs.",
       "plan_short": "The plan ends {amount} short of the goal.",
-      "plan_ok": "The plan still reaches the goal."
+      "plan_ok": "The plan still reaches the goal.",
+      "slide": "Slide to an amount",
+      "ready": "Amounts that are ready",
+      "gone": "This payday is no longer in the plan."
     },
     "progress": {
       "planned": "We planned",
@@ -852,7 +836,8 @@
       "past_halfway": "Past halfway!",
       "almost": "Almost there!",
       "reached": "We made it!",
-      "list": "Transfers to savings"
+      "list": "Transfers to savings",
+      "own": "own amount"
     },
     "on_pace": {
       "title": "Are we on pace?",
@@ -894,14 +879,13 @@
       "coming_in": "Coming in"
     },
     "savings_window": {
-      "exact": "To end exactly on the goal",
-      "exact_hint": "{amount} a day on average",
       "title": "Saved per month",
       "months": "Month by month",
       "now": "now {amount}",
       "moved": "Moved on {day}",
       "late": "At {average} a month we reach {goal} on {on}, not {by}.",
-      "in_time": "At {average} a month we reach {goal} on {on}."
+      "in_time": "At {average} a month we reach {goal} on {on}.",
+      "made": "enough for the plan"
     },
     "growth": {
       "title": "Savings",

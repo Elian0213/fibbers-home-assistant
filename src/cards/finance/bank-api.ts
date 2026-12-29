@@ -330,7 +330,10 @@ export interface PreviewOutcome {
   saved: number;
   to_save: number;
   save_on: string | null;
+  /** The even share of the later paydays. */
   per_payday: number | null;
+  /** What those without an amount of their own add; null when they all have one. */
+  share_per_payday: number | null;
   /** Covering the shortfall from savings; null when they can't. */
   from_savings: { amount: number; per_payday: number } | null;
 }

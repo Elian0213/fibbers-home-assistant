@@ -109,7 +109,7 @@ export const Narrow = {
     hass: withSavings({ goal: 1234567, progress_pct: 0 }, "-12345.67"),
     width: 320,
     play: fits(
-      "−€ 12.346 gespaard. Nog € 1.246.913 te gaan, dat is 0% klaar.",
+      "−€ 12.346 gespaard. Nog € 1.246.913 te gaan, dat is 0% van het doel.",
       "Halen we het?",
       "Naar sparen",
     ),

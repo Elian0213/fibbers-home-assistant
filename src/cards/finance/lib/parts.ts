@@ -385,16 +385,20 @@ export const rowSection = (
   rows: unknown,
 ): TemplateResult =>
   html`<section class="grid grid-cols-1">
-    <div class="flex items-baseline justify-between gap-3">
-      ${sectionTitle(title)}
-      ${
-        total
-          ? html`<span class="shrink-0 text-small tabular-nums text-muted"
-              >${total}</span
-            >`
-          : ""
-      }
-    </div>
+    ${
+      title
+        ? html`<div class="flex items-baseline justify-between gap-3">
+            ${sectionTitle(title)}
+            ${
+              total
+                ? html`<span class="shrink-0 text-small tabular-nums text-muted"
+                    >${total}</span
+                  >`
+                : ""
+            }
+          </div>`
+        : ""
+    }
     <div>${rows}</div>
   </section>`;
 

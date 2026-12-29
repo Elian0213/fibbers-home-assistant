@@ -94,13 +94,13 @@ export class FibbersFinanceIncome extends DialogBody<IncomeDialogConfig> {
     const title = this._each
       ? "money.came_in.payments"
       : "money.came_in.sources";
-    return this.withQuery(this._table, (table) => {
-      const months = readMonths(table);
-      const i = months.findIndex((m) => m.start === this.config.start);
-      return html`${i < 0 ? "" : lead(this._says(table, months[i], i))}
-      ${rowSection(t(this.hass, title), "", this._rows())}
-      ${this._months(table, months)}`;
-    });
+    const { value } = this._table;
+    const months = value ? readMonths(value) : [];
+    const i = months.findIndex((m) => m.start === this.config.start);
+    // The payments are there too while the months aren't.
+    return html`${value && i >= 0 ? lead(this._says(value, months[i], i)) : ""}
+    ${rowSection(t(this.hass, title), "", this._rows())}
+    ${this.withQuery(this._table, (table) => this._months(table, readMonths(table)))}`;
   }
 
   private _says(table: SpendingTableResult, m: SpendingMonth, i: number): Says {
@@ -117,7 +117,7 @@ export class FibbersFinanceIncome extends DialogBody<IncomeDialogConfig> {
   }
 
   /** What the running pay period still gets, with its first day. */
-  private _stillComes(): { amount: number; date: string } | undefined {
+  private _stillComes(): { amount: number; date: string | null } | undefined {
     const attrs = this.hass?.states[DAY_BUDGET]?.attributes;
     const m = attrs && readDayBudget(attrs);
     const end = m?.period?.end;
@@ -126,7 +126,7 @@ export class FibbersFinanceIncome extends DialogBody<IncomeDialogConfig> {
     if (!incomes.length) return undefined;
     return {
       amount: incomes.reduce((sum, i) => sum + i.amount, 0),
-      date: incomes[0].date,
+      date: incomes.length === 1 && !incomes[0].late ? incomes[0].date : null,
     };
   }
 

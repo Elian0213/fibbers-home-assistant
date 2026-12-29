@@ -134,9 +134,9 @@ export const Category = opens(TREND, "Eating out", () =>
     "Pizza Planet 2 payments −€52.75",
     "Taco Stand 1 payment −€19.80",
     "usual, €128",
-    "Dec : €165 , above usual",
+    "Dec : €165, above usual",
     "Jan : €88",
-    "Feb : €136 , above usual",
+    "Feb : €136, above usual",
     "See these 6 payments",
   ),
 );
@@ -148,7 +148,7 @@ export const CategoryEarlier = earlier(
   "Eating out",
   "Eating out 7 pay periods ago, 21 Jul – 20 Aug",
   "€173 spent. That is €45 more than usual.",
-  "Jul : €173 , above usual",
+  "Jul : €173, above usual",
 );
 
 /** All payments: a move once, and the category that is still to pick. */
@@ -166,6 +166,36 @@ export const AllPayments = opens(TREND, "All payments", async () => {
   await press(dialog(), "Show earlier days");
   await inWindow("Metro Card Transport, Robin −€8.15");
 });
+
+/** Something in the category of savings is moved, not spent: it isn't in what the day cost. */
+export const MovedIsNotSpent = opens(
+  TREND,
+  "All payments",
+  async () => {
+    await inWindow("Sun 2 Mar −€83.30 spent", "Put aside");
+    const moved = deepAll(dialog(), "button").map(deepText).join();
+    expect(moved).not.toContain("Put aside");
+  },
+  pastHass(
+    undefined,
+    { "sensor.examplebank_sam_last_sync": sync("Sam", 2, 8) },
+    {
+      money_flow: moneyFlow((all) => [
+        {
+          ...all.find((r) => r.flow === "out"),
+          id: "aside",
+          flow: "moved",
+          kind: "expense",
+          category: "sparen",
+          amount: 25,
+          title: "Put aside",
+          counterparty: "Put aside",
+        },
+        ...all,
+      ]),
+    },
+  ),
+);
 
 /** The tabs and the search go through the bridge. */
 export const AllPaymentsFiltered = opens(TREND, "All payments", async () => {

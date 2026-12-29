@@ -69,6 +69,22 @@ export const Filled = story(PAYDAY, {
   },
 });
 
+/** The slider says the amount, not only what a day keeps. */
+export const ReadOut = story(PAYDAY, {
+  hass: saves(37),
+  play: async (ctx) => {
+    await shows("The plan, €600")(ctx);
+    const [bar] = deepAll(ctx.canvasElement, "[role=slider]");
+    expect(bar.getAttribute("aria-valuetext")).toBe("€600");
+    bar.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }),
+    );
+    await waitFor(() =>
+      expect(bar.getAttribute("aria-valuetext")).toBe("€610"),
+    );
+  },
+});
+
 /** The plan's own amount: the payday takes its share again. */
 export const BackToThePlan = story(PAYDAY, {
   hass: saves(32),
@@ -122,7 +138,10 @@ export const PlanFallsShort = story(PAYDAY, {
   hass: saves(34, { bank_preview: short }),
   play: async (ctx) => {
     await shows("The plan ends €500.00 short of the goal.")(ctx);
-    expect(deepText(ctx.canvasElement)).not.toContain("Each other payday");
+    const text = deepText(ctx.canvasElement);
+    expect(text).not.toContain("Each other payday");
+    // Without a known income nobody knows the most.
+    expect(text).not.toContain("The most");
   },
 });
 
@@ -155,5 +174,8 @@ export const Narrow = {
 /** The payday isn't in the plan any more. */
 export const Gone = story(
   { ...PAYDAY, date: "2032-01-21" },
-  { hass: householdHass(), play: shows("No savings goal is set yet.") },
+  {
+    hass: householdHass(),
+    play: shows("This payday is no longer in the plan."),
+  },
 );

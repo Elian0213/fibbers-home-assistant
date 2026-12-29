@@ -37,7 +37,7 @@ import {
 } from "../lib/savings";
 import { houseSays } from "../lib/sentences";
 
-/** What the home tile of the goal and its window share. */
+/** The options of the home tile of the goal; its window gets some of them. */
 export interface HouseConfig {
   /** The savings sensor. */
   entity?: string;
@@ -94,7 +94,7 @@ export class FibbersFinanceHouse extends DialogBody<HouseDialogConfig> {
       if (!s?.goal) return this.empty(t(hl, "money.goal.no_goal"));
       const { goal, balance } = s;
       return html`<div class="grid grid-cols-1 gap-4">
-          ${lead(houseSays(hl, balance, goal, this._amounts))}
+          ${lead(houseSays(hl, balance, goal.amount, this._amounts))}
           ${blocks(shareBlocks(balance / goal.amount, GOAL_BLOCKS, "ink"))}
           ${this._amounts ? this._block(goal) : ""}
         </div>

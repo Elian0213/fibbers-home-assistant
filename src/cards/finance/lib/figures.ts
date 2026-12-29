@@ -15,6 +15,8 @@ export interface PastBar {
   /** Above usual, for spending. */
   over: boolean;
   shown: boolean;
+  /** What it is besides its amount, for a screen reader. */
+  says?: string;
 }
 
 const ARROWS = { above: "\u2191", below: "\u2193", normal: "" };
@@ -35,6 +37,7 @@ export function pastBars(
     says = "money.strip.usual",
     fill,
     above = "",
+    label = title,
   }: {
     /** Where the dashed line is, and the text that says what it stands for. */
     line: number | null;
@@ -43,6 +46,8 @@ export function pastBars(
     fill: Fill;
     /** What an orange bar means, for a screen reader. */
     above?: string;
+    /** What they are, when there is no title above them. */
+    label?: string;
   },
 ): TemplateResult {
   const full = bars.map((b) => euros(hl, b.value));
@@ -53,11 +58,12 @@ export function pastBars(
   };
   return html`<section class="grid grid-cols-1 gap-2.5">
     ${title ? sectionTitle(title) : ""}
-    <ul class="sr-only">
+    <ul class="sr-only" aria-label=${label}>
       ${bars.map(
         (b, i) =>
           html`<li>
-            ${b.label}: ${full[i]}${b.over && above ? `, ${above}` : ""}
+            ${b.label}:
+            ${[full[i], (b.over && above) || b.says].filter(Boolean).join(", ")}
           </li>`,
       )}
     </ul>

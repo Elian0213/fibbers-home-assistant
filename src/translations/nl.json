@@ -272,11 +272,11 @@
       "plan_on": "uitgegeven in {count} dagen, zoals gepland.",
       "plan_on_one": "uitgegeven in 1 dag, zoals gepland.",
       "plan_why": "Daardoor is {from} per dag nu {now}.",
-      "house": "gespaard. Nog {left} te gaan, dat is {pct}% klaar.",
+      "house": "gespaard. Nog {left} te gaan, dat is {pct}% van het doel.",
       "house_reached": "gespaard. Het doel is bereikt.",
       "house_share": "van het doel is gespaard.",
       "day": "te besteden op die dag.",
-      "day_busy": "Alles hieronder is er al af.",
+      "day_busy": "Alles hieronder is al meegerekend.",
       "day_quiet": "Er worden geen inkomsten of vaste lasten verwacht.",
       "past_day": "uitgegeven.",
       "past_day_open": "tot nu toe uitgegeven. Er kunnen nog betalingen bijkomen.",
@@ -299,7 +299,7 @@
       "due": "{amount} moet nog worden betaald, op {date}.",
       "bills": "nog te betalen.",
       "bills_none": "Alles van deze periode is betaald.",
-      "bills_off": "Het is al van je {amount} per dag af.",
+      "bills_off": "Dit is al van je {amount} per dag afgetrokken.",
       "over_none": "Niets is meer dan normaal.",
       "over_one": "{a} is {amount} meer dan normaal.",
       "over_two": "{a} en {b} zijn samen {amount} meer dan normaal.",
@@ -311,8 +311,10 @@
       "average_one": "Het plan vraagt {amount}, en dat lukte alleen in {month}.",
       "average_none": "Het plan vraagt {amount}, en dat lukte nog in geen enkele maand.",
       "average_some": "Het plan vraagt {amount}, en dat lukte in {made} van de {of} maanden.",
-      "saved": "ging naar sparen.",
-      "saved_both": "ging naar sparen: {in} erbij en {out} eraf."
+      "saved": "ging naar de spaarrekening.",
+      "saved_both": "ging naar de spaarrekening: {in} erbij en {out} eraf.",
+      "coming_total": "in totaal.",
+      "income_still_some": "{amount} komt nog voor de betaaldag."
     },
     "state": {
       "loading": "Laden…",
@@ -414,10 +416,8 @@
         "expected": "Over te zetten {date}",
         "both": "{done} overgezet, {expected} op {date}"
       },
-      "usual": "Jullie normaal: {amount} per dag",
+      "usual": "Je normale dag: {amount}",
       "lasts": "In dat tempo is er genoeg tot en met {date}",
-      "days_until": "Dagen tot de betaaldag, {date}",
-      "per_day_label": "Per dag",
       "range": "{from} tot en met {to}, {count} dagen",
       "range_one": "{from}, 1 dag",
       "set_aside": {
@@ -430,7 +430,6 @@
       "budget": "Budget voor vandaag",
       "spent": "Al uitgegeven",
       "left": "Vandaag over",
-      "yesterday": "Gisteren",
       "day_after": "Pinbetalingen zie je een dag later.",
       "in": "Binnen of komt nog",
       "bills": "Huur en vaste lasten",
@@ -453,8 +452,6 @@
       "spent_on": "{amount} uitgegeven op {day}",
       "so_far_on": "{amount} tot nu toe op {day}",
       "amount_so_far": "{amount} tot nu toe",
-      "budget": "Budget {amount}",
-      "no_budget": "Voor die dag is geen budget bekend",
       "fixed_costs": "Vaste lasten, niet meegeteld",
       "more": "Er kunnen nog betalingen bijkomen.",
       "nothing": "Niets uitgegeven.",
@@ -477,14 +474,12 @@
       "of": "van {goal}",
       "almost": "Bijna",
       "pace": {
-        "payday": "In jullie tempo sinds salaris",
-        "last_period": "In jullie tempo van de vorige periode"
+        "payday": "In je tempo sinds salaris",
+        "last_period": "In je tempo van de vorige periode"
       },
       "on": "Op {date}",
-      "usual": "Met jullie normale dag",
+      "usual": "Met je normale dag",
       "plan": "Volgens het plan",
-      "average": "Gemiddeld gespaard per betaalperiode",
-      "old_pace": "In dat tempo is het doel op {date} gehaald.",
       "no_goal": "Er is nog geen spaardoel ingesteld.",
       "by": "{amount} op {date}",
       "next": "Wat er nog komt",
@@ -505,32 +500,17 @@
       "free_hint_one": "Budget voor vandaag"
     },
     "bills": {
-      "dialog_title": "{amount} aan vaste lasten",
       "none": "Geen vaste lasten deze periode.",
       "late": "{count} dagen te laat",
       "late_one": "1 dag te laat",
       "filter": {
         "to_pay": "Te betalen",
-        "paid": "Betaald",
-        "all": "Alles"
+        "paid": "Betaald"
       },
       "filter_label": "Welke vaste lasten",
       "none_to_pay": "Deze periode hoeft niets meer betaald te worden.",
       "none_paid": "Deze periode zijn nog geen vaste lasten betaald.",
-      "none_all": "Geen vaste lasten deze periode.",
       "not_seen": "verwacht {date}, nog geen betaling gezien",
-      "dialog_sub": "Nog te betalen tot en met {date}",
-      "group": {
-        "late": "Te laat",
-        "this_week": "Deze week",
-        "range": "{from} tot en met {to}",
-        "after": "Daarna",
-        "paid": "Betaald sinds {date}"
-      },
-      "parts": "{day}, in {count} delen",
-      "parts_one": "{day}, in 1 deel",
-      "payments": "{from} tot en met {to}, {count} betalingen",
-      "payments_one": "{from} tot en met {to}, 1 betaling",
       "name": {
         "rent": "Huur",
         "bank_fees": "Bankkosten"
@@ -807,13 +787,14 @@
       "options": "Wat je kunt doen",
       "wait": "Wacht tot de betaaldag, {date}.",
       "days": "Dat is {count} dagen van je budget",
-      "days_one": "Dat is 1 dag van je budget"
+      "days_one": "Dat is 1 dag van je budget",
+      "savings_own": "Haal {amount} van de spaarrekening."
     },
     "save": {
       "title": "Naar de spaarrekening",
       "sub": "Tot de betaaldag op {date}",
       "plan": "Het plan, {amount}",
-      "most": "Het meeste, {amount}",
+      "most": "Maximaal {amount}",
       "means": "Wat dat betekent",
       "total": "Gespaard deze periode",
       "total_sub": "Nu {amount}",
@@ -834,7 +815,10 @@
       "plan_end": "Het plan eindigt op",
       "payday_short": "{amount} meer dan er overblijft na de vaste lasten.",
       "plan_short": "Het plan eindigt {amount} onder het doel.",
-      "plan_ok": "Het plan haalt het doel nog steeds."
+      "plan_ok": "Het plan haalt het doel nog steeds.",
+      "slide": "Schuif naar een bedrag",
+      "ready": "Vaste keuzes",
+      "gone": "Deze betaaldag staat niet meer in het plan."
     },
     "progress": {
       "planned": "Gepland",
@@ -852,7 +836,8 @@
       "past_halfway": "Over de helft!",
       "almost": "Bijna!",
       "reached": "Gelukt!",
-      "list": "Overboekingen naar sparen"
+      "list": "Overboekingen naar sparen",
+      "own": "eigen bedrag"
     },
     "on_pace": {
       "title": "Liggen we op schema?",
@@ -894,14 +879,13 @@
       "coming_in": "Komt binnen"
     },
     "savings_window": {
-      "exact": "Om precies op het doel uit te komen",
-      "exact_hint": "gemiddeld {amount} per dag",
       "title": "Gespaard per maand",
       "months": "Maand voor maand",
       "now": "nu {amount}",
       "moved": "Overgezet op {day}",
       "late": "Met {average} per maand halen we {goal} op {on}, niet op {by}.",
-      "in_time": "Met {average} per maand halen we {goal} op {on}."
+      "in_time": "Met {average} per maand halen we {goal} op {on}.",
+      "made": "genoeg voor het plan"
     },
     "growth": {
       "title": "Spaargeld",

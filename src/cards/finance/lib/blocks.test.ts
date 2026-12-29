@@ -10,6 +10,8 @@ const move = (after: number, over: Partial<PlannedMove> = {}): PlannedMove => ({
   amount: 600,
   takenOut: 0,
   done: false,
+  chosen: false,
+  short: 0,
   after,
   ...over,
 });

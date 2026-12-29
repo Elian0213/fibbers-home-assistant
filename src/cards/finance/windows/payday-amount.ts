@@ -26,6 +26,10 @@ export class FibbersFinancePaydayAmount extends AmountWindow<
 > {
   protected readonly defaultEntity = "sensor.household_savings";
 
+  protected none(): string {
+    return t(this.hass, "money.save.gone");
+  }
+
   protected now(): number | undefined {
     const st = this.hass?.states[this.entityId()];
     const plan = st && readSavings(st.state, st.attributes)?.plan;
@@ -39,8 +43,7 @@ export class FibbersFinancePaydayAmount extends AmountWindow<
   protected field({ calculated, most, after }: PaydayPreview): TemplateResult {
     return this.picker.field({
       calculated,
-      // Without a known income there is no most.
-      most: most ?? Math.max(calculated, this.picker.amount ?? 0) * 2,
+      most,
       left: t(this.hass, "money.save.left", {
         amount: euros(this.hass, after.per_day),
       }),

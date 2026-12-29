@@ -29,6 +29,11 @@ export abstract class AmountWindow<
   /** The amount that counts now; undefined when there is none to choose. */
   protected abstract now(): number | undefined;
 
+  /** Why there is no amount to choose. */
+  protected none(): string {
+    return t(this.hass, "money.goal.no_goal");
+  }
+
   protected abstract request(amount: number): PreviewRequest;
 
   /** What the amount means. */
@@ -50,7 +55,7 @@ export abstract class AmountWindow<
   protected content(): TemplateResult {
     return this.withSensor(() => {
       const { amount } = this.picker;
-      if (amount == null) return this.empty(t(this.hass, "money.goal.no_goal"));
+      if (amount == null) return this.empty(this.none());
       const { value, error } = this.bridge;
       if (!value && !error) return this.loading();
       return html`${value ? this.field(value) : nothing}

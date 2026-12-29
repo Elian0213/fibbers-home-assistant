@@ -95,3 +95,15 @@ export const NotAdmin = story(
     play: shows("Only a Home Assistant admin can see this.", "Last six months"),
   },
 );
+
+/** The months can't be read: what came in is still there. */
+export const WithoutMonths = story(
+  { ...INCOME, count: 9 },
+  {
+    hass: householdHass({}, { send: answering({ spending_table: refused }) }),
+    play: shows(
+      "Northwind Ltd Fri 28 Feb, Robin",
+      "Only a Home Assistant admin",
+    ),
+  },
+);

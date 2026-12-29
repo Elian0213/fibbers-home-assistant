@@ -59,7 +59,6 @@ const unfolded =
   (groups, ...texts) =>
   async (ctx) => {
     for (const group of groups) {
-       
       await press(ctx.canvasElement, group);
     }
     await shows(...texts)(ctx);
