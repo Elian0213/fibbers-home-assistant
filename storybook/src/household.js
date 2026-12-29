@@ -387,7 +387,11 @@ const plan = () => {
   return [
     { date: "2031-02-26", amount: data.savingsDone, done: true, after },
     move(data.moveOn, data.savingsDue),
-    ...PAYDAYS.map((date) => move(date, data.goal.per)),
+    ...PAYDAYS.map((date) => ({
+      ...move(date, data.goal.per),
+      chosen: false,
+      short: 0,
+    })),
   ];
 };
 
@@ -480,6 +484,11 @@ const savings = [
     progress_pct: 62.1,
     needed_this_period: data.savingsDue,
     needed_per_payday: data.goal.per,
+    next_payday_amount: data.goal.per,
+    share_per_payday: data.goal.per,
+    plan_end: data.goal.amount,
+    plan_short: 0,
+    unplaced: [],
     paydays_left: data.goal.count,
     paydays_remaining: PAYDAYS.map((date) => ({ date, person: "Sam" })),
     projected_at_goal_date: data.goal.amount - data.goal.short,

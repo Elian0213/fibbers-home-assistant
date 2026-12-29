@@ -17,6 +17,7 @@ const ATTRS = {
   goal_date: "2031-09-30",
   progress_pct: 140,
   needed_per_payday: 760,
+  next_payday_amount: 900,
   paydays_left: 6,
   paydays_remaining: [
     { date: "2031-03-07", person: "Robin" },
@@ -35,6 +36,7 @@ describe("readSavings", () => {
       date: "2031-09-30",
       progressPct: 100,
       neededPerPayday: 760,
+      nextPayday: 900,
     });
     expect(s.goal?.paydays).toEqual([{ date: "2031-03-07", person: "Robin" }]);
   });

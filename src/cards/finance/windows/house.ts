@@ -153,15 +153,11 @@ export class FibbersFinanceHouse extends DialogBody<HouseDialogConfig> {
       payday
         ? row(t(hl, "money.goal.next_payday"), "", { sub: day(hl, payday) })
         : null,
-      payday && this._amounts && goal.neededPerPayday > 0
-        ? row(
-            t(hl, "money.goal.then_savings"),
-            euros(hl, goal.neededPerPayday),
-            {
-              sub: t(hl, "money.goal.then_savings_sub"),
-              tone: TONE.savings.text,
-            },
-          )
+      payday && this._amounts && goal.nextPayday > 0
+        ? row(t(hl, "money.goal.then_savings"), euros(hl, goal.nextPayday), {
+            sub: t(hl, "money.goal.then_savings_sub"),
+            tone: TONE.savings.text,
+          })
         : null,
       m
         ? row(t(hl, "money.why.left"), euros(hl, m.today.left), {
