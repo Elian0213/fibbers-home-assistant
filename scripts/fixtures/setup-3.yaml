@@ -1,0 +1,419 @@
+views:
+  - title: Home
+    path: home
+    type: sections
+    max_columns: 3
+    sections:
+      - type: grid
+        column_span: 3
+        cards:
+          - type: custom:fibbers-greeting
+            people: [person.robin, person.sam]
+          - type: custom:fibbers-alert
+            variant: compact
+            checks:
+              - type: unavailable_lights
+              - type: low_battery
+                below: 20
+              - type: updates
+          - type: custom:fibbers-nav
+            hide_ha_tabs: true
+            more_info: true
+            tabs:
+              - { name: Home, icon: solar:home-2-bold-duotone, path: /your-dashboard/home }
+              - { name: Lights, icon: solar:lightbulb-bolt-bold-duotone, path: /your-dashboard/lights }
+              - { name: Music, icon: solar:music-notes-bold-duotone, path: /your-dashboard/music }
+              - { name: TV, icon: solar:tv-bold-duotone, path: /your-dashboard/tv }
+              - { name: More, icon: solar:widget-bold-duotone, path: /your-dashboard/more, pages: [/your-dashboard/alarm, /your-dashboard/kitchen, /your-dashboard/system] }
+      # A card takes a fixed number of grid columns: one section for one or two page columns, one for three (from 1350 px, next to the open menu).
+      - type: grid
+        column_span: 3
+        visibility:
+          - { condition: screen, media_query: "(max-width: 1349px)" }
+        cards:
+          - type: custom:fibbers-graph
+            variant: tile
+            entity: sensor.kitchen_temperature
+            name: Inside
+            grid_options: { columns: 6 }
+          - type: custom:fibbers-weather
+            variant: tile
+            entity: weather.home
+            name: Outside
+            grid_options: { columns: 6 }
+          - type: custom:fibbers-goal
+            variant: home
+            name: Our house
+            entity: sensor.household_savings
+            budget: sensor.household_day_budget
+            today_path: /dashboard-finance/today
+            plan_path: /dashboard-finance/plan
+            grid_options: { columns: 12 }
+      - type: grid
+        column_span: 3
+        visibility:
+          - { condition: screen, media_query: "(min-width: 1350px)" }
+        cards:
+          - type: custom:fibbers-graph
+            variant: tile
+            entity: sensor.kitchen_temperature
+            name: Inside
+            grid_options: { columns: 12 }
+          - type: custom:fibbers-weather
+            variant: tile
+            entity: weather.home
+            name: Outside
+            grid_options: { columns: 12 }
+          - type: custom:fibbers-goal
+            variant: home
+            name: Our house
+            entity: sensor.household_savings
+            budget: sensor.household_day_budget
+            today_path: /dashboard-finance/today
+            plan_path: /dashboard-finance/plan
+            grid_options: { columns: 12 }
+      - type: grid
+        column_span: 2
+        cards:
+          - type: custom:fibbers-section
+            label: Rooms
+          - type: custom:fibbers-room
+            name: Living room
+            icon: solar:sofa-2-bold-duotone
+            entities: [light.living_room]
+          - type: custom:fibbers-room
+            name: Kitchen
+            icon: solar:chef-hat-bold-duotone
+            entities: [light.kitchen]
+          - type: custom:fibbers-room
+            name: Hall
+            icon: solar:exit-bold-duotone
+            entities: [light.hall]
+          - type: custom:fibbers-room
+            name: Bedroom
+            icon: solar:bed-bold-duotone
+            entities: [light.bedroom]
+          - type: custom:fibbers-chips
+            chips:
+              - name: All off
+                icon: solar:power-bold-duotone
+                action: { action: perform-action, perform_action: light.turn_off, target: { entity_id: light.all_lights } }
+              - name: Warm
+                icon: solar:sun-fog-bold-duotone
+                action:
+                  action: perform-action
+                  perform_action: light.turn_on
+                  target: { entity_id: light.all_lights }
+                  data: { brightness_pct: 55, color_temp_kelvin: 2300 }
+              - name: Bright
+                icon: solar:sun-bold-duotone
+                action:
+                  action: perform-action
+                  perform_action: light.turn_on
+                  target: { entity_id: light.all_lights }
+                  data: { brightness_pct: 100 }
+              - name: Kitchen sensor
+                icon: solar:running-2-bold-duotone
+                active_when: { entity: input_boolean.kitchen_motion_light, state: "on" }
+                action: { action: perform-action, perform_action: input_boolean.toggle, target: { entity_id: input_boolean.kitchen_motion_light } }
+      - type: grid
+        cards:
+          - type: custom:fibbers-section
+            label: Playing and alarm
+          - type: custom:fibbers-media
+            entity: media_player.living_room
+            name: Living room
+            compact: true
+          - type: custom:fibbers-alarm
+            variant: compact
+            enable: input_boolean.alarm
+            time: input_datetime.alarm_time
+            days: input_select.alarm_days
+            light_enable: input_boolean.alarm_light
+            light_start: input_datetime.alarm_light_start
+            radio_enable: input_boolean.alarm_radio
+            station: input_select.alarm_station
+            volume: input_number.alarm_volume
+            config_path: /your-dashboard/alarm
+  - title: Lights
+    path: lights
+    type: sections
+    max_columns: 2
+    sections:
+      - type: grid
+        column_span: 2
+        cards:
+          - type: custom:fibbers-section
+            variant: page
+            label: Lights
+            entity: light.all_lights
+          - type: custom:fibbers-light-group
+            entity: light.all_lights
+            name: All lights
+            icon: solar:lightbulb-bolt-bold-duotone
+          - type: custom:fibbers-chips
+            chips:
+              - name: "Off"
+                icon: solar:power-bold-duotone
+                action: { action: perform-action, perform_action: light.turn_off, target: { entity_id: light.all_lights } }
+              - name: 30%
+                action: { action: perform-action, perform_action: light.turn_on, target: { entity_id: light.all_lights }, data: { brightness_pct: 30 } }
+              - name: 70%
+                action: { action: perform-action, perform_action: light.turn_on, target: { entity_id: light.all_lights }, data: { brightness_pct: 70 } }
+              - name: 100%
+                action: { action: perform-action, perform_action: light.turn_on, target: { entity_id: light.all_lights }, data: { brightness_pct: 100 } }
+              - name: Warm
+                icon: solar:sun-fog-bold-duotone
+                action: { action: perform-action, perform_action: light.turn_on, target: { entity_id: light.all_lights }, data: { color_temp_kelvin: 2300 } }
+          - type: custom:fibbers-nav
+            hide_ha_tabs: true
+            more_info: true
+            tabs:
+              - { name: Home, icon: solar:home-2-bold-duotone, path: /your-dashboard/home }
+              - { name: Lights, icon: solar:lightbulb-bolt-bold-duotone, path: /your-dashboard/lights }
+              - { name: Music, icon: solar:music-notes-bold-duotone, path: /your-dashboard/music }
+              - { name: TV, icon: solar:tv-bold-duotone, path: /your-dashboard/tv }
+              - { name: More, icon: solar:widget-bold-duotone, path: /your-dashboard/more, pages: [/your-dashboard/alarm, /your-dashboard/kitchen, /your-dashboard/system] }
+      - type: grid
+        column_span: 2
+        cards:
+          - { type: custom:fibbers-section, label: Rooms }
+          - type: custom:fibbers-light-group
+            entity: light.living_room
+            name: Living room
+            icon: solar:sofa-2-bold-duotone
+            grid_options: { columns: 12 }
+          - type: custom:fibbers-light-group
+            entity: light.kitchen
+            name: Kitchen
+            icon: solar:chef-hat-bold-duotone
+            grid_options: { columns: 12 }
+          - type: custom:fibbers-light-group
+            entity: light.hall
+            name: Hall
+            icon: solar:exit-bold-duotone
+            grid_options: { columns: 12 }
+          - type: custom:fibbers-light-group
+            entity: light.bedroom
+            name: Bedroom
+            icon: solar:bed-bold-duotone
+            grid_options: { columns: 12 }
+      - type: grid
+        column_span: 2
+        cards:
+          - { type: custom:fibbers-section, label: Moods }
+          - type: custom:fibbers-scene
+            favourites: 6
+            scenes:
+              - { name: Bright, icon: solar:sun-bold-duotone, scene: scene.bright }
+              - { name: Romantic, icon: solar:heart-bold-duotone, scene: scene.romantic }
+              - { name: Cozy fire, icon: solar:fire-bold-duotone, scene: scene.cozy_fire }
+              - { name: Films, icon: solar:clapperboard-play-bold-duotone, scene: scene.films }
+              - { name: Ocean, icon: solar:waterdrops-bold-duotone, scene: scene.ocean }
+              - { name: Sunset, icon: solar:sunset-bold-duotone, scene: scene.sunset }
+              - { name: Relax, icon: solar:moon-stars-bold-duotone, scene: scene.relax }
+              - { name: Read, icon: solar:notebook-bold-duotone, scene: scene.read }
+              - { name: Focus, icon: solar:lightbulb-bold-duotone, scene: scene.focus }
+              - { name: Night light, icon: solar:moon-bold-duotone, scene: scene.night_light }
+              - { name: Party, icon: solar:confetti-bold-duotone, scene: scene.party }
+  - title: Music
+    path: music
+    type: sections
+    max_columns: 2
+    sections:
+      - type: grid
+        column_span: 2
+        cards:
+          - { type: custom:fibbers-section, variant: page, label: Music }
+          - type: custom:fibbers-nav
+            hide_ha_tabs: true
+            more_info: true
+            tabs:
+              - { name: Home, icon: solar:home-2-bold-duotone, path: /your-dashboard/home }
+              - { name: Lights, icon: solar:lightbulb-bolt-bold-duotone, path: /your-dashboard/lights }
+              - { name: Music, icon: solar:music-notes-bold-duotone, path: /your-dashboard/music }
+              - { name: TV, icon: solar:tv-bold-duotone, path: /your-dashboard/tv }
+              - { name: More, icon: solar:widget-bold-duotone, path: /your-dashboard/more, pages: [/your-dashboard/alarm, /your-dashboard/kitchen, /your-dashboard/system] }
+      - type: grid
+        cards:
+          - { type: custom:fibbers-section, label: Speaker }
+          - { type: custom:fibbers-media, entity: media_player.living_room, name: Living room }
+      - type: grid
+        cards:
+          - { type: custom:fibbers-section, label: Radio }
+          - type: custom:fibbers-select
+            entity: input_select.radio_station
+            player: media_player.living_room
+            mode: chips
+            chips_max: 5
+            header: false
+            icon: solar:soundwave-bold-duotone
+          - { type: custom:fibbers-section, label: Television }
+          - { type: custom:fibbers-media, entity: media_player.apple_tv, name: Apple TV, compact: true }
+          - { type: custom:fibbers-media, entity: media_player.television, name: Television, compact: true }
+  - title: TV
+    path: tv
+    type: sections
+    max_columns: 2
+    sections:
+      - type: grid
+        column_span: 2
+        cards:
+          - { type: custom:fibbers-section, variant: page, label: TV }
+          - type: custom:fibbers-nav
+            hide_ha_tabs: true
+            more_info: true
+            tabs:
+              - { name: Home, icon: solar:home-2-bold-duotone, path: /your-dashboard/home }
+              - { name: Lights, icon: solar:lightbulb-bolt-bold-duotone, path: /your-dashboard/lights }
+              - { name: Music, icon: solar:music-notes-bold-duotone, path: /your-dashboard/music }
+              - { name: TV, icon: solar:tv-bold-duotone, path: /your-dashboard/tv }
+              - { name: More, icon: solar:widget-bold-duotone, path: /your-dashboard/more, pages: [/your-dashboard/alarm, /your-dashboard/kitchen, /your-dashboard/system] }
+      - type: grid
+        cards:
+          - type: custom:fibbers-remote
+            devices:
+              - { name: Television, device: philips, entity: remote.television, media_player: media_player.television }
+              - { name: Apple TV, device: appletv, entity: remote.apple_tv, media_player: media_player.apple_tv, sources: auto }
+              - { name: Speaker, media_player: media_player.living_room }
+      - type: grid
+        cards:
+          - { type: custom:fibbers-section, label: Quick actions }
+          - type: custom:fibbers-chips
+            chips:
+              - name: Film light
+                icon: solar:clapperboard-play-bold-duotone
+                action: { action: perform-action, perform_action: scene.turn_on, target: { entity_id: scene.films } }
+              - name: All TVs off
+                icon: solar:power-bold-duotone
+                action:
+                  action: perform-action
+                  perform_action: media_player.turn_off
+                  target: { entity_id: [media_player.television, media_player.apple_tv] }
+              - name: Lights off
+                icon: solar:lightbulb-bold-duotone
+                action: { action: perform-action, perform_action: light.turn_off, target: { entity_id: light.all_lights } }
+  - title: More
+    path: more
+    type: sections
+    max_columns: 2
+    sections:
+      - type: grid
+        column_span: 2
+        cards:
+          - { type: custom:fibbers-section, variant: page, label: More }
+          - type: custom:fibbers-nav
+            hide_ha_tabs: true
+            more_info: true
+            tabs:
+              - { name: Home, icon: solar:home-2-bold-duotone, path: /your-dashboard/home }
+              - { name: Lights, icon: solar:lightbulb-bolt-bold-duotone, path: /your-dashboard/lights }
+              - { name: Music, icon: solar:music-notes-bold-duotone, path: /your-dashboard/music }
+              - { name: TV, icon: solar:tv-bold-duotone, path: /your-dashboard/tv }
+              - { name: More, icon: solar:widget-bold-duotone, path: /your-dashboard/more, pages: [/your-dashboard/alarm, /your-dashboard/kitchen, /your-dashboard/system] }
+      - type: grid
+        cards:
+          - { type: custom:fibbers-section, label: Who is home }
+          - type: custom:fibbers-presence
+            people: [person.robin, person.sam]
+            title: false
+            count: false
+          - { type: custom:fibbers-section, label: Settings }
+          - type: custom:fibbers-rows
+            rows:
+              - entity: input_boolean.alarm
+                name: Alarm
+                icon: solar:alarm-bold-duotone
+                tap_action: { action: navigate, navigation_path: /your-dashboard/alarm }
+              - entity: input_boolean.kitchen_motion_light
+                name: Kitchen light
+                icon: solar:chef-hat-bold-duotone
+                secondary: Turns on when you walk in
+                tap_action: { action: navigate, navigation_path: /your-dashboard/kitchen }
+      - type: grid
+        cards:
+          - { type: custom:fibbers-section, label: Sensors }
+          - type: custom:fibbers-rows
+            rows:
+              - { entity: sensor.kitchen_temperature, name: Inside }
+              - { entity: binary_sensor.kitchen_motion, name: Motion, related: [input_boolean.kitchen_motion_light] }
+          - { type: custom:fibbers-section, label: Behind the scenes }
+          - type: custom:fibbers-rows
+            rows:
+              - { domain: automation, name: Automations, icon: solar:bolt-bold-duotone }
+              - { entity: sensor.backup_last_successful_automatic_backup, name: Backup, icon: solar:server-bold-duotone }
+              - name: System
+                icon: solar:cpu-bold-duotone
+                secondary: Memory, storage and network
+                tap_action: { action: navigate, navigation_path: /your-dashboard/system }
+  - title: Alarm
+    path: alarm
+    type: sections
+    sections:
+      - type: grid
+        cards:
+          - { type: custom:fibbers-back, fallback: /your-dashboard/more }
+          - type: custom:fibbers-alarm
+            enable: input_boolean.alarm
+            time: input_datetime.alarm_time
+            days: input_select.alarm_days
+            light_enable: input_boolean.alarm_light
+            light_start: input_datetime.alarm_light_start
+            radio_enable: input_boolean.alarm_radio
+            station: input_select.alarm_station
+            volume: input_number.alarm_volume
+          - { type: custom:fibbers-datetime, entity: input_datetime.alarm_light_start, name: Light from }
+          - { type: custom:fibbers-select, entity: input_select.alarm_station, name: Station }
+          - { type: custom:fibbers-number, entity: input_number.alarm_volume, name: Volume, unit: "%" }
+          - type: custom:fibbers-nav
+            hide_ha_tabs: true
+            more_info: true
+            tabs:
+              - { name: Home, icon: solar:home-2-bold-duotone, path: /your-dashboard/home }
+              - { name: Lights, icon: solar:lightbulb-bolt-bold-duotone, path: /your-dashboard/lights }
+              - { name: Music, icon: solar:music-notes-bold-duotone, path: /your-dashboard/music }
+              - { name: TV, icon: solar:tv-bold-duotone, path: /your-dashboard/tv }
+              - { name: More, icon: solar:widget-bold-duotone, path: /your-dashboard/more, pages: [/your-dashboard/alarm, /your-dashboard/kitchen, /your-dashboard/system] }
+
+  - title: Kitchen
+    path: kitchen
+    type: sections
+    sections:
+      - type: grid
+        cards:
+          - { type: custom:fibbers-back, fallback: /your-dashboard/more }
+          - type: custom:fibbers-toggle
+            entity: input_boolean.kitchen_motion_light
+            name: Light on when you walk in
+          - type: custom:fibbers-light-group
+            entity: light.kitchen
+            name: Kitchen
+            icon: solar:chef-hat-bold-duotone
+          - type: custom:fibbers-nav
+            hide_ha_tabs: true
+            more_info: true
+            tabs:
+              - { name: Home, icon: solar:home-2-bold-duotone, path: /your-dashboard/home }
+              - { name: Lights, icon: solar:lightbulb-bolt-bold-duotone, path: /your-dashboard/lights }
+              - { name: Music, icon: solar:music-notes-bold-duotone, path: /your-dashboard/music }
+              - { name: TV, icon: solar:tv-bold-duotone, path: /your-dashboard/tv }
+              - { name: More, icon: solar:widget-bold-duotone, path: /your-dashboard/more, pages: [/your-dashboard/alarm, /your-dashboard/kitchen, /your-dashboard/system] }
+
+  - title: System
+    path: system
+    type: sections
+    sections:
+      - type: grid
+        cards:
+          - { type: custom:fibbers-back, fallback: /your-dashboard/more }
+          - type: custom:fibbers-backup
+            entity: sensor.backup_last_successful_automatic_backup
+          - type: custom:fibbers-nav
+            hide_ha_tabs: true
+            more_info: true
+            tabs:
+              - { name: Home, icon: solar:home-2-bold-duotone, path: /your-dashboard/home }
+              - { name: Lights, icon: solar:lightbulb-bolt-bold-duotone, path: /your-dashboard/lights }
+              - { name: Music, icon: solar:music-notes-bold-duotone, path: /your-dashboard/music }
+              - { name: TV, icon: solar:tv-bold-duotone, path: /your-dashboard/tv }
+              - { name: More, icon: solar:widget-bold-duotone, path: /your-dashboard/more, pages: [/your-dashboard/alarm, /your-dashboard/kitchen, /your-dashboard/system] }
