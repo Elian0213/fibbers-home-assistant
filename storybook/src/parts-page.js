@@ -112,7 +112,7 @@ const shapes = () => {
           { share: 928, fill: "bar2" },
           { share: 757, fill: "mint" },
         ])}
-        ${blocks(25, 40)}
+        ${blocks(Array.from({ length: 40 }, (_, n) => (n < 25 ? "ink" : "track")))}
         <div class="rings">
           ${ring(plan, {
             size: 190,

@@ -39,6 +39,7 @@ import "./cards/finance/windows/savings";
 import "./cards/finance/windows/spend";
 import "./cards/finance/windows/month-table";
 import "./cards/finance/windows/payments";
+import "./cards/finance/windows/payday-amount";
 import "./cards/finance/windows/progress";
 import "./cards/finance/windows/why";
 import { nav } from "./core/nav-stack";

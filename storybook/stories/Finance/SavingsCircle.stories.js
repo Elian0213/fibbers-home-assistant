@@ -287,7 +287,7 @@ export const OpensTheAmount = story(CIRCLE, {
   },
 });
 
-/** A bridge that can't save an amount: the next transfer is a plain row. */
+/** A bridge that can't save an amount: that transfer is a plain row, the later paydays open. */
 export const NothingToChoose = story(CIRCLE, {
   hass: householdHass({
     [DAY_BUDGET]: [
@@ -298,7 +298,20 @@ export const NothingToChoose = story(CIRCLE, {
   width: 360,
   play: async ({ canvasElement }) => {
     await shows("7 Mar")({ canvasElement });
-    expect(deepAll(canvasElement, "li button")).toHaveLength(0);
+    expect(deepAll(canvasElement, "li button")).toHaveLength(7);
+  },
+});
+
+/** A later payday opens its own amount. */
+export const OpensPayday = story(CIRCLE, {
+  hass: householdHass(),
+  play: async ({ canvasElement }) => {
+    await press(canvasElement, "21 Apr");
+    await shows(
+      "Move to savings On payday, 21 April 2031",
+      "The plan, €600",
+    )({ canvasElement: document.body });
+    await closeDialog();
   },
 });
 

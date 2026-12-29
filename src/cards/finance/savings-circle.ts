@@ -1,6 +1,6 @@
 /* The savings goal as a circle: 40 blocks for what is saved and the transfers until it is
- * full, with the same transfers as a list. The middle opens what went in and out, the
- * next transfer the amount to save this period. Then whether we are on pace. */
+ * full, with the same transfers as a list. The middle opens what went in and out, a
+ * transfer the amount to save then. Then whether we are on pace. */
 import { html, nothing, type TemplateResult } from "lit";
 import { query, state } from "lit/decorators.js";
 
@@ -28,7 +28,7 @@ import { pacePart } from "./lib/pace-part";
 import { actionButton, bigTitle } from "./lib/parts";
 import { placeLabels, type Label, type Stage } from "./lib/ring";
 import { readSavings, savingsDialog, type Goal } from "./lib/savings";
-import { saveAmountWindow } from "./lib/windows";
+import { paydayAmountWindow, saveAmountWindow } from "./lib/windows";
 
 const SCHEMA = [{ name: "entity", selector: { entity: { domain: "sensor" } } }];
 
@@ -110,7 +110,7 @@ export class FibbersSavingsCircle extends FinanceCard {
         ${
           parts.length
             ? html`<div class="@[900px]:col-start-2 @[900px]:self-start">
-                  ${this._rows(parts)}
+                  ${this._rows(parts, s.goal)}
                 </div>
                 ${this._pace(s.goal, parts[parts.length - 1])}`
             : nothing
@@ -209,7 +209,7 @@ export class FibbersSavingsCircle extends FinanceCard {
     </div>`;
   }
 
-  private _rows(parts: Slice[]): TemplateResult {
+  private _rows(parts: Slice[], { paydays }: Goal): TemplateResult {
     const hl = this.hass;
     const budget = readDayBudget(hl?.states[DAY_BUDGET]?.attributes ?? {});
     const change = budget?.saving
@@ -220,12 +220,22 @@ export class FibbersSavingsCircle extends FinanceCard {
             saveAmountWindow(hl, budget, DAY_BUDGET),
           )
       : null;
+    // The bridge takes an amount for these; what this period still saves is another one.
+    const opens = (payday: string): (() => void) | null =>
+      paydays.some((p) => p.date === payday)
+        ? () =>
+            openFinanceDialog(
+              this,
+              "payday-amount",
+              paydayAmountWindow(hl, payday, this.entityId()),
+            )
+        : null;
     return html`<ol
         class="m-0 list-none p-0 outline-none"
         tabindex="-1"
         aria-label=${t(hl, "money.circle.list")}
       >
-        ${parts.map((p, i) => this._row(p, i, i ? null : change))}
+        ${parts.map((p, i) => this._row(p, i, opens(p.move.date) ?? (i ? null : change)))}
       </ol>
       ${
         parts.length > MOST && !this._all

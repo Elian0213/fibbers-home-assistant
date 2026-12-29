@@ -75,6 +75,7 @@ export class FibbersToday extends FinanceCard<TodayConfig> {
           @click=${() =>
             openFinanceDialog(this, "spend", {
               title: t(hl, "money.today.spend"),
+              subtitle: t(hl, "money.spend.question"),
               params: { entity: this.entityId() },
             })}
         >

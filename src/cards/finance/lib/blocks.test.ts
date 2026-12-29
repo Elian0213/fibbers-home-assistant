@@ -64,6 +64,24 @@ describe("the blocks of the goal", () => {
     expect(count(goalBlocks(11999, 12000, []))).toEqual({ ink: 39, track: 1 });
   });
 
+  test("a small last transfer has the last block", () => {
+    const parts = slices(954, 1000, [
+      move(962),
+      move(977),
+      move(993),
+      move(1005),
+    ]);
+    expect(goalBlocks(954, 1000, parts).at(-1)).toBe("mint");
+  });
+
+  test("a plan that stops just short leaves the last block empty", () => {
+    const parts = slices(11900, 12000, [move(11950)]);
+    expect(goalBlocks(11900, 12000, parts).slice(-2)).toEqual([
+      "mintsoft",
+      "track",
+    ]);
+  });
+
   test("the first savings show", () => {
     const parts = slices(100, 12000, [move(200), move(12000)]);
     expect(goalBlocks(100, 12000, parts).slice(0, 2)).toEqual([

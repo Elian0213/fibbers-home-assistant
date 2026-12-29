@@ -1,21 +1,19 @@
-/* The window behind "over plan" and "under plan": what the full days since payday could
- * cost and what they did, what that does to the budget of a day, and the last days with
- * their amounts. A day opens its payments. */
+/* "Are we on plan?" What the full days since payday could cost and what they did, and the last days
+ * next to the plan of a day. A day opens its payments. */
 import { html, type TemplateResult } from "lit";
 
 import { registerElement } from "@core/register";
 import { t } from "@shared/i18n";
+import { bar, type Fill } from "@/foundation/bars";
+import { cx, pressable } from "@/foundation/variants";
 
 import { readDayBudget } from "../lib/day-budget";
 import { DialogBody, openFinanceDialog } from "../lib/dialog-body";
-import { day, exactEuros, signedEuros } from "../lib/format";
-import {
-  verdict,
-  VERDICT_TONE,
-  type PastDay,
-  type Plan,
-} from "../lib/insights";
-import { row, rowSection, sumRow } from "../lib/parts";
+import { day, euros, exactEuros } from "../lib/format";
+import { icon } from "../lib/icons";
+import type { PastDay, Plan } from "../lib/insights";
+import { lead, rowSection } from "../lib/parts";
+import { progressSays } from "../lib/sentences";
 
 @registerElement("fibbers-finance-progress")
 export class FibbersFinanceProgress extends DialogBody {
@@ -28,71 +26,90 @@ export class FibbersFinanceProgress extends DialogBody {
       const plan = m?.insights?.plan;
       if (!plan) return this.empty(t(hl, "money.state.unknown"));
       const { days } = m.insights!;
-      return html`${this._sum(plan, m.today.budget)}
-      ${
-        days.length
-          ? rowSection(
-              t(hl, "money.progress.days", { count: days.length }),
-              "",
-              [...days].reverse().map((d) => this._day(d)),
-            )
-          : ""
-      }`;
+      return html`${lead(progressSays(hl, plan, m.today.budget))}
+      ${this._sum(plan)} ${days.length ? this._days(plan, days) : ""}`;
     });
   }
 
-  private _sum(plan: Plan, now: number): TemplateResult {
+  private _sum({ planned, spent }: Plan): TemplateResult {
     const hl = this.hass;
+    const most = Math.max(planned, spent, 1);
+    const line = (name: string, amount: number, fill: Fill): TemplateResult =>
+      html`<div class="grid grid-cols-1 gap-2">
+        <p class="m-0 flex justify-between gap-3 text-body">
+          <span>${t(hl, name)}</span
+          ><b class="font-semibold tabular-nums">${exactEuros(hl, amount)}</b>
+        </p>
+        ${bar(amount / most, fill, { high: 20 })}
+      </div>`;
     return html`<div class="grid grid-cols-1 gap-3">
-      ${sumRow(
-        t(hl, "money.progress.planned", {
-          count: plan.days,
-          amount: exactEuros(hl, plan.perDay),
-        }),
-        exactEuros(hl, plan.planned),
+      ${line("money.progress.planned", planned, "mint")}
+      ${line("money.progress.spent", spent, spent > planned ? "orange" : "bar")}
+    </div>`;
+  }
+
+  /** Each day next to the plan, the newest first. */
+  private _days({ perDay }: Plan, days: PastDay[]): TemplateResult {
+    const hl = this.hass;
+    const known = days.filter((d) => d.known);
+    const over = known.filter((d) => !d.within).length;
+    const most = Math.max(perDay, ...days.map((d) => d.spent), 1);
+    return html`<div>
+      ${rowSection(
+        t(hl, "money.progress.days"),
+        known.length
+          ? t(hl, "money.progress.over", { over, count: known.length })
+          : "",
+        [...days].reverse().map((d) => this._day(d, perDay / most, most)),
       )}
-      ${sumRow(
-        t(hl, "money.summary.spent"),
-        signedEuros(hl, -plan.spent, true),
-      )}
-      ${sumRow(
-        t(hl, "money.progress.difference"),
-        signedEuros(hl, plan.difference, true),
-        VERDICT_TONE[verdict(plan)],
-        true,
-      )}
-      <p class="m-0 text-small leading-normal text-muted">
-        ${t(hl, "money.progress.budget", {
-          amount: exactEuros(hl, plan.perDay),
-          now: exactEuros(hl, now),
-        })}
+      <p class="m-0 mt-3 flex items-center gap-2 text-small text-muted">
+        <span
+          class="h-4 border-l-2 border-dashed border-ink"
+          aria-hidden="true"
+        ></span
+        >${t(hl, "money.progress.line", { amount: euros(hl, perDay) })}
       </p>
     </div>`;
   }
 
-  private _day(d: PastDay): TemplateResult {
+  private _day(d: PastDay, at: number, most: number): TemplateResult {
     const hl = this.hass;
     const name = day(hl, d.date);
+    const cls =
+      "grid min-h-[49px] w-full grid-cols-[88px_minmax(0,1fr)_auto_18px] items-center gap-2.5 border-0 border-b border-solid border-line bg-transparent p-0 text-left text-[15px] text-ink last:border-b-0";
     if (!d.known && d.spent <= 0)
-      return row(name, t(hl, "money.state.unknown"), {
-        tone: "text-muted",
-        end: "none",
-      });
-    // What isn't complete is not in the sum above.
+      return html`<div class="${cls}">
+        <span>${name}</span>
+        <span class="col-span-2 text-right text-muted"
+          >${t(hl, "money.state.unknown")}</span
+        >
+      </div>`;
     const amount = exactEuros(hl, d.spent);
-    const said = d.known
-      ? amount
-      : t(hl, "money.week.amount_so_far", { amount });
-    return row(name, said, {
-      end: "open",
-      onTap: () =>
+    const within = d.known ? "mint" : "bar2";
+    return html`<button
+      type="button"
+      class="${cx(cls, pressable({ hover: "bright" }))}"
+      @click=${() =>
         openFinanceDialog(this, "payments", {
           title: t(hl, d.known ? "money.day.title" : "money.week.so_far_on", {
             amount,
             day: name,
           }),
           params: { start: d.date, end: d.date, line: "spent" },
-        }),
-    });
+        })}
+    >
+      <span class="whitespace-nowrap">${name}</span>
+      ${bar(d.spent / most, d.known && !d.within ? "orange" : within, { at, high: 20 })}
+      <b class="text-right font-semibold tabular-nums"
+        >${amount}${
+          d.known
+            ? ""
+            : html`<span class="block text-[13px] font-normal text-muted"
+                >${t(hl, "money.week.so_far")}</span
+              >`
+        }</b
+      >
+      ${icon("open", { cls: "text-muted" })}
+    </button>`;
   }
 }

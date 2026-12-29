@@ -28,13 +28,11 @@ export function goalBlocks(
   // However little: what is saved, that it isn't full yet, and the next transfer.
   const last = GOAL_BLOCKS - 1;
   if (balance > 0) fills[0] = "ink";
-  if (fills[last] === "ink")
-    fills[last] = parts.some((p) => p.kind === "reaches") ? "mint" : "track";
+  fills[last] = parts.some((p) => p.kind === "reaches") ? "mint" : "track";
   const next = parts.some((p) => p.kind === "next" && p.to > p.from);
   if (next && !fills.includes("mintsoft")) {
     const free = fills.findIndex((f) => f !== "ink");
-    fills[free === last && fills[last] === "mint" ? last - 1 : free] =
-      "mintsoft";
+    fills[Math.min(free, last - 1)] = "mintsoft";
   }
   return fills;
 }

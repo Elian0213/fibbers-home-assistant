@@ -40,7 +40,7 @@ const setValue = fn(async () => {});
 export const Filled = story(SAVE, {
   hass: saving(setValue),
   play: async (ctx) => {
-    await shows("Follow the plan: €350", "The most: €1,106")(ctx);
+    await shows("€42 a day left", "The plan, €350", "The most, €1,106")(ctx);
     await type(ctx.canvasElement, "500");
     await shows(
       "Saved this period Now €1,000.00 €1,500.00",
@@ -65,7 +65,7 @@ export const FollowThePlan = story(SAVE, {
   hass: saving(reset),
   play: async ({ canvasElement }) => {
     await press(canvasElement, "The most");
-    await press(canvasElement, "Follow the plan");
+    await press(canvasElement, "The plan");
     await press(canvasElement, "Save");
     await waitFor(() =>
       expect(reset).toHaveBeenCalledWith("button", "press", {

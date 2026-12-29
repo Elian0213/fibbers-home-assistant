@@ -10,7 +10,13 @@ import { inEditor } from "@core/in-editor";
 import { t } from "@shared/i18n";
 import type { HomeAssistant } from "@/types/home-assistant";
 
-import { dialogCard, page, type DialogKind, type DialogSpec } from "./dialog";
+import {
+  DIALOG_MARKS,
+  dialogCard,
+  page,
+  type DialogKind,
+  type DialogSpec,
+} from "./dialog";
 import { FinanceCard, type FinanceCardConfig } from "./finance-card";
 import type { GridSize } from "./grid";
 import { actionButton } from "./parts";
@@ -29,6 +35,7 @@ export function openFinanceDialog(
   openCards({
     heading: title,
     line: subtitle,
+    icon: DIALOG_MARKS[kind],
     cards: [dialogCard(kind, { ...params, title, subtitle })],
     hass: opener.hass,
     wide,

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { amountText, parseMoney } from "./money-field";
+import { amountText, parseMoney } from "./money-text";
 
 describe("parseMoney", () => {
   test.each([

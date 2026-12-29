@@ -264,6 +264,18 @@
     }
   },
   "money": {
+    "says": {
+      "plan_over": "meer uitgegeven dan gepland in {count} dagen.",
+      "plan_over_one": "meer uitgegeven dan gepland in 1 dag.",
+      "plan_under": "minder uitgegeven dan gepland in {count} dagen.",
+      "plan_under_one": "minder uitgegeven dan gepland in 1 dag.",
+      "plan_on": "uitgegeven in {count} dagen, zoals gepland.",
+      "plan_on_one": "uitgegeven in 1 dag, zoals gepland.",
+      "plan_why": "Daardoor is {from} per dag nu {now}.",
+      "house": "gespaard. Nog {left} te gaan, dat is {pct}% klaar.",
+      "house_reached": "gespaard. Het doel is bereikt.",
+      "house_share": "van het doel is gespaard."
+    },
     "state": {
       "loading": "Laden…",
       "retry": "Opnieuw proberen",
@@ -427,15 +439,10 @@
       "average": "Gemiddeld gespaard per betaalperiode",
       "old_pace": "In dat tempo is het doel op {date} gehaald.",
       "no_goal": "Er is nog geen spaardoel ingesteld.",
-      "for": "{amount} voor {name}",
       "by": "{amount} op {date}",
-      "to_go": "Nog te gaan",
-      "this_period": "Deze periode",
       "next": "Wat er nog komt",
-      "next_payday": "Volgende betaaldag",
-      "then_savings": "Daarna naar sparen",
-      "then_savings_sub": "Na jullie vaste lasten en daggeld",
-      "open_plan": "Open het plan"
+      "open_plan": "Open het plan",
+      "makes": "Halen we het?"
     },
     "flow": {
       "title": "Tot en met {date}",
@@ -758,9 +765,8 @@
     "save": {
       "title": "Naar de spaarrekening",
       "sub": "Tot de betaaldag op {date}",
-      "question": "Hoeveel wil je nog overzetten?",
-      "plan": "Volg het plan: {amount}",
-      "most": "Het meeste: {amount}",
+      "plan": "Het plan, {amount}",
+      "most": "Het meeste, {amount}",
       "means": "Wat dat betekent",
       "total": "Gespaard deze periode",
       "total_sub": "Nu {amount}",
@@ -773,15 +779,24 @@
       "less": "Minder overzetten",
       "more": "Meer overzetten",
       "type": "Bedrag om over te zetten",
-      "failed": "Het bedrag is niet opgeslagen: {message}"
+      "failed": "Het bedrag is niet opgeslagen: {message}",
+      "on_payday": "Op de betaaldag, {date}",
+      "left": "{amount} per dag over",
+      "per_day_from": "Over per dag vanaf {date}",
+      "others": "Elke andere betaaldag",
+      "plan_end": "Het plan eindigt op",
+      "payday_short": "{amount} meer dan er overblijft na de vaste lasten.",
+      "plan_short": "Het plan eindigt {amount} onder het doel.",
+      "plan_ok": "Het plan haalt het doel nog steeds."
     },
     "progress": {
-      "planned": "Plan, {count} dagen van {amount}",
-      "planned_one": "Plan, 1 dag van {amount}",
-      "difference": "Verschil",
-      "budget": "{amount} per dag aan het begin, nu {now} per dag",
-      "days": "Laatste {count} dagen",
-      "days_one": "Gisteren"
+      "planned": "Gepland",
+      "days": "Dag voor dag",
+      "title": "Liggen we op schema?",
+      "spent": "Uitgegeven",
+      "over": "{over} van {count} dagen erover",
+      "over_one": "{over} van 1 dag erover",
+      "line": "het plan, {amount} per dag"
     },
     "circle": {
       "to_go": "Nog {amount}",

@@ -323,7 +323,12 @@ export const OpensProgress = story(INSIGHTS, {
   hass: householdHass(),
   play: async (ctx) => {
     await press(ctx.canvasElement, "over plan");
-    await shows("Difference")({ canvasElement: document.body });
+    await shows(
+      "Are we on plan?",
+      "more spent than planned",
+    )({
+      canvasElement: document.body,
+    });
   },
 });
 

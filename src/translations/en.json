@@ -264,6 +264,18 @@
     }
   },
   "money": {
+    "says": {
+      "plan_over": "more spent than planned in {count} days.",
+      "plan_over_one": "more spent than planned in 1 day.",
+      "plan_under": "less spent than planned in {count} days.",
+      "plan_under_one": "less spent than planned in 1 day.",
+      "plan_on": "spent in {count} days, as planned.",
+      "plan_on_one": "spent in 1 day, as planned.",
+      "plan_why": "That is why {from} a day is now {now}.",
+      "house": "saved. {left} to go, that is {pct}% done.",
+      "house_reached": "saved. The goal is reached.",
+      "house_share": "of the goal is saved."
+    },
     "state": {
       "loading": "Loading…",
       "retry": "Try again",
@@ -427,15 +439,10 @@
       "average": "Saved per pay period, on average",
       "old_pace": "At that pace the goal is reached on {date}.",
       "no_goal": "No savings goal is set yet.",
-      "for": "{amount} for {name}",
       "by": "{amount} by {date}",
-      "to_go": "To go",
-      "this_period": "This period",
       "next": "What comes next",
-      "next_payday": "Next payday",
-      "then_savings": "Then to savings",
-      "then_savings_sub": "After your bills and daily money",
-      "open_plan": "Open the plan"
+      "open_plan": "Open the plan",
+      "makes": "Do we make it?"
     },
     "flow": {
       "title": "Until {date}",
@@ -758,9 +765,8 @@
     "save": {
       "title": "Move to savings",
       "sub": "Until payday on {date}",
-      "question": "How much do you still want to move?",
-      "plan": "Follow the plan: {amount}",
-      "most": "The most: {amount}",
+      "plan": "The plan, {amount}",
+      "most": "The most, {amount}",
       "means": "What that means",
       "total": "Saved this period",
       "total_sub": "Now {amount}",
@@ -773,15 +779,24 @@
       "less": "Move less",
       "more": "Move more",
       "type": "Amount to move",
-      "failed": "Couldn't save the amount: {message}"
+      "failed": "Couldn't save the amount: {message}",
+      "on_payday": "On payday, {date}",
+      "left": "{amount} a day left",
+      "per_day_from": "Left per day from {date}",
+      "others": "Each other payday",
+      "plan_end": "The plan ends on",
+      "payday_short": "{amount} more than is left after the fixed costs.",
+      "plan_short": "The plan ends {amount} short of the goal.",
+      "plan_ok": "The plan still reaches the goal."
     },
     "progress": {
-      "planned": "Plan, {count} days of {amount}",
-      "planned_one": "Plan, 1 day of {amount}",
-      "difference": "Difference",
-      "budget": "{amount} a day at the start, {now} a day now",
-      "days": "Last {count} days",
-      "days_one": "Yesterday"
+      "planned": "We planned",
+      "days": "Day by day",
+      "title": "Are we on plan?",
+      "spent": "We spent",
+      "over": "{over} of {count} days over",
+      "over_one": "{over} of 1 day over",
+      "line": "the plan, {amount} a day"
     },
     "circle": {
       "to_go": "{amount} to go",

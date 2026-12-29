@@ -1,4 +1,4 @@
-/* Amounts to compare: a filled bar, and months as bars. Every bar has its numbers as text beside it or in its label. */
+/* Amounts to compare: months and pay periods as bars. Every bar has its numbers as text beside it or in its label. */
 import { html, nothing, type TemplateResult } from "lit";
 
 import { t } from "@shared/i18n";
@@ -7,21 +7,6 @@ import { cx } from "@/foundation/variants";
 import type { UsualFlag } from "../bank-api";
 import { compact, euros } from "./format";
 import { sectionTitle, TONE, usualTone } from "./parts";
-
-/** A bar filled for a `share` from 0 to 1. */
-export const bar = (
-  share: number,
-  fill: string,
-  height = "h-2.5",
-): TemplateResult =>
-  html`<span
-    class="${cx("block overflow-hidden rounded-box bg-track", height)}"
-    aria-hidden="true"
-    ><span
-      class="${cx("block h-full rounded-box", fill)}"
-      style="width: ${100 * Math.min(1, Math.max(0, share))}%"
-    ></span
-  ></span>`;
 
 /** One month in a row of bars. */
 export interface MonthBar {

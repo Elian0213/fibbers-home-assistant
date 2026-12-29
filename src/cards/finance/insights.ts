@@ -100,7 +100,7 @@ export class FibbersInsights extends FinanceCard<InsightsConfig> {
             TONE[VERDICT_TONE[verdict(plan)]].text,
             pressable({ hover: "bright" }),
           )}"
-          @click=${() => this._openProgress(m, plan)}
+          @click=${() => this._openProgress(m)}
         >
           ${planTitle(this.hass, plan)} ${icon("open", { cls: "text-muted" })}
         </button>
@@ -111,11 +111,11 @@ export class FibbersInsights extends FinanceCard<InsightsConfig> {
     </div>`;
   }
 
-  private _openProgress(m: DayBudget, plan: Plan): void {
+  private _openProgress(m: DayBudget): void {
     openFinanceDialog(
       this,
       "progress",
-      progressWindow(this.hass, m, plan, this.entityId()),
+      progressWindow(this.hass, m, this.entityId()),
     );
   }
 
@@ -295,7 +295,7 @@ export class FibbersInsights extends FinanceCard<InsightsConfig> {
     const plan = m.insights?.plan;
     switch (opens) {
       case "progress":
-        return plan ? () => this._openProgress(m, plan) : null;
+        return plan ? () => this._openProgress(m) : null;
       case "savings":
         return () => openFinanceDialog(this, "savings", savingsDialog(hl));
       case "bills":

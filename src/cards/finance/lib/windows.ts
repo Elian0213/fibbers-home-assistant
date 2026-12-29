@@ -5,7 +5,7 @@ import { t } from "@shared/i18n";
 import type { PastDayResult } from "../bank-api";
 import type { DayBudget } from "./day-budget";
 import type { DialogSpec } from "./dialog";
-import { date, day, euros, exactEuros } from "./format";
+import { date, day, euros, exactEuros, fullDate } from "./format";
 import { verdict, type Plan } from "./insights";
 
 /** `why`: the sum behind today's budget. */
@@ -28,10 +28,9 @@ export const planTitle = (hl: unknown, plan: Plan): string =>
 export const progressWindow = (
   hl: unknown,
   { period }: DayBudget,
-  plan: Plan,
   entity: string,
 ): DialogSpec => ({
-  title: planTitle(hl, plan),
+  title: t(hl, "money.progress.title"),
   subtitle: period
     ? t(hl, "money.past.period", { date: date(hl, period.start) })
     : undefined,
@@ -92,4 +91,15 @@ export const incomeWindow = (
   title: t(hl, "money.summary.came_in"),
   subtitle: t(hl, "money.past.period", { date: date(hl, range.start) }),
   params: { ...range, basis: "period" },
+});
+
+/** `payday-amount`: what one of the later paydays puts in savings. */
+export const paydayAmountWindow = (
+  hl: unknown,
+  payday: string,
+  entity: string,
+): DialogSpec => ({
+  title: t(hl, "money.save.title"),
+  subtitle: t(hl, "money.save.on_payday", { date: fullDate(hl, payday) }),
+  params: { entity, date: payday },
 });

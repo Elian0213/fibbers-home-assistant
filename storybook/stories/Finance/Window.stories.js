@@ -176,9 +176,9 @@ export const Edges = story(CARD, {
       box(body).bottom - 0.5,
     );
 
-    const [title] = inWindow(".head h2");
+    const [sign] = inWindow(".head > span");
     const [heading] = inWindow("section h3");
-    await expect(box(title).left).toBe(box(heading).left);
+    await expect(box(sign).left).toBe(box(heading).left);
 
     const [close] = inWindow(".head button");
     await expect([box(close).width, box(close).height]).toEqual([44, 44]);

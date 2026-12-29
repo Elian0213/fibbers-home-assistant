@@ -6,14 +6,15 @@ import { state } from "lit/decorators.js";
 
 import { registerElement } from "@core/register";
 import { t } from "@shared/i18n";
+import { dotBar } from "@/foundation/bars";
 import { cx } from "@/foundation/variants";
 
 import type { PreviewResult } from "../bank-api";
 import { budgetTone, daysOfBudget, readDayBudget } from "../lib/day-budget";
 import { DialogBody } from "../lib/dialog-body";
-import { bar } from "../lib/figures";
 import { date, day, euros, exactEuros } from "../lib/format";
-import { amountText, moneyField, parseMoney } from "../lib/money-field";
+import { moneyField } from "../lib/money-field";
+import { amountText, parseMoney } from "../lib/money-text";
 import { notice, row, rowSection, sectionTitle, TONE } from "../lib/parts";
 import { Preview } from "../lib/preview";
 
@@ -55,14 +56,12 @@ export class FibbersFinanceSpend extends DialogBody {
   private _field(): TemplateResult {
     const hl = this.hass;
     const question = t(hl, "money.spend.question");
-    return html`<section class="grid grid-cols-1 gap-3">
-      ${sectionTitle(question)}
+    return html`<section>
       ${moneyField({
         text: this._text,
         label: question,
         less: t(hl, "money.spend.less"),
         more: t(hl, "money.spend.more"),
-        cls: "h-14 rounded-box border border-line bg-card2 text-ink",
         onText: (text) => {
           this._text = text;
           this._ask();
@@ -122,12 +121,12 @@ export class FibbersFinanceSpend extends DialogBody {
       );
     // Today's budget covers it when the days after keep their amount.
     if (after.per_day === before.per_day)
-      return notice(`✓ ${t(hl, "money.spend.fits")}`, "good");
+      return notice(t(hl, "money.spend.fits"), "good");
     return notice(
-      `✓ ${t(hl, "money.spend.yes", {
+      t(hl, "money.spend.yes", {
         amount: euros(hl, after.per_day),
         date: date(hl, after.parts[1]?.start ?? period.payday),
-      })}`,
+      }),
       "good",
     );
   }
@@ -191,8 +190,8 @@ export class FibbersFinanceSpend extends DialogBody {
     // Without a usual day the amount per day now fills its bar.
     const full = p.usual_per_day || p.before.per_day || 1;
     const tone = budgetTone(perDay);
-    const fill = when === "now" ? "bg-muted" : TONE[tone].fill;
-    return html`${bar(perDay / full, fill, "h-3")}
+    const after = tone === "over" ? "orange" : "mint";
+    return html`${dotBar(perDay / full, when === "now" ? "bar" : after)}
       <span
         class="${cx(
           "min-w-[64px] text-right font-semibold tabular-nums",

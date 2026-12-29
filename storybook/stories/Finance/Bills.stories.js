@@ -140,4 +140,3 @@ export const ReadyDutch = {
   ),
   globals: { language: "nl" },
 };
-

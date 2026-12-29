@@ -3,6 +3,7 @@
 import { html, nothing, type TemplateResult } from "lit";
 
 import { t } from "@shared/i18n";
+import { type } from "@/foundation/type";
 import { cx, pressable } from "@/foundation/variants";
 import type { HomeAssistant } from "@/types/home-assistant";
 
@@ -16,6 +17,7 @@ import { day, signedEuros } from "./format";
 import { icon, type IconName } from "./icons";
 import { categoryName } from "./labels";
 import { byDay, canChange } from "./payments";
+import type { Says } from "./sentences";
 
 /**
  * What a color means on every finance card: mint is on plan or money in, orange over plan, late or
@@ -107,6 +109,13 @@ export const bigTitle = (text: string): TemplateResult =>
   >
     ${text}
   </h2>`;
+
+/** Under the title of a window: the number, and what it means. */
+export const lead = ({ number, tone, text }: Says): TemplateResult =>
+  html`<div class="grid grid-cols-1 gap-2">
+    <p class="m-0 ${type.number} ${TONE[tone].text}">${number}</p>
+    <p class="m-0 text-body leading-[23px] text-ink">${text}</p>
+  </div>`;
 
 /** The heading of a section inside a dialog. */
 export const sectionTitle = (text: string): TemplateResult =>
