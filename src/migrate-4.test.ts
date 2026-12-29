@@ -1078,6 +1078,53 @@ views:
     expect(text).toContain('name: "no"');
   });
 
+  test("the same word in two ways in one card", () => {
+    const { text } = migrateText(`cards:
+  - type: custom:fibbers-chips
+    chips:
+      - { name: A, active_when: { entity: sun.sun, state: "on" } }
+      - { name: B, active_when: { entity: sun.sun, state: on } }
+  - type: custom:fibbers-collapse
+    title: A
+    cards:
+      - { type: x, list: [on, "on", 1.0, "1.0", 1] }
+`);
+    const states = [...text.matchAll(/state: ("?on"?)/g)].map((m) => m[1]);
+    expect(states).toEqual(['"on"', "on"]);
+    expect(text.replace(/\s+/g, " ")).toMatch(
+      /list: (\[ )?(- )?on,? (- )?"on",? (- )?1\.0,? (- )?"1\.0",? (- )?1\b/,
+    );
+  });
+
+  test("names that need their quotes keep them", () => {
+    const { text } = migrateText(`cards:
+  - type: custom:fibbers-collapse
+    title: A
+    cards:
+      - type: custom:state-switch
+        states: { "on": 1, "12:30": 2, 3: 4, plain: 5 }
+  - type: custom:fibbers-remote
+    entity: remote.a
+    icon: mdi:tv
+    commands: { "on": KEY_ON, home: KEY_HOME }
+`);
+    ['"on": 1', '"12:30": 2', "3: 4", "plain: 5", '"on": KEY_ON'].forEach(
+      (pair) => expect(text).toContain(pair),
+    );
+  });
+
+  test("a large dashboard with many anchors takes no minutes", () => {
+    const view = `  - title: A
+    cards:
+${"      - { type: tile, entity: light.a, visibility: *v }\n".repeat(400)}      - { type: custom:fibbers-section, label: A, visibility: *v }
+`;
+    const started = performance.now();
+    migrateText(`x: &v [{ condition: user }]
+views:
+${view.repeat(12)}`);
+    expect(performance.now() - started).toBeLessThan(4000);
+  });
+
   test("an anchor that is used very often", () => {
     const tile = "  - { type: tile, visibility: *v }\n".repeat(150);
     const { text } = migrateText(`cards:

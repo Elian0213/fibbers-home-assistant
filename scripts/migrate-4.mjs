@@ -26,11 +26,18 @@ class Tagged {
   }
 
   toString() {
-    return `${this.tag} ${this.value}`;
+    return this.tag ? `${this.tag} ${this.value}` : this.value;
+  }
+
+  toJSON() {
+    return String(this);
   }
 }
 /** Something from another file, a secret: nobody can look in it here. */
-const isTagged = (value) => value instanceof Tagged;
+const isTagged = (value) => value instanceof Tagged && !!value.tag;
+/** A word or number as it was written: no, 0123. It means something else in a file of Home Assistant. */
+const written = (source) => new Tagged(undefined, source);
+const isWritten = (value) => value instanceof Tagged && !value.tag;
 const TAGS = [
   "!secret",
   "!include",
@@ -46,12 +53,11 @@ const TAGS = [
   resolve: (text) => new Tagged(tag, text),
   stringify: ({ value }) => value.value,
 }));
-// Text to write as it is, for a number such as 0123.
 TAGS.push({
   tag: "tag:yaml.org,2002:as-written",
   default: true,
   test: /^(?!)/,
-  identify: (value) => value instanceof Tagged && !value.tag,
+  identify: (value) => isWritten(value),
   resolve: (text) => text,
   stringify: ({ value }) => value.value,
 });
@@ -61,7 +67,7 @@ const NOT_TEXT =
   /^(y|n|yes|no|on|off|true|false|=|<<|[-+.]?\d[\d_:.,+\-eExXbBoOa-fA-FTtZz ]*|.*\t.*)$/i;
 
 const short = (value) =>
-  typeof value === "object" && !isTagged(value)
+  typeof value === "object" && !isTagged(value) && !isWritten(value)
     ? JSON.stringify(value)
     : String(value);
 
@@ -71,8 +77,9 @@ const NO = ["no", "off", "false"];
 const YES = ["yes", "on", "true"];
 /** An option that is yes or no. In a file of Home Assistant `no` is a no, here it's read as a text. */
 const flag = (value) => {
-  if (NO.includes(value)) return false;
-  return YES.includes(value) ? true : value;
+  const word = isWritten(value) ? value.value.toLowerCase() : value;
+  if (NO.includes(word)) return false;
+  return YES.includes(word) ? true : value;
 };
 const FLAGS = ["compact", "header", "count", "open", "absolute_time"];
 
@@ -255,7 +262,9 @@ const MOVES = {
   master: (o) => {
     const confirm = o.take("confirm") === "hold";
     if (o.left.subtitle === "auto") o.take("subtitle");
-    const own = typeof o.left.subtitle === "string" && o.take("subtitle");
+    const words = flag(o.left.subtitle);
+    const isText = typeof words === "string" || isWritten(words);
+    const own = isText && o.take("subtitle");
     const asked = o.take("targets");
     const targets = isTagged(asked)
       ? asked
@@ -572,20 +581,21 @@ function together(outer, inner) {
 }
 
 /** Where a card stands and who sees it goes for all it becomes. */
-const placed = (cards, { visibility, ...place }) =>
-  cards.map((one) => ({
-    ...one,
-    ...Object.fromEntries(
-      Object.entries(place).filter(([key]) => !(key in one)),
-    ),
-    ...(visibility ? { visibility: together(visibility, one.visibility) } : {}),
-  }));
+const placed = (cards, { visibility, ...place }, alike) =>
+  cards.map((one) => {
+    const added = Object.entries(place).filter(([key]) => !(key in one));
+    if (!added.length && !visibility) return one;
+    const made = { ...one, ...Object.fromEntries(added) };
+    if (visibility) made.visibility = together(visibility, one.visibility);
+    return alike(made, one);
+  });
 
 /** Where there is room for one card. */
 const single = (cards) =>
   cards.length === 1 ? cards[0] : { type: "vertical-stack", cards };
 
 function moveCard(old, name, at, again) {
+  const { alike = (made) => made } = at;
   const move = MOVES[name];
   const { type, ...options } = old;
   const o = read(options);
@@ -603,9 +613,10 @@ function moveCard(old, name, at, again) {
       );
     if (isFibbers(value)) return single(cardsOf(value));
     if (!isObject(value)) return value;
-    return Object.fromEntries(
+    const made = Object.fromEntries(
       Object.entries(value).map(([key, item]) => [key, inside(item)]),
     );
+    return alike(made, value);
   };
   let cards;
   let { left } = o;
@@ -622,7 +633,7 @@ function moveCard(old, name, at, again) {
     o.say(`${key}: ${gone(value)}`),
   );
   const kept = cards.filter((one) => !isEmpty(one));
-  return { cards: placed(kept, place), notes: o.notes };
+  return { cards: placed(kept, place, alike), notes: o.notes };
 }
 
 /**
@@ -680,162 +691,205 @@ function commentsIn(node) {
   return found.map((text) => text.trim());
 }
 
-// An anchor can be used as often as you like.
-const jsOf = (node, doc) => node.toJS(doc, { maxAliasCount: -1 });
-
-const mergeKey = ({ key }) =>
+const isMerge = ({ key }) =>
   key?.value === "<<" || typeof key?.value === "symbol";
 
-/** A copy that can stand by itself. */
-function plainCopy(node) {
-  const copy = node.clone();
-  visit(copy, {
-    Node: (_, one) => {
-      delete one.anchor;
+/** Reads the nodes of a file as data and back, and keeps how everything was written. */
+function readerOf(doc, json) {
+  // Where every alias points to: looked up once, as searching the file for each takes long.
+  const targets = new WeakMap();
+  const anchors = new Map();
+  visit(doc, {
+    Node(_, node) {
+      if (isAlias(node)) targets.set(node, anchors.get(node.source));
+      else if (node.anchor) anchors.set(node.anchor, node);
     },
   });
-  return copy;
-}
+  const real = (node) => (isAlias(node) ? targets.get(node) : node);
 
-/** What a map has, also what it takes over: its own first, then the first it names. */
-function pairsOf(map, doc) {
-  const found = new Map();
-  const add = (pair) => {
-    const key = pair.key?.value;
-    if (!found.has(key)) found.set(key, pair);
+  /** A copy that can stand by itself. */
+  const copyOf = (node) => {
+    const aliases = (of) => {
+      const found = [];
+      visit(of, {
+        Node(_, one) {
+          if (isAlias(one)) found.push(one);
+        },
+      });
+      return found;
+    };
+    const copy = node.clone();
+    visit(copy, {
+      Node(_, one) {
+        delete one.anchor;
+      },
+    });
+    const from = aliases(node);
+    aliases(copy).forEach((one, n) => targets.set(one, real(from[n])));
+    return copy;
   };
-  map.items.filter((pair) => !mergeKey(pair)).forEach(add);
-  map.items.filter(mergeKey).forEach(({ value }) => {
-    const from = isSeq(value) ? value.items : [value];
-    from
-      .map((node) => (isAlias(node) ? node.resolve(doc) : node))
-      .filter(isMap)
-      .forEach((node) => pairsOf(node, doc).forEach(add));
-  });
-  return [...found.values()];
-}
 
-/** Whether a map is one of our cards. */
-const isOurs = (node, doc) =>
-  isMap(node) &&
-  pairsOf(node, doc).some(
-    ({ key, value }) =>
-      key?.value === "type" && String(value?.value ?? "").startsWith(PREFIX),
-  );
+  /** What a map has, also what it takes over: its own first, then the first it names. */
+  const pairsOf = (map) => {
+    const found = new Map();
+    const add = (pair) => {
+      const key = String(pair.key?.value);
+      if (!found.has(key)) found.set(key, pair);
+    };
+    map.items.filter((pair) => !isMerge(pair)).forEach(add);
+    map.items.filter(isMerge).forEach(({ value }) => {
+      const from = real(value);
+      (isSeq(from) ? from.items : [from])
+        .map(real)
+        .filter(isMap)
+        .forEach((node) => pairsOf(node).forEach(add));
+    });
+    return [...found.values()];
+  };
+
+  // The names in a map that were written without quotes.
+  const plainKeys = new WeakMap();
+  const isPlain = ({ type }) => type === "PLAIN";
+
+  const jsOf = (asked) => {
+    const node = real(asked);
+    if (isMap(node)) {
+      const pairs = pairsOf(node);
+      const made = Object.fromEntries(
+        pairs.map(({ key, value }) => [String(key?.value), jsOf(value)]),
+      );
+      plainKeys.set(
+        made,
+        new Set(
+          pairs
+            .filter(({ key }) => key && isPlain(key))
+            .map(({ key }) => String(key.value)),
+        ),
+      );
+      return made;
+    }
+    if (isSeq(node)) return node.items.map(jsOf);
+    if (!node) return null;
+    const { value, source } = node;
+    const odd =
+      typeof value === "number"
+        ? String(value) !== source
+        : typeof value === "string" && NOT_TEXT.test(value);
+    return !json && odd && source && isPlain(node) ? written(source) : value;
+  };
+
+  const nodeOf = (value) => {
+    if (Array.isArray(value)) {
+      const seq = doc.createNode([]);
+      seq.items = value.map(nodeOf);
+      return seq;
+    }
+    if (isObject(value)) {
+      const map = doc.createNode({});
+      const plain = plainKeys.get(value);
+      map.items = Object.entries(value).map(([key, item]) => {
+        const odd = !json && NOT_TEXT.test(key);
+        const name = doc.createNode(
+          odd && plain?.has(key) ? written(key) : key,
+        );
+        if (odd && !plain?.has(key)) name.type = "QUOTE_DOUBLE";
+        return doc.createPair(name, nodeOf(item));
+      });
+      return map;
+    }
+    const node = doc.createNode(value);
+    if (!json && typeof value === "string" && NOT_TEXT.test(value))
+      node.type = "QUOTE_DOUBLE";
+    return node;
+  };
+
+  const typeOf = (node) => {
+    const pair = isMap(node)
+      ? pairsOf(node).find(({ key }) => key?.value === "type")
+      : undefined;
+    return String(real(pair?.value)?.value ?? "");
+  };
+
+  /** The same names, for a map that was made again from another. */
+  const alike = (made, from) => {
+    if (plainKeys.has(from)) plainKeys.set(made, plainKeys.get(from));
+    return made;
+  };
+
+  return { real, copyOf, pairsOf, jsOf, nodeOf, typeOf, alike };
+}
 
 /** Writes out what refers to something in a card, as the card may change. */
-function writeOut(doc, say) {
+function writeOut(doc, reader, say) {
+  const { real, copyOf, pairsOf, jsOf, typeOf } = reader;
+  const isOurs = (node) => typeOf(node).startsWith(PREFIX);
   // First what takes over from a card, or is one that takes over.
   visit(doc, {
     Map(_, node, path) {
-      const merges = node.items.filter(mergeKey);
-      const from = merges
-        .flatMap(({ value }) => (isSeq(value) ? value.items : [value]))
-        .map((one) => (isAlias(one) ? one.resolve(doc) : one));
-      if (![node, ...from].some((one) => one && isOurs(one, doc))) return;
+      const merges = node.items.filter(isMerge);
       if (!merges.length) return;
+      const from = merges.flatMap(({ value }) => {
+        const all = real(value);
+        return (isSeq(all) ? all.items : [all]).map(real);
+      });
+      if (![node, ...from].some(isOurs)) return;
       merges
         .flatMap(({ key, value }) => [key.commentBefore, value?.comment])
         .filter(Boolean)
         .forEach((text) =>
           say([...path, node], `a comment is gone: ${text.trim()}`),
         );
-      node.items = pairsOf(node, doc).map((pair) =>
-        node.items.includes(pair) ? pair : plainCopy(pair),
-      );
+      node.items = pairsOf(node).map((pair) => {
+        if (node.items.includes(pair)) return pair;
+        const { key, value } = pair;
+        return doc.createPair(copyOf(key), value && copyOf(value));
+      });
     },
   });
   // Then what points into a card, or to a card that becomes none or more.
   const moving = new Set();
   visit(doc, {
     Map(_, node) {
-      if (!isOurs(node, doc)) return;
+      if (!isOurs(node)) return;
       visit(node, {
         Node: (_key, inner) => {
-          if (inner.anchor && inner !== node) moving.add(inner.anchor);
+          if (inner.anchor && inner !== node) moving.add(inner);
         },
       });
       if (!node.anchor) return;
-      const old = jsOf(node, doc);
+      const old = jsOf(node);
       // A way back has the name of its page, so it's another card on each.
       const named = old.type === `${PREFIX}back` && !old.label;
-      if (named || migrateCard(old).cards.length !== 1) moving.add(node.anchor);
+      if (named || migrateCard(old).cards.length !== 1) moving.add(node);
     },
   });
   visit(doc, {
     Alias: (_, node) =>
-      moving.has(node.source) ? plainCopy(node.resolve(doc)) : undefined,
+      moving.has(real(node)) ? copyOf(real(node)) : undefined,
   });
-}
-
-/** How every word and number in a node was written, by its key and by itself. */
-function writingOf(node, doc, found = new Map()) {
-  visit(node, {
-    Scalar(key, one, path) {
-      if (key === "key") return;
-      const parent = path.at(-1);
-      const { type, source, value } = one;
-      const at = JSON.stringify(value);
-      found.set(`${parent?.key?.value ?? ""}=${at}`, { type, source });
-      if (!found.has(at)) found.set(at, { type, source });
-    },
-    Alias: (_, one) => {
-      const target = one.resolve(doc);
-      if (target) writingOf(target, doc, found);
-    },
-  });
-  return found;
-}
-
-const isNumber = ({ value, source }) =>
-  typeof value === "number" && source && String(value) !== source;
-
-/** A new node with the words of the old one as they were written: 0123, no, "no". */
-function writeLike(node, writing) {
-  visit(node, {
-    Scalar(key, one, path) {
-      if (key === "key") return;
-      const { value } = one;
-      const at = JSON.stringify(value);
-      const old =
-        writing.get(`${path.at(-1)?.key?.value ?? ""}=${at}`) ??
-        writing.get(at);
-      if (typeof value === "string") {
-        if (NOT_TEXT.test(value) && old?.type !== "PLAIN")
-          one.type = "QUOTE_DOUBLE";
-      } else if (old && isNumber({ value, source: old.source }))
-        one.value = new Tagged(undefined, old.source);
-    },
-  });
-  return node;
 }
 
 /** The page's title right after a way back is one card with it. */
-function joinTitles(seq, doc, say) {
-  const read = (node) => (isMap(node) ? jsOf(node, doc) : {});
+function joinTitles(seq, { typeOf, jsOf, nodeOf }, say) {
   for (let i = 0; i < seq.items.length - 1; i += 1) {
     const nodes = [seq.items[i], seq.items[i + 1]];
-    const [back, title] = nodes.map(read);
-    const both = [back, title].every((c) => c.type === `${PREFIX}title`);
-    const plain =
-      !title.back &&
-      !title.variant &&
-      !title.page &&
-      !title.visibility &&
-      !nodes.some((node) => node.anchor);
+    const both = nodes.every(
+      (node) =>
+        isMap(node) && !node.anchor && typeOf(node) === `${PREFIX}title`,
+    );
+    const [back, title] = both ? nodes.map(jsOf) : [{}, {}];
     const { type, title: words, back: path, ...more } = back;
-    if (both && path && plain && !Object.keys(more).length) {
-      const joined = writeLike(
-        doc.createNode({ ...title, back: path }),
-        writingOf(seq, doc),
-      );
+    const { back: own, variant, page, visibility } = title;
+    const plain = ![own, variant, page, visibility].some(Boolean);
+    if (path && plain && !Object.keys(more).length) {
+      const joined = nodeOf({ ...title, back: path });
       joined.commentBefore =
         nodes
           .map((node) => node.commentBefore)
           .filter(Boolean)
           .join("\n") || undefined;
       seq.items.splice(i, 2, joined);
-      if (words !== title.title) say(nodes[0], words);
+      if (words !== title.title) say(words);
     }
   }
 }
@@ -844,7 +898,9 @@ function joinTitles(seq, doc, say) {
 function keepNumbers(doc) {
   visit(doc, {
     Scalar(_, node) {
-      if (isNumber(node)) node.value = new Tagged(undefined, node.source);
+      const { value, source } = node;
+      if (typeof value === "number" && source && String(value) !== source)
+        node.value = written(source);
     },
   });
 }
@@ -867,7 +923,10 @@ function migrateDocument(doc, json) {
   const notes = [];
   const jobs = [];
   const sheets = new Set();
-  writeOut(doc, (path, text) => notes.push({ where: whereIs(path), text }));
+  const reader = readerOf(doc, json);
+  writeOut(doc, reader, (path, text) =>
+    notes.push({ where: whereIs(path), text }),
+  );
   visit(doc, {
     Map(_, node, path) {
       const type = node.get("type");
@@ -891,8 +950,11 @@ function migrateDocument(doc, json) {
   const lists = new Set();
 
   jobs.forEach(({ node, path, type }, n) => {
-    const old = jsOf(node, doc);
-    const { cards, notes: said } = migrateCard(old, { view: viewOf(path) });
+    const old = reader.jsOf(node);
+    const { cards, notes: said } = migrateCard(old, {
+      view: viewOf(path),
+      alike: reader.alike,
+    });
     const say = (text) => notes.push({ where: places[n], text });
     said.forEach((text) => say(`${type.slice(7)}: ${text}`));
     if (cards.length === 1 && same(cards[0], old)) return;
@@ -915,11 +977,7 @@ function migrateDocument(doc, json) {
       path.at(-2)?.key?.value === "cards" &&
       (view.get("type") === "panel" || view.get("panel") === true);
     const many = isSeq(parent) && !(panel && cards.length > 1);
-    const writing = writingOf(node, doc);
-    const nodes = (many ? cards : [single(cards)]).map((c) => {
-      const made = doc.createNode(c, { aliasDuplicateObjects: false });
-      return json ? made : writeLike(made, writing);
-    });
+    const nodes = (many ? cards : [single(cards)]).map(reader.nodeOf);
     if (nodes[0]) {
       nodes[0].commentBefore = node.commentBefore;
       nodes[0].spaceBefore = node.spaceBefore;
@@ -932,7 +990,7 @@ function migrateDocument(doc, json) {
     else [parent.value] = nodes;
   });
   lists.forEach((seq) =>
-    joinTitles(seq, doc, (_, words) => {
+    joinTitles(seq, reader, (words) => {
       if (words !== "Back")
         notes.push({
           where: "a way back",
