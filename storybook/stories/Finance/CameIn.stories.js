@@ -27,11 +27,12 @@ const JANUARY = { start: "2031-01-01", end: "2031-01-31" };
 export const Filled = story(INCOME, {
   hass: householdHass(),
   play: shows(
-    "Who it came from",
-    "Northwind Ltd Fri 28 Feb, Robin €1,960.00",
-    "Tax Office 2 payments, Sam, Robin €174.00",
+    "+€3,881 came in. That is €32 less than usual.",
+    "Where it came from",
+    "Northwind Ltd Fri 28 Feb, Robin +€1,960.00",
+    "Tax Office 2 payments, Sam, Robin +€174.00",
     "Last six months",
-    "usually €3,912",
+    "usual, €3,912",
   ),
 });
 
@@ -39,9 +40,9 @@ export const Filled = story(INCOME, {
 export const EveryPayment = story(INCOME, {
   hass: householdHass(),
   play: async (ctx) => {
-    await press(ctx.canvasElement, "Show all 5 payments");
-    await shows("Every payment", "Tax Office Thu 20 Feb, Sam €87.00")(ctx);
-    await press(ctx.canvasElement, "Who it came from");
+    await press(ctx.canvasElement, "See these 5 payments");
+    await shows("Every payment", "Tax Office Thu 20 Feb, Sam +€87.00")(ctx);
+    await press(ctx.canvasElement, "Where it came from");
     await shows("2 payments, Sam, Robin")(ctx);
   },
 });
@@ -70,7 +71,7 @@ export const ManySenders = story(
     hass: householdHass({}, { send: payments(100) }),
     width: 320,
     sheet: true,
-    play: fits("Sender 24 with", "€12,345.67", "25 of 100"),
+    play: fits("Sender 24 with", "+€12,345.67", "25 of 100"),
   },
 );
 

@@ -26,7 +26,7 @@ import { openFinanceDialog } from "./lib/dialog-body";
 import { FinanceCard, type FinanceCardConfig } from "./lib/finance-card";
 import {
   columnEuros,
-  day,
+  fromToday,
   euros,
   longDay,
   signedEuros,
@@ -54,7 +54,7 @@ import {
   type DayState,
   type Scale,
 } from "./lib/weeks";
-import { pastDayWindow } from "./lib/windows";
+import { dayWindow } from "./lib/windows";
 
 const SCHEMA = [{ name: "entity", selector: { entity: { domain: "sensor" } } }];
 
@@ -415,14 +415,17 @@ export class FibbersWeek extends FinanceCard {
         : budgetTone(d.budget),
       events: dayEvents(m, d),
       open: () =>
-        this._open("day", {
-          title: t(hl, "money.day.title", {
-            amount: euros(hl, d.budget),
-            day: day(hl, d.date),
-          }),
-          subtitle: d.holiday ?? undefined,
-          params: { entity: this.entityId(), date: d.date },
-        }),
+        this._open(
+          "day",
+          dayWindow(
+            hl,
+            d.date,
+            { entity: this.entityId() },
+            [fromToday(hl, d.date, m.today.date), d.holiday]
+              .filter(Boolean)
+              .join(", "),
+          ),
+        ),
     };
   }
 
@@ -705,7 +708,7 @@ export class FibbersWeek extends FinanceCard {
   }
 
   private _openPast(d: PastDayResult): void {
-    this._open("day", pastDayWindow(this.hass, d));
+    this._open("day", dayWindow(this.hass, d.date, { past: true }));
   }
 
   private _sign(state: DayState, size: number): TemplateResult | string {

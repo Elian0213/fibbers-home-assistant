@@ -8,13 +8,13 @@ import { state } from "lit/decorators.js";
 import { registerElement } from "@core/register";
 import { showToast } from "@core/toast";
 import { t } from "@shared/i18n";
+import { button } from "@/foundation/button";
 import { cx } from "@/foundation/variants";
 
 import { errorText, type Category } from "../bank-api";
 import { DialogBody, type DialogBodyConfig } from "../lib/dialog-body";
 import { icon } from "../lib/icons";
 import { categoryName } from "../lib/labels";
-import { actionButton, primaryButton } from "../lib/parts";
 import { addBankRule, bridgeWrite, BridgeQuery } from "../lib/store";
 
 interface ChangeCategoryConfig extends DialogBodyConfig {
@@ -85,7 +85,7 @@ export class FibbersFinanceChangeCategory extends DialogBody<ChangeCategoryConfi
       this._categories,
       ({ categories }) =>
         html`<fieldset class="m-0 grid grid-cols-2 gap-2 border-0 p-0">
-          <legend class="mb-2.5 p-0 text-[15px] font-semibold text-ink">
+          <legend class="mb-2.5 p-0 text-body font-bold text-ink">
             ${t(hl, "money.change.legend")}
           </legend>
           ${categories.map((c) => this._option(c))}
@@ -153,16 +153,12 @@ export class FibbersFinanceChangeCategory extends DialogBody<ChangeCategoryConfi
             </p>`
           : nothing
       }
-      <div class="flex gap-2.5">
-        ${actionButton(
-          t(hl, "money.change.cancel"),
-          () => this.done(),
-          "flex-1",
-        )}
-        ${primaryButton(
+      <div class="grid grid-cols-2 gap-2">
+        ${button(t(hl, "money.change.cancel"), () => this.done())}
+        ${button(
           t(hl, this._busy ? "money.change.saving" : "money.change.save"),
           () => this._save(),
-          !changes || this._busy,
+          { primary: true, disabled: !changes || this._busy },
         )}
       </div>`;
   }

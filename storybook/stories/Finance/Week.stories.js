@@ -144,8 +144,8 @@ export const OpensDay = story(WEEK, {
   play: async (ctx) => {
     await press(ctx.canvasElement, "Rent");
     await shows(
-      "€42 on Fri 7 Mar",
-      "Move to savings −€350.00",
+      "Friday 7 March In 4 days",
+      "Move to savings €350.00",
     )({
       canvasElement: document.body,
     });
@@ -158,10 +158,10 @@ export const DayWindow = story(
   {
     hass: householdHass(),
     play: shows(
-      "Comes in Care allowance, Robin €87.00",
-      "Goes out Rent Joint −€845.00",
-      "Move to savings −€350.00",
-      "Already taken off your €42.",
+      "€42 to spend that day. Everything below is already taken off.",
+      "Money in Care allowance Robin +€87.00",
+      "Money out Rent Joint, in 2 parts −€845.00",
+      "To savings not spent Move to savings €350.00",
     ),
   },
 );
@@ -171,7 +171,9 @@ export const DayWindowQuiet = story(
   { ...DAY, date: "2031-03-04" },
   {
     hass: householdHass(),
-    play: shows("No income or fixed costs expected on this day."),
+    play: shows(
+      "€42 to spend that day. No income or fixed costs are expected.",
+    ),
   },
 );
 
@@ -525,8 +527,8 @@ export const OpensPastDay = at(
       "Sun 2 €37, Sunday 2 March, €37 spent, not complete",
     ).click();
     await shows(
-      "€37 so far on Sun 2 Mar",
-      "Budget €60",
+      "Sunday 2 March",
+      "€37 spent so far. More payments can still come in.",
     )({
       canvasElement: document.body,
     });

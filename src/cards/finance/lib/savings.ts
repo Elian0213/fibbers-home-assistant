@@ -8,7 +8,7 @@ import type { SavingsAccount, TxPageResult, WhatIf } from "../bank-api";
 
 import { isDay, list, numOr, obj, str, type Obj } from "./attrs";
 import type { DialogSpec } from "./dialog";
-import { euros, exactEuros } from "./format";
+import { euros } from "./format";
 import { newestFirst } from "./payments";
 
 interface Payday {
@@ -356,19 +356,11 @@ export const savingsTotals = (raw: unknown): SavingsMonth[] =>
     };
   }).reverse();
 
-/** The savings window; its title has the balance once that is known. */
-export function savingsDialog(
+/** The savings window. */
+export const savingsDialog = (
   hass: HomeAssistant | undefined,
   entity = "sensor.household_savings",
-): DialogSpec {
-  const balance = numOr(hass?.states[entity]?.state, null);
-  return {
-    title:
-      balance == null
-        ? t(hass, "money.accounts.savings")
-        : t(hass, "money.moves.dialog_title", {
-            amount: exactEuros(hass, balance),
-          }),
-    params: { entity },
-  };
-}
+): DialogSpec => ({
+  title: t(hass, "money.savings_window.title"),
+  params: { entity },
+});

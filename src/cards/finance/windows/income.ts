@@ -6,13 +6,16 @@ import { state } from "lit/decorators.js";
 
 import { registerElement } from "@core/register";
 import { t } from "@shared/i18n";
+import { mark } from "@/foundation/mark";
 
-import type { TxItem } from "../bank-api";
+import type { SpendingTableResult, TxItem } from "../bank-api";
+import { readDayBudget } from "../lib/day-budget";
 import { DialogBody, type DialogBodyConfig } from "../lib/dialog-body";
-import { monthBars, periodBars } from "../lib/figures";
-import { day, exactEuros } from "../lib/format";
+import { pastBars } from "../lib/figures";
+import { day, signedEuros } from "../lib/format";
 import {
   actionButton,
+  lead,
   row,
   rowSection,
   sectionNote,
@@ -20,14 +23,20 @@ import {
 } from "../lib/parts";
 import { lastSix } from "../lib/past-card";
 import { cameIn } from "../lib/pay-periods";
-import { sixPeriods } from "../lib/period-names";
+import { DAY_BUDGET, sixPeriods } from "../lib/period-names";
 import {
   byKind,
   incomeSources,
   newestFirst,
   type IncomeSource,
 } from "../lib/payments";
-import { readMonths, spendingRequest, type Basis } from "../lib/spending";
+import { incomeSays, type Says } from "../lib/sentences";
+import {
+  readMonths,
+  spendingRequest,
+  type Basis,
+  type SpendingMonth,
+} from "../lib/spending";
 import { BridgeQuery } from "../lib/store";
 
 interface IncomeDialogConfig extends DialogBodyConfig {
@@ -39,6 +48,9 @@ interface IncomeDialogConfig extends DialogBodyConfig {
   /** Which pay period of the Past page this is: 0 the running one, -1 the one before. */
   period?: number;
 }
+
+// Money that came in, in front of each row.
+const IN = { lead: mark({ glyph: "in", tone: "in" }), tone: "text-mint" };
 
 @registerElement("fibbers-finance-income")
 export class FibbersFinanceIncome extends DialogBody<IncomeDialogConfig> {
@@ -75,15 +87,47 @@ export class FibbersFinanceIncome extends DialogBody<IncomeDialogConfig> {
   }
 
   protected watched(): string[] {
-    return [];
+    return [DAY_BUDGET];
   }
 
   protected content(): TemplateResult {
     const title = this._each
       ? "money.came_in.payments"
       : "money.came_in.sources";
-    return html`${rowSection(t(this.hass, title), "", this._rows())}
-    ${this._months()}`;
+    return this.withQuery(this._table, (table) => {
+      const months = readMonths(table);
+      const i = months.findIndex((m) => m.start === this.config.start);
+      return html`${i < 0 ? "" : lead(this._says(table, months[i], i))}
+      ${rowSection(t(this.hass, title), "", this._rows())}
+      ${this._months(table, months)}`;
+    });
+  }
+
+  private _says(table: SpendingTableResult, m: SpendingMonth, i: number): Says {
+    const still = m.partial ? this._stillComes() : undefined;
+    const usual = this._ofPeriod
+      ? (table.came_in ?? table.income)
+      : table.income;
+    return incomeSays(this.hass, {
+      total: this._ofPeriod ? cameIn(table, i) : m.cameIn,
+      usual: usual.average || null,
+      running: m.partial,
+      still,
+    });
+  }
+
+  /** What the running pay period still gets, with its first day. */
+  private _stillComes(): { amount: number; date: string } | undefined {
+    const attrs = this.hass?.states[DAY_BUDGET]?.attributes;
+    const m = attrs && readDayBudget(attrs);
+    const end = m?.period?.end;
+    if (!this._ofPeriod || !end) return undefined;
+    const incomes = m.incomes.filter((i) => i.date <= end);
+    if (!incomes.length) return undefined;
+    return {
+      amount: incomes.reduce((sum, i) => sum + i.amount, 0),
+      date: incomes[0].date,
+    };
   }
 
   /** Between the senders and every payment, when a sender paid more than once. */
@@ -99,7 +143,7 @@ export class FibbersFinanceIncome extends DialogBody<IncomeDialogConfig> {
         this._each = !this._each;
         this.pages = 0;
       },
-      "w-full",
+      "min-h-12! w-full",
     );
   }
 
@@ -124,7 +168,8 @@ export class FibbersFinanceIncome extends DialogBody<IncomeDialogConfig> {
       );
     return this._each
       ? this.paged(income, (tx) =>
-          row(tx.counterparty || tx.title, exactEuros(hl, tx.amount), {
+          row(tx.counterparty || tx.title, signedEuros(hl, tx.amount, true), {
+            ...IN,
             sub: `${day(hl, tx.date)}, ${tx.account}`,
           }),
         )
@@ -140,11 +185,12 @@ export class FibbersFinanceIncome extends DialogBody<IncomeDialogConfig> {
     const names = [...new Set(back.map((tx) => tx.counterparty || tx.title))];
     return row(
       t(hl, "money.left.paid_back"),
-      exactEuros(
+      signedEuros(
         hl,
         back.reduce((sum, tx) => sum + tx.amount, 0),
+        true,
       ),
-      { sub: names.join(", ") },
+      { ...IN, sub: names.join(", ") },
     );
   }
 
@@ -159,33 +205,39 @@ export class FibbersFinanceIncome extends DialogBody<IncomeDialogConfig> {
       payments.length > 1
         ? t(hl, "money.category.payments", { count: payments.length })
         : day(hl, payments[0].date);
-    return row(name, exactEuros(hl, total), {
+    return row(name, signedEuros(hl, total, true), {
+      ...IN,
       sub: [when, ...accounts].join(", "),
     });
   }
 
-  private _months(): TemplateResult {
-    return this.withQuery(this._table, (table) => {
-      const { basis = "month", start } = this.config;
-      const months = readMonths(table);
-      if (this._ofPeriod)
-        return periodBars(
-          this.hass,
-          (table.came_in ?? table.income).average || null,
-          sixPeriods(this.hass, months, start, (i) => ({
-            value: cameIn(table, i),
-            over: false,
-          })),
-        );
-      return monthBars(
-        this.hass,
-        table.income.average,
-        lastSix(this.hass, basis, months, start, (i) => ({
-          value: months[i].cameIn,
-          flag: months[i].cameInFlag,
+  private _months(
+    table: SpendingTableResult,
+    months: SpendingMonth[],
+  ): TemplateResult {
+    const hl = this.hass;
+    const { basis = "month", start } = this.config;
+    if (this._ofPeriod)
+      return pastBars(
+        hl,
+        t(hl, "money.strip.last_six_period"),
+        sixPeriods(hl, months, start, (i) => ({
+          value: cameIn(table, i),
+          over: false,
         })),
-        true,
+        {
+          line: (table.came_in ?? table.income).average || null,
+          fill: "mint",
+        },
       );
-    });
+    return pastBars(
+      hl,
+      t(hl, "money.strip.last_six"),
+      lastSix(hl, basis, months, start, (i) => ({
+        value: months[i].cameIn,
+        over: false,
+      })),
+      { line: table.income.average, fill: "mint" },
+    );
   }
 }

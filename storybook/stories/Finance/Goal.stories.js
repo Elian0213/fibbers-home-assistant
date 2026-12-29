@@ -82,8 +82,8 @@ export const OpensSavings = story(
     play: async (ctx) => {
       await press(ctx.canvasElement, "Savings goal");
       await shows(
-        "€7,450.00 saved",
-        "To end exactly on the goal",
+        "Saved per month",
+        "now €7,450",
       )({ canvasElement: document.body });
     },
   },

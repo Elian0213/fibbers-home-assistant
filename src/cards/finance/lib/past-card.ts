@@ -7,16 +7,15 @@ import { formEditor } from "@core/editor";
 import { t } from "@shared/i18n";
 import type { LovelaceCardEditor } from "@/types/home-assistant";
 
-import type { SpendingTableResult, UsualFlag } from "../bank-api";
+import type { SpendingTableResult } from "../bank-api";
 import type { DialogSpec } from "./dialog";
-import type { MonthBar } from "./figures";
+import type { PastBar } from "./figures";
 import { FinanceCard, type FinanceCardConfig } from "./finance-card";
-import { date, euros, monthLong, monthShort } from "./format";
+import { date, monthLong, monthShort } from "./format";
 import { choiceProblem } from "./grid";
 import { MonthSelection } from "./month";
 import {
   BASES,
-  fromUsual,
   monthIndex,
   readMonths,
   spendingRequest,
@@ -69,39 +68,19 @@ export const columnLabel = (
   m: Pick<SpendingMonth, "key" | "start">,
 ): string => (basis === "period" ? date(hl, m.start) : monthShort(hl, m.key));
 
-/** An amount next to its usual, with the bridge's verdict. */
-interface Compared {
-  value: number;
-  usual: number;
-  flag: UsualFlag;
-}
-
-/** "€43 more than usual"; empty when it is about usual or not judged yet. */
-export function usualDifference(
-  hl: unknown,
-  { value, usual, flag }: Compared,
-): string {
-  if (flag !== "above" && flag !== "below") return "";
-  const diff = fromUsual(value, usual);
-  return t(hl, `money.diff.${diff < 0 ? "less" : "more"}`, {
-    amount: euros(hl, Math.abs(diff)),
-  });
-}
-
 /** The last six months of a window as bars, the one starting at `start` marked. */
 export const lastSix = (
   hl: unknown,
   basis: Basis,
   months: SpendingMonth[],
   start: string,
-  amount: (i: number) => Pick<MonthBar, "value" | "flag">,
-): MonthBar[] =>
+  amount: (i: number) => Pick<PastBar, "value" | "over">,
+): PastBar[] =>
   months
     .map((m, i) => ({
       ...amount(i),
       label: columnLabel(hl, basis, m),
-      selected: m.start === start,
-      partial: m.partial,
+      shown: m.start === start,
     }))
     .slice(-6);
 

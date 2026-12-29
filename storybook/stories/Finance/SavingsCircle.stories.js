@@ -265,7 +265,7 @@ export const OpensSavings = story(CIRCLE, {
     middle.focus();
     middle.click();
     await waitFor(() =>
-      expect(deepText(document.body)).toContain("With your usual day"),
+      expect(deepText(document.body)).toContain("Saved per month"),
     );
     await userEvent.keyboard("{Escape}");
     await waitFor(() =>

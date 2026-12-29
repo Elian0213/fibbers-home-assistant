@@ -1,7 +1,7 @@
 import { expect } from "storybook/test";
 
 import { answering, householdHass, refused } from "../../src/household.js";
-import { deepText, fits, shows } from "../../src/shows.js";
+import { deepText, fits, press, shows } from "../../src/shows.js";
 import { story } from "../../src/story.js";
 
 export default {
@@ -11,7 +11,7 @@ export default {
     docs: {
       description: {
         component:
-          "Where the savings end on the goal date as we spend now, on usual days and by the plan, and what was really saved per pay period. Then the money that went in and out, a section per month with what was kept. Someone who is not an admin sees only the totals. Invented household.",
+          "What was saved per month next to what the plan needs, and the money that went in and out: a row per month that unfolds to its moves. Someone who is not an admin sees the totals per month. Invented household.",
       },
     },
   },
@@ -25,17 +25,16 @@ export const Filled = story(SAVINGS, {
   hass: householdHass(),
   play: async (ctx) => {
     await shows(
-      "On 30 September 2031",
-      "With your usual day €90.00 a day, €4,921 short of the goal €7,079",
-      "At your pace since payday €92.80 a day, €5,512 short of the goal €6,488",
-      "To end exactly on the goal €66.68 a day on average €12,000",
-      "Saved per pay period, on average €287.50",
-      "At that pace the goal is reached on 21 June 2032.",
-      "February 2031 Kept +€1,000.00 €1,000.00 in, €0.00 out",
-      "Trip pot Wed 26 Feb, from Joint +€1,000.00",
-      "December 2030 Kept +€450.00 €650.00 in, €200.00 out, taken out once",
-      "Trip pot Fri 27 Dec, to Joint −€200.00",
+      "€288 a month on average. The plan needs €600",
+      "what the plan needs, €600",
+      "Month by month now €7,450",
+      "February 2031 Moved on Wed 26 Feb +€1,000",
+      "December 2030 €650.00 in, €200.00 out, taken out once +€450",
+      "At €288 a month we reach €12,000 on 21 June 2032, not 30 September 2031.",
     )(ctx);
+    // A month unfolds to its moves.
+    await press(ctx.canvasElement, "December 2030");
+    await shows("Trip pot Fri 27 Dec, to Joint −€200.00")(ctx);
     await expect(deepText(ctx.canvasElement)).not.toContain("Worked out");
   },
 });
@@ -71,12 +70,15 @@ export const ManyMoves = story(SAVINGS, {
   }),
   width: 320,
   sheet: true,
-  play: fits(
-    "−€1,234,567.00",
-    "taken out 100 times",
-    "−€12,345.67",
-    "to The joint account",
-  ),
+  play: async (ctx) => {
+    await press(ctx.canvasElement, "January 2031");
+    await fits(
+      "−€1,234,567",
+      "taken out 100 times",
+      "−€12,345.67",
+      "to The joint account",
+    )(ctx);
+  },
 });
 
 const { attributes: ATTRS } = householdHass().states[SENSOR];
@@ -91,10 +93,10 @@ export const OlderBridge = story(SAVINGS, {
     ],
   }),
   play: async (ctx) => {
-    await shows("To end exactly on the goal")(ctx);
+    await shows("Month by month")(ctx);
     const text = deepText(ctx.canvasElement);
-    await expect(text).not.toContain("on average €");
-    await expect(text).not.toContain("At that pace");
+    await expect(text).not.toContain("on average");
+    await expect(text).not.toContain("we reach");
   },
 });
 
@@ -124,19 +126,6 @@ export const FromTransfers = story(SAVINGS, {
   ),
 });
 
-/** More is saved than is missing: the plan ends above the goal. */
-export const PlanAboveTheGoal = story(SAVINGS, {
-  hass: householdHass(
-    sensorWith({
-      outlook: {
-        ...householdHass().states[SENSOR].attributes.outlook,
-        plan: { per_day: 50, projected: 12500, difference: 500 },
-      },
-    }),
-  ),
-  play: shows("Keeping to the plan €50.00 a day, €500 above the goal €12,500"),
-});
-
 /** Someone who is not an admin sees the totals of the savings sensor. */
 export const NotAdmin = story(SAVINGS, {
   hass: householdHass(syncedAt(3), {
@@ -144,8 +133,8 @@ export const NotAdmin = story(SAVINGS, {
   }),
   play: shows(
     "Only a Home Assistant admin can see this.",
-    "To end exactly on the goal",
-    "February 2031 €1,000.00 in, €0.00 out +€1,000.00",
-    "July 2030 €0.00 in, €200.00 out, taken out once −€200.00",
+    "€288 a month on average.",
+    "February 2031 €1,000.00 in, €0.00 out +€1,000",
+    "July 2030 €0.00 in, €200.00 out, taken out once −€200",
   ),
 });

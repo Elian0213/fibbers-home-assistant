@@ -1,12 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import {
-  billRowName,
-  billSections,
-  groupBills,
-  nextWeek,
-  readyFor,
-} from "./bill-groups";
+import { billRowName, billSections, groupBills, readyFor } from "./bill-groups";
 import type { Bill } from "./day-budget";
 
 const bill = (name: string, date: string, rest: Partial<Bill> = {}): Bill => ({
@@ -106,42 +100,25 @@ test("only a row of several bills has the group's name", () => {
   expect(billRowName("en", one)).toBe("Landlord Co");
 });
 
-test("the next week starts on Monday, also from a Monday or a Sunday", () => {
-  const week = { start: "2031-03-10", end: "2031-03-16" };
-  expect(nextWeek("2031-03-03")).toEqual(week);
-  expect(nextWeek("2031-03-09")).toEqual(week);
-});
-
 describe("billSections", () => {
-  const keys = (bills: Bill[]) =>
-    billSections(bills, "2031-03-05").map((s) => [
-      s.key,
-      s.rows.map((r) => r.name).join(),
+  test("late, open and paid apart, each by its day", () => {
+    const found = billSections([
+      bill("After", "2031-03-17"),
+      bill("Sunday", "2031-03-09"),
+      bill("Late", "2031-03-03", { status: "late" }),
+      bill("Paid", "2031-03-12", { status: "paid", paidOn: "2031-03-04" }),
     ]);
-
-  test("by week, late and paid apart, empty ones left out", () => {
-    expect(
-      keys([
-        bill("After", "2031-03-17"),
-        bill("Sunday", "2031-03-09"),
-        bill("Unseen", "2031-03-02"),
-        bill("Late", "2031-03-03", { status: "late" }),
-        bill("Paid", "2031-03-12", { status: "paid", paidOn: "2031-03-04" }),
-      ]),
-    ).toEqual([
-      ["late", "Late"],
-      ["this_week", "Unseen,Sunday"],
-      ["after", "After"],
-      ["paid", "Paid"],
-    ]);
+    const names = (rows: { name: string }[]) => rows.map((r) => r.name).join();
+    expect(names(found.late)).toBe("Late");
+    expect(names(found.open)).toBe("Sunday,After");
+    expect(names(found.paid)).toBe("Paid");
   });
 
   test("a paid bill stands on the day it was paid", () => {
-    const [paid] = billSections(
-      [rent("2031-03-07", { status: "paid", paidOn: "2031-03-04" })],
-      "2031-03-05",
-    );
-    expect(paid.rows[0].start).toBe("2031-03-04");
-    expect(paid.total).toBe(422.5);
+    const { paid } = billSections([
+      rent("2031-03-07", { status: "paid", paidOn: "2031-03-04" }),
+    ]);
+    expect(paid[0].start).toBe("2031-03-04");
+    expect(paid[0].total).toBe(422.5);
   });
 });

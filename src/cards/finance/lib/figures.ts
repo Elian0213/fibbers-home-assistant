@@ -1,166 +1,76 @@
 /* Amounts to compare: months and pay periods as bars. Every bar has its numbers as text beside it or in its label. */
-import { html, nothing, type TemplateResult } from "lit";
+import { html, type TemplateResult } from "lit";
 
 import { t } from "@shared/i18n";
-import { cx } from "@/foundation/variants";
+import { barChart, legend, type Fill } from "@/foundation/bars";
 
 import type { UsualFlag } from "../bank-api";
 import { compact, euros } from "./format";
-import { sectionTitle, TONE, usualTone } from "./parts";
+import { sectionTitle } from "./parts";
 
-/** One month in a row of bars. */
-export interface MonthBar {
+/** One month or pay period in a row of bars. */
+export interface PastBar {
   label: string;
   value: number;
-  flag: UsualFlag;
-  selected: boolean;
-  /** Still running: lighter, and not judged. */
-  partial: boolean;
+  /** Above usual, for spending. */
+  over: boolean;
+  shown: boolean;
 }
-
-const BAR_PX = 96;
 
 const ARROWS = { above: "\u2191", below: "\u2193", normal: "" };
 
 /** "↑" or "↓" when a month was above or below usual. */
 export const usualArrow = (flag: UsualFlag): string => ARROWS[flag ?? "normal"];
 
-function monthBar(
-  hl: unknown,
-  m: MonthBar,
-  top: number,
-  moreIsGood: boolean,
-): TemplateResult {
-  return html`<div
-    class="${cx(
-      "flex min-w-0 flex-col items-center gap-1.5 rounded-box border px-0.5 py-2 text-ink",
-      m.selected ? "border-mint bg-mintbg" : "border-transparent",
-    )}"
-  >
-    <span class="whitespace-nowrap text-caption font-semibold tabular-nums"
-      >${
-        m.value > 0 ? `${usualArrow(m.flag)}${compact(hl, m.value)}` : "\u2013"
-      }</span
-    >
-    <span class="flex h-[96px] w-3/5 max-w-[28px] items-end">
-      <span
-        class="${cx(
-          "block w-full rounded-box",
-          TONE[usualTone(m.flag, moreIsGood)].fill,
-          m.partial && "opacity-50",
-        )}"
-        style="height: ${Math.max(2, (BAR_PX * m.value) / top)}px"
-      ></span>
-    </span>
-    <span
-      class="${cx(
-        "text-caption",
-        m.selected ? "font-semibold text-ink" : "text-muted",
-      )}"
-      >${m.label}</span
-    >
-  </div>`;
-}
-
-/** One pay period in a row of bars. */
-export interface PeriodBar {
-  label: string;
-  value: number;
-  /** Above usual: orange, with an arrow. */
-  over: boolean;
-  shown: boolean;
-}
-
-// Amounts longer than this don't fit beside each other on a phone.
+// Longer amounts don't fit above each other's bar on a phone.
 const FULL_CHARS = 7;
 
-function periodBar(p: PeriodBar, text: string, top: number): TemplateResult {
-  return html`<li
-    class="${cx(
-      "flex min-w-0 flex-col items-center gap-1.5 rounded-box border px-0.5 py-2 text-ink",
-      p.shown ? "border-ink bg-card2" : "border-transparent",
-    )}"
-    aria-current=${p.shown ? "true" : nothing}
-  >
-    <span
-      class="whitespace-nowrap text-caption font-semibold leading-normal tabular-nums @[340px]:text-[13px]"
-      >${text}</span
-    >
-    <span class="flex h-[96px] w-1/2 max-w-[28px] items-end" aria-hidden="true">
-      <span
-        class="${cx("block w-full rounded-box", p.over ? "bg-orange" : "bg-muted")}"
-        style="height: ${Math.max(2, (BAR_PX * p.value) / top)}px"
-      ></span>
-    </span>
-    <span
-      class="${cx(
-        "whitespace-nowrap text-[13px]",
-        p.shown ? "font-semibold text-ink" : "text-muted",
-      )}"
-      >${p.label}</span
-    >
-  </li>`;
-}
-
-/** Six pay periods as bars, the one of the window marked. */
-export function periodBars(
+/** The last months or pay periods, with a line at what is usual or needed. */
+export function pastBars(
   hl: unknown,
-  usual: number | null,
-  bars: PeriodBar[],
+  title: string,
+  bars: PastBar[],
+  {
+    line,
+    says = "money.strip.usual",
+    fill,
+    above = "",
+  }: {
+    /** Where the dashed line is, and the text that says what it stands for. */
+    line: number | null;
+    says?: string;
+    /** The color of the one it is about. */
+    fill: Fill;
+    /** What an orange bar means, for a screen reader. */
+    above?: string;
+  },
 ): TemplateResult {
-  const top = Math.max(1, ...bars.map((b) => b.value));
-  const arrow = (b: PeriodBar): string => usualArrow(b.over ? "above" : null);
-  const full = bars.map((b) => `${arrow(b)}${euros(hl, b.value)}`);
+  const full = bars.map((b) => euros(hl, b.value));
   const short = full.some((text) => text.length > FULL_CHARS);
-  return html`<section class="grid grid-cols-1">
-    <div class="flex items-baseline justify-between gap-3">
-      ${sectionTitle(t(hl, "money.strip.last_six_period"))}
-      ${
-        usual == null
-          ? ""
-          : html`<span class="text-small text-muted"
-              >${t(hl, "money.strip.usually", { amount: euros(hl, usual) })}</span
-            >`
-      }
-    </div>
-    <ol
-      class="m-0 grid list-none gap-1 p-0 pt-2"
-      style="grid-template-columns: repeat(${bars.length}, minmax(0, 1fr))"
-    >
-      ${bars.map((b, i) =>
-        periodBar(
-          b,
-          short ? `${arrow(b)}${compact(hl, b.value)}` : full[i],
-          top,
-        ),
+  const color = (b: PastBar): Fill => {
+    if (b.over) return "orange";
+    return b.shown ? fill : "bar2";
+  };
+  return html`<section class="grid grid-cols-1 gap-2.5">
+    ${title ? sectionTitle(title) : ""}
+    <ul class="sr-only">
+      ${bars.map(
+        (b, i) =>
+          html`<li>
+            ${b.label}: ${full[i]}${b.over && above ? `, ${above}` : ""}
+          </li>`,
       )}
-    </ol>
-  </section>`;
-}
-
-/** The last months as bars, next to the usual month. */
-export function monthBars(
-  hl: unknown,
-  usual: number,
-  months: MonthBar[],
-  /** More than usual is good for income, bad for spending. */
-  moreIsGood = false,
-): TemplateResult {
-  const top = Math.max(1, ...months.map((m) => m.value));
-  return html`<section class="grid grid-cols-1">
-    <div class="flex items-baseline justify-between gap-3">
-      ${sectionTitle(t(hl, "money.strip.last_six"))}
-      <span class="text-small text-muted"
-        >${t(hl, "money.strip.usually", { amount: euros(hl, usual) })}</span
-      >
-    </div>
-    <div class="pt-2">
-      <div
-        class="grid gap-1"
-        style="grid-template-columns: repeat(${months.length}, minmax(0, 1fr))"
-      >
-        ${months.map((m) => monthBar(hl, m, top, moreIsGood))}
-      </div>
-    </div>
+    </ul>
+    ${barChart(
+      bars.map((b, i) => ({
+        label: b.label,
+        value: b.value,
+        text: short ? compact(hl, b.value) : full[i],
+        fill: color(b),
+        now: b.shown,
+      })),
+      { limit: line ?? undefined },
+    )}
+    ${line == null ? "" : legend(t(hl, says, { amount: euros(hl, line) }))}
   </section>`;
 }

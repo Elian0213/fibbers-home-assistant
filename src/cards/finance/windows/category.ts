@@ -6,31 +6,35 @@ import { html, type TemplateResult } from "lit";
 
 import { registerElement } from "@core/register";
 import { t } from "@shared/i18n";
+import { bar } from "@/foundation/bars";
 
-import type { SpendingTableResult } from "../bank-api";
+import { readDayBudget } from "../lib/day-budget";
 import {
   DialogBody,
   openFinanceDialog,
   type DialogBodyConfig,
 } from "../lib/dialog-body";
-import { monthBars, periodBars } from "../lib/figures";
-import { exactEuros } from "../lib/format";
+import { pastBars } from "../lib/figures";
+import { signedEuros } from "../lib/format";
 import {
   actionButton,
+  lead,
   row,
   rowSection,
   sectionNote,
   sectionState,
 } from "../lib/parts";
 import { lastSix } from "../lib/past-card";
-import { againstUsual } from "../lib/pay-periods";
-import { sixPeriods } from "../lib/period-names";
+import { againstUsual, type Against } from "../lib/pay-periods";
+import { DAY_BUDGET, sixPeriods, unpaidRent } from "../lib/period-names";
+import { categorySays } from "../lib/sentences";
 import {
   categoryMonths,
   readMonths,
   spendingRequest,
   type Basis,
   type CategoryMonth,
+  type SpendingMonth,
 } from "../lib/spending";
 import { BridgeQuery } from "../lib/store";
 
@@ -46,6 +50,9 @@ interface CategoryDialogConfig extends DialogBodyConfig {
 }
 
 const SHOPS = 10;
+
+const isOver = (against: Against | null): boolean =>
+  against?.is === "over" || against?.is === "more";
 
 @registerElement("fibbers-finance-category")
 export class FibbersFinanceCategory extends DialogBody<CategoryDialogConfig> {
@@ -73,7 +80,7 @@ export class FibbersFinanceCategory extends DialogBody<CategoryDialogConfig> {
   );
 
   protected watched(): string[] {
-    return [];
+    return [DAY_BUDGET];
   }
 
   protected content(): TemplateResult {
@@ -82,42 +89,70 @@ export class FibbersFinanceCategory extends DialogBody<CategoryDialogConfig> {
       const { basis = "month", category, start } = this.config;
       const values = categoryMonths(table, category);
       if (!values.length) return this.empty(t(hl, "money.category.unknown"));
-      return html`${rowSection(
+      const months = readMonths(table);
+      const i = months.findIndex((m) => m.start === start);
+      const against = i < 0 ? null : this._against(values[i], months[i]);
+      const ofPeriod = this.config.period != null;
+      const count = this._count();
+      return html`${
+        i < 0
+          ? ""
+          : lead(
+              categorySays(
+                hl,
+                values[i].value,
+                against,
+                months[i].partial ? { days: this._daysLeft() } : undefined,
+              ),
+            )
+      }
+      ${rowSection(
         t(hl, "money.category.shops"),
-        "",
+        count ? t(hl, "money.category.payments", { count }) : "",
         this._shopRows(),
       )}
-      ${
-        this.config.period == null
-          ? monthBars(
-              hl,
-              values[0].average,
-              lastSix(hl, basis, readMonths(table), start, (i) => values[i]),
-            )
-          : this._periods(table, values)
-      }`;
+      ${pastBars(
+        hl,
+        t(hl, `money.strip.last_six${ofPeriod ? "_period" : ""}`),
+        ofPeriod
+          ? sixPeriods(hl, months, start, (n) => ({
+              value: values[n].value,
+              over: isOver(this._against(values[n], months[n])),
+            }))
+          : lastSix(hl, basis, months, start, (n) => ({
+              value: values[n].value,
+              over: values[n].flag === "above",
+            })),
+        {
+          line: values[0].average || null,
+          fill: "ink",
+          above: t(hl, "money.strip.above"),
+        },
+      )}`;
     });
   }
 
-  private _periods(
-    table: SpendingTableResult,
-    values: CategoryMonth[],
-  ): TemplateResult {
-    const months = readMonths(table);
-    return periodBars(
-      this.hass,
-      values[0].average || null,
-      sixPeriods(this.hass, months, this.config.start, (i) => {
-        const against = againstUsual({
-          ...values[i],
-          partial: months[i].partial,
-        });
-        return {
-          value: values[i].value,
-          over: against?.is === "over" || against?.is === "more",
-        };
-      }),
-    );
+  // What the rent still asks is due, not less than usual.
+  private _against(
+    value: CategoryMonth,
+    { partial }: SpendingMonth,
+  ): Against | null {
+    const due =
+      partial && !value.value
+        ? unpaidRent(this.hass).find((c) => c.category === value.key)
+        : undefined;
+    return due
+      ? { is: "due", amount: due.amount, date: due.date }
+      : againstUsual({ ...value, partial });
+  }
+
+  private _daysLeft(): number {
+    const attrs = this.hass?.states[DAY_BUDGET]?.attributes;
+    return (attrs && readDayBudget(attrs)?.flow?.days) || 0;
+  }
+
+  private _count(): number {
+    return (this._shops.value?.rows ?? []).reduce((n, r) => n + r.count, 0);
   }
 
   /** The payments themselves, for who may see them. */
@@ -125,14 +160,14 @@ export class FibbersFinanceCategory extends DialogBody<CategoryDialogConfig> {
     if (!this._shops.value?.rows.length) return null;
     const { category, start, end, title, subtitle } = this.config;
     return actionButton(
-      t(this.hass, "money.category.all"),
+      t(this.hass, "money.category.all", { count: this._count() }),
       () =>
         openFinanceDialog(this, "payments", {
           title: title ?? t(this.hass, "money.categories.payments"),
           subtitle,
           params: { category, start, end },
         }),
-      "w-full",
+      "min-h-12! w-full",
     );
   }
 
@@ -147,9 +182,11 @@ export class FibbersFinanceCategory extends DialogBody<CategoryDialogConfig> {
           `money.category.no_shops${this.config.period == null ? "" : "_period"}`,
         ),
       );
+    const most = Math.max(1, ...value.rows.map((r) => r.total));
     return value.rows.map((r) =>
-      row(r.key.shop ?? "", exactEuros(hl, r.total), {
+      row(r.key.shop ?? "", signedEuros(hl, -r.total, true), {
         sub: t(hl, "money.category.payments", { count: r.count }),
+        below: html`<span class="mt-2 block">${bar(r.total / most)}</span>`,
       }),
     );
   }

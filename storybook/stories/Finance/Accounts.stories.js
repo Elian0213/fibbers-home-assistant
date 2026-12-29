@@ -47,7 +47,10 @@ export const OpensSavings = story(CARD, {
   hass: householdHass(),
   play: async (ctx) => {
     await press(ctx.canvasElement, "Savings");
-    await shows("€7,450.00 saved")({ canvasElement: document.body });
+    await shows(
+      "Saved per month",
+      "now €7,450",
+    )({ canvasElement: document.body });
   },
 });
 

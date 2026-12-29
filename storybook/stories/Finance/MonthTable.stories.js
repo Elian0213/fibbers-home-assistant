@@ -69,14 +69,14 @@ export const OnAPhone = {
     play: async (ctx) => {
       await fits(
         "February 2031",
-        "€85 more than usual",
-        "€26 less than usual",
-        "Total €2,152.17",
-        "To savings €1,000.00",
+        "€2,152 spent. Shopping and Eating out are €128 over usual together.",
+        "Shopping €84 more",
+        "€26 less",
+        "To savings Not counted as spent €1,000",
       )(ctx);
       const [previous] = deepAll(ctx.canvasElement, "button");
       previous.click();
-      await shows("January 2031", "Total €1,526.00")(ctx);
+      await shows("January 2031", "€1,526 spent.")(ctx);
     },
   }),
   ...PHONE,
@@ -101,7 +101,7 @@ export const LongNames = {
       })),
       width: 320,
       sheet: true,
-      play: fits("Groceries and everything", "To savings −€12,345.67"),
+      play: fits("Groceries and everything", "Not counted as spent −€12,346"),
     },
   ),
   ...PHONE,

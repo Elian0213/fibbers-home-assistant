@@ -172,7 +172,7 @@ export class FibbersInsights extends FinanceCard<InsightsConfig> {
   ): TemplateResult | string {
     const rows = lines.flatMap((l) => {
       const words = this._words(l);
-      return words ? [this._line(words, tone, this._opens(m, l, words))] : [];
+      return words ? [this._line(words, tone, this._opens(m, l))] : [];
     });
     if (!rows.length) return "";
     return html`<div>
@@ -288,7 +288,6 @@ export class FibbersInsights extends FinanceCard<InsightsConfig> {
   private _opens(
     m: DayBudget,
     { opens, params }: InsightLine,
-    { text }: Words,
   ): (() => void) | null {
     const hl = this.hass;
     const action = this.config.tap_action;
@@ -304,7 +303,7 @@ export class FibbersInsights extends FinanceCard<InsightsConfig> {
       case "category":
         return () =>
           openFinanceDialog(this, "category", {
-            title: text,
+            title: categoryName(hl, str(params.label)),
             subtitle: monthLong(hl, str(params.month)),
             params: {
               category: params.category,

@@ -17,7 +17,7 @@ export default {
     docs: {
       description: {
         component:
-          "Payments newest first under a heading per day, 25 at a time, with chips for money out, money in and transfers, and a search field when there are more than 25. One or more accounts' payments (`transactions`, any user), or those of a period, of a line of the day budget's sum or behind a question (`bank_transactions`, admin only). Invented household.",
+          "Payments newest first under a heading per day, 25 at a time, with tabs for money out, money in and transfers, and a search field when there are more than 25. One or more accounts' payments (`transactions`, any user), or those of a period, of a line of the day budget's sum or behind a question (`bank_transactions`, admin only). Invented household.",
       },
     },
   },
@@ -34,7 +34,8 @@ const bridge = (minutes, bankTransactions) =>
     { send: answering({ bank_transactions: bankTransactions }) },
   );
 
-const rows = (canvasElement) => deepAll(canvasElement, "section > :not(h3)");
+const rows = (canvasElement) =>
+  deepAll(canvasElement, "section > div:last-child > *");
 
 /** A whole month: 25 payments, then the rest. */
 export const Month = story(FEBRUARY, {
@@ -42,12 +43,15 @@ export const Month = story(FEBRUARY, {
   play: async (ctx) => {
     // What has a time comes first, then what the bank gives none for.
     await shows(
-      "Fri 28 Feb Fresh Corner Groceries, Joint −€46.18 Northwind Ltd Income, Robin",
+      "Fri 28 Feb −€77.18 spent",
+      "Fresh Corner Groceries, Joint −€46.18 Northwind Ltd Income, Robin",
     )(ctx);
     await expect(rows(ctx.canvasElement)).toHaveLength(25);
-    await press(ctx.canvasElement, "Load 25 more");
+    await press(ctx.canvasElement, "Show earlier days");
     await waitFor(() => expect(rows(ctx.canvasElement)).toHaveLength(43));
-    await expect(deepText(ctx.canvasElement)).not.toContain("Load 25 more");
+    await expect(deepText(ctx.canvasElement)).not.toContain(
+      "Show earlier days",
+    );
   },
 });
 
@@ -63,7 +67,7 @@ export const OneCategory = story(
   },
 );
 
-/** The payments behind a question: no chips, there is one kind. */
+/** The payments behind a question: no tabs, there is one kind. */
 export const Question = story(
   { ...PAYMENTS, question: "q1" },
   {
@@ -163,7 +167,7 @@ export const Narrow = story(FEBRUARY, {
   play: async (ctx) => {
     await shows("−€12,345.67")(ctx);
     for (const shown of [50, 75, 100]) {
-      await press(ctx.canvasElement, "Load 25 more");
+      await press(ctx.canvasElement, "Show earlier days");
 
       await waitFor(() => expect(rows(ctx.canvasElement)).toHaveLength(shown));
     }
