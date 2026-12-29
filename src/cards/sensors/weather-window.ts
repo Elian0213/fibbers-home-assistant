@@ -157,7 +157,7 @@ export class FibbersWeatherWindow extends WindowBody<WeatherWindowConfig> {
               ${
                 chances
                   ? html`<span
-                      class="${type.small} block min-h-[20px] tabular-nums text-ink"
+                      class="${type.small} block min-h-[20px] tabular-nums text-muted"
                       >${percent(c.chance)}</span
                     >`
                   : nothing
@@ -196,7 +196,7 @@ export class FibbersWeatherWindow extends WindowBody<WeatherWindowConfig> {
             ${
               chances
                 ? html`<span
-                    class="${type.small} text-right tabular-nums text-ink"
+                    class="${type.small} text-right tabular-nums text-muted"
                     >${percent(f.precipitation_probability)}</span
                   >`
                 : nothing

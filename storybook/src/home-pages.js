@@ -101,14 +101,13 @@ const NAV = card("nav", {
 const WIDE = "(min-width: 1350px)";
 
 const TILES = (half, whole) => [
-  card("graph", {
-    variant: "tile",
+  card("sensor", {
+    graph: true,
     entity: "sensor.kitchen_temperature",
     name: "Inside",
     grid_options: { columns: half },
   }),
-  card("weather", {
-    variant: "tile",
+  card("sensor", {
     entity: "weather.home",
     name: "Outside",
     grid_options: { columns: half },

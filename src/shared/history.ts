@@ -1,4 +1,4 @@
-/* The recorder-backed sparkline series shared by fibbers-graph and fibbers-sysmon: a
+/* The recorder-backed sparkline series of fibbers-sensor: a
  * cached, backed-off history fetch (HistoryController) and the SVG path maths
  * (sparklinePaths). */
 import type { ReactiveControllerHost } from "lit";
@@ -119,7 +119,7 @@ function recentOf(hass: HomeAssistant): Recent {
 
 /**
  * The numbers of an entity over the last `hours`. Whoever charts the same entity over
- * the same hours within half a minute (a graph and a sysmon tile, a tile and its
+ * the same hours within half a minute (a tile and its
  * window, one card on two dashboards) shares one recorder query.
  */
 export function sharedHistory(

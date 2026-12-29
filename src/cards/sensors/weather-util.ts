@@ -3,7 +3,6 @@
 import type { ReactiveController, ReactiveControllerHost } from "lit";
 
 import { t } from "@shared/i18n";
-import { weekdayShort } from "@shared/time";
 import type { HassEntity, HomeAssistant } from "@/types/home-assistant";
 
 /** A single forecast entry from the weather/subscribe_forecast feed (daily or hourly). */
@@ -177,10 +176,6 @@ export const degrees = (n: unknown): string =>
 /** With a capital first. */
 export const capital = (text: string, lang: string): string =>
   text ? text[0].toLocaleUpperCase(lang) + text.slice(1) : text;
-
-/** Localised short weekday for a forecast datetime (trailing "." stripped); "" on a bad date. */
-export const dayName = (iso: string, lang: string): string =>
-  weekdayShort(iso, lang);
 
 /** The words of a condition, or the condition itself when Home Assistant has a new one. */
 export const conditionText = (hl: unknown, condition: string | undefined) =>

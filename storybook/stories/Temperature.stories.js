@@ -20,8 +20,8 @@ export default {
 };
 
 const TILE = {
-  type: "custom:fibbers-graph",
-  variant: "tile",
+  type: "custom:fibbers-sensor",
+  graph: true,
   entity: INSIDE,
   name: "Inside",
 };
@@ -63,7 +63,7 @@ export const Filled = opened(tilesHass(), async () => {
     "Now",
     "From this sensor",
     "Motion",
-    "Clear",
+    "min ago",
     "Light",
     "2 lx",
     "Battery",

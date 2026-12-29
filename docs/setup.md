@@ -180,13 +180,12 @@ One card instead of a view also works: **Add card → Manual**, and paste the ca
       visibility:
         - { condition: screen, media_query: "(max-width: 1349px)" }
       cards:
-        - type: custom:fibbers-graph
-          variant: tile
+        - type: custom:fibbers-sensor
+          graph: true
           entity: sensor.kitchen_temperature
           name: Inside
           grid_options: { columns: 6 }
-        - type: custom:fibbers-weather
-          variant: tile
+        - type: custom:fibbers-sensor
           entity: weather.home
           name: Outside
           grid_options: { columns: 6 }
@@ -203,13 +202,12 @@ One card instead of a view also works: **Add card → Manual**, and paste the ca
       visibility:
         - { condition: screen, media_query: "(min-width: 1350px)" }
       cards:
-        - type: custom:fibbers-graph
-          variant: tile
+        - type: custom:fibbers-sensor
+          graph: true
           entity: sensor.kitchen_temperature
           name: Inside
           grid_options: { columns: 12 }
-        - type: custom:fibbers-weather
-          variant: tile
+        - type: custom:fibbers-sensor
           entity: weather.home
           name: Outside
           grid_options: { columns: 12 }
@@ -647,7 +645,7 @@ A dashboard that is managed in YAML can't be saved like this. Edit its file inst
 | Only some helpers of the alarm | Remove those options; only `time` is required | The alarm goes off every day without `days`, and has no switch without `enable` |
 | A television or a box | Remove that device from `devices` and its `fibbers-media` card | |
 | Scenes | Remove the "Moods" section and the "Film light" button | |
-| A weather entity | Remove the `fibbers-weather` card | |
+| A weather entity | Remove the `fibbers-sensor` card with `weather.home` | |
 
 `amounts: false` on `fibbers-goal` shows only the percentage, on the tile and in its window: for a
 screen that visitors see.

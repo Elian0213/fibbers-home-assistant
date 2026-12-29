@@ -38,12 +38,11 @@ const LIGHT = {
 };
 
 const GRAPH = {
-  type: "custom:fibbers-graph",
+  type: "custom:fibbers-sensor",
+  graph: true,
   entity: "sensor.living_room_temperature",
   name: "Climate · living room",
-  color: "amber",
   decimals: 1,
-  show_stats: true,
 };
 
 const NEEDS_YOU = {

@@ -11,8 +11,9 @@ import { type } from "@/foundation/type";
 import { openBody, WindowBody } from "@/foundation/window-body";
 import { fetchRows, onTimes, perHour } from "@shared/history";
 import { t } from "@shared/i18n";
+import { stateWords } from "@shared/state-words";
 import { agoText, timeOfDay } from "@shared/time";
-import { fmtState, friendlyName, isUnavail } from "@shared/util";
+import { friendlyName, isUnavail } from "@shared/util";
 import type { HomeAssistant } from "@/types/home-assistant";
 
 const HOUR = 3600e3;
@@ -200,8 +201,7 @@ export function openMotion(
       line: (now) => {
         const st = now.states[entityId];
         if (!st || isUnavail(st)) return t(now, "common.offline");
-        const over = st.state === "off" ? Date.parse(st.last_changed) : NaN;
-        return Number.isNaN(over) ? fmtState(now, st) : agoText(over, now);
+        return stateWords(now, st);
       },
       hass,
       entity: entityId,

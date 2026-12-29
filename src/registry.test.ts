@@ -72,11 +72,8 @@ describe("card registry", () => {
       "list",
       "value",
       "light",
-      "stat",
-      "graph",
-      "weather",
+      "sensor",
       "media",
-      "sysmon",
       "remote",
       "accounts",
       "today",
@@ -106,16 +103,7 @@ describe("card registry", () => {
   test("these cards are offered for an entity", () => {
     expect(
       registered.filter((c) => c.suggests).map(({ tag }) => short(tag)),
-    ).toEqual([
-      "buttons",
-      "list",
-      "value",
-      "light",
-      "stat",
-      "graph",
-      "weather",
-      "media",
-    ]);
+    ).toEqual(["buttons", "list", "value", "light", "sensor", "media"]);
   });
 
   test("a card that needs Fibbers Bridge has no live preview, every other card has", () => {

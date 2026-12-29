@@ -40,6 +40,7 @@ import { savingsDialog } from "@cards/finance/lib/savings";
 import { billsWindow, comingInWindow } from "@cards/finance/lib/windows";
 import { runAction } from "@shared/actions";
 import { langOf, t } from "@shared/i18n";
+import { stateWords } from "@shared/state-words";
 import { agoText, clockTime, timeOfDay } from "@shared/time";
 import {
   areaOf,
@@ -519,19 +520,12 @@ export class FibbersList extends HomeCard<ListConfig> {
       };
     }
     const value = this._figure(st);
-    const changed = Date.parse(st.last_changed);
-    // Of motion that is over: when it was.
-    const over =
-      ["motion", "occupancy"].includes(st.attributes.device_class ?? "") &&
-      st.state === "off" &&
-      !Number.isNaN(changed);
-    const words = over ? agoText(changed, hass) : fmtState(hass, st);
     return {
       ...head,
       value,
       second:
         own ??
-        [areaOf(hass, id), value ? undefined : words]
+        [areaOf(hass, id), value ? undefined : stateWords(hass, st)]
           .filter(Boolean)
           .join(", "),
     };
