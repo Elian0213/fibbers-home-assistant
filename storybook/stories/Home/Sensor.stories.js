@@ -266,9 +266,9 @@ export const NumberWithMore = number(
 export const TimeAgo = number("sensor.started", ["Started", "5 hr ago"]);
 
 /** A moment to come. */
-export const TimeToCome = number("sensor.alarm", ["Next alarm", "in 8 hr."]);
+export const TimeToCome = number("sensor.alarm", ["Next alarm", "in 8 hr"]);
 
-/** `absolute_time`: the moment itself, as Home Assistant writes it. */
+/** `absolute_time`: the words of Home Assistant; here those of a stand-in. */
 export const AbsoluteTime = number(
   "sensor.started",
   ["Started", "5 hours ago"],
@@ -365,7 +365,7 @@ export const BarsWide = story(sensor({ metrics: SERVER, bars: true }), {
   },
 });
 
-/** The weather service refuses: asked once per kind, not again and again. */
+/** The weather service refuses: it is asked again later, not with every state in the house. */
 export const WeatherRefused = (() => {
   let times = 0;
   return story(OUTSIDE, {
@@ -377,11 +377,14 @@ export const WeatherRefused = (() => {
     play: async (ctx) => {
       await shows("Outside", "8°")(ctx);
       const card = ctx.canvasElement.querySelector("fibbers-sensor");
-      card.requestUpdate();
-      await card.updateComplete;
-      await new Promise((done) => {
-        setTimeout(done, 200);
-      });
+      // Home Assistant has a new state many times a second.
+      for (let n = 0; n < 20; n += 1) {
+        card.hass = { ...card.hass };
+
+        await new Promise((done) => {
+          setTimeout(done, 20);
+        });
+      }
       expect(times).toBeLessThanOrEqual(4);
     },
   });

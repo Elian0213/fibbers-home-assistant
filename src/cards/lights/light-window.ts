@@ -235,7 +235,10 @@ export class FibbersLightWindow
     const found = this._wheel.markers();
     if (lampsNow(hass, this.targets()).offline)
       return [t(hass, "light.dead"), t(hass, "light.dead_help")];
-    if (!found.length) return [t(hass, "light.off"), t(hass, "light.touch")];
+    if (!lampsNow(hass, this.targets()).on)
+      return [t(hass, "light.off"), t(hass, "light.touch")];
+    // On, in a white or a level that has no place on the wheel.
+    if (!found.length) return [t(hass, "light_row.on"), ""];
     if (found.length > 1) return [t(hass, "light.different"), ""];
     const [{ shade }] = found;
     return [this._colorWords(shade), "k" in shade ? `${shade.k} K` : ""];
@@ -243,8 +246,7 @@ export class FibbersLightWindow
 
   private _disc(kind: WheelKind): TemplateResult {
     const { hass } = this;
-    const { offline } = lampsNow(hass, this.targets());
-    const on = this._wheel.markers().length > 0;
+    const { on, offline } = lampsNow(hass, this.targets());
     const [bold, rest] = this._words();
     const { drag, key } = this._wheel;
     const many = this.targets().length > 1;
@@ -258,7 +260,7 @@ export class FibbersLightWindow
         )}
         role="slider"
         tabindex=${offline ? -1 : 0}
-        aria-label=${t(hass, "light.keys", { name: this._name(), color: bold })}
+        aria-label=${t(hass, "light.keys", { name: this._name(), color: bold.replace(/\.$/, "") })}
         aria-valuenow="0"
         aria-valuetext=${`${bold} ${rest}`.trim()}
         aria-disabled=${offline ? "true" : nothing}

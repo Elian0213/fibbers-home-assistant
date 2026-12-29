@@ -274,7 +274,7 @@ export class FibbersWeatherWindow extends WindowBody<WeatherWindowConfig> {
       return status(hass, {
         kind: "error",
         title: t(hass, "weather.failed"),
-        action: { run: () => feed.sync(this.hass, id) },
+        action: { run: () => feed.retry(this.hass, id) },
         within: true,
       });
     if (feed.pending) return status(hass, { kind: "loading", within: true });

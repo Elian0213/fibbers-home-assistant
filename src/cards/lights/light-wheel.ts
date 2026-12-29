@@ -34,6 +34,8 @@ const WHITE_WIDTH = { color: 34, white: 82 };
 const MIDDLE = 25; // the radius of the white middle
 const SNAP_PX = 20;
 const SEND_MS = 110;
+/** Keys within this time are about the same lamps. */
+const KEYS_MS = 3000;
 /** So long the marker stays where it was dropped, if the lamp doesn't say. */
 const HOLD_MS = 8000;
 
@@ -65,6 +67,9 @@ export class LightWheel implements ReactiveController {
   private _moving: string[] = [];
 
   private _shade?: Shade;
+
+  /** What the keys were changing, and when: a lamp they pass on the way stays as it is. */
+  private _keyed = { lamps: [] as string[], at: 0 };
 
   // It skips what it just sent, so it needs the shade itself.
   private _later = debounce((_shade: Shade) => this._send(), SEND_MS);
@@ -109,8 +114,8 @@ export class LightWheel implements ReactiveController {
     const arrived =
       now &&
       JSON.stringify(now) !== held.before &&
-      // A color lamp makes its own white: then it answers with a color.
-      ("k" in now !== "k" in held.shade || sameFavourite(now, held.shade));
+      // A lamp without white makes it of its colors, and answers with a color.
+      (!lampHasTemp(this._host.hass, id) || sameFavourite(now, held.shade));
     if (arrived || Date.now() > held.until) {
       this._held.delete(id);
       return now;
@@ -210,6 +215,7 @@ export class LightWheel implements ReactiveController {
 
   // The nearest marker; when every lamp is off all of them, and that turns them on.
   private _start(e: PointerEvent): boolean {
+    this._keyed.at = 0;
     this._moving = this._nearest(e, this.markers())?.lamps ?? this._reached();
     if (!this._moving.length) return false;
     this._move(e);
@@ -244,11 +250,19 @@ export class LightWheel implements ReactiveController {
       ArrowUp: [0, 1],
       ArrowDown: [0, -1],
     }[e.key];
-    const [marker] = this.markers();
-    const lamps = marker?.lamps ?? this._reached();
-    if (!way || !lamps.length) return;
+    if (!way) return;
     e.preventDefault();
-    const now = marker?.shade ?? { k: 2700 };
+    const at = Date.now();
+    if (e.repeat && at - this._keyed.at < SEND_MS) return;
+    const [marker] = this.markers();
+    const same =
+      at - this._keyed.at < KEYS_MS &&
+      this._keyed.lamps.every((id) => this._host.targets().includes(id));
+    const lamps =
+      (same && this._keyed.lamps) || marker?.lamps || this._reached();
+    if (!lamps.length) return;
+    this._keyed = { lamps, at };
+    const now = this.shadeOf(lamps[0]) ?? { k: 2700 };
     this.apply(lamps, this._next(now, way, e.shiftKey));
   };
 

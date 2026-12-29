@@ -171,6 +171,8 @@ export const White = one(
   }),
   async () => {
     await says("Kitchen strip", "On, 10%", "Warm white 2900 K");
+    // One line under the title, without room around it.
+    expect(inside(".words p")[0].getBoundingClientRect().height).toBe(20);
     // Warm at the edge of the wheel, where a color lamp has the ring.
     expect(markers()[0].style.left).toMatch(/^2\d/);
     expect(named("Blue")).toBeUndefined();
@@ -338,5 +340,21 @@ export const OnlyASwitch = one(
     await says("Shed", "On");
     expect(inside("[role=slider]")).toEqual([]);
     expect(inside("[role=switch]")).toHaveLength(1);
+  },
+);
+
+/** On, in a white that has no place on the wheel: it isn't called off. */
+export const OwnWhite = one(
+  lamp("Strip", "on", {
+    supported_color_modes: ["rgbw", "white"],
+    color_mode: "white",
+    brightness: 204,
+  }),
+  async () => {
+    await says("On, 80%");
+    expect(text()).not.toContain("Off.");
+    expect(wheel().ariaLabel).toBe(
+      "Color of Strip: On. The arrow keys change it.",
+    );
   },
 );

@@ -28,7 +28,7 @@ import {
 } from "@shared/history";
 import { t } from "@shared/i18n";
 import "@shared/icon";
-import { agoText, timeOfDay } from "@shared/time";
+import { whenText, timeOfDay } from "@shared/time";
 import { clamp, fmtNum, fmtState, friendlyName, isUnavail } from "@shared/util";
 import type {
   HassEntity,
@@ -232,7 +232,7 @@ export class FibbersSensor extends HomeCard<SensorConfig> {
       !date &&
       !Number.isNaN(at)
     )
-      return { text: agoText(at, hass), unit: "" };
+      return { text: whenText(at, hass), unit: "" };
     return { text: fmtState(hass, st), unit: "" };
   }
 

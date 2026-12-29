@@ -226,3 +226,33 @@ test("a color lamp without white shows what it made of it", () => {
   states["light.a"] = lamp("on", ["hs"], color(29, 65));
   expect(wheel.shadeOf("light.a")).toEqual({ h: 29, s: 65 });
 });
+
+test("a late answer to an earlier color doesn't pull the marker back", () => {
+  const states = { "light.a": lamp("on", COLOR, white(3000)) };
+  const { wheel } = make(states);
+  wheel.apply(["light.a"], { h: 90, s: 100 });
+  wheel.apply(["light.a"], { k: 4268 });
+  states["light.a"] = lamp("on", COLOR, color(90, 100));
+  expect(wheel.shadeOf("light.a")).toEqual({ k: 4268 });
+});
+
+test("the keys leave a lamp alone that they pass on the way", () => {
+  const { calls, key } = make({
+    "light.a": lamp("on", COLOR, white(2700)),
+    "light.b": lamp("on", COLOR, white(3000)),
+  });
+  for (let n = 0; n < 6; n += 1) key("ArrowRight");
+  expect(new Set(calls.map(([id]) => id))).toEqual(new Set(["light.a"]));
+  expect(calls.at(-1)?.[1]).toEqual({ color_temp_kelvin: 3300 });
+});
+
+test("a key that is held sends a few times per second", () => {
+  const { wheel, calls } = make({ "light.a": lamp("on", WHITE, white(3000)) });
+  for (let n = 0; n < 30; n += 1)
+    wheel.key({
+      key: "ArrowRight",
+      repeat: n > 0,
+      preventDefault: () => {},
+    } as KeyboardEvent);
+  expect(calls).toHaveLength(1);
+});

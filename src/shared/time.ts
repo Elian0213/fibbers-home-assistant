@@ -171,27 +171,33 @@ export function entityPosition(
   );
 }
 
-/** "5 hr ago", "just now" under a minute, or "in 8 hr." for a moment to come. */
+/** "5 hr ago", or "just now" under a minute. */
 export function agoText(
   time: number,
   hl: Parameters<typeof t>[0],
   now = Date.now(),
 ): string {
-  if (Math.abs(now - time) < 6e4) return t(hl, "common.just_now");
-  if (time > now) {
-    const minutes = Math.round((time - now) / 6e4);
-    const hours = Math.round(minutes / 60);
-    const say = (n: number, unit: "minute" | "hour" | "day"): string =>
-      new Intl.RelativeTimeFormat(langOf(hl), { style: "short" }).format(
-        n,
-        unit,
-      );
-    if (minutes < 60) return say(minutes, "minute");
-    return hours < 24 ? say(hours, "hour") : say(Math.round(hours / 24), "day");
-  }
+  if (now - time < 6e4) return t(hl, "common.just_now");
   const mins = Math.round((now - time) / 6e4);
   if (mins < 60) return t(hl, "common.minutes_ago", { n: mins });
   const hrs = Math.round(mins / 60);
   if (hrs < 24) return t(hl, "common.hours_ago", { n: hrs });
   return t(hl, "common.days_ago", { count: Math.round(hrs / 24) });
+}
+
+/** The same for a moment that may still have to come: "in 8 hr". */
+export function whenText(
+  time: number,
+  hl: Parameters<typeof t>[0],
+  now = Date.now(),
+): string {
+  const minutes = Math.round((time - now) / 6e4);
+  if (minutes < 1) return agoText(time, hl, now);
+  const say = (n: number, unit: "minute" | "hour" | "day"): string =>
+    new Intl.RelativeTimeFormat(langOf(hl), { style: "short" })
+      .format(n, unit)
+      .replace(/\.$/, "");
+  if (minutes < 60) return say(minutes, "minute");
+  const hours = Math.round(minutes / 60);
+  return hours < 24 ? say(hours, "hour") : say(Math.round(hours / 24), "day");
 }
