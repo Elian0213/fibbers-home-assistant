@@ -238,7 +238,9 @@
     "previous": "Previous",
     "favourites": "Favourites",
     "left": "{count} minutes left",
-    "left_one": "1 minute left"
+    "left_one": "1 minute left",
+    "next_station": "Next station",
+    "previous_station": "Previous station"
   },
   "graph": {
     "no_history": "No history"

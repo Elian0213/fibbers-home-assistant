@@ -238,7 +238,9 @@
     "previous": "Vorige",
     "favourites": "Favorieten",
     "left": "nog {count} minuten",
-    "left_one": "nog 1 minuut"
+    "left_one": "nog 1 minuut",
+    "next_station": "Volgende zender",
+    "previous_station": "Vorige zender"
   },
   "graph": {
     "no_history": "Geen historie"
