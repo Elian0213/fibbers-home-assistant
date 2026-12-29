@@ -146,6 +146,8 @@ export const connections = (
     })
     .sort((a, b) => (Date.parse(b.readAt) || 0) - (Date.parse(a.readAt) || 0));
 
+const WEEK_MS = 7 * 24 * 3600e3;
+
 /** A connection someone has to approve at the bank again. */
 export interface Approval {
   bank: string;
@@ -171,7 +173,9 @@ export function approvals(
       return Number.isFinite(Date.parse(at)) ? at : "";
     };
     const until = time(ends.find((end) => sameDevice(hass, end, id)));
-    const stopped = !until || !!a.last_error || Date.parse(until) <= now;
+    // The bridge asks a week before the end. Earlier than that the bank refused.
+    const left = Date.parse(until) - now;
+    const stopped = !until || left <= 0 || left > WEEK_MS;
     return [
       {
         bank: str(a.bank),

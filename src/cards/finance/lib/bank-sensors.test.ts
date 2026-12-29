@@ -249,6 +249,19 @@ describe("approvals: which connection needs someone at the bank", () => {
     ).toEqual([{ ...one, stopped: true, at }]);
   });
 
+  test("another error in the last week doesn't mean it stopped", () => {
+    const until = "2031-03-08T09:00:00Z";
+    expect(approvals(home(true, { until, error: "timeout" }), NOW)).toEqual([
+      { ...one, stopped: false, at: until },
+    ]);
+  });
+
+  test("refused, and Home Assistant started again since: no error is known", () => {
+    expect(
+      approvals(home(true, { until: "2031-06-08T09:00:00Z" }), NOW),
+    ).toEqual([{ ...one, stopped: true, at: "2031-03-01T08:12:00Z" }]);
+  });
+
   test("never read, and no end known", () => {
     expect(approvals(home(true, { read: "unknown" }), NOW)).toEqual([
       { ...one, stopped: true, at: "" },

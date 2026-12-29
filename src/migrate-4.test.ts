@@ -86,6 +86,8 @@ describe("buttons", () => {
           {
             name: "C",
             entity: "switch.c",
+            // It only showed the state.
+            tap_action: { action: "none" },
             active_when: { entity: "switch.c", state: "on" },
           },
         ],
@@ -650,6 +652,33 @@ describe("nothing goes in silence", () => {
     expect(notes).toHaveLength(1);
   });
 
+  test("a room without lamps says what its row can't have", () => {
+    const { cards, notes } = move("room", {
+      name: "Shed",
+      entities: ["switch.a", "switch.b"],
+      scenes: ["scene.x"],
+      temperature_entity: "sensor.t",
+    });
+    expect(cards[0].rows).toEqual([
+      { entity: "switch.a" },
+      { entity: "switch.b" },
+    ]);
+    [
+      "name: Shed",
+      'scenes: ["scene.x"]',
+      "temperature_entity: sensor.t",
+    ].forEach((option) =>
+      expect(notes).toContain(`${option} isn't used any more`),
+    );
+  });
+
+  test("an empty target", () => {
+    expect(
+      move("master", { targets: { lights: null, switches: ["switch.a"] } })
+        .cards[0].buttons,
+    ).toEqual([{ targets: { lights: [], switches: ["switch.a"] } }]);
+  });
+
   test("select: what a row doesn't have", () => {
     expect(
       says("select", { entity: "select.a", chips_max: 4, mode: "dropdown" }),
@@ -994,6 +1023,127 @@ views:
       "cards:\r\n  - { type: custom:fibbers-number, entity: number.a }\r\n",
     );
     expect(text.replaceAll("\r\n", "")).not.toContain("\n");
+  });
+
+  test("numbers in JSON stay numbers", () => {
+    const { text } = migrateText(
+      '{"cards":[{"type":"gauge","max":20.0,"min":1e2},{"type":"custom:fibbers-section","label":"X"}]}',
+    );
+    expect(JSON.parse(text).cards[0]).toEqual({
+      type: "gauge",
+      max: 20,
+      min: 100,
+    });
+  });
+
+  test("what comes from another file or a secret goes along", () => {
+    const { text, notes } = migrateText(`cards:
+  - { type: custom:fibbers-rows, rows: !include rows.yaml }
+  - { type: custom:fibbers-entities, filters: !include filters.yaml }
+  - { type: custom:fibbers-master, targets: !include targets.yaml }
+  - { type: custom:fibbers-room, name: A, entities: !include lamps.yaml }
+  - { type: custom:fibbers-light-row, entity: !secret lamp }
+  - { type: custom:fibbers-number, entity: number.a, visibility: !include who.yaml }
+`);
+    ["rows", "filters", "targets", "lamps", "who"].forEach((name) =>
+      expect(text).toContain(`!include ${name}.yaml`),
+    );
+    expect(text.match(/fibbers-light\b/g)).toHaveLength(2);
+    expect(text).toContain("entity: !secret lamp");
+    expect(notes).toEqual([]);
+  });
+
+  test("a remote with its devices in another file stays, and is said", () => {
+    const old = `cards:
+  - { type: custom:fibbers-remote, devices: !include devices.yaml }
+`;
+    const { text, notes } = migrateText(old);
+    expect(text).toBe(old);
+    expect(notes[0].text).toContain("move it by hand");
+  });
+
+  test("a plain no stays plain, also in a card that changes", () => {
+    const { text } = migrateText(`cards:
+  - { type: custom:fibbers-toggle, entity: switch.a, confirm: no }
+  - { type: custom:fibbers-nav, theme: auto, more_info: no, tabs: [] }
+  - type: custom:fibbers-collapse
+    title: A
+    cards:
+      - { type: entities, show_header_toggle: no, code: 0123, name: "no" }
+`);
+    expect(text).toContain("confirm: no");
+    expect(text).toContain("more_info: no");
+    expect(text).toContain("show_header_toggle: no");
+    expect(text).toContain("code: 0123");
+    expect(text).toContain('name: "no"');
+  });
+
+  test("an anchor that is used very often", () => {
+    const tile = "  - { type: tile, visibility: *v }\n".repeat(150);
+    const { text } = migrateText(`cards:
+  - { type: tile, visibility: &v [{ condition: user }] }
+${tile}  - { type: custom:fibbers-section, label: A }
+`);
+    expect(text).toContain("fibbers-title");
+    expect(text.match(/\*v/g)).toHaveLength(150);
+  });
+
+  test("the title for some people doesn't take the way back of all", () => {
+    const { text } = migrateText(`cards:
+  - { type: custom:fibbers-back, fallback: /a }
+  - { type: custom:fibbers-section, variant: page, label: A, visibility: [{ condition: user }] }
+`);
+    expect(parse(text).cards).toHaveLength(2);
+  });
+
+  test("a way back that is used on two pages has the title of each", () => {
+    const { text } = migrateText(`views:
+  - { title: One, cards: [&b { type: custom:fibbers-back, fallback: /a }] }
+  - { title: Two, cards: [*b] }
+`);
+    const { views } = parse(text);
+    expect(views.map((v: { cards: Card[] }) => v.cards[0].title)).toEqual([
+      "One",
+      "Two",
+    ]);
+  });
+
+  test("a card of someone else that takes over from an old card", () => {
+    const { text } = migrateText(`cards:
+  - &r { type: custom:fibbers-toggle, entity: switch.c, name: C }
+  - { <<: *r, type: tile, color: red }
+`);
+    expect(parse(text).cards[1]).toEqual({
+      type: "tile",
+      entity: "switch.c",
+      name: "C",
+      color: "red",
+    });
+  });
+
+  test("the first of a merge list wins, and its comment is said", () => {
+    const { text, notes } = migrateText(`cards:
+  - &a { type: tile, entity: switch.a }
+  - &b { type: tile, entity: switch.b, name: B }
+  - <<: [*a, *b] # both
+    type: custom:fibbers-toggle
+`);
+    expect(parse(text).cards[2]).toEqual(
+      card("list", { rows: [{ entity: "switch.a", name: "B" }] }),
+    );
+    expect(notes.map((n) => n.text).join()).toContain("both");
+  });
+
+  test("dates and other words that aren't a text get quotes", () => {
+    const words = ["2031-03-03", "1:30.5", "0b11", "1_000.5", "=", "a\tb"];
+    const { text } = migrateText(
+      JSON.stringify({
+        cards: words.map((label) => card("section", { label })),
+      }).replace("{", "# yaml\n{"),
+    );
+    words.forEach((word) =>
+      expect(text).toContain(`title: ${JSON.stringify(word)}`),
+    );
   });
 
   test("text that isn't a dashboard is refused", () => {

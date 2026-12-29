@@ -850,8 +850,12 @@ screen that visitors see.
 Examples, to change to your own house. Paste one under **Settings → Automations & scenes → Create
 automation → Create new automation → ⋮ → Edit in YAML**.
 
+**Set the helpers first.** A new number starts at its lowest value, so without that a lamp goes on at 0% and the
+radio plays without sound. Set them on the Alarm and Kitchen pages.
+
 The kitchen light when someone walks in, with the settings of the Kitchen page. "Test the light" there runs
-it: Home Assistant makes its id, `automation.light_when_i_walk_in`, from the name.
+it: Home Assistant makes its id, `automation.light_when_i_walk_in`, from the name. Without motion the light then
+goes off after ten seconds. The colors on that page are up to you: this example leaves them out.
 
 ```yaml
 alias: Light when I walk in
@@ -875,13 +879,15 @@ actions:
         {% set day = states("input_datetime.kitchen_day_from") %}
         {% set night = states("input_datetime.kitchen_night_from") %}
         {% set now_ = now().strftime("%H:%M:%S") %}
-        {{ states("input_number.kitchen_day_brightness" if day <= now_ < night
+        {% set by_day = day <= now_ < night if day < night
+           else not (night <= now_ < day) %}
+        {{ states("input_number.kitchen_day_brightness" if by_day
            else "input_number.kitchen_night_brightness") | int(100) }}
-  - wait_for_trigger:
-      - trigger: state
-        entity_id: binary_sensor.kitchen_motion
-        to: "off"
-        for: { minutes: "{{ states('input_number.kitchen_stays_on') | int(5) }}" }
+  - delay: { seconds: 10 }
+  - wait_template: >
+      {% set sensor = states.binary_sensor.kitchen_motion %}
+      {% set minutes = states("input_number.kitchen_stays_on") | int(5) %}
+      {{ sensor.state != "on" and now() - sensor.last_changed >= timedelta(minutes=minutes) }}
   - action: light.turn_off
     target: { entity_id: light.kitchen }
 ```
@@ -912,7 +918,8 @@ actions:
 A station without an address in `addresses` plays nothing.
 
 The alarm is two automations: the light at its own time, and the radio at the alarm time. The two buttons under
-"Try it" on the Alarm page run them.
+"Try it" on the Alarm page run them. "Workdays" and "Weekend" look at the day on which the automation starts. This
+example leaves the reading lamp out.
 
 ```yaml
 alias: Light in the morning
