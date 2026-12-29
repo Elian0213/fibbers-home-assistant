@@ -64,7 +64,7 @@ export const frameStyles = css`
     outline: none;
   }
   .level {
-    --window-end: calc(20px + env(safe-area-inset-bottom, 0px));
+    --window-end: calc(16px + env(safe-area-inset-bottom, 0px));
 
     display: flex;
     flex: 0 1 auto;
@@ -122,7 +122,7 @@ export const frameStyles = css`
   .content {
     flex: 0 1 auto;
     min-height: 0;
-    padding: 2px 16px;
+    padding: 2px 16px 20px;
     overflow: hidden auto;
     overscroll-behavior: contain;
     scrollbar-width: thin;
@@ -138,6 +138,9 @@ export const frameStyles = css`
   }
   .level > :last-child {
     padding-bottom: var(--window-end);
+  }
+  .level > .content:last-child {
+    padding-bottom: calc(var(--window-end) + 4px);
   }
   @media (min-width: 640px) {
     .panel {

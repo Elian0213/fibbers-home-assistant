@@ -51,7 +51,14 @@ export class AskFirst implements ReactiveController {
 export const askRow = (
   ask: AskFirst,
   id: string,
-  { question, run, ...row }: RowOptions & { question: string; run: () => void },
+  {
+    question,
+    run,
+    ...row
+  }: Omit<RowOptions, "onIcon" | "onOpen"> & {
+    question: string;
+    run: () => void;
+  },
 ): TemplateResult => {
   const asks = ask.asks(id);
   return surface(

@@ -12,7 +12,7 @@
 
 /* The one source of colors, corners and type. `gen-tw` also writes the colors to
    src/generated/tokens.gen.js, for the CSS that can't use a class. */
-@theme {
+@theme static {
   --color-bg: #0d1412; /* the page */
   --color-card: #141d1a; /* a card, a window, the bottom bar */
   --color-card2: #1c2825; /* a button, a tile on a card */
