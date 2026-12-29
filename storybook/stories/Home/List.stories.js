@@ -292,7 +292,7 @@ export const Batteries = story(
   {
     hass: {
       ...fakeHass({
-        "sensor.dimmer": battery("Dimmer switch", 1),
+        "sensor.dimmer": battery("Dimmer switch Battery", 1),
         "sensor.hall": battery("Hall switch", 92),
         "sensor.gone": battery("Old switch", "unknown"),
       }),
