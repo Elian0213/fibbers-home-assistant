@@ -163,7 +163,7 @@ export class FibbersSensor extends HomeCard<SensorConfig> {
 
   setConfig(config: SensorConfig): void {
     super.setConfig(config);
-    this._history.reset(null);
+    this._history.reset();
   }
 
   protected watched(): string[] {
@@ -173,13 +173,31 @@ export class FibbersSensor extends HomeCard<SensorConfig> {
     );
   }
 
-  // Only for a new hass: an answer draws the card again, and a refusal must not ask again at once.
-  updated(changed: Map<PropertyKey, unknown>): void {
-    const { entity, graph, metrics } = this.config;
-    if (!changed.has("hass") && !changed.has("config")) return;
-    if (!this.hass || !entity || metrics) return;
-    if (isWeather(entity)) this._feed.sync(this.hass, entity);
-    else if (graph) this._history.fetch(this.hass, entity, HOURS);
+  connectedCallback(): void {
+    super.connectedCallback();
+    this._ask();
+  }
+
+  // For every new hass, also when nothing is drawn: a refusal is tried again a moment later. Never
+  // after its own drawing: an answer draws, and would ask again.
+  protected shouldUpdate(changed: Map<PropertyKey, unknown>): boolean {
+    if (changed.has("hass") || changed.has("config")) this._ask();
+    return super.shouldUpdate(changed);
+  }
+
+  private async _ask(): Promise<void> {
+    await this.updateComplete;
+    const { hass, config, isConnected } = this;
+    if (!hass || !isConnected || !config?.entity || config.metrics) return;
+    if (isWeather(config.entity)) this._feed.sync(hass, config.entity);
+    else if (config.graph) this._history.fetch(hass, config.entity, HOURS);
+  }
+
+  /** As many as the config or Home Assistant asks for. */
+  private _decimals({ entity, decimals }: Metric): number | undefined {
+    return (
+      decimals ?? this.hass?.entities?.[entity]?.display_precision ?? undefined
+    );
   }
 
   // --- what it says -------------------------------------------------------------
@@ -197,14 +215,14 @@ export class FibbersSensor extends HomeCard<SensorConfig> {
   /** The number and its unit, or a word without one. */
   private _value(
     st: HassEntity,
-    { unit, decimals, absolute_time: date }: Metric,
+    metric: Metric,
   ): { text: string; unit: string } {
+    const { unit, absolute_time: date } = metric;
     const { hass } = this;
     const n = st.state.trim() === "" ? NaN : Number(st.state.replace(",", "."));
     if (Number.isFinite(n)) {
-      const own = decimals ?? hass?.entities?.[st.entity_id]?.display_precision;
       return {
-        text: fmtNum(hass, n, own ?? undefined),
+        text: fmtNum(hass, n, this._decimals(metric)),
         unit: unit ?? st.attributes.unit_of_measurement ?? "",
       };
     }
@@ -419,14 +437,18 @@ export class FibbersSensor extends HomeCard<SensorConfig> {
   }
 
   /** The lowest of last night, 00:00 to 08:00. */
-  private _lastNight(points: Point[] | null, unit: string): string | undefined {
+  private _lastNight(
+    points: Point[] | null,
+    unit: string,
+    decimals?: number,
+  ): string | undefined {
     const midnight = new Date().setHours(0, 0, 0, 0);
     const until = Math.min(Date.now(), midnight + NIGHT_HOURS * 3600e3);
     const lowest = points && lowestBetween(points, midnight, until);
     return lowest == null
       ? undefined
       : t(this.hass, "sensor.last_night", {
-          value: reading(this.hass, lowest, unit, this.config.decimals),
+          value: reading(this.hass, lowest, unit, decimals),
         });
   }
 
@@ -453,7 +475,8 @@ export class FibbersSensor extends HomeCard<SensorConfig> {
 
   private _withGraph(metric: Metric, st: HassEntity): TemplateResult {
     const { hass } = this;
-    const { icon, decimals, secondary } = metric;
+    const { icon, secondary } = metric;
+    const decimals = this._decimals(metric);
     const unit = metric.unit ?? st.attributes.unit_of_measurement ?? "";
     const n = Number(st.state || NaN);
     return this._tile(metric, {
@@ -466,7 +489,8 @@ export class FibbersSensor extends HomeCard<SensorConfig> {
       value: Number.isFinite(n)
         ? reading(hass, n, unit, decimals)
         : fmtState(hass, st),
-      second: secondary ?? this._lastNight(this._history.points, unit),
+      second:
+        secondary ?? this._lastNight(this._history.points, unit, decimals),
       graph: this._history24(),
       offline: isUnavail(st),
     });

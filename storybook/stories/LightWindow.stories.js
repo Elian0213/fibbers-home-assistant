@@ -226,13 +226,117 @@ export const OwnScenes = opened(
   },
 );
 
-/** The switch and the slider ask only the lamps that answer. */
-export const OneOffline = opened(
-  { ...ROOM, "light.desk": lamp("Desk", "unavailable") },
-  "light.living_room",
-  async () => {
+/** A Home Assistant that writes down what it's asked, and does nothing. */
+const listening = (states) => {
+  const calls = [];
+  return {
+    calls,
+    hass: () => ({
+      ...fakeHass(states),
+      callService: async (...call) => {
+        calls.push(call);
+      },
+    }),
+  };
+};
+
+/** The switch asks only the lamps that answer. */
+export const OneOffline = (() => {
+  const { calls, hass } = listening({
+    ...ROOM,
+    "light.desk": lamp("Desk", "unavailable"),
+  });
+  return opened(hass, "light.living_room", async () => {
+    calls.length = 0;
     await says("2 of 3 lamps on");
     inside("[role=switch]")[0].click();
-    await says("0 of 3 lamps on");
+    expect(calls).toEqual([
+      ["light", "turn_off", { entity_id: ["light.floor", "light.strip"] }],
+    ]);
+  });
+})();
+
+/** The switch of one lamp has nothing to do with the next one that is chosen. */
+export const SwitchesOneLamp = (() => {
+  const { hass } = listening(ROOM);
+  return opened(hass, "light.living_room", async () => {
+    await says("Different colors");
+    choose("Floor lamp");
+    await says("2700 K");
+    inside("[role=switch]")[0].click();
+    choose("Desk");
+    await says("Touch the wheel to turn it on.");
+    const [control] = inside("[role=switch]");
+    expect(control.ariaChecked).toBe("false");
+    expect(control.ariaBusy).toBeNull();
+  });
+})();
+
+/** The arrow keys change one color of a room, and leave a lamp that is off alone. */
+export const KeysInARoom = (() => {
+  const { calls, hass } = listening(ROOM);
+  return opened(hass, "light.living_room", async () => {
+    calls.length = 0;
+    await says("Different colors");
+    keys("ArrowRight");
+    expect(calls).toEqual([
+      [
+        "light",
+        "turn_on",
+        { entity_id: "light.floor", color_temp_kelvin: 2800 },
+      ],
+    ]);
+  });
+})();
+
+/** Pull a lamp from the white middle to the ring. */
+export const PullsToAColor = one(
+  lamp("Reading lamp", "on", white(3000)),
+  async () => {
+    await says("3000 K");
+    const disc = wheel();
+    const box = disc.getBoundingClientRect();
+    const touch = (type, x) =>
+      disc.dispatchEvent(
+        new PointerEvent(type, {
+          bubbles: true,
+          pointerId: 1,
+          pointerType: "touch",
+          isPrimary: true,
+          clientX: box.left + box.width * x,
+          clientY: box.top + box.height / 2,
+        }),
+      );
+    touch("pointerdown", 0.42);
+    touch("pointermove", 0.7);
+    touch("pointermove", 0.96);
+    touch("pointerup", 0.96);
+    await says("Green");
+  },
+);
+
+/** A forgotten color comes back with Undo. */
+export const UndoesForgetting = one(
+  lamp("Reading lamp", "on", white(3000)),
+  async () => {
+    await says("Saved colors");
+    named("Blue").dispatchEvent(
+      new PointerEvent("pointerdown", { bubbles: true, button: 0 }),
+    );
+    await waitFor(() => expect(named("Blue")).toBeUndefined(), {
+      timeout: 3000,
+    });
+    await press(document.body, "Undo");
+    await waitFor(() => expect(named("Blue")).toBeTruthy());
+  },
+);
+
+/** A lamp that is only on or off: its switch, and nothing to slide. */
+export const OnlyASwitch = one(
+  lamp("Shed", "on", { supported_color_modes: ["onoff"] }),
+  async () => {
+    await says("Shed", "On");
+    expect(inside("[role=slider]")).toEqual([]);
+    expect(inside("[role=switch]")).toHaveLength(1);
   },
 );

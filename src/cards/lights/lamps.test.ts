@@ -17,6 +17,8 @@ import {
   lampKRange,
   lampKelvin,
   swatchColor,
+  dims,
+  lampsOf,
 } from "./lamps";
 
 const hass = {
@@ -108,4 +110,38 @@ describe("swatchColor", () => {
     expect(swatchColor(hass, "light.plain_on")).toBe("#ffe6c2");
     expect(swatchColor(hass, "light.warm")).toBe("#ffe6c2");
   });
+});
+
+test("a group of rooms counts the lamps in them, each once", () => {
+  const group = (...ids: string[]) => ({
+    state: "on",
+    attributes: { entity_id: ids },
+  });
+  const house = {
+    states: {
+      "light.all": group("light.living", "light.kitchen", "light.gone"),
+      "light.living": group("light.a", "light.b", "light.all"),
+      "light.kitchen": { state: "on", attributes: {} },
+      "light.a": { state: "on", attributes: {} },
+      "light.b": { state: "off", attributes: {} },
+    },
+  } as unknown as HomeAssistant;
+  expect(lampsOf(house, ["light.all"])).toEqual([
+    "light.a",
+    "light.b",
+    "light.kitchen",
+  ]);
+});
+
+test("a lamp that is only on or off has nothing to dim", () => {
+  const states = {
+    "light.a": {
+      state: "on",
+      attributes: { supported_color_modes: ["onoff"] },
+    },
+    "light.b": { state: "on", attributes: {} },
+  };
+  const house = { states } as unknown as HomeAssistant;
+  expect(dims(house, ["light.a"])).toBe(false);
+  expect(dims(house, ["light.a", "light.b"])).toBe(true);
 });

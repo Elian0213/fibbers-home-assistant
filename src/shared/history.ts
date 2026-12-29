@@ -155,10 +155,10 @@ export function sharedHistory(
  * The host only needs `requestUpdate` — it re-renders when a fetch settles.
  */
 export class HistoryController {
-  /** The fetched (or literal) series; null until the first successful load. */
+  /** The fetched series; null until the first successful load. */
   series: number[] | null = null;
 
-  /** The same with their times; a literal series has its place in the row as time. */
+  /** The same with their times. */
   points: Point[] | null = null;
 
   /** True once a fetch has finished (hit or miss) — skeleton vs "no history". */
@@ -181,14 +181,12 @@ export class HistoryController {
   }
 
   /**
-   * Drop all bookkeeping for a new config and discard any in-flight fetch. A literal
-   * series (graph's `data:`) counts as already loaded.
-   * @param series — a literal series, or null to fetch
+   * Drop all bookkeeping for a new config and discard any in-flight fetch.
    */
-  reset(series: number[] | null = null): void {
-    this.series = series;
-    this.points = series && series.map((v, t) => ({ t, v }));
-    this.settled = series != null;
+  reset(): void {
+    this.series = null;
+    this.points = null;
+    this.settled = false;
     this.fetchedFor = null;
     this.fetchedAt = 0;
     this.lastTry = 0;

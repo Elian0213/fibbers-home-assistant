@@ -20,7 +20,7 @@ import { t } from "@shared/i18n";
 import { areaIdOf, friendlyName, isUnavail } from "@shared/util";
 import type { HomeAssistant } from "@/types/home-assistant";
 
-import { activatedAt, lampsNow, lampsOf, swatchColor } from "./lamps";
+import { activatedAt, dims, lampsNow, lampsOf, swatchColor } from "./lamps";
 import {
   addFavourite,
   DEFAULT_ENTITY,
@@ -140,9 +140,16 @@ export class FibbersLightWindow
 
   private _hold = longPress(() => this._remove(this._pressed));
 
+  // A refusal shows by itself: the light stays as it was.
+  private _ask(domain: string, service: string, data: object): void {
+    Promise.resolve(this.hass?.callService(domain, service, { ...data })).catch(
+      () => {},
+    );
+  }
+
   /** For the wheel: one lamp to a color or a white. */
   call(data: Record<string, unknown>, id: string): void {
-    this.hass?.callService("light", "turn_on", { entity_id: id, ...data });
+    this._ask("light", "turn_on", { entity_id: id, ...data });
   }
 
   disconnectedCallback(): void {
@@ -173,6 +180,7 @@ export class FibbersLightWindow
 
   private _pick(id?: string): void {
     this._bar.settle();
+    this._power.settle();
     this._picked = id;
   }
 
@@ -224,23 +232,22 @@ export class FibbersLightWindow
   /** What the wheel shows, in words: a bold part and the rest. */
   private _words(): [string, string] {
     const { hass } = this;
-    const { on, offline } = lampsNow(hass, this.targets());
-    if (offline) return [t(hass, "light.dead"), t(hass, "light.dead_help")];
-    if (!on) return [t(hass, "light.off"), t(hass, "light.touch")];
     const found = this._wheel.markers();
+    if (lampsNow(hass, this.targets()).offline)
+      return [t(hass, "light.dead"), t(hass, "light.dead_help")];
+    if (!found.length) return [t(hass, "light.off"), t(hass, "light.touch")];
     if (found.length > 1) return [t(hass, "light.different"), ""];
-    if (!found.length) return ["", ""];
     const [{ shade }] = found;
     return [this._colorWords(shade), "k" in shade ? `${shade.k} K` : ""];
   }
 
   private _disc(kind: WheelKind): TemplateResult {
     const { hass } = this;
-    const { on, offline } = lampsNow(hass, this.targets());
+    const { offline } = lampsNow(hass, this.targets());
+    const on = this._wheel.markers().length > 0;
     const [bold, rest] = this._words();
     const { drag, key } = this._wheel;
     const many = this.targets().length > 1;
-    // Two values in one, so words instead of a number.
 
     return html`<div class="grid justify-items-center gap-3">
       <div
@@ -284,7 +291,8 @@ export class FibbersLightWindow
         )}
       </div>
       <p class="${type.small} m-0 text-center text-muted" role="status">
-        <b class="font-semibold text-ink">${bold}</b> ${rest}
+        <b class="font-semibold text-ink ${offline ? "block" : ""}">${bold}</b>
+        ${rest}
       </p>
     </div>`;
   }
@@ -294,15 +302,20 @@ export class FibbersLightWindow
   private _brightness(): TemplateResult {
     const { hass } = this;
     const { on } = lampsNow(hass, this.targets());
-    return html`<div class="flex items-center gap-3">
-      <div class="min-w-0 flex-1">
-        ${slider({
-          bar: this._bar,
-          label: t(hass, "light.brightness", { name: this._name() }),
-          text: on || this._bar.value ? undefined : t(hass, "light_row.off"),
-          tall: true,
-        })}
-      </div>
+    return html`<div class="flex items-center justify-between gap-3">
+      ${
+        dims(hass, this.targets())
+          ? html`<div class="min-w-0 flex-1">
+              ${slider({
+                bar: this._bar,
+                label: t(hass, "light.brightness", { name: this._name() }),
+                text:
+                  on || this._bar.value ? undefined : t(hass, "light_row.off"),
+                tall: true,
+              })}
+            </div>`
+          : html`<span class="${type.name} text-ink">${this._name()}</span>`
+      }
       ${onOff(this._power)}
     </div>`;
   }
@@ -325,7 +338,7 @@ export class FibbersLightWindow
   private _keep(list: Favourite[]): void {
     const id = this._savedIn();
     if (id)
-      this.hass?.callService("input_text", "set_value", {
+      this._ask("input_text", "set_value", {
         entity_id: id,
         value: serializeFavourites(list),
       });
@@ -434,7 +447,7 @@ export class FibbersLightWindow
         (more ? found.slice(0, SCENES) : found).map((id) => ({
           label: friendlyName(hass?.states[id], id),
           on: last > 0 && at(id) === last,
-          onTap: () => hass?.callService("scene", "turn_on", { entity_id: id }),
+          onTap: () => this._ask("scene", "turn_on", { entity_id: id }),
         })),
         { grid: "grid-cols-2" },
       )}
@@ -468,7 +481,7 @@ export class FibbersLightWindow
       class="${type.small} m-0 text-center text-muted"
       role="status"
     >
-      <b class="font-semibold text-ink">${t(hass, "light.dead")}</b>
+      <b class="block font-semibold text-ink">${t(hass, "light.dead")}</b>
       ${t(hass, "light.dead_help")}
     </p>`;
     return html`<div class="@container grid grid-cols-1 gap-[18px]">
@@ -509,6 +522,7 @@ export function openLights(hass: HomeAssistant, lights: Lights): void {
   openBody("fibbers-light-window", lights, {
     heading: lights.name,
     line,
+    attention: (now) => lampsNow(now, lampsIn(now, lights)).offline,
     hass,
     entity: lights.entity,
     wide: true,

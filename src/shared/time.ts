@@ -171,13 +171,24 @@ export function entityPosition(
   );
 }
 
-/** Localised "N minutes/hours/days ago" for an epoch-ms timestamp; "just now" under a minute. */
+/** "5 hr ago", "just now" under a minute, or "in 8 hr." for a moment to come. */
 export function agoText(
   time: number,
   hl: Parameters<typeof t>[0],
   now = Date.now(),
 ): string {
-  if (now - time < 6e4) return t(hl, "common.just_now");
+  if (Math.abs(now - time) < 6e4) return t(hl, "common.just_now");
+  if (time > now) {
+    const minutes = Math.round((time - now) / 6e4);
+    const hours = Math.round(minutes / 60);
+    const say = (n: number, unit: "minute" | "hour" | "day"): string =>
+      new Intl.RelativeTimeFormat(langOf(hl), { style: "short" }).format(
+        n,
+        unit,
+      );
+    if (minutes < 60) return say(minutes, "minute");
+    return hours < 24 ? say(hours, "hour") : say(Math.round(hours / 24), "day");
+  }
   const mins = Math.round((now - time) / 6e4);
   if (mins < 60) return t(hl, "common.minutes_ago", { n: mins });
   const hrs = Math.round(mins / 60);

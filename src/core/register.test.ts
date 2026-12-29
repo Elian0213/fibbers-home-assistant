@@ -7,7 +7,6 @@ import {
   isNumericSensor,
   pickWhere,
   registerCard,
-  withTile,
 } from "./register";
 
 const state = (
@@ -94,7 +93,10 @@ describe("registerCard", () => {
 
   test("variants keep their labels", () => {
     registerCard("fibbers-one", "One", "The first.", {
-      suggest: (_hass, id) => withTile({ entity: id }),
+      suggest: (_hass, id) => [
+        { label: "Card", config: { entity: id } },
+        { label: "Tile", config: { entity: id, variant: "tile" } },
+      ],
     })(card);
     expect(
       entry("fibbers-one").getEntitySuggestion!(hass, "sensor.attic"),

@@ -34,7 +34,7 @@ import type {
   LovelaceCardEditor,
 } from "@/types/home-assistant";
 
-import { lampModes, lampsNow, lampsOf } from "./lamps";
+import { dims, lampsNow, lampsOf } from "./lamps";
 import { openLights } from "./light-window";
 
 const SIZES = ["wide", "small"] as const;
@@ -144,11 +144,9 @@ export class FibbersLight extends HomeCard<LightConfig> {
       return `size must be ${SIZES.join(" or ")}`;
     if (entities != null && !Array.isArray(entities))
       return "entities must be a list";
-    const ids = entities ?? (entity ? [entity] : []);
+    const ids = entities?.length ? entities : [entity].filter(Boolean);
     if (!ids.every(isLight)) return "entity and entities must be lights";
-    return entity || entities || area
-      ? undefined
-      : "set entity, entities or area";
+    return ids.length || area ? undefined : "set entity, entities or area";
   }
 
   setConfig(config: LightConfig): void {
@@ -164,10 +162,13 @@ export class FibbersLight extends HomeCard<LightConfig> {
   /** What the config names, before the members of a group. */
   private _ids(): string[] {
     const { entity, entities, area } = this.config;
-    if (entities) return entities;
+    if (entities?.length) return entities;
     if (entity) return [entity];
     return Object.keys(this.hass?.entities ?? {}).filter(
-      (id) => isLight(id) && areaIdOf(this.hass, id) === area,
+      (id) =>
+        isLight(id) &&
+        this.hass?.states[id] &&
+        areaIdOf(this.hass, id) === area,
     );
   }
 
@@ -178,7 +179,7 @@ export class FibbersLight extends HomeCard<LightConfig> {
   /** The group itself, else its lamps. Without the ones that are offline: a call fails on those. */
   private _target(): string | string[] {
     const { entity, entities } = this.config;
-    if (entity && !entities) return entity;
+    if (entity && !entities?.length) return entity;
     return this._lamps().filter((id) => !isUnavail(this.hass?.states[id]));
   }
 
@@ -199,14 +200,15 @@ export class FibbersLight extends HomeCard<LightConfig> {
     return hass?.areas?.[area ?? ""]?.name ?? t(hass, "light.default_name");
   }
 
-  /** "2 of 3 on, 80%", and what the sensors of the room say. */
+  /** "2 of 3 on, 80%" or "Offline", and what the sensors of the room say. */
   private _second(): string {
     const { hass } = this;
     const { temperature_entity: temp, humidity_entity: hum } = this.config;
     const lamps = this._lamps();
-    const { on, pct } = lampsNow(hass, lamps);
+    const { on, pct, offline } = lampsNow(hass, lamps);
     const parts: string[] = [];
-    if (!on) parts.push(t(hass, "light_row.off"));
+    if (offline) parts.push(t(hass, "common.offline"));
+    else if (!on) parts.push(t(hass, "light_row.off"));
     else {
       if (lamps.length > 1)
         parts.push(t(hass, "room.state_count", { on, total: lamps.length }));
@@ -222,21 +224,13 @@ export class FibbersLight extends HomeCard<LightConfig> {
     return parts.join(", ");
   }
 
-  /** Whether there is anything to dim. A lamp that doesn't say may be. */
-  private _dims(): boolean {
-    return this._lamps().some((id) => {
-      const modes = lampModes(this.hass, id);
-      return !modes.length || modes.some((mode) => mode !== "onoff");
-    });
-  }
-
   private _open = (): void => {
     const { entity, entities, scenes } = this.config;
     if (this.hass && !inEditor(this))
       openLights(this.hass, {
         name: this._name(),
-        entity: entities ? undefined : entity,
-        entities: entity && !entities ? undefined : this._ids(),
+        entity: entities?.length ? undefined : entity,
+        entities: entity && !entities?.length ? undefined : this._ids(),
         scenes,
         favourites_entity: this.config.favourites_entity,
       });
@@ -248,7 +242,12 @@ export class FibbersLight extends HomeCard<LightConfig> {
     const name = this._name();
     const gone = hass && this._ids().find((id) => !hass.states[id]);
     if (gone)
-      return missing(hass, gone, entities ? "entities" : "entity", name);
+      return missing(
+        hass,
+        gone,
+        entities?.length ? "entities" : "entity",
+        name,
+      );
     const lamps = this._lamps();
     if (hass && !lamps.length)
       return status(hass, {
@@ -265,7 +264,7 @@ export class FibbersLight extends HomeCard<LightConfig> {
         "solar:lightbulb-bold-duotone",
       lit: on > 0,
       second: this._second(),
-      offline: offline ? t(hass, "common.offline") : undefined,
+      offline: offline ? this._second() : undefined,
     };
     if (size === "small") return this._small(head);
     const row = line({
@@ -273,12 +272,12 @@ export class FibbersLight extends HomeCard<LightConfig> {
       control: onOff(this._power),
       onOpen: this._open,
     });
-    if (offline || !this._dims()) return tile(row);
+    if (offline || !dims(hass, lamps)) return tile(row);
     return tile(
       html`${row}
       ${slider({
         bar: this._bar,
-        label: t(hass, "light_detail.lamp_brightness", { name }),
+        label: t(hass, "light.brightness", { name }),
         text: on || this._bar.value ? undefined : t(hass, "light_row.off"),
         hold: this._hold,
       })}`,

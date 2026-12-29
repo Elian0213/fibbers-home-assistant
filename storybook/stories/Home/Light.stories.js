@@ -41,7 +41,9 @@ export const Room = story(LIVING, {
   hass: lightsHass(),
   play: async (ctx) => {
     await fits("Living room", "2 of 3 on, 80%")(ctx);
-    expect(sliders(ctx.canvasElement)).toHaveLength(1);
+    expect(sliders(ctx.canvasElement).map((bar) => bar.ariaLabel)).toEqual([
+      "Brightness of Living room",
+    ]);
   },
 });
 
@@ -218,3 +220,40 @@ export const Narrow = story(
     play: fits("The guest room upstairs", "2 of 3 on, 80%"),
   },
 );
+
+/** Holding the slider still opens the window, and leaves the level as it is. */
+export const HoldingOpens = story(LIVING, {
+  hass: lightsHass(),
+  play: async ({ canvasElement }) => {
+    await waitFor(() => expect(sliders(canvasElement)).toHaveLength(1));
+    const [bar] = sliders(canvasElement);
+    const { left, top, width } = bar.getBoundingClientRect();
+    bar.dispatchEvent(
+      new PointerEvent("pointerdown", {
+        bubbles: true,
+        pointerId: 1,
+        button: 0,
+        clientX: left + width / 4,
+        clientY: top + 10,
+      }),
+    );
+    await waitFor(
+      () => expect(document.querySelector("fibbers-window[open]")).toBeTruthy(),
+      { timeout: 3000 },
+    );
+    expect(bar.ariaValueText).toBe("80%");
+    await closeDialog();
+  },
+});
+
+/** A lamp of the area that Home Assistant has no state of isn't counted. */
+export const AreaWithAGhost = story(light({ area: "study", name: "Study" }), {
+  hass: {
+    ...fakeHass({ "light.a": lamp("A", "on", { brightness: 255 }) }),
+    entities: {
+      "light.a": { area_id: "study" },
+      "light.gone": { area_id: "study" },
+    },
+  },
+  play: fits("Study", "100%"),
+});

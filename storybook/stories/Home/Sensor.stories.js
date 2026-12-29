@@ -234,6 +234,9 @@ const HOUSE = {
   "sensor.started": measured(hoursAgo(5), "Started", undefined, {
     device_class: "timestamp",
   }),
+  "sensor.alarm": measured(hoursAgo(-8), "Next alarm", undefined, {
+    device_class: "timestamp",
+  }),
   "binary_sensor.door": measured("on", "Door"),
 };
 const number = (entity, texts, more = {}) =>
@@ -261,6 +264,16 @@ export const NumberWithMore = number(
 
 /** How long ago a moment was. */
 export const TimeAgo = number("sensor.started", ["Started", "5 hr ago"]);
+
+/** A moment to come. */
+export const TimeToCome = number("sensor.alarm", ["Next alarm", "in 8 hr."]);
+
+/** `absolute_time`: the moment itself, as Home Assistant writes it. */
+export const AbsoluteTime = number(
+  "sensor.started",
+  ["Started", "5 hours ago"],
+  { absolute_time: true },
+);
 
 /** Not a number: the word of Home Assistant. */
 export const Word = number("binary_sensor.door", ["Door", "on"]);
@@ -370,6 +383,57 @@ export const WeatherRefused = (() => {
         setTimeout(done, 200);
       });
       expect(times).toBeLessThanOrEqual(4);
+    },
+  });
+})();
+
+/** As many decimals as Home Assistant is set to, also with a graph. */
+export const Precision = story(TILE, {
+  hass: {
+    ...tilesHass({
+      change: { [INSIDE]: { ...tilesHass().states[INSIDE], state: "20.4367" } },
+    }),
+    entities: { [INSIDE]: { display_precision: 1 } },
+  },
+  width: 171,
+  play: async (ctx) => {
+    await shows("20.4°")(ctx);
+    expect(deepText(ctx.canvasElement)).not.toContain("20.43");
+  },
+});
+
+/** An empty answer is asked again with the next states, without waiting for a minute. */
+export const HistoryComesLater = (() => {
+  let times = 0;
+  const id = "sensor.cellar_temperature";
+  return story(sensor({ entity: id, name: "Cellar", graph: true }), {
+    hass: tilesHass({
+      change: other(id),
+      answer: {
+        "history/history_during_period": (msg) => {
+          times += 1;
+          const start = Date.parse(msg.start_time) / 1000;
+          return times < 2
+            ? {}
+            : {
+                [id]: [18, 19, 20].map((s, i) => ({
+                  s: `${s}`,
+                  lu: start + i * 3600,
+                })),
+              };
+        },
+      },
+    }),
+    width: 171,
+    play: async ({ canvasElement }) => {
+      const card = canvasElement.querySelector("fibbers-sensor");
+      await waitFor(
+        () => {
+          card.hass = { ...card.hass };
+          expect(paths(canvasElement)).toHaveLength(2);
+        },
+        { timeout: 6000, interval: 300 },
+      );
     },
   });
 })();

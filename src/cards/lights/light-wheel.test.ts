@@ -70,7 +70,7 @@ function make(states: Record<string, ReturnType<typeof lamp>>) {
       shiftKey,
       preventDefault: () => {},
     } as KeyboardEvent);
-  return { wheel, calls, drag, key };
+  return { wheel, calls, drag, key, at };
 }
 
 describe("which wheel", () => {
@@ -178,4 +178,51 @@ describe("the arrow keys", () => {
     key("ArrowUp");
     expect(calls.at(-1)?.[1]).toHaveProperty("hs_color");
   });
+
+  test("move one color of a room, and leave a lamp that is off alone", () => {
+    const { calls, key } = make({
+      "light.a": lamp("on", COLOR, color(262, 60)),
+      "light.b": lamp("on", COLOR, white(2700)),
+      "light.c": lamp("off", COLOR),
+    });
+    key("ArrowRight");
+    expect(calls).toEqual([["light.a", { hs_color: [264, 60] }]]);
+  });
+});
+
+test("the lamp follows the finger, not only at the end", async () => {
+  const { wheel, calls, at } = make({
+    "light.a": lamp("on", COLOR, color(90, 100)),
+  });
+  wheel.drag.down(at(97, 50));
+  const seen: number[] = [];
+  for (const [x, y] of [
+    [97, 50],
+    [50, 97],
+    [3, 50],
+  ]) {
+    wheel.drag.move(at(x, y));
+    // eslint-disable-next-line no-await-in-loop -- a finger that rests now and then
+    await Bun.sleep(180);
+    seen.push(calls.length);
+  }
+  expect(seen).toEqual([1, 2, 3]);
+  wheel.drag.up(at(3, 50));
+});
+
+test("a lamp that is off has a marker while it's dragged", () => {
+  const { wheel, at } = make({ "light.a": lamp("off", COLOR) });
+  expect(wheel.markers()).toEqual([]);
+  wheel.drag.down(at(97, 50));
+  expect(wheel.markers()).toHaveLength(1);
+  wheel.drag.up(at(97, 50));
+});
+
+test("a color lamp without white shows what it made of it", () => {
+  const states = { "light.a": lamp("on", ["hs"], color(200, 90)) };
+  const { wheel } = make(states);
+  wheel.apply(["light.a"], { k: 2700 });
+  expect(wheel.shadeOf("light.a")).toEqual({ k: 2700 });
+  states["light.a"] = lamp("on", ["hs"], color(29, 65));
+  expect(wheel.shadeOf("light.a")).toEqual({ h: 29, s: 65 });
 });

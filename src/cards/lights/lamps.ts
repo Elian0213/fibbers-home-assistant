@@ -128,17 +128,27 @@ export function lampColour(
 
 type Hass = HomeAssistant | undefined;
 
-/** The lamps behind these ids: the members of a group, else the light itself. */
-export const lampsOf = (hass: Hass, ids: (string | undefined)[]): string[] => [
-  ...new Set(
-    ids.filter(isLight).flatMap((id) => {
-      const members: unknown = hass?.states[id]?.attributes.entity_id;
-      return Array.isArray(members)
-        ? (members as string[]).filter((member) => hass?.states[member])
-        : [id];
-    }),
-  ),
-];
+/** The lamps behind these ids: those of a group, also of a group in a group, else the light. */
+export function lampsOf(hass: Hass, ids: (string | undefined)[]): string[] {
+  const lamps = new Set<string>();
+  const seen = new Set<string>();
+  const add = (id: string): void => {
+    if (seen.has(id)) return;
+    seen.add(id);
+    const members: unknown = hass?.states[id]?.attributes.entity_id;
+    if (!Array.isArray(members)) lamps.add(id);
+    else members.filter((m) => isLight(m) && hass?.states[m]).forEach(add);
+  };
+  ids.filter(isLight).forEach(add);
+  return [...lamps];
+}
+
+/** Whether there is anything to dim. A lamp that doesn't say may be. */
+export const dims = (hass: Hass, lamps: string[]): boolean =>
+  lamps.some((id) => {
+    const modes = lampModes(hass, id);
+    return !modes.length || modes.some((mode) => mode !== "onoff");
+  });
 
 /** How many of these lamps are on, and how bright those are; null when none of them says. */
 export function lampsNow(

@@ -27,15 +27,10 @@ describe("sparklinePaths", () => {
 
 describe("HistoryController", () => {
   const host = { requestUpdate: () => {} } as never;
-  test("a literal series counts as settled", () => {
-    const h = new HistoryController(host);
-    h.reset([1, 2, 3]);
-    expect(h.settled).toBe(true);
-    expect(h.series).toEqual([1, 2, 3]);
-  });
   test("reset to fetch clears the series and the settled flag", () => {
     const h = new HistoryController(host);
-    h.reset([1, 2]);
+    h.series = [1, 2];
+    h.settled = true;
     h.reset();
     expect(h.series).toBeNull();
     expect(h.settled).toBe(false);

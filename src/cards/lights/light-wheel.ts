@@ -66,7 +66,8 @@ export class LightWheel implements ReactiveController {
 
   private _shade?: Shade;
 
-  private _later = debounce(() => this._send(), SEND_MS);
+  // It skips what it just sent, so it needs the shade itself.
+  private _later = debounce((_shade: Shade) => this._send(), SEND_MS);
 
   constructor(private _host: WheelHost) {
     this.drag = pointerDrag({
@@ -108,7 +109,8 @@ export class LightWheel implements ReactiveController {
     const arrived =
       now &&
       JSON.stringify(now) !== held.before &&
-      sameFavourite(now, held.shade);
+      // A color lamp makes its own white: then it answers with a color.
+      ("k" in now !== "k" in held.shade || sameFavourite(now, held.shade));
     if (arrived || Date.now() > held.until) {
       this._held.delete(id);
       return now;
@@ -123,7 +125,7 @@ export class LightWheel implements ReactiveController {
     this._lamps.forEach((id) => {
       if (without.includes(id)) return;
       const shade = this.shadeOf(id);
-      if (!shade || !lampOn(this._host.hass, id)) return;
+      if (!shade || !(lampOn(this._host.hass, id) || this.moves(id))) return;
       const same = found.find((m) => sameFavourite(m.shade, shade));
       if (same) same.lamps.push(id);
       else found.push({ lamps: [id], shade, ...this._place(shade) });
@@ -216,7 +218,7 @@ export class LightWheel implements ReactiveController {
 
   private _move(e: PointerEvent): void {
     this._shade = this._shadeAt(e);
-    this._later();
+    this._later(this._shade);
     this._host.requestUpdate();
   }
 
@@ -234,7 +236,7 @@ export class LightWheel implements ReactiveController {
     this._host.requestUpdate();
   }
 
-  /** The arrow keys change all of them: left and right the color, up and down how strong. */
+  /** The arrow keys: left and right the color, up and down how strong. Of one marker, as a finger. */
   key = (e: KeyboardEvent): void => {
     const way = {
       ArrowLeft: [-1, 0],
@@ -242,10 +244,11 @@ export class LightWheel implements ReactiveController {
       ArrowUp: [0, 1],
       ArrowDown: [0, -1],
     }[e.key];
-    const lamps = this._reached();
+    const [marker] = this.markers();
+    const lamps = marker?.lamps ?? this._reached();
     if (!way || !lamps.length) return;
     e.preventDefault();
-    const now = this.markers()[0]?.shade ?? { k: 2700 };
+    const now = marker?.shade ?? { k: 2700 };
     this.apply(lamps, this._next(now, way, e.shiftKey));
   };
 

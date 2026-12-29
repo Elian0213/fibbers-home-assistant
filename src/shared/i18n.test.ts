@@ -2,6 +2,9 @@
  * key parity, so the "key present in en but missing in nl" fallback line is
  * unreachable with real keys — the catalog-level fallback (unknown language →
  * en) is covered instead. */
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+
 import { describe, expect, test } from "bun:test";
 
 import en from "../translations/en.json";
@@ -139,4 +142,18 @@ describe("counted texts", () => {
     expect(t("nl", "money.questions.why", why)).toContain("1 betaling");
     expect(t("nl", "common.days_ago", { count: 1 })).toBe("1 dag geleden");
   });
+});
+
+test("every text the cards ask for exists", () => {
+  const root = join(import.meta.dir, "..");
+  const asked = readdirSync(root, { recursive: true, encoding: "utf8" })
+    .filter((file) => /\.ts$/.test(file) && !/\.test\.ts$|generated/.test(file))
+    .flatMap((file) => [
+      ...readFileSync(join(root, file), "utf8").matchAll(
+        /\bt\(\s*[\w.]+,\s*"([a-z][\w.]+)"/g,
+      ),
+    ])
+    .map(([, key]) => key);
+  expect(asked.length).toBeGreaterThan(200);
+  expect(asked.filter((key) => t("en", key) === key)).toEqual([]);
 });
