@@ -13,7 +13,6 @@ const CARDS = [
     name: "Living room",
     icon: "solar:sofa-2-bold-duotone",
     entities: ["light.tv_strip", "light.floor_lamp", "light.desk"],
-    sheet: "living-room",
   },
   {
     type: "custom:fibbers-media",
@@ -33,55 +32,65 @@ const CARDS = [
     decimals: 1,
     show_stats: true,
   },
-  { type: "custom:fibbers-climate", entity: "climate.living_room" },
+  { type: "custom:fibbers-value", entity: "climate.living_room" },
   {
     type: "custom:fibbers-weather",
     entity: "weather.home",
     name: "Home",
   },
   {
-    type: "custom:fibbers-alert",
-    checks: [
-      { type: "unavailable_lights" },
-      { type: "low_battery", below: 20 },
-      { type: "updates" },
+    type: "custom:fibbers-list",
+    rows: [
+      {
+        kind: "needs_you",
+        checks: [
+          { type: "unavailable_lights" },
+          { type: "low_battery", below: 20 },
+          { type: "updates" },
+        ],
+      },
     ],
   },
   {
-    type: "custom:fibbers-scene",
-    favourites: 6,
-    scenes: [
-      { name: "Relax", icon: "solar:moon-bold-duotone", scene: "scene.relax" },
-      { name: "Bright", icon: "solar:sun-bold-duotone", scene: "scene.bright" },
+    type: "custom:fibbers-buttons",
+    buttons: [
+      { name: "Relax", icon: "solar:moon-bold-duotone", entity: "scene.relax" },
+      {
+        name: "Bright",
+        icon: "solar:sun-bold-duotone",
+        entity: "scene.bright",
+      },
       {
         name: "Films",
         icon: "solar:clapperboard-play-bold-duotone",
-        scene: "scene.films",
+        entity: "scene.films",
       },
       {
         name: "Romantic",
         icon: "solar:tea-cup-bold-duotone",
-        scene: "scene.romantic",
+        entity: "scene.romantic",
       },
       {
         name: "Read",
         icon: "solar:book-2-bold-duotone",
-        scene: "scene.read",
+        entity: "scene.read",
       },
       {
         name: "Night light",
         icon: "solar:moon-stars-bold-duotone",
-        scene: "scene.night_light",
+        entity: "scene.night_light",
       },
     ],
   },
   {
-    type: "custom:fibbers-scheduler",
-    name: "Alarm",
-    time: "input_datetime.alarm_time",
-    enable: "input_boolean.alarm",
-    duration: "input_number.alarm_fade",
-    days: ["Mon", "Tue", "Wed", "Thu", "Fri"],
+    type: "custom:fibbers-list",
+    rows: [
+      {
+        kind: "alarm",
+        time: "input_datetime.alarm_time",
+        enable: "input_boolean.alarm",
+      },
+    ],
   },
 ];
 

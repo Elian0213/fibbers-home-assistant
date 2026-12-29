@@ -17,7 +17,6 @@ import { formEditor } from "@core/editor";
 import { AskFirst, askRow } from "@/foundation/ask";
 import { button, choice, type Option } from "@/foundation/button";
 import { missing } from "@/foundation/status";
-import { openStations } from "@cards/inputs/stations-window";
 import { activatedAt } from "@cards/lights/room-window";
 import { runAction, type ActionConfig } from "@shared/actions";
 import { t } from "@shared/i18n";
@@ -28,6 +27,7 @@ import type {
   LovelaceCardConfig,
   LovelaceCardEditor,
 } from "@/types/home-assistant";
+import { openStations } from "./stations-window";
 
 import { HomeCard } from "./home-card";
 import { activeOf, activeWords, idsOf, turnOff, type Targets } from "./targets";

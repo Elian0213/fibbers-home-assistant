@@ -42,12 +42,16 @@ export const hass = {
 };
 
 export const ALERT = {
-  type: "custom:fibbers-alert",
-  variant: "compact",
-  checks: [
-    { type: "unavailable_lights" },
-    { type: "low_battery", below: 20 },
-    { type: "updates" },
+  type: "custom:fibbers-list",
+  rows: [
+    {
+      kind: "needs_you",
+      checks: [
+        { type: "unavailable_lights" },
+        { type: "low_battery", below: 20 },
+        { type: "updates" },
+      ],
+    },
   ],
 };
 

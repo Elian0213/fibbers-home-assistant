@@ -25,24 +25,6 @@ const toMinutes = (s: string | null | undefined): number | null => {
   return h * 60 + m;
 };
 
-/** HH:MM from minutes-since-midnight, wrapping across the day. */
-const fromMinutes = (mins: number): string => {
-  const total = ((Math.round(mins) % 1440) + 1440) % 1440;
-  return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
-};
-
-/**
- * Add `mins` (may be negative) to an HH:MM, wrapping across midnight — used for
- * "→ end" fade windows and the ± time stepper. "" when the input isn't a time.
- */
-export const addMinutes = (
-  s: string | null | undefined,
-  mins: number,
-): string => {
-  const base = toMinutes(s);
-  return base == null ? "" : fromMinutes(base + mins);
-};
-
 /**
  * Step an HH:MM by whole hours and/or minutes, each field wrapping independently
  * (23:00 +1h → 00:00; 09:59 +1m → 09:00) so the ± buttons never roll one field

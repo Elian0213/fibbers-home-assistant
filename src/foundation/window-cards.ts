@@ -9,7 +9,7 @@ import { openWindow, type WindowSpec } from "./window";
 import { type } from "./type";
 
 /** Cards under each other in a window. */
-export const cardsContent = (
+const cardsContent = (
   children: ChildCards,
   hass?: HomeAssistant,
 ): TemplateResult =>

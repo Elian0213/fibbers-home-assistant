@@ -115,7 +115,6 @@
   "backup": {
     "default_name": "Back-up",
     "none": "Geen back-up gevonden",
-    "succeeded": "Geslaagd",
     "failed": "Mislukt",
     "next": "volgende {time}"
   },
@@ -153,7 +152,8 @@
     "backup_help": "Maak een nieuwe.",
     "open_device": "Open het apparaat",
     "see_updates": "Bekijk de updates",
-    "see_backups": "Bekijk de back-ups"
+    "see_backups": "Bekijk de back-ups",
+    "last_backup": "De laatste back-up was {when}"
   },
   "climate": {
     "default_name": "Thermostaat",
@@ -177,26 +177,12 @@
   },
   "presence": {
     "unknown": "Onbekend",
-    "title": "Aanwezigheid",
     "home": "Thuis",
-    "away": "Weg",
-    "nobody_home": "Niemand thuis",
-    "count_home": "{n} thuis"
+    "away": "Weg"
   },
   "back": {
     "back": "Terug",
     "back_to": "Terug naar {name}"
-  },
-  "master": {
-    "all_off": "Alles is al uit",
-    "n_lamps": "{count} lampen",
-    "n_lamps_one": "1 lamp",
-    "turned_off_at": "Uitgezet om {time}",
-    "undo": "Ongedaan maken"
-  },
-  "number": {
-    "more": "meer",
-    "less": "minder"
   },
   "remote": {
     "default_name": "Afstandsbediening",
@@ -233,10 +219,6 @@
   "scene": {
     "show_less": "Minder",
     "all": "Alle {n} sferen"
-  },
-  "scheduler": {
-    "default_name": "Wekker",
-    "duration": "{n} min"
   },
   "sheet": {
     "close": "Sluiten",

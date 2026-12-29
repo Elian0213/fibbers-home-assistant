@@ -1,6 +1,6 @@
 import { expect, waitFor } from "storybook/test";
 
-import { openStations } from "../../src/cards/inputs/stations-window.ts";
+import { openStations } from "../../src/cards/home/stations-window.ts";
 import { homeHass } from "../src/home-pages.js";
 import { deepAll, deepText, press, shows } from "../src/shows.js";
 import { inEnglish, previewLanguage, story } from "../src/story.js";
@@ -20,13 +20,13 @@ const closeAll = async () => {
 };
 
 export default {
-  title: "Cards/Inputs & Controls/Stations window",
+  title: "Windows/Stations",
   tags: ["autodocs"],
   parameters: {
     docs: {
       description: {
         component:
-          'The window "All 18" of fibbers-select opens: every option as a row, the one that is picked marked, ten at a time. A tap picks it. With `player` the mark says "Playing" while that speaker plays. Invented household.',
+          'The window "All 18" of fibbers-buttons opens: every option as a row, the one that is picked marked, ten at a time. A tap picks it. With `player` the mark says "Playing" while that speaker plays. Invented household.',
       },
     },
   },
@@ -34,11 +34,9 @@ export default {
 };
 
 const RADIO = {
-  type: "custom:fibbers-select",
+  type: "custom:fibbers-buttons",
   entity: "input_select.radio_station",
-  mode: "chips",
-  chips_max: 5,
-  header: false,
+  show: 5,
 };
 const WITH_SPEAKER = { ...RADIO, player: "media_player.living_room" };
 

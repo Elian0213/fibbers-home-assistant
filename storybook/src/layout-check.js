@@ -37,6 +37,8 @@ const name = (el) =>
 
 /** Parts of a card less than 8 px apart, top to bottom; not those beside each other. */
 function tooClose(surface) {
+  // Rows have their room inside, and a line between them.
+  if (surface.matches("ul")) return [];
   const parts = [...surface.children].filter(visible);
   return parts.slice(1).flatMap((el, i) => {
     const above = parts[i].getBoundingClientRect();

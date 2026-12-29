@@ -43,7 +43,6 @@ const EDITOR_SCHEMA = [
     name: "scenes",
     selector: { entity: { domain: "scene", multiple: true } },
   },
-  { name: "sheet", selector: { text: {} } },
   {
     name: "temperature_entity",
     selector: { entity: { domain: "sensor", device_class: "temperature" } },
@@ -60,7 +59,6 @@ interface RoomConfig extends LovelaceCardConfig {
   entities?: string[];
   area?: string;
   scenes?: string[];
-  sheet?: string;
   temperature_entity?: string;
   humidity_entity?: string;
 }
@@ -153,9 +151,7 @@ export class FibbersRoom extends LitElement implements LovelaceCard {
   }
 
   private _click(): void {
-    if (this._hold.fired || inEditor(this)) return;
-    if (this.config.sheet) window.location.hash = this.config.sheet;
-    else this._open();
+    if (!this._hold.fired && !inEditor(this)) this._open();
   }
 
   private _open(): void {

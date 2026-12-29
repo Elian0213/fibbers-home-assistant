@@ -10,7 +10,7 @@ const card = (type, config = {}) => ({
   ...config,
 });
 
-const title = (page) => card("finance-title", { page });
+const title = (page) => card("title", { page });
 const goTo = (page) => ({
   action: "navigate",
   navigation_path: `/dashboard-finance/${page}`,
@@ -58,7 +58,13 @@ const PAGES = {
         card("savings-circle"),
         card("move-next", HALF),
         card("day-pace", HALF),
-        card("plan-links"),
+        card("list", {
+          rows: [
+            { window: "savings" },
+            { window: "bills" },
+            { window: "coming_in" },
+          ],
+        }),
       ],
     ],
   ],

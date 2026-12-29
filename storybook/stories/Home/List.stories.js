@@ -178,6 +178,30 @@ export const People = story(
   },
 );
 
+/** `columns: 2`: tiles beside each other. */
+export const PeopleAsTiles = story(
+  {
+    ...list({ entity: "person.robin" }, { entity: "person.sam" }),
+    columns: 2,
+  },
+  {
+    hass: fakeHass(PEOPLE),
+    play: async (ctx) => {
+      await fits("Robin", "Home", "Sam", "Away")(ctx);
+      const [a, b] = deepAll(ctx.canvasElement, "button").map(
+        (el) => el.getBoundingClientRect().top,
+      );
+      expect(a).toBe(b);
+    },
+  },
+);
+
+/** Motion that is over says when it was. */
+export const Motion = story(list({ entity: "binary_sensor.kitchen_motion" }), {
+  hass: moreHass(),
+  play: fits("Kitchen motion", "Kitchen, 4 min ago"),
+});
+
 const ALARM = {
   "input_datetime.alarm": st("07:30:00", "Alarm time", { has_time: true }),
   "input_boolean.alarm": st("off", "Alarm"),
@@ -249,7 +273,7 @@ export const BackupNone = story(list({ ...BACKUP, entity: "sensor.none" }), {
   play: fits("No backup found"),
 });
 
-const NEEDS = { kind: "needs_you", checks: ALERT.checks };
+const NEEDS = { kind: "needs_you", checks: ALERT.rows[0].checks };
 const FINE = {
   "sensor.dimmer_switch_battery": { state: "64" },
   "light.bedroom": { state: "off" },

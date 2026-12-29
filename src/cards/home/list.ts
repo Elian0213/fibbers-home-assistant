@@ -12,6 +12,7 @@
  *     - { kind: backup, entity: sensor.last_backup }
  *     - { window: bills }                         # a finance window
  *
+ *   columns: 2                                    # tiles beside each other
  *   filters: [{ domain: light, state: unavailable }]     # or every entity that fits */
 import { html, nothing, type TemplateResult } from "lit";
 import { property, state } from "lit/decorators.js";
@@ -20,7 +21,14 @@ import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { AskFirst } from "@/foundation/ask";
 import { button } from "@/foundation/button";
-import { row, type RowOptions, rows, surface } from "@/foundation/row";
+import {
+  line,
+  row,
+  type RowOptions,
+  rows,
+  surface,
+  tile,
+} from "@/foundation/row";
 import { status } from "@/foundation/status";
 import { entityToggles, onOff } from "@/foundation/switch";
 import { type } from "@/foundation/type";
@@ -29,26 +37,6 @@ import type { DialogKind, DialogSpec } from "@cards/finance/lib/dialog";
 import { openFinanceDialog } from "@cards/finance/lib/dialog-body";
 import { savingsDialog } from "@cards/finance/lib/savings";
 import { billsWindow, comingInWindow } from "@cards/finance/lib/windows";
-import { type AlarmConfig, alarmTexts } from "@cards/inputs/alarm-config";
-import { openAlarm } from "@cards/inputs/alarm-window";
-import { openStations } from "@cards/inputs/stations-window";
-import {
-  type AlertItem,
-  byKind,
-  excludePattern,
-  findItems,
-  kindsOf,
-} from "@cards/sensors/alert-items";
-import { openNeedsYou } from "@cards/sensors/attention-window";
-import {
-  automationCount,
-  openAutomations,
-} from "@cards/sensors/automations-window";
-import {
-  compileFilters,
-  type EntityFilter,
-  matches,
-} from "@cards/sensors/entities-filter";
 import { runAction } from "@shared/actions";
 import { langOf, t } from "@shared/i18n";
 import { agoText, clockTime, timeOfDay } from "@shared/time";
@@ -60,6 +48,19 @@ import {
   moreInfo,
 } from "@shared/util";
 import type { HassEntity, LovelaceCardEditor } from "@/types/home-assistant";
+import { type AlarmConfig, alarmTexts, alarmWarning } from "./alarm-config";
+import { openAlarm } from "./alarm-window";
+import { openStations } from "./stations-window";
+import {
+  type AlertItem,
+  byKind,
+  excludePattern,
+  findItems,
+  kindsOf,
+} from "./alert-items";
+import { openNeedsYou } from "./attention-window";
+import { automationCount, openAutomations } from "./automations-window";
+import { compileFilters, type EntityFilter, matches } from "./entities-filter";
 
 import { HomeCard } from "./home-card";
 import {
@@ -77,6 +78,7 @@ const SELECTS = ["input_select", "select"];
 const PLAN = "sensor.household_day_budget";
 const MINUTE = 60_000;
 
+const ALARM = "solar:alarm-bold-duotone";
 const WRONG = "solar:danger-triangle-bold-duotone";
 const CLASS_ICON: Record<string, string> = {
   battery: "solar:battery-low-bold-duotone",
@@ -349,13 +351,22 @@ export class FibbersList extends HomeCard<ListConfig> {
     const config = { ...one, type: "" } as unknown as AlarmConfig;
     if (hass && !hass.states[config.time])
       return this._missing(one, config.time, "time");
-    const { on, time, second } = alarmTexts(hass, config);
     const name = one.name ?? t(hass, "alarm.title");
+    if (isUnavail(hass?.states[config.time]))
+      return {
+        name,
+        icon: one.icon ?? ALARM,
+        tone: "text-orange",
+        offline: t(hass, "common.not_available"),
+      };
+    const { on, time, second } = alarmTexts(hass, config);
+    const warning = alarmWarning(hass, config);
     return {
       name: `${name} ${time}`,
-      icon: one.icon ?? "solar:alarm-bold-duotone",
+      icon: one.icon ?? ALARM,
       lit: on,
-      second: this._second(one) ?? second,
+      second: warning ?? this._second(one) ?? second,
+      attention: !!warning,
       control: config.enable
         ? onOff(this._toggles(config.enable, t(hass, "alarm.alarm_on")))
         : undefined,
@@ -501,12 +512,19 @@ export class FibbersList extends HomeCard<ListConfig> {
       };
     }
     const value = this._figure(st);
+    const changed = Date.parse(st.last_changed);
+    // Of motion that is over: when it was.
+    const over =
+      ["motion", "occupancy"].includes(st.attributes.device_class ?? "") &&
+      st.state === "off" &&
+      !Number.isNaN(changed);
+    const words = over ? agoText(changed, hass) : fmtState(hass, st);
     return {
       ...head,
       value,
       second:
         own ??
-        [areaOf(hass, id), value ? undefined : fmtState(hass, st)]
+        [areaOf(hass, id), value ? undefined : words]
           .filter(Boolean)
           .join(", "),
     };
@@ -632,7 +650,13 @@ export class FibbersList extends HomeCard<ListConfig> {
     const shown = more && !this._all ? all.slice(0, show) : all;
     const wrong = own.length > 0 && own.every((one) => one.each);
     let list: unknown = nothing;
-    if (shown.length)
+    if (shown.length && this.config.columns === 2)
+      list = html`<div class="grid grid-cols-2 gap-2 @max-[260px]:grid-cols-1">
+        ${shown.map(({ value, ...one }) =>
+          tile(line({ ...one, second: one.second || value, arrow: false })),
+        )}
+      </div>`;
+    else if (shown.length)
       list = wrong
         ? surface(
             html`<ul>

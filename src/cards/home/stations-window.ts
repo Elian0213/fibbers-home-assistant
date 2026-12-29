@@ -5,6 +5,7 @@ import { state } from "lit/decorators.js";
 
 import { registerElement } from "@core/register";
 import { button } from "@/foundation/button";
+import { glyph } from "@/foundation/glyph";
 import { missing, status } from "@/foundation/status";
 import { type } from "@/foundation/type";
 import { openBody, WindowBody } from "@/foundation/window-body";
@@ -51,11 +52,11 @@ export class FibbersStationsWindow extends WindowBody<{
       >
         <span
           class=${cx(
-            "flex h-[44px] w-[44px] flex-none items-center justify-center rounded-box",
-            picked ? "bg-mintbg text-mint" : "bg-card2 text-muted",
+            "flex size-11 flex-none items-center justify-center",
+            picked ? "text-mint" : "text-muted",
           )}
           ><fib-icon
-            class="h-[24px] w-[24px] [--mdc-icon-size:24px]"
+            class="size-[22px] [--mdc-icon-size:22px]"
             icon="solar:soundwave-bold-duotone"
           ></fib-icon
         ></span>
@@ -67,21 +68,7 @@ export class FibbersStationsWindow extends WindowBody<{
           picked
             ? html`<span
                 class="${type.small} flex flex-none items-center gap-1 text-mint"
-                ><svg
-                  width="18"
-                  height="18"
-                  viewBox="0 0 24 24"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M5 12.5l4.5 4.5L19 7.5"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2.4"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  ></path></svg
-                >${t(this.hass, playing ? "select.playing" : "select.chosen")}</span
+                >${glyph("check", 18)}${t(this.hass, playing ? "select.playing" : "select.chosen")}</span
               >`
             : ""
         }

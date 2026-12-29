@@ -106,7 +106,7 @@ describe("t — pluralisation", () => {
   });
 
   test("a key without a _one sibling just uses the base key", () => {
-    expect(t("en", "presence.count_home", { n: 1, count: 1 })).toBe("1 home");
+    expect(t("en", "common.minutes_ago", { n: 1, count: 1 })).toBe("1 min ago");
   });
 });
 

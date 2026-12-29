@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 
 import type { HomeAssistant } from "@/types/home-assistant";
 
-import { alarmTexts, type AlarmConfig } from "./alarm-config";
+import { alarmTexts, alarmWarning, type AlarmConfig } from "./alarm-config";
 
 const CONFIG: AlarmConfig = {
   type: "custom:fibbers-alarm",
@@ -112,5 +112,50 @@ describe("alarmTexts", () => {
     );
     expect(texts.time).toBe("");
     expect(texts.line).toBe("Off");
+  });
+});
+
+describe("alarmWarning", () => {
+  const warns = (
+    states: Record<string, string>,
+    config: Partial<AlarmConfig>,
+    entities?: Record<string, { labels: string[] }>,
+  ) =>
+    alarmWarning({ ...hass(states), entities } as unknown as HomeAssistant, {
+      ...CONFIG,
+      ...config,
+    });
+
+  test("none of its lamps answers", () => {
+    const lights = ["light.a", "light.b"];
+    const off = { "light.a": "unavailable", "light.b": "unavailable" };
+    expect(warns(off, { lights })).toBe("No lamp reachable");
+    expect(warns({ ...off, "light.b": "off" }, { lights })).toBeUndefined();
+  });
+
+  test("nothing has the label, or only a lamp that's offline", () => {
+    const config = { lights_label: "wake" };
+    expect(warns({}, config, {})).toBe("No lamp reachable");
+    expect(
+      warns({ "light.a": "unavailable" }, config, {
+        "light.a": { labels: ["wake"] },
+      }),
+    ).toBe("No lamp reachable");
+    expect(
+      warns({ "light.a": "on" }, config, { "light.a": { labels: ["wake"] } }),
+    ).toBeUndefined();
+  });
+
+  test("Home Assistant doesn't tell the labels, or there are no lamps", () => {
+    expect(warns({}, { lights_label: "wake" })).toBeUndefined();
+    expect(warns({}, {})).toBeUndefined();
+  });
+
+  test("the last run went wrong", () => {
+    const config = { status: "input_text.status" };
+    expect(warns({ "input_text.status": "FOUT: no lamp" }, config)).toBe(
+      "FOUT: no lamp",
+    );
+    expect(warns({ "input_text.status": "Done" }, config)).toBeUndefined();
   });
 });

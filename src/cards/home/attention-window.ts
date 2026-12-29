@@ -1,4 +1,4 @@
-/* The Needs you window of fibbers-alert: per thing what it is, a line of help and one button. */
+/* The Needs you window: per thing what it is, a line of help and what can be done. */
 import { html, type TemplateResult } from "lit";
 
 import { registerElement } from "@core/register";
@@ -8,6 +8,7 @@ import { type } from "@/foundation/type";
 import { closeWindow } from "@/foundation/window";
 import { openBody, WindowBody } from "@/foundation/window-body";
 import { t } from "@shared/i18n";
+import { agoText } from "@shared/time";
 import { moreInfo, navigate } from "@shared/util";
 import type { HomeAssistant } from "@/types/home-assistant";
 import "@shared/icon";
@@ -46,6 +47,12 @@ export class FibbersNeedsYou extends WindowBody<Config> {
     );
   }
 
+  private _again({ entity }: AlertItem): void {
+    this.hass?.callService("homeassistant", "update_entity", {
+      entity_id: entity,
+    });
+  }
+
   /** The name, the help and the button of one thing. */
   private _words(item: AlertItem): {
     name: string;
@@ -65,7 +72,10 @@ export class FibbersNeedsYou extends WindowBody<Config> {
         return {
           name: t(hl, "alert.is_offline", { name }),
           help: t(hl, "alert.offline_help"),
-          action: this._device(item),
+          action: html`<div class="grid grid-cols-2 gap-2">
+            ${button(t(hl, "common.retry"), () => this._again(item))}
+            ${this._device(item)}
+          </div>`,
         };
       case "updates":
         return {
@@ -94,7 +104,7 @@ export class FibbersNeedsYou extends WindowBody<Config> {
     return html`<li class="grid grid-cols-1 gap-3 border-t border-line py-4">
       <div class="flex gap-3">
         <span
-          class="flex h-[44px] w-[44px] flex-none items-center justify-center rounded-box bg-card2 text-orange"
+          class="flex h-[44px] w-[44px] flex-none items-center justify-center text-orange"
         >
           <fib-icon
             class="h-[24px] w-[24px] [--mdc-icon-size:24px]"
@@ -128,9 +138,20 @@ export class FibbersNeedsYou extends WindowBody<Config> {
       ${found.map((item) => this._item(item))}
     </ul>`;
   }
+
+  /** When the last backup was, if a check looks at it. */
+  protected footer(): unknown {
+    const hl = this.hass;
+    const id = this.config.checks.find((c) => c.type === "backup_age")?.entity;
+    const at = Date.parse(hl?.states[id ?? ""]?.state ?? "");
+    if (Number.isNaN(at)) return null;
+    return html`<p class="${type.small} m-0 text-muted">
+      ${t(hl, "alert.last_backup", { when: agoText(at, hl) })}
+    </p>`;
+  }
 }
 
-/** Open the Needs you window of an alert card. */
+/** Open the Needs you window. */
 export function openNeedsYou(hass: HomeAssistant, config: Config): void {
   openBody("fibbers-needs-you", config, {
     heading: (now) => {

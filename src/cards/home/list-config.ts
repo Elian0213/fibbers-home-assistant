@@ -1,8 +1,8 @@
 /* The options of fibbers-list, and its form. */
 import type { ActionConfig } from "@shared/actions";
-import type { AlertCheck } from "@cards/sensors/alert-items";
-import type { EntityFilter } from "@cards/sensors/entities-filter";
 import type { LovelaceCardConfig } from "@/types/home-assistant";
+import type { AlertCheck } from "./alert-items";
+import type { EntityFilter } from "./entities-filter";
 
 /** The finance windows a row can open. */
 export type FinanceWindow = "savings" | "bills" | "coming_in";
@@ -53,6 +53,8 @@ export interface ListConfig extends LovelaceCardConfig {
   max?: number;
   /** The first ones, and a button for the rest. */
   show?: number;
+  /** Tiles beside each other instead of rows: who is home. */
+  columns?: 2;
   /** What it says when `filters` find nothing. */
   empty?: string;
 }
@@ -128,6 +130,7 @@ export const LIST_SCHEMA = [
   { name: "secondary", selector: { text: {} } },
   { name: "max", selector: { number: { min: 1, mode: "box" } } },
   { name: "show", selector: { number: { min: 1, mode: "box" } } },
+  { name: "columns", selector: { number: { min: 1, max: 2, mode: "box" } } },
   { name: "empty", selector: { text: {} } },
 ];
 

@@ -1,4 +1,4 @@
-/* The one focus pill (.ind) that glides to the active tab. */
+/* The pill (.ind) that follows a finger from tab to tab. At rest it's under the active tab, unseen. */
 import { here } from "@shared/util";
 
 import type { Geo } from "@core/nav-geo";
@@ -47,7 +47,7 @@ export function placeInd(ind: HTMLElement, g: Geo, animate: boolean): void {
   el.style.width = `${g.w}px`;
   el.style.height = `${g.h}px`;
   el.style.transform = `translate(${g.x}px, ${g.y}px)`;
-  el.style.opacity = "1";
+  el.style.opacity = "0"; // the swipe shows it
 }
 
 /**

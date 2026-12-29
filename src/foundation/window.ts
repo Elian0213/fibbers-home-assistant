@@ -6,7 +6,7 @@ import { lockView } from "@core/view-reserve";
 import { t } from "@shared/i18n";
 import { twSheet } from "@shared/tw";
 import { navigate } from "@shared/util";
-import { atSheet, setWindowLevel } from "@core/window-steps";
+import { setWindowLevel } from "@core/window-steps";
 import type { HomeAssistant } from "@/types/home-assistant";
 
 import { glyph } from "./glyph";
@@ -499,19 +499,13 @@ export class FibbersWindow extends LitElement {
     window[change]("keydown", this._onKey as EventListener);
     window[change]("focusin", this._onFocus);
     window[change]("location-changed", this.close);
-    window[change]("hashchange", this.moved as unknown as EventListener);
+    window[change]("hashchange", this._moved as EventListener);
   }
 
-  /**
-   * The page went to another `#`: whether that's so. The browser may tell it late, when the page is
-   * somewhere else again. At the address of a sheet the step is the sheet's.
-   */
-  moved = ({ newURL }: HashChangeEvent): boolean => {
-    if (newURL !== window.location.href) return false;
-    if (this.open && window.location.hash === this._hash) return false;
-    if (atSheet()) this._finish();
-    else this.close();
-    return true;
+  /** The page went to another `#`. The browser may tell it late, when it's somewhere else again. */
+  private _moved = ({ newURL }: HashChangeEvent): void => {
+    if (newURL === window.location.href && window.location.hash !== this._hash)
+      this.close();
   };
 
   private _onKey = (e: KeyboardEvent): void => {
@@ -623,12 +617,6 @@ export const backInWindow = (): void => shared?.back();
 
 /** Close it, with every level. */
 export const closeWindow = (): void => shared?.close();
-
-/** The page went to another `#`; false when that's old news or the open window's own. */
-export const windowMoved = (e: HashChangeEvent): boolean => {
-  shared ??= document.createElement("fibbers-window");
-  return shared.moved(e);
-};
 
 /** Keep the open window up to date. */
 export const updateWindow = (hass: HomeAssistant): void =>

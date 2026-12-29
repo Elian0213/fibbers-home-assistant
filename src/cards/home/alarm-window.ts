@@ -4,8 +4,8 @@ import { html, nothing, type TemplateResult } from "lit";
 import { state } from "lit/decorators.js";
 
 import { registerElement } from "@core/register";
-import { button } from "@/foundation/button";
-import { chip } from "@/foundation/chip";
+import { button, choice } from "@/foundation/button";
+import { glyph } from "@/foundation/glyph";
 import { row } from "@/foundation/row";
 import { missing, status } from "@/foundation/status";
 import { entityToggles, onOff } from "@/foundation/switch";
@@ -16,22 +16,8 @@ import { t } from "@shared/i18n";
 import { activateOnKey } from "@shared/gestures";
 import { isUnavail, navigate, debounce } from "@shared/util";
 import type { HomeAssistant, HassEntity } from "@/types/home-assistant";
-import { alarmTexts, type AlarmConfig } from "@cards/inputs/alarm-config";
 import { clockParts, clockTime, hhmm, stepTime } from "@shared/time";
-
-const chevron = (way: "up" | "down"): TemplateResult =>
-  html`<svg
-    class="h-[26px] w-[26px] flex-none"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    stroke-width="2.4"
-    stroke-linecap="round"
-    stroke-linejoin="round"
-    aria-hidden="true"
-  >
-    <path d=${way === "up" ? "M6 15l6-6 6 6" : "M6 9l6 6 6-6"} />
-  </svg>`;
+import { alarmTexts, type AlarmConfig } from "./alarm-config";
 
 /** fibbers-alarm-window — what the Alarm window shows. */
 @registerElement("fibbers-alarm-window")
@@ -204,12 +190,12 @@ export class FibbersAlarmWindow extends WindowBody<AlarmConfig> {
         @pointercancel=${() => this._stopRepeat()}
         @keydown=${activateOnKey(() => this._step(dhr, dmin))}
       >
-        ${chevron(way)}
+        ${glyph(way, 26)}
       </button>`;
     return html`<div class="flex flex-col items-center">
       ${arrow("up", up, dH, dM)}
       <b
-        class="block w-[72px] text-center text-[52px] leading-[60px] tabular-nums text-ink"
+        class="block w-[72px] text-center font-number text-[52px] leading-[60px] font-normal tabular-nums text-ink"
         >${value}</b
       >
       ${arrow("down", down, -dH, -dM)}
@@ -221,23 +207,21 @@ export class FibbersAlarmWindow extends WindowBody<AlarmConfig> {
     const st = this._st(cfg.days);
     const options = (st?.attributes.options as string[]) || [];
     if (!cfg.days || !options.length) return nothing;
-    return html`<div
-      class="grid grid-cols-[repeat(auto-fit,minmax(96px,1fr))] gap-2"
-      role="group"
-      aria-label=${t(hl, "alarm.days")}
-    >
-      ${options.map((o) =>
-        chip({
-          label: o,
-          on: o === st?.state,
-          onTap: () =>
-            this._svc("input_select", "select_option", {
-              entity_id: cfg.days,
-              option: o,
-            }),
-        }),
-      )}
-    </div>`;
+    return choice(
+      options.map((o) => ({
+        label: o,
+        on: o === st?.state,
+        onTap: () =>
+          this._svc("input_select", "select_option", {
+            entity_id: cfg.days,
+            option: o,
+          }),
+      })),
+      {
+        label: t(hl, "alarm.days"),
+        grid: "grid-cols-[repeat(auto-fit,minmax(96px,1fr))]",
+      },
+    );
   }
 
   // The switch of a part, when it has one that answers.
