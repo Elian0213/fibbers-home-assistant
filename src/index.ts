@@ -5,6 +5,10 @@
 import "./shared/icon"; // registers <fib-icon>
 import "./core/editor"; // registers <fibbers-form-editor> for getConfigElement()
 import "./cards/layout/nav";
+import "./cards/home/title";
+import "./cards/home/buttons";
+import "./cards/home/list";
+import "./cards/home/value";
 import "./cards/layout/back";
 import "./cards/layout/sheet";
 import "./cards/layout/collapse";

@@ -137,6 +137,9 @@
       "updates": "updates",
       "backup": "back-up"
     },
+    "row_battery": "Batterij {n}%, heeft een nieuwe nodig",
+    "row_offline": "Reageert niet",
+    "row_offline_since": "Reageert niet, {ago}",
     "battery_left": "{name}, nog {n}%",
     "battery_help": "Er moet een nieuwe batterij in.",
     "is_offline": "{name} is offline",
@@ -160,6 +163,8 @@
     "mode_heat": "Verwarmen",
     "mode_cool": "Koelen",
     "mode_fan_only": "Ventilator",
+    "mode_heat_cool": "Warm en koel",
+    "now": "Nu {temp}, {doing}",
     "mode_auto": "Auto",
     "mode_dry": "Drogen",
     "mode_off": "Uit",
@@ -966,5 +971,15 @@
     "times_one": "1 keer",
     "last_times": "Laatste keren",
     "none": "Vandaag geen beweging"
+  },
+  "buttons": {
+    "all": "Alle {n}",
+    "all_moods": "Alle {n} sferen",
+    "less": "Minder",
+    "lamps": "{count} lampen",
+    "lamps_one": "1 lamp",
+    "all_off": "Alles is al uit",
+    "ask": "Tik nog eens: {name}",
+    "turned_off_at": "Uitgezet om {time}"
   }
 }

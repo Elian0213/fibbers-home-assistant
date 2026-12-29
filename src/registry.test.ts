@@ -67,6 +67,10 @@ describe("card registry", () => {
   test("the picker shows every card, in this order", () => {
     expect(registered.map(({ tag }) => short(tag))).toEqual([
       "nav",
+      "title",
+      "buttons",
+      "list",
+      "value",
       "back",
       "sheet",
       "collapse",
@@ -128,6 +132,9 @@ describe("card registry", () => {
     expect(
       registered.filter((c) => c.suggests).map(({ tag }) => short(tag)),
     ).toEqual([
+      "buttons",
+      "list",
+      "value",
       "room",
       "light-group",
       "light-row",

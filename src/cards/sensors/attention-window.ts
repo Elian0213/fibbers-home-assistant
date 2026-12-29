@@ -12,8 +12,16 @@ import { moreInfo, navigate } from "@shared/util";
 import type { HomeAssistant } from "@/types/home-assistant";
 import "@shared/icon";
 
-import type { AlertConfig } from "./alert";
-import { byKind, findItems, type AlertItem } from "./alert-items";
+import {
+  type AlertCheck,
+  type AlertItem,
+  byKind,
+  findItems,
+} from "./alert-items";
+
+interface Config {
+  checks: AlertCheck[];
+}
 
 const ICON: Record<AlertItem["kind"], string> = {
   battery: "solar:battery-low-bold-duotone",
@@ -23,7 +31,7 @@ const ICON: Record<AlertItem["kind"], string> = {
 };
 
 @registerElement("fibbers-needs-you")
-export class FibbersNeedsYou extends WindowBody<AlertConfig> {
+export class FibbersNeedsYou extends WindowBody<Config> {
   private _go(path: string): void {
     closeWindow();
     navigate(path);
@@ -123,7 +131,7 @@ export class FibbersNeedsYou extends WindowBody<AlertConfig> {
 }
 
 /** Open the Needs you window of an alert card. */
-export function openNeedsYou(hass: HomeAssistant, config: AlertConfig): void {
+export function openNeedsYou(hass: HomeAssistant, config: Config): void {
   openBody("fibbers-needs-you", config, {
     heading: (now) => {
       const n = findItems(now, config.checks).length;

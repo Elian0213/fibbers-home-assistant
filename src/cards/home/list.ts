@@ -1,0 +1,675 @@
+/* Rows. What is on the right follows the entity: a number, a word, a switch or a time.
+ *
+ *   type: custom:fibbers-list
+ *   show: 5                                       # the first five, and a button for the rest
+ *   rows:
+ *     - { entity: sensor.kitchen_temperature }
+ *     - { entity: input_boolean.guests, confirm: true }
+ *     - { entity: input_number.fade, control: stepper }
+ *     - { domain: automation }
+ *     - { kind: alarm, time: input_datetime.alarm, enable: input_boolean.alarm }
+ *     - { kind: needs_you, checks: [{ type: low_battery }] }
+ *     - { kind: backup, entity: sensor.last_backup }
+ *     - { window: bills }                         # a finance window
+ *
+ *   filters: [{ domain: light, state: unavailable }]     # or every entity that fits */
+import { html, nothing, type TemplateResult } from "lit";
+import { property, state } from "lit/decorators.js";
+
+import { registerCard } from "@core/register";
+import { formEditor } from "@core/editor";
+import { AskFirst } from "@/foundation/ask";
+import { button } from "@/foundation/button";
+import { row, type RowOptions, rows, surface } from "@/foundation/row";
+import { status } from "@/foundation/status";
+import { entityToggles, onOff } from "@/foundation/switch";
+import { type } from "@/foundation/type";
+import { readDayBudget } from "@cards/finance/lib/day-budget";
+import type { DialogKind, DialogSpec } from "@cards/finance/lib/dialog";
+import { openFinanceDialog } from "@cards/finance/lib/dialog-body";
+import { savingsDialog } from "@cards/finance/lib/savings";
+import { billsWindow, comingInWindow } from "@cards/finance/lib/windows";
+import { type AlarmConfig, alarmTexts } from "@cards/inputs/alarm-config";
+import { openAlarm } from "@cards/inputs/alarm-window";
+import { openStations } from "@cards/inputs/stations-window";
+import {
+  type AlertItem,
+  byKind,
+  excludePattern,
+  findItems,
+  kindsOf,
+} from "@cards/sensors/alert-items";
+import { openNeedsYou } from "@cards/sensors/attention-window";
+import {
+  automationCount,
+  openAutomations,
+} from "@cards/sensors/automations-window";
+import {
+  compileFilters,
+  type EntityFilter,
+  matches,
+} from "@cards/sensors/entities-filter";
+import { runAction } from "@shared/actions";
+import { langOf, t } from "@shared/i18n";
+import { agoText, clockTime, timeOfDay } from "@shared/time";
+import {
+  areaOf,
+  fmtState,
+  friendlyName,
+  isUnavail,
+  moreInfo,
+} from "@shared/util";
+import type { HassEntity, LovelaceCardEditor } from "@/types/home-assistant";
+
+import { HomeCard } from "./home-card";
+import {
+  type FinanceWindow,
+  LIST_SCHEMA,
+  type ListConfig,
+  type RowConfig,
+  rowProblem,
+} from "./list-config";
+import { NumberOf } from "./number";
+import { NUMBERS, withUnit } from "./number-math";
+
+const SWITCHES = ["input_boolean", "switch", "automation", "script"];
+const SELECTS = ["input_select", "select"];
+const PLAN = "sensor.household_day_budget";
+const MINUTE = 60_000;
+
+const WRONG = "solar:danger-triangle-bold-duotone";
+const CLASS_ICON: Record<string, string> = {
+  battery: "solar:battery-low-bold-duotone",
+  humidity: "solar:waterdrop-bold-duotone",
+  motion: "solar:running-round-bold-duotone",
+  occupancy: "solar:running-round-bold-duotone",
+  temperature: "solar:temperature-bold-duotone",
+  timestamp: "solar:calendar-bold-duotone",
+};
+const DOMAIN_ICON: Record<string, string> = {
+  automation: "solar:bolt-bold-duotone",
+  input_boolean: "solar:power-bold-duotone",
+  input_datetime: "solar:clock-circle-bold-duotone",
+  light: "solar:lightbulb-bold-duotone",
+  media_player: "solar:speaker-bold-duotone",
+  switch: "solar:socket-bold-duotone",
+};
+const WINDOW_ICON: Record<FinanceWindow, string> = {
+  savings: "solar:safe-square-bold-duotone",
+  bills: "solar:bill-list-bold-duotone",
+  coming_in: "solar:download-minimalistic-bold-duotone",
+};
+
+const domainOf = (id: string): string => id.split(".")[0];
+
+const iconOf = (st: HassEntity): string =>
+  st.attributes.icon ??
+  (st.attributes.has_date ? CLASS_ICON.timestamp : undefined) ??
+  CLASS_ICON[st.attributes.device_class ?? ""] ??
+  DOMAIN_ICON[domainOf(st.entity_id)] ??
+  "solar:widget-bold-duotone";
+
+const capital = (text: string): string =>
+  text.charAt(0).toLocaleUpperCase() + text.slice(1);
+
+@registerCard(
+  "fibbers-list",
+  "Fibbers List",
+  "Rows that show, switch or open something, or every entity that fits a filter.",
+  {
+    docs: "cards-home-list",
+    suggest: (_hass, id) =>
+      ["person", "input_datetime", ...SWITCHES].includes(domainOf(id))
+        ? { rows: [{ entity: id }] }
+        : null,
+  },
+)
+export class FibbersList extends HomeCard<ListConfig> {
+  /** Set by Home Assistant in its editor, where the card always shows. */
+  @property({ type: Boolean }) preview = false;
+
+  /** Read by Home Assistant: a hidden card stays connected, so it comes back by itself. */
+  connectedWhileHidden = true;
+
+  @state() private _all = false;
+
+  private _filters: EntityFilter[] = [];
+
+  private _exclude: EntityFilter[] = [];
+
+  private _drawn: string[] = [];
+
+  private _minute = 0;
+
+  private _ask = new AskFirst(this);
+
+  private _toggles = entityToggles(this);
+
+  private _numbers = new Map<string, { row: RowConfig; number: NumberOf }>();
+
+  static getStubConfig(): ListConfig {
+    return { type: "custom:fibbers-list", rows: [{ domain: "automation" }] };
+  }
+
+  static getConfigElement(): LovelaceCardEditor {
+    return formEditor(LIST_SCHEMA);
+  }
+
+  protected problem({
+    rows: own,
+    filters,
+    show,
+    max,
+  }: ListConfig): string | undefined {
+    if (own == null && filters == null) return "set rows or filters";
+    if (own != null && !Array.isArray(own)) return "rows must be a list";
+    if (filters != null && !(Array.isArray(filters) && filters.length))
+      return "filters must be a list with something in it";
+    if ([show, max].some((n) => n != null && !(Number.isInteger(n) && n > 0)))
+      return "show and max must be whole numbers above 0";
+    return own?.map(rowProblem).find(Boolean);
+  }
+
+  setConfig(config: ListConfig): void {
+    super.setConfig(config);
+    config.rows?.forEach((r) => r.checks?.forEach(excludePattern));
+    this._filters = compileFilters(config.filters, "filter");
+    this._exclude = compileFilters(config.exclude, "exclude");
+    this._numbers.clear();
+  }
+
+  // --- when it draws ------------------------------------------------------------
+
+  /** What a row reads, also what a check looks at. */
+  private _reads(one: RowConfig): string[] {
+    const all = Object.values(this.hass?.states ?? {});
+    const those = (fits: (st: HassEntity) => boolean): string[] =>
+      all.filter(fits).map((st) => st.entity_id);
+    if (one.domain)
+      return those((st) => st.entity_id.startsWith("automation."));
+    if (one.kind === "needs_you")
+      return those(
+        ({ entity_id: id, attributes: a }) =>
+          id.startsWith("light.") ||
+          id.startsWith("update.") ||
+          a.device_class === "battery" ||
+          !!one.checks?.some((c) => c.entity === id),
+      );
+    return Object.values(one).filter(
+      (v): v is string => typeof v === "string" && v.includes("."),
+    );
+  }
+
+  /** Also what it drew before: something that no longer fits has to go. */
+  protected watched(): string[] {
+    return [
+      ...this._drawn,
+      ...this._found().map((st) => st.entity_id),
+      ...(this.config.rows ?? []).flatMap((one) => this._reads(one)),
+    ];
+  }
+
+  // "5 hours ago" and "tomorrow" change without an entity that does.
+  protected shouldUpdate(changed: Map<PropertyKey, unknown>): boolean {
+    const draws = super.shouldUpdate(changed);
+    return (
+      draws ||
+      (!!this.config && this._minute !== Math.floor(Date.now() / MINUTE))
+    );
+  }
+
+  /** The entities that fit `filters`. */
+  private _found(): HassEntity[] {
+    if (!this._filters.length) return [];
+    const { sort, max } = this.config;
+    const found = Object.values(this.hass?.states ?? {}).filter(
+      (st) =>
+        this._filters.some((f) => matches(st, f)) &&
+        !this._exclude.some((f) => matches(st, f)),
+    );
+    const lang = langOf(this.hass);
+    found.sort((a, b) =>
+      sort === "last_changed"
+        ? Date.parse(a.last_changed) - Date.parse(b.last_changed)
+        : friendlyName(a).localeCompare(friendlyName(b), lang),
+    );
+    return max ? found.slice(0, max) : found;
+  }
+
+  private _items(): AlertItem[] {
+    const { hass } = this;
+    if (!hass) return [];
+    return (this.config.rows ?? []).flatMap((one) =>
+      one.kind === "needs_you" ? findItems(hass, one.checks ?? []) : [],
+    );
+  }
+
+  /** Only about what needs you, and nothing does: no room and no gap. */
+  protected willUpdate(): void {
+    this._minute = Math.floor(Date.now() / MINUTE);
+    const own = this.config.rows ?? [];
+    const hide =
+      !this.preview &&
+      !!this.hass &&
+      !!own.length &&
+      own.every((one) => one.kind === "needs_you") &&
+      !this._items().length;
+    if (this.hidden === hide) return;
+    this.hidden = hide;
+    this.style.display = hide ? "none" : "";
+    this.dispatchEvent(
+      new CustomEvent("card-visibility-changed", {
+        detail: { value: !hide },
+        bubbles: true,
+        composed: true,
+      }),
+    );
+  }
+
+  // --- the rows -------------------------------------------------------------------
+
+  private _row(one: RowConfig): RowOptions[] {
+    if (one.domain) return [this._automations(one)];
+    if (one.window) return [this._finance(one, one.window)];
+    if (one.kind === "alarm") return [this._alarm(one)];
+    if (one.kind === "backup") return [this._backup(one)];
+    if (one.kind === "needs_you") return this._needsYou(one);
+    if (one.entity) return [this._entity(one, one.entity)];
+    return [
+      {
+        name: one.name ?? "",
+        icon: one.icon,
+        second: this._second(one),
+        onOpen: this._action(one),
+      },
+    ];
+  }
+
+  private _action(one: RowConfig): (() => void) | undefined {
+    const { tap_action: tap, entity } = one;
+    return tap && (() => runAction(tap, this.hass, this, entity));
+  }
+
+  private _second({
+    secondary,
+    secondary_entity: id,
+  }: RowConfig): string | undefined {
+    if (secondary) return secondary;
+    const st = id ? this.hass?.states[id] : undefined;
+    return st && fmtState(this.hass, st);
+  }
+
+  private _missing(one: RowConfig, id: string, option: string): RowOptions {
+    return {
+      name: one.name ?? id,
+      icon: WRONG,
+      tone: "text-orange",
+      offline: t(this.hass, "common.missing_entity", { entity: id, option }),
+    };
+  }
+
+  private _automations(one: RowConfig): RowOptions {
+    const { hass } = this;
+    const { all, off } = automationCount(hass);
+    return {
+      name: one.name ?? t(hass, "automation.title"),
+      icon: one.icon ?? DOMAIN_ICON.automation,
+      second:
+        this._second(one) ??
+        (off ? t(hass, "automation.off_count", { count: off }) : undefined),
+      value: String(all),
+      onOpen: this._action(one) ?? (() => hass && openAutomations(hass)),
+    };
+  }
+
+  private _finance(one: RowConfig, window: FinanceWindow): RowOptions {
+    const { hass } = this;
+    const id = one.entity ?? PLAN;
+    const st = hass?.states[id];
+    if (hass && !st) return this._missing(one, id, "entity");
+    const head = {
+      name: one.name ?? t(hass, `money.links.${window}`),
+      icon: one.icon ?? WINDOW_ICON[window],
+      second: this._second(one),
+    };
+    const plan = st && readDayBudget(st.attributes);
+    if (!plan) return { ...head, offline: t(hass, "common.not_available") };
+    const open = (kind: DialogKind, spec: DialogSpec) => () =>
+      openFinanceDialog(this, kind, spec);
+    const opens = {
+      savings: open("savings", savingsDialog(hass)),
+      bills: open("bills", billsWindow(hass, plan, id)),
+      coming_in: open("coming-in", comingInWindow(hass, id)),
+    };
+    return { ...head, onOpen: opens[window] };
+  }
+
+  private _alarm(one: RowConfig): RowOptions {
+    const { hass } = this;
+    const config = { ...one, type: "" } as unknown as AlarmConfig;
+    if (hass && !hass.states[config.time])
+      return this._missing(one, config.time, "time");
+    const { on, time, second } = alarmTexts(hass, config);
+    const name = one.name ?? t(hass, "alarm.title");
+    return {
+      name: `${name} ${time}`,
+      icon: one.icon ?? "solar:alarm-bold-duotone",
+      lit: on,
+      second: this._second(one) ?? second,
+      control: config.enable
+        ? onOff(this._toggles(config.enable, t(hass, "alarm.alarm_on")))
+        : undefined,
+      onOpen: this._action(one) ?? (() => hass && openAlarm(hass, config)),
+    };
+  }
+
+  private _backup(one: RowConfig): RowOptions {
+    const { hass } = this;
+    const id = one.entity ?? "";
+    const st = hass?.states[id];
+    const head = {
+      name: one.name ?? t(hass, "backup.default_name"),
+      icon: one.icon ?? "solar:server-bold-duotone",
+      onOpen: this._action(one) ?? (() => moreInfo(this, id)),
+    };
+    if (hass && isUnavail(st))
+      return { ...head, attention: true, second: t(hass, "backup.none") };
+    const at = Date.parse(st?.state ?? "");
+    const hours = (Date.now() - at) / 3.6e6;
+    const result = hass?.states[one.result ?? ""]?.state ?? "";
+    const failed = ["off", "failed", "error", "false"].includes(result);
+    const next = hass?.states[one.next ?? ""];
+    const parts = [
+      failed && t(hass, "backup.failed"),
+      Number.isNaN(at) ? st?.state : agoText(at, hass),
+      !isUnavail(next) &&
+        t(hass, "backup.next", {
+          time: timeOfDay(hass, next!.state) || next!.state,
+        }),
+    ];
+    return {
+      ...head,
+      second: this._second(one) ?? capital(parts.filter(Boolean).join(", ")),
+      attention: failed || !(hours <= (one.stale_hours ?? 26)),
+    };
+  }
+
+  private _needsYou(one: RowConfig): RowOptions[] {
+    const { hass } = this;
+    const checks = one.checks ?? [];
+    const found = hass ? byKind(findItems(hass, checks)) : [];
+    if (!found.length || !hass)
+      return this.preview
+        ? [
+            {
+              name: t(hass, "alert.all_clear"),
+              icon: "solar:check-circle-bold-duotone",
+              lit: true,
+            },
+          ]
+        : [];
+    const onOpen = (): void => openNeedsYou(hass, { checks });
+    if (one.each)
+      return found.map((item) => ({ ...this._thing(item), onOpen }));
+    const n = found.length;
+    return [
+      {
+        name: one.name ?? t(hass, "alert.need", { n, count: n }),
+        icon: one.icon ?? WRONG,
+        tone: "text-orange",
+        second: capital(
+          kindsOf(found)
+            .map((kind) => t(hass, `alert.kind.${kind}`))
+            .join(", "),
+        ),
+        onOpen,
+      },
+    ];
+  }
+
+  private _thing({ kind, name, n, entity }: AlertItem): RowOptions {
+    const { hass } = this;
+    const since = Date.parse(hass?.states[entity]?.last_changed ?? "");
+    const words = {
+      battery: ["solar:battery-low-bold-duotone", "row_battery"],
+      lamp: [
+        "solar:lightbulb-bold-duotone",
+        Number.isNaN(since) ? "row_offline" : "row_offline_since",
+      ],
+      updates: ["solar:refresh-circle-bold-duotone", "updates_available"],
+      backup: ["solar:server-bold-duotone", "backup_old"],
+    }[kind];
+    const own = { updates: "alert.updates", backup: "alert.backup" };
+    return {
+      name: kind in own ? t(hass, own[kind as keyof typeof own]) : name,
+      icon: words[0],
+      tone: "text-orange",
+      attention: true,
+      second: t(hass, `alert.${words[1]}`, {
+        n,
+        count: n,
+        ago: Number.isNaN(since) ? "" : agoText(since, hass),
+      }),
+    };
+  }
+
+  private _entity(one: RowConfig, id: string): RowOptions {
+    const { hass } = this;
+    const st = hass?.states[id];
+    if (!st)
+      return hass ? this._missing(one, id, "entity") : { name: one.name ?? id };
+    const domain = domainOf(id);
+    const name = one.name ?? friendlyName(st, id);
+    const own = this._second(one);
+    const action = this._action(one);
+    const head: RowOptions = {
+      name,
+      icon: one.icon ?? iconOf(st),
+      second: own,
+      offline:
+        st.state === "unavailable" ? t(hass, "common.offline") : undefined,
+      onOpen:
+        action ??
+        (() =>
+          moreInfo(this, id, {
+            ...(one.name ? { name } : {}),
+            ...(one.related ? { related: one.related } : {}),
+          })),
+    };
+    if (head.offline) return { ...head, tone: "text-orange" };
+    if (domain === "person") return this._person(head, st, !!action);
+    if (SWITCHES.includes(domain) && !action)
+      return this._switch(head, one, st, name);
+    if (NUMBERS.includes(domain) && one.control === "stepper")
+      return {
+        ...head,
+        control: this._number(one, id).stepper(name),
+        onOpen: undefined,
+      };
+    if (SELECTS.includes(domain))
+      return {
+        ...head,
+        value: st.state,
+        onOpen: action ?? (() => hass && openStations(hass, id, one.player)),
+      };
+    if (domain === "input_datetime") {
+      const timeOnly = st.attributes.has_time && !st.attributes.has_date;
+      return {
+        ...head,
+        value:
+          (timeOnly && clockTime(hass, st.state)) || fmtState(hass, st) || "—",
+      };
+    }
+    const value = this._figure(st);
+    return {
+      ...head,
+      value,
+      second:
+        own ??
+        [areaOf(hass, id), value ? undefined : fmtState(hass, st)]
+          .filter(Boolean)
+          .join(", "),
+    };
+  }
+
+  /** Home, Away or the zone. It has the first letter, as in the title. */
+  private _person(
+    head: RowOptions,
+    st: HassEntity,
+    arrow: boolean,
+  ): RowOptions {
+    const { hass } = this;
+    const known: Record<string, string> = {
+      home: "presence.home",
+      not_home: "presence.away",
+      unknown: "presence.unknown",
+    };
+    const key = known[st.state];
+    return {
+      ...head,
+      letter: String(head.name).charAt(0).toLocaleUpperCase(),
+      value: key ? t(hass, key) : st.state,
+      quiet: true,
+      arrow,
+    };
+  }
+
+  private _switch(
+    head: RowOptions,
+    one: RowConfig,
+    st: HassEntity,
+    name: string,
+  ): RowOptions {
+    const id = st.entity_id;
+    const toggle = this._toggles(id, name);
+    const { on, busy, press } = toggle;
+    const asks = this._ask.asks(id);
+    return {
+      ...head,
+      name: one.confirm
+        ? html`<span role="status"
+            >${asks ? t(this.hass, "buttons.ask", { name }) : name}</span
+          >`
+        : name,
+      lit: on,
+      tone: asks ? "text-orange" : undefined,
+      control: onOff({
+        on,
+        busy,
+        name,
+        press: one.confirm ? () => this._ask.tap(id, press) : press,
+      }),
+    };
+  }
+
+  private _number(one: RowConfig, id: string): NumberOf {
+    let known = this._numbers.get(id);
+    if (!known) {
+      const now = { row: one } as { row: RowConfig; number: NumberOf };
+      now.number = new NumberOf(this, () => ({ ...now.row, entity: id }));
+      known = now;
+      this._numbers.set(id, known);
+    }
+    return known.number;
+  }
+
+  /** The number of a sensor or a helper, e.g. "20.4°" or "45%". */
+  private _figure(st: HassEntity): string | undefined {
+    const n = Number(st.state);
+    if (
+      !["sensor", ...NUMBERS].includes(domainOf(st.entity_id)) ||
+      !st.state.trim() ||
+      !Number.isFinite(n)
+    )
+      return undefined;
+    return withUnit(
+      this.hass,
+      n,
+      st.attributes.unit_of_measurement,
+      this.hass?.entities?.[st.entity_id]?.display_precision ??
+        st.state.split(".")[1]?.length ??
+        0,
+    );
+  }
+
+  /** A row for something `filters` found. */
+  private _filtered(st: HassEntity): RowOptions {
+    const { hass } = this;
+    const { secondary = "state" } = this.config;
+    const id = st.entity_id;
+    if (domainOf(id) === "person") return this._entity({}, id);
+    const changed = Date.parse(st.last_changed);
+    let second = fmtState(hass, st);
+    if (secondary === "last_changed")
+      second = Number.isNaN(changed) ? "" : agoText(changed, hass);
+    else if (secondary.startsWith("attribute:"))
+      second = String(st.attributes[secondary.slice(10)] ?? "");
+    return {
+      name: friendlyName(st),
+      icon: iconOf(st),
+      second,
+      // Not for "unknown": that is also a scene nobody has used yet.
+      offline:
+        secondary === "state" && st.state === "unavailable"
+          ? t(hass, "common.offline")
+          : undefined,
+      onOpen: () => moreInfo(this, id),
+    };
+  }
+
+  // --- drawing ---------------------------------------------------------------------
+
+  protected content(): TemplateResult {
+    const { hass } = this;
+    const { title, rows: own = [], show, empty } = this.config;
+    const found = this._found();
+    this._drawn = found.map((st) => st.entity_id);
+    const all = [
+      ...own.flatMap((one) => this._row(one)),
+      ...found.map((st) => this._filtered(st)),
+    ];
+    const more = !!show && show < all.length;
+    const shown = more && !this._all ? all.slice(0, show) : all;
+    const wrong = own.length > 0 && own.every((one) => one.each);
+    let list: unknown = nothing;
+    if (shown.length)
+      list = wrong
+        ? surface(
+            html`<ul>
+              ${shown.map(row)}
+            </ul>`,
+            { look: "attention" },
+          )
+        : rows(shown);
+    else if (empty) list = status(hass, { kind: "good", title: empty });
+    return html`<div class="grid grid-cols-1 gap-2">
+      ${
+        title && list !== nothing
+          ? html`<h2
+              class="${type.heading} m-0 px-1 text-ink [overflow-wrap:anywhere]"
+            >
+              ${title}
+            </h2>`
+          : nothing
+      }
+      ${list}
+      ${
+        more
+          ? button(
+              this._all
+                ? t(hass, "buttons.less")
+                : t(hass, "common.show_all", { n: all.length }),
+              () => {
+                this._all = !this._all;
+              },
+              { outline: true },
+            )
+          : nothing
+      }
+    </div>`;
+  }
+
+  getCardSize(): number {
+    return Math.max(1, this.config.rows?.length ?? 2);
+  }
+}

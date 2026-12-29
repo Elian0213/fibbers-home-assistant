@@ -137,6 +137,9 @@
       "updates": "updates",
       "backup": "backup"
     },
+    "row_battery": "Battery {n}%, needs a new one",
+    "row_offline": "Does not answer",
+    "row_offline_since": "Does not answer, {ago}",
     "battery_left": "{name}, {n}% left",
     "battery_help": "It needs a new battery.",
     "is_offline": "{name} is offline",
@@ -160,6 +163,8 @@
     "mode_heat": "Heat",
     "mode_cool": "Cool",
     "mode_fan_only": "Fan",
+    "mode_heat_cool": "Heat and cool",
+    "now": "Now {temp}, {doing}",
     "mode_auto": "Auto",
     "mode_dry": "Dry",
     "mode_off": "Off",
@@ -966,5 +971,15 @@
     "times_one": "1 time",
     "last_times": "Last times",
     "none": "No motion today"
+  },
+  "buttons": {
+    "all": "All {n}",
+    "all_moods": "All {n} moods",
+    "less": "Less",
+    "lamps": "{count} lamps",
+    "lamps_one": "1 lamp",
+    "all_off": "Everything is already off",
+    "ask": "Tap again: {name}",
+    "turned_off_at": "Turned off at {time}"
   }
 }

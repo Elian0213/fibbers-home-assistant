@@ -1,0 +1,427 @@
+import { expect, waitFor } from "storybook/test";
+
+import { fakeHass, twelveHours } from "../../src/fake-hass.js";
+import { ALERT, alertHass } from "../../src/home/alert.js";
+import { moreHass } from "../../src/home/more.js";
+import { householdHass } from "../../src/household.js";
+import {
+  closeDialog,
+  deepAll,
+  deepText,
+  fits,
+  press,
+  shows,
+} from "../../src/shows.js";
+import { renderCard, story } from "../../src/story.js";
+
+export default {
+  title: "Cards/Home/List",
+  tags: ["autodocs"],
+  parameters: {
+    docs: {
+      description: {
+        component:
+          "Rows that show, switch or open something, or every entity that fits a filter. Invented household.",
+      },
+    },
+  },
+};
+
+const list = (...rows) => ({ type: "custom:fibbers-list", rows });
+const st = (state, name, attributes = {}, more = {}) => ({
+  state,
+  attributes: { friendly_name: name, ...attributes },
+  ...more,
+});
+const hoursAgo = (n) => new Date(Date.now() - n * 3.6e6).toISOString();
+const text = (el) => deepText(el).replace(/\s+/g, " ").trim();
+const rowsOf = (el) => deepAll(el, "li").map(text);
+const windowText = () =>
+  deepAll(document.body, "[role=dialog]").map(text).join(" ");
+
+/** A press on `name` opens a window with `said` in it. */
+const opens = (name, said) => async (ctx) => {
+  await press(ctx.canvasElement, name);
+  await waitFor(() => expect(windowText()).toContain(said));
+  await closeDialog();
+};
+
+/** A number, how many automations there are, and a page. */
+export const ValueAndArrow = story(
+  list(
+    { entity: "sensor.kitchen_temperature", name: "Inside" },
+    { domain: "automation" },
+    {
+      name: "System",
+      icon: "solar:cpu-bold-duotone",
+      secondary: "Memory, storage and network",
+      tap_action: { action: "navigate", navigation_path: "/home/system" },
+    },
+  ),
+  {
+    hass: moreHass(),
+    play: async (ctx) => {
+      await fits(
+        "Inside",
+        "Kitchen",
+        "20.4°",
+        "Automations",
+        "1 is off",
+        "25",
+      )(ctx);
+      await opens("Automations", "Christmas lights")(ctx);
+    },
+  },
+);
+
+const SWITCH = {
+  "input_boolean.guests": st("off", "Guests are here"),
+  "switch.fan": st("on", "Fan"),
+  "sensor.fan_power": st("14", "Fan power", { unit_of_measurement: "W" }),
+};
+
+/** A switch; its second line can come from another entity. */
+export const Switches = story(
+  list(
+    { entity: "input_boolean.guests", secondary: "Keeps the hall light on" },
+    { entity: "switch.fan", secondary_entity: "sensor.fan_power" },
+  ),
+  {
+    hass: fakeHass(SWITCH),
+    play: async (ctx) => {
+      await fits("Guests are here", "Keeps the hall light on", "14 W")(ctx);
+      const switches = () =>
+        deepAll(ctx.canvasElement, "[role=switch]").map((s) => s.ariaChecked);
+      expect(switches()).toEqual(["false", "true"]);
+      deepAll(ctx.canvasElement, "[role=switch]")[0].click();
+      await waitFor(() => expect(switches()).toEqual(["true", "true"]));
+    },
+  },
+);
+
+/** `confirm`: the first tap asks, the second one switches. */
+export const AsksFirst = story(list({ entity: "switch.fan", confirm: true }), {
+  hass: fakeHass(SWITCH),
+  play: async (ctx) => {
+    await shows("Fan")(ctx);
+    const [control] = deepAll(ctx.canvasElement, "[role=switch]");
+    control.click();
+    await shows("Tap again: Fan")(ctx);
+    expect(control.ariaChecked).toBe("true");
+    control.click();
+    await waitFor(() => expect(control.ariaChecked).toBe("false"));
+  },
+});
+
+const HELPERS = {
+  "input_datetime.day": st("07:00:00", "Day starts at", { has_time: true }),
+  "input_datetime.holiday": st("2031-12-20", "Holiday starts", {
+    has_date: true,
+  }),
+  "input_select.color": st("Warm white", "Daytime color", {
+    options: ["Cool white", "Warm white", "Orange"],
+  }),
+  "input_number.stays_on": st("5", "Stays on", {
+    min: 1,
+    max: 30,
+    step: 1,
+    unit_of_measurement: "min",
+  }),
+};
+const helpers = list(
+  { entity: "input_datetime.day" },
+  { entity: "input_datetime.holiday" },
+  { entity: "input_select.color" },
+  {
+    entity: "input_number.stays_on",
+    secondary: "after motion",
+    control: "stepper",
+  },
+);
+
+/** A time, a date, a choice and a number with plus and minus. */
+export const Helpers = story(helpers, {
+  hass: fakeHass(HELPERS),
+  play: async (ctx) => {
+    await fits("07:00", "2031-12-20", "Warm white", "5 min")(ctx);
+    deepAll(ctx.canvasElement, "[role=group] button").at(-1).click();
+    await shows("6 min")(ctx);
+    await opens("Daytime color", "Cool white")(ctx);
+  },
+});
+
+/** On the clock of the profile. */
+export const TwelveHours = story(list({ entity: "input_datetime.day" }), {
+  hass: twelveHours(fakeHass(HELPERS)),
+  play: shows("7:00 AM"),
+});
+
+const PEOPLE = {
+  "person.robin": st("home", "Robin"),
+  "person.sam": st("not_home", "Sam"),
+  "person.alex": st("Work", "Alex"),
+};
+
+/** Home, away or the zone somebody is in. Without a list of them: every person. */
+export const People = story(
+  { type: "custom:fibbers-list", filters: [{ domain: "person" }] },
+  {
+    hass: fakeHass(PEOPLE),
+    play: async (ctx) => {
+      await fits("Robin")(ctx);
+      expect(rowsOf(ctx.canvasElement)).toEqual([
+        "A Alex Work",
+        "R Robin Home",
+        "S Sam Away",
+      ]);
+    },
+  },
+);
+
+const ALARM = {
+  "input_datetime.alarm": st("07:30:00", "Alarm time", { has_time: true }),
+  "input_boolean.alarm": st("off", "Alarm"),
+};
+
+/** The alarm: a switch, and a tap on its name opens the window. */
+export const Alarm = story(
+  list({
+    kind: "alarm",
+    time: "input_datetime.alarm",
+    enable: "input_boolean.alarm",
+  }),
+  {
+    hass: fakeHass(ALARM),
+    play: async (ctx) => {
+      await fits("Alarm 07:30", "Off, every day")(ctx);
+      deepAll(ctx.canvasElement, "[role=switch]")[0].click();
+      await waitFor(() =>
+        expect(text(ctx.canvasElement)).toMatch(/(Today|Tomorrow), 07:30/),
+      );
+    },
+  },
+);
+
+const backup = (hours, more = {}) =>
+  fakeHass({
+    "sensor.backup": st(hoursAgo(hours), "Backup", {
+      device_class: "timestamp",
+    }),
+    ...more,
+  });
+const BACKUP = { kind: "backup", entity: "sensor.backup" };
+const inOrange = (el) => deepAll(el, ".text-orange").map(text).join(" ");
+
+export const Backup = story(list({ ...BACKUP, next: "sensor.next" }), {
+  hass: backup(5, {
+    "sensor.next": st("2031-03-04T08:22:00", "Next backup", {
+      device_class: "timestamp",
+    }),
+  }),
+  play: async (ctx) => {
+    await fits("Backup", "5 hr ago, next 08:22")(ctx);
+    expect(inOrange(ctx.canvasElement)).toBe("");
+  },
+});
+
+/** Too long ago. */
+export const BackupOld = story(list(BACKUP), {
+  hass: backup(30),
+  play: async (ctx) => {
+    await shows("1 d ago")(ctx);
+    expect(inOrange(ctx.canvasElement)).toBe("1 d ago");
+  },
+});
+
+export const BackupFailed = story(
+  list({ ...BACKUP, result: "binary_sensor.backup" }),
+  {
+    hass: backup(5, { "binary_sensor.backup": st("off", "Backup result") }),
+    play: async (ctx) => {
+      await shows("Failed, 5 hr ago")(ctx);
+      expect(inOrange(ctx.canvasElement)).toBe("Failed, 5 hr ago");
+    },
+  },
+);
+
+export const BackupNone = story(list({ ...BACKUP, entity: "sensor.none" }), {
+  hass: backup(5),
+  play: fits("No backup found"),
+});
+
+const NEEDS = { kind: "needs_you", checks: ALERT.checks };
+const FINE = {
+  "sensor.dimmer_switch_battery": { state: "64" },
+  "light.bedroom": { state: "off" },
+  "update.home_assistant_core": { state: "off" },
+  "update.radio_one": { state: "off" },
+  "update.hall_sensor": { state: "off" },
+};
+
+/** One row for everything that needs you. */
+export const NeedsYou = story(list(NEEDS), {
+  hass: alertHass(),
+  play: async (ctx) => {
+    await fits("3 things need you", "Battery, lamp, updates")(ctx);
+    await opens("3 things need you", "It needs a new battery.")(ctx);
+  },
+});
+
+/** `each`: a row for each of them. */
+export const NeedsYouEach = story(
+  { ...list({ ...NEEDS, each: true }), title: "Needs you" },
+  {
+    hass: alertHass(),
+    play: fits(
+      "Needs you",
+      "Dimmer switch",
+      "Battery 1%, needs a new one",
+      "Bedroom lamp",
+      "3 updates available",
+    ),
+  },
+);
+
+/** Nothing is wrong: no room at all. It comes back by itself. */
+export const NeedsYouHidden = {
+  ...story(list(NEEDS), {
+    play: async ({ canvasElement }) => {
+      const [card] = deepAll(canvasElement, "div > *").filter(
+        (el) => el.localName === "fibbers-list",
+      );
+      expect(card).toBeUndefined();
+      const hidden = canvasElement.querySelector("fibbers-list");
+      expect(hidden.getBoundingClientRect().height).toBe(0);
+      hidden.hass = alertHass();
+      await waitFor(() =>
+        expect(hidden.getBoundingClientRect().height).toBeGreaterThan(60),
+      );
+    },
+  }),
+  render: () => renderCard(list(NEEDS), alertHass(FINE)),
+};
+
+/** Next to other rows it's only left out. */
+export const NeedsYouBesideOthers = story(
+  list(NEEDS, { name: "System", icon: "solar:cpu-bold-duotone" }),
+  {
+    hass: alertHass(FINE),
+    play: async (ctx) => {
+      await shows("System")(ctx);
+      expect(rowsOf(ctx.canvasElement)).toEqual(["System"]);
+    },
+  },
+);
+
+/** The finance windows. */
+export const FinanceWindows = story(
+  list({ window: "savings" }, { window: "bills" }, { window: "coming_in" }),
+  {
+    hass: householdHass(),
+    play: async (ctx) => {
+      await fits("Savings, in and out", "Fixed costs", "Coming in")(ctx);
+      await opens("Fixed costs", "Still to pay")(ctx);
+    },
+  },
+);
+
+const lamp = (name, state, hours) =>
+  st(state, name, {}, { last_changed: hoursAgo(hours) });
+const LAMPS = {
+  "light.hall": lamp("Hall", "unavailable", 2),
+  "light.attic": lamp("Attic", "unavailable", 5),
+  "light.desk": lamp("Desk", "on", 1),
+  "light.old": lamp("Old lamp", "unavailable", 90),
+};
+const FILTERED = {
+  type: "custom:fibbers-list",
+  title: "Offline",
+  filters: [{ domain: "light", state: "unavailable" }],
+  exclude: [{ entity_id: "old" }],
+  empty: "Every lamp answers",
+};
+
+/** Every entity that fits, by name. One that no longer fits goes away. */
+export const Filters = {
+  ...story(FILTERED, {
+    play: async (ctx) => {
+      await fits("Offline")(ctx);
+      expect(rowsOf(ctx.canvasElement)).toEqual([
+        "Attic Offline",
+        "Hall Offline",
+      ]);
+      const card = ctx.canvasElement.querySelector("fibbers-list");
+      card.hass = fakeHass({ ...LAMPS, "light.attic": lamp("Attic", "on", 0) });
+      await waitFor(() =>
+        expect(rowsOf(ctx.canvasElement)).toEqual(["Hall Offline"]),
+      );
+    },
+  }),
+  render: () => renderCard(FILTERED, fakeHass(LAMPS)),
+};
+
+/** The oldest change first, how long ago, and never more than `max`. */
+export const FiltersByTime = story(
+  { ...FILTERED, sort: "last_changed", secondary: "last_changed", max: 1 },
+  {
+    hass: fakeHass(LAMPS),
+    play: async (ctx) => {
+      await shows("5 hr ago")(ctx);
+      expect(rowsOf(ctx.canvasElement)).toEqual(["Attic 5 hr ago"]);
+    },
+  },
+);
+
+/** The second line from an attribute. */
+export const FiltersWithAttribute = story(
+  { ...FILTERED, filters: [{ domain: "light" }], secondary: "attribute:model" },
+  {
+    hass: fakeHass({ "light.desk": st("on", "Desk", { model: "Bulb A1" }) }),
+    play: fits("Desk", "Bulb A1"),
+  },
+);
+
+/** Nothing fits. */
+export const FiltersEmpty = story(FILTERED, {
+  hass: fakeHass({ "light.desk": lamp("Desk", "on", 1) }),
+  play: fits("Every lamp answers"),
+});
+
+/** `show`: the first ones, and a button for the rest. */
+export const ShowAll = story(
+  { ...FILTERED, filters: [{ domain: "automation" }], title: "All", show: 5 },
+  {
+    hass: moreHass(),
+    play: async ({ canvasElement }) => {
+      await press(canvasElement, "All 25");
+      await waitFor(() => expect(rowsOf(canvasElement)).toHaveLength(25));
+      await press(canvasElement, "Less");
+      await waitFor(() => expect(rowsOf(canvasElement)).toHaveLength(5));
+    },
+  },
+);
+
+/** A wrong id says which option it came from; offline keeps the name. */
+export const OfflineAndWrongId = story(
+  list(
+    { entity: "light.hall" },
+    { entity: "light.hal", name: "Hall" },
+    { kind: "alarm", time: "input_datetime.alram" },
+  ),
+  {
+    hass: fakeHass(LAMPS),
+    play: fits(
+      "Hall",
+      "Offline",
+      "light.hal doesn't exist (option entity)",
+      "input_datetime.alram doesn't exist (option time)",
+    ),
+  },
+);
+
+/** On the narrowest phone names wrap. */
+export const Narrow = story(helpers, {
+  hass: fakeHass(HELPERS),
+  width: 304,
+  play: fits("Holiday starts", "Warm white", "5 min"),
+});

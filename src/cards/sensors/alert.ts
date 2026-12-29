@@ -71,7 +71,7 @@ const EDITOR_SCHEMA = [
   },
 ];
 
-export interface AlertConfig extends LovelaceCardConfig {
+interface AlertConfig extends LovelaceCardConfig {
   checks: AlertCheck[];
   /** `compact`: one line that opens the window, and no room at all when nothing is wrong. */
   variant?: "compact";

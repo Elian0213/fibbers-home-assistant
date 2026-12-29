@@ -149,7 +149,12 @@ export function entityToggles(
  * The switch: 52 × 32 px in a tap area of 60 × 48. The knob is on the left when it's off, so it
  * doesn't depend on its color. Offline there is none.
  */
-export function onOff({ on, busy, name, press }: Toggle): TemplateResult {
+export function onOff({
+  on,
+  busy,
+  name,
+  press,
+}: Pick<Toggle, "on" | "busy" | "name" | "press">): TemplateResult {
   return html`<button
     type="button"
     role="switch"
