@@ -168,7 +168,10 @@ export const padStyles = css`
 
 const WAYS = ["up", "right", "down", "left"] as const;
 
-/** Swipe, tap and seek. The keys do the same, see keys.ts. */
+/**
+ * Swipe, tap and seek. The keys do the same, see keys.ts. The controller looks its parts up before
+ * lit fills anything in, so their classes are fixed.
+ */
 export const touchPad = (
   hl: unknown,
   pad: TouchpadController,
@@ -186,12 +189,15 @@ export const touchPad = (
     @pointercancel=${pad.cancel}
     @lostpointercapture=${pad.lost}
   >
-    ${WAYS.map((way) => html`<div class="tp-edge ${way}"></div>`)}
+    <div class="tp-edge up"></div>
+    <div class="tp-edge right"></div>
+    <div class="tp-edge down"></div>
+    <div class="tp-edge left"></div>
     <div class="tp-dot"></div>
     <div class="tp-scrub" aria-hidden="true">
       <div class="flex items-baseline justify-between gap-3">
-        <b class="tp-time ${type.title} tabular-nums text-ink"></b>
-        <span class="tp-moved ${type.small} tabular-nums text-muted"></span>
+        <b class="tp-time text-title font-bold tabular-nums text-ink"></b>
+        <span class="tp-moved text-small tabular-nums text-muted"></span>
       </div>
       <div class="tp-bar"><div class="tp-fill"></div></div>
     </div>

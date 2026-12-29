@@ -63,8 +63,7 @@ export const PLATFORM_DEVICE: Record<string, string> = {
   androidtv_remote: "androidtv", // the remote.* platform that uses these keycodes
 };
 
-// A remote/player is "off" in any of these — so `unknown` isn't treated as on
-// (used for the header/switcher dots and the Apple TV power direction).
+// Without a state it isn't on either.
 export const OFF_STATES = ["off", "standby", "unavailable", "unknown"];
 
 export const DPAD_MODES = ["touchpad", "buttons"];

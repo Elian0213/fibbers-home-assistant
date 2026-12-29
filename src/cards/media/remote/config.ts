@@ -22,6 +22,9 @@ export interface RemoteDevice {
   touchpad?: TouchpadOptions;
   sources?: "auto" | (string | App)[];
   favourites?: string[];
+  /** A keyboard for an Apple TV. Home Assistant keeps every service call for a while, so also
+   * what is typed; its recorder can leave `call_service` out. */
+  typing?: boolean;
   /** What the power button does while it's off: an entity to turn on, or an action. */
   power_on?: string | ActionConfig;
   power_off?: string | ActionConfig;
@@ -62,6 +65,7 @@ export const EDITOR_SCHEMA = [
       "power_off",
     ].map((name) => ({ name, selector: { object: {} } })),
   },
+  { name: "typing", selector: { boolean: {} } },
   { name: "remember", selector: { boolean: {} } },
   { name: "auto_select", selector: { select: { options: ["playing"] } } },
   { name: "keyboard", selector: { boolean: {} } },
@@ -78,7 +82,7 @@ const isSwitch = (value: unknown): boolean =>
 
 /** Why this device can't work, or nothing. */
 function deviceProblem(d: RemoteDevice | undefined): string | undefined {
-  if (!d?.entity)
+  if (!d?.entity?.startsWith?.("remote."))
     return "entity (a remote) is required; a speaker has fibbers-player";
   if (
     d.volume_entity != null &&

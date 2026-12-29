@@ -43,14 +43,29 @@ export class Repeat implements ReactiveController {
     clearTimeout(this._timer);
   };
 
-  /** Around a button that does `run` when it's tapped. */
-  held = (run: () => void, content: TemplateResult): TemplateResult =>
-    html`<span
+  /** Off the button: no click will follow. */
+  private _leave = (): void => {
+    this.stop();
+    this._done = 0;
+  };
+
+  /** Around a button. It gets what a tap does: the click after a hold isn't one more. */
+  held = (
+    run: () => void,
+    button: (tap: () => void) => TemplateResult,
+  ): TemplateResult => {
+    const tap = (): void => {
+      const held = this._done > 0;
+      this._done = 0;
+      if (!held) run();
+    };
+    return html`<span
       class="contents"
       @pointerdown=${() => this.start(run)}
       @pointerup=${this.stop}
-      @pointercancel=${this.stop}
-      @pointerout=${this.stop}
-      >${content}</span
+      @pointercancel=${this._leave}
+      @pointerleave=${this._leave}
+      >${button(tap)}</span
     >`;
+  };
 }

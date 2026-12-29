@@ -25,6 +25,7 @@ describe("and one that can't work says why", () => {
   test.each([
     [{ media_player: "media_player.speaker" }, "fibbers-player"],
     [{ devices: [TV, { name: "Box" }] }, "devices[1]: entity"],
+    [{ entity: "media_player.tv" }, "entity (a remote)"],
     [{ ...TV, device: "roku" }, "device must be"],
     [{ ...TV, device: "generic" }, "commands"],
     [{ ...TV, dpad: "wheel" }, "dpad"],

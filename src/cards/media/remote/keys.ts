@@ -14,6 +14,7 @@ const ARROWS: Record<string, string> = {
   ArrowLeft: "left",
   ArrowRight: "right",
 };
+export const PAD = "[role=application]";
 // On a button these press it.
 const PRESS = ["Enter", " "];
 
@@ -37,6 +38,8 @@ export function remoteKey(host: KeyHost, e: KeyboardEvent): void {
     m: () => host.mute(),
     M: () => host.mute(),
   };
+  // On the pad it chooses, as on any other button.
+  if (on?.matches?.(PAD)) does[" "] = does.Enter;
   const act = e.key in ARROWS ? () => host.send(ARROWS[e.key]) : does[e.key];
   if (!act) return;
   e.preventDefault();

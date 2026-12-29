@@ -62,6 +62,8 @@ export interface ButtonConfig {
 }
 
 interface ButtonsConfig extends LovelaceCardConfig {
+  /** Two beside each other, also for moods. */
+  columns?: 2;
   buttons?: ButtonConfig[];
   entity?: string;
   player?: string;
@@ -91,6 +93,7 @@ const SCHEMA = [
   },
   { name: "entity", selector: { entity: { domain: SELECTS } } },
   { name: "player", selector: { entity: { domain: "media_player" } } },
+  { name: "columns", selector: { number: { min: 1, max: 2, mode: "box" } } },
   { name: "show", selector: { number: { min: 1, mode: "box" } } },
 ];
 
@@ -275,7 +278,7 @@ export class FibbersButtons extends HomeCard<ButtonsConfig> {
   private _buttons(): TemplateResult {
     const { buttons = [], show } = this.config;
     const plain = buttons.filter((b) => !b.confirm && !b.targets);
-    const scenes = plain.every(isScene);
+    const scenes = plain.every(isScene) && this.config.columns !== 2;
     const last = this._lastScene();
     const shown =
       show && show < plain.length && !this._all ? plain.slice(0, show) : plain;

@@ -392,30 +392,35 @@ export class FibbersPlayer extends HomeCard<PlayerConfig> {
     </section>`;
   }
 
-  /** The line under the title: who made it, or where it plays. */
+  /** The line under the title: who made it and where it plays, or what the player does. */
   private _under(st: HassEntity, name: string, what: string): string {
     const { hass } = this;
     const { media_artist: artist, app_name: app } = st.attributes;
-    if (!what) return "";
     const by = artist || (app !== what && app);
+    if (st.state === "playing")
+      return what
+        ? [by, name].filter(Boolean).join(", ")
+        : capital(t(hass, "media.playing"));
     if (st.state === "paused")
-      return capital([name, t(hass, "media.paused")].join(", "));
-    return [by, name].filter(Boolean).join(", ");
+      return capital(
+        [what && name, t(hass, "media.paused")].filter(Boolean).join(", "),
+      );
+    return t(hass, isOff(st) ? "media.off" : "media.idle");
   }
 
   private _full(st: HassEntity, name: string): TemplateResult {
-    const { hass } = this;
     const what = whatPlays(st);
-    const idle = t(hass, isOff(st) ? "media.off" : "media.idle");
     const words = "[overflow-wrap:anywhere]";
     return html`<div class="grid grid-cols-1 gap-3.5 rounded-box bg-card p-4">
       <div class=${st.state === "playing" ? "text-mint" : "text-track"}>
         ${wave}
       </div>
-      <div class="text-center" role="status">
-        <b class="${type.title} ${words} block text-ink">${what || name}</b>
+      <div class="text-center">
+        <b class="${type.title} ${words} block text-ink" role="status"
+          >${what || name}</b
+        >
         <span class="${type.small} ${words} block text-muted"
-          >${this._under(st, name, what) || idle}</span
+          >${this._under(st, name, what)}</span
         >
       </div>
       ${this._buttons(st)} ${this._volume.row()} ${this._speakers(st)}
@@ -426,7 +431,7 @@ export class FibbersPlayer extends HomeCard<PlayerConfig> {
   protected content(): TemplateResult {
     const { hass } = this;
     const { entity = "", name, compact, players: list } = this.config;
-    if (list)
+    if (list?.length)
       return rows(list.map(asPlayer).map((one) => this._row(one, true)));
     const st = hass?.states[entity];
     if (hass && !st) return missing(hass, entity, "entity", name);

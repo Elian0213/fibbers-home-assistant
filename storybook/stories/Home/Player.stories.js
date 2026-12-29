@@ -159,7 +159,7 @@ export const VolumeSteps = asks(
   card({ entity: "media_player.television" }),
   {},
   async (ctx) => {
-    await fits("Television", "Nothing playing")(ctx);
+    await fits("Television", "Paused")(ctx);
     expect(deepAll(ctx.canvasElement, "[role=slider]")).toEqual([]);
     named(ctx.canvasElement, "Louder").click();
     expect(calls).toEqual([
@@ -298,3 +298,18 @@ export const InTheEditor = {
     return one;
   },
 };
+
+/** It plays, and doesn't say what. */
+export const PlaysSomething = asks(
+  LIVING,
+  {
+    "media_player.living": player("Living room", "playing", {
+      supported_features: SPEAKER,
+      volume_level: 0.25,
+    }),
+  },
+  async (ctx) => {
+    await fits("Living room", "Playing")(ctx);
+    expect(deepText(ctx.canvasElement)).not.toContain("Nothing playing");
+  },
+);

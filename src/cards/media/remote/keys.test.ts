@@ -39,6 +39,10 @@ describe("the keys of the remote", () => {
     expect(press(key)).toEqual({ did: [does], stopped: true });
   });
 
+  test("on the pad the space bar chooses", () => {
+    expect(press(" ", "[role=application]").did).toEqual(["ok"]);
+  });
+
   test("another key goes on to Home Assistant", () => {
     expect(press("e")).toEqual({ did: [], stopped: false });
     expect(press("ArrowUp", "div", { ctrlKey: true }).did).toEqual([]);

@@ -18,10 +18,11 @@ import { type Glyph, glyph } from "@/foundation/glyph";
 import { noAnswer } from "@/foundation/switch";
 import { type } from "@/foundation/type";
 import { cx } from "@/foundation/variants";
+import type { ButtonConfig } from "@cards/home/buttons";
 import { HomeCard } from "@cards/home/home-card";
 import { t } from "@shared/i18n";
 import { entityPosition, fmtTime } from "@shared/time";
-import { capital, isUnavail, pickEntity, store } from "@shared/util";
+import { capital, pickEntity, store } from "@shared/util";
 import type {
   HassEntity,
   HomeAssistant,
@@ -52,7 +53,7 @@ import {
   volumeEntityId,
 } from "./device";
 import { openKeyboard } from "./keyboard-window";
-import { remoteKey } from "./keys";
+import { PAD, remoteKey } from "./keys";
 import { nativeTouch, nativeTouchReady } from "./native-touch";
 import { arrows, padStyles, touchPad, wake } from "./pad";
 import { runPowerSteps } from "./power";
@@ -106,7 +107,7 @@ export class FibbersRemote extends HomeCard<RemoteConfig> {
     playback: () => playbackInfo(this._player ?? null),
     nativeTouchReady: () => nativeTouchReady(this.hass, this._device),
     nativeTouch: (mode, x, y) => {
-      nativeTouch(this.hass, this._device, mode, x, y)?.catch(this._failed);
+      nativeTouch(this.hass, this._device, mode, x, y)?.catch(this._failed());
     },
     unavail: () => deviceUnavail(this.hass, this._device),
     moved: (seconds) =>
@@ -160,8 +161,14 @@ export class FibbersRemote extends HomeCard<RemoteConfig> {
     this._leave();
   }
 
+  /** The pad is there; when it goes, the finger on it lets go too. */
+  private _padded = false;
+
   protected willUpdate(): void {
     const { hass } = this;
+    const padded = this._works && this._touches;
+    if (this._padded && !padded) this._pad.abort();
+    this._padded = padded;
     if (this._settled || !hass) return;
     this._settled = true;
     const playing = this._devices.findIndex(
@@ -174,7 +181,7 @@ export class FibbersRemote extends HomeCard<RemoteConfig> {
   private _leave = (): void => {
     this._repeat.stop();
     this._pad.abort();
-    this._volume.bar.settle();
+    this._volume.leave();
   };
 
   protected watched(): string[] {
@@ -205,6 +212,19 @@ export class FibbersRemote extends HomeCard<RemoteConfig> {
     );
   }
 
+  private get _works(): boolean {
+    return (
+      isDeviceOn(this.hass, this._device) &&
+      !deviceUnavail(this.hass, this._device)
+    );
+  }
+
+  /** A touch pad, or arrows. */
+  private get _touches(): boolean {
+    const { dpad } = this._device;
+    return dpad ? dpad === "touchpad" : this._kind() === "appletv";
+  }
+
   private _name({ name, entity = "" } = this._device): string {
     return (
       name ?? this.hass?.states[entity]?.attributes.friendly_name ?? entity
@@ -226,7 +246,8 @@ export class FibbersRemote extends HomeCard<RemoteConfig> {
   private _keyboardSensor(): string | undefined {
     const all = this.hass?.entities ?? {};
     const device = all[this._device.entity ?? ""]?.device_id;
-    if (!device || this._kind() !== "appletv") return undefined;
+    if (!this._device.typing || !device || this._kind() !== "appletv")
+      return undefined;
     return Object.keys(all).find(
       (id) =>
         all[id].device_id === device &&
@@ -237,7 +258,11 @@ export class FibbersRemote extends HomeCard<RemoteConfig> {
   // --- what it does ----------------------------------------------------------------------
 
   // A remote that does nothing looks like one that works, so a refusal is said.
-  private _failed = (): void => noAnswer(this.hass, this._name());
+  // The answer can come when another device is chosen already.
+  private _failed(): () => void {
+    const name = this._name();
+    return () => noAnswer(this.hass, name);
+  }
 
   private _command(key: string, more: object = {}): Promise<void> {
     const command = cmdFor(this._device, this._kind(), key);
@@ -250,11 +275,16 @@ export class FibbersRemote extends HomeCard<RemoteConfig> {
         command,
         ...more,
       }),
-    ).catch(this._failed);
+    ).catch(this._failed());
+  }
+
+  private _tick(): void {
+    if (this.config.haptics) navigator.vibrate?.(8);
   }
 
   send = (key: string): void => {
-    if (this.config.haptics) navigator.vibrate?.(8);
+    if (!this._can(key)) return;
+    this._tick();
     this._command(key);
   };
 
@@ -265,7 +295,7 @@ export class FibbersRemote extends HomeCard<RemoteConfig> {
         entity_id: this._player.entity_id,
         ...data,
       }),
-    ).catch(this._failed);
+    ).catch(this._failed());
   }
 
   private get _plays(): boolean {
@@ -292,7 +322,10 @@ export class FibbersRemote extends HomeCard<RemoteConfig> {
       (d) => this._kind(d),
     );
     if (steps.some((step) => step.kind === "key")) this.send("power");
-    else runPowerSteps(this, steps, this._failed);
+    else {
+      this._tick();
+      runPowerSteps(this, steps, this._failed());
+    }
   };
 
   // --- drawing -------------------------------------------------------------------------------
@@ -335,10 +368,26 @@ export class FibbersRemote extends HomeCard<RemoteConfig> {
     </div>`;
   }
 
+  /** An id that doesn't exist, with the option it came from. */
+  private _wrong(): string | undefined {
+    const { hass } = this;
+    const option = (["entity", "media_player", "volume_entity"] as const).find(
+      (key) => this._device[key] && !hass?.states[this._device[key]],
+    );
+    return hass && option
+      ? t(hass, "common.missing_entity", {
+          entity: this._device[option]!,
+          option,
+        })
+      : undefined;
+  }
+
   /** What plays, or that it's off; and how long it still takes. */
   private _words(on: boolean, offline: boolean): [string, string] {
     const { hass } = this;
     const name = this._name();
+    const wrong = this._wrong();
+    if (wrong) return [name, wrong];
     if (offline) return [name, t(hass, "common.offline")];
     if (!on)
       return [t(hass, "remote.is_off", { name }), t(hass, "remote.turn_on")];
@@ -362,10 +411,12 @@ export class FibbersRemote extends HomeCard<RemoteConfig> {
     const [title, second] = this._words(on, offline);
     const words = "[overflow-wrap:anywhere]";
     return html`<div class="flex min-h-[52px] items-center gap-2">
-      <div class="min-w-0 flex-1 px-1" role="status">
-        <b class="${type.heading} ${words} line-clamp-2 text-ink">${title}</b>
+      <div class="min-w-0 flex-1 px-1">
+        <b class="${type.heading} ${words} line-clamp-2 text-ink" role="status"
+          >${title}</b
+        >
         <span
-          class="${type.small} ${words} block ${offline ? "text-orange" : "text-muted"}"
+          class="${type.small} ${words} block ${offline || this._wrong() ? "text-orange" : "text-muted"}"
           >${second}</span
         >
       </div>
@@ -375,7 +426,7 @@ export class FibbersRemote extends HomeCard<RemoteConfig> {
               glyph("bolt"),
               () => {
                 if (hass && !inEditor(this))
-                  openShortcuts(hass, shortcuts, this._player);
+                  openShortcuts(hass, shortcuts, this._skips());
               },
               {
                 name: t(hass, "remote.shortcuts"),
@@ -387,10 +438,39 @@ export class FibbersRemote extends HomeCard<RemoteConfig> {
     </div>`;
   }
 
+  /** Previous and next: of the player, else of the remote. */
+  private _skips(): ButtonConfig[] {
+    const { hass } = this;
+    const { entity, media_player: player } = this._device;
+    const one = (
+      way: "previous" | "next",
+      icon: string,
+    ): ButtonConfig | null => {
+      const command = cmdFor(this._device, this._kind(), way);
+      const can = supports(this._player, way === "next" ? "NEXT" : "PREVIOUS");
+      if (!can && !command) return null;
+      return {
+        name: t(hass, `media.${way}`),
+        icon,
+        tap_action: {
+          action: "perform-action",
+          perform_action: can
+            ? `media_player.media_${way}_track`
+            : "remote.send_command",
+          target: { entity_id: can ? player : entity },
+          ...(can ? {} : { data: { command } }),
+        },
+      };
+    };
+    return [
+      one("previous", "solar:skip-previous-bold-duotone"),
+      one("next", "solar:skip-next-bold-duotone"),
+    ].filter((b): b is ButtonConfig => !!b);
+  }
+
   private _surface(on: boolean, offline: boolean): TemplateResult {
     const { hass } = this;
-    const { dpad } = this._device;
-    const touch = dpad ? dpad === "touchpad" : this._kind() === "appletv";
+    const touch = this._touches;
     let inner: unknown = nothing;
     if (!on && !offline) inner = wake(hass, this._power);
     else if (on && touch) inner = touchPad(hass, this._pad);
@@ -400,11 +480,12 @@ export class FibbersRemote extends HomeCard<RemoteConfig> {
 
   private _key(shape: Glyph, words: string, run: () => void): TemplateResult {
     return button(
-      html`<span class="grid justify-items-center gap-[3px] text-caption"
+      html`<span
+        class="grid justify-items-center gap-[3px] text-caption whitespace-nowrap"
         >${glyph(shape)} ${words}</span
       >`,
       run,
-      { cls: "min-h-[60px] min-w-0 flex-1 px-0.5" },
+      { cls: "min-h-[60px] min-w-0 flex-1 px-0" },
     );
   }
 
@@ -443,16 +524,15 @@ export class FibbersRemote extends HomeCard<RemoteConfig> {
   private _channels(): TemplateResult | typeof nothing {
     const { hass } = this;
     if (!this._can("channel_up")) return nothing;
-    const step = (key: "channel_up" | "channel_down"): TemplateResult => {
-      const run = (): void => this.send(key);
-      return this._repeat.held(
-        run,
-        button(glyph(key === "channel_up" ? "plus" : "minus"), run, {
-          name: t(hass, `remote.${key}`),
-          cls: "h-[52px] w-[60px] flex-none px-0",
-        }),
+    const step = (key: "channel_up" | "channel_down"): TemplateResult =>
+      this._repeat.held(
+        () => this.send(key),
+        (tap) =>
+          button(glyph(key === "channel_up" ? "plus" : "minus"), tap, {
+            name: t(hass, `remote.${key}`),
+            cls: "h-[52px] w-[60px] flex-none px-0",
+          }),
       );
-    };
     return html`<div
       class="flex gap-2"
       role="group"
@@ -509,13 +589,15 @@ export class FibbersRemote extends HomeCard<RemoteConfig> {
   protected content(): TemplateResult {
     const { hass } = this;
     const on = isDeviceOn(hass, this._device);
-    const offline = isUnavail(hass?.states[this._device.entity ?? ""]);
-    const works = on && !offline;
+    const offline = deviceUnavail(hass, this._device);
+    const works = this._works;
     return html`<section
       class="grid grid-cols-1 gap-2.5"
       aria-label=${t(hass, "remote.label", { name: this._name() })}
       @keydown=${(e: KeyboardEvent) => {
-        if (works && this.config.keyboard !== false) remoteKey(this, e);
+        const pad = (e.composedPath()[0] as Element).matches?.(PAD);
+        if (works && (pad || this.config.keyboard !== false))
+          remoteKey(this, e);
       }}
     >
       ${this._top(on, offline)} ${this._state(works, offline)}

@@ -92,6 +92,21 @@ describe("isDeviceOn", () => {
     expect(isDeviceOn(undefined, { entity: "remote.on" })).toBe(false);
   });
 
+  test("a player without a state leaves it to the remote", () => {
+    const h = {
+      states: {
+        "remote.tv": { state: "on", attributes: {} },
+        "media_player.tv": { state: "unavailable", attributes: {} },
+        "media_player.box": { state: "unknown", attributes: {} },
+      },
+    } as unknown as HomeAssistant;
+    const tv = { entity: "remote.tv", media_player: "media_player.tv" };
+    expect(isDeviceOn(h, tv)).toBe(true);
+    expect(isDeviceOn(h, { ...tv, media_player: "media_player.box" })).toBe(
+      true,
+    );
+  });
+
   test("the media_player wins over a connected-but-asleep Apple TV remote", () => {
     const h = {
       states: {

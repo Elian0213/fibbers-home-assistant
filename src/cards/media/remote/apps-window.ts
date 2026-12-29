@@ -3,6 +3,7 @@ import type { TemplateResult } from "lit";
 
 import { registerElement } from "@core/register";
 import { choice } from "@/foundation/button";
+import { noAnswer } from "@/foundation/switch";
 import { openBody, WindowBody } from "@/foundation/window-body";
 import { t } from "@shared/i18n";
 import type { HomeAssistant } from "@/types/home-assistant";
@@ -31,7 +32,7 @@ export class FibbersAppsWindow extends WindowBody<Apps> {
               entity_id: entity,
               source,
             }),
-          ).catch(() => {});
+          ).catch(() => noAnswer(hass, name));
         },
       })),
       { grid: "grid-cols-2", beside: true, label: t(hass, "remote.apps") },

@@ -18,6 +18,7 @@ import { supports } from "./player-state";
 import { Repeat } from "./repeat";
 
 const STEP = 5;
+const KEY_MS = 120;
 
 type Host = ReactiveControllerHost & { hass?: HomeAssistant };
 
@@ -30,6 +31,8 @@ export class Volume {
   readonly bar: SlideBar;
 
   private _repeat: Repeat;
+
+  private _stepped = -Infinity;
 
   /**
    * @param _player — the player it's about; another one than the card is about can have the sound
@@ -102,7 +105,20 @@ export class Volume {
     );
   }
 
-  step = (way: 1 | -1): void => this._go(way)?.();
+  /** One step, for a key. A key that is held repeats faster than a player can follow. */
+  step = (way: 1 | -1): void => {
+    const now = performance.now();
+    if (!this._sets && now - this._stepped < KEY_MS) return;
+    this._stepped = now;
+    this._go(way)?.();
+  };
+
+  /** Another player, or another page: nothing goes on. */
+  leave(): void {
+    this._repeat.stop();
+    this.bar.pointer.abort();
+    this.bar.settle();
+  }
 
   mute = (): void => this._switchSound()?.();
 
@@ -116,12 +132,13 @@ export class Volume {
     const step = (way: 1 | -1): TemplateResult | typeof nothing => {
       const go = this._go(way);
       if (!go) return nothing;
-      const one = button(glyph(way > 0 ? "plus" : "minus"), go, {
-        name: t(hass, way > 0 ? "media.louder" : "media.quieter"),
-        tall: true,
-        cls: sets ? "w-[60px] flex-none px-0" : "min-w-0 flex-1 px-0",
-      });
-      return this._repeat.held(() => this.step(way), one);
+      return this._repeat.held(go, (tap) =>
+        button(glyph(way > 0 ? "plus" : "minus"), tap, {
+          name: t(hass, way > 0 ? "media.louder" : "media.quieter"),
+          tall: true,
+          cls: sets ? "w-[60px] flex-none px-0" : "min-w-0 flex-1 px-0",
+        }),
+      );
     };
     return html`<div
       class="flex gap-2"

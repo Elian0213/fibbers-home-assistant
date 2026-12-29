@@ -1,6 +1,4 @@
-/* Pure device accessors over (hass, device): the resolved command family, icon, on/off
- * state, per-key command string, supported-features bits, and the source/favourite chip
- * lists. No element state, so unit-testable. */
+/* What a device is, and what it can do. */
 import type { ActionConfig } from "@shared/actions";
 import { entityPosition } from "@shared/time";
 import { isUnavail } from "@shared/util";
@@ -43,10 +41,10 @@ export function isDeviceOn(
   hass: HomeAssistant | undefined,
   d: RemoteDevice,
 ): boolean {
-  const st =
-    (d.media_player && hass && hass.states[d.media_player]) ||
-    (d.entity && hass && hass.states[d.entity]);
-  return st ? !OFF_STATES.includes(st.state) : false;
+  const player = hass?.states[d.media_player ?? ""];
+  // A player without a state says nothing, e.g. while it connects.
+  const st = isUnavail(player) ? hass?.states[d.entity ?? ""] : player;
+  return !!st && !OFF_STATES.includes(st.state);
 }
 
 /** One step of a power-button press, executed in order by the element. */

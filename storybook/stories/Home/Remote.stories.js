@@ -166,6 +166,24 @@ export const TapsThePad = asks(one(APPLE_TV), async ({ canvasElement }) => {
   await waitFor(() => expect(pad(canvasElement)).toBeTruthy());
   await swipe(pad(canvasElement), [0.5, 0.5], [0.5, 0.5]);
   await waitFor(() => expect(commands()).toEqual(["select"]));
+  // At the edge a tap goes that way.
+  await swipe(pad(canvasElement), [0.96, 0.5], [0.96, 0.5]);
+  await waitFor(() => expect(commands()).toEqual(["select", "right"]));
+});
+
+/** A swipe goes step by step, and that side of the pad lights up. */
+export const SwipesThePad = asks(one(APPLE_TV), async ({ canvasElement }) => {
+  await waitFor(() => expect(pad(canvasElement)).toBeTruthy());
+  const [edge] = deepAll(canvasElement, ".tp-edge.down");
+  let lit = 0;
+  const watcher = new MutationObserver(() => {
+    lit += 1;
+  });
+  watcher.observe(edge, { attributes: true });
+  await swipe(pad(canvasElement), [0.5, 0.2], [0.5, 0.8]);
+  await waitFor(() => expect(lit).toBeGreaterThan(0));
+  watcher.disconnect();
+  expect(new Set(commands())).toEqual(new Set(["down"]));
 });
 
 /** The keys do what the pad does. */
@@ -285,17 +303,16 @@ const opensKeyboard = async ({ canvasElement }) => {
   button(canvasElement, "Keyboard").click();
 };
 
-/** The keyboard: a text for the field that is open on the Apple TV. It's gone once it's sent. */
+const TYPING = one({ ...APPLE_TV, typing: true });
+const field = () => deepAll(document.body, "input")[0];
+
+/** `typing`: a text for the field that is open on the Apple TV. It's gone once it's sent. */
 export const Keyboard = asks(
-  one(APPLE_TV),
+  TYPING,
   async (ctx) => {
     await opensKeyboard(ctx);
-    const field = () => deepAll(document.body, "[role=dialog] input")[0];
-    await waitFor(() =>
-      expect(deepAll(document.body, "input")[0]).toBeTruthy(),
-    );
-    const input = field() ?? deepAll(document.body, "input")[0];
-    input.value = "lighthouse";
+    await waitFor(() => expect(field()).toBeTruthy());
+    field().value = "lighthouse";
     await press(document.querySelector("fibbers-window"), "Send");
     await waitFor(() => expect(windowText()).toContain("Sent"));
     expect(calls).toEqual([
@@ -304,27 +321,68 @@ export const Keyboard = asks(
         { config_entry_id: "entry", text: "lighthouse" },
       ],
     ]);
-    expect(input.value).toBe("");
+    expect(field().value).toBe("");
   },
   { patch: focused, more: registry },
 );
 
-/** No field is open on the Apple TV: nothing to type in. */
-export const KeyboardWithoutAField = asks(one(APPLE_TV), async (ctx) => {
-  await opensKeyboard(ctx);
-  await waitFor(() => expect(windowText()).toContain("No text field is open"));
-  expect(deepAll(document.body, "input")).toEqual([]);
-});
-
-/** A television has no keyboard, and neither has an Apple TV without the sensor. */
-export const NoKeyboard = asks(
-  one(APPLE_TV),
-  async ({ canvasElement }) => {
-    await waitFor(() => expect(button(canvasElement, "Back")).toBeTruthy());
-    expect(button(canvasElement, "Keyboard")).toBeUndefined();
+/** The field closes while somebody types: the text stays, and waits. */
+export const KeyboardFieldCloses = asks(
+  TYPING,
+  async (ctx) => {
+    await opensKeyboard(ctx);
+    await waitFor(() => expect(field()).toBeTruthy());
+    field().value = "light";
+    const card = ctx.canvasElement.querySelector("fibbers-remote");
+    const change = (state) => {
+      card.hass = {
+        ...card.hass,
+        states: {
+          ...card.hass.states,
+          "binary_sensor.apple_tv_keyboard": { state, attributes: {} },
+        },
+      };
+    };
+    change("off");
+    await waitFor(() =>
+      expect(windowText()).toContain("No text field is open"),
+    );
+    expect(field().closest("[inert]")).toBeTruthy();
+    change("on");
+    await waitFor(() => expect(field().closest("[inert]")).toBeNull());
+    expect(field().value).toBe("light");
   },
-  { more: { entities: { "remote.apple_tv": { platform: "apple_tv" } } } },
+  { patch: focused, more: registry },
 );
+
+/** It couldn't be sent: the text is still there. */
+export const KeyboardFails = asks(
+  TYPING,
+  async (ctx) => {
+    await opensKeyboard(ctx);
+    await waitFor(() => expect(field()).toBeTruthy());
+    field().value = "light";
+    await press(document.querySelector("fibbers-window"), "Send");
+    await waitFor(() =>
+      expect(windowText()).toContain("Couldn't send the text"),
+    );
+    expect(field().value).toBe("light");
+  },
+  {
+    patch: focused,
+    more: {
+      callWS: async () => {
+        throw new Error("no");
+      },
+    },
+  },
+);
+
+/** Without `typing`, or without the sensor, there is no keyboard. */
+export const NoKeyboard = asks(one(APPLE_TV), async ({ canvasElement }) => {
+  await waitFor(() => expect(button(canvasElement, "Back")).toBeTruthy());
+  expect(button(canvasElement, "Keyboard")).toBeUndefined();
+});
 
 /** No level: the volume keys of the remote. */
 export const VolumeKeys = asks(one(APPLE_TV), async ({ canvasElement }) => {
@@ -334,21 +392,222 @@ export const VolumeKeys = asks(one(APPLE_TV), async ({ canvasElement }) => {
   expect(commands()).toEqual(["volume_up", "volume_down"]);
 });
 
-/** Held, a button goes on until it's let go. */
+const wait = (ms) =>
+  new Promise((done) => {
+    setTimeout(done, ms);
+  });
+const pointer = (el, type, more = {}) =>
+  el.dispatchEvent(
+    new PointerEvent(type, {
+      bubbles: type !== "pointerleave",
+      composed: true,
+      pointerId: 1,
+      pointerType: "touch",
+      isPrimary: true,
+      button: 0,
+      ...more,
+    }),
+  );
+
+/** Held, a button goes on until it's let go. The click after it isn't one more. */
 export const Held = asks(one(TELEVISION), async ({ canvasElement }) => {
   await waitFor(() => expect(button(canvasElement, "Channel up")).toBeTruthy());
   const up = button(canvasElement, "Channel up");
-  up.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+  pointer(up, "pointerdown");
   await waitFor(() => expect(commands().length).toBeGreaterThanOrEqual(3), {
     timeout: 3000,
   });
-  up.dispatchEvent(new PointerEvent("pointerup", { bubbles: true }));
-  const sent = commands().length;
-  await new Promise((done) => {
-    setTimeout(done, 500);
+  // The mouse moves over the icon: still the same button.
+  pointer(up.querySelector("svg"), "pointerout");
+  const before = commands().length;
+  await waitFor(() => expect(commands().length).toBeGreaterThan(before), {
+    timeout: 1000,
   });
+  pointer(up, "pointerup");
+  up.click();
+  const sent = commands().length;
+  await wait(500);
   expect(commands()).toHaveLength(sent);
+  up.click();
+  expect(commands()).toHaveLength(sent + 1);
 });
+
+/** Another device while louder is held: it stops, and the other one stays as loud as it is. */
+export const SwitchesWhileHeld = asks(
+  {
+    ...REMOTE,
+    devices: [
+      { ...APPLE_TV, volume_entity: "media_player.television" },
+      TELEVISION,
+    ],
+  },
+  async ({ canvasElement }) => {
+    await waitFor(() => expect(button(canvasElement, "Louder")).toBeTruthy());
+    pointer(button(canvasElement, "Louder"), "pointerdown");
+    await wait(600);
+    button(canvasElement, "Television").click();
+    const sent = calls.length;
+    expect(sent).toBeGreaterThan(0);
+    await wait(800);
+    expect(calls).toHaveLength(sent);
+  },
+);
+
+const withPlayer = (card, state) => {
+  card.hass = {
+    ...card.hass,
+    states: {
+      ...card.hass.states,
+      "media_player.apple_tv": {
+        ...card.hass.states["media_player.apple_tv"],
+        state,
+      },
+    },
+  };
+};
+
+/** The pad goes under a finger: nothing goes on, and it works again when it's back. */
+export const PadGoesAway = asks(one(APPLE_TV), async ({ canvasElement }) => {
+  const card = canvasElement.querySelector("fibbers-remote");
+  await waitFor(() => expect(pad(canvasElement)).toBeTruthy());
+  const { left, top, width, height } =
+    pad(canvasElement).getBoundingClientRect();
+  pointer(pad(canvasElement), "pointerdown", {
+    clientX: left + width / 2,
+    clientY: top + height * 0.04,
+  });
+  await wait(900);
+  withPlayer(card, "off");
+  await waitFor(() => expect(pad(canvasElement)).toBeUndefined());
+  const sent = calls.length;
+  await wait(900);
+  expect(calls).toHaveLength(sent);
+  withPlayer(card, "idle");
+  await waitFor(() => expect(pad(canvasElement)).toBeTruthy());
+  await swipe(pad(canvasElement), [0.5, 0.5], [0.5, 0.5]);
+  await waitFor(() => expect(commands().at(-1)).toBe("select"));
+});
+
+/** Only the player has no state: the remote still works. */
+export const PlayerUnknown = asks(
+  one(TELEVISION),
+  async (ctx) => {
+    await fits("Television is on", "OK")(ctx);
+    button(ctx.canvasElement, "OK").click();
+    expect(commands()).toEqual(["Confirm"]);
+  },
+  { patch: { "media_player.television": gone } },
+);
+
+const seeking = player(
+  "media_player.apple_tv",
+  {
+    media_position: 600,
+    media_duration: 3600,
+    supported_features: 1 + 2 + 16384,
+  },
+  "playing",
+);
+
+/** Seeking: where it goes, and how far that is. */
+export const Seeks = asks(
+  one(APPLE_TV),
+  async ({ canvasElement }) => {
+    await waitFor(() => expect(pad(canvasElement)).toBeTruthy());
+    const surface = pad(canvasElement);
+    const box = surface.getBoundingClientRect();
+    const at = (x) => ({
+      clientX: box.left + box.width * x,
+      clientY: box.top + box.height / 2,
+    });
+    pointer(surface, "pointerdown", at(0.3));
+    for (const x of [0.35, 0.4, 0.5, 0.6, 0.7]) {
+      pointer(surface, "pointermove", at(x));
+
+      await wait(40);
+    }
+    await waitFor(() =>
+      expect(deepText(surface).replace(/\s+/g, " ").trim()).toMatch(
+        /^\d+:\d\d Ahead \d+:\d\d/,
+      ),
+    );
+    pointer(surface, "pointerup", at(0.7));
+    await waitFor(() =>
+      expect(calls.map(([service]) => service)).toContain(
+        "media_player.media_seek",
+      ),
+    );
+  },
+  { patch: seeking },
+);
+
+/** `power_on`: a television that follows its Apple TV. */
+export const PowerOn = asks(
+  one({ ...TELEVISION, power_on: "media_player.living_room" }),
+  async ({ canvasElement }) => {
+    await press(canvasElement, "Turn on");
+    await waitFor(() =>
+      expect(calls).toEqual([
+        ["media_player.turn_on", { entity_id: "media_player.living_room" }],
+      ]),
+    );
+  },
+  { patch: { "media_player.television": off } },
+);
+
+/** What was chosen is there again next time. */
+export const Remembers = {
+  ...asks({ ...REMOTE, remember: true }, async ({ canvasElement }) => {
+    await press(canvasElement, "Television");
+    const again = document.createElement("fibbers-remote");
+    again.setConfig({ ...REMOTE, remember: true });
+    again.hass = canvasElement.querySelector("fibbers-remote").hass;
+    canvasElement.append(again);
+    await waitFor(() => expect(button(again, "OK")).toBeTruthy());
+    again.remove();
+  }),
+  beforeEach: () => () => localStorage.clear(),
+};
+
+/** An Android TV: a menu key, and previous and next of its remote among the shortcuts. */
+export const AndroidTV = asks(
+  {
+    type: "custom:fibbers-remote",
+    device: "androidtv",
+    entity: "remote.television",
+    name: "Set",
+    shortcuts: [{ name: "Film light", entity: "scene.films" }],
+  },
+  async (ctx) => {
+    await fits("Set is on", "Menu", "Channel")(ctx);
+    button(ctx.canvasElement, "Shortcuts").click();
+    await press(document.querySelector("fibbers-window"), "Next");
+    expect(commands()).toEqual(["MEDIA_NEXT"]);
+  },
+);
+
+/** An id that doesn't exist, with the option it came from. The rest works. */
+export const WrongId = asks(
+  one({ ...TELEVISION, volume_entity: "media_player.televisoin" }),
+  fits("media_player.televisoin doesn't exist (option volume_entity)", "OK"),
+);
+
+/** A long title: two lines at most. */
+export const LongTitle = asks(
+  one(TELEVISION),
+  async (ctx) => {
+    await fits("The lighthouse keeper")(ctx);
+    const [title] = deepAll(ctx.canvasElement, "[role=status]");
+    expect(title.getBoundingClientRect().height).toBeLessThanOrEqual(48);
+  },
+  {
+    width: 304,
+    patch: player("media_player.television", {
+      media_title:
+        "The lighthouse keeper who counted every wave between the harbour and the far islands, part twelve",
+    }),
+  },
+);
 
 /** `auto_select: playing`: opens at the one that plays. */
 export const OpensAtWhatPlays = asks(
@@ -378,12 +637,13 @@ export const Generic = asks(
   },
 );
 
-/** A refusal is said: a remote that does nothing looks like one that works. */
+/** A refusal is said, also when it comes after another device was chosen. */
 export const Refused = asks(
-  one(TELEVISION),
+  { ...REMOTE, devices: [TELEVISION, APPLE_TV] },
   async ({ canvasElement }) => {
     await waitFor(() => expect(button(canvasElement, "OK")).toBeTruthy());
     button(canvasElement, "OK").click();
+    button(canvasElement, "Apple TV").click();
     await waitFor(() =>
       expect(deepText(document.body)).toContain("Television didn't answer"),
     );
@@ -391,6 +651,9 @@ export const Refused = asks(
   {
     more: {
       callService: async () => {
+        await new Promise((done) => {
+          setTimeout(done, 100);
+        });
         throw new Error("no");
       },
     },

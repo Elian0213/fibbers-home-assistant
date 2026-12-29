@@ -1,5 +1,5 @@
 /* The window to type a text for the field that is in use on the Apple TV. */
-import { html, type TemplateResult } from "lit";
+import { html, nothing, type TemplateResult } from "lit";
 import { state } from "lit/decorators.js";
 
 import { registerElement } from "@core/register";
@@ -45,40 +45,54 @@ export class FibbersKeyboardWindow extends WindowBody<Keyboard> {
 
   protected content(): TemplateResult {
     const { hass } = this;
-    if (hass?.states[this.config.sensor]?.state !== "on")
-      return status(hass, {
-        kind: "empty",
-        title: t(hass, "remote.no_field"),
-        text: t(hass, "remote.no_field_help"),
-        within: true,
-      });
+    // The field stays when it closes for a moment: what was typed would be gone.
+    const open = hass?.states[this.config.sensor]?.state === "on";
     const said = { ready: "", sending: "", sent: "sent", failed: "not_sent" }[
       this._step
     ];
-    return html`<form class="grid grid-cols-1 gap-3" @submit=${this._send}>
-      <label class="grid gap-2">
-        <span class="${type.small} text-muted">${t(hass, "remote.text")}</span>
-        <input
-          class="${type.body} h-14 w-full rounded-box border border-line bg-bg px-3 text-ink outline-mint focus-visible:outline-2"
-          type="text"
-          autocomplete="off"
-          autocapitalize="off"
-          spellcheck="false"
-        />
-      </label>
-      ${button(t(hass, "remote.send"), () => {}, {
-        primary: true,
-        tall: true,
-        submit: true,
-        disabled: this._step === "sending",
-      })}
+    return html`${
+        open
+          ? nothing
+          : status(hass, {
+              kind: "empty",
+              title: t(hass, "remote.no_field"),
+              text: t(hass, "remote.no_field_help"),
+              within: true,
+            })
+      }
+      <form
+        class="grid grid-cols-1 gap-3 ${open ? "" : "opacity-40"}"
+        ?inert=${!open}
+        @submit=${this._send}
+      >
+        <label class="grid gap-2">
+          <span class="${type.small} text-muted"
+            >${t(hass, "remote.text")}</span
+          >
+          <input
+            class="${type.body} h-14 w-full rounded-box border border-line bg-bg px-3 text-ink outline-mint focus-visible:outline-2"
+            type="text"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+            @input=${() => {
+              this._step = "ready";
+            }}
+          />
+        </label>
+        ${button(t(hass, "remote.send"), () => {}, {
+          primary: true,
+          tall: true,
+          submit: true,
+          disabled: this._step === "sending",
+        })}
+      </form>
       <p
         class="${type.small} m-0 min-h-5 ${this._step === "failed" ? "text-orange" : "text-muted"}"
         role="status"
       >
         ${said ? t(hass, `remote.${said}`) : ""}
-      </p>
-    </form>`;
+      </p>`;
   }
 }
 
