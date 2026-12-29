@@ -61,6 +61,7 @@ import { openShortcuts } from "./shortcuts-window";
 import { TouchpadController } from "./touchpad-controller";
 import { resolveTouchpadOptions } from "./touchpad-math";
 
+const WAKE_MS = 15_000;
 const APPS = 3; // and a button for the rest
 
 @registerCard(
@@ -161,12 +162,15 @@ export class FibbersRemote extends HomeCard<RemoteConfig> {
     this._leave();
   }
 
-  /** "Turn on" was pressed and goes away: the focus goes on to what comes instead. */
-  private _woken = false;
+  /** Until when the focus may go on from "Turn on", which goes away, to what comes instead. */
+  private _wakes = 0;
 
   protected updated(): void {
-    if (!this._woken || !this._works) return;
-    this._woken = false;
+    if (!this._wakes || !this._works) return;
+    const late = Date.now() > this._wakes;
+    this._wakes = 0;
+    // Somebody who is busy elsewhere by now keeps the focus there.
+    if (late || document.activeElement !== document.body) return;
     this.renderRoot
       .querySelector<HTMLElement>(".touch, .way")
       ?.focus({ preventScroll: true });
@@ -193,6 +197,7 @@ export class FibbersRemote extends HomeCard<RemoteConfig> {
     this._repeat.stop();
     this._pad.abort();
     this._volume.leave();
+    this._wakes = 0;
   };
 
   protected watched(): string[] {
@@ -485,7 +490,7 @@ export class FibbersRemote extends HomeCard<RemoteConfig> {
     let inner: unknown = nothing;
     if (!on && !offline)
       inner = wake(hass, () => {
-        this._woken = true;
+        this._wakes = Date.now() + WAKE_MS;
         this._power();
       });
     else if (on && touch) inner = touchPad(hass, this._pad);

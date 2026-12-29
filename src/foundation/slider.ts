@@ -54,6 +54,8 @@ export class SlideBar implements ReactiveController {
 
   private _hold: SliderHold;
 
+  private _asked?: number;
+
   private _live = new Sender((value) => this._commit(value));
 
   constructor(
@@ -110,9 +112,10 @@ export class SlideBar implements ReactiveController {
   }
 
   private _commit(value: number): void {
+    this._asked = value;
     this._hold.hold(value);
     this._options.commit(value)?.catch(() => {
-      if (this._live.sent === value) this._hold.clear();
+      if (this._asked === value) this._hold.clear();
     });
   }
 

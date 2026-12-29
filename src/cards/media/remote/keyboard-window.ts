@@ -48,10 +48,13 @@ export class FibbersKeyboardWindow extends WindowBody<Keyboard> {
     this._busy = false;
   };
 
-  /** Another field: what was sent to the one before is old news. */
+  private _wasOpen = true;
+
+  /** Another field opens: what was sent to the one before is old news. */
   protected willUpdate(): void {
-    if (this.hass?.states[this.config.sensor]?.state !== "on")
-      this._step = "ready";
+    const open = this.hass?.states[this.config.sensor]?.state === "on";
+    if (open && !this._wasOpen) this._step = "ready";
+    this._wasOpen = open;
   }
 
   protected content(): TemplateResult {

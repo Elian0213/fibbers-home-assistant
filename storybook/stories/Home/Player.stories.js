@@ -313,3 +313,27 @@ export const PlaysSomething = asks(
     expect(deepText(ctx.canvasElement)).not.toContain("Nothing playing");
   },
 );
+
+/** A refused volume is said, with the name the card has for the player. */
+export const VolumeRefused = story(
+  { ...LIVING, name: "Kitchen speaker" },
+  {
+    hass: {
+      ...fakeHass(states),
+      callService: async () => {
+        throw new Error("no");
+      },
+    },
+    width: 374,
+    play: async (ctx) => {
+      await shows("25%")(ctx);
+      named(ctx.canvasElement, "Louder").click();
+      await waitFor(() =>
+        expect(deepText(document.body)).toContain(
+          "Kitchen speaker didn't answer",
+        ),
+      );
+      await shows("25%")(ctx);
+    },
+  },
+);

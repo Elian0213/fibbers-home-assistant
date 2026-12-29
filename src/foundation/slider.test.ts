@@ -234,3 +234,39 @@ test("for another lamp what was on its way goes first, and its value counts", ()
   expect(sent).toEqual([51, 52]);
   expect(shown()).toBe(50);
 });
+
+/** A slider at 50 whose lamp refuses, each time when it's told to. */
+const refusing = () => {
+  const refuse: (() => void)[] = [];
+  const slide = new SlideBar(host, {
+    current: () => 50,
+    commit: () =>
+      new Promise((_, no) => {
+        refuse.push(() => no(new Error("no")));
+      }),
+  });
+  const answer = async (i: number): Promise<void> => {
+    refuse[i]();
+    await Bun.sleep(0);
+  };
+  return { slide, answer };
+};
+
+test("refused, it goes back at once: by a button as well as by a key", async () => {
+  const { slide, answer } = refusing();
+  slide.set(55);
+  expect(slide.value).toBe(55);
+  await answer(0);
+  expect(slide.value).toBe(50);
+  slide.key(key("ArrowRight"));
+  await answer(1);
+  expect(slide.value).toBe(50);
+});
+
+test("a refusal of an older value leaves the newer one", async () => {
+  const { slide, answer } = refusing();
+  slide.set(55);
+  slide.set(60);
+  await answer(0);
+  expect(slide.value).toBe(60);
+});

@@ -48,6 +48,19 @@ const film = player("media_player.apple_tv", {
   media_duration: 3600,
 });
 
+const withPlayer = (card, state) => {
+  card.hass = {
+    ...card.hass,
+    states: {
+      ...card.hass.states,
+      "media_player.apple_tv": {
+        ...card.hass.states["media_player.apple_tv"],
+        state,
+      },
+    },
+  };
+};
+
 const calls = [];
 /** A Home Assistant that writes down what it's asked, and does nothing. */
 const listening = (patch = {}, more = {}) => ({
@@ -213,6 +226,38 @@ export const Off = asks(
     );
   },
   { patch: { "media_player.apple_tv": off } },
+);
+
+/** Turned on: the focus goes on to the pad, unless it's somewhere else by then. */
+export const FocusAfterTurnOn = asks(
+  one(APPLE_TV),
+  async ({ canvasElement }) => {
+    const card = canvasElement.querySelector("fibbers-remote");
+    const turnOn = async () => {
+      withPlayer(card, "off");
+      await waitFor(() => expect(pad(canvasElement)).toBeUndefined());
+      const wake = deepAll(canvasElement, "button").find((b) =>
+        deepText(b).includes("Turn on"),
+      );
+      wake.focus();
+      wake.click();
+    };
+    await turnOn();
+    withPlayer(card, "idle");
+    await waitFor(() =>
+      expect(card.shadowRoot.activeElement).toBe(pad(canvasElement)),
+    );
+
+    await turnOn();
+    const elsewhere = document.createElement("input");
+    elsewhere.setAttribute("aria-label", "Elsewhere");
+    canvasElement.append(elsewhere);
+    elsewhere.focus();
+    withPlayer(card, "idle");
+    await waitFor(() => expect(pad(canvasElement)).toBeTruthy());
+    expect(document.activeElement).toBe(elsewhere);
+    elsewhere.remove();
+  },
 );
 
 export const TurnsOff = asks(one(TELEVISION), async ({ canvasElement }) => {
@@ -508,19 +553,6 @@ export const SwitchesWhileHeld = asks(
     expect(calls).toHaveLength(sent);
   },
 );
-
-const withPlayer = (card, state) => {
-  card.hass = {
-    ...card.hass,
-    states: {
-      ...card.hass.states,
-      "media_player.apple_tv": {
-        ...card.hass.states["media_player.apple_tv"],
-        state,
-      },
-    },
-  };
-};
 
 /** The pad goes under a finger: nothing goes on, and it works again when it's back. */
 export const PadGoesAway = asks(one(APPLE_TV), async ({ canvasElement }) => {

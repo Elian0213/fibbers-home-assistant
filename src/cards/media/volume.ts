@@ -38,11 +38,13 @@ export class Volume {
   /**
    * @param _player — the player it's about; another one than the card is about can have the sound
    * @param _keys — of a remote, which go before the steps of the player
+   * @param _name — what the card calls the player
    */
   constructor(
     private _host: Host,
     private _player: () => string | undefined,
     private _keys: Keys = () => undefined,
+    private _name: () => string | undefined = () => undefined,
   ) {
     this._repeat = new Repeat(_host);
     this.bar = new SlideBar(_host, {
@@ -72,7 +74,10 @@ export class Volume {
         ...data,
       }),
     ).catch((e) => {
-      noAnswer(hass, friendlyName(hass?.states[player], player));
+      noAnswer(
+        hass,
+        this._name() ?? friendlyName(hass?.states[player], player),
+      );
       throw e; // the slider goes back
     });
   }

@@ -126,7 +126,12 @@ const asPlayer = (one: string | Player): Player =>
   { docs: "cards-home-player", suggest: forDomains("media_player") },
 )
 export class FibbersPlayer extends HomeCard<PlayerConfig> {
-  private _volume = new Volume(this, () => this.config.entity);
+  private _volume = new Volume(
+    this,
+    () => this.config.entity,
+    undefined,
+    () => this.config.name,
+  );
 
   static getStubConfig(
     _hass: HomeAssistant,
