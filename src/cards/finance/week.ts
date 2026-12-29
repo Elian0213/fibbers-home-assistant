@@ -87,9 +87,17 @@ type OpenArgs = [kind: DialogKind, spec: DialogSpec];
 
 const EVENT: Record<DayEvent["kind"], { dot: string; pill: string }> = {
   income: { dot: "bg-mint", pill: TONE.good.soft },
-  bill: { dot: "bg-orange", pill: TONE.reserved.soft },
+  bill: { dot: "bg-bar", pill: "bg-card2 text-ink" },
   savings: { dot: "bg-ink", pill: TONE.savings.soft },
   holiday: { dot: "bg-muted", pill: "bg-track text-ink" },
+};
+
+/** A coming day; `over` when there is nothing to spend. */
+const AHEAD: Record<Tone, string> = {
+  good: "bg-day text-ink",
+  over: "bg-dayover text-ink",
+  savings: "",
+  plain: "",
 };
 
 /** How a past day looks: its column, its bar, and the sign that says the same. */
@@ -403,8 +411,8 @@ export class FibbersWeek extends FinanceCard {
       today,
       // Today shows what is left, coloured by what it started with.
       tone: today
-        ? budgetTone(m.today.budget, m.usualPerDay, m.today.left)
-        : budgetTone(d.budget, m.usualPerDay),
+        ? budgetTone(m.today.budget, m.today.left)
+        : budgetTone(d.budget),
       events: dayEvents(m, d),
       open: () =>
         this._open("day", {
@@ -423,7 +431,6 @@ export class FibbersWeek extends FinanceCard {
     scale: Scale,
     usual: number | null,
   ): TemplateResult {
-    const { fill, soft } = TONE[tone];
     return html`<li class="min-w-0">
       ${this._columnButton(
         {
@@ -431,7 +438,7 @@ export class FibbersWeek extends FinanceCard {
           today,
           says: this._nextSays(d, events),
           open,
-          fill: today ? cx(fill, "text-bg") : soft,
+          fill: today ? cx(TONE[tone].fill, "text-bg") : AHEAD[tone],
           amount: d.budget,
         },
         scale,
@@ -442,7 +449,7 @@ export class FibbersWeek extends FinanceCard {
             .map(
               (e) =>
                 html`<span
-                  class="${cx("size-1.5 rounded-box", EVENT[e.kind].dot)}"
+                  class="${cx("size-1.5 rounded-full", EVENT[e.kind].dot)}"
                 ></span>`,
             )}</span
         >`,
@@ -525,7 +532,7 @@ export class FibbersWeek extends FinanceCard {
         ${
           usual
             ? html`<span
-                class="absolute inset-x-0 border-t-2 border-dashed border-muted"
+                class="absolute inset-x-0 border-t-2 border-dashed border-bar"
                 style="bottom: ${share(usual, scale, COLUMN_PCT)}%"
                 aria-hidden="true"
                 data-usual

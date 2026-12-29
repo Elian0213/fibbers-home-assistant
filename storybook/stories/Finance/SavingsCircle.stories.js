@@ -242,7 +242,9 @@ export const Reached = story(CIRCLE, {
   width: 360,
   play: async ({ canvasElement }) => {
     await shows("We made it!", "€12,000 of €12,000")({ canvasElement });
-    expect(shown(canvasElement, "svg circle")).toHaveLength(1);
+    const fills = shown(canvasElement, "svg path").map((b) => b.style.fill);
+    expect(fills).toHaveLength(40);
+    expect(new Set(fills)).toEqual(new Set(["var(--color-mint)"]));
     expect(deepAll(canvasElement, "ol")).toHaveLength(0);
   },
 });

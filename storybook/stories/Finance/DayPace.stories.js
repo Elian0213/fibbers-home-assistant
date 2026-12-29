@@ -59,7 +59,7 @@ export const AllReach = story(PACE, {
   },
 });
 
-/** None does, the plan neither: amber and without a check. */
+/** None does, the plan neither: orange and without a check. */
 export const NoneReach = story(PACE, {
   hass: withOutlook({ keep_to: end(0, 11000) }),
   width: 360,
@@ -85,11 +85,10 @@ export const BelowZero = story(PACE, {
   width: 360,
   play: async ({ canvasElement }) => {
     await shows("€16,000 short")({ canvasElement });
-    const circles = deepAll(canvasElement, "svg circle");
-    expect(circles.map((c) => c.style.stroke)).toEqual([
-      "var(--color-mint)",
-      "var(--color-orange)",
+    const rings = deepAll(canvasElement, "li > span > svg").map((ring) => [
+      ...new Set([...ring.querySelectorAll("path")].map((b) => b.style.fill)),
     ]);
+    expect(rings).toEqual([["var(--color-mint)"], ["var(--color-orange)"]]);
   },
 });
 

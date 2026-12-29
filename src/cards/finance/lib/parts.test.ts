@@ -64,7 +64,7 @@ describe("sub line", () => {
     expect(templateText(subLine("due 7 Mar", "plain", "Sam"))).toBe(
       "due 7 Mar, Sam",
     );
-    expect(subLine("", "reserved", "Sam")).toBe("Sam");
+    expect(subLine("", "over", "Sam")).toBe("Sam");
     expect(subLine("", "plain")).toBe("");
   });
 });

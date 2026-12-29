@@ -5,16 +5,11 @@ import type { PlannedMove } from "./savings";
 
 /** Per card width from which it applies: the room for the circle and its dates. */
 export const STAGES: [number, Stage][] = [
-  [900, { width: 480, height: 392, size: 330, stroke: 46 }],
-  [358, { width: 324, height: 272, size: 206, stroke: 32 }],
-  [302, { width: 268, height: 206, size: 150, stroke: 24 }],
-  [284, { width: 250, height: 188, size: 132, stroke: 22 }],
+  [900, { width: 480, height: 392, size: 330, thick: 38, gap: 4 }],
+  [358, { width: 324, height: 272, size: 206, thick: 26, gap: 3 }],
+  [302, { width: 268, height: 206, size: 150, thick: 20 }],
+  [284, { width: 250, height: 188, size: 132, thick: 18 }],
 ];
-
-/** What is saved, and the transfers after the next one. */
-export const SAVED = "var(--color-ink)";
-export const LATER =
-  "color-mix(in srgb, var(--color-ink) 70%, var(--color-card))";
 
 export type SliceKind = "next" | "later" | "reaches";
 

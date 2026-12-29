@@ -46,7 +46,7 @@ const PAGES = {
       [
         card("week"),
         card("money-flow"),
-        card("goal", { variant: "compact", tap_action: goTo("plan") }),
+        card("goal", { tap_action: goTo("plan") }),
       ],
     ],
   ],
@@ -80,13 +80,7 @@ const PAGES = {
     ],
   ],
   accounts: [
-    [
-      2,
-      [
-        title("accounts"),
-        card("accounts", { variant: "compact", accounts: ACCOUNTS }),
-      ],
-    ],
+    [2, [title("accounts"), card("accounts", { accounts: ACCOUNTS })]],
     [2, [card("money-flow-list", { flow: "all" }), ...ASIDE], "phone"],
     [
       1,

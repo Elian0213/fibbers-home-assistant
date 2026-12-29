@@ -35,8 +35,8 @@ export const Filled = story(STATUS, {
   hass: householdHass(),
   play: shows(
     "Bank updates 2 of 4 today",
-    "Example Bank, Sam 38 minutes ago",
-    "Example Bank, Robin 2 hours ago",
+    "Sam 38 minutes ago",
+    "Robin 2 hours ago",
     "Read the bank now",
   ),
 });
@@ -47,7 +47,7 @@ export const Failed = story(STATUS, {
     [ROBIN]: sync("Robin", 1, 26 * HOUR, "Too many requests"),
   }),
   play: async (ctx) => {
-    await shows("Example Bank, Robin Last try failed yesterday")(ctx);
+    await shows("Robin Last try failed yesterday")(ctx);
     await expect(
       deepAll(ctx.canvasElement, "[title='Too many requests']"),
     ).toHaveLength(1);
@@ -89,7 +89,7 @@ export const ReadFails = story(STATUS, {
 export const NotAdmin = story(STATUS, {
   hass: { ...householdHass(), user: { name: "Robin", is_admin: false } },
   play: async (ctx) => {
-    await shows("Example Bank, Sam")(ctx);
+    await shows("Sam")(ctx);
     await expect(deepAll(ctx.canvasElement, "button")).toHaveLength(0);
   },
 });

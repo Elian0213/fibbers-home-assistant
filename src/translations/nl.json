@@ -647,15 +647,15 @@
     },
     "questions": {
       "title": "Korte vragen",
-      "what": "Wat is “{shop}”?",
+      "what": "Welke categorie is dit?",
       "why": "{amount} in {count} betalingen",
       "why_one": "{amount} in 1 betaling",
       "pick": "Kies een categorie",
       "none": "Niets te vragen: elke betaling van de afgelopen drie maanden heeft een categorie.",
       "none_now": "Er is nu niets te vragen.",
-      "own": "“{name}”: is dit je eigen rekening?",
+      "own": "Is dit je eigen rekening?",
       "salary": "Is dit het salaris van {person}?",
-      "one_off": "“{name}”: is dit eenmalig?",
+      "one_off": "Is dit eenmalig?",
       "yes": "Ja",
       "no": "Nee"
     },
@@ -788,6 +788,7 @@
     "circle": {
       "to_go": "Nog {amount}",
       "halfway": "Op de helft!",
+      "block": "Eén blokje is {amount}",
       "past_halfway": "Over de helft!",
       "almost": "Bijna!",
       "reached": "Gelukt!",

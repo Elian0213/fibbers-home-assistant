@@ -190,7 +190,7 @@ export class FibbersFinanceSpend extends DialogBody {
   ): TemplateResult {
     // Without a usual day the amount per day now fills its bar.
     const full = p.usual_per_day || p.before.per_day || 1;
-    const tone = budgetTone(perDay, p.usual_per_day);
+    const tone = budgetTone(perDay);
     const fill = when === "now" ? "bg-muted" : TONE[tone].fill;
     return html`${bar(perDay / full, fill, "h-3")}
       <span

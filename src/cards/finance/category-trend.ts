@@ -169,7 +169,7 @@ export class FibbersCategoryTrend extends PeriodCard {
             (value, i) =>
               html`<span
                 class="${cx(
-                  "block min-h-[2px] w-[5px] rounded-box @[370px]:w-[9px] @[900px]:w-3 @[1300px]:w-[22px]",
+                  "block min-h-[2px] w-[5px] rounded-[1px] @[370px]:w-[9px] @[900px]:w-3 @[1300px]:w-[22px]",
                   this._fill(row, i),
                 )}"
                 style="height: ${(100 * Math.max(0, value)) / top}%"
@@ -186,7 +186,7 @@ export class FibbersCategoryTrend extends PeriodCard {
   }
 
   private _fill(row: TrendRow, i: number): string {
-    if (i !== row.shown) return "bg-muted opacity-60";
+    if (i !== row.shown) return "bg-bar2";
     return row.over ? "bg-orange" : "bg-ink";
   }
 }

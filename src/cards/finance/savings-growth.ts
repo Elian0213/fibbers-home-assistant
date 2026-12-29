@@ -30,6 +30,8 @@ const WIDE_PX = 720;
 
 // Room between an amount and the border of its bar, both sides together.
 const MARGIN = 4;
+// The amounts stand a bit closer together, in em.
+const TIGHT = 0.04;
 
 @registerCard(
   "fibbers-savings-growth",
@@ -71,7 +73,7 @@ export class FibbersSavingsGrowth extends PeriodCard {
       bars.map((b) => b.dataset.amount ?? ""),
       bars[0].clientWidth - MARGIN,
       this.clientWidth >= WIDE_PX ? 16 : 13,
-      (text, size) => textWidth(this, text, size),
+      (text, size) => textWidth(this, text, size) - TIGHT * size * text.length,
     );
     if (form.size !== this._form.size || form.short !== this._form.short)
       this._form = form;
@@ -137,7 +139,7 @@ export class FibbersSavingsGrowth extends PeriodCard {
       aria-pressed=${shown ? "true" : "false"}
       class="${cx(
         "block w-full min-w-0 rounded-box border p-0 text-center",
-        shown ? "border-ink bg-card2" : "border-transparent bg-transparent",
+        shown ? "border-mint bg-card2" : "border-transparent bg-transparent",
         pressable({ hover: "bright" }),
       )}"
       @click=${() => this.month.select(b.key)}
@@ -157,7 +159,7 @@ export class FibbersSavingsGrowth extends PeriodCard {
         >
           <span
             class="${cx(
-              "mb-1 whitespace-nowrap font-bold leading-5 tabular-nums",
+              "mb-1 whitespace-nowrap font-bold leading-5 tracking-[-0.04em] tabular-nums",
               b.taken ? "text-orange" : "text-ink",
             )}"
             style="font-size: ${size}px"
@@ -170,17 +172,14 @@ export class FibbersSavingsGrowth extends PeriodCard {
                     "mb-0.5 block w-4/5 max-w-[70px]",
                     b.taken
                       ? "min-h-[4px] border-2 border-dashed border-orange"
-                      : "min-h-[3px] rounded-box rounded-t-box bg-ink",
+                      : "min-h-[3px] rounded-[1px] bg-ink",
                   )}"
                   style="height: calc(var(--bar) * ${b.block})"
                 ></span>`
               : ""
           }
           <span
-            class="${cx(
-              "block w-4/5 max-w-[70px] bg-line",
-              b.block ? "rounded-t-box" : "rounded-t-box",
-            )}"
+            class="block w-4/5 max-w-[70px] rounded-[1px] bg-bar2"
             style="height: calc(var(--bar) * ${b.rest})"
           ></span>
         </span>

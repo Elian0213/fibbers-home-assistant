@@ -19,9 +19,7 @@ const incomeRow = (hl: unknown, i: Income, open: () => void): TemplateResult =>
     open,
     {
       tone: TONE.good.text,
-      mark: i.late
-        ? pill(t(hl, "money.bills.group.late"), "reserved")
-        : nothing,
+      mark: i.late ? pill(t(hl, "money.bills.group.late"), "over") : nothing,
     },
   );
 

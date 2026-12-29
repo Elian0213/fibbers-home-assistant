@@ -104,7 +104,7 @@ describe("a row of the money list", () => {
 
   test("a sign and a colour, and none for a move", () => {
     const shown = (i: FlowItem) => [flowAmount("en", i), flowTone(i)];
-    expect(shown(item({}))).toEqual(["\u2212€52.10", "text-orange"]);
+    expect(shown(item({}))).toEqual(["\u2212€52.10", "text-ink"]);
     // A refund is money back.
     expect(shown(item({ amount: 24.95 }))).toEqual(["+€24.95", "text-mint"]);
     expect(shown(income({}))).toEqual(["+€87.00", "text-mint"]);

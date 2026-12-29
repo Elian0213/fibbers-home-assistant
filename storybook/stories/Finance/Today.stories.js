@@ -36,9 +36,11 @@ const withDay = (state, options) => householdHass({ [ID]: state }, options);
 
 // The colour of the part of the ring that is left; none when all is spent.
 const ringColour = (canvas) =>
-  deepAll(canvas, "circle")[1]?.getAttribute("stroke");
+  deepAll(canvas, "svg path")
+    .map((block) => block.style.fill)
+    .find((fill) => fill !== "var(--color-track)");
 
-/** Something spent: amber, as the budget is far below a usual day. */
+/** Something spent, of a budget far below a usual day. */
 export const Filled = story(TODAY, {
   hass: withDay(DAYS.spent),
   play: async (ctx) => {
@@ -47,11 +49,11 @@ export const Filled = story(TODAY, {
       "18 days to payday",
       "Calculate a spend",
     )(ctx);
-    await expect(ringColour(ctx.canvasElement)).toBe("var(--color-orange)");
+    await expect(ringColour(ctx.canvasElement)).toBe("var(--color-mint)");
   },
 });
 
-/** A budget near a usual day: green. */
+/** A budget near a usual day. */
 export const UsualDay = story(TODAY, {
   hass: withDay(dayBudget({ budget: 80, spent: 20 })),
   play: async (ctx) => {
@@ -60,7 +62,7 @@ export const UsualDay = story(TODAY, {
   },
 });
 
-/** Over budget: a full red ring, and what the days from tomorrow get. */
+/** Over budget: a full orange ring, and what the days from tomorrow get. */
 export const OverBudget = story(TODAY, {
   hass: withDay(DAYS.over),
   play: async (ctx) => {

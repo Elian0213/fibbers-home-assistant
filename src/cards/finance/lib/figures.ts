@@ -1,5 +1,4 @@
-/* Amounts to compare: shares of a whole in one bar, a filled
- * bar, and months as bars. Every bar has its numbers as text beside it or in its label. */
+/* Amounts to compare: a filled bar, and months as bars. Every bar has its numbers as text beside it or in its label. */
 import { html, nothing, type TemplateResult } from "lit";
 
 import { t } from "@shared/i18n";
@@ -8,25 +7,6 @@ import { cx } from "@/foundation/variants";
 import type { UsualFlag } from "../bank-api";
 import { compact, euros } from "./format";
 import { sectionTitle, TONE, usualTone } from "./parts";
-
-/** Shares of a whole as one thin bar; a share of nothing is left out. */
-export const shareBar = (
-  shares: { value: number; fill: string }[],
-  label?: string,
-): TemplateResult =>
-  html`<div
-    class="flex h-3 gap-1 overflow-hidden rounded-box"
-    role=${label ? "img" : nothing}
-    aria-label=${label ?? nothing}
-    aria-hidden=${label ? nothing : "true"}
-  >
-    ${shares
-      .filter((s) => s.value > 0)
-      .map(
-        (s) =>
-          html`<span class="${s.fill}" style="flex: ${s.value} 1 0"></span>`,
-      )}
-  </div>`;
 
 /** A bar filled for a `share` from 0 to 1. */
 export const bar = (

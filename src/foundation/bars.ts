@@ -128,29 +128,41 @@ export function blockPath(
   return `M${point(outer, from + o)}A${outer} ${outer} 0 0 1 ${point(outer, to - o)}L${point(inner, to - i)}A${inner} ${inner} 0 0 0 ${point(inner, from + i)}Z`;
 }
 
-/** A ring of blocks, each with its color, with something in the middle. */
+export interface RingSize {
+  size: number;
+  thick: number;
+  gap?: number;
+}
+
+/** A ring of blocks, each with its color. `cls` can give it another width. */
+export const ringShape = (
+  fills: Fill[],
+  { size, thick, gap = 2 }: RingSize,
+  cls = "block",
+): TemplateResult =>
+  html`<svg
+    class=${cls}
+    width=${size}
+    height=${size}
+    viewBox="0 0 ${size} ${size}"
+    aria-hidden="true"
+  >
+    ${fills.map(
+      (fill, n) =>
+        svg`<path d=${blockPath(n, fills.length, { size, thick, gap })} style="fill:${color(fill)}"></path>`,
+    )}
+  </svg>`;
+
+/** The same with something in the middle. */
 export const ring = (
   fills: Fill[],
-  {
-    size,
-    thick,
-    gap = 2,
-    inside = nothing,
-  }: { size: number; thick: number; gap?: number; inside?: unknown },
+  { inside = nothing, ...shape }: RingSize & { inside?: unknown },
 ): TemplateResult =>
-  html`<div class="relative" style="width:${size}px;height:${size}px">
-    <svg
-      class="block"
-      width=${size}
-      height=${size}
-      viewBox="0 0 ${size} ${size}"
-      aria-hidden="true"
-    >
-      ${fills.map(
-        (fill, n) =>
-          svg`<path d=${blockPath(n, fills.length, { size, thick, gap })} style="fill:${color(fill)}"></path>`,
-      )}
-    </svg>
+  html`<div
+    class="relative"
+    style="width:${shape.size}px;height:${shape.size}px"
+  >
+    ${ringShape(fills, shape)}
     <div class="absolute inset-0 flex flex-col items-center justify-center">
       ${inside}
     </div>

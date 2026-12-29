@@ -395,21 +395,9 @@ export const daysOfBudget = (amount: number, budget: number): number =>
     ? Math.ceil(Math.round(amount * 100) / Math.round(budget * 100))
     : 0;
 
-// Under this part of a usual day a budget needs attention.
-const LOW = 0.6;
-
-/**
- * How a day's budget is: red without one or once it is overspent (`left`
- * below zero), amber when it is far below a `usual` day, green otherwise.
- */
-export function budgetTone(
-  budget: number,
-  usual: number | null,
-  left = budget,
-): Tone {
-  if (budget <= 0 || left < 0) return "over";
-  return usual && budget < LOW * usual ? "reserved" : "good";
-}
+/** How a day's budget is: over once nothing is left of it. */
+export const budgetTone = (budget: number, left = budget): Tone =>
+  budget <= 0 || left < 0 ? "over" : "good";
 
 export const billsOn = (bills: Bill[], date: string): Bill[] =>
   bills.filter((b) => b.date === date);

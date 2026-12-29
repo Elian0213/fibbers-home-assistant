@@ -59,11 +59,7 @@ const SCHEMA = [
 const FIRST = 15;
 const NEXT = 25;
 
-const TOTAL: Record<Flow, { text: string; fill: string; line: string }> = {
-  in: { text: "text-mint", fill: "bg-mintbg", line: "border-mint" },
-  out: { text: "text-orange", fill: "bg-card2", line: "border-orange" },
-  moved: { text: "text-ink", fill: "bg-card2", line: "border-muted" },
-};
+const tone = (flow: Flow): string => (flow === "in" ? "text-mint" : "text-ink");
 
 @registerCard(
   "fibbers-money-flow-list",
@@ -197,7 +193,7 @@ export class FibbersMoneyFlowList extends FinanceCard<MoneyFlowListConfig> {
       <span
         class="${cx(
           "whitespace-nowrap text-title font-bold leading-tight tabular-nums @[450px]:text-[28px]",
-          TOTAL[flow].text,
+          tone(flow),
         )}"
         >${this._total(flow, totals[flow])}</span
       >
@@ -205,15 +201,13 @@ export class FibbersMoneyFlowList extends FinanceCard<MoneyFlowListConfig> {
   }
 
   private _choice(flow: Flow, amount: number): TemplateResult {
-    const { text, fill, line } = TOTAL[flow];
     const shown = flow === this._flow;
     return html`<button
       type="button"
       aria-pressed=${shown ? "true" : "false"}
       class="${cx(
-        "min-h-[68px] min-w-0 rounded-box border-2 px-2 py-2 text-left @[370px]:min-h-[76px] @[370px]:px-3",
-        fill,
-        shown ? line : "border-transparent",
+        "min-h-[68px] min-w-0 rounded-box border-2 bg-card2 px-2 py-2 text-left @[370px]:min-h-[76px] @[370px]:px-3",
+        shown ? "border-mint" : "border-transparent",
         pressable({ hover: "bright" }),
       )}"
       @click=${() => {
@@ -226,8 +220,8 @@ export class FibbersMoneyFlowList extends FinanceCard<MoneyFlowListConfig> {
       >
       <span
         class="${cx(
-          "block whitespace-nowrap text-[15px] font-bold leading-snug tabular-nums @[370px]:text-[19px]",
-          text,
+          "block whitespace-nowrap text-[15px] font-bold leading-snug tracking-[-0.04em] tabular-nums @[370px]:text-[21px]",
+          tone(flow),
         )}"
         >${this._total(flow, amount)}</span
       >
@@ -358,17 +352,11 @@ export class FibbersMoneyFlowList extends FinanceCard<MoneyFlowListConfig> {
     )?.icon;
     const glyph = name || own;
     return html`<span
-      class="${cx(
-        "inline-flex min-h-[26px] items-center gap-1.5 rounded-box px-2.5 text-[13px] font-semibold",
-        item.savings ? "bg-card2 text-ink" : "bg-card2 text-ink",
-      )}"
+      class="inline-flex min-h-[26px] items-center gap-1.5 rounded-box px-2.5 text-[13px] font-semibold bg-card2 text-ink"
       >${
         glyph
           ? html`<fib-icon
-              class="${cx(
-                "size-4 [--mdc-icon-size:16px]",
-                !item.savings && "text-muted",
-              )}"
+              class="size-4 text-muted [--mdc-icon-size:16px]"
               icon=${glyph}
             ></fib-icon>`
           : ""

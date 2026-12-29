@@ -125,7 +125,7 @@ export const Error = story(MOVE, {
 
 // ---- back from the account set aside for the rent ----------------------------
 
-/** The rent is ready in Buffer: blue, as nothing runs short; the bills after it do. */
+/** The rent is ready in Buffer: mint, as nothing runs short; the bills after it do. */
 export const FromBuffer = story(MOVE, {
   hass: householdHass(setAside("all")),
   width: 360,
@@ -136,7 +136,7 @@ export const FromBuffer = story(MOVE, {
       "16 Mar €10 to Joint for bills",
     )(ctx);
     const [back, , short] = deepAll(ctx.canvasElement, "li");
-    expect(back.className).toContain("border-ink");
+    expect(back.className).toContain("border-mint");
     expect(deepAll(short, ".text-orange").length).toBeGreaterThan(0);
   },
 });
@@ -166,4 +166,3 @@ export const FromBufferDutch = {
   }),
   globals: { language: "nl" },
 };
-
