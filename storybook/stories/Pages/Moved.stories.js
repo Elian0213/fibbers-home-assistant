@@ -2,6 +2,7 @@ import { expect } from "storybook/test";
 
 import { parse } from "yaml";
 import { migrateCard, migrateText } from "../../../scripts/migrate-4.mjs";
+import FINANCE_3 from "../../../scripts/fixtures/finance-3.yaml?raw";
 import SETUP from "../../../scripts/fixtures/setup-3.yaml?raw";
 import README from "../../../README.md?raw";
 import FINANCE from "../../../docs/finance.md?raw";
@@ -67,6 +68,11 @@ const accepts = (cards) => ({
 /** The views of the setup guide of version 3. */
 export const Setup = accepts(() => cardsIn(parse(migrateText(SETUP).text)));
 
+/** And its finance pages. */
+export const FinancePages = accepts(() =>
+  cardsIn(parse(migrateText(FINANCE_3).text, { merge: true })),
+);
+
 const light = "light.living_room";
 const OLD = {
   section: { label: "Rooms" },
@@ -106,13 +112,57 @@ const OLD = {
   accounts: { variant: "compact" },
 };
 
-/** One of each old card, with the least it needs. */
-export const EveryCard = accepts(() =>
-  Object.entries(OLD).flatMap(
+// What the old cards took too: other options, and more careless ones.
+const temperature = "sensor.kitchen_temperature";
+const alarm = "input_boolean.alarm";
+const station = "input_select.radio_station";
+const speaker = "media_player.living_room";
+const MORE = [
+  ["section", { variant: "page", label: "Lights", entity: light }],
+  ["greeting", { people: ["person.sam"], name_from: "person.sam" }],
+  ["back", { label: "Back", fallback: "/a", labels: { "/a": "A" } }],
+  ["chips", { chips: [{ entity: light, active_when: { state: "on" } }] }],
+  ["scene", { favourites: 1, scenes: [{ scene: "scene.films" }] }],
+  ["master", { subtitle: false, tone: "red", targets: { lights: light } }],
+  ["master", { subtitle: "All", undo: 5, targets: { media_off: [speaker] } }],
+  ["select", { entity: station, mode: "chips", name: "Station" }],
+  ["select", { entity: station, mode: "chips", chips_max: 0 }],
+  ["select", { entity: station, header: false, player: speaker }],
+  ["entities", { filters: [{ state: "on" }], max: 0, sort: "name" }],
+  ["toggle", { entity: "cover.garage", confirm: true, secondary: "A" }],
+  ["presence", { people: ["person.sam"], count: true }],
+  ["backup", { entity: temperature, stale_hours: 30, name: "Backup" }],
+  ["alert", { variant: "compact", checks: [{ type: "backup_age" }] }],
+  ["alarm", { time: "input_datetime.a", enable: alarm, lights: [] }],
+  ["scheduler", { time: "input_datetime.a", days: ["Mon", { entity: alarm }] }],
+  ["number", { entity: "number.a", mode: "stepper", step: 2, unit: "x" }],
+  ["room", { name: "A", entities: [light, "switch.a"], sheet: "a" }],
+  ["room", { name: "A", area: "hall", scenes: ["scene.films"] }],
+  ["room", { name: "A", entities: ["switch.a"] }],
+  ["light-group", { entity: "group.lights", members: [light] }],
+  ["light-row", { entity: "switch.a", icon: "mdi:fan" }],
+  ["stat", { value: 1, unit: "€", sub: "a month", name: "Rent" }],
+  ["stat", { entity: temperature, sub: "A", trend: "up", decimals: 1 }],
+  ["graph", { entity: temperature, variant: "tile", hours: 48, color: "red" }],
+  ["weather", { entity: "weather.home", variant: "tile", days: 3 }],
+  ["sysmon", { title: "A", graph: temperature, metrics: [] }],
+  ["media", { entity: speaker, compact: true, group: [{ entity: speaker }] }],
+  ["remote", { entity: "remote.a", dpad: "both", touchpad: { size: 300 } }],
+  ["remote", { media_player: speaker }],
+  ["goal", { variant: "home", name: "House", amounts: false }],
+];
+
+const moved = (cards) =>
+  cards.flatMap(
     ([name, options]) =>
       migrateCard({ type: `custom:fibbers-${name}`, ...options }).cards,
-  ),
-);
+  );
+
+/** One of each old card, with the least it needs. */
+export const EveryCard = accepts(() => moved(Object.entries(OLD)));
+
+/** Their other options. */
+export const EveryOption = accepts(() => moved(MORE));
 
 const NAMES = ["home", "lights", "music", "tv", "more", "alarm", "kitchen"];
 const PAGES = [...NAMES, "system"];

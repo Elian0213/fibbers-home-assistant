@@ -18,10 +18,66 @@ const PLACE = [
   "card_mod",
 ];
 
+// Home Assistant's own tags, kept as they are.
+class Tagged {
+  constructor(tag, value) {
+    this.tag = tag;
+    this.value = value;
+  }
+}
+const TAGS = [
+  "!secret",
+  "!include",
+  "!include_dir_list",
+  "!include_dir_named",
+  "!include_dir_merge_list",
+  "!include_dir_merge_named",
+  "!env_var",
+  "!input",
+].map((tag) => ({
+  tag,
+  identify: (value) => value instanceof Tagged && value.tag === tag,
+  resolve: (text) => new Tagged(tag, text),
+  stringify: ({ value }) => value.value,
+}));
+// Text to write as it is, for a number such as 0123.
+TAGS.push({
+  tag: "tag:yaml.org,2002:as-written",
+  default: true,
+  test: /^(?!)/,
+  identify: (value) => value instanceof Tagged && !value.tag,
+  resolve: (text) => text,
+  stringify: ({ value }) => value.value,
+});
+
+// What Home Assistant's own files read as something else than a text.
+const NOT_TEXT =
+  /^(y|n|yes|no|on|off|true|false|[-+]?\d[\d_]*(:\d+)+|0[\d_]+)$/i;
+
 const short = (value) =>
   typeof value === "object" ? JSON.stringify(value) : String(value);
 
 const gone = (value) => `${short(value)} isn't used any more`;
+
+const NO = ["no", "off", "false"];
+const YES = ["yes", "on", "true"];
+/** An option that is yes or no. In a file of Home Assistant `no` is a no, here it's read as a text. */
+const flag = (value) => {
+  if (NO.includes(value)) return false;
+  return YES.includes(value) ? true : value;
+};
+const FLAGS = ["compact", "header", "count", "open", "absolute_time"];
+
+const isMany = (value) => Number.isInteger(value) && value > 0;
+
+const isObject = (value) =>
+  !!value && Object.getPrototypeOf(value) === Object.prototype;
+
+/** The items of a list; what isn't one, such as an `!include`, is for a person. */
+function listOf(value, name) {
+  if (!Array.isArray(value)) throw new Error(`${name} isn't a list`);
+  return value.filter((item) => item != null);
+}
 
 /** The options of an old card. What nobody took is in `left`. */
 function read(options) {
@@ -30,7 +86,7 @@ function read(options) {
   const take = (key) => {
     const value = left[key];
     delete left[key];
-    return value;
+    return FLAGS.includes(key) ? flag(value) : value;
   };
   return {
     left,
@@ -44,6 +100,8 @@ function read(options) {
     say: (text) => {
       notes.push(text);
     },
+    /** How many: a number above 0, or nothing. */
+    many: (key) => (isMany(left[key]) ? take(key) : undefined),
   };
 }
 
@@ -56,7 +114,38 @@ const card = (type, options) => ({
 const list = (row, more = {}) => card("list", { ...more, rows: [row] });
 const part = (title) => card("title", { title, variant: "part" });
 
-const compact = (o) => (o.take("compact") ? "small" : undefined);
+/** A light card. It takes only lamps; the old ones left the rest out. */
+function light(o, options) {
+  const { entity, entities, area, name, icon } = options;
+  const asked = [entity, ...[entities ?? []].flat()].filter(Boolean);
+  const isLamp = (id) => String(id).startsWith("light.");
+  const lamps = asked.filter(isLamp);
+  const others = asked.filter((id) => !isLamp(id));
+  if (lamps.length || area) {
+    others.forEach((id) => o.say(`${id} isn't a lamp: it's left out`));
+    return card("light", {
+      ...options,
+      entities: entities && lamps.length ? lamps : undefined,
+    });
+  }
+  others.forEach((id) => o.say(`${id} isn't a lamp: it's a row now`));
+  return card("list", {
+    rows: others.map((id) => ({
+      entity: id,
+      ...(others.length === 1 && name ? { name } : {}),
+      ...(others.length === 1 && icon ? { icon } : {}),
+    })),
+  });
+}
+
+const THEMES = {
+  auto: "fibbers",
+  "fibbers-light": "fibbers",
+  "fibbers-global-light": "fibbers-global",
+};
+
+// What has a switch in a list by itself.
+const SWITCHED = /^(input_boolean|switch|automation|script|light|fan)\./;
 
 // What a device of the remote could have.
 const DEVICE = [
@@ -129,10 +218,10 @@ const MOVES = {
 
   chips: (o) =>
     card("buttons", {
-      buttons: o.take("chips").map((chip) => {
+      buttons: listOf(o.take("chips"), "chips").map((chip) => {
         const { action, active_when: active, ...rest } = chip;
         const button = { ...rest };
-        const does = chip.tap_action ?? action;
+        const does = action ?? chip.tap_action;
         if (does) button.tap_action = does;
         if (active)
           button.active_when = {
@@ -144,22 +233,26 @@ const MOVES = {
     }),
   scene: (o) =>
     card("buttons", {
-      show: o.take("favourites"),
-      buttons: o
-        .take("scenes")
-        .map(({ scene, ...rest }) => ({ entity: scene, ...rest })),
+      show: o.many("favourites"),
+      buttons: listOf(o.take("scenes"), "scenes").map(({ scene, ...rest }) => ({
+        entity: scene,
+        ...rest,
+      })),
     }),
   master: (o) => {
     const confirm = o.take("confirm") === "hold";
-    const subtitle = o.take("subtitle");
-    const own = typeof subtitle === "string" && subtitle !== "auto";
+    if (o.left.subtitle === "auto") o.take("subtitle");
+    const own = typeof o.left.subtitle === "string" && o.take("subtitle");
+    const targets = Object.fromEntries(
+      Object.entries(o.take("targets") ?? {}).map(([k, v]) => [k, [v].flat()]),
+    );
     return card("buttons", {
       buttons: [
         {
           ...o.same("name", "icon"),
           ...(confirm ? { confirm } : {}),
-          targets: o.take("targets"),
-          ...(own ? { secondary: subtitle } : {}),
+          targets,
+          ...(own ? { secondary: own } : {}),
         },
       ],
     });
@@ -167,52 +260,49 @@ const MOVES = {
   select: (o) => {
     const mode = o.take("mode");
     const header = o.take("header");
-    const show = o.take("chips_max");
-    if (header !== false && mode !== "chips")
-      return list(o.same("entity", "name", "icon", "player"));
-    o.take("icon"); // was only in the heading
+    const buttons =
+      mode === "chips" || (header === false && mode !== "dropdown");
+    if (!buttons) return list(o.same("entity", "name", "icon", "player"));
     const name = o.take("name");
-    const buttons = card("buttons", { ...o.same("entity", "player"), show });
-    return header !== false && name ? [part(name), buttons] : buttons;
+    // It showed six, and a button for the rest.
+    const show = "chips_max" in o.left ? o.many("chips_max") : 6;
+    const { entity } = o.left;
+    const under = card("buttons", { ...o.same("entity", "player"), show });
+    if (header === false) return under;
+    if (!name) o.say(`has no heading now: that was the name of ${entity}`);
+    return name ? [part(name), under] : under;
   },
 
   rows: (o) => card("list", o.same("rows")),
   entities: (o) =>
-    card(
-      "list",
-      o.same(
-        "title",
-        "filters",
-        "exclude",
-        "sort",
-        "secondary",
-        "max",
-        "empty",
-      ),
-    ),
-  toggle: (o) =>
-    list(
-      o.same(
-        "entity",
-        "name",
-        "icon",
-        "secondary",
-        "secondary_entity",
-        "confirm",
-      ),
-    ),
+    card("list", {
+      ...o.same("title", "filters", "exclude", "sort", "secondary", "empty"),
+      max: o.many("max"),
+    }),
+  toggle: (o) => {
+    const row = o.same(
+      "entity",
+      "name",
+      "icon",
+      "secondary",
+      "secondary_entity",
+      "confirm",
+    );
+    if (!SWITCHED.test(row.entity)) row.control = "switch";
+    return list(row);
+  },
   datetime: (o) => list(o.same("entity", "name", "icon")),
   presence: (o) => {
     const people = o.take("people");
-    if (o.take("title") !== false)
+    if (flag(o.take("title")) !== false)
       o.say(
         'the heading is gone: put a title card above it, or give it a "title"',
       );
-    o.take("count");
+    if (o.left.count === false) o.take("count");
     return card("list", {
       columns: 2,
       ...(people
-        ? { rows: people.map((entity) => ({ entity })) }
+        ? { rows: listOf(people, "people").map((entity) => ({ entity })) }
         : { filters: [{ domain: "person" }] }),
     });
   },
@@ -261,7 +351,11 @@ const MOVES = {
     const [time, enable, duration] = ["time", "enable", "duration"].map((k) =>
       o.take(k),
     );
-    const days = o.take("days") ?? [];
+    const days = listOf(o.take("days") ?? [], "days");
+    const isId = (day) => /^\w+\.\w+$/.test(day);
+    days
+      .filter((day) => typeof day === "string" && !isId(day))
+      .forEach((day) => o.say(`the day ${day} was only a word: it has no row`));
     o.say(
       "is now a list with a row for each helper: see if the names are right",
     );
@@ -271,7 +365,9 @@ const MOVES = {
         enable && { entity: enable },
         { entity: time },
         duration && { entity: duration, control: "stepper" },
-        ...days.map((day) => (typeof day === "string" ? { entity: day } : day)),
+        ...days
+          .filter((day) => typeof day !== "string" || isId(day))
+          .map((day) => (typeof day === "string" ? { entity: day } : day)),
       ].filter(Boolean),
     });
   },
@@ -290,23 +386,22 @@ const MOVES = {
       "temperature_entity",
       "humidity_entity",
     );
-    return card("light", { size: "small", ...more });
+    return light(o, { size: "small", ...more });
   },
   "light-group": (o) => {
     const more = o.same("entity", "name", "icon", "scenes");
     // A group finds its own lamps.
-    return card(
-      "light",
-      more.entity ? more : { ...o.same("entities"), ...more },
-    );
+    return light(o, more.entity ? more : { ...o.same("entities"), ...more });
   },
-  "light-row": (o) =>
-    card("light", { ...o.same("entity", "name", "icon"), size: compact(o) }),
+  "light-row": (o) => {
+    o.take("compact"); // only had less room around it
+    return light(o, o.same("entity", "name", "icon"));
+  },
   "light-detail": (o) => {
     const entity = o.take("entity");
-    const siblings = o.take("siblings") ?? [];
+    const siblings = listOf(o.take("siblings") ?? [], "siblings");
     o.say("the wheel is in a window now: a tap on the name opens it");
-    return card("light", {
+    return light(o, {
       ...(siblings.length
         ? { entities: [...new Set([entity, ...siblings])] }
         : { entity }),
@@ -318,10 +413,12 @@ const MOVES = {
     const [name, icon, sub] = ["name", "icon", "sub"].map((k) => o.take(k));
     if (!o.left.entity) {
       o.say("has no entity: it's a row with only this text now");
+      const number = [o.take("value"), o.take("unit")].filter((v) => v != null);
       return list({
         ...(name ? { name } : {}),
         ...(icon ? { icon } : {}),
-        secondary: String(o.take("value") ?? sub ?? ""),
+        secondary: [number.join(" "), sub].filter(Boolean).join(", "),
+        ...o.same("tap_action"),
       });
     }
     return card("sensor", {
@@ -334,7 +431,7 @@ const MOVES = {
   },
   graph: (o) => {
     o.take("variant");
-    if (!o.left.entity) o.say("has no entity: a graph needs one");
+    if (!o.left.entity) return [];
     return card("sensor", {
       ...o.same("entity", "name", "icon", "unit", "decimals"),
       graph: true,
@@ -351,17 +448,30 @@ const MOVES = {
       ...(title ? [part(title)] : []),
       card("sensor", {
         bars: true,
-        metrics: o.take("metrics").map(({ label, ...metric }) => ({
-          ...(label ? { name: label } : {}),
-          ...metric,
-        })),
+        metrics: listOf(o.take("metrics"), "metrics").map(
+          ({ label, ...metric }) => ({
+            ...(label ? { name: label } : {}),
+            ...metric,
+          }),
+        ),
       }),
       ...(graph ? [card("sensor", { entity: graph, graph: true })] : []),
     ];
   },
 
-  media: (o) =>
-    card("player", o.same("entity", "name", "compact", "group", "favourites")),
+  media: (o) => {
+    const favourites = o.take("favourites");
+    return card("player", {
+      ...o.same("entity", "name", "compact", "group"),
+      favourites:
+        favourites &&
+        listOf(favourites, "favourites").map(({ thumbnail, ...rest }) => {
+          if (thumbnail)
+            o.say(`${gone(`the picture of ${rest.name ?? "a favourite"}`)}`);
+          return rest;
+        }),
+    });
+  },
 
   remote: (o) => {
     const many = o.left.devices?.length > 0;
@@ -394,14 +504,14 @@ const MOVES = {
 
   collapse: (o, at) => {
     o.say("doesn't fold any more: its cards stand under a title");
-    const cards = (o.take("cards") ?? []).flatMap(at.nested);
+    const cards = at.inside(listOf(o.take("cards") ?? [], "cards"));
     return [part(o.take("title")), ...cards];
   },
   sheet: (o, at) => {
-    const cards = (o.take("cards") ?? []).flatMap(at.nested);
+    const cards = at.inside(listOf(o.take("cards") ?? [], "cards"));
     const { id, title } = o.same("id", "title");
     o.say(
-      `the sheet "${title ?? id}" is gone; this was in it:\n${stringify(cards).trimEnd()}`,
+      `the sheet "${title ?? id}" is gone; this was in it:\n${stringify(cards, { customTags: TAGS }).trimEnd()}`,
     );
     return [];
   },
@@ -409,6 +519,12 @@ const MOVES = {
 
 /** What a card that stays has no longer. */
 const STAYS = {
+  nav: (o) => {
+    const { theme } = o.left;
+    if (!THEMES[theme]) return;
+    o.left.theme = THEMES[theme];
+    o.say(`theme: ${theme} is ${THEMES[theme]} now: the cards are always dark`);
+  },
   goal: (o) => {
     const { variant } = o.left;
     if (variant === "compact") o.take("variant");
@@ -418,9 +534,74 @@ const STAYS = {
   },
 };
 const GONE = {
+  nav: () => [],
   goal: (o) => o.left.variant && o.left.variant !== "home" && ["variant"],
   accounts: (o) => o.left.variant && ["variant"],
 };
+
+const isFibbers = (value) =>
+  isObject(value) && String(value.type ?? "").startsWith(PREFIX);
+
+const isEmpty = ({ type, entity, buttons, rows, filters, metrics }) =>
+  (type === `${PREFIX}buttons` && !entity && !buttons?.length) ||
+  (type === `${PREFIX}list` && !rows?.length && !filters?.length) ||
+  (type === `${PREFIX}sensor` && !entity && !metrics?.length);
+
+/** Where a card stands and who sees it goes for all it becomes. */
+const placed = (cards, { visibility, ...place }) =>
+  cards.map((one) => ({
+    ...one,
+    ...Object.fromEntries(
+      Object.entries(place).filter(([key]) => !(key in one)),
+    ),
+    ...(visibility
+      ? { visibility: [...visibility, ...(one.visibility ?? [])] }
+      : {}),
+  }));
+
+/** Where there is room for one card. */
+const single = (cards) =>
+  cards.length === 1 ? cards[0] : { type: "vertical-stack", cards };
+
+function moveCard(old, name, at, again) {
+  const move = MOVES[name];
+  const { type, ...options } = old;
+  const o = read(options);
+  const place = o.same(...PLACE);
+  // Everything in it, at any depth.
+  const cardsOf = (child) => {
+    const { cards, notes } = again(child);
+    notes.forEach((note) => o.say(`${child.type}: ${note}`));
+    return cards;
+  };
+  const inside = (value) => {
+    if (Array.isArray(value))
+      return value.flatMap((item) =>
+        isFibbers(item) ? cardsOf(item) : [inside(item)],
+      );
+    if (isFibbers(value)) return single(cardsOf(value));
+    if (!isObject(value)) return value;
+    return Object.fromEntries(
+      Object.entries(value).map(([key, item]) => [key, inside(item)]),
+    );
+  };
+  let cards;
+  let { left } = o;
+  if (move) cards = [move(o, { ...at, inside })].flat();
+  else {
+    STAYS[name](o);
+    left = o.same(...(GONE[name](o) || []));
+    cards = [{ type, ...o.left }];
+  }
+  if (cards.some(isEmpty)) o.say("had nothing to show: it's gone");
+  else if (!cards.length && name === "graph")
+    o.say("has no entity, so nothing to show: it's gone");
+  Object.entries(left).forEach(([key, value]) =>
+    o.say(`${key}: ${gone(value)}`),
+  );
+  const kept = cards.filter((one) => !isEmpty(one));
+  return { cards: placed(kept, place), notes: o.notes };
+}
 
 /**
  * The cards that come in the place of an old one, and what a person has to know about it.
@@ -428,58 +609,19 @@ const GONE = {
  * @param at — the title of its `view`
  */
 export function migrateCard(old, at = {}) {
-  const name = String(old?.type ?? "").startsWith(PREFIX)
-    ? old.type.slice(PREFIX.length)
-    : "";
-  const move = MOVES[name];
-  if (!move && !(name in GONE)) return { cards: [old], notes: [] };
-  const { type, ...options } = old;
-  const o = read(options);
-  const place = o.same(...PLACE);
-  const nested = (child) => {
-    const inner = migrateCard(child, at);
-    inner.notes.forEach((note) => o.say(`${child.type}: ${note}`));
-    return inner.cards;
-  };
-  let cards;
-  let { left } = o;
-  if (move) cards = [move(o, { ...at, nested })].flat();
-  else {
-    STAYS[name](o);
-    left = o.same(...(GONE[name](o) || []));
-    cards = [{ type, ...o.left }];
+  const name = isFibbers(old) ? old.type.slice(PREFIX.length) : "";
+  if (!MOVES[name] && !(name in GONE)) return { cards: [old], notes: [] };
+  try {
+    return moveCard(old, name, at, (child) => migrateCard(child, at));
+  } catch (e) {
+    return {
+      cards: [old],
+      notes: [`stays as it was, move it by hand: ${e.message}`],
+    };
   }
-  Object.entries(left).forEach(([key, value]) =>
-    o.say(`${key}: ${gone(value)}`),
-  );
-  if (cards.length) cards[0] = { ...cards[0], ...place };
-  return { cards, notes: o.notes };
 }
 
 // ---- a whole dashboard ------------------------------------------------------
-
-// Home Assistant's own tags, kept as they are.
-class Tagged {
-  constructor(tag, value) {
-    this.tag = tag;
-    this.value = value;
-  }
-}
-const TAGS = [
-  "!secret",
-  "!include",
-  "!include_dir_list",
-  "!include_dir_named",
-  "!include_dir_merge_list",
-  "!include_dir_merge_named",
-  "!env_var",
-  "!input",
-].map((tag) => ({
-  tag,
-  identify: (value) => value instanceof Tagged && value.tag === tag,
-  resolve: (text) => new Tagged(tag, text),
-  stringify: ({ value }) => value.value,
-}));
 
 // The order of the options doesn't matter.
 const sorted = (o) => JSON.stringify(Object.entries(o).sort());
@@ -517,17 +659,101 @@ function commentsIn(node) {
 }
 
 /** The page's title right after a way back is one card with it. */
-function joinTitles(seq, doc) {
+function joinTitles(seq, doc, say) {
   const read = (node) => (isMap(node) ? node.toJS(doc) : {});
   for (let i = 0; i < seq.items.length - 1; i += 1) {
-    const [back, title] = [seq.items[i], seq.items[i + 1]].map(read);
+    const nodes = [seq.items[i], seq.items[i + 1]];
+    const [back, title] = nodes.map(read);
     const both = [back, title].every((c) => c.type === `${PREFIX}title`);
-    if (both && back.back && !title.back && !title.variant && !title.page) {
-      const joined = doc.createNode({ ...title, back: back.back });
-      joined.commentBefore = seq.items[i].commentBefore;
+    const plain =
+      !title.back &&
+      !title.variant &&
+      !title.page &&
+      !nodes.some((node) => node.anchor);
+    const { type, title: words, back: path, ...more } = back;
+    if (both && path && plain && !Object.keys(more).length) {
+      const joined = doc.createNode({ ...title, back: path });
+      joined.commentBefore =
+        nodes
+          .map((node) => node.commentBefore)
+          .filter(Boolean)
+          .join("\n") || undefined;
       seq.items.splice(i, 2, joined);
+      if (words !== title.title) say(nodes[0], words);
     }
   }
+}
+
+const mergeKey = ({ key }) =>
+  key?.value === "<<" || typeof key?.value === "symbol";
+
+/** A copy that can stand by itself. */
+function copyOf(alias, doc) {
+  const copy = alias.resolve(doc).clone();
+  visit(copy, {
+    Node: (_, node) => {
+      delete node.anchor;
+    },
+  });
+  return copy;
+}
+
+/** Writes out what refers to something in a card, as the card may change. */
+function writeOut(doc) {
+  const isCard = (node) => {
+    const own = isMap(node) && node.toJS(doc).type;
+    return typeof own === "string" && own.startsWith(PREFIX);
+  };
+  // First what takes over from another card.
+  visit(doc, {
+    Map(_, node) {
+      if (!node.items.some(mergeKey) || !isCard(node)) return;
+      const full = node.toJS(doc);
+      const own = node.items.filter((pair) => !mergeKey(pair));
+      const keys = own.map((pair) => pair.key.value);
+      node.items = [
+        ...Object.entries(full)
+          .filter(([key]) => !keys.includes(key))
+          .map(([key, value]) => doc.createPair(key, value)),
+        ...own,
+      ];
+    },
+  });
+  // Then what points into a card, or to a card that becomes none or more.
+  const moving = new Set();
+  visit(doc, {
+    Map(_, node) {
+      if (!isCard(node)) return;
+      visit(node, {
+        Node: (_key, inner) => {
+          if (inner.anchor && inner !== node) moving.add(inner.anchor);
+        },
+      });
+      if (node.anchor && migrateCard(node.toJS(doc)).cards.length !== 1)
+        moving.add(node.anchor);
+    },
+  });
+  visit(doc, {
+    Alias: (_, node) =>
+      moving.has(node.source) ? copyOf(node, doc) : undefined,
+  });
+}
+
+/** Keeps the quotes a word needs, and a number as it was written. */
+function asWritten(doc) {
+  visit(doc, {
+    Scalar(_, node) {
+      const { value, source, type } = node;
+      if (typeof value === "string" && (!type || type === "PLAIN") && !source) {
+        if (NOT_TEXT.test(value)) node.type = "QUOTE_DOUBLE";
+      } else if (
+        typeof value === "number" &&
+        source &&
+        String(value) !== source
+      )
+        node.value = new Tagged(undefined, source);
+    },
+  });
 }
 
 /** The links to one of these sheets. */
@@ -548,17 +774,18 @@ function migrateDocument(doc) {
   const notes = [];
   const jobs = [];
   const sheets = new Set();
+  writeOut(doc);
   visit(doc, {
     Map(_, node, path) {
+      const type = node.get("type");
+      const ours = typeof type === "string" && type.startsWith(PREFIX);
       const theme = node.get("theme");
-      if (typeof theme === "string" && /^fibbers.*light$|^auto$/.test(theme))
+      if (!ours && THEMES[theme] && String(theme).startsWith("fibbers"))
         notes.push({
           where: whereIs([...path, node]),
           text: `theme: ${theme} is gone: the cards are always dark`,
         });
-      const type = node.get("type");
-      if (typeof type !== "string" || !type.startsWith(PREFIX))
-        return undefined;
+      if (!ours) return undefined;
       if (type === `${PREFIX}sheet`) sheets.add(String(node.get("id")));
       jobs.push({ node, path: [...path], type });
       return visit.SKIP; // what is in it comes along
@@ -573,43 +800,52 @@ function migrateDocument(doc) {
   jobs.forEach(({ node, path, type }, n) => {
     const old = node.toJS(doc);
     const { cards, notes: said } = migrateCard(old, { view: viewOf(path) });
-    const where = places[n];
-    said.forEach((text) =>
-      notes.push({ where, text: `${type.slice(7)}: ${text}` }),
-    );
+    const say = (text) => notes.push({ where: places[n], text });
+    said.forEach((text) => say(`${type.slice(7)}: ${text}`));
     if (cards.length === 1 && same(cards[0], old)) return;
 
     commentsIn(node).forEach((text) =>
-      notes.push({ where, text: `a comment in the card is gone: ${text}` }),
+      say(`a comment in the card is gone: ${text}`),
     );
+    if (!cards.length && node.commentBefore)
+      say(`a comment above the card is gone: ${node.commentBefore.trim()}`);
     changes.push({
-      where,
+      where: places[n],
       from: type.slice(7),
       to: cards.map((c) => String(c.type).replace("custom:", "")),
     });
     const parent = path.at(-1);
-    const list = isSeq(parent);
-    const fits =
-      list || cards.length === 1 ? cards : [{ type: "vertical-stack", cards }];
-    const nodes = fits.map((c) => doc.createNode(c));
+    const view = path.at(-3);
+    // A panel shows only its first card.
+    const panel =
+      isMap(view) &&
+      path.at(-2)?.key?.value === "cards" &&
+      (view.get("type") === "panel" || view.get("panel") === true);
+    const many = isSeq(parent) && !(panel && cards.length > 1);
+    const nodes = (many ? cards : [single(cards)]).map((c) =>
+      doc.createNode(c),
+    );
     if (nodes[0]) {
       nodes[0].commentBefore = node.commentBefore;
       nodes[0].spaceBefore = node.spaceBefore;
-      if (node.anchor) {
-        nodes[0].anchor = node.anchor;
-        if (nodes.length > 1)
-          notes.push({
-            where,
-            text: `&${node.anchor} is ${nodes.length} cards now: where it's used again only the first one is there`,
-          });
-      }
+      if (node.anchor) nodes[0].anchor = node.anchor;
     }
-    if (list) {
+    if (isSeq(parent)) {
       parent.items.splice(parent.items.indexOf(node), 1, ...nodes);
       lists.add(parent);
-    } else [parent.value] = nodes;
+    } else if (parent === doc) [doc.contents] = nodes;
+    else [parent.value] = nodes;
   });
-  lists.forEach((seq) => joinTitles(seq, doc));
+  lists.forEach((seq) =>
+    joinTitles(seq, doc, (_, words) => {
+      if (words !== "Back")
+        notes.push({
+          where: "a way back",
+          text: `"${words}" is gone: the arrow stands beside the title now`,
+        });
+    }),
+  );
+  asWritten(doc);
 
   links.forEach((address) =>
     notes.push({
@@ -617,15 +853,6 @@ function migrateDocument(doc) {
       text: `${address} led to a sheet that is gone`,
     }),
   );
-  visit(doc, {
-    Alias(_, node) {
-      if (!node.resolve(doc))
-        notes.push({
-          where: "the file",
-          text: `*${node.source} points to a card that is gone`,
-        });
-    },
-  });
   return { changes, notes };
 }
 
@@ -641,10 +868,11 @@ export function migrateText(text) {
     throw new Error("This isn't the configuration of a dashboard.");
   const found = migrateDocument(doc);
   if (!found.changes.length) return { text, ...found };
+  const written = json
+    ? `${JSON.stringify(doc.toJS(), null, 2)}\n`
+    : doc.toString({ lineWidth: 0, flowCollectionPadding: true });
   return {
-    text: json
-      ? `${JSON.stringify(doc.toJS(), null, 2)}\n`
-      : doc.toString({ lineWidth: 0, flowCollectionPadding: true }),
+    text: text.includes("\r\n") ? written.replaceAll("\n", "\r\n") : written,
     ...found,
   };
 }
@@ -674,7 +902,13 @@ async function main([from, to]) {
     console.error(`${to} is there already. Give a name that isn't used yet.`);
     return 1;
   }
-  const done = migrateText(readFileSync(from, "utf8"));
+  let done;
+  try {
+    done = migrateText(readFileSync(from, "utf8"));
+  } catch (e) {
+    console.error(`${from} can't be read: ${e.message}`);
+    return 1;
+  }
   writeFileSync(to, done.text);
   console.log(report(done));
   return 0;

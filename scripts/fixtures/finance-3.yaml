@@ -1,0 +1,101 @@
+views:
+  - title: Today
+    path: today
+    type: sections
+    max_columns: 3
+    sections:
+      - type: grid
+        column_span: 3
+        cards:
+          - { type: custom:fibbers-finance-title, page: today }
+          - type: custom:fibbers-nav
+            hide_ha_tabs: true
+            tabs: &tabs
+              - { name: Today, icon: solar:sun-bold-duotone, path: /dashboard-finance/today }
+              - { name: Plan, icon: solar:wallet-money-bold-duotone, path: /dashboard-finance/plan }
+              - { name: Past, icon: solar:calendar-bold-duotone, path: /dashboard-finance/past }
+              - { name: Accounts, icon: solar:card-bold-duotone, path: /dashboard-finance/accounts }
+              - { name: Home, icon: solar:home-2-bold-duotone, path: /lovelace/0 }
+      - type: grid
+        column_span: 1
+        cards:
+          - type: custom:fibbers-today
+            tap_action: { action: navigate, navigation_path: /dashboard-finance/accounts }
+          - type: custom:fibbers-insights
+            tap_action: { action: navigate, navigation_path: /dashboard-finance/accounts }
+      - type: grid
+        column_span: 2
+        cards:
+          - type: custom:fibbers-week
+          - type: custom:fibbers-money-flow
+          - type: custom:fibbers-goal
+            variant: compact
+            tap_action: { action: navigate, navigation_path: /dashboard-finance/plan }
+  - title: Plan
+    path: plan
+    type: sections
+    # Two columns, so the two cards of 12 stand beside each other when there is room.
+    max_columns: 2
+    sections:
+      - type: grid
+        column_span: 2
+        cards:
+          - { type: custom:fibbers-finance-title, page: plan }
+          - type: custom:fibbers-savings-circle
+          - type: custom:fibbers-move-next
+            grid_options: { columns: 12 }
+          - type: custom:fibbers-day-pace
+            grid_options: { columns: 12 }
+          - type: custom:fibbers-plan-links
+          - { type: custom:fibbers-nav, hide_ha_tabs: true, tabs: *tabs }
+  - title: Past
+    path: past
+    type: sections
+    max_columns: 2
+    sections:
+      - type: grid
+        column_span: 2
+        cards:
+          - { type: custom:fibbers-finance-title, page: past }
+          - type: custom:fibbers-period
+          - type: custom:fibbers-savings-growth
+          - type: custom:fibbers-category-trend
+          - { type: custom:fibbers-nav, hide_ha_tabs: true, tabs: *tabs }
+  - title: Accounts
+    path: accounts
+    type: sections
+    max_columns: 2
+    sections:
+      - type: grid
+        column_span: 2
+        cards:
+          - { type: custom:fibbers-finance-title, page: accounts }
+          - type: custom:fibbers-accounts
+            variant: compact
+            accounts: &accounts
+              - { name: Joint, entity: sensor.examplebank_joint_balance }
+              - { name: Sam, entity: sensor.examplebank_sam_balance }
+              - { name: Robin, entity: sensor.examplebank_robin_balance }
+          - { type: custom:fibbers-nav, hide_ha_tabs: true, tabs: *tabs }
+      # A phone: one list with three buttons.
+      - type: grid
+        column_span: 2
+        visibility:
+          - { condition: screen, media_query: "(max-width: 899px)" }
+        cards:
+          - { type: custom:fibbers-money-flow-list, flow: all }
+          - { type: custom:fibbers-questions, categories: false }
+          - { type: custom:fibbers-bank-status, accounts: *accounts }
+      # A desktop: the lists beside each other.
+      - type: grid
+        visibility: &desktop
+          - { condition: screen, media_query: "(min-width: 900px)" }
+        cards:
+          - { type: custom:fibbers-money-flow-list, flow: in }
+          - { type: custom:fibbers-money-flow-list, flow: moved }
+          - { type: custom:fibbers-questions, categories: false }
+          - { type: custom:fibbers-bank-status, accounts: *accounts }
+      - type: grid
+        visibility: *desktop
+        cards:
+          - { type: custom:fibbers-money-flow-list, flow: out }
