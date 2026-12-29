@@ -3,7 +3,7 @@
 All notable changes to this project are documented here. This project adheres to
 [Semantic Versioning](https://semver.org/).
 
-## [3.2.1] — Unreleased
+## [3.2.1] — 2026-12-29
 
 Needs Fibbers Bridge 0.18.
 
