@@ -1,4 +1,4 @@
-/* Pure alarm scheduling logic for fibbers-alarm. Kept out of src/cards so the day-mode
+/* Pure alarm scheduling logic for the alarm. Kept out of src/cards so the day-mode
  * recogniser's keyword literals aren't scanned by check-i18n (they are matched, never
  * displayed). All functions are pure and take `now` as an argument so they're
  * deterministic under test. */

@@ -19,6 +19,7 @@ import { property, state } from "lit/decorators.js";
 
 import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
+import { inEditor } from "@core/in-editor";
 import { AskFirst } from "@/foundation/ask";
 import { button } from "@/foundation/button";
 import {
@@ -42,6 +43,7 @@ import { langOf, t } from "@shared/i18n";
 import { agoText, clockTime, timeOfDay } from "@shared/time";
 import {
   areaOf,
+  capital,
   fmtState,
   friendlyName,
   isUnavail,
@@ -73,11 +75,20 @@ import {
 import { NumberOf } from "./number";
 import { NUMBERS, withUnit } from "./number-math";
 
-const SWITCHES = ["input_boolean", "switch", "automation", "script"];
+const SWITCHES = [
+  "input_boolean",
+  "switch",
+  "automation",
+  "script",
+  "light",
+  "fan",
+];
 const SELECTS = ["input_select", "select"];
 const PLAN = "sensor.household_day_budget";
-const MINUTE = 60_000;
 
+// The finance windows, beside each other where there is room.
+const BESIDE =
+  "rounded-box bg-card px-3 @[720px]:grid @[720px]:grid-cols-3 @[720px]:gap-x-12 @[720px]:[&>li]:border-t-0";
 const ALARM = "solar:alarm-bold-duotone";
 const WRONG = "solar:danger-triangle-bold-duotone";
 const CLASS_ICON: Record<string, string> = {
@@ -111,9 +122,6 @@ const iconOf = (st: HassEntity): string =>
   DOMAIN_ICON[domainOf(st.entity_id)] ??
   "solar:widget-bold-duotone";
 
-const capital = (text: string): string =>
-  text.charAt(0).toLocaleUpperCase() + text.slice(1);
-
 @registerCard(
   "fibbers-list",
   "Fibbers List",
@@ -141,13 +149,11 @@ export class FibbersList extends HomeCard<ListConfig> {
 
   private _drawn: string[] = [];
 
-  private _minute = 0;
-
   private _ask = new AskFirst(this);
 
   private _toggles = entityToggles(this);
 
-  private _numbers = new Map<string, { row: RowConfig; number: NumberOf }>();
+  private _numbers = new Map<RowConfig, NumberOf>();
 
   static getStubConfig(): ListConfig {
     return { type: "custom:fibbers-list", rows: [{ domain: "automation" }] };
@@ -197,9 +203,9 @@ export class FibbersList extends HomeCard<ListConfig> {
           a.device_class === "battery" ||
           !!one.checks?.some((c) => c.entity === id),
       );
-    return Object.values(one).filter(
-      (v): v is string => typeof v === "string" && v.includes("."),
-    );
+    return [one.window && (one.entity ?? PLAN), ...Object.values(one)]
+      .flat()
+      .filter((v): v is string => typeof v === "string" && v.includes("."));
   }
 
   /** Also what it drew before: something that no longer fits has to go. */
@@ -209,15 +215,6 @@ export class FibbersList extends HomeCard<ListConfig> {
       ...this._found().map((st) => st.entity_id),
       ...(this.config.rows ?? []).flatMap((one) => this._reads(one)),
     ];
-  }
-
-  // "5 hours ago" and "tomorrow" change without an entity that does.
-  protected shouldUpdate(changed: Map<PropertyKey, unknown>): boolean {
-    const draws = super.shouldUpdate(changed);
-    return (
-      draws ||
-      (!!this.config && this._minute !== Math.floor(Date.now() / MINUTE))
-    );
   }
 
   /** The entities that fit `filters`. */
@@ -248,12 +245,12 @@ export class FibbersList extends HomeCard<ListConfig> {
 
   /** Only about what needs you, and nothing does: no room and no gap. */
   protected willUpdate(): void {
-    this._minute = Math.floor(Date.now() / MINUTE);
     const own = this.config.rows ?? [];
     const hide =
       !this.preview &&
       !!this.hass &&
       !!own.length &&
+      !this._filters.length &&
       own.every((one) => one.kind === "needs_you") &&
       !this._items().length;
     if (this.hidden === hide) return;
@@ -334,8 +331,10 @@ export class FibbersList extends HomeCard<ListConfig> {
       icon: one.icon ?? WINDOW_ICON[window],
       second: this._second(one),
     };
+    if (st?.state === "unavailable")
+      return { ...head, offline: t(hass, "common.not_available") };
     const plan = st && readDayBudget(st.attributes);
-    if (!plan) return { ...head, offline: t(hass, "common.not_available") };
+    if (!plan) return { ...head, second: t(hass, "money.state.unknown") };
     const open = (kind: DialogKind, spec: DialogSpec) => () =>
       openFinanceDialog(this, kind, spec);
     const opens = {
@@ -349,8 +348,10 @@ export class FibbersList extends HomeCard<ListConfig> {
   private _alarm(one: RowConfig): RowOptions {
     const { hass } = this;
     const config = { ...one, type: "" } as unknown as AlarmConfig;
-    if (hass && !hass.states[config.time])
-      return this._missing(one, config.time, "time");
+    const wrong = (["time", "enable"] as const).find(
+      (option) => hass && config[option] && !hass.states[config[option]],
+    );
+    if (wrong) return this._missing(one, config[wrong]!, wrong);
     const name = one.name ?? t(hass, "alarm.title");
     if (isUnavail(hass?.states[config.time]))
       return {
@@ -378,6 +379,7 @@ export class FibbersList extends HomeCard<ListConfig> {
     const { hass } = this;
     const id = one.entity ?? "";
     const st = hass?.states[id];
+    if (hass && !st) return this._missing(one, id, "entity");
     const head = {
       name: one.name ?? t(hass, "backup.default_name"),
       icon: one.icon ?? "solar:server-bold-duotone",
@@ -433,6 +435,7 @@ export class FibbersList extends HomeCard<ListConfig> {
             .map((kind) => t(hass, `alert.kind.${kind}`))
             .join(", "),
         ),
+        bright: true,
         onOpen,
       },
     ];
@@ -489,9 +492,13 @@ export class FibbersList extends HomeCard<ListConfig> {
     };
     if (head.offline) return { ...head, tone: "text-orange" };
     if (domain === "person") return this._person(head, st, !!action);
-    if (SWITCHES.includes(domain) && !action)
+    if (one.control === "switch" || (SWITCHES.includes(domain) && !action))
       return this._switch(head, one, st, name);
-    if (NUMBERS.includes(domain) && one.control === "stepper")
+    if (
+      NUMBERS.includes(domain) &&
+      one.control === "stepper" &&
+      Number.isFinite(Number(st.state))
+    )
       return {
         ...head,
         control: this._number(one, id).stepper(name),
@@ -561,7 +568,8 @@ export class FibbersList extends HomeCard<ListConfig> {
     const id = st.entity_id;
     const toggle = this._toggles(id, name);
     const { on, busy, press } = toggle;
-    const asks = this._ask.asks(id);
+    const place = String(this.config.rows?.indexOf(one));
+    const asks = this._ask.asks(place);
     return {
       ...head,
       name: one.confirm
@@ -575,20 +583,18 @@ export class FibbersList extends HomeCard<ListConfig> {
         on,
         busy,
         name,
-        press: one.confirm ? () => this._ask.tap(id, press) : press,
+        press: one.confirm ? () => this._ask.tap(place, press) : press,
       }),
     };
   }
 
   private _number(one: RowConfig, id: string): NumberOf {
-    let known = this._numbers.get(id);
+    let known = this._numbers.get(one);
     if (!known) {
-      const now = { row: one } as { row: RowConfig; number: NumberOf };
-      now.number = new NumberOf(this, () => ({ ...now.row, entity: id }));
-      known = now;
-      this._numbers.set(id, known);
+      known = new NumberOf(this, () => ({ ...one, entity: id }));
+      this._numbers.set(one, known);
     }
-    return known.number;
+    return known;
   }
 
   /** The number of a sensor or a helper, e.g. "20.4°" or "45%". */
@@ -645,17 +651,37 @@ export class FibbersList extends HomeCard<ListConfig> {
     const all = [
       ...own.flatMap((one) => this._row(one)),
       ...found.map((st) => this._filtered(st)),
-    ];
+    ].map(({ onOpen, ...one }) => ({
+      ...one,
+      onOpen:
+        onOpen &&
+        (() => {
+          if (!inEditor(this)) onOpen();
+        }),
+    }));
     const more = !!show && show < all.length;
     const shown = more && !this._all ? all.slice(0, show) : all;
     const wrong = own.length > 0 && own.every((one) => one.each);
     let list: unknown = nothing;
     if (shown.length && this.config.columns === 2)
-      list = html`<div class="grid grid-cols-2 gap-2 @max-[260px]:grid-cols-1">
-        ${shown.map(({ value, ...one }) =>
-          tile(line({ ...one, second: one.second || value, arrow: false })),
+      list = html`<ul class="grid grid-cols-2 gap-2 @max-[260px]:grid-cols-1">
+        ${shown.map(
+          ({ value, ...one }) =>
+            html`<li>
+              ${tile(
+                line({
+                  ...one,
+                  second: [value, one.second].filter(Boolean).join(", "),
+                  arrow: false,
+                }),
+              )}
+            </li>`,
         )}
-      </div>`;
+      </ul>`;
+    else if (own.length > 1 && own.every((one) => one.window) && !found.length)
+      list = html`<ul class=${BESIDE}>
+        ${shown.map(row)}
+      </ul>`;
     else if (shown.length)
       list = wrong
         ? surface(
@@ -686,7 +712,7 @@ export class FibbersList extends HomeCard<ListConfig> {
               () => {
                 this._all = !this._all;
               },
-              { outline: true },
+              { outline: true, expanded: this._all },
             )
           : nothing
       }

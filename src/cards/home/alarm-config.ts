@@ -1,7 +1,7 @@
 /* The options of an alarm, and the alarm in words: for its row and its window. */
 import { langOf, t } from "@shared/i18n";
 import { clockTime, weekdayShort } from "@shared/time";
-import { isUnavail } from "@shared/util";
+import { capital, isUnavail } from "@shared/util";
 import type { HomeAssistant, LovelaceCardConfig } from "@/types/home-assistant";
 
 import { dayModeToWeekdays, nextAlarm } from "./next-occurrence";
@@ -25,10 +25,6 @@ export interface AlarmConfig extends LovelaceCardConfig {
   name?: string;
   icon?: string;
 }
-
-/** The first letter as a capital, for a text that starts a line. */
-const capital = (text: string): string =>
-  text.charAt(0).toLocaleUpperCase() + text.slice(1);
 
 const EVERY_DAY = [0, 1, 2, 3, 4, 5, 6];
 

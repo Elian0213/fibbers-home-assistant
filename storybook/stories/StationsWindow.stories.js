@@ -50,7 +50,12 @@ export const Open = story(WITH_SPEAKER, {
   hass: homeHass(),
   play: async (ctx) => {
     await press(ctx.canvasElement, "All 18");
-    await inWindow("Radio stations", "18 stations", "Rock Yard", "Show 8 more");
+    await inWindow(
+      "Radio stations",
+      "18 stations, Living room",
+      "Rock Yard",
+      "Show 8 more",
+    );
     await expect(rows()).toHaveLength(10);
     await expect(rows()[0].textContent).toContain("Playing");
     await expect(rows()[0].textContent).not.toContain("Chosen");
@@ -167,7 +172,7 @@ export const One = opened(
     },
   },
   async () => {
-    await inWindow("Radio stations", "1 station", "Radio One", "Chosen");
+    await inWindow("Radio stations", "1 option", "Radio One", "Chosen");
     await expect(deepText(dialog())).not.toContain("Show");
   },
 );
@@ -181,7 +186,7 @@ export const NoStations = opened(
       attributes: { friendly_name: "Radio stations", options: [] },
     },
   },
-  () => inWindow("Radio stations", "0 stations", "No stations"),
+  () => inWindow("Radio stations", "0 options", "No options"),
 );
 
 /** The helper doesn't answer. */

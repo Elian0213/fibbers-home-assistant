@@ -72,7 +72,7 @@ const opened = (options, look, related = [MOTION_LIGHT]) => ({
 export const Filled = opened({}, async () => {
   await says(
     "Kitchen motion",
-    "Clear",
+    "4 min ago",
     "Today",
     "34 times",
     "Now",

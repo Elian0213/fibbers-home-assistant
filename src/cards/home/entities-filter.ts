@@ -1,4 +1,4 @@
-/* The pure filter logic behind fibbers-entities, kept DOM-free (no Lit import) so it can
+/* The pure filter logic behind the filters of fibbers-list, kept DOM-free (no Lit import) so it can
  * be unit-tested and reused as data. */
 import type { HassEntity } from "@/types/home-assistant";
 
@@ -33,7 +33,7 @@ export function compileFilters(
       return { ...f, _re: new RegExp(f.entity_id) };
     } catch (e) {
       throw new Error(
-        `fibbers-entities: invalid ${label} entity_id regex "${f.entity_id}" — ${(e as Error).message}`,
+        `fibbers-list: invalid ${label} entity_id regex "${f.entity_id}" — ${(e as Error).message}`,
       );
     }
   });

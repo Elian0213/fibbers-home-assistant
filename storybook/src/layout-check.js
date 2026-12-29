@@ -36,9 +36,9 @@ const name = (el) =>
     .slice(0, 40)}"`;
 
 /** Parts of a card less than 8 px apart, top to bottom; not those beside each other. */
-function tooClose(surface) {
-  // Rows have their room inside, and a line between them.
-  if (surface.matches("ul")) return [];
+function tooClose(surface, list) {
+  // The rows of a list have their room inside, and a line between them.
+  if (list && surface.matches("ul")) return [];
   const parts = [...surface.children].filter(visible);
   return parts.slice(1).flatMap((el, i) => {
     const above = parts[i].getBoundingClientRect();
@@ -95,7 +95,7 @@ function faults(card) {
   const elements = inside(root);
   const surface = root.querySelector(".bg-card");
   return [
-    ...(surface ? tooClose(surface) : []),
+    ...(surface ? tooClose(surface, card.localName === "fibbers-list") : []),
     ...sticksOut(card, elements),
     ...tooSmall(elements),
     ...tooTiny(elements),

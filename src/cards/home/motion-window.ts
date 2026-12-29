@@ -85,16 +85,14 @@ export class FibbersMotionWindow extends WindowBody<Config> {
         <h3 class="${type.name} m-0 text-ink">${t(hass, "motion.today")}</h3>
         <span class="${type.small} tabular-nums text-muted">${times}</span>
       </div>
-      <div class="mt-3 flex h-[96px] items-end gap-[4px]" aria-hidden="true">
+      <div class="mt-3 flex h-[96px] items-end gap-[3px]" aria-hidden="true">
         ${counts.map((count) =>
           count
             ? html`<span
                 class="min-h-[4px] flex-1 rounded-t-box bg-mint"
                 style="height:${(count / most) * 100}%"
               ></span>`
-            : html`<span
-                class="flex-1 border-t-2 border-dashed border-line"
-              ></span>`,
+            : html`<span class="h-[3px] flex-1 rounded-inner bg-line"></span>`,
         )}
       </div>
       <div
@@ -201,9 +199,9 @@ export function openMotion(
       heading: name || entityId,
       line: (now) => {
         const st = now.states[entityId];
-        return !st || isUnavail(st)
-          ? t(now, "common.offline")
-          : fmtState(now, st);
+        if (!st || isUnavail(st)) return t(now, "common.offline");
+        const over = st.state === "off" ? Date.parse(st.last_changed) : NaN;
+        return Number.isNaN(over) ? fmtState(now, st) : agoText(over, now);
       },
       hass,
       entity: entityId,

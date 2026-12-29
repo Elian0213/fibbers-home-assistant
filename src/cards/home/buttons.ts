@@ -14,14 +14,16 @@ import { state } from "lit/decorators.js";
 
 import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
+import { inEditor } from "@core/in-editor";
 import { AskFirst, askRow } from "@/foundation/ask";
 import { button, choice, type Option } from "@/foundation/button";
-import { missing } from "@/foundation/status";
+import { line, surface } from "@/foundation/row";
+import { missing, status } from "@/foundation/status";
 import { activatedAt } from "@cards/lights/room-window";
 import { runAction, type ActionConfig } from "@shared/actions";
 import { t } from "@shared/i18n";
 import { timeOfDay } from "@shared/time";
-import { friendlyName } from "@shared/util";
+import { friendlyName, isUnavail } from "@shared/util";
 import type {
   HomeAssistant,
   LovelaceCardConfig,
@@ -30,7 +32,15 @@ import type {
 import { openStations } from "./stations-window";
 
 import { HomeCard } from "./home-card";
-import { activeOf, activeWords, idsOf, turnOff, type Targets } from "./targets";
+import {
+  activeOf,
+  activeWords,
+  idsOf,
+  type Targets,
+  targetsProblem,
+  turnOff,
+  undoId,
+} from "./targets";
 
 const UNDO_MS = 12_000;
 const SELECTS = ["input_select", "select"];
@@ -47,6 +57,8 @@ interface ButtonConfig {
   confirm?: boolean;
   /** What it turns off. That can be undone. */
   targets?: Targets;
+  /** The second line, instead of what goes off. */
+  secondary?: string;
 }
 
 interface ButtonsConfig extends LovelaceCardConfig {
@@ -72,6 +84,7 @@ const SCHEMA = [
           active_when: { label: "Active when", selector: { object: {} } },
           confirm: { label: "Ask first", selector: { boolean: {} } },
           targets: { label: "Turns off", selector: { object: {} } },
+          secondary: { label: "Second line", selector: { text: {} } },
         },
       },
     },
@@ -98,11 +111,11 @@ export class FibbersButtons extends HomeCard<ButtonsConfig> {
   @state() private _all = false;
 
   /** The buttons that just turned things off, and when. */
-  @state() private _done = new Map<string, string>();
+  @state() private _done = new Map<number, { at: string; undo: boolean }>();
 
   private _ask = new AskFirst(this);
 
-  private _timers = new Map<string, ReturnType<typeof setTimeout>>();
+  private _timers = new Map<number, ReturnType<typeof setTimeout>>();
 
   static getStubConfig(
     hass: HomeAssistant,
@@ -135,7 +148,9 @@ export class FibbersButtons extends HomeCard<ButtonsConfig> {
       return "buttons must be a list, or set entity";
     if (show != null && !(Number.isInteger(show) && show > 0))
       return "show must be a whole number above 0";
-    return undefined;
+    return (entity ? [] : (buttons ?? []))
+      .map((b) => (b ? targetsProblem(b.targets ?? {}) : "a button is empty"))
+      .find(Boolean);
   }
 
   disconnectedCallback(): void {
@@ -169,6 +184,12 @@ export class FibbersButtons extends HomeCard<ButtonsConfig> {
     const { entity = "", player, show } = this.config;
     const st = hass?.states[entity];
     if (hass && !st) return missing(hass, entity, "entity");
+    if (hass && isUnavail(st))
+      return status(hass, {
+        kind: "offline",
+        title: friendlyName(st, entity),
+        text: t(hass, "common.offline"),
+      });
     const options: string[] = st?.attributes.options ?? [];
     const few = options.length <= 4;
     const shown = show && show < options.length ? show : options.length;
@@ -190,7 +211,10 @@ export class FibbersButtons extends HomeCard<ButtonsConfig> {
           shown < options.length
             ? button(
                 t(hass, "buttons.all", { n: options.length }),
-                () => hass && openStations(hass, entity, player),
+                () => {
+                  if (hass && !inEditor(this))
+                    openStations(hass, entity, player);
+                },
                 { tall: true, outline: true },
               )
             : undefined,
@@ -208,10 +232,9 @@ export class FibbersButtons extends HomeCard<ButtonsConfig> {
 
   private _tap(one: ButtonConfig): void {
     const { hass } = this;
-    const { entity, tap_action: tap, targets } = one;
+    const { entity, tap_action: tap } = one;
     if (!hass) return;
-    if (targets) this._turnOff(one, targets);
-    else if (tap) runAction(tap, hass, this, entity);
+    if (tap) runAction(tap, hass, this, entity);
     else if (entity) {
       const [domain] = entity.split(".");
       const starts = domain === "scene" || domain === "script";
@@ -248,8 +271,8 @@ export class FibbersButtons extends HomeCard<ButtonsConfig> {
 
   private _buttons(): TemplateResult {
     const { buttons = [], show } = this.config;
-    const scenes = buttons.every(isScene);
-    const plain = buttons.filter((b) => !b.confirm);
+    const plain = buttons.filter((b) => !b.confirm && !b.targets);
+    const scenes = plain.every(isScene);
     const last = this._lastScene();
     const shown =
       show && show < plain.length && !this._all ? plain.slice(0, show) : plain;
@@ -271,7 +294,9 @@ export class FibbersButtons extends HomeCard<ButtonsConfig> {
           : nothing
       }
       ${show && show < plain.length ? this._more(plain.length, scenes) : nothing}
-      ${buttons.filter((b) => b.confirm).map((one) => this._asking(one))}
+      ${buttons.map((one, i) =>
+        one.confirm || one.targets ? this._asRow(one, i) : nothing,
+      )}
     </div>`;
   }
 
@@ -282,62 +307,75 @@ export class FibbersButtons extends HomeCard<ButtonsConfig> {
       () => {
         this._all = !this._all;
       },
-      { outline: true },
+      { outline: true, expanded: this._all },
     );
   }
 
-  // --- the ones that ask first -----------------------------------------------------
+  // --- the ones that ask first or turn things off -----------------------------------
 
-  private _asking(one: ButtonConfig): TemplateResult {
+  private _asRow(one: ButtonConfig, i: number): TemplateResult {
     const { hass } = this;
     const name = this._name(one);
-    const at = this._done.get(name);
-    const { targets } = one;
-    let second: string | undefined;
-    if (at) second = t(hass, "buttons.turned_off_at", { time: at });
-    else if (targets) second = activeWords(hass, activeOf(hass, targets));
-    return askRow(this._ask, name, {
+    const done = this._done.get(i);
+    const { targets, secondary } = one;
+    let second = secondary;
+    if (done) second = t(hass, "buttons.turned_off_at", { time: done.at });
+    else if (!second && targets)
+      second = activeWords(hass, activeOf(hass, targets));
+    const run = (): void => {
+      if (targets) this._turnOff(name, i, targets);
+      else this._tap(one);
+    };
+    const row = {
       name,
-      question: t(hass, "buttons.ask", { name }),
       icon: one.icon ?? "solar:power-bold-duotone",
       second,
-      run: () => this._tap(one),
-      control: at
-        ? button(t(hass, "common.undo"), () => this._undo(name), { cls: "" })
+      control: done?.undo
+        ? button(t(hass, "common.undo"), () => this._undo(name, i), { cls: "" })
         : undefined,
-    });
+    };
+    return one.confirm
+      ? askRow(this._ask, String(i), {
+          ...row,
+          question: t(hass, "buttons.ask", { name }),
+          run,
+        })
+      : surface(line({ ...row, arrow: false, onOpen: run }));
   }
 
-  // One scene per button, so they don't pile up.
-  private _scene = (name: string): string =>
-    `fibbers_undo_${name.toLowerCase().replace(/[^a-z0-9]+/g, "_")}`;
-
-  private async _turnOff(one: ButtonConfig, targets: Targets): Promise<void> {
+  private async _turnOff(
+    name: string,
+    i: number,
+    targets: Targets,
+  ): Promise<void> {
     const { hass } = this;
     const active = activeOf(hass, targets);
     if (!hass || !idsOf(active).length) return;
-    const name = this._name(one);
-    await turnOff(hass, active, this._scene(name));
-    this._forget(name);
-    this._done = new Map(this._done).set(name, timeOfDay(hass, new Date()));
+    const undo = await turnOff(hass, active, undoId(name, i));
+    this._forget(i);
+    if (!this.isConnected) return;
+    this._done = new Map(this._done).set(i, {
+      at: timeOfDay(hass, new Date()),
+      undo,
+    });
     this._timers.set(
-      name,
-      setTimeout(() => this._forget(name), UNDO_MS),
+      i,
+      setTimeout(() => this._forget(i), UNDO_MS),
     );
   }
 
-  private _undo(name: string): void {
+  private _undo(name: string, i: number): void {
     this.hass?.callService("scene", "turn_on", {
-      entity_id: `scene.${this._scene(name)}`,
+      entity_id: `scene.${undoId(name, i)}`,
     });
-    this._forget(name);
+    this._forget(i);
   }
 
-  private _forget(name: string): void {
-    clearTimeout(this._timers.get(name));
-    this._timers.delete(name);
+  private _forget(i: number): void {
+    clearTimeout(this._timers.get(i));
+    this._timers.delete(i);
     const done = new Map(this._done);
-    done.delete(name);
+    done.delete(i);
     this._done = done;
   }
 }

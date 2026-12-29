@@ -84,16 +84,14 @@ describe("t — pluralisation", () => {
     expect(t("en", "alert.updates_available", { count: 1 })).toBe(
       "1 update available",
     );
-    expect(t("nl", "alert.lights_offline", { count: 1 })).toBe("Lamp offline");
+    expect(t("nl", "buttons.lamps", { count: 1 })).toBe("1 lamp");
   });
 
   test("count !== 1 uses the base key", () => {
     expect(t("en", "alert.updates_available", { n: 4, count: 4 })).toBe(
       "4 updates available",
     );
-    expect(t("nl", "alert.lights_offline", { count: 2 })).toBe(
-      "Lampen offline",
-    );
+    expect(t("nl", "buttons.lamps", { count: 2 })).toBe("2 lampen");
     expect(t("en", "alert.updates_available", { n: 0, count: 0 })).toBe(
       "0 updates available",
     );

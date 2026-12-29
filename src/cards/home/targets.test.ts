@@ -2,7 +2,14 @@ import { describe, expect, test } from "bun:test";
 
 import type { HomeAssistant } from "@/types/home-assistant";
 
-import { activeOf, activeWords, turnOff, type Targets } from "./targets";
+import {
+  activeOf,
+  activeWords,
+  targetsProblem,
+  turnOff,
+  type Targets,
+  undoId,
+} from "./targets";
 
 type Call = [string, string, Record<string, unknown>];
 
@@ -96,4 +103,30 @@ test("the way back is made before anything goes off", async () => {
     "media_player.media_stop",
     "switch.turn_off",
   ]);
+});
+
+test("no way back: it still goes off, and says there is none", async () => {
+  const calls: Call[] = [];
+  const hass = home(STATES, calls);
+  const { callService } = hass;
+  hass.callService = async (...call) => {
+    if (call[0] === "scene") throw new Error("refused");
+    return callService(...call);
+  };
+  expect(await turnOff(hass, activeOf(hass, ALL), "undo")).toBe(false);
+  expect(calls.map(([domain]) => domain)).toContain("light");
+});
+
+test.each([
+  ["Everything off!", "fibbers_undo_everything_off_1"],
+  ["Één tik uit", "fibbers_undo_een_tik_uit_1"],
+  ["(TV)", "fibbers_undo_tv_1"],
+  ["全部", "fibbers_undo_1"],
+])("the scene of %p has an id Home Assistant takes", (name, id) => {
+  expect(undoId(name, 1)).toBe(id);
+});
+
+test("targets that aren't lists are a mistake in the config", () => {
+  expect(targetsProblem({ lights: "light.a" } as never)).toContain("lights");
+  expect(targetsProblem({ lights: ["light.a"] })).toBeUndefined();
 });

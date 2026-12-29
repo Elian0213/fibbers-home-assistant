@@ -85,8 +85,6 @@
     "off": "Uit",
     "today": "vandaag",
     "tomorrow": "morgen",
-    "light_from": "licht vanaf {time}",
-    "radio_off": "Radio uit",
     "days": "Dagen",
     "no_light": "geen lamp bereikbaar",
     "hour_up": "Uur omhoog",
@@ -119,11 +117,7 @@
     "next": "volgende {time}"
   },
   "alert": {
-    "attention_needed": "Aandacht nodig",
     "all_clear": "Alles in orde",
-    "lights_offline": "Lampen offline",
-    "lights_offline_one": "Lamp offline",
-    "low_battery": "Batterij laag",
     "updates": "Updates",
     "updates_available": "{n} updates beschikbaar",
     "updates_available_one": "1 update beschikbaar",
@@ -156,8 +150,6 @@
     "last_backup": "De laatste back-up was {when}"
   },
   "climate": {
-    "default_name": "Thermostaat",
-    "setpoint": "Ingesteld",
     "on": "Aan",
     "off": "Uit",
     "mode_heat": "Verwarmen",
@@ -217,8 +209,7 @@
     "apps_on": "Apps op {name}"
   },
   "scene": {
-    "show_less": "Minder",
-    "all": "Alle {n} sferen"
+    "show_less": "Minder"
   },
   "sheet": {
     "close": "Sluiten",
@@ -928,8 +919,10 @@
     "chosen": "Gekozen",
     "stations": "{count} zenders",
     "stations_one": "1 zender",
-    "none": "Geen zenders",
-    "playing": "Speelt nu"
+    "none": "Geen keuzes",
+    "playing": "Speelt nu",
+    "choices": "{count} keuzes",
+    "choices_one": "1 keuze"
   },
   "sensor": {
     "last_night": "{value} vannacht",

@@ -1,9 +1,9 @@
-import { expect, waitFor } from "storybook/test";
+import { expect, userEvent, waitFor } from "storybook/test";
 
 import { fakeHass, twelveHours } from "../../src/fake-hass.js";
 import { ALERT, alertHass } from "../../src/home/alert.js";
 import { moreHass } from "../../src/home/more.js";
-import { householdHass } from "../../src/household.js";
+import { dayBudget, householdHass } from "../../src/household.js";
 import {
   closeDialog,
   deepAll,
@@ -268,8 +268,8 @@ export const BackupFailed = story(
   },
 );
 
-export const BackupNone = story(list({ ...BACKUP, entity: "sensor.none" }), {
-  hass: backup(5),
+export const BackupNone = story(list(BACKUP), {
+  hass: fakeHass({ "sensor.backup": st("unknown", "Backup") }),
   play: fits("No backup found"),
 });
 
@@ -337,17 +337,67 @@ export const NeedsYouBesideOthers = story(
   },
 );
 
-/** The finance windows. */
-export const FinanceWindows = story(
-  list({ window: "savings" }, { window: "bills" }, { window: "coming_in" }),
-  {
-    hass: householdHass(),
-    play: async (ctx) => {
-      await fits("Savings, in and out", "Fixed costs", "Coming in")(ctx);
-      await opens("Fixed costs", "Still to pay")(ctx);
-    },
-  },
+const FINANCE = list(
+  { window: "savings" },
+  { window: "bills" },
+  { window: "coming_in" },
 );
+const PLAN = "sensor.household_day_budget";
+const finance = (play, more = {}) =>
+  story(FINANCE, { hass: householdHass(), width: 360, play, ...more });
+
+/** The finance windows. */
+export const FinanceWindows = finance(async (ctx) => {
+  await fits("Savings, in and out", "Fixed costs", "Coming in")(ctx);
+  await opens("Fixed costs", "Gridline Energy")(ctx);
+});
+
+export const FinanceSavings = finance(
+  opens("Savings, in and out", "With your usual day"),
+);
+
+/** The focus goes into the window; Escape closes it and gives the focus back. */
+export const FinanceComingIn = finance(async (ctx) => {
+  await shows("Coming in")(ctx);
+  const button = deepAll(ctx.canvasElement, "button").at(-1);
+  button.focus();
+  button.click();
+  await waitFor(() => expect(windowText()).toContain("Sam, salary"));
+  await waitFor(() =>
+    expect(document.activeElement?.localName).toBe("fibbers-window"),
+  );
+  await userEvent.keyboard("{Escape}");
+  await waitFor(() => expect(button.getRootNode().activeElement).toBe(button));
+});
+
+/** Beside each other where there is room. */
+export const FinanceWide = finance(
+  async (ctx) => {
+    await shows("Coming in")(ctx);
+    const tops = deepAll(ctx.canvasElement, "li").map(
+      (li) => li.getBoundingClientRect().top,
+    );
+    expect(new Set(tops).size).toBe(1);
+  },
+  { width: 1200 },
+);
+
+/** The bridge has no day budget yet, and later it has. */
+export const FinanceUnknown = {
+  ...finance(async (ctx) => {
+    await shows("Not known yet")(ctx);
+    ctx.canvasElement.querySelector("fibbers-list").hass = householdHass();
+    await waitFor(() =>
+      expect(text(ctx.canvasElement)).not.toContain("Not known yet"),
+    );
+  }),
+  render: () =>
+    renderCard(FINANCE, householdHass({ [PLAN]: [dayBudget()[0], {}] })),
+};
+
+export const FinanceOffline = finance(shows("Not available"), {
+  hass: householdHass({ [PLAN]: ["unavailable", {}] }),
+});
 
 const lamp = (name, state, hours) =>
   st(state, name, {}, { last_changed: hoursAgo(hours) });
@@ -431,14 +481,22 @@ export const OfflineAndWrongId = story(
     { entity: "light.hall" },
     { entity: "light.hal", name: "Hall" },
     { kind: "alarm", time: "input_datetime.alram" },
+    {
+      kind: "alarm",
+      time: "input_datetime.alarm",
+      enable: "input_boolean.alram",
+    },
+    { kind: "backup", entity: "sensor.bakcup" },
   ),
   {
-    hass: fakeHass(LAMPS),
+    hass: fakeHass({ ...LAMPS, ...ALARM }),
     play: fits(
       "Hall",
       "Offline",
       "light.hal doesn't exist (option entity)",
       "input_datetime.alram doesn't exist (option time)",
+      "input_boolean.alram doesn't exist (option enable)",
+      "sensor.bakcup doesn't exist (option entity)",
     ),
   },
 );
@@ -448,4 +506,109 @@ export const Narrow = story(helpers, {
   hass: fakeHass(HELPERS),
   width: 304,
   play: fits("Holiday starts", "Warm white", "5 min"),
+});
+
+/** A lamp has a switch. Its name opens it. */
+export const Lamps = story(
+  list({ entity: "light.desk" }, { entity: "cover.blinds", control: "switch" }),
+  {
+    hass: fakeHass({
+      "light.desk": st("on", "Desk"),
+      "cover.blinds": st("open", "Blinds"),
+    }),
+    play: async (ctx) => {
+      await fits("Desk", "Blinds")(ctx);
+      const [desk, blinds] = deepAll(ctx.canvasElement, "[role=switch]");
+      expect(blinds).toBeTruthy();
+      desk.click();
+      await waitFor(() => expect(desk.ariaChecked).toBe("false"));
+    },
+  },
+);
+
+/** A number nobody knows has no plus and minus. */
+export const NumberUnknown = story(
+  list({ entity: "input_number.stays_on", control: "stepper" }),
+  {
+    hass: fakeHass({
+      "input_number.stays_on": {
+        ...HELPERS["input_number.stays_on"],
+        state: "unknown",
+      },
+    }),
+    play: async (ctx) => {
+      await shows("Stays on", "unknown")(ctx);
+      expect(deepAll(ctx.canvasElement, "[role=group]")).toEqual([]);
+    },
+  },
+);
+
+/** The same number twice, each with a step of its own. */
+export const SameNumberTwice = story(
+  list(
+    { entity: "input_number.stays_on", control: "stepper" },
+    { entity: "input_number.stays_on", control: "stepper", step: 10 },
+  ),
+  {
+    hass: fakeHass(HELPERS),
+    play: async (ctx) => {
+      await shows("5 min")(ctx);
+      deepAll(ctx.canvasElement, "[role=group] button").at(-1).click();
+      await shows("11 min")(ctx);
+    },
+  },
+);
+
+/** What needs you is nothing, but a filter found something: the card stays. */
+export const NeedsYouWithFilter = story(
+  { ...list(NEEDS), filters: [{ domain: "sensor" }] },
+  { hass: alertHass(FINE), play: fits("Dimmer switch Battery") },
+);
+
+/** In the editor of Home Assistant: always there, and nothing opens. */
+export const InTheEditor = {
+  ...story(list(NEEDS), {
+    play: async (ctx) => {
+      await shows("All clear")(ctx);
+      ctx.canvasElement.querySelector("fibbers-list").hass = alertHass();
+      await press(ctx.canvasElement, "3 things need you");
+      expect(document.querySelector("fibbers-window[open]")).toBeNull();
+    },
+  }),
+  render: () => {
+    const card = renderCard(list(NEEDS), alertHass(FINE));
+    card.preview = true;
+    return card;
+  },
+};
+
+/** A row tells its window the name and what belongs to it. */
+export const NameAndRelated = story(
+  list({
+    entity: "binary_sensor.kitchen_motion",
+    name: "Motion",
+    related: ["input_boolean.kitchen_motion_light"],
+  }),
+  {
+    hass: moreHass(),
+    play: async ({ canvasElement }) => {
+      let asked;
+      const hear = (e) => {
+        asked = e.detail;
+      };
+      canvasElement.addEventListener("hass-more-info", hear, { once: true });
+      await press(canvasElement, "Motion");
+      expect(asked).toEqual({
+        entityId: "binary_sensor.kitchen_motion",
+        name: "Motion",
+        related: ["input_boolean.kitchen_motion_light"],
+      });
+    },
+  },
+);
+
+/** No automations at all. */
+export const NoAutomations = story(list({ domain: "automation" }), {
+  hass: fakeHass({}),
+  play: fits("Automations", "0"),
 });

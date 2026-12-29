@@ -1,6 +1,6 @@
 /* The Radio stations window: every option of a select as a list, the chosen one marked. It says
  * "playing" only while the speaker of `player` plays, else "chosen". */
-import { html, type TemplateResult } from "lit";
+import { html, nothing, type TemplateResult } from "lit";
 import { state } from "lit/decorators.js";
 
 import { registerElement } from "@core/register";
@@ -50,16 +50,20 @@ export class FibbersStationsWindow extends WindowBody<{
         aria-pressed=${picked ? "true" : "false"}
         @click=${() => this._select(option)}
       >
-        <span
-          class=${cx(
-            "flex size-11 flex-none items-center justify-center",
-            picked ? "text-mint" : "text-muted",
-          )}
-          ><fib-icon
-            class="size-[22px] [--mdc-icon-size:22px]"
-            icon="solar:soundwave-bold-duotone"
-          ></fib-icon
-        ></span>
+        ${
+          this.config.player
+            ? html`<span
+                class=${cx(
+                  "flex size-11 flex-none items-center justify-center",
+                  picked ? "text-mint" : "text-muted",
+                )}
+                ><fib-icon
+                  class="size-[22px] [--mdc-icon-size:22px]"
+                  icon="solar:soundwave-bold-duotone"
+                ></fib-icon
+              ></span>`
+            : nothing
+        }
         <span
           class="${type.name} min-w-0 flex-1 text-ink hyphens-auto [overflow-wrap:anywhere]"
           >${option}</span
@@ -67,7 +71,7 @@ export class FibbersStationsWindow extends WindowBody<{
         ${
           picked
             ? html`<span
-                class="${type.small} flex flex-none items-center gap-1 text-mint"
+                class="${type.small} flex flex-none items-center gap-1 text-ink"
                 >${glyph("check", 18)}${t(this.hass, playing ? "select.playing" : "select.chosen")}</span
               >`
             : ""
@@ -123,7 +127,12 @@ export function openStations(
       line: (now) => {
         const st = now.states[entityId];
         const count = ((st?.attributes.options as string[]) ?? []).length;
-        return isUnavail(st) ? undefined : t(now, "select.stations", { count });
+        if (isUnavail(st)) return undefined;
+        const speaker = now.states[player ?? ""];
+        const words = t(now, `select.${player ? "stations" : "choices"}`, {
+          count,
+        });
+        return speaker ? `${words}, ${friendlyName(speaker)}` : words;
       },
       hass,
       entity: entityId,

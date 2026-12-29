@@ -1,4 +1,4 @@
-/* Unit tests for the pure filter logic behind fibbers-entities. The Lit card
+/* Unit tests for the pure filter logic behind the filters of fibbers-list. The Lit card
  * itself (entities.ts) needs a DOM and is exercised through storybook. */
 import { describe, expect, test } from "bun:test";
 

@@ -10,7 +10,18 @@ describe("a row that can't work says why", () => {
     [{ kind: "clock" }, "kind"],
     [{ window: "house" }, "window"],
     [{ domain: "light" }, "domain"],
-  ])("%p", (row, option) => {
+    [{ control: "dial" }, "control"],
+    [
+      {
+        kind: "alarm",
+        time: "input_datetime.a",
+        lights: [],
+        lights_label: "a",
+      },
+      "lights_label",
+    ],
+    [null, "row"],
+  ])("%p", (row: unknown, option: string) => {
     expect(rowProblem(row as never)).toContain(option);
   });
 

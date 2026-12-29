@@ -88,18 +88,68 @@ export const Back = {
   },
 };
 
-/** A finance page: its name and the period. */
-export const FinancePage = story(
-  { ...CARD, page: "today" },
+const page = (name, ...texts) =>
+  story(
+    { ...CARD, page: name },
+    {
+      hass: householdHass(),
+      play: async (ctx) => {
+        await fits(...texts)(ctx);
+        expect(deepAll(ctx.canvasElement, "h1")).toHaveLength(1);
+      },
+    },
+  );
+
+/** The finance pages, each with its fact. */
+export const Today = page("today", "Today", "Monday 3 March");
+export const Plan = page("plan", "Plan", "211 days to go");
+export const Past = page("past", "Past");
+export const Accounts = page("accounts", "Accounts", "Updated 38 minutes ago");
+
+/** The sensors aren't there: only the name. */
+export const WithoutBridge = story(
+  { ...CARD, page: "plan" },
   {
-    hass: householdHass(),
-    play: async ({ canvasElement }) => {
-      await waitFor(() =>
-        expect(deepText(deepAll(canvasElement, "h1")[0]).trim()).not.toBe(""),
-      );
+    hass: { ...householdHass(), states: {}, entities: {} },
+    play: async (ctx) => {
+      await shows("Plan")(ctx);
+      expect(deepText(ctx.canvasElement)).not.toContain("to go");
     },
   },
 );
+
+/** The greeting follows the time of day, also when nobody comes or goes. */
+export const GreetingChanges = {
+  ...story({ ...CARD, variant: "home" }),
+  render: () => renderCard({ ...CARD, variant: "home" }, moreHass()),
+  play: async ({ canvasElement }) => {
+    const card = canvasElement.querySelector("fibbers-title");
+    await card.updateComplete;
+    const RealDate = Date;
+    const at = (hour) => {
+      const time = new RealDate(2031, 2, 3, hour).getTime();
+      window.Date = class extends RealDate {
+        constructor(...args) {
+          super(...(args.length ? args : [time]));
+        }
+
+        static now() {
+          return time;
+        }
+      };
+      card.hass = { ...card.hass };
+      return card.updateComplete;
+    };
+    try {
+      await at(8);
+      const morning = deepText(card);
+      await at(20);
+      expect(deepText(card)).not.toBe(morning);
+    } finally {
+      window.Date = RealDate;
+    }
+  },
+};
 
 export const WrongId = story(
   { ...CARD, title: "Lights", entity: "light.all_lihgts" },

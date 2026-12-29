@@ -85,8 +85,6 @@
     "off": "Off",
     "today": "today",
     "tomorrow": "tomorrow",
-    "light_from": "light from {time}",
-    "radio_off": "Radio off",
     "days": "Days",
     "no_light": "no lamp reachable",
     "hour_up": "Hour up",
@@ -119,11 +117,7 @@
     "next": "next {time}"
   },
   "alert": {
-    "attention_needed": "Attention needed",
     "all_clear": "All clear",
-    "lights_offline": "Lights offline",
-    "lights_offline_one": "Light offline",
-    "low_battery": "Low battery",
     "updates": "Updates",
     "updates_available": "{n} updates available",
     "updates_available_one": "1 update available",
@@ -156,8 +150,6 @@
     "last_backup": "The last backup was {when}"
   },
   "climate": {
-    "default_name": "Thermostat",
-    "setpoint": "Setpoint",
     "on": "On",
     "off": "Off",
     "mode_heat": "Heat",
@@ -217,8 +209,7 @@
     "apps_on": "Apps on {name}"
   },
   "scene": {
-    "show_less": "Less",
-    "all": "All {n} moods"
+    "show_less": "Less"
   },
   "sheet": {
     "close": "Close",
@@ -928,8 +919,10 @@
     "chosen": "Chosen",
     "stations": "{count} stations",
     "stations_one": "1 station",
-    "none": "No stations",
-    "playing": "Playing"
+    "none": "No options",
+    "playing": "Playing",
+    "choices": "{count} options",
+    "choices_one": "1 option"
   },
   "sensor": {
     "last_night": "{value} last night",

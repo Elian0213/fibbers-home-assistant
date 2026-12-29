@@ -21,6 +21,8 @@ export interface RowOptions {
   /** Or another color, as a class. */
   tone?: string;
   second?: unknown;
+  /** The second line and the arrow are as bright as the name. */
+  bright?: boolean;
   /** The second line in orange: it's late. The value stays. */
   attention?: boolean;
   /** The word for offline, or what is wrong. In orange; it replaces the second line and the value. */
@@ -79,13 +81,14 @@ const WORDS = "hyphens-auto [overflow-wrap:anywhere]";
 export function line(options: RowOptions): TemplateResult {
   const { name, second, offline, value, quiet, below, onOpen } = options;
   const control = offline ? undefined : options.control;
+  let tone = options.bright ? "text-ink" : "text-muted";
+  if (offline || options.attention) tone = "text-orange";
   const inner = html`${options.onIcon ? nothing : lead(options)}
     <span class="min-w-0 flex-1">
       <span class="${type.name} ${WORDS} block text-ink">${name}</span>
       ${
         offline || second
-          ? html`<span
-              class="${type.small} ${WORDS} block ${offline || options.attention ? "text-orange" : "text-muted"}"
+          ? html`<span class="${type.small} ${WORDS} block ${tone}"
               >${offline || second}</span
             >`
           : nothing

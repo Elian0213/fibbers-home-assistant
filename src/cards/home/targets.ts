@@ -58,12 +58,35 @@ export function activeWords(
   return parts.join(", ") || t(hass, "buttons.all_off");
 }
 
-/** Turn them off; the states of before are in the scene `undo` then. */
+/** Why these targets can't work, or nothing. */
+export const targetsProblem = (targets: Targets): string | undefined => {
+  const wrong = KEYS.find(
+    (key) => targets[key] != null && !Array.isArray(targets[key]),
+  );
+  return wrong && `targets.${wrong} must be a list`;
+};
+
+/** The id of the scene with the states of before. Home Assistant refuses any other character. */
+export const undoId = (name: string, index: number): string =>
+  [
+    "fibbers_undo",
+    name
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "_")
+      .replace(/^_|_$/g, ""),
+    index,
+  ]
+    .filter((part) => part !== "")
+    .join("_");
+
+/** Turn them off. The states of before are in the scene `undo` then; false when that failed. */
 export async function turnOff(
   hass: HomeAssistant,
   active: Active,
   undo: string,
-): Promise<void> {
+): Promise<boolean> {
   const call = (
     domain: string,
     service: string,
@@ -74,12 +97,18 @@ export async function turnOff(
       hass.callService(domain, service, { entity_id: ids, ...data });
   };
   // It has to be there before anything changes, or it restores nothing.
-  await hass.callService("scene", "create", {
-    scene_id: undo,
-    snapshot_entities: idsOf(active),
-  });
+  let kept = true;
+  try {
+    await hass.callService("scene", "create", {
+      scene_id: undo,
+      snapshot_entities: idsOf(active),
+    });
+  } catch {
+    kept = false;
+  }
   call("light", "turn_off", active.lights, { transition: 2 });
   call("media_player", "turn_off", active.media_off);
   call("media_player", "media_stop", active.media_stop);
   call("switch", "turn_off", active.switches);
+  return kept;
 }

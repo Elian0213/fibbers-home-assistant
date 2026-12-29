@@ -19,8 +19,8 @@ export interface RowConfig {
   related?: string[];
   /** Ask before it switches. */
   confirm?: boolean;
-  /** A number gets plus and minus. */
-  control?: "stepper";
+  /** A number gets plus and minus; anything that can be on or off a switch. */
+  control?: "stepper" | "switch";
   step?: number;
   unit?: string;
   /** Of a select: the speaker that plays the option. */
@@ -76,6 +76,31 @@ const FILTER = {
 
 const filters = { object: { multiple: true, fields: FILTER } };
 
+const helper = (label: string, domain: string) => ({
+  label,
+  selector: { entity: { domain } },
+});
+
+const ALARM_FIELDS = {
+  time: helper("Alarm time", "input_datetime"),
+  enable: helper("Alarm switch", "input_boolean"),
+  days: helper("Alarm days", "input_select"),
+  light_enable: helper("Alarm light", "input_boolean"),
+  light_start: helper("Alarm light from", "input_datetime"),
+  duration: helper("Alarm light takes", "input_number"),
+  brightness: helper("Alarm light brightness", "input_number"),
+  radio_enable: helper("Alarm radio", "input_boolean"),
+  station: helper("Alarm station", "input_select"),
+  volume: helper("Alarm volume", "input_number"),
+  status: { label: "Alarm last run", selector: { entity: {} } },
+  lights: {
+    label: "Alarm lamps",
+    selector: { entity: { domain: "light", multiple: true } },
+  },
+  lights_label: { label: "Alarm lamps by label", selector: { label: {} } },
+  config_path: { label: "Alarm page", selector: { navigation: {} } },
+};
+
 export const LIST_SCHEMA = [
   { name: "title", selector: { text: {} } },
   {
@@ -100,7 +125,7 @@ export const LIST_SCHEMA = [
             selector: { entity: { multiple: true } },
           },
           confirm: { label: "Ask first", selector: { boolean: {} } },
-          control: { label: "Control", selector: select("stepper") },
+          control: { label: "Control", selector: select("stepper", "switch") },
           player: {
             label: "Player",
             selector: { entity: { domain: "media_player" } },
@@ -116,10 +141,15 @@ export const LIST_SCHEMA = [
           },
           checks: { label: "Checks", selector: { object: {} } },
           each: { label: "A row for each", selector: { boolean: {} } },
-          time: {
-            label: "Alarm time",
-            selector: { entity: { domain: "input_datetime" } },
+          step: { label: "Step", selector: { number: { mode: "box" } } },
+          unit: { label: "Unit", selector: { text: {} } },
+          result: { label: "Backup result", selector: { entity: {} } },
+          next: { label: "Next backup", selector: { entity: {} } },
+          stale_hours: {
+            label: "Backup is old after (h)",
+            selector: { number: { min: 1, mode: "box" } },
           },
+          ...ALARM_FIELDS,
         },
       },
     },
@@ -139,12 +169,17 @@ const WINDOWS = ["savings", "bills", "coming_in"];
 
 /** Why a row can't work, or nothing. */
 export function rowProblem(row: RowConfig): string | undefined {
-  const { kind, window, entity, time, checks, domain } = row ?? {};
+  if (!row || typeof row !== "object") return "a row is empty";
+  const { kind, window, entity, time, checks, domain, control } = row;
   if (kind && !KINDS.includes(kind)) return `kind must be ${KINDS.join(", ")}`;
   if (window && !WINDOWS.includes(window))
     return `window must be ${WINDOWS.join(", ")}`;
   if (domain && domain !== "automation") return "domain must be automation";
+  if (control && !["stepper", "switch"].includes(control))
+    return "control must be stepper or switch";
   if (kind === "alarm" && !time) return "an alarm needs time";
+  if (kind === "alarm" && row.lights && row.lights_label)
+    return "set lights or lights_label, not both";
   if (kind === "needs_you" && !Array.isArray(checks))
     return "needs_you needs checks, a list";
   if (kind === "backup" && !entity) return "a backup needs entity";

@@ -26,6 +26,8 @@ interface ButtonOptions {
   outline?: boolean;
   /** For a button with only a shape in it. */
   name?: string;
+  /** Whether what it folds out is there. */
+  expanded?: boolean;
   cls?: string;
 }
 
@@ -41,6 +43,7 @@ export const button = (
     tall = false,
     outline = false,
     name,
+    expanded,
     cls = "w-full",
   }: ButtonOptions = {},
 ): TemplateResult =>
@@ -56,6 +59,7 @@ export const button = (
       cls,
     )}
     aria-label=${name ?? nothing}
+    aria-expanded=${expanded === undefined ? nothing : String(expanded)}
     aria-disabled=${spent ? "true" : nothing}
     ?disabled=${disabled}
     @click=${spent ? nothing : onTap}

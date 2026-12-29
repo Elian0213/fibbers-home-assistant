@@ -1,4 +1,4 @@
-/* The base of the cards that take no room in a view (fibbers-nav, fibbers-sheet): their
+/* The base of a card that takes no room in a view (fibbers-nav): its
  * UI lives in a document.body portal. Outside the editor the card hides itself the way
  * Home Assistant's own conditional and markdown cards do, so its <hui-card> wrapper and
  * its grid cell collapse while the rest of the section stays. In the editor (`preview`)
@@ -26,7 +26,7 @@ export abstract class InvisibleCard extends LitElement {
 
   /**
    * Read by <hui-card>: keep this element connected while it is hidden, so the
-   * card's portal registration (bar, sheet) survives.
+   * card's portal registration (the bar) survives.
    */
   connectedWhileHidden = true;
 

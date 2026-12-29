@@ -1,8 +1,8 @@
-/* What needs someone, found from the checks of fibbers-alert. No Lit and no texts here, so the
+/* What needs someone, found from the checks of a list. No Lit and no texts here, so the
  * card, its window and the tests share it. */
 import type { HassEntity } from "@/types/home-assistant";
 
-/** A single check in a `fibbers-alert` config. */
+/** One thing a list looks at. */
 export interface AlertCheck {
   type?: string;
   exclude?: string[];
@@ -48,7 +48,7 @@ export function excludePattern(check: AlertCheck): RegExp | undefined {
       re = new RegExp(check.exclude_pattern, "i");
     } catch (e) {
       throw new Error(
-        `fibbers-alert: invalid exclude_pattern "${check.exclude_pattern}" — ${(e as Error).message}`,
+        `fibbers-list: invalid exclude_pattern "${check.exclude_pattern}" — ${(e as Error).message}`,
       );
     }
     patterns.set(check, re);

@@ -10,7 +10,7 @@ import {
   press,
   shows,
 } from "../../src/shows.js";
-import { story } from "../../src/story.js";
+import { renderCard, story } from "../../src/story.js";
 
 export default {
   title: "Cards/Home/Buttons",
@@ -218,3 +218,45 @@ export const EverythingIsOff = at(
   }),
   fits("Everything off", "Everything is already off"),
 );
+
+/** Without `confirm` one tap is enough, and it can be undone too. */
+export const OffAtOnce = at(
+  374,
+  moods(0, { buttons: [{ ...OFF.buttons[0], confirm: false }] }),
+  async (ctx) => {
+    await fits("Everything off", "2 lamps")(ctx);
+    await press(ctx.canvasElement, "Everything off");
+    await shows("Turned off at", "Undo")(ctx);
+  },
+);
+
+/** Moods stay moods next to a button that turns things off. */
+export const MoodsAndOff = at(
+  374,
+  { ...moods(4, { show: 3 }), buttons: [...MOODS.slice(0, 4), OFF.buttons[0]] },
+  async (ctx) => {
+    await fits("All 4 moods", "Everything off")(ctx);
+    expect(inARow(ctx.canvasElement)).toBe(3);
+  },
+);
+
+/** The select doesn't answer. */
+export const Offline = story(RADIO, {
+  hass: homeHass({ "input_select.radio_station": { state: "unavailable" } }),
+  play: fits("Radio stations", "Offline"),
+});
+
+/** In the editor nothing opens. */
+export const InTheEditor = {
+  ...story(RADIO, {
+    play: async ({ canvasElement }) => {
+      await press(canvasElement, "All 18");
+      expect(document.querySelector("fibbers-window[open]")).toBeNull();
+    },
+  }),
+  render: () => {
+    const card = renderCard({ ...RADIO, show: 5 }, homeHass());
+    card.preview = true;
+    return card;
+  },
+};

@@ -10,7 +10,10 @@ import type {
   LovelaceCardConfig,
 } from "@/types/home-assistant";
 
-/** What the cards for the home share: they draw only when one of their own entities changed. */
+/**
+ * What the cards for the home share: they draw only when one of their own entities changed, and
+ * once a minute for texts like "5 hr ago" and "Good evening".
+ */
 export abstract class HomeCard<C extends LovelaceCardConfig>
   extends LitElement
   implements LovelaceCard
@@ -29,6 +32,8 @@ export abstract class HomeCard<C extends LovelaceCardConfig>
     `,
   ];
 
+  private _minute = 0;
+
   /** The entities it shows. */
   protected abstract watched(): string[];
 
@@ -46,7 +51,13 @@ export abstract class HomeCard<C extends LovelaceCardConfig>
   protected shouldUpdate(changed: Map<PropertyKey, unknown>): boolean {
     // Its window may show more than the card, and there can be no menu bar to tell it.
     if (changed.has("hass") && this.hass) updateWindow(this.hass);
-    return !!this.config && hassChanged(changed, this.hass, this.watched());
+    if (!this.config) return false;
+    const minute = Math.floor(Date.now() / 60_000);
+    const draws =
+      minute !== this._minute ||
+      hassChanged(changed, this.hass, this.watched());
+    if (draws) this._minute = minute;
+    return draws;
   }
 
   render(): TemplateResult {
