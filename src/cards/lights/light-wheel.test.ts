@@ -256,3 +256,32 @@ test("a key that is held sends a few times per second", () => {
     } as KeyboardEvent);
   expect(calls).toHaveLength(1);
 });
+
+test("a lamp that is off starts from warm white, as Home Assistant reports it", () => {
+  const off = { color_mode: null, color_temp_kelvin: null, hs_color: null };
+  const { calls, key } = make({ "light.a": lamp("off", COLOR, off) });
+  key("ArrowRight");
+  expect(calls).toEqual([["light.a", { color_temp_kelvin: 2800 }]]);
+});
+
+test("a lamp without white: a late answer to an earlier color doesn't count either", () => {
+  const states = { "light.a": lamp("on", ["hs"], color(0, 80)) };
+  const { wheel } = make(states);
+  wheel.apply(["light.a"], { h: 90, s: 80 });
+  wheel.apply(["light.a"], { h: 270, s: 80 });
+  states["light.a"] = lamp("on", ["hs"], color(90, 80));
+  expect(wheel.shadeOf("light.a")).toEqual({ h: 270, s: 80 });
+});
+
+test("a lamp that went offline between two keys isn't asked any more", () => {
+  const states = {
+    "light.a": lamp("on", COLOR, white(3000)),
+    "light.b": lamp("on", COLOR, white(3000)),
+  };
+  const { calls, key } = make(states);
+  key("ArrowRight");
+  states["light.b"] = lamp("unavailable", COLOR);
+  calls.length = 0;
+  key("ArrowRight");
+  expect(calls.map(([id]) => id)).toEqual(["light.a"]);
+});

@@ -87,7 +87,8 @@ export function lampKelvin(
   hass: HomeAssistant | undefined,
   id: string,
 ): number | null {
-  const k = Number(lampAttr(hass, id, "color_temp_kelvin"));
+  // Null for a lamp that is off, and Number(null) is 0.
+  const k = Number(lampAttr(hass, id, "color_temp_kelvin") ?? NaN);
   return Number.isFinite(k) ? k : null;
 }
 

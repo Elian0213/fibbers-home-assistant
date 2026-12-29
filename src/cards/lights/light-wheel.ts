@@ -115,7 +115,8 @@ export class LightWheel implements ReactiveController {
       now &&
       JSON.stringify(now) !== held.before &&
       // A lamp without white makes it of its colors, and answers with a color.
-      (!lampHasTemp(this._host.hass, id) || sameFavourite(now, held.shade));
+      (("k" in held.shade && !lampHasTemp(this._host.hass, id)) ||
+        sameFavourite(now, held.shade));
     if (arrived || Date.now() > held.until) {
       this._held.delete(id);
       return now;
@@ -255,11 +256,13 @@ export class LightWheel implements ReactiveController {
     const at = Date.now();
     if (e.repeat && at - this._keyed.at < SEND_MS) return;
     const [marker] = this.markers();
+    const reached = this._reached();
     const same =
       at - this._keyed.at < KEYS_MS &&
-      this._keyed.lamps.every((id) => this._host.targets().includes(id));
-    const lamps =
-      (same && this._keyed.lamps) || marker?.lamps || this._reached();
+      this._keyed.lamps.some((id) => reached.includes(id));
+    const lamps = same
+      ? this._keyed.lamps.filter((id) => reached.includes(id))
+      : (marker?.lamps ?? reached);
     if (!lamps.length) return;
     this._keyed = { lamps, at };
     const now = this.shadeOf(lamps[0]) ?? { k: 2700 };
