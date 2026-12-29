@@ -43,28 +43,22 @@ export class Repeat implements ReactiveController {
     clearTimeout(this._timer);
   };
 
-  /** Off the button: no click will follow. */
-  private _leave = (): void => {
-    this.stop();
-    this._done = 0;
-  };
-
   /** Around a button. It gets what a tap does: the click after a hold isn't one more. */
   held = (
     run: () => void,
-    button: (tap: () => void) => TemplateResult,
+    button: (tap: (e?: Event) => void) => TemplateResult,
   ): TemplateResult => {
-    const tap = (): void => {
-      const held = this._done > 0;
-      this._done = 0;
-      if (!held) run();
+    const tap = (e?: Event): void => {
+      // A click of the keyboard has no pointer, so no hold before it either.
+      const pointed = (e as MouseEvent | undefined)?.detail !== 0;
+      if (!pointed || !this._done) run();
     };
     return html`<span
       class="contents"
       @pointerdown=${() => this.start(run)}
       @pointerup=${this.stop}
-      @pointercancel=${this._leave}
-      @pointerleave=${this._leave}
+      @pointercancel=${this.stop}
+      @pointerleave=${this.stop}
       >${button(tap)}</span
     >`;
   };

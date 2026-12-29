@@ -19,14 +19,17 @@ interface Keyboard {
 // The text goes to the Apple TV and nowhere else: it isn't kept, and never logged.
 @registerElement("fibbers-keyboard-window")
 export class FibbersKeyboardWindow extends WindowBody<Keyboard> {
-  @state() private _step: "ready" | "sending" | "sent" | "failed" = "ready";
+  @state() private _step: "ready" | "sent" | "failed" = "ready";
+
+  @state() private _busy = false;
 
   private _send = async (e: Event): Promise<void> => {
     e.preventDefault();
     const { hass } = this;
     const field = this.renderRoot.querySelector("input");
-    if (!hass || !field) return;
-    this._step = "sending";
+    if (!hass || !field || this._busy) return;
+    const text = field.value;
+    this._busy = true;
     try {
       const entry = await hass.callWS<{ config_entry_id: string }>({
         type: "config/entity_registry/get",
@@ -34,22 +37,28 @@ export class FibbersKeyboardWindow extends WindowBody<Keyboard> {
       });
       await hass.callService("apple_tv", "set_keyboard_text", {
         config_entry_id: entry.config_entry_id,
-        text: field.value,
+        text,
       });
-      field.value = "";
+      // What was typed in the meantime stays.
+      if (field.value === text) field.value = "";
       this._step = "sent";
     } catch {
       this._step = "failed";
     }
+    this._busy = false;
   };
+
+  /** Another field: what was sent to the one before is old news. */
+  protected willUpdate(): void {
+    if (this.hass?.states[this.config.sensor]?.state !== "on")
+      this._step = "ready";
+  }
 
   protected content(): TemplateResult {
     const { hass } = this;
     // The field stays when it closes for a moment: what was typed would be gone.
     const open = hass?.states[this.config.sensor]?.state === "on";
-    const said = { ready: "", sending: "", sent: "sent", failed: "not_sent" }[
-      this._step
-    ];
+    const said = { ready: "", sent: "sent", failed: "not_sent" }[this._step];
     return html`${
         open
           ? nothing
@@ -84,7 +93,7 @@ export class FibbersKeyboardWindow extends WindowBody<Keyboard> {
           primary: true,
           tall: true,
           submit: true,
-          disabled: this._step === "sending",
+          disabled: this._busy,
         })}
       </form>
       <p

@@ -11,6 +11,8 @@ import type { HomeAssistant } from "@/types/home-assistant";
 import type { App } from "./device";
 
 interface Apps {
+  /** The device, for when it doesn't answer. */
+  name: string;
   entity: string;
   apps: App[];
 }
@@ -32,7 +34,7 @@ export class FibbersAppsWindow extends WindowBody<Apps> {
               entity_id: entity,
               source,
             }),
-          ).catch(() => noAnswer(hass, name));
+          ).catch(() => noAnswer(hass, this.config.name));
         },
       })),
       { grid: "grid-cols-2", beside: true, label: t(hass, "remote.apps") },
@@ -41,12 +43,8 @@ export class FibbersAppsWindow extends WindowBody<Apps> {
 }
 
 /** Every app of a player. */
-export const openApps = (
-  hass: HomeAssistant,
-  name: string,
-  config: Apps,
-): void =>
+export const openApps = (hass: HomeAssistant, config: Apps): void =>
   openBody("fibbers-apps-window", config, {
-    heading: t(hass, "remote.apps_on", { name }),
+    heading: t(hass, "remote.apps_on", { name: config.name }),
     hass,
   });

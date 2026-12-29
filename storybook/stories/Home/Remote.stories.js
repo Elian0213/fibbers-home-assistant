@@ -285,6 +285,14 @@ export const Shortcuts = asks(
         (part) => expect(text).toContain(part),
       );
     });
+    // On a lighter surface than the window.
+    const [last] = deepAll(document.body, "fibbers-buttons .bg-card, .bg-card")
+      .filter((el) => deepText(el).includes("Everything off"))
+      .slice(-1);
+    expect(getComputedStyle(last).backgroundColor).not.toBe(
+      getComputedStyle(deepAll(document.body, "[role=dialog]")[0])
+        .backgroundColor,
+    );
     await press(document.querySelector("fibbers-window"), "Next");
     expect(calls).toEqual([
       ["media_player.media_next_track", { entity_id: "media_player.apple_tv" }],
@@ -302,6 +310,11 @@ const opensKeyboard = async ({ canvasElement }) => {
   await waitFor(() => expect(button(canvasElement, "Keyboard")).toBeTruthy());
   button(canvasElement, "Keyboard").click();
 };
+
+const wait = (ms) =>
+  new Promise((done) => {
+    setTimeout(done, ms);
+  });
 
 const TYPING = one({ ...APPLE_TV, typing: true });
 const field = () => deepAll(document.body, "input")[0];
@@ -378,7 +391,45 @@ export const KeyboardFails = asks(
   },
 );
 
-/** Without `typing`, or without the sensor, there is no keyboard. */
+/** Typing goes on while a text is on its way: it's sent as it was, once, and the rest stays. */
+export const KeyboardTypesOn = asks(
+  TYPING,
+  async (ctx) => {
+    await opensKeyboard(ctx);
+    await waitFor(() => expect(field()).toBeTruthy());
+    field().value = "light";
+    await press(document.querySelector("fibbers-window"), "Send");
+    field().value = "lighthouse";
+    field().dispatchEvent(new Event("input"));
+    field().form.requestSubmit();
+    await waitFor(() => expect(calls).toHaveLength(1));
+    expect(calls[0][1].text).toBe("light");
+    await wait(300);
+    expect(calls).toHaveLength(1);
+    expect(field().value).toBe("lighthouse");
+  },
+  {
+    patch: focused,
+    more: {
+      callWS: () =>
+        new Promise((done) => {
+          setTimeout(() => done({ config_entry_id: "entry" }), 150);
+        }),
+    },
+  },
+);
+
+/** Without the sensor of the Apple TV there is no keyboard. */
+export const NoSensor = asks(
+  TYPING,
+  async ({ canvasElement }) => {
+    await waitFor(() => expect(button(canvasElement, "Back")).toBeTruthy());
+    expect(button(canvasElement, "Keyboard")).toBeUndefined();
+  },
+  { more: { entities: { "remote.apple_tv": { platform: "apple_tv" } } } },
+);
+
+/** Without `typing` there is no keyboard. */
 export const NoKeyboard = asks(one(APPLE_TV), async ({ canvasElement }) => {
   await waitFor(() => expect(button(canvasElement, "Back")).toBeTruthy());
   expect(button(canvasElement, "Keyboard")).toBeUndefined();
@@ -392,10 +443,6 @@ export const VolumeKeys = asks(one(APPLE_TV), async ({ canvasElement }) => {
   expect(commands()).toEqual(["volume_up", "volume_down"]);
 });
 
-const wait = (ms) =>
-  new Promise((done) => {
-    setTimeout(done, ms);
-  });
 const pointer = (el, type, more = {}) =>
   el.dispatchEvent(
     new PointerEvent(type, {
@@ -423,13 +470,22 @@ export const Held = asks(one(TELEVISION), async ({ canvasElement }) => {
   await waitFor(() => expect(commands().length).toBeGreaterThan(before), {
     timeout: 1000,
   });
+  // What a browser sends when a finger lets go.
+  const click = () =>
+    up.dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 1 }));
   pointer(up, "pointerup");
-  up.click();
+  pointer(up, "pointerleave");
+  click();
   const sent = commands().length;
   await wait(500);
   expect(commands()).toHaveLength(sent);
+  // The keyboard, and then a new tap.
   up.click();
   expect(commands()).toHaveLength(sent + 1);
+  pointer(up, "pointerdown");
+  pointer(up, "pointerup");
+  click();
+  expect(commands()).toHaveLength(sent + 2);
 });
 
 /** Another device while louder is held: it stops, and the other one stays as loud as it is. */

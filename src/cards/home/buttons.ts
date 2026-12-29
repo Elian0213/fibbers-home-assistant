@@ -93,7 +93,6 @@ const SCHEMA = [
   },
   { name: "entity", selector: { entity: { domain: SELECTS } } },
   { name: "player", selector: { entity: { domain: "media_player" } } },
-  { name: "columns", selector: { number: { min: 1, max: 2, mode: "box" } } },
   { name: "show", selector: { number: { min: 1, mode: "box" } } },
 ];
 
@@ -146,12 +145,14 @@ export class FibbersButtons extends HomeCard<ButtonsConfig> {
     buttons,
     entity,
     show,
+    columns,
   }: ButtonsConfig): string | undefined {
     if (entity) {
       if (!SELECTS.includes(entity.split(".")[0]))
         return "entity must be an input_select or a select";
     } else if (!Array.isArray(buttons) || !buttons.length)
       return "buttons must be a list, or set entity";
+    if (columns != null && columns !== 2) return "columns must be 2";
     if (show != null && !(Number.isInteger(show) && show > 0))
       return "show must be a whole number above 0";
     return (entity ? [] : (buttons ?? []))

@@ -10,8 +10,9 @@ import {
 import { button } from "@/foundation/button";
 import { glyph } from "@/foundation/glyph";
 import { SlideBar, slider } from "@/foundation/slider";
+import { noAnswer } from "@/foundation/switch";
 import { t } from "@shared/i18n";
-import { clamp } from "@shared/util";
+import { clamp, friendlyName } from "@shared/util";
 import type { HassEntity, HomeAssistant } from "@/types/home-assistant";
 
 import { supports } from "./player-state";
@@ -63,15 +64,19 @@ export class Volume {
     service: string,
     data: Record<string, unknown> = {},
   ): Promise<unknown> {
+    const { hass } = this._host;
+    const player = this._player() ?? "";
     return Promise.resolve(
-      this._host.hass?.callService("media_player", service, {
-        entity_id: this._player(),
+      hass?.callService("media_player", service, {
+        entity_id: player,
         ...data,
       }),
-    );
+    ).catch((e) => {
+      noAnswer(hass, friendlyName(hass?.states[player], player));
+      throw e; // the slider goes back
+    });
   }
 
-  // Fire and forget: when it's refused the volume stays as it was.
   private _do(service: string, data?: Record<string, unknown>): void {
     this._ask(service, data).catch(() => {});
   }

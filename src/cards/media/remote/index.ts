@@ -161,6 +161,17 @@ export class FibbersRemote extends HomeCard<RemoteConfig> {
     this._leave();
   }
 
+  /** "Turn on" was pressed and goes away: the focus goes on to what comes instead. */
+  private _woken = false;
+
+  protected updated(): void {
+    if (!this._woken || !this._works) return;
+    this._woken = false;
+    this.renderRoot
+      .querySelector<HTMLElement>(".touch, .way")
+      ?.focus({ preventScroll: true });
+  }
+
   /** The pad is there; when it goes, the finger on it lets go too. */
   private _padded = false;
 
@@ -426,7 +437,7 @@ export class FibbersRemote extends HomeCard<RemoteConfig> {
               glyph("bolt"),
               () => {
                 if (hass && !inEditor(this))
-                  openShortcuts(hass, shortcuts, this._skips());
+                  openShortcuts(hass, shortcuts, on ? this._skips() : []);
               },
               {
                 name: t(hass, "remote.shortcuts"),
@@ -472,7 +483,11 @@ export class FibbersRemote extends HomeCard<RemoteConfig> {
     const { hass } = this;
     const touch = this._touches;
     let inner: unknown = nothing;
-    if (!on && !offline) inner = wake(hass, this._power);
+    if (!on && !offline)
+      inner = wake(hass, () => {
+        this._woken = true;
+        this._power();
+      });
     else if (on && touch) inner = touchPad(hass, this._pad);
     else if (on) inner = arrows(hass, this._can, this.send);
     return html`<div class="pad">${inner}</div>`;
@@ -574,7 +589,8 @@ export class FibbersRemote extends HomeCard<RemoteConfig> {
               t(hass, "common.show_all", { n: all.length }),
               () => {
                 if (hass && player && !inEditor(this))
-                  openApps(hass, this._name(), {
+                  openApps(hass, {
+                    name: this._name(),
                     entity: player.entity_id,
                     apps: all,
                   });

@@ -294,7 +294,7 @@ export class TouchpadController implements ReactiveController {
   /** Pointer-cancel: clean end with zero velocity (no tap, no momentum). */
   readonly cancel = (e: PointerEvent): void => {
     if (e.pointerId !== this.pid) return;
-    e.stopPropagation(); // ours alone — the deck's another gesture must not abort too
+    e.stopPropagation(); // ours alone
     this._endGesture(e, true);
   };
 
