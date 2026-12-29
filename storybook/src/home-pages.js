@@ -283,7 +283,7 @@ const PAGES = {
           card("buttons", {
             entity: "input_select.radio_station",
             player: "media_player.living_room",
-            show: 6,
+            show: 5,
           }),
           heading("Television"),
           card("player", {

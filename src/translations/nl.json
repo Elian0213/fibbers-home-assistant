@@ -222,7 +222,6 @@
   "media": {
     "idle": "Niets aan het spelen",
     "speakers": "Luidsprekers",
-    "seek": "Zoeken",
     "volume": "Volume",
     "volume_at": "volume {n}%",
     "playing": "speelt",
@@ -237,8 +236,6 @@
     "pause": "pauze",
     "next": "Volgende",
     "previous": "Vorige",
-    "next_station": "Volgende zender",
-    "previous_station": "Vorige zender",
     "favourites": "Favorieten",
     "left": "nog {count} minuten",
     "left_one": "nog 1 minuut"
@@ -593,7 +590,6 @@
     "summary": {
       "previous": "Vorige maand",
       "next": "Volgende maand",
-      "came_in": "Binnen",
       "spent": "Uitgegeven",
       "saved": "Gespaard"
     },

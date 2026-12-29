@@ -222,7 +222,6 @@
   "media": {
     "idle": "Nothing playing",
     "speakers": "Speakers",
-    "seek": "Seek",
     "volume": "Volume",
     "volume_at": "volume {n}%",
     "playing": "playing",
@@ -237,8 +236,6 @@
     "pause": "pause",
     "next": "Next",
     "previous": "Previous",
-    "next_station": "Next station",
-    "previous_station": "Previous station",
     "favourites": "Favourites",
     "left": "{count} minutes left",
     "left_one": "1 minute left"
@@ -593,7 +590,6 @@
     "summary": {
       "previous": "Previous month",
       "next": "Next month",
-      "came_in": "Came in",
       "spent": "Spent",
       "saved": "Saved"
     },

@@ -414,7 +414,7 @@ From 1350 px three columns fit next to Home Assistant's open menu.
         - type: custom:fibbers-buttons
           entity: input_select.radio_station
           player: media_player.living_room
-          show: 6
+          show: 5
         - { type: custom:fibbers-title, variant: part, title: Television }
         - type: custom:fibbers-player
           players: [media_player.apple_tv, media_player.television]
