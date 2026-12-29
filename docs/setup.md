@@ -225,22 +225,26 @@ One card instead of a view also works: **Add card → Manual**, and paste the ca
       column_span: 2
       cards:
         - { type: custom:fibbers-title, variant: part, title: Rooms }
-        - type: custom:fibbers-room
+        - type: custom:fibbers-light
+          size: small
+          entity: light.living_room
           name: Living room
           icon: solar:sofa-2-bold-duotone
-          entities: [light.living_room]
-        - type: custom:fibbers-room
+        - type: custom:fibbers-light
+          size: small
+          entity: light.kitchen
           name: Kitchen
           icon: solar:chef-hat-bold-duotone
-          entities: [light.kitchen]
-        - type: custom:fibbers-room
+        - type: custom:fibbers-light
+          size: small
+          entity: light.hall
           name: Hall
           icon: solar:exit-bold-duotone
-          entities: [light.hall]
-        - type: custom:fibbers-room
+        - type: custom:fibbers-light
+          size: small
+          entity: light.bedroom
           name: Bedroom
           icon: solar:bed-bold-duotone
-          entities: [light.bedroom]
         - type: custom:fibbers-buttons
           buttons:
             - name: All off
@@ -303,7 +307,7 @@ each other on a desktop need a section each. The conditions are on the sections,
         - type: custom:fibbers-title
           title: Lights
           entity: light.all_lights
-        - type: custom:fibbers-light-group
+        - type: custom:fibbers-light
           entity: light.all_lights
           name: All lights
           icon: solar:lightbulb-bolt-bold-duotone
@@ -334,22 +338,22 @@ each other on a desktop need a section each. The conditions are on the sections,
       column_span: 2
       cards:
         - { type: custom:fibbers-title, variant: part, title: Rooms }
-        - type: custom:fibbers-light-group
+        - type: custom:fibbers-light
           entity: light.living_room
           name: Living room
           icon: solar:sofa-2-bold-duotone
           grid_options: { columns: 12 }
-        - type: custom:fibbers-light-group
+        - type: custom:fibbers-light
           entity: light.kitchen
           name: Kitchen
           icon: solar:chef-hat-bold-duotone
           grid_options: { columns: 12 }
-        - type: custom:fibbers-light-group
+        - type: custom:fibbers-light
           entity: light.hall
           name: Hall
           icon: solar:exit-bold-duotone
           grid_options: { columns: 12 }
-        - type: custom:fibbers-light-group
+        - type: custom:fibbers-light
           entity: light.bedroom
           name: Bedroom
           icon: solar:bed-bold-duotone
@@ -570,7 +574,7 @@ view. Three small ones to start from:
         - type: custom:fibbers-list
           rows:
             - { entity: input_boolean.kitchen_motion_light, name: Light on when you walk in }
-        - type: custom:fibbers-light-group
+        - type: custom:fibbers-light
           entity: light.kitchen
           name: Kitchen
           icon: solar:chef-hat-bold-duotone
@@ -652,13 +656,13 @@ screen that visitors see.
 
 | What | Shows |
 | --- | --- |
-| An entity id that doesn't exist | The card or the row says so, with the id and the option it is in: "`light.living_rom` doesn't exist (option entities)" |
+| An entity id that doesn't exist | The card or the row says so, with the id and the option it is in: "`light.living_rom` doesn't exist (option entity)" |
 | A lamp, sensor or player that is unavailable | Its name with "Offline" in amber. No slider and no switch |
 | Nothing that needs you | A `fibbers-list` with only `kind: needs_you` takes no room at all |
 | A weather entity without an hourly forecast | The "Outside" tile without the graph |
 | A sensor without long-term statistics | The Temperature window with 24 hours only |
 | The savings sensor without a goal | "No savings goal is set yet." in the "Our house" tile |
-| Light off | No slider, only the switch |
+| Light off | The slider is empty and says "Off". Slide it to turn the light on |
 | Nobody home | "Nobody home" beside the greeting |
 | A window whose data can't be loaded | A line that says so, and a button to try again |
 

@@ -1,0 +1,238 @@
+import { expect, waitFor } from "storybook/test";
+
+import { fakeHass } from "../src/fake-hass.js";
+import { lightsHass } from "../src/home/lights.js";
+import { closeDialog, deepAll, deepText, press } from "../src/shows.js";
+import { story } from "../src/story.js";
+
+export default {
+  title: "Windows/Light",
+  tags: ["autodocs"],
+  parameters: {
+    docs: {
+      description: {
+        component:
+          "The light window: the wheel, the brightness, the saved colors and the scenes, for one lamp or for a room. Invented household.",
+      },
+    },
+  },
+  // The window stays open for the accessibility test; the next story starts without.
+  beforeEach: () => {
+    localStorage.removeItem("fibbers:light-favourites");
+    return closeDialog;
+  },
+};
+
+const dialog = () => deepAll(document.body, "[role=dialog]");
+const text = () => dialog().map(deepText).join(" ").replace(/\s+/g, " ");
+const inside = (selector) => dialog().flatMap((el) => deepAll(el, selector));
+const says = (...parts) =>
+  waitFor(() => parts.forEach((part) => expect(text()).toContain(part)));
+const wheel = () => inside('[role=slider][aria-label*="arrow keys"]')[0];
+const markers = () => inside(".marker");
+const named = (name) => inside("button").find((b) => b.ariaLabel === name);
+const choose = (name) =>
+  inside("[role=group] button")
+    .find((b) => deepText(b).trim() === name)
+    .click();
+const keys = (key) =>
+  wheel().dispatchEvent(new KeyboardEvent("keydown", { key }));
+
+const SHADES = ["color_temp", "hs"];
+const lamp = (name, state, attributes = {}) => ({
+  state,
+  attributes: {
+    friendly_name: name,
+    supported_color_modes: SHADES,
+    min_color_temp_kelvin: 2200,
+    max_color_temp_kelvin: 6500,
+    ...attributes,
+  },
+});
+const white = (k, brightness = 204) => ({
+  color_mode: "color_temp",
+  color_temp_kelvin: k,
+  brightness,
+});
+const color = (h, s) => ({
+  color_mode: "hs",
+  hs_color: [h, s],
+  brightness: 204,
+});
+const ROOM = {
+  "light.living_room": {
+    state: "on",
+    attributes: {
+      friendly_name: "Living room",
+      entity_id: ["light.floor", "light.strip", "light.desk"],
+    },
+  },
+  "light.floor": lamp("Floor lamp", "on", white(2700)),
+  "light.strip": lamp("TV strip", "on", color(262, 60)),
+  "light.desk": lamp("Desk", "off"),
+};
+
+/** Open the window from its card, and look. */
+const opened = (states, entity, look, more = {}) => {
+  const hass = typeof states === "function" ? states() : fakeHass(states);
+  return story(
+    { type: "custom:fibbers-light", entity, ...more },
+    {
+      hass,
+      width: 390,
+      play: async (ctx) => {
+        await press(
+          ctx.canvasElement,
+          hass.states[entity].attributes.friendly_name,
+        );
+        await look(ctx);
+      },
+    },
+  );
+};
+const one = (state, look) => opened({ "light.one": state }, "light.one", look);
+
+/** A room: a marker per color, and all lamps at once. */
+export const Room = opened(ROOM, "light.living_room", async () => {
+  await says("Living room", "2 of 3 lamps on", "Different colors", "80%");
+  expect(markers().map((m) => m.textContent.trim())).toEqual(["F", "T"]);
+});
+
+/** One lamp of it: the wheel and the slider are about that one. */
+export const OneOfARoom = opened(ROOM, "light.living_room", async () => {
+  await says("Different colors");
+  choose("Floor lamp");
+  await says("Warm white 2700 K");
+  expect(markers()).toHaveLength(1);
+  choose("Desk");
+  await says("Touch the wheel to turn it on.");
+});
+
+/** A saved color goes to every lamp that is chosen. They share a marker then. */
+export const SavedForAll = opened(ROOM, "light.living_room", async () => {
+  await says("Different colors");
+  named("Neutral white 4000 K").click();
+  await says("3 of 3 lamps on", "Neutral white 4000 K");
+  expect(markers()).toHaveLength(1);
+});
+
+/** Keep a color, and forget one by holding it. */
+export const SavesAColor = one(
+  lamp("Reading lamp", "on", color(120, 80)),
+  async () => {
+    await says("Green");
+    expect(named("Green")).toBeUndefined();
+    named("Save this color").click();
+    await waitFor(() => expect(named("Green").ariaPressed).toBe("true"));
+    named("Green").dispatchEvent(
+      new PointerEvent("pointerdown", { bubbles: true, button: 0 }),
+    );
+    await waitFor(() => expect(named("Green")).toBeUndefined(), {
+      timeout: 3000,
+    });
+  },
+);
+
+/** The saved colors are in an input_text, for every device in the house. */
+export const SharedColors = opened(
+  {
+    "light.one": lamp("Reading lamp", "on", color(120, 80)),
+    "input_text.fibbers_light_favourites": { state: "[[2700],[240,90]]" },
+  },
+  "light.one",
+  async () => {
+    await says("Saved colors");
+    expect(named("Blue")).toBeTruthy();
+    expect(named("Neutral white 4000 K")).toBeUndefined();
+  },
+);
+
+/** The arrow keys change the color. */
+export const Keys = one(lamp("Reading lamp", "on", white(3000)), async () => {
+  await says("3000 K");
+  keys("ArrowRight");
+  keys("ArrowRight");
+  await says("3200 K");
+});
+
+/** Off: a touch of the wheel turns it on. */
+export const Off = one(lamp("Hall lamp", "off"), async () => {
+  await says("Hall lamp", "Off", "Touch the wheel to turn it on.");
+  expect(markers()).toEqual([]);
+  keys("ArrowRight");
+  await says("Warm white");
+});
+
+/** A lamp with only white: no ring, and no colors to choose. */
+export const White = one(
+  lamp("Kitchen strip", "on", {
+    supported_color_modes: ["color_temp"],
+    ...white(2900, 26),
+  }),
+  async () => {
+    await says("Kitchen strip", "On, 10%", "Warm white 2900 K");
+    // Warm at the edge of the wheel, where a color lamp has the ring.
+    expect(markers()[0].style.left).toMatch(/^2\d/);
+    expect(named("Blue")).toBeUndefined();
+  },
+);
+
+/** A lamp that can only dim has no wheel. */
+export const OnlyDims = one(
+  lamp("Attic", "on", {
+    supported_color_modes: ["brightness"],
+    brightness: 128,
+  }),
+  async () => {
+    await says("Attic", "On, 50%");
+    expect(wheel()).toBeUndefined();
+    expect(text()).not.toContain("Saved colors");
+  },
+);
+
+export const Offline = one(lamp("Bedroom lamp", "unavailable"), async () => {
+  await says("Offline", "This lamp does not answer.");
+  expect(wheel().ariaDisabled).toBe("true");
+  expect(inside("[role=switch]")).toEqual([]);
+});
+
+/** The scenes of the room: four, and a button for the rest. The last one is marked. */
+export const Scenes = opened(lightsHass, "light.living_room", async () => {
+  await says("Scenes", "Relax", "Read", "Focus", "Night light");
+  await press(dialog()[0], "Read");
+  await waitFor(() =>
+    expect(
+      inside("section button[aria-pressed=true]").map((b) =>
+        deepText(b).trim(),
+      ),
+    ).toEqual(["Read"]),
+  );
+});
+
+/** Scenes from the card, in its order. */
+export const OwnScenes = opened(
+  lightsHass,
+  "light.living_room",
+  async () => {
+    await says("Ocean", "Sunset", "All 5");
+    expect(text()).not.toContain("Party");
+    await press(dialog()[0], "All 5");
+    await says("Party");
+  },
+  {
+    scenes: ["ocean", "sunset", "bright", "films", "party"].map(
+      (name) => `scene.${name}`,
+    ),
+  },
+);
+
+/** The switch and the slider ask only the lamps that answer. */
+export const OneOffline = opened(
+  { ...ROOM, "light.desk": lamp("Desk", "unavailable") },
+  "light.living_room",
+  async () => {
+    await says("2 of 3 lamps on");
+    inside("[role=switch]")[0].click();
+    await says("0 of 3 lamps on");
+  },
+);

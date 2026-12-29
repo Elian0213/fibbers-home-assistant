@@ -26,7 +26,7 @@ import {
   pageFact,
 } from "@cards/finance/lib/page-fact";
 import { releasePage, spacePage } from "@cards/finance/lib/page-spacing";
-import { lampsNow, lampsOf } from "@cards/lights/room-window";
+import { lampsNow, lampsOf } from "@cards/lights/lamps";
 import { t } from "@shared/i18n";
 import { fmtState, norm } from "@shared/util";
 import type {

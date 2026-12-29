@@ -55,7 +55,7 @@ export const askRow = (
     question,
     run,
     ...row
-  }: Omit<RowOptions, "onIcon" | "onOpen"> & {
+  }: Omit<RowOptions, "onOpen"> & {
     question: string;
     run: () => void;
   },

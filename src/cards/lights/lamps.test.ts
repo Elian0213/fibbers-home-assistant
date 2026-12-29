@@ -4,7 +4,7 @@ import { describe, expect, test } from "bun:test";
 
 import type { HomeAssistant } from "@/types/home-assistant";
 
-import { STRIP_LO, STRIP_HI } from "./light-detail-math";
+import { STRIP_LO, STRIP_HI } from "./wheel-math";
 import {
   lampState,
   lampOn,
@@ -17,7 +17,7 @@ import {
   lampKRange,
   lampKelvin,
   swatchColor,
-} from "./light-detail-lamps";
+} from "./lamps";
 
 const hass = {
   states: {

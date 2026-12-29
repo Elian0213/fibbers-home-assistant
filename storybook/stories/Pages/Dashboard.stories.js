@@ -16,13 +16,15 @@ const TITLE = {
 
 const ROOMS = [
   {
-    type: "custom:fibbers-room",
+    type: "custom:fibbers-light",
+    size: "small",
     name: "Living room",
     icon: "solar:sofa-2-bold-duotone",
     entities: ["light.tv_strip", "light.floor_lamp", "light.desk"],
   },
   {
-    type: "custom:fibbers-room",
+    type: "custom:fibbers-light",
+    size: "small",
     name: "Kitchen",
     icon: "solar:chef-hat-minimalistic-bold-duotone",
     entities: ["light.kitchen"],
@@ -30,7 +32,7 @@ const ROOMS = [
 ];
 
 const LIGHT = {
-  type: "custom:fibbers-light-row",
+  type: "custom:fibbers-light",
   entity: "light.tv_strip",
   name: "TV strip",
 };

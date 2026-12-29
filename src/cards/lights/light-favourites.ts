@@ -5,7 +5,7 @@
  * exists), so every device sees the same list; otherwise in this browser's localStorage.
  * The stored form is compact JSON — `[[2700],[30,90]]`, one number for kelvin, two for
  * hue/sat — so a 255-char input_text holds the whole capped list. */
-import { GROUP_K, sameColour } from "./light-detail-math";
+import { GROUP_K, sameColour } from "./wheel-math";
 
 export type Favourite = { k: number } | { h: number; s: number };
 
@@ -14,13 +14,12 @@ export const DEFAULT_ENTITY = "input_text.fibbers_light_favourites";
 const STORAGE_KEY = "fibbers:light-favourites";
 
 export const DEFAULT_FAVOURITES: Favourite[] = [
+  { k: 2200 },
   { k: 2700 },
   { k: 4000 },
-  { k: 6500 },
-  { h: 0, s: 90 },
-  { h: 30, s: 90 },
-  { h: 200, s: 90 },
-  { h: 280, s: 80 },
+  { h: 14, s: 65 },
+  { h: 262, s: 60 },
+  { h: 205, s: 63 },
 ];
 
 const finite = (n: unknown): n is number =>

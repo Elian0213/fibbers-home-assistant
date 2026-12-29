@@ -9,7 +9,8 @@ export default {
 
 const CARDS = [
   {
-    type: "custom:fibbers-room",
+    type: "custom:fibbers-light",
+    size: "small",
     name: "Living room",
     icon: "solar:sofa-2-bold-duotone",
     entities: ["light.tv_strip", "light.floor_lamp", "light.desk"],

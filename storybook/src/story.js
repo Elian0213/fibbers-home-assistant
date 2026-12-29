@@ -1,7 +1,7 @@
 /* The heart of the showcase: one `config` object drives BOTH the live card and
  * the YAML shown in the "Show code" / Docs panel — so they can never drift.
  *
- *   export const Lit = story({ type: "custom:fibbers-room", name: "Living room", ... });
+ *   export const Lit = story({ type: "custom:fibbers-light", entity: "light.living_room", ... });
  */
 import yaml from "js-yaml";
 import { onLiveUpdate } from "./fake-hass.js";

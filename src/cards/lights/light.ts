@@ -34,8 +34,8 @@ import type {
   LovelaceCardEditor,
 } from "@/types/home-assistant";
 
-import { lampModes } from "./light-detail-lamps";
-import { lampsNow, lampsOf, openRoom } from "./room-window";
+import { lampModes, lampsNow, lampsOf } from "./lamps";
+import { openLights } from "./light-window";
 
 const SIZES = ["wide", "small"] as const;
 
@@ -50,6 +50,8 @@ interface LightConfig extends LovelaceCardConfig {
   scenes?: string[];
   temperature_entity?: string;
   humidity_entity?: string;
+  /** The input_text with the saved colors. */
+  favourites_entity?: string;
 }
 
 const sensor = (kind: string) => ({
@@ -74,6 +76,10 @@ const SCHEMA = [
   },
   { name: "temperature_entity", selector: sensor("temperature") },
   { name: "humidity_entity", selector: sensor("humidity") },
+  {
+    name: "favourites_entity",
+    selector: { entity: { domain: "input_text" } },
+  },
 ];
 
 @registerCard(
@@ -227,11 +233,12 @@ export class FibbersLight extends HomeCard<LightConfig> {
   private _open = (): void => {
     const { entity, entities, scenes } = this.config;
     if (this.hass && !inEditor(this))
-      openRoom(this.hass, {
+      openLights(this.hass, {
         name: this._name(),
         entity: entities ? undefined : entity,
         entities: entity && !entities ? undefined : this._ids(),
         scenes,
+        favourites_entity: this.config.favourites_entity,
       });
   };
 

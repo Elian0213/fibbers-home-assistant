@@ -76,8 +76,7 @@ export function deepFindAll(localName: string): Element[] {
  * ancestor — so a bubbling event from there stops at <body> and never reaches
  * HA's listener. Target <home-assistant> directly, falling back to the host for
  * the normal in-view case.
- * @param extra — merged into the event detail (e.g. `{ siblings,
- *   groupName }` so a room/group modal can switch between its lamps in place)
+ * @param extra — merged into the event detail (e.g. `{ name }`)
  */
 export function moreInfo(
   host: Element | null | undefined,
