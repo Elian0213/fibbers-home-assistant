@@ -126,10 +126,10 @@ export function entityToggles(
       const now = { name } as { toggle: Toggle; name: string };
       now.toggle = new Toggle(host, {
         name: () => now.name,
-        current: () => stateOf(id)?.state === "on",
+        current: () => ["on", "open"].includes(stateOf(id)?.state ?? ""),
         set: () => host.hass?.callService(domain, "toggle", { entity_id: id }),
         ask,
-        // A cover never gets "on", and a script is off again before anybody sees it.
+        // A cover is opening for a while, and a script is off again before anybody sees it.
         answer: () => {
           const st = stateOf(id);
           const plain = st?.state === "on" || st?.state === "off";

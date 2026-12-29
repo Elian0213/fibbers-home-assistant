@@ -1,5 +1,4 @@
-/* Unit tests for the pure filter logic behind the filters of fibbers-list. The Lit card
- * itself (entities.ts) needs a DOM and is exercised through storybook. */
+/* What `filters` and `exclude` of fibbers-list let through. */
 import { describe, expect, test } from "bun:test";
 
 import type { HassEntity } from "@/types/home-assistant";

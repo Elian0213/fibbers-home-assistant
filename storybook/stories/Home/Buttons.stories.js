@@ -260,3 +260,25 @@ export const InTheEditor = {
     return card;
   },
 };
+
+/** Two quick taps: the way back is made once, with everything still on. */
+export const TwoQuickTaps = (() => {
+  const calls = [];
+  const hass = {
+    ...lightsHass(),
+    callService: async (...call) => calls.push(call),
+  };
+  return story(moods(0, { buttons: [{ ...OFF.buttons[0], confirm: false }] }), {
+    hass,
+    width: 374,
+    play: async (ctx) => {
+      calls.length = 0;
+      await shows("2 lamps")(ctx);
+      const [button] = deepAll(ctx.canvasElement, "button");
+      button.click();
+      button.click();
+      await shows("Undo")(ctx);
+      expect(calls.filter(([domain]) => domain === "scene")).toHaveLength(1);
+    },
+  });
+})();

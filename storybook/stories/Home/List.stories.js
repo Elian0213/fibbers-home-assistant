@@ -386,7 +386,8 @@ export const FinanceWide = finance(
 export const FinanceUnknown = {
   ...finance(async (ctx) => {
     await shows("Not known yet")(ctx);
-    ctx.canvasElement.querySelector("fibbers-list").hass = householdHass();
+    const card = ctx.canvasElement.querySelector("fibbers-list");
+    card.hass = { ...card.hass, states: householdHass().states };
     await waitFor(() =>
       expect(text(ctx.canvasElement)).not.toContain("Not known yet"),
     );
@@ -519,7 +520,7 @@ export const Lamps = story(
     play: async (ctx) => {
       await fits("Desk", "Blinds")(ctx);
       const [desk, blinds] = deepAll(ctx.canvasElement, "[role=switch]");
-      expect(blinds).toBeTruthy();
+      expect(blinds.ariaChecked).toBe("true");
       desk.click();
       await waitFor(() => expect(desk.ariaChecked).toBe("false"));
     },

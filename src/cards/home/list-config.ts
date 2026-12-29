@@ -141,7 +141,10 @@ export const LIST_SCHEMA = [
           },
           checks: { label: "Checks", selector: { object: {} } },
           each: { label: "A row for each", selector: { boolean: {} } },
-          step: { label: "Step", selector: { number: { mode: "box" } } },
+          step: {
+            label: "Step",
+            selector: { number: { mode: "box", step: "any" } },
+          },
           unit: { label: "Unit", selector: { text: {} } },
           result: { label: "Backup result", selector: { entity: {} } },
           next: { label: "Next backup", selector: { entity: {} } },

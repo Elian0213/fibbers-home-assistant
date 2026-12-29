@@ -88,7 +88,7 @@ const PLAN = "sensor.household_day_budget";
 
 // The finance windows, beside each other where there is room.
 const BESIDE =
-  "rounded-box bg-card px-3 @[720px]:grid @[720px]:grid-cols-3 @[720px]:gap-x-12 @[720px]:[&>li]:border-t-0";
+  "@[720px]:grid @[720px]:grid-cols-3 @[720px]:gap-x-12 @[720px]:[&>li]:border-t-0";
 const ALARM = "solar:alarm-bold-duotone";
 const WRONG = "solar:danger-triangle-bold-duotone";
 const CLASS_ICON: Record<string, string> = {
@@ -678,10 +678,12 @@ export class FibbersList extends HomeCard<ListConfig> {
             </li>`,
         )}
       </ul>`;
-    else if (own.length > 1 && own.every((one) => one.window) && !found.length)
-      list = html`<ul class=${BESIDE}>
-        ${shown.map(row)}
-      </ul>`;
+    else if (
+      own.length === 3 &&
+      own.every((one) => one.window) &&
+      !found.length
+    )
+      list = tile(shown.map(row), { list: true, cls: BESIDE });
     else if (shown.length)
       list = wrong
         ? surface(

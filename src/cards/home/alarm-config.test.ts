@@ -5,7 +5,7 @@ import type { HomeAssistant } from "@/types/home-assistant";
 import { alarmTexts, alarmWarning, type AlarmConfig } from "./alarm-config";
 
 const CONFIG: AlarmConfig = {
-  type: "custom:fibbers-alarm",
+  type: "custom:fibbers-list",
   enable: "input_boolean.alarm",
   time: "input_datetime.alarm_time",
 };

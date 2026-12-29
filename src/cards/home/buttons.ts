@@ -57,7 +57,7 @@ interface ButtonConfig {
   confirm?: boolean;
   /** What it turns off. That can be undone. */
   targets?: Targets;
-  /** The second line, instead of what goes off. */
+  /** With `confirm` or `targets`: the second line, instead of what goes off. */
   secondary?: string;
 }
 
@@ -112,6 +112,9 @@ export class FibbersButtons extends HomeCard<ButtonsConfig> {
 
   /** The buttons that just turned things off, and when. */
   @state() private _done = new Map<number, { at: string; undo: boolean }>();
+
+  /** The buttons that are turning things off right now. */
+  private _going = new Set<number>();
 
   private _ask = new AskFirst(this);
 
@@ -350,8 +353,18 @@ export class FibbersButtons extends HomeCard<ButtonsConfig> {
   ): Promise<void> {
     const { hass } = this;
     const active = activeOf(hass, targets);
-    if (!hass || !idsOf(active).length) return;
-    const undo = await turnOff(hass, active, undoId(name, i));
+    // A second tap would keep the states of after the first.
+    if (
+      !hass ||
+      !idsOf(active).length ||
+      this._going.has(i) ||
+      this._done.has(i)
+    )
+      return;
+    this._going.add(i);
+    const undo = await turnOff(hass, active, undoId(name, i)).finally(() =>
+      this._going.delete(i),
+    );
     this._forget(i);
     if (!this.isConnected) return;
     this._done = new Map(this._done).set(i, {

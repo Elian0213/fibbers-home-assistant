@@ -107,7 +107,14 @@ export function line(options: RowOptions): TemplateResult {
           >`
         : nothing
     }
-    ${onOpen && !control && options.arrow !== false ? arrow : nothing}`;
+    ${
+      onOpen && !control && options.arrow !== false
+        ? html`<span
+            class="flex flex-none ${options.bright ? "text-ink" : "text-muted"}"
+            >${glyph("right", 18)}</span
+          >`
+        : nothing
+    }`;
   // A day or a mark is larger than an icon, and has less around it.
   const part = cx(
     "flex min-w-0 flex-1 items-center py-2 text-left",
