@@ -133,7 +133,7 @@ describe("brightnessPct", () => {
     );
   });
 
-  test("on with brightness → rounded percentage of 255", () => {
+  test("on with brightness → rounded-box percentage of 255", () => {
     expect(
       brightnessPct(ent({ state: "on", attributes: { brightness: 128 } })),
     ).toBe(50);

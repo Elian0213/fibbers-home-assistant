@@ -6,8 +6,8 @@ import "@shared/icon";
 import { type } from "./type";
 
 const TONES = {
-  accent: "border-accent bg-accentbg text-accenttx",
-  blue: "border-blueline bg-bluebg text-blueink",
+  accent: "border-mint bg-mintbg text-mint",
+  blue: "border-line bg-card2 text-ink",
 } as const;
 
 /** What a {@link chip} shows. */
@@ -35,7 +35,7 @@ export function chip({
   disabled = false,
 }: ChipOptions): TemplateResult {
   const look = cx(
-    "inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-full border px-4 py-1 text-left font-semibold [overflow-wrap:anywhere]",
+    "inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-box border px-4 py-1 text-left font-semibold [overflow-wrap:anywhere]",
     type.small,
     on ? TONES[tone] : "border-line bg-card2 text-ink",
   );

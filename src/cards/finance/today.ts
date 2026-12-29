@@ -40,9 +40,9 @@ const AROUND = 2 * Math.PI * RADIUS;
 
 /** The ring's stroke per tone, which Tailwind has no class for. */
 const STROKE: Partial<Record<Tone, string>> = {
-  good: "var(--color-accent)",
-  reserved: "var(--color-amber)",
-  over: "var(--color-red)",
+  good: "var(--color-mint)",
+  reserved: "var(--color-orange)",
+  over: "var(--color-orange)",
 };
 
 // Longer amounts, like "−€1,235", get a smaller size to stay in the ring.
@@ -79,7 +79,7 @@ export class FibbersToday extends FinanceCard<TodayConfig> {
         <button
           type="button"
           class="${cx(
-            "min-h-[48px] w-full whitespace-nowrap rounded-[14px] border-0 bg-accent px-6 text-[15px] font-semibold text-bg",
+            "min-h-[48px] w-full whitespace-nowrap rounded-box border-0 bg-mint px-6 text-[15px] font-semibold text-bg",
             pressable({ hover: "bright" }),
           )}"
           @click=${() =>
@@ -101,7 +101,7 @@ export class FibbersToday extends FinanceCard<TodayConfig> {
     return html`<button
       type="button"
       class="${cx(
-        "rounded-full border-0 bg-transparent p-0 text-ink",
+        "rounded-box border-0 bg-transparent p-0 text-ink",
         pressable({ hover: "bright" }),
       )}"
       @click=${() =>
@@ -123,18 +123,18 @@ export class FibbersToday extends FinanceCard<TodayConfig> {
           ${this._circle("var(--color-track)", 1)}${this._left(m)}
         </svg>
         <div class="relative text-center">
-          <span class="block text-[15px] font-semibold text-ink2"
+          <span class="block text-[15px] font-semibold text-muted"
             >${t(hl, "money.today.title")}</span
           >
           <span
             class="${cx(
               "block font-bold leading-none tracking-[-0.04em] tabular-nums",
               amount.length > LONG_AMOUNT ? "text-[42px]" : "text-[64px]",
-              left < 0 ? "text-red" : "text-ink",
+              left < 0 ? "text-orange" : "text-ink",
             )}"
             >${amount}</span
           >
-          <span class="mt-2 block text-small text-ink2"
+          <span class="mt-2 block text-small text-muted"
             >${t(hl, "money.today.of", { amount: euros(hl, budget) })}</span
           >
           ${this._bank(m)}
@@ -151,7 +151,7 @@ export class FibbersToday extends FinanceCard<TodayConfig> {
   private _bank(m: DayBudget): TemplateResult | string {
     const text = this._unbooked(m) || this._reported(m);
     return text
-      ? html`<span class="mt-1 block text-caption text-ink2">${text}</span>`
+      ? html`<span class="mt-1 block text-caption text-muted">${text}</span>`
       : "";
   }
 
@@ -204,7 +204,7 @@ export class FibbersToday extends FinanceCard<TodayConfig> {
       ${t(this.hass, "money.today.payday", { count: m.flow.days })}${more.map(
         (line) =>
           html`<span
-            class="mt-1 block text-small font-normal leading-tight text-ink2"
+            class="mt-1 block text-small font-normal leading-tight text-muted"
             >${line}</span
           >`,
       )}
@@ -242,7 +242,7 @@ export class FibbersToday extends FinanceCard<TodayConfig> {
           )}"
           @click=${() => openQuestions(action, this)}
         >
-          ${inner}${icon("open", { cls: "text-ink2" })}
+          ${inner}${icon("open", { cls: "text-muted" })}
         </button>`
       : html`<p class="${cx("m-0", cls)}">${inner}</p>`;
   }

@@ -15,7 +15,6 @@ import { SlideBar, slider } from "@/foundation/slider";
 import { entityToggles, onOff } from "@/foundation/switch";
 import { t } from "@shared/i18n";
 import { twSheet } from "@shared/tw";
-import { ThemeController } from "@shared/theme-host";
 import {
   moreInfo,
   isUnavail,
@@ -67,8 +66,6 @@ interface LightRowConfig extends LovelaceCardConfig {
 )
 export class FibbersLightRow extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;
-
-  _theme = new ThemeController(this);
 
   @state() private config!: LightRowConfig;
 

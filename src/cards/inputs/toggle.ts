@@ -9,7 +9,6 @@ import { line, tile } from "@/foundation/row";
 import { entityToggles, onOff } from "@/foundation/switch";
 import { t } from "@shared/i18n";
 import { twSheet } from "@shared/tw";
-import { ThemeController } from "@shared/theme-host";
 import { fmtState, friendlyName, pickEntity } from "@shared/util";
 import type {
   HomeAssistant,
@@ -53,8 +52,6 @@ const EDITOR_SCHEMA = [
 )
 export class FibbersToggle extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;
-
-  _theme = new ThemeController(this);
 
   @state() private config!: ToggleConfig;
 

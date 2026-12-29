@@ -1,7 +1,6 @@
 import { css, html, LitElement, nothing, type TemplateResult } from "lit";
 import { property } from "lit/decorators.js";
 
-import { ThemeController } from "@shared/theme-host";
 import { twSheet } from "@shared/tw";
 import type { HomeAssistant } from "@/types/home-assistant";
 
@@ -18,8 +17,6 @@ export abstract class WindowBody<C = unknown> extends LitElement {
   /** What it was opened with. */
   @property({ attribute: false }) config!: C;
 
-  _theme = new ThemeController(this);
-
   static styles = [
     twSheet,
     css`
@@ -28,8 +25,6 @@ export abstract class WindowBody<C = unknown> extends LitElement {
         display: block;
         margin: 0 -16px;
         padding: 0 16px;
-        /* Home Assistant's root font is 14 px, which would shrink every rem. */
-        --spacing: 4px;
       }
       :is(button, input, [role="switch"], [role="slider"]):not(.sticky *) {
         scroll-margin-bottom: 96px;
@@ -51,7 +46,7 @@ export abstract class WindowBody<C = unknown> extends LitElement {
       ${
         footer
           ? html`<div
-              class="sticky bottom-[calc(-1*var(--window-end))] -mx-4 mb-[calc(-1*var(--window-end))] grid grid-cols-1 gap-2.5 border-t border-line bg-sheet px-4 pb-[var(--window-end)] pt-3"
+              class="sticky bottom-[calc(-1*var(--window-end))] -mx-4 mb-[calc(-1*var(--window-end))] grid grid-cols-1 gap-2.5 border-t border-line bg-card px-4 pb-[var(--window-end)] pt-3"
             >
               ${footer}
             </div>`

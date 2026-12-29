@@ -149,8 +149,8 @@
   top: 0;
   left: 0;
   border-radius: 13px;
-  background: var(--color-accentbg);
-  box-shadow: inset 0 0 0 1px var(--color-accent);
+  background: var(--color-mintbg);
+  box-shadow: inset 0 0 0 1px var(--color-mint);
   opacity: 0;
   pointer-events: none;
 }
@@ -159,10 +159,10 @@
 .rail[data-drag] button[aria-selected="true"] {
   background: transparent;
   box-shadow: none;
-  color: var(--color-ink2);
+  color: var(--color-muted);
 }
 .rail[data-drag] button[data-over] {
-  color: var(--color-accenttx);
+  color: var(--color-mint);
 }
 .rail button {
   position: relative;
@@ -173,7 +173,7 @@
   border: 0;
   border-radius: 13px;
   background: transparent;
-  color: var(--color-ink2);
+  color: var(--color-muted);
   font: inherit;
   font-size: var(--text-small);
   line-height: var(--text-small--line-height);
@@ -186,9 +186,9 @@
   padding: 4px;
 }
 .rail button[aria-selected="true"] {
-  background: var(--color-accentbg);
-  box-shadow: inset 0 0 0 1px var(--color-accent);
-  color: var(--color-accenttx);
+  background: var(--color-mintbg);
+  box-shadow: inset 0 0 0 1px var(--color-mint);
+  color: var(--color-mint);
 }
 .rail .nm {
   min-width: 0;
@@ -228,7 +228,7 @@ button.st {
   display: grid;
   place-items: center;
   background: var(--color-card2);
-  color: var(--color-ink2);
+  color: var(--color-muted);
 }
 .st-sq.img {
   background-size: cover;
@@ -248,7 +248,7 @@ button.st {
 .st-sub {
   font-size: var(--text-small);
   line-height: var(--text-small--line-height);
-  color: var(--color-ink2);
+  color: var(--color-muted);
 }
 /* A long title: two lines, then an ellipsis. */
 .st-title,
@@ -261,7 +261,7 @@ button.st {
 }
 .st-sub.offline {
   font-weight: 600;
-  color: var(--color-amber);
+  color: var(--color-orange);
 }
 .st-time {
   font-variant-numeric: tabular-nums;
@@ -276,7 +276,7 @@ button.st {
 .st-bar span {
   display: block;
   height: 100%;
-  background: var(--color-accent);
+  background: var(--color-mint);
 }
 /* Red while the device is on: a tap turns it off. */
 .power {
@@ -287,14 +287,14 @@ button.st {
   cursor: pointer;
   border: 1px solid var(--color-line);
   background: var(--color-card2);
-  color: var(--color-ink2);
+  color: var(--color-muted);
   display: grid;
   place-items: center;
 }
 .power[aria-pressed="true"] {
   border-color: transparent;
-  background: var(--color-redbg);
-  color: var(--color-red);
+  background: var(--color-card2);
+  color: var(--color-orange);
 }
 .power.flash {
   opacity: 0.4;
@@ -326,16 +326,16 @@ button.st {
 /* hover-capable devices only — on touch, :hover sticks after a tap */
 @media (hover: hover) {
   .wheel .seg:hover {
-    fill: var(--color-hover);
+    fill: var(--color-track);
   }
 }
 .wheel .seg:active,
 .wheel .seg.flash {
-  fill: var(--color-accentbg);
+  fill: var(--color-mintbg);
 }
 .wheel .seg:focus-visible {
   outline: none;
-  stroke: var(--color-accent);
+  stroke: var(--color-mint);
   stroke-width: 2.5;
 }
 .wheel .glyph {
@@ -347,13 +347,13 @@ button.st {
   pointer-events: none;
 }
 .wheel .hub {
-  fill: var(--color-accentbg);
-  stroke: var(--color-accent);
+  fill: var(--color-mintbg);
+  stroke: var(--color-mint);
   stroke-width: 1.5;
   cursor: pointer;
 }
 .wheel .hub:active {
-  fill: var(--color-accentline);
+  fill: var(--color-mint);
 }
 .wheel .hub:focus-visible {
   outline: none;
@@ -361,7 +361,7 @@ button.st {
   stroke-width: 3;
 }
 .wheel .hubtx {
-  fill: var(--color-accenttx);
+  fill: var(--color-mint);
   font-size: 15px;
   font-weight: 700;
   text-anchor: middle;
@@ -390,17 +390,17 @@ button.st {
   place-items: center;
 }
 .pad button:active {
-  background: var(--color-accentbg);
-  border-color: var(--color-accent);
-  color: var(--color-accenttx);
+  background: var(--color-mintbg);
+  border-color: var(--color-mint);
+  color: var(--color-mint);
 }
 .pad .blank {
   visibility: hidden;
 }
 .pad .ok {
-  background: var(--color-accentbg);
-  border: 2px solid var(--color-accent);
-  color: var(--color-accenttx);
+  background: var(--color-mintbg);
+  border: 2px solid var(--color-mint);
+  color: var(--color-mint);
   font: inherit;
   font-size: var(--text-heading);
   line-height: var(--text-heading--line-height);
@@ -431,10 +431,10 @@ button.st {
   background-position: center;
   display: grid;
   place-items: center;
-  color: var(--color-ink2);
+  color: var(--color-muted);
 }
 .hero .art.on {
-  border-color: var(--color-accentline);
+  border-color: var(--color-mint);
 }
 .hero .art fib-icon {
   --mdc-icon-size: 68px;
@@ -453,7 +453,7 @@ button.st {
   max-width: 100%;
   font-size: var(--text-small);
   line-height: var(--text-small--line-height);
-  color: var(--color-ink2);
+  color: var(--color-muted);
   overflow-wrap: anywhere;
 }
 
@@ -470,7 +470,7 @@ button.st {
   border: 1px solid var(--color-line);
   border-radius: 999px;
   background: var(--color-card2);
-  color: var(--color-ink2);
+  color: var(--color-muted);
   cursor: pointer;
   display: grid;
   place-items: center;
@@ -479,16 +479,16 @@ button.st {
   width: 68px;
   height: 68px;
   border-color: transparent;
-  background: var(--color-accent);
+  background: var(--color-mint);
   color: var(--color-bg);
 }
 .transport button:active {
-  background: var(--color-accentbg);
-  color: var(--color-accent);
+  background: var(--color-mintbg);
+  color: var(--color-mint);
 }
 .transport button.pp:active {
   filter: brightness(0.9);
-  background: var(--color-accent);
+  background: var(--color-mint);
   color: var(--color-bg);
 }
 .transport button.flash {
@@ -522,9 +522,9 @@ button.st {
   overflow-wrap: anywhere;
 }
 .navrow button:active {
-  background: var(--color-accentbg);
-  border-color: var(--color-accent);
-  color: var(--color-accenttx);
+  background: var(--color-mintbg);
+  border-color: var(--color-mint);
+  color: var(--color-mint);
 }
 .navrow button.flash {
   opacity: 0.4;
@@ -564,9 +564,9 @@ button.st {
 }
 .key:active,
 .key.on {
-  background: var(--color-accentbg);
-  border-color: var(--color-accent);
-  color: var(--color-accenttx);
+  background: var(--color-mintbg);
+  border-color: var(--color-mint);
+  color: var(--color-mint);
 }
 .key fib-icon {
   --mdc-icon-size: 24px;
@@ -590,18 +590,18 @@ button.st {
   align-items: center;
   font-size: var(--text-small);
   line-height: var(--text-small--line-height);
-  color: var(--color-ink2);
+  color: var(--color-muted);
 }
 .gone.offline {
   font-weight: 600;
-  color: var(--color-amber);
+  color: var(--color-orange);
 }
 /* names the player the volume actually drives (volume_entity) */
 .via {
   flex-basis: 100%;
   font-size: var(--text-small);
   line-height: var(--text-small--line-height);
-  color: var(--color-ink2);
+  color: var(--color-muted);
   overflow-wrap: anywhere;
 }
 /* channel: − and + at the ends of one bar */
@@ -626,8 +626,8 @@ button.st {
   place-items: center;
 }
 .steps button:active {
-  background: var(--color-accentbg);
-  color: var(--color-accenttx);
+  background: var(--color-mintbg);
+  color: var(--color-mint);
 }
 .steps svg {
   width: 24px;
@@ -677,11 +677,11 @@ button.st {
   height: 24px;
 }
 .scrub .edge:active {
-  color: var(--color-accent);
+  color: var(--color-mint);
 }
 .scrub .edge:focus-visible {
   outline: none;
-  box-shadow: inset 0 0 0 2px var(--color-accent);
+  box-shadow: inset 0 0 0 2px var(--color-mint);
 }
 .scrub .groove {
   position: relative;
@@ -709,7 +709,7 @@ button.st {
   width: 32px;
   height: 6px;
   border-radius: 3px;
-  background: var(--color-accent);
+  background: var(--color-mint);
   opacity: 0.8;
   transition: opacity 0.1s;
 }
@@ -728,7 +728,7 @@ button.st {
   .key:not(.on):hover,
   .src:not(.on):hover,
   .scrub .edge:hover {
-    background: var(--color-hover);
+    background: var(--color-track);
     color: var(--color-ink);
   }
   .power:hover,
@@ -739,8 +739,8 @@ button.st {
   .wheel .hub:hover {
     fill: color-mix(
       in srgb,
-      var(--color-accentbg),
-      var(--color-accentline) 40%
+      var(--color-mintbg),
+      var(--color-mint) 40%
     );
   }
 }
@@ -788,9 +788,9 @@ button.st {
   cursor: pointer;
 }
 .src.on {
-  background: var(--color-accentbg);
-  border-color: var(--color-accent);
-  color: var(--color-accenttx);
+  background: var(--color-mintbg);
+  border-color: var(--color-mint);
+  color: var(--color-mint);
 }
 .src-pic {
   flex: 1;
@@ -875,8 +875,8 @@ button.st {
 }
 .tpad:focus-visible {
   outline: none;
-  border-color: var(--color-accent);
-  box-shadow: 0 0 0 1px var(--color-accent);
+  border-color: var(--color-mint);
+  box-shadow: 0 0 0 1px var(--color-mint);
 }
 /* Direction flash bands — the controller sets opacity:1 at emit time, then clears
    it so the transition fades them out. */
@@ -889,22 +889,22 @@ button.st {
 .tp-edge.up {
   inset: 0 0 auto 0;
   height: 22%;
-  background: linear-gradient(to bottom, var(--color-accentbg), transparent);
+  background: linear-gradient(to bottom, var(--color-mintbg), transparent);
 }
 .tp-edge.down {
   inset: auto 0 0 0;
   height: 22%;
-  background: linear-gradient(to top, var(--color-accentbg), transparent);
+  background: linear-gradient(to top, var(--color-mintbg), transparent);
 }
 .tp-edge.left {
   inset: 0 auto 0 0;
   width: 22%;
-  background: linear-gradient(to right, var(--color-accentbg), transparent);
+  background: linear-gradient(to right, var(--color-mintbg), transparent);
 }
 .tp-edge.right {
   inset: 0 0 0 auto;
   width: 22%;
-  background: linear-gradient(to left, var(--color-accentbg), transparent);
+  background: linear-gradient(to left, var(--color-mintbg), transparent);
 }
 /* Finger dot — follows the pointer via a transform written directly to style. */
 .tp-dot {
@@ -914,8 +914,8 @@ button.st {
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: var(--color-accentbg);
-  border: 1px solid var(--color-accentline);
+  background: var(--color-mintbg);
+  border: 1px solid var(--color-mint);
   opacity: 0;
   pointer-events: none;
   will-change: transform;
@@ -950,7 +950,7 @@ button.st {
   height: 100%;
   width: 0%;
   border-radius: 3px;
-  background: var(--color-accent);
+  background: var(--color-mint);
 }
 @media (prefers-reduced-motion: reduce) {
   .tp-dot {

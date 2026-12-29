@@ -93,7 +93,7 @@ export class FibbersMoveNext extends FinanceCard {
       return html`<span class="min-w-0">${t(hl, "money.move.savings")}</span>`;
     return html`<span class="min-w-0 break-words"
       >${m.account}
-      <span class="${cx("whitespace-nowrap font-normal text-ink2", small)}"
+      <span class="${cx("whitespace-nowrap font-normal text-muted", small)}"
         >${
           m.from
             ? t(hl, "money.move.from", { account: m.from })
@@ -105,11 +105,11 @@ export class FibbersMoveNext extends FinanceCard {
 
   private _first(m: NextMove): TemplateResult {
     const ready = isReady(m);
-    const tone = ready ? "text-blueink" : "text-amber";
+    const tone = ready ? "text-ink" : "text-orange";
     return html`<li
       class="${cx(
-        "mb-2 rounded-[16px] border-2 px-4 py-3.5",
-        ready ? "border-blue bg-bluebg" : "border-amber bg-amberbg",
+        "mb-2 rounded-box border-2 px-4 py-3.5",
+        ready ? "border-ink bg-card2" : "border-orange bg-card2",
       )}"
     >
       <span class="block text-[15px] text-ink">${this._when(m)}</span>
@@ -125,14 +125,14 @@ export class FibbersMoveNext extends FinanceCard {
   }
 
   private _row(m: NextMove, i: number): TemplateResult {
-    const tone = isReady(m) ? "text-blueink" : "text-amber";
+    const tone = isReady(m) ? "text-ink" : "text-orange";
     return html`<li
       class="${cx(
         "grid min-h-[48px] grid-cols-[66px_62px_20px_minmax(0,1fr)] items-center gap-x-2.5 py-1 text-body text-ink",
         i > 1 && "border-t border-line",
       )}"
     >
-      <span class="whitespace-nowrap text-[15px] text-ink2"
+      <span class="whitespace-nowrap text-[15px] text-muted"
         >${this._when(m)}</span
       >
       <span

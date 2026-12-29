@@ -4,7 +4,6 @@
 import { html, nothing, render } from "lit";
 
 import { type } from "@/foundation/type";
-import { reflectTheme } from "@shared/theme-host";
 import { twSheet } from "@shared/tw";
 
 const SHOW_MS = 5000;
@@ -13,8 +12,6 @@ const SHOW_MS = 5000;
 export interface ToastSpec {
   message: string;
   action?: { label: string; run: () => void };
-  /** For the theme (light/dark); the toast follows HA like the cards do. */
-  hass?: unknown;
 }
 
 let host: HTMLElement | null = null;
@@ -39,7 +36,6 @@ function hideToast(): void {
 /** Show `spec` for five seconds (the action closes it early). */
 export function showToast(spec: ToastSpec): void {
   const root = ensureHost();
-  reflectTheme(host!, spec.hass);
   clearTimeout(timer);
   const act = spec.action;
   render(
@@ -47,7 +43,7 @@ export function showToast(spec: ToastSpec): void {
       class="fixed inset-x-0 bottom-[calc(96px+env(safe-area-inset-bottom))] z-[1000] flex justify-center px-4"
     >
       <div
-        class="${type.small} flex min-h-[48px] max-w-[420px] items-center gap-3 rounded-[14px] border border-line bg-card2 py-1.5 pl-4 pr-1.5 text-ink shadow-[0_8px_28px_rgba(0,0,0,.45)]"
+        class="${type.small} flex min-h-[48px] max-w-[420px] items-center gap-3 rounded-box border border-line bg-card2 py-1.5 pl-4 pr-1.5 text-ink"
         role="status"
         aria-live="polite"
       >
@@ -58,7 +54,7 @@ export function showToast(spec: ToastSpec): void {
           act
             ? html`<button
                 type="button"
-                class="h-[44px] min-w-[44px] flex-none rounded-[10px] px-3 font-semibold text-accent hover:bg-hover"
+                class="h-[44px] min-w-[44px] flex-none rounded-box px-3 font-semibold text-mint hover:bg-track"
                 @click=${() => {
                   hideToast();
                   act.run();

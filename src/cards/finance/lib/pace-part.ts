@@ -15,8 +15,8 @@ import type { Habits } from "./savings";
 const FILL: Record<PaceKind, string> = {
   made: `background: ${SAVED}`,
   short: `background: ${LATER}`,
-  open: stripes(4, "var(--color-ink2)", "var(--color-line)"),
-  taken: "background: var(--color-red)",
+  open: stripes(4, "var(--color-muted)", "var(--color-line)"),
+  taken: "background: var(--color-orange)",
 };
 
 /** A text with the parts between asterisks in bold. */
@@ -25,7 +25,7 @@ const withBold = (text: string): unknown[] =>
 
 const outcome = (name: string, value: string, tone: Tone): TemplateResult =>
   html`<div class="flex-1 basis-[calc(50%-6px)] whitespace-nowrap">
-    <dt class="text-small text-ink2" data-text>${name}</dt>
+    <dt class="text-small text-muted" data-text>${name}</dt>
     <dd
       class="${cx(
         "m-0 text-title font-bold leading-tight tabular-nums @[900px]:text-[30px]",
@@ -86,8 +86,8 @@ function bar(hl: unknown, b: PaceBar, day: boolean): TemplateResult {
           taken || b.kind === "made"
             ? html`<span
                 class="${cx(
-                  "relative z-[1] whitespace-nowrap text-caption font-bold leading-[14px] tabular-nums",
-                  taken ? "bg-card text-red" : "text-ink",
+                  "relative z-[1] whitespace-nowrap text-caption font-bold leading-[14px] tracking-[-0.04em] tabular-nums",
+                  taken ? "bg-card text-orange" : "text-ink",
                 )}"
                 data-text
                 >${columnAmount(hl, b.saved)}</span
@@ -97,14 +97,14 @@ function bar(hl: unknown, b: PaceBar, day: boolean): TemplateResult {
         <span
           class="${cx(
             "block min-h-[3px] w-full max-w-[70px]",
-            !taken && "rounded-t-[4px]",
+            !taken && "rounded-t-box",
           )}"
           style="height: calc(var(--bar) * ${b.height}); ${FILL[b.kind]}"
           data-bar
         ></span>
       </span>
       <span
-        class="mt-1 block text-center text-caption leading-5 text-ink2"
+        class="mt-1 block text-center text-caption leading-5 text-muted"
         data-text
         >${day ? date(hl, b.start) : monthShort(hl, month)}</span
       >
@@ -129,7 +129,7 @@ export function pacePart(
     data-pace
   >
     <div class="grid grid-cols-1 gap-3">
-      <h3 class="m-0 text-body font-semibold text-ink2" data-text>
+      <h3 class="m-0 text-body font-semibold text-muted" data-text>
         ${t(hl, "money.on_pace.title")}
       </h3>
       ${dates(hl, planned, habits.reachedOn)}
@@ -146,14 +146,14 @@ export function pacePart(
           ${bars.map((b, i) => bar(hl, b, labels[i].day))}
         </ol>
         <div
-          class="absolute inset-x-0 border-0 border-t border-dashed border-ink2"
+          class="absolute inset-x-0 border-0 border-t border-dashed border-muted"
           style="top: calc(18px + var(--bar) * ${1 - line})"
           aria-hidden="true"
         ></div>
       </div>
-      <p class="m-0 flex items-center gap-2 text-small text-ink2">
+      <p class="m-0 flex items-center gap-2 text-small text-muted">
         <span
-          class="w-[18px] shrink-0 border-0 border-t border-dashed border-ink2"
+          class="w-[18px] shrink-0 border-0 border-t border-dashed border-muted"
           aria-hidden="true"
         ></span>
         <span data-text

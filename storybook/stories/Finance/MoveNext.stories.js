@@ -97,12 +97,6 @@ export const Dutch = {
   globals: { language: "nl" },
 };
 
-/** Light, with both colours. */
-export const Light = {
-  ...story(MOVE, { hass: withMoves([robin, first, joint]), width: 360 }),
-  globals: { theme: "light" },
-};
-
 /** Nothing to move. */
 export const Nothing = story(MOVE, {
   hass: withMoves([]),
@@ -142,8 +136,8 @@ export const FromBuffer = story(MOVE, {
       "16 Mar €10 to Joint for bills",
     )(ctx);
     const [back, , short] = deepAll(ctx.canvasElement, "li");
-    expect(back.className).toContain("border-blue");
-    expect(deepAll(short, ".text-amber").length).toBeGreaterThan(0);
+    expect(back.className).toContain("border-ink");
+    expect(deepAll(short, ".text-orange").length).toBeGreaterThan(0);
   },
 });
 
@@ -173,7 +167,3 @@ export const FromBufferDutch = {
   globals: { language: "nl" },
 };
 
-export const FromBufferLight = {
-  ...story(MOVE, { hass: householdHass(setAside("more")), width: 360 }),
-  globals: { theme: "light" },
-};

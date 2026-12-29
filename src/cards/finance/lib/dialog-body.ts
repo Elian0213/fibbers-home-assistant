@@ -76,7 +76,7 @@ export abstract class DialogBody<
     ${
       more
         ? html`<div class="flex items-center justify-between gap-3 pt-2">
-            <span class="text-[13px] text-ink2"
+            <span class="text-[13px] text-muted"
               >${t(this.hass, "money.dialog.shown", {
                 shown: shown.length,
                 total: rows.length,
@@ -111,7 +111,7 @@ export abstract class DialogBody<
       ${
         footer
           ? html`<div
-              class="sticky bottom-[calc(-1*var(--window-end))] -mx-4 mb-[calc(-1*var(--window-end))] grid grid-cols-1 gap-2.5 border-t border-line bg-sheet px-4 pb-[var(--window-end)] pt-3"
+              class="sticky bottom-[calc(-1*var(--window-end))] -mx-4 mb-[calc(-1*var(--window-end))] grid grid-cols-1 gap-2.5 border-t border-line bg-card px-4 pb-[var(--window-end)] pt-3"
             >
               ${footer}
             </div>`

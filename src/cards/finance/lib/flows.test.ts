@@ -104,12 +104,12 @@ describe("a row of the money list", () => {
 
   test("a sign and a colour, and none for a move", () => {
     const shown = (i: FlowItem) => [flowAmount("en", i), flowTone(i)];
-    expect(shown(item({}))).toEqual(["\u2212€52.10", "text-red"]);
+    expect(shown(item({}))).toEqual(["\u2212€52.10", "text-orange"]);
     // A refund is money back.
-    expect(shown(item({ amount: 24.95 }))).toEqual(["+€24.95", "text-accent"]);
-    expect(shown(income({}))).toEqual(["+€87.00", "text-accent"]);
+    expect(shown(item({ amount: 24.95 }))).toEqual(["+€24.95", "text-mint"]);
+    expect(shown(income({}))).toEqual(["+€87.00", "text-mint"]);
     expect(shown(move({}))).toEqual(["€200.00", "text-ink"]);
-    expect(shown(saved)).toEqual(["€200.00", "text-blueink"]);
+    expect(shown(saved)).toEqual(["€200.00", "text-ink"]);
   });
 
   test("the account and the time; a move has its accounts in the title", () => {

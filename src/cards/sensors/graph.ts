@@ -18,12 +18,11 @@ import {
 } from "@core/register";
 import { formEditor } from "@core/editor";
 import { arrow, tile } from "@/foundation/row";
-import { missing } from "@/foundation/states";
+import { missing } from "@/foundation/status";
 import { type } from "@/foundation/type";
 import { updateWindow } from "@/foundation/window";
 import { t } from "@shared/i18n";
 import { twSheet } from "@shared/tw";
-import { ThemeController } from "@shared/theme-host";
 import {
   HistoryController,
   lowestBetween,
@@ -60,11 +59,11 @@ const COLORS = ["accent", "amber", "blue", "green", "red"];
 /* Full class strings so Tailwind's scanner emits every one — a dynamic
    `text-${color}` would purge the colours not used literally elsewhere. */
 const STROKE: Record<string, string> = {
-  accent: "text-accent",
-  amber: "text-amber",
-  blue: "text-blue",
-  green: "text-green",
-  red: "text-red",
+  accent: "text-mint",
+  amber: "text-orange",
+  blue: "text-ink",
+  green: "text-mint",
+  red: "text-orange",
 };
 const W = 300;
 const VARIANTS = ["tile"];
@@ -121,8 +120,6 @@ const EDITOR_SCHEMA = [
 )
 export class FibbersGraph extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;
-
-  _theme = new ThemeController(this);
 
   @state() private config!: GraphConfig;
 
@@ -249,18 +246,18 @@ export class FibbersGraph extends LitElement implements LovelaceCard {
     >
       <span
         class="min-w-0 hyphens-auto [overflow-wrap:anywhere] ${
-          gone ? `${type.name} text-ink` : `${type.small} text-ink2`
+          gone ? `${type.name} text-ink` : `${type.small} text-muted`
         }"
         >${name}</span
       >
       ${
         gone
-          ? html`<span class="${type.small} font-semibold text-amber"
+          ? html`<span class="${type.small} font-semibold text-orange"
               >${gone}</span
             >`
           : html`<span class="${type.figure} text-ink">
               ${now != null ? fmtNum(this.hass, now, cfg.decimals) : "—"}<span
-                class="${type.small} ml-1 font-semibold text-ink2"
+                class="${type.small} ml-1 font-semibold text-muted"
                 >${this._unit()}</span
               >
             </span>`
@@ -277,13 +274,13 @@ export class FibbersGraph extends LitElement implements LovelaceCard {
       // "no history" on a cold load.
       return settled
         ? html`<span
-            class="${type.small} flex items-center text-ink2"
+            class="${type.small} flex items-center text-muted"
             style="height:${h}px"
           >
             ${t(hl, "graph.no_history")}
           </span>`
         : html`<span
-            class="block animate-pulse rounded-[6px] bg-card2"
+            class="block animate-pulse rounded-box bg-card2"
             style="height:${h}px"
           ></span>`;
     }
@@ -294,7 +291,7 @@ export class FibbersGraph extends LitElement implements LovelaceCard {
       h,
       cfg.data ? {} : { from: to - this._hours() * 3600e3, to },
     );
-    const colorCls = STROKE[cfg.color || "accent"] || "text-accent";
+    const colorCls = STROKE[cfg.color || "accent"] || "text-mint";
     return html`<svg
       viewBox="0 0 ${W} ${h}"
       preserveAspectRatio="none"
@@ -318,7 +315,7 @@ export class FibbersGraph extends LitElement implements LovelaceCard {
     const { series } = this._history;
     if (!cfg.show_stats || !series || series.length < 2) return "";
     return html`<span
-      class="${type.caption} mt-1.5 flex flex-wrap justify-between gap-x-3 text-ink2"
+      class="${type.caption} mt-1.5 flex flex-wrap justify-between gap-x-3 text-muted"
     >
       <span>min ${fmtNum(this.hass, Math.min(...series), cfg.decimals)}</span>
       <span>max ${fmtNum(this.hass, Math.max(...series), cfg.decimals)}</span>
@@ -358,7 +355,7 @@ export class FibbersGraph extends LitElement implements LovelaceCard {
         ? "solar:temperature-bold-duotone"
         : "solar:graph-up-bold-duotone");
     const inner = html`<span
-        class="${type.small} flex items-center justify-between gap-[8px] text-ink2"
+        class="${type.small} flex items-center justify-between gap-[8px] text-muted"
       >
         <span class="flex min-w-0 items-center gap-[8px]">
           <fib-icon
@@ -374,7 +371,7 @@ export class FibbersGraph extends LitElement implements LovelaceCard {
       ${
         gone
           ? html`<span
-              class="${type.small} mt-[8px] block font-semibold text-amber"
+              class="${type.small} mt-[8px] block font-semibold text-orange"
               >${gone}</span
             >`
           : html`<b class="${type.figure} mt-[8px] block text-ink"
@@ -386,7 +383,7 @@ export class FibbersGraph extends LitElement implements LovelaceCard {
               >
               ${
                 night
-                  ? html`<span class="${type.small} block text-ink2"
+                  ? html`<span class="${type.small} block text-muted"
                       >${night}</span
                     >`
                   : ""
@@ -397,7 +394,7 @@ export class FibbersGraph extends LitElement implements LovelaceCard {
                   cfg.data || (this._history.series?.length ?? 0) < 2
                     ? ""
                     : html`<span
-                        class="${type.caption} mt-[4px] flex justify-between gap-[8px] text-ink2"
+                        class="${type.caption} mt-[4px] flex justify-between gap-[8px] text-muted"
                       >
                         <span>${t(this.hass, "sensor.ago_24h")}</span>
                         <span>${t(this.hass, "sensor.now")}</span>
@@ -406,7 +403,7 @@ export class FibbersGraph extends LitElement implements LovelaceCard {
               </span>`
       }`;
     const look =
-      "flex h-full w-full flex-col rounded-[20px] border border-line bg-card p-[14px] text-left";
+      "flex h-full w-full flex-col rounded-box border border-line bg-card p-[14px] text-left";
     return cfg.entity
       ? html`<button
           type="button"

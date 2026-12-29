@@ -94,7 +94,7 @@ export class FibbersFinanceHouse extends DialogBody<HouseDialogConfig> {
       return html`<div>
         ${bar(goal.progressPct / 100, TONE.savings.fill, "h-3.5")}
         <p
-          class="m-0 mt-2 flex flex-wrap justify-between gap-x-4 text-small tabular-nums text-ink2"
+          class="m-0 mt-2 flex flex-wrap justify-between gap-x-4 text-small tabular-nums text-muted"
         >
           <span>${percent(goal)}</span>
           <span
@@ -122,8 +122,8 @@ export class FibbersFinanceHouse extends DialogBody<HouseDialogConfig> {
     const hl = this.hass;
     const moved = plan.find((m) => m.done);
     const box = (label: string, value: string): TemplateResult =>
-      html`<div class="min-w-0 rounded-[14px] bg-card2 p-3">
-        <dt class="text-small text-ink2">${label}</dt>
+      html`<div class="min-w-0 rounded-box bg-card2 p-3">
+        <dt class="text-small text-muted">${label}</dt>
         <dd class="m-0 text-[20px] font-bold leading-[1.3] tabular-nums">
           ${value}
         </dd>

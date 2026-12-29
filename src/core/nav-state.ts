@@ -32,7 +32,7 @@ export interface NavConfig {
   respect_sidebar?: boolean;
   auto_hide?: boolean;
   hide_ha_tabs?: TabHideMode;
-  theme?: ThemeMode | string;
+  theme?: ThemeMode;
   more_info?: boolean;
 }
 

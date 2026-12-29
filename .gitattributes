@@ -3,9 +3,10 @@
 *.png binary
 *.jpg binary
 *.gif binary
+*.woff2 binary
 
 # generated artifacts — keep out of GitHub language stats & diffs
 dist/fibbers.js linguist-generated
 dist/icons.full.json linguist-generated -diff
-src/generated/icons.core.gen.js linguist-generated -diff
+src/generated/*.js linguist-generated -diff
 bun.lock linguist-generated -diff

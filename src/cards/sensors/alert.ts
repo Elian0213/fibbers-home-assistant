@@ -11,7 +11,6 @@ import { type } from "@/foundation/type";
 import { updateWindow } from "@/foundation/window";
 import { t } from "@shared/i18n";
 import { twSheet } from "@shared/tw";
-import { ThemeController } from "@shared/theme-host";
 import type {
   HomeAssistant,
   LovelaceCard,
@@ -122,8 +121,6 @@ function rowsOf(items: AlertItem[], hl: unknown): RowOptions[] {
 export class FibbersAlert extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;
 
-  _theme = new ThemeController(this);
-
   /** Set by Home Assistant in its editor, where the card always shows. */
   @property({ type: Boolean }) preview = false;
 
@@ -204,11 +201,11 @@ export class FibbersAlert extends LitElement implements LovelaceCard {
       .join(", ");
     return html`<button
       type="button"
-      class="flex min-h-[60px] w-full cursor-pointer items-center gap-3 rounded-[18px] border border-amber bg-amberbg px-[14px] py-2 text-left text-ink"
+      class="flex min-h-[60px] w-full cursor-pointer items-center gap-3 rounded-box border border-orange bg-card2 px-[14px] py-2 text-left text-ink"
       @click=${this._open}
     >
       <fib-icon
-        class="h-[26px] w-[26px] flex-none text-amber [--mdc-icon-size:26px]"
+        class="h-[26px] w-[26px] flex-none text-orange [--mdc-icon-size:26px]"
         icon="solar:danger-triangle-bold-duotone"
       ></fib-icon>
       <span class="min-w-0 flex-1">
@@ -245,13 +242,13 @@ export class FibbersAlert extends LitElement implements LovelaceCard {
       if (!this.preview) return html``;
     }
     return html`<div
-      class="rounded-[20px] border px-4 py-1 ${
-        alert ? "border-amberline bg-amberbg" : "border-line bg-card"
+      class="rounded-box border px-4 py-1 ${
+        alert ? "border-orange bg-card2" : "border-line bg-card"
       }"
     >
       <div
         class="flex min-h-[48px] items-center gap-2 ${
-          alert ? "text-amber" : "text-green"
+          alert ? "text-orange" : "text-mint"
         }"
       >
         <fib-icon

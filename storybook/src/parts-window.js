@@ -4,12 +4,12 @@ import {
   openWindow,
   windowFrame,
 } from "../../src/foundation/window.ts";
+import { button } from "../../src/foundation/button.ts";
 import { row } from "../../src/foundation/row.ts";
 import { type } from "../../src/foundation/type.ts";
 import { navigate } from "../../src/shared/util.ts";
-import { ThemeController } from "../../src/shared/theme-host.ts";
 import { twSheet } from "../../src/shared/tw.ts";
-import "./foundation-room.js";
+import "./parts-room.js";
 import { HASS } from "./hass.js";
 import { previewLanguage } from "./story.js";
 
@@ -68,16 +68,6 @@ const values = (found) => list(found.map(([name, value]) => ({ name, value })));
 // Another address of this same page, so it can be loaded again.
 const PLAN = () => `${window.location.pathname}${window.location.search}#plan`;
 
-const button = (label, onTap = () => {}) =>
-  html`<button
-    type="button"
-    @click=${onTap}
-    class=${type.name}
-    style="min-height:48px;width:100%;padding:0 16px;border:1px solid var(--color-line);border-radius:14px;background:var(--color-card2);color:var(--color-ink);cursor:pointer"
-  >
-    ${label}
-  </button>`;
-
 /** What each example shows, in the language of the toolbar. */
 function specs(hass) {
   const t = texts();
@@ -104,16 +94,17 @@ function specs(hass) {
       heading: t.room,
       line: t.lampsOn(2),
       content: html`<room-example .hass=${hass}></room-example>`,
-      footer: button(t.allOff),
+      footer: button(t.allOff, () => {}),
     },
     {
       heading: t.house[0],
+      icon: { glyph: "saved", tone: "saved" },
       line: t.house[1],
       content: html`${values([t.toGo])}
         <a
           href=${PLAN()}
           class=${type.name}
-          style="display:flex;align-items:center;min-height:48px;color:var(--color-accenttx)"
+          style="display:flex;align-items:center;min-height:48px;color:var(--color-mint)"
           >${t.plan}</a
         >`,
       footer: button(t.plan, () => navigate(PLAN())),
@@ -144,11 +135,6 @@ class WindowPicture extends LitElement {
     `,
   ];
 
-  constructor() {
-    super();
-    this.addController(new ThemeController(this));
-  }
-
   get hass() {
     return this.spec?.hass;
   }
@@ -164,11 +150,10 @@ if (!customElements.get("window-picture"))
 
 /** The buttons that open each window, and each of them drawn in the page. */
 // eslint-disable-next-line import-x/prefer-default-export -- the page imports it by name
-export function windowExamples(dark = true) {
+export function windowExamples() {
   const hass = {
     ...HASS,
     locale: { language: previewLanguage() },
-    themes: { darkMode: dark },
   };
   const all = specs(hass);
   return html`<div style="display:grid;gap:12px">
@@ -181,7 +166,7 @@ export function windowExamples(dark = true) {
             type="button"
             data-window=${label}
             class=${type.name}
-            style="min-height:48px;padding:0 16px;border:1px solid var(--color-muted);border-radius:14px;cursor:pointer"
+            style="min-height:48px;padding:0 16px;border:1px solid var(--color-muted);border-radius:3px;cursor:pointer"
             @click=${() => openWindow(spec)}
           >
             ${label}

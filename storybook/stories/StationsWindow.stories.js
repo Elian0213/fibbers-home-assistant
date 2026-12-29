@@ -136,7 +136,7 @@ export const Pick = (() => {
 
 // The window by itself, for what the card never opens it with.
 const opened = (entity, patch, play) => ({
-  render: (_, ctx) => {
+  render: () => {
     const open = document.createElement("button");
     open.type = "button";
     open.textContent = "Open";
@@ -147,7 +147,6 @@ const opened = (entity, patch, play) => ({
         {
           ...homeHass(patch),
           locale: { language },
-          themes: { darkMode: ctx.globals.theme !== "light" },
         },
         entity,
       );

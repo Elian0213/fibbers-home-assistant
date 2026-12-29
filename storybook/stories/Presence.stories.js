@@ -92,16 +92,12 @@ export const OnlyRows = story(PEOPLE, {
   },
 });
 
-/** One away, and one with a picture instead of the letter. */
-export const AwayAndPicture = story(PEOPLE, {
+/** One away and one home, each with the first letter. */
+export const Away = story(PEOPLE, {
   hass: moreHass({
     change: {
       ...person("person.robin", "not_home", { friendly_name: "Robin" }),
-      ...person("person.sam", "home", {
-        friendly_name: "Sam",
-        entity_picture:
-          "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Crect width='44' height='44' fill='%2374b98a'/%3E%3C/svg%3E",
-      }),
+      ...person("person.sam", "home", { friendly_name: "Sam" }),
     },
   }),
   width: 390,
@@ -111,7 +107,7 @@ export const AwayAndPicture = story(PEOPLE, {
       deepAll(ctx.canvasElement, "li").map((el) =>
         deepText(el).replace(/\s+/g, " ").trim(),
       ),
-    ).toEqual(["R Robin Away", "Sam Home"]);
+    ).toEqual(["R Robin Away", "S Sam Home"]);
   },
 });
 

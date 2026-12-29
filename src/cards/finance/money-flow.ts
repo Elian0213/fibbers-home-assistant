@@ -174,17 +174,17 @@ export class FibbersMoneyFlow extends FinanceCard<MoneyFlowConfig> {
     const cls =
       "flex min-h-[var(--fib-hit)] w-full items-center gap-3 border-0 bg-transparent px-0 py-3 text-left text-ink @[800px]:py-0";
     const inner = html`<span
-        class="${cx("size-3 shrink-0 rounded-full", fill)}"
+        class="${cx("size-3 shrink-0 rounded-box", fill)}"
         aria-hidden="true"
       ></span>
       <span class="min-w-0 flex-1">
         <span class="block text-[15px] font-semibold">${label}</span>
-        <span class="block text-[13px] text-ink2">${hint}</span>
+        <span class="block text-[13px] text-muted">${hint}</span>
       </span>
       <span
         class="${cx(
           "shrink-0 text-title font-bold tabular-nums @[800px]:text-[26px]",
-          amount < 0 && "text-red",
+          amount < 0 && "text-orange",
         )}"
         >${euros(this.hass, amount)}</span
       >`;

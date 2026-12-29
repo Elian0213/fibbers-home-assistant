@@ -6,7 +6,7 @@ import { registerElement } from "@core/register";
 import { button } from "@/foundation/button";
 import { row } from "@/foundation/row";
 import { SlideBar, slider } from "@/foundation/slider";
-import { empty } from "@/foundation/states";
+import { status } from "@/foundation/status";
 import { entityToggles, onOff } from "@/foundation/switch";
 import { type } from "@/foundation/type";
 import { openBody, WindowBody } from "@/foundation/window-body";
@@ -166,14 +166,14 @@ export class FibbersRoomWindow extends WindowBody<Room> {
         type="button"
         class=${cx(
           type.small,
-          "flex min-h-[48px] cursor-pointer items-center justify-center gap-2 rounded-[14px] border px-3 py-1 font-semibold text-ink hover:brightness-110",
-          on ? "border-accent bg-accentbg" : "border-line bg-card2",
+          "flex min-h-[48px] cursor-pointer items-center justify-center gap-2 rounded-box border px-3 py-1 font-semibold text-ink hover:brightness-110",
+          on ? "border-mint bg-mintbg" : "border-line bg-card2",
         )}
         aria-pressed=${on ? "true" : "false"}
         @click=${() => hass?.callService("scene", "turn_on", { entity_id: id })}
       >
         <fib-icon
-          class="h-[20px] w-[20px] flex-none [--mdc-icon-size:20px] ${on ? "text-accent" : "text-ink2"}"
+          class="h-[20px] w-[20px] flex-none [--mdc-icon-size:20px] ${on ? "text-mint" : "text-muted"}"
           icon=${st?.attributes.icon || "solar:palette-bold-duotone"}
         ></fib-icon>
         <span class="min-w-0 hyphens-auto [overflow-wrap:anywhere]"
@@ -204,7 +204,12 @@ export class FibbersRoomWindow extends WindowBody<Room> {
   protected content(): unknown {
     const { hass, config } = this;
     const found = this._lamps();
-    if (!found.length) return empty(t(hass, "room.no_lamps"));
+    if (!found.length)
+      return status(hass, {
+        kind: "empty",
+        title: t(hass, "room.no_lamps"),
+        within: true,
+      });
     return html`${
         lampsNow(hass, found).offline
           ? nothing

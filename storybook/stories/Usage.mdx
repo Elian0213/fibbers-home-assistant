@@ -38,7 +38,7 @@ Every card can be configured from **Home Assistant's card UI**, no YAML required
 doesn't show, such as grid options, are kept untouched when you edit.
 
 **Language** follows your Home Assistant account (Settings → Profile → Language) — set it once and
-every card follows, the same way cards follow your light/dark theme. English and Dutch ship today,
+every card follows. English and Dutch ship today,
 English is the fallback. Use the **Language** control in the toolbar above to preview other languages
 here in Storybook.
 
@@ -149,7 +149,7 @@ more_info: true # tap an entity → a Fibbers modal instead of HA's more-info
 tabs: [...]
 ```
 
-- **`theme: fibbers-global`** (and `fibbers-global-light`) sets the palette on `<html>`, so
+- **`theme: fibbers-global`** sets the palette on `<html>`, so
   every HA surface — not just the dashboard — is themed. Any other value (`fibbers`,
   `none`, omitted) leaves HA's own chrome untouched.
 - **`more_info: true`** opens a Fibbers-styled modal for the entities it renders well —

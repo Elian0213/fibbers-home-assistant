@@ -368,7 +368,7 @@ const player = (state: string, attributes: Record<string, unknown>) =>
   ({ state, attributes }) as unknown as HassEntity;
 
 describe("volumeLevel", () => {
-  test("is the level in percent, rounded", () => {
+  test("is the level in percent, rounded-box", () => {
     expect(volumeLevel(player("on", { volume_level: 0.474 }))).toBe(47);
     expect(volumeLevel(player("on", { volume_level: 1 }))).toBe(100);
   });

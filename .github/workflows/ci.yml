@@ -28,10 +28,10 @@ jobs:
         run: bun run check
 
       - name: dist/ and generated files are in sync with src/
-        run: git diff --exit-code dist/fibbers.js dist/icons.full.json src/generated/icons.core.gen.js src/generated/tailwind.gen.js
+        run: git diff --exit-code dist/fibbers.js dist/icons.full.json dist/geist.woff2 src/generated
 
-      - name: Both release assets exist
-        run: test -f dist/fibbers.js && test -f dist/icons.full.json
+      - name: Every release asset exists
+        run: test -f dist/fibbers.js && test -f dist/icons.full.json && test -f dist/geist.woff2
 
   storybook:
     runs-on: ubuntu-latest
@@ -39,9 +39,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { theme: dark, lang: en }
-          - { theme: light, lang: en }
-          - { theme: dark, lang: nl }
+          - { lang: en }
+          - { lang: nl }
     steps:
       - uses: actions/checkout@v7
       # the stories import the built bundle
@@ -67,6 +66,5 @@ jobs:
       - name: Story smoke + a11y tests
         working-directory: storybook
         env:
-          STORYBOOK_THEME: ${{ matrix.theme }}
           STORYBOOK_LANG: ${{ matrix.lang }}
         run: npm run test-storybook

@@ -103,7 +103,7 @@ export class FibbersFinanceSavings extends DialogBody<SavingsDialogConfig> {
       )}
       ${
         reachedOn
-          ? html`<p class="m-0 text-[13px] text-ink2">
+          ? html`<p class="m-0 text-[13px] text-muted">
               ${t(hl, "money.goal.old_pace", { date: fullDate(hl, reachedOn) })}
             </p>`
           : ""

@@ -4,60 +4,45 @@ import { Meta } from "@storybook/addon-docs/blocks";
 
 # Theming
 
-Fibbers cards **follow your Home Assistant theme automatically**: light on a light HA theme,
-dark on a dark one. There's nothing to configure and nothing to install — each card reads
-`hass.themes.darkMode` (the same signal the rest of Home Assistant uses) and switches its
-palette to match. In this Storybook, use the **Theme** switch in the toolbar to preview both.
+The cards are dark, also when Home Assistant is light.
 
-The `theme:` option on the **nav** card is separate and optional: it re-tints Home Assistant's
-own chrome — the header, sidebar, more-info dialogs and native switches/sliders — to match the
-Fibbers palette, which HA doesn't do for a Lovelace plugin on its own. It sets HA's theme custom
-properties (scoped to the dashboard, or on `html` for the `-global` modes). **No separate theme
-repository, no `card-mod`.**
+| Token | Value | For |
+| --- | --- | --- |
+| `--color-bg` | `#0d1412` | The page |
+| `--color-card` | `#141d1a` | A card, a window, the bottom bar |
+| `--color-card2` | `#1c2825` | A button, a tile on a card |
+| `--color-track` | `#2a3a35` | The rest of a slider or bar |
+| `--color-line` | `#22302c` | Between rows |
+| `--color-ink` | `#eaf3ee` | Text, amounts, savings |
+| `--color-muted` | `#a3b5ad` | A second line, an icon that is off |
+| `--color-mint` | `#7fe3b4` | On, selected, money in |
+| `--color-mintbg` | `#1a2b25` | Behind a selected choice or a money-in icon |
+| `--color-mintsoft` | `#c9f5e0` | The next block in the plan |
+| `--color-orange` | `#ffa25e` | Late, over plan, offline, needs you |
+| `--color-bar` | `#8aa097` | A bar: fixed costs, spent, a normal month |
+| `--color-bar2` | `#5e746a` | A bar: earlier months, already spent |
+| `--color-day` | `#24453a` | A bar: a day within budget |
+| `--color-dayover` | `#5e3a24` | A bar: a day over budget |
 
-## The palette
+What a color means:
 
-Green is the brand/active colour; amber is kept for warnings only.
+- **Mint:** on, selected, money that came in, on plan.
+- **White:** text, amounts and savings. Spending has a minus.
+- **Orange:** late, over plan, offline, or something that needs you.
+- **Gray:** off, and money moved between your own accounts.
 
-| Token             | Value     | Role                                                     |
-| ----------------- | --------- | -------------------------------------------------------- |
-| `--fib-bg`        | `#111516` | page ground                                              |
-| `--fib-card`      | `#1D2426` | card surface                                             |
-| `--fib-sheet`     | `#171E20` | modal sheet surface                                      |
-| `--fib-line`      | `#333E41` | borders                                                  |
-| `--fib-ink`       | `#EDF1F1` | primary text                                             |
-| `--fib-muted`     | `#8B999C` | labels / inactive                                        |
-| `--fib-accent`    | `#74B98A` | **brand accent — soft forest green** (active / lit / on) |
-| `--fib-accent-bg` | `#17281C` | green tint (icon-on box)                                 |
-| `--fib-amber`     | `#E8A33D` | **warning only** (the alert card)                        |
-| `--fib-green`     | `#63C295` | success                                                  |
-| `--fib-red`       | `#EC8377` | error / offline                                          |
-| `--fib-blue`      | `#5AAFD6` | info / active-secondary                                  |
+The text is in Geist. The one big number of a card or window is in Jersey 20. Both fonts come with
+the cards; nothing is asked from another site.
 
-Semantics: **green** = brand / active / positive, **amber** = attention, **red** = error,
-**blue** = info. Lit rooms and active scenes glow
-`linear-gradient(145deg, #1E3427, #132016)` with a `#2E5238` border.
+## The rest of Home Assistant
 
-### Light mode
-
-On a light HA theme the same roles resolve to a legible light palette — near-white surfaces
-(`#FFFFFF` cards on an `#EEF1F0` ground), dark ink (`#14201A`), a deeper green accent
-(`#2F6B45`) that reads on white, and darkened amber/red/blue so status colours stay legible.
-The lit-tile glow becomes a soft green wash (`linear-gradient(145deg, #E7F4EC, #DDEEE3)`).
-The switch is automatic — it tracks `hass.themes.darkMode`, so you never set it by hand.
-
-## A user-selectable theme instead
-
-The nav card's `theme:` only applies once a dashboard has loaded. For a permanent green Home
-Assistant — including a cold load of `/config` — copy
+`theme: fibbers` on the **nav** card gives the dashboard around the cards the same colors.
+`theme: fibbers-global` does it for all of Home Assistant, for the browser session. To have it
+everywhere, also on a page without a dashboard, copy
 [`themes/fibbers.yaml`](https://github.com/Elian0213/fibbers-home-assistant/blob/main/themes/fibbers.yaml)
-to `/config/themes/` and pick **Fibbers** under **Profile → Theme** (dark + light).
+to `/config/themes/` and pick **Fibbers** under **Profile → Theme**.
 
-## Blocking the global modes
-
-`theme: fibbers-global` / `fibbers-global-light` repaint all of Home Assistant for the session. To
-stop any dashboard from doing that (for example if you already run a theme you like), set this
-before the plugin loads:
+To keep any dashboard from doing that, set this before the plugin loads:
 
 ```js
 window.FIBBERS_DISABLE_GLOBAL_CSS = true;

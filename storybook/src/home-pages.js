@@ -6,9 +6,6 @@ import { renderCard } from "./story.js";
 import { ALARM } from "./home/music.js";
 import { REMOTE, TV_ON } from "./home/tv.js";
 
-// As a HACS install has them next to the cards.
-window.FIBBERS_ICONS_URL = "./icons.full.json";
-
 const groups = import.meta.glob("./home/*.js", { eager: true });
 
 /** A Home Assistant with only this household in it. */

@@ -13,14 +13,13 @@ import { property, state } from "lit/decorators.js";
 import { withTile, registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { arrow, line, tile } from "@/foundation/row";
-import { missing } from "@/foundation/states";
+import { missing } from "@/foundation/status";
 import { type } from "@/foundation/type";
 import { updateWindow } from "@/foundation/window";
 import { sparklinePaths } from "@shared/history";
 import { t, langOf } from "@shared/i18n";
 import { timeOfDay } from "@shared/time";
 import { twSheet } from "@shared/tw";
-import { ThemeController } from "@shared/theme-host";
 import { pickEntity } from "@shared/util";
 import { inEditor } from "@core/in-editor";
 import type {
@@ -95,8 +94,6 @@ const EDITOR_SCHEMA = [
 )
 export class FibbersWeather extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;
-
-  _theme = new ThemeController(this);
 
   @state() private config!: WeatherConfig;
 
@@ -175,14 +172,14 @@ export class FibbersWeather extends LitElement implements LovelaceCard {
     const a = st.attributes || {};
     return html`<span class="flex items-center gap-3">
       <fib-icon
-        class="h-[44px] w-[44px] flex-none [--mdc-icon-size:44px] text-accent"
+        class="h-[44px] w-[44px] flex-none [--mdc-icon-size:44px] text-mint"
         icon=${iconFor(st.state)}
       ></fib-icon>
       <span class="min-w-0">
         <span class="${type.figure} block text-ink"
-          >${round(a.temperature) ?? "—"}<span class="text-ink2">°</span></span
+          >${round(a.temperature) ?? "—"}<span class="text-muted">°</span></span
         >
-        <span class="${type.small} block text-ink2 [overflow-wrap:anywhere]">
+        <span class="${type.small} block text-muted [overflow-wrap:anywhere]">
           ${conditionText(hl, st.state)}
         </span>
       </span>
@@ -206,13 +203,13 @@ export class FibbersWeather extends LitElement implements LovelaceCard {
       ${days.map(
         (f) =>
           html`<span
-            class="flex flex-col items-center gap-1 rounded-[14px] bg-card2 px-0.5 py-2"
+            class="flex flex-col items-center gap-1 rounded-box bg-card2 px-0.5 py-2"
           >
-            <span class="capitalize text-ink2"
+            <span class="capitalize text-muted"
               >${f.datetime ? dayName(f.datetime, langOf(hl)) : ""}</span
             >
             <fib-icon
-              class="h-[24px] w-[24px] [--mdc-icon-size:24px] text-ink2"
+              class="h-[24px] w-[24px] [--mdc-icon-size:24px] text-muted"
               icon=${iconFor(f.condition)}
             ></fib-icon>
             <span class="font-semibold text-ink"
@@ -220,7 +217,7 @@ export class FibbersWeather extends LitElement implements LovelaceCard {
                 round(f.temperature) != null ? `${round(f.temperature)}°` : ""
               }</span
             >
-            <span class="text-ink2"
+            <span class="text-muted"
               >${round(f.templow) != null ? `${round(f.templow)}°` : ""}</span
             >
           </span>`,
@@ -277,7 +274,7 @@ export class FibbersWeather extends LitElement implements LovelaceCard {
       <svg
         viewBox="0 0 ${width} ${height}"
         preserveAspectRatio="none"
-        class="block h-[48px] w-full text-blue"
+        class="block h-[48px] w-full text-ink"
         aria-hidden="true"
       >
         <path d=${area} style="fill:currentColor;opacity:0.16"></path>
@@ -287,7 +284,7 @@ export class FibbersWeather extends LitElement implements LovelaceCard {
         ></path>
       </svg>
       <span
-        class="${type.caption} mt-[4px] flex justify-between gap-[8px] tabular-nums text-ink2"
+        class="${type.caption} mt-[4px] flex justify-between gap-[8px] tabular-nums text-muted"
       >
         <span>${t(hl, "weather.now")}</span>
         ${
@@ -305,7 +302,7 @@ export class FibbersWeather extends LitElement implements LovelaceCard {
     const now = Date.now();
     const hours = ahead(this._feed.data.hourly, now).slice(0, GRAPH.hours);
     const inner = html`<span
-        class="${type.small} flex items-center justify-between gap-[8px] text-ink2"
+        class="${type.small} flex items-center justify-between gap-[8px] text-muted"
       >
         <span class="flex min-w-0 items-center gap-[8px]">
           <fib-icon
@@ -321,20 +318,20 @@ export class FibbersWeather extends LitElement implements LovelaceCard {
       ${
         gone
           ? html`<span
-              class="${type.small} mt-[8px] block font-semibold text-amber"
+              class="${type.small} mt-[8px] block font-semibold text-orange"
               >${t(hl, "common.offline")}</span
             >`
           : html`<b class="${type.figure} mt-[8px] block text-ink"
                 >${degrees(st.attributes.temperature) || "—"}</b
               >
               <span
-                class="${type.small} block text-ink2 hyphens-auto [overflow-wrap:anywhere]"
+                class="${type.small} block text-muted hyphens-auto [overflow-wrap:anywhere]"
                 >${this._outlook(st, hours, now)}</span
               >
               ${this._renderGraph(st, hours, now)}`
       }`;
     const look =
-      "flex h-full w-full flex-col rounded-[20px] border border-line bg-card p-[14px] text-left";
+      "flex h-full w-full flex-col rounded-box border border-line bg-card p-[14px] text-left";
     return gone
       ? html`<div class=${look}>${inner}</div>`
       : html`<button
@@ -370,7 +367,7 @@ export class FibbersWeather extends LitElement implements LovelaceCard {
     return tile(
       html`<button
         type="button"
-        class="block w-full cursor-pointer rounded-[10px] py-2 text-left"
+        class="block w-full cursor-pointer rounded-box py-2 text-left"
         @click=${this._open}
       >
         ${this._renderCurrent(st, hl)}${this._renderForecast(days, hl)}

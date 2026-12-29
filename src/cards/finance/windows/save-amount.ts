@@ -134,7 +134,7 @@ export class FibbersFinanceSaveAmount extends DialogBody {
         type="range"
         aria-label=${label}
         aria-valuetext=${amountText(hl, amount)}
-        class="h-11 w-full [accent-color:var(--color-blue)]"
+        class="h-11 w-full [accent-color:var(--color-ink)]"
         min="0"
         max=${top}
         .value=${String(amount)}
@@ -209,7 +209,7 @@ export class FibbersFinanceSaveAmount extends DialogBody {
       this._typed != null && parseMoney(hl, this._typed) == null;
     return html`${
         this._problem
-          ? html`<p class="m-0 text-small text-red" role="alert">
+          ? html`<p class="m-0 text-small text-orange" role="alert">
               ${this._problem}
             </p>`
           : nothing

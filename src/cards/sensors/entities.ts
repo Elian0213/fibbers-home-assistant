@@ -15,7 +15,6 @@ import { row, tile } from "@/foundation/row";
 import { type } from "@/foundation/type";
 import { langOf, t } from "@shared/i18n";
 import { twSheet } from "@shared/tw";
-import { ThemeController } from "@shared/theme-host";
 import { agoText } from "@shared/time";
 import { friendlyName, moreInfo, fmtState } from "@shared/util";
 import type {
@@ -104,8 +103,6 @@ const ago = (iso: string, hl: HomeAssistant | undefined): string => {
 )
 export class FibbersEntities extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;
-
-  _theme = new ThemeController(this);
 
   @state() private config!: EntitiesConfig;
 
@@ -241,7 +238,7 @@ export class FibbersEntities extends LitElement implements LovelaceCard {
       ${
         cfg.icon
           ? html`<fib-icon
-              class="h-[24px] w-[24px] flex-none [--mdc-icon-size:24px] text-ink2"
+              class="h-[24px] w-[24px] flex-none [--mdc-icon-size:24px] text-muted"
               icon=${cfg.icon}
             ></fib-icon>`
           : ""
@@ -272,7 +269,7 @@ export class FibbersEntities extends LitElement implements LovelaceCard {
       class="${type.body} flex min-h-[48px] items-center gap-2 text-ink"
     >
       <fib-icon
-        class="h-[24px] w-[24px] flex-none [--mdc-icon-size:24px] text-green"
+        class="h-[24px] w-[24px] flex-none [--mdc-icon-size:24px] text-mint"
         icon="solar:check-circle-bold-duotone"
       ></fib-icon>
       <span class="min-w-0 [overflow-wrap:anywhere]">${cfg.empty}</span>

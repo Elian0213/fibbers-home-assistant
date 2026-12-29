@@ -11,7 +11,7 @@ import hero from "./hero.png";
     src={hero}
     alt="Fibbers dashboard"
     width={300}
-    style={{ borderRadius: 22, border: "1px solid #333e41" }}
+    style={{ borderRadius: 3, border: "1px solid #22302c" }}
   />
 </div>
 
@@ -19,7 +19,7 @@ import hero from "./hero.png";
 
 A phone-first, bottom-nav dashboard for Home Assistant: a **viewport-pinned bottom bar**, a
 back-stack, drag-away **modal sheets**, self-computing **room tiles**, an **alert card** built
-from real checks, and automatic **light/dark theming**.
+from real checks.
 
 Built with Lit. This Storybook renders the real shipped bundle (`dist/fibbers.js`) against a
 stubbed Home Assistant, so every card in the sidebar is live. Open a card's **Docs** tab, or hit
@@ -71,8 +71,5 @@ palette and the global CSS injector.
   accounts, period, insights, money-flow and the other cards of the finance pages
 
 Each card has its own sidebar section with live examples and copy-paste YAML.
-
-Every card **follows your Home Assistant theme** — light on a light HA theme, dark on a
-dark one, automatically. Use the **Theme** switch in the toolbar above to preview both.
 
 Built by [Elian Heutink](https://github.com/Elian0213/fibbers-home-assistant) · MIT.

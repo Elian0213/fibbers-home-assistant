@@ -61,7 +61,7 @@ export class FibbersPayPeriod extends PeriodCard {
           t(hl, "money.summary.saved"),
           m.saved,
           () => this._openSaved(m, months, index),
-          m.saved < 0 ? "text-red" : "text-blueink",
+          m.saved < 0 ? "text-orange" : "text-ink",
         )}
       </ul>`;
   }
@@ -86,7 +86,7 @@ export class FibbersPayPeriod extends PeriodCard {
         @click=${onTap}
       >
         <span
-          class="block text-caption leading-5 text-ink2 @[340px]:text-[13px] @[370px]:text-small"
+          class="block text-caption leading-5 text-muted @[340px]:text-[13px] @[370px]:text-small"
           >${label}</span
         >
         <span

@@ -6,14 +6,13 @@ import { property, state } from "lit/decorators.js";
 import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { SlideBar, slider } from "@/foundation/slider";
-import { missing } from "@/foundation/states";
+import { missing } from "@/foundation/status";
 import { noAnswer, onOff, Toggle } from "@/foundation/switch";
 import { type } from "@/foundation/type";
 import { updateWindow } from "@/foundation/window";
 import { setLightBrightness } from "@shared/actions";
 import { t } from "@shared/i18n";
 import { twSheet } from "@shared/tw";
-import { ThemeController } from "@shared/theme-host";
 import { longPress } from "@shared/gestures";
 import { isUnavail, brightnessPct, isLight, pickEntity } from "@shared/util";
 import { cx } from "@/foundation/variants";
@@ -77,8 +76,6 @@ interface LightGroupConfig extends LovelaceCardConfig {
 )
 export class FibbersLightGroup extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;
-
-  _theme = new ThemeController(this);
 
   @state() private config!: LightGroupConfig;
 
@@ -259,25 +256,25 @@ export class FibbersLightGroup extends LitElement implements LovelaceCard {
     const s = this._state();
     const name = this._name();
     const lit = s.on > 0;
-    let ink = "text-ink2";
-    if (s.allOff) ink = "font-semibold text-amber";
-    else if (lit) ink = "text-accenttx";
+    let ink = "text-muted";
+    if (s.allOff) ink = "font-semibold text-orange";
+    else if (lit) ink = "text-mint";
     return html`<div
       class=${cx(
-        "rounded-[20px] border p-[14px]",
-        lit ? "border-accent bg-accentbg" : "border-line bg-card",
+        "rounded-box border p-[14px]",
+        lit ? "border-mint bg-mintbg" : "border-line bg-card",
       )}
     >
       <div class="flex items-center gap-[12px]">
         <button
           type="button"
-          class="flex min-h-[48px] min-w-0 flex-1 cursor-pointer items-center gap-[12px] rounded-[10px] text-left"
+          class="flex min-h-[48px] min-w-0 flex-1 cursor-pointer items-center gap-[12px] rounded-box text-left"
           @click=${() => this._open()}
         >
           <span
             class=${cx(
-              "flex h-[44px] w-[44px] flex-none items-center justify-center rounded-[14px]",
-              lit ? "bg-card text-accent" : "bg-card2 text-ink2",
+              "flex h-[44px] w-[44px] flex-none items-center justify-center rounded-box",
+              lit ? "bg-card text-mint" : "bg-card2 text-muted",
             )}
           >
             <fib-icon

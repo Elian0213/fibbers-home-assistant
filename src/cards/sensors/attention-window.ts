@@ -3,7 +3,7 @@ import { html, type TemplateResult } from "lit";
 
 import { registerElement } from "@core/register";
 import { button } from "@/foundation/button";
-import { empty, loading } from "@/foundation/states";
+import { status } from "@/foundation/status";
 import { type } from "@/foundation/type";
 import { closeWindow } from "@/foundation/window";
 import { openBody, WindowBody } from "@/foundation/window-body";
@@ -86,7 +86,7 @@ export class FibbersNeedsYou extends WindowBody<AlertConfig> {
     return html`<li class="grid grid-cols-1 gap-3 border-t border-line py-4">
       <div class="flex gap-3">
         <span
-          class="flex h-[44px] w-[44px] flex-none items-center justify-center rounded-[14px] bg-amberbg text-amber"
+          class="flex h-[44px] w-[44px] flex-none items-center justify-center rounded-box bg-card2 text-orange"
         >
           <fib-icon
             class="h-[24px] w-[24px] [--mdc-icon-size:24px]"
@@ -99,7 +99,7 @@ export class FibbersNeedsYou extends WindowBody<AlertConfig> {
           >
             ${name}
           </h3>
-          <p class="${type.small} m-0 text-ink2">${help}</p>
+          <p class="${type.small} m-0 text-muted">${help}</p>
         </div>
       </div>
       ${action}
@@ -108,9 +108,14 @@ export class FibbersNeedsYou extends WindowBody<AlertConfig> {
 
   protected content(): TemplateResult {
     const hl = this.hass;
-    if (!hl) return loading(hl);
+    if (!hl) return status(hl, { kind: "loading", within: true });
     const found = byKind(findItems(hl, this.config.checks));
-    if (!found.length) return empty(t(hl, "alert.all_clear"));
+    if (!found.length)
+      return status(hl, {
+        kind: "empty",
+        title: t(hl, "alert.all_clear"),
+        within: true,
+      });
     return html`<ul class="m-0 list-none p-0">
       ${found.map((item) => this._item(item))}
     </ul>`;

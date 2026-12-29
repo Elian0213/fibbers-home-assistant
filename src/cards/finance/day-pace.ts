@@ -23,12 +23,11 @@ const RING = { size: 92, stroke: 14 };
 
 /** Blue up to where it ends and amber for what is short, or all green. */
 function arcs(end: WhatIf, goal: number): Arc[] {
-  if (reachesGoal(end))
-    return [{ from: 0, to: 1, color: "var(--color-accent)" }];
+  if (reachesGoal(end)) return [{ from: 0, to: 1, color: "var(--color-mint)" }];
   const share = Math.min(1, Math.max(0, end.projected / goal));
   return [
-    { from: 0, to: share, color: "var(--color-blue)" },
-    { from: share, to: 1, color: "var(--color-amber)" },
+    { from: 0, to: share, color: "var(--color-ink)" },
+    { from: share, to: 1, color: "var(--color-orange)" },
   ];
 }
 
@@ -82,7 +81,7 @@ export class FibbersDayPace extends FinanceCard {
           >${euros(hl, end.per_day)}</b
         >
       </span>
-      <span class="block text-[15px] text-ink2"
+      <span class="block text-[15px] text-muted"
         >${t(hl, `money.pace.${name}`)}</span
       >
       <b

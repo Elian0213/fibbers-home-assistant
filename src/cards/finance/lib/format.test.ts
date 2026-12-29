@@ -20,7 +20,7 @@ import {
 const plain = (s: string): string => s.replace(/[\u00a0\u202f]/g, " ");
 
 describe("money", () => {
-  test("whole euros on cards, rounded", () => {
+  test("whole euros on cards, rounded-box", () => {
     expect(euros("en", 1234.6)).toBe("€1,235");
     expect(plain(euros("nl", 1234.6))).toBe("€ 1.235");
   });

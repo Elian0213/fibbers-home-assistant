@@ -15,7 +15,7 @@ export const shareBar = (
   label?: string,
 ): TemplateResult =>
   html`<div
-    class="flex h-3 gap-1 overflow-hidden rounded-full"
+    class="flex h-3 gap-1 overflow-hidden rounded-box"
     role=${label ? "img" : nothing}
     aria-label=${label ?? nothing}
     aria-hidden=${label ? nothing : "true"}
@@ -35,10 +35,10 @@ export const bar = (
   height = "h-2.5",
 ): TemplateResult =>
   html`<span
-    class="${cx("block overflow-hidden rounded-full bg-track", height)}"
+    class="${cx("block overflow-hidden rounded-box bg-track", height)}"
     aria-hidden="true"
     ><span
-      class="${cx("block h-full rounded-full", fill)}"
+      class="${cx("block h-full rounded-box", fill)}"
       style="width: ${100 * Math.min(1, Math.max(0, share))}%"
     ></span
   ></span>`;
@@ -68,8 +68,8 @@ function monthBar(
 ): TemplateResult {
   return html`<div
     class="${cx(
-      "flex min-w-0 flex-col items-center gap-1.5 rounded-[12px] border px-0.5 py-2 text-ink",
-      m.selected ? "border-accentline bg-accentbg" : "border-transparent",
+      "flex min-w-0 flex-col items-center gap-1.5 rounded-box border px-0.5 py-2 text-ink",
+      m.selected ? "border-mint bg-mintbg" : "border-transparent",
     )}"
   >
     <span class="whitespace-nowrap text-caption font-semibold tabular-nums"
@@ -80,7 +80,7 @@ function monthBar(
     <span class="flex h-[96px] w-3/5 max-w-[28px] items-end">
       <span
         class="${cx(
-          "block w-full rounded-md",
+          "block w-full rounded-box",
           TONE[usualTone(m.flag, moreIsGood)].fill,
           m.partial && "opacity-50",
         )}"
@@ -90,7 +90,7 @@ function monthBar(
     <span
       class="${cx(
         "text-caption",
-        m.selected ? "font-semibold text-ink" : "text-ink2",
+        m.selected ? "font-semibold text-ink" : "text-muted",
       )}"
       >${m.label}</span
     >
@@ -112,8 +112,8 @@ const FULL_CHARS = 7;
 function periodBar(p: PeriodBar, text: string, top: number): TemplateResult {
   return html`<li
     class="${cx(
-      "flex min-w-0 flex-col items-center gap-1.5 rounded-[14px] border px-0.5 py-2 text-ink",
-      p.shown ? "border-blue bg-bluebg" : "border-transparent",
+      "flex min-w-0 flex-col items-center gap-1.5 rounded-box border px-0.5 py-2 text-ink",
+      p.shown ? "border-ink bg-card2" : "border-transparent",
     )}"
     aria-current=${p.shown ? "true" : nothing}
   >
@@ -123,14 +123,14 @@ function periodBar(p: PeriodBar, text: string, top: number): TemplateResult {
     >
     <span class="flex h-[96px] w-1/2 max-w-[28px] items-end" aria-hidden="true">
       <span
-        class="${cx("block w-full rounded-md", p.over ? "bg-red" : "bg-muted")}"
+        class="${cx("block w-full rounded-box", p.over ? "bg-orange" : "bg-muted")}"
         style="height: ${Math.max(2, (BAR_PX * p.value) / top)}px"
       ></span>
     </span>
     <span
       class="${cx(
         "whitespace-nowrap text-[13px]",
-        p.shown ? "font-semibold text-ink" : "text-ink2",
+        p.shown ? "font-semibold text-ink" : "text-muted",
       )}"
       >${p.label}</span
     >
@@ -153,7 +153,7 @@ export function periodBars(
       ${
         usual == null
           ? ""
-          : html`<span class="text-small text-ink2"
+          : html`<span class="text-small text-muted"
               >${t(hl, "money.strip.usually", { amount: euros(hl, usual) })}</span
             >`
       }
@@ -185,7 +185,7 @@ export function monthBars(
   return html`<section class="grid grid-cols-1">
     <div class="flex items-baseline justify-between gap-3">
       ${sectionTitle(t(hl, "money.strip.last_six"))}
-      <span class="text-small text-ink2"
+      <span class="text-small text-muted"
         >${t(hl, "money.strip.usually", { amount: euros(hl, usual) })}</span
       >
     </div>

@@ -1,6 +1,6 @@
 import { expect, fireEvent, userEvent, waitFor } from "storybook/test";
 
-import "../../src/foundation-page.js";
+import "../../src/parts-page.js";
 import { deepAll, deepText } from "../../src/shows.js";
 import { inEnglish, previewLanguage } from "../../src/story.js";
 
@@ -13,17 +13,16 @@ const DESKTOP = {
 };
 
 export default {
-  title: "Pages/Foundation",
+  title: "Pages/Parts",
   parameters: {
     layout: "fullscreen",
     viewport: {
       options: { phone: PHONE, small: SMALL, tablet: TABLET, desktop: DESKTOP },
     },
   },
-  render: (_args, { globals }) => {
-    const page = document.createElement("foundation-page");
-    page.lang = previewLanguage();
-    page.hass = { themes: { darkMode: globals.theme !== "light" } };
+  render: () => {
+    const page = document.createElement("parts-page");
+    page.hass = { locale: { language: previewLanguage() } };
     return page;
   },
 };
@@ -35,7 +34,7 @@ const visible = (el) => {
 
 /** Nothing under 12 px or 44 × 44 px, and nothing wider than the page. */
 const fits = async ({ canvasElement }) => {
-  const page = canvasElement.querySelector("foundation-page");
+  const page = canvasElement.querySelector("parts-page");
   await page.updateComplete;
   const all = deepAll(page, "*").filter(visible);
   const small = all
@@ -58,8 +57,8 @@ const fits = async ({ canvasElement }) => {
   expect(wide.map((el) => el.outerHTML.slice(0, 120))).toEqual([]);
 };
 
-/** Every shared part in its states: type scale, switch, slider, row and window. */
-export const Foundation = {
+/** Every shared part in its states. */
+export const Parts = {
   globals: { viewport: { value: "phone" } },
   play: fits,
 };
@@ -76,7 +75,7 @@ export const At900 = test("tablet", { play: fits });
 export const At1920 = test("desktop", { play: fits });
 
 const parts = async (canvasElement) => {
-  const page = canvasElement.querySelector("foundation-page");
+  const page = canvasElement.querySelector("parts-page");
   await page.updateComplete;
   const named = (role, name) =>
     deepAll(page, `[role=${role}]`).find(
@@ -91,7 +90,7 @@ export const Keyboard = test(
     const { page, named } = await parts(canvasElement);
     const hall = named("switch", "Hall");
     const { width, height } = hall.getBoundingClientRect();
-    expect([width, height]).toEqual([56, 48]);
+    expect([width, height]).toEqual([60, 48]);
     hall.focus();
     await userEvent.keyboard(" ");
     await waitFor(() => expect(hall).toHaveAttribute("aria-checked", "true"));
@@ -229,6 +228,100 @@ const wait = (ms) =>
   new Promise((done) => {
     setTimeout(done, ms);
   });
+
+/** Plus and minus keep the focus at the ends; of a few buttons one is picked. */
+export const StepperAndChoice = test(
+  "phone",
+  inEnglish(async ({ canvasElement }) => {
+    const { page } = await parts(canvasElement);
+    const named = (name) =>
+      deepAll(page, "button").find(
+        (b) => (b.getAttribute("aria-label") ?? deepText(b).trim()) === name,
+      );
+    const [less, more] = ["less", "more"].map((way) =>
+      named(`Sunrise takes: ${way}`),
+    );
+    less.focus();
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect(deepText(page)).toContain("15 min"));
+    expect(less).toHaveAttribute("aria-disabled", "true");
+    expect(document.activeElement.shadowRoot.activeElement).toBe(less);
+    await userEvent.keyboard("{Enter}");
+    expect(deepText(page)).toContain("15 min");
+    more.click();
+    await page.updateComplete;
+    more.click();
+    await waitFor(() => expect(deepText(page)).toContain("25 min"));
+    expect(more).toHaveAttribute("aria-disabled", "true");
+
+    expect(named("Every day")).toHaveAttribute("aria-pressed", "true");
+    named("Weekend").click();
+    await page.updateComplete;
+    expect(named("Weekend")).toHaveAttribute("aria-pressed", "true");
+    expect(named("Every day")).toHaveAttribute("aria-pressed", "false");
+  }),
+);
+
+/** The row that says why there is nothing: for the eye, a screen reader and who set it up. */
+export const Status = test(
+  "phone",
+  inEnglish(async ({ canvasElement }) => {
+    const { page } = await parts(canvasElement);
+    const said = (role) =>
+      deepAll(page, `[role=${role}]`).map((el) =>
+        deepText(el).replace(/\s+/g, " ").trim(),
+      );
+    expect(deepAll(page, "[aria-busy=true]").map((el) => el.role)).toEqual([
+      "status",
+    ]);
+    expect(said("status")).toContain("Loading…");
+    expect(said("status")).toContain(
+      "No payments this pay period They show up the day after",
+    );
+    expect(said("alert")).toEqual([
+      "Could not load the payments The last amounts are from 08:12 Try again",
+      "Bedroom light.bedrom doesn't exist (option entity)",
+    ]);
+    let again = 0;
+    page.addEventListener("again", () => {
+      again += 1;
+    });
+    deepAll(page, "button")
+      .find((b) => deepText(b).includes("Try again"))
+      .click();
+    expect(again).toBe(1);
+  }),
+);
+
+/** A tap asks, a second one within four seconds does it. */
+export const AskFirst = test(
+  "phone",
+  inEnglish(async ({ canvasElement }) => {
+    const { page } = await parts(canvasElement);
+    let off = 0;
+    page.addEventListener("off", () => {
+      off += 1;
+    });
+    const all = () =>
+      deepAll(page, "button").find((b) => /everything off/i.test(deepText(b)));
+    all().click();
+    await waitFor(() => expect(deepText(all())).toContain("Tap again"));
+    expect(deepText(all().querySelector("[role=status]"))).toContain("Tap");
+    expect(off).toBe(0);
+    all().click();
+    await waitFor(() => expect(deepText(all())).not.toContain("Tap again"));
+    expect(off).toBe(1);
+    // Not in time: it asks again.
+    all().click();
+    await waitFor(() => expect(deepText(all())).toContain("Tap again"));
+    await waitFor(() => expect(deepText(all())).not.toContain("Tap again"), {
+      timeout: 4500,
+    });
+    all().click();
+    await page.updateComplete;
+    expect(off).toBe(1);
+  }),
+);
 
 /** One that doesn't answer is busy, goes back by itself after five seconds and says so. */
 export const NoAnswer = test(

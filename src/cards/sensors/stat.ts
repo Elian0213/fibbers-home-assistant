@@ -10,7 +10,6 @@ import { type } from "@/foundation/type";
 import { t } from "@shared/i18n";
 import { runAction, type ActionConfig } from "@shared/actions";
 import { twSheet } from "@shared/tw";
-import { ThemeController } from "@shared/theme-host";
 import { fmtNum, fmtState, friendlyName, isUnavail } from "@shared/util";
 import type {
   HomeAssistant,
@@ -42,19 +41,19 @@ const COLORS = ["accent", "amber", "blue", "green", "red"];
 
 /** Icon-box background + foreground per colour — full class strings so Tailwind's scanner keeps them. */
 const IC: Record<string, string> = {
-  accent: "bg-accentbg text-accent",
-  amber: "bg-amberbg text-amber",
-  blue: "bg-bluebg text-blueink",
-  green: "bg-accentbg text-green",
-  red: "bg-amberbg text-red",
+  accent: "bg-mintbg text-mint",
+  amber: "bg-card2 text-orange",
+  blue: "bg-card2 text-ink",
+  green: "bg-mintbg text-mint",
+  red: "bg-card2 text-orange",
 };
 
 /** Trend glyph + colour class per direction — full class strings, again for the scanner. */
 const TREND_GLYPH: Record<string, string> = { up: "▲", down: "▼", flat: "—" };
 const TREND_CLS: Record<string, string> = {
-  up: "text-red",
-  down: "text-accent",
-  flat: "text-ink2",
+  up: "text-orange",
+  down: "text-mint",
+  flat: "text-muted",
 };
 
 /** Locale-aware number formatting; leaves non-numeric states intact. */
@@ -107,8 +106,6 @@ const EDITOR_SCHEMA = [
 )
 export class FibbersStat extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;
-
-  _theme = new ThemeController(this);
 
   @state() private config!: StatConfig;
 
@@ -230,8 +227,8 @@ export class FibbersStat extends LitElement implements LovelaceCard {
       <!-- Half a column has no room for the icon beside the name. -->
       <span class="flex flex-none @max-[240px]:hidden">
         <span
-          class="flex h-[44px] w-[44px] items-center justify-center rounded-[14px]
-                 ${offline ? "bg-card2 text-ink2" : IC[color]}"
+          class="flex h-[44px] w-[44px] items-center justify-center rounded-box
+                 ${offline ? "bg-card2 text-muted" : IC[color]}"
           ><fib-icon
             class="h-[24px] w-[24px] [--mdc-icon-size:24px]"
             icon=${icon}
@@ -242,14 +239,14 @@ export class FibbersStat extends LitElement implements LovelaceCard {
         <span class="flex items-center gap-1">
           <span
             class="min-w-0 ${
-              offline ? `${type.name} text-ink` : `${type.small} text-ink2`
+              offline ? `${type.name} text-ink` : `${type.small} text-muted`
             }"
             >${label}</span
           >${action && OPENS.includes(action.action || "") ? arrow : ""}
         </span>
         ${
           offline
-            ? html`<span class="${type.small} block font-semibold text-amber"
+            ? html`<span class="${type.small} block font-semibold text-orange"
                 >${t(this.hass, st ? "common.offline" : "common.not_available")}</span
               >`
             : html`<span class="flex flex-wrap items-baseline gap-x-1.5">
@@ -259,7 +256,7 @@ export class FibbersStat extends LitElement implements LovelaceCard {
                 >
                 ${
                   unit
-                    ? html`<span class="${type.small} font-semibold text-ink2"
+                    ? html`<span class="${type.small} font-semibold text-muted"
                         >${unit}</span
                       >`
                     : ""
@@ -276,7 +273,7 @@ export class FibbersStat extends LitElement implements LovelaceCard {
         }
         ${
           cfg.sub
-            ? html`<span class="${type.small} block text-ink2"
+            ? html`<span class="${type.small} block text-muted"
                 >${cfg.sub}</span
               >`
             : ""
@@ -288,7 +285,7 @@ export class FibbersStat extends LitElement implements LovelaceCard {
       action
         ? html`<button
             type="button"
-            class="${look} cursor-pointer rounded-[10px]"
+            class="${look} cursor-pointer rounded-box"
             @click=${() => runAction(action, this.hass, this, cfg.entity)}
           >
             ${inner}

@@ -3,6 +3,7 @@
  * src/); any other `solar:` name is fetched once from the sibling icons.full.json and
  * cached, then the pending glyphs re-render. No eager network; the svg paints with
  * currentColor, so the duotone secondary tints along with the primary. */
+import { iconsUrl } from "./assets";
 import { ICONS } from "../generated/icons.core.gen.js";
 
 /** A single icon definition: a viewBox and the inner SVG markup. */
@@ -27,16 +28,6 @@ let fullPromise: Promise<IconMap | null> | null = null;
 let fullFailed = false;
 let fullFailAt = 0;
 const RETRY_MS = 1500;
-
-// HA loads a HACS plugin resource as a module (`import(url)`), so there is no
-// document.currentScript or <script> element to derive a base from. Use the HACS
-// path, overridable for a manual /local/ copy or a differently-named HACS dir.
-function iconsUrl(): string {
-  return (
-    (window as Window & { FIBBERS_ICONS_URL?: string }).FIBBERS_ICONS_URL ||
-    "/hacsfiles/fibbers-home-assistant/icons.full.json"
-  );
-}
 
 // Fetch the full Solar set once and cache it. On failure (404, dropped connection,
 // HA restarting mid-fetch) resolve to null and leave FULL null so the next miss can

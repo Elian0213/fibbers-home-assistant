@@ -67,17 +67,20 @@ import "./cards/finance/windows/progress";
 import "./cards/finance/windows/why";
 import { nav } from "./core/nav-stack";
 import { navigate } from "./shared/util";
+import { addFonts } from "./core/fonts";
 import { dropOldSteps } from "./core/window-steps";
+import { T } from "./generated/tokens.gen.js";
 
 const VERSION = __FIBBERS_VERSION__;
 
 dropOldSteps();
+addFonts();
 
 /* exposed for the test harnesses and console debugging */
 window.FIBBERS = { VERSION, nav, navigate };
 
 console.info(
   `%c FIBBERS %c v${VERSION} `,
-  "color:#111516;background:#74B98A;font-weight:600;border-radius:3px 0 0 3px;padding:2px 4px",
-  "color:#74B98A;background:#1D2426;border-radius:0 3px 3px 0;padding:2px 4px",
+  `color:${T.bg};background:${T.mint};font-weight:600;border-radius:3px 0 0 3px;padding:2px 4px`,
+  `color:${T.mint};background:${T.card};border-radius:0 3px 3px 0;padding:2px 4px`,
 );

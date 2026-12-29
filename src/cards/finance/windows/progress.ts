@@ -61,7 +61,7 @@ export class FibbersFinanceProgress extends DialogBody {
         VERDICT_TONE[verdict(plan)],
         true,
       )}
-      <p class="m-0 text-small leading-normal text-ink2">
+      <p class="m-0 text-small leading-normal text-muted">
         ${t(hl, "money.progress.budget", {
           amount: exactEuros(hl, plan.perDay),
           now: exactEuros(hl, now),
@@ -75,7 +75,7 @@ export class FibbersFinanceProgress extends DialogBody {
     const name = day(hl, d.date);
     if (!d.known && d.spent <= 0)
       return row(name, t(hl, "money.state.unknown"), {
-        tone: "text-ink2",
+        tone: "text-muted",
         end: "none",
       });
     // What isn't complete is not in the sum above.

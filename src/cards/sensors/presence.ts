@@ -9,7 +9,6 @@ import { row, tile } from "@/foundation/row";
 import { type } from "@/foundation/type";
 import { t } from "@shared/i18n";
 import { twSheet } from "@shared/tw";
-import { ThemeController } from "@shared/theme-host";
 import { moreInfo } from "@shared/util";
 import type {
   HomeAssistant,
@@ -52,8 +51,6 @@ const EDITOR_SCHEMA = [
 )
 export class FibbersPresence extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;
-
-  _theme = new ThemeController(this);
 
   @state() private config!: PresenceConfig;
 
@@ -124,7 +121,7 @@ export class FibbersPresence extends LitElement implements LovelaceCard {
       ${
         count === false
           ? ""
-          : html`<span class="${type.small} font-semibold text-ink2"
+          : html`<span class="${type.small} font-semibold text-muted"
               >${homeCount === 0 ? t(hl, "presence.nobody_home") : t(hl, "presence.count_home", { n: homeCount })}</span
             >`
       }
@@ -135,11 +132,9 @@ export class FibbersPresence extends LitElement implements LovelaceCard {
     const st = this.hass && this.hass.states[id];
     const name: string = st?.attributes?.friendly_name || id.split(".")[1];
     const gone = st ? "common.offline" : "common.not_available";
-    const picture = st?.attributes?.entity_picture;
     return row({
       name,
-      letter: picture ? undefined : name.charAt(0).toUpperCase(),
-      picture,
+      letter: name.charAt(0).toUpperCase(),
       value: st && this._stateLabel(st),
       quiet: true,
       arrow: false,

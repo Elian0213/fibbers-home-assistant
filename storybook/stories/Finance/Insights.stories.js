@@ -59,7 +59,7 @@ const circles = (canvas) =>
 
 const titleColour = (canvas) =>
   deepAll(canvas, "h2 button")[0].className.match(
-    /text-(amber|accent|ink)\b/,
+    /text-(orange|mint|ink)\b/,
   )[1];
 
 /** More spent than planned: nothing calls the spending itself good. */
@@ -79,7 +79,7 @@ export const OverPlan = story(INSIGHTS, {
       "Blinkfone, 2 days late €24",
       "Questions to answer 3",
     )({ canvasElement });
-    await expect(titleColour(canvasElement)).toBe("amber");
+    await expect(titleColour(canvasElement)).toBe("orange");
     const text = deepText(canvasElement);
     await expect(text).not.toContain("within plan");
     await expect(text).not.toContain("Less on");
@@ -96,7 +96,7 @@ export const UnderPlan = story(INSIGHTS, {
       "Less than usual per day −€42",
       "4 days within plan",
     )({ canvasElement });
-    await expect(titleColour(canvasElement)).toBe("accent");
+    await expect(titleColour(canvasElement)).toBe("mint");
     await expect(circles(canvasElement)).toEqual([
       "within",
       "within",
@@ -417,5 +417,5 @@ export const DaySoFarDutch = {
     width: 320,
     play: fits("tot nu toe, niet compleet"),
   }),
-  globals: { language: "nl", theme: "light" },
+  globals: { language: "nl" },
 };

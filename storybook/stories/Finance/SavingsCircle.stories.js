@@ -206,12 +206,6 @@ export const Dutch = {
   globals: { language: "nl" },
 };
 
-/** Light. */
-export const Light = {
-  ...story(CIRCLE, { hass: householdHass(), width: 360 }),
-  globals: { theme: "light" },
-};
-
 export const OneSlice = slicesStory(1, 1);
 export const EightSlices = slicesStory(8, 8);
 /** More than eight: only the next date and the last one. */

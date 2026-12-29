@@ -65,7 +65,7 @@ export function sourceChips({
     chips.push(
       html`<button
         type="button"
-        class="${type.small} inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border border-line px-4 py-1 font-semibold text-ink2 hover:bg-card2"
+        class="${type.small} inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-box border border-line px-4 py-1 font-semibold text-muted hover:bg-card2"
         aria-expanded=${open ? "true" : "false"}
         @click=${onToggle}
       >

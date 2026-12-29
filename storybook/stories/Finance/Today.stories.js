@@ -47,7 +47,7 @@ export const Filled = story(TODAY, {
       "18 days to payday",
       "Calculate a spend",
     )(ctx);
-    await expect(ringColour(ctx.canvasElement)).toBe("var(--color-amber)");
+    await expect(ringColour(ctx.canvasElement)).toBe("var(--color-orange)");
   },
 });
 
@@ -56,7 +56,7 @@ export const UsualDay = story(TODAY, {
   hass: withDay(dayBudget({ budget: 80, spent: 20 })),
   play: async (ctx) => {
     await shows("€60 of €80")(ctx);
-    await expect(ringColour(ctx.canvasElement)).toBe("var(--color-accent)");
+    await expect(ringColour(ctx.canvasElement)).toBe("var(--color-mint)");
   },
 });
 
@@ -65,7 +65,7 @@ export const OverBudget = story(TODAY, {
   hass: withDay(DAYS.over),
   play: async (ctx) => {
     await shows("−€15 of €42", "From tomorrow €41 a day")(ctx);
-    await expect(ringColour(ctx.canvasElement)).toBe("var(--color-red)");
+    await expect(ringColour(ctx.canvasElement)).toBe("var(--color-orange)");
   },
 });
 
@@ -144,7 +144,6 @@ export const NotBookedYesterday = {
     hass: notBooked(dayBudget(), { Joint: 28, Robin: 9 }),
     play: shows("€42 of €42 €37 not booked yet"),
   }),
-  globals: { theme: "light" },
 };
 
 /** More than the budget of today. */
@@ -152,7 +151,7 @@ export const NotBookedOver = story(TODAY, {
   hass: notBooked(DAYS.over, { Joint: 57 }, 57),
   play: async (ctx) => {
     await shows("−€15 of €42 €57 not booked yet", "From tomorrow €41")(ctx);
-    await expect(ringColour(ctx.canvasElement)).toBe("var(--color-red)");
+    await expect(ringColour(ctx.canvasElement)).toBe("var(--color-orange)");
   },
 });
 

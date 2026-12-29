@@ -1,6 +1,5 @@
 import {
   html,
-  nothing,
   type ReactiveController,
   type ReactiveControllerHost,
   type TemplateResult,
@@ -190,54 +189,30 @@ interface SliderOptions {
   label: string;
   /** The value in words, e.g. `20.5 °C`; without it a percentage. */
   text?: string;
-  /** The color of the filled part and of the number on it. */
-  fill?: string;
-  ink?: string;
-  /** Or a bar with every color on it, and only a line at the value. */
-  gradient?: string;
-  /** A mark at each of these percentages, e.g. one per lamp. */
-  marks?: number[];
+  /** 56 px instead of 48. */
+  tall?: boolean;
   /** What holding it does, e.g. open the lamps. */
   hold?: LongPress;
 }
 
-// Dark on every color of a gradient, in both themes.
-const DARK = "#14201a";
-
-const mark = (at: number, pct: number): TemplateResult =>
-  html`<span
-    class=${cx(
-      "absolute bottom-1 h-2 w-0.5 -translate-x-1/2 rounded-full",
-      at < pct ? "bg-bg" : "bg-ink",
-    )}
-    style="left:${clamp(at, 1, 99)}%"
-  ></span>`;
-
-/**
- * The slider: 48 px high with its value in it. Offline there is none.
- */
+/** The slider, with its value in it. Offline there is none. */
 export function slider({
   bar,
   label,
   text,
-  fill = "var(--color-accent)",
-  ink = "var(--color-bg)",
-  gradient,
-  marks = [],
+  tall = false,
   hold,
 }: SliderOptions): TemplateResult {
   const { value, pointer } = bar;
   const { min, max } = bar.range;
   const pct = clamp(((value - min) / (max - min)) * 100, 0, 100);
   const said = text ?? `${Math.round(pct)}%`;
-  const within = !gradient && inside(pct);
-  const number = gradient
-    ? `${pct < 50 ? "right" : "left"}:16px;color:${DARK}`
-    : `left:calc(${pct}% + 12px)`;
   const words = `${type.body} absolute inset-y-0 flex items-center whitespace-nowrap font-bold tabular-nums`;
   return html`<div
-    class="relative h-12 min-h-[48px] w-full cursor-pointer touch-pan-y overflow-hidden rounded-[14px] bg-track"
-    style=${gradient ? `background:${gradient}` : nothing}
+    class=${cx(
+      "fib-pixels relative w-full cursor-pointer touch-pan-y overflow-hidden rounded-box",
+      tall ? "h-14" : "h-12",
+    )}
     role="slider"
     tabindex="0"
     aria-label=${label}
@@ -265,27 +240,20 @@ export function slider({
     @keydown=${bar.key}
   >
     <span
-      class="absolute inset-y-0 left-0"
-      style=${
-        gradient
-          ? `left:calc(${pct}% - ${pct / 25}px);width:4px;background:${DARK}`
-          : `width:${pct}%;background:${fill}`
-      }
+      class="absolute inset-y-0 left-0 bg-mint"
+      style="width:${pct}%"
     ></span>
-    ${marks.map((at) => mark(at, pct))}
     ${
-      within
+      inside(pct)
         ? // Twice, so a text wider than the filled part is readable on both sides of its end.
-          html`<span class="${words} left-4 text-ink" aria-hidden="true"
+          html`<span class="${words} left-3.5 text-ink" aria-hidden="true"
               >${said}</span
             ><span
               class="pointer-events-none absolute inset-0"
               style="clip-path:inset(0 ${100 - pct}% 0 0)"
-              ><span class="${words} left-4" style="color:${ink}"
-                >${said}</span
-              ></span
+              ><span class="${words} left-3.5 text-bg">${said}</span></span
             >`
-        : html`<span class=${cx(words, !gradient && "text-ink")} style=${number}
+        : html`<span class="${words} text-ink" style="left:calc(${pct}% + 16px)"
             >${said}</span
           >`
     }

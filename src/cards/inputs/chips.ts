@@ -7,7 +7,6 @@ import { property, state } from "lit/decorators.js";
 import { chip, chipRow } from "@/foundation/chip";
 import { runAction, type ActionConfig } from "@shared/actions";
 import { twSheet } from "@shared/tw";
-import { ThemeController } from "@shared/theme-host";
 import type {
   HomeAssistant,
   LovelaceCard,
@@ -53,8 +52,6 @@ interface ChipsConfig extends LovelaceCardConfig {
 })
 export class FibbersChips extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;
-
-  _theme = new ThemeController(this);
 
   @state() private config!: ChipsConfig;
 

@@ -1,7 +1,8 @@
 import { create } from "storybook/theming";
+import { T } from "../../src/generated/tokens.gen.js";
 import logo from "./assets/fibbers-logo.svg";
 
-// Fibbers' dark, forest-green identity applied to the Storybook chrome + docs.
+// Fibbers' look applied to the Storybook chrome + docs.
 export default create({
   base: "dark",
 
@@ -10,34 +11,33 @@ export default create({
   brandImage: logo,
   brandTarget: "_blank",
 
-  colorPrimary: "#74B98A",
-  colorSecondary: "#74B98A",
+  colorPrimary: T.mint,
+  colorSecondary: T.mint,
 
   // app chrome
-  appBg: "#111516",
-  appContentBg: "#111516",
-  appPreviewBg: "#111516",
-  appBorderColor: "#333E41",
-  appBorderRadius: 10,
+  appBg: T.bg,
+  appContentBg: T.bg,
+  appPreviewBg: T.bg,
+  appBorderColor: T.line,
+  appBorderRadius: 3,
 
   // text
-  textColor: "#EDF1F1",
-  textInverseColor: "#111516",
-  textMutedColor: "#8B999C",
+  textColor: T.ink,
+  textInverseColor: T.bg,
+  textMutedColor: T.muted,
 
   // toolbar / sidebar
-  barBg: "#161C1E",
-  barTextColor: "#A9B6B9",
-  barSelectedColor: "#74B98A",
-  barHoverColor: "#74B98A",
+  barBg: T.card,
+  barTextColor: T.muted,
+  barSelectedColor: T.mint,
+  barHoverColor: T.mint,
 
   // form inputs
-  inputBg: "#1D2426",
-  inputBorder: "#333E41",
-  inputTextColor: "#EDF1F1",
-  inputBorderRadius: 8,
+  inputBg: T.card2,
+  inputBorder: T.line,
+  inputTextColor: T.ink,
+  inputBorderRadius: 3,
 
-  fontBase:
-    "ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
+  fontBase: "Geist, system-ui, sans-serif",
   fontCode: "ui-monospace, 'SF Mono', Menlo, Consolas, monospace",
 });

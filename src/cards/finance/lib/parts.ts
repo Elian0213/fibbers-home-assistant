@@ -28,22 +28,26 @@ export type Tone = "good" | "reserved" | "over" | "savings" | "plain";
 export const TONE: Record<Tone, { text: string; fill: string; soft: string }> =
   {
     good: {
-      text: "text-accent",
-      fill: "bg-accent",
-      soft: "bg-accentbg text-accenttx",
+      text: "text-mint",
+      fill: "bg-mint",
+      soft: "bg-mintbg text-mint",
     },
     reserved: {
-      text: "text-amber",
-      fill: "bg-amber",
-      soft: "bg-amberbg text-ambertx",
+      text: "text-orange",
+      fill: "bg-orange",
+      soft: "bg-card2 text-orange",
     },
-    over: { text: "text-red", fill: "bg-red", soft: "bg-redbg text-redtx" },
+    over: {
+      text: "text-orange",
+      fill: "bg-orange",
+      soft: "bg-card2 text-orange",
+    },
     savings: {
-      text: "text-blue",
-      fill: "bg-blue",
-      soft: "bg-bluebg text-blueink",
+      text: "text-ink",
+      fill: "bg-ink",
+      soft: "bg-card2 text-ink",
     },
-    plain: { text: "text-ink", fill: "bg-muted", soft: "bg-card2 text-ink2" },
+    plain: { text: "text-ink", fill: "bg-muted", soft: "bg-card2 text-muted" },
   };
 
 /**
@@ -70,14 +74,14 @@ export const cardTitle = (
     class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5"
   >
     <h2
-      class="m-0 text-[15px] font-semibold text-ink2"
+      class="m-0 text-[15px] font-semibold text-muted"
       tabindex=${focusable ? "-1" : nothing}
     >
       ${text}
     </h2>
     ${
       typeof right === "string"
-        ? html`<span class="text-small tabular-nums text-ink2">${right}</span>`
+        ? html`<span class="text-small tabular-nums text-muted">${right}</span>`
         : right
     }
   </div>`;
@@ -93,7 +97,7 @@ export const bigHeading = (
     <h2 class="m-0 text-heading font-bold leading-tight text-ink">${text}</h2>
     ${
       typeof right === "string" && right
-        ? html`<span class="text-small text-ink2">${right}</span>`
+        ? html`<span class="text-small text-muted">${right}</span>`
         : right
     }
   </div>`;
@@ -112,13 +116,13 @@ export const sectionTitle = (text: string): TemplateResult =>
 
 /** A line of words where a section has no rows. */
 export const sectionNote = (text: string): TemplateResult =>
-  html`<p class="m-0 py-2 text-small text-ink2">${text}</p>`;
+  html`<p class="m-0 py-2 text-small text-muted">${text}</p>`;
 
 /** A small coloured pill: a verdict or a status word. */
 export const pill = (text: string, tone: Tone): TemplateResult =>
   html`<span
     class="${cx(
-      "inline-flex shrink-0 items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-[13px] font-semibold",
+      "inline-flex shrink-0 items-center whitespace-nowrap rounded-box px-2.5 py-0.5 text-[13px] font-semibold",
       TONE[tone].soft,
     )}"
     >${text}</span
@@ -136,7 +140,7 @@ export const actionButton = (
   html`<button
     type="button"
     class="${cx(
-      "min-h-[var(--fib-hit)] rounded-[12px] border border-line bg-card2 text-small font-semibold text-ink",
+      "min-h-[var(--fib-hit)] rounded-box border border-line bg-card2 text-small font-semibold text-ink",
       // Three buttons beside each other bring their own padding.
       !cls.includes("px-") && "px-[18px]",
       pressable({ hover: "bright" }),
@@ -156,7 +160,7 @@ export const primaryButton = (
   html`<button
     type="button"
     class="${cx(
-      "min-h-[var(--fib-hit)] flex-1 rounded-[12px] border border-accent bg-accent px-[18px] text-small font-semibold text-bg disabled:opacity-50",
+      "min-h-[var(--fib-hit)] flex-1 rounded-box border border-mint bg-mint px-[18px] text-small font-semibold text-bg disabled:opacity-50",
       pressable({ hover: "bright" }),
     )}"
     ?disabled=${disabled}
@@ -176,7 +180,7 @@ export const iconButton = (
     type="button"
     aria-label=${label}
     class="${cx(
-      "grid shrink-0 place-items-center rounded-[12px] border border-line bg-card2 text-ink disabled:opacity-40",
+      "grid shrink-0 place-items-center rounded-box border border-line bg-card2 text-ink disabled:opacity-40",
       size,
       pressable({ hover: "bright" }),
     )}"
@@ -211,7 +215,7 @@ const periodArrow = (
     aria-label=${t(hl, label)}
     aria-disabled=${onClick ? "false" : "true"}
     class="${cx(
-      "grid size-12 shrink-0 place-items-center rounded-[14px] border border-line",
+      "grid size-12 shrink-0 place-items-center rounded-box border border-line",
       onClick
         ? cx("bg-card2 text-ink", pressable({ hover: "bright" }))
         : "cursor-default bg-transparent text-line",
@@ -251,7 +255,7 @@ export const periodStepper = (
       ${
         which
           ? html`<p
-              class="m-0 mt-0.5 text-[13px] leading-5 text-ink2 @[400px]:text-small"
+              class="m-0 mt-0.5 text-[13px] leading-5 text-muted @[400px]:text-small"
             >
               ${which}
             </p>`
@@ -271,7 +275,7 @@ export const searchField = (
     <span class="sr-only">${t(hl, "money.transactions.search")}</span>
     <input
       type="search"
-      class="h-11 w-full min-w-0 rounded-[12px] border border-muted bg-card2 px-3 text-[15px] text-ink placeholder:text-ink2"
+      class="h-11 w-full min-w-0 rounded-box border border-muted bg-card2 px-3 text-[15px] text-ink placeholder:text-muted"
       placeholder=${t(hl, "money.transactions.search_hint")}
       .value=${value}
       @input=${(e: Event) => onInput((e.target as HTMLInputElement).value)}
@@ -286,12 +290,12 @@ export const iconSearch = (
 ): TemplateResult =>
   html`<label class="relative block">
     <span class="sr-only">${t(hl, "money.transactions.search")}</span>
-    <span class="pointer-events-none absolute left-3.5 top-[15px] text-ink2"
+    <span class="pointer-events-none absolute left-3.5 top-[15px] text-muted"
       >${icon("search")}</span
     >
     <input
       type="search"
-      class="h-12 w-full min-w-0 rounded-[14px] border border-muted bg-card pl-11 pr-3 text-body text-ink placeholder:text-ink2"
+      class="h-12 w-full min-w-0 rounded-box border border-muted bg-card pl-11 pr-3 text-body text-ink placeholder:text-muted"
       placeholder=${t(hl, "money.flow_list.search")}
       .value=${value}
       @input=${(e: Event) => onInput((e.target as HTMLInputElement).value)}
@@ -305,7 +309,7 @@ export const notice = (
   size: "text-small" | "text-[15px]" = "text-[15px]",
 ): TemplateResult =>
   html`<p
-    class="${cx("m-0 rounded-[12px] px-3.5 py-3 leading-normal", size, TONE[tone].soft)}"
+    class="${cx("m-0 rounded-box px-3.5 py-3 leading-normal", size, TONE[tone].soft)}"
     role="status"
   >
     ${text}
@@ -340,7 +344,7 @@ export function row(
       >
       ${
         sub
-          ? html`<span class="mt-0.5 block text-[13px] leading-snug text-ink2"
+          ? html`<span class="mt-0.5 block text-[13px] leading-snug text-muted"
               >${sub}</span
             >`
           : ""
@@ -355,7 +359,7 @@ export function row(
     >
     ${
       end
-        ? html`<span class="flex w-[18px] shrink-0 justify-end text-ink2"
+        ? html`<span class="flex w-[18px] shrink-0 justify-end text-muted"
             >${end === "none" ? "" : icon(end)}</span
           >`
         : ""
@@ -380,7 +384,7 @@ export const rowSection = (
   title: string,
   total: string,
   rows: unknown,
-  { tone = "text-ink2", ends = false } = {},
+  { tone = "text-muted", ends = false } = {},
 ): TemplateResult =>
   html`<section class="grid grid-cols-1">
     <div
@@ -419,7 +423,7 @@ export const lineRow = (
       )}"
       @click=${onTap}
     >
-      <span class="w-14 shrink-0 text-small text-ink2">${when}</span>
+      <span class="w-14 shrink-0 text-small text-muted">${when}</span>
       <span class="min-w-0 flex-1 truncate text-[15px] font-medium text-ink"
         >${title}</span
       >
@@ -431,7 +435,7 @@ export const lineRow = (
         )}"
         >${value}</span
       >
-      ${icon("open", { cls: "text-ink2" })}
+      ${icon("open", { cls: "text-muted" })}
     </button>
   </li>`;
 
@@ -469,9 +473,9 @@ export function subLine(status: string, tone: Tone, who?: string | null): Sub {
 
 const PAYMENT_TONE: Record<TxKind, string> = {
   expense: "text-ink",
-  income: "text-accent",
-  reimbursement: "text-accent",
-  transfer: "text-ink2",
+  income: "text-mint",
+  reimbursement: "text-mint",
+  transfer: "text-muted",
 };
 
 /** What a payment was: its category, or for money in and moves the kind. */
@@ -511,7 +515,7 @@ export const paymentList = (
       ({ date, payments }) =>
         html`<section class="pt-3 first:pt-0">
           <h3
-            class="m-0 border-b border-line pb-1.5 text-[13px] font-semibold text-ink2"
+            class="m-0 border-b border-line pb-1.5 text-[13px] font-semibold text-muted"
           >
             ${day(hass, date)}
           </h3>
@@ -534,17 +538,6 @@ export function usualTone(flag: UsualFlag, saving = false): Tone {
   return "plain";
 }
 
-// ---- the three states -----------------------------------------------------
-
-/** Grey blocks while the data loads. */
-export const loadingState = (hl: unknown): TemplateResult =>
-  html`<div class="grid content-start gap-3" role="status" aria-busy="true">
-    <span class="sr-only">${t(hl, "money.state.loading")}</span>
-    <div class="h-5 w-2/5 animate-pulse rounded-md bg-card2"></div>
-    <div class="h-10 w-3/5 animate-pulse rounded-md bg-card2"></div>
-    <div class="h-4 w-4/5 animate-pulse rounded-md bg-card2"></div>
-  </div>`;
-
 /** Why a section has no data: only an admin may ask, an error, or loading. */
 export function sectionState(
   hl: unknown,
@@ -555,25 +548,3 @@ export function sectionState(
     isUnauthorized(error) ? t(hl, "money.state.admin_only") : error.message,
   );
 }
-
-/** Nothing to show yet, said in words. */
-export const emptyState = (text: string): TemplateResult =>
-  html`<div
-    class="flex min-h-[96px] items-center justify-center px-4 text-center text-[15px] leading-normal text-ink2"
-  >
-    ${text}
-  </div>`;
-
-/** Something went wrong: what, and a button to try again. */
-export const errorState = (
-  hl: unknown,
-  message: string,
-  retry: () => void,
-): TemplateResult =>
-  html`<div
-    class="flex min-h-[120px] flex-col items-center justify-center gap-3 text-center"
-    role="alert"
-  >
-    <div class="text-[15px] leading-normal text-ink2">${message}</div>
-    ${actionButton(t(hl, "money.state.retry"), retry)}
-  </div>`;

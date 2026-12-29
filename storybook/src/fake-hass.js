@@ -159,7 +159,6 @@ export function fakeHass(states = {}, { answers = {}, bridge = false } = {}) {
   return {
     states: all,
     locale: { language: "en", time_format: "24" },
-    themes: { darkMode: true },
     user: { name: "Sam", is_admin: true },
     localize: (key) => key,
     formatEntityState,

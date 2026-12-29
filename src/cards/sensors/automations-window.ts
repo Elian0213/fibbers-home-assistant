@@ -5,7 +5,7 @@ import { state } from "lit/decorators.js";
 import { registerElement } from "@core/register";
 import { button } from "@/foundation/button";
 import { line } from "@/foundation/row";
-import { empty, failed, loading } from "@/foundation/states";
+import { status } from "@/foundation/status";
 import { entityToggles, onOff } from "@/foundation/switch";
 import { type } from "@/foundation/type";
 import { openBody, WindowBody } from "@/foundation/window-body";
@@ -150,10 +150,20 @@ export class FibbersAutomations extends WindowBody {
 
   protected content(): unknown {
     const hl = this.hass;
-    if (!automations(hl).length) return empty(t(hl, "automation.none"));
+    if (!automations(hl).length)
+      return status(hl, {
+        kind: "empty",
+        title: t(hl, "automation.none"),
+        within: true,
+      });
     if (this._failed)
-      return failed(hl, t(hl, "automation.failed"), () => this._load());
-    if (!this._categories) return loading(hl);
+      return status(hl, {
+        kind: "error",
+        title: t(hl, "automation.failed"),
+        action: { run: () => this._load() },
+        within: true,
+      });
+    if (!this._categories) return status(hl, { kind: "loading", within: true });
     let left = this._shown;
     return html`<div class="grid grid-cols-1 gap-4">
       ${this._sections(this._categories).map(({ title, found }) => {

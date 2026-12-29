@@ -143,7 +143,7 @@ export const NotBookedDutch = {
     width: 360,
     play: fits("Al uitgegeven", "Betaald, nog niet geboekt"),
   }),
-  globals: { language: "nl", theme: "light" },
+  globals: { language: "nl" },
 };
 
 /** The budget of yesterday isn't known: only what was spent. */
@@ -355,11 +355,3 @@ export const SetAsideDutch = {
   globals: { language: "nl" },
 };
 
-export const SetAsideLight = {
-  ...story(WHY, {
-    hass: householdHass(setAside("more")),
-    width: 360,
-    sheet: true,
-  }),
-  globals: { theme: "light" },
-};

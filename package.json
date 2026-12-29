@@ -2,7 +2,7 @@
   "name": "fibbers",
   "version": "3.2.1",
   "private": true,
-  "description": "Phone-first dashboard cards for Home Assistant in one file: a bottom bar that stays on screen, home and finance pages, and a window with the detail behind every tile, in the light or dark theme of Home Assistant.",
+  "description": "Phone-first dashboard cards for Home Assistant in one file: a bottom bar that stays on screen, home and finance pages, and a window with the detail behind every tile.",
   "homepage": "https://elian0213.github.io/fibbers-home-assistant/",
   "repository": {
     "type": "git",

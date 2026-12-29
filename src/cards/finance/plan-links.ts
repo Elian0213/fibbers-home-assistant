@@ -82,7 +82,7 @@ export class FibbersPlanLinks extends FinanceCard {
         <span class="min-w-0 flex-1"
           >${t(this.hass, `money.links.${name}`)}</span
         >
-        ${icon("open", { cls: "text-ink2" })}
+        ${icon("open", { cls: "text-muted" })}
       </button>
     </li>`;
   }

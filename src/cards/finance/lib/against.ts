@@ -24,6 +24,6 @@ export function againstText(hl: unknown, against: Against | null): string {
 
 /** Red for more than usual, green for less. */
 export function againstTone(against: Against | null): string {
-  if (against?.is === "over" || against?.is === "more") return "text-red";
-  return against?.is === "less" ? "text-accent" : "text-ink2";
+  if (against?.is === "over" || against?.is === "more") return "text-orange";
+  return against?.is === "less" ? "text-mint" : "text-muted";
 }

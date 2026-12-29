@@ -142,7 +142,7 @@ export class FibbersQuestions extends FinanceCard<QuestionsConfig> {
       </ul>
       ${
         this._problem
-          ? html`<p class="m-0 text-small text-red" role="alert">
+          ? html`<p class="m-0 text-small text-orange" role="alert">
               ${this._problem}
             </p>`
           : nothing
@@ -237,7 +237,7 @@ export class FibbersQuestions extends FinanceCard<QuestionsConfig> {
           )}"
           @click=${() => openFinanceDialog(this, "payments", payments)}
         >
-          ${euros(this.hass, total)}${icon("open", { cls: "text-ink2" })}
+          ${euros(this.hass, total)}${icon("open", { cls: "text-muted" })}
         </button>
       </div>
       <div class="flex gap-2.5">

@@ -9,7 +9,6 @@ import { arrow, line, tile } from "@/foundation/row";
 import { type } from "@/foundation/type";
 import { t } from "@shared/i18n";
 import { twSheet } from "@shared/tw";
-import { ThemeController } from "@shared/theme-host";
 import { clockTime } from "@shared/time";
 import { friendlyName, moreInfo, fmtState, pickEntity } from "@shared/util";
 import { cx } from "@/foundation/variants";
@@ -49,8 +48,6 @@ interface DateTimeConfig extends LovelaceCardConfig {
 )
 export class FibbersDateTime extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;
-
-  _theme = new ThemeController(this);
 
   @state() private config!: DateTimeConfig;
 
@@ -116,11 +113,11 @@ export class FibbersDateTime extends LitElement implements LovelaceCard {
     return tile(
       html`<button
         type="button"
-        class="flex w-full cursor-pointer items-center gap-3 rounded-[10px] py-2 text-left"
+        class="flex w-full cursor-pointer items-center gap-3 rounded-box py-2 text-left"
         @click=${() => moreInfo(this, cfg.entity)}
       >
         <span
-          class="flex h-[44px] w-[44px] flex-none items-center justify-center rounded-[14px] bg-accentbg text-accent"
+          class="flex h-[44px] w-[44px] flex-none items-center justify-center rounded-box bg-mintbg text-mint"
           ><fib-icon
             class="h-[24px] w-[24px] [--mdc-icon-size:24px]"
             icon=${
@@ -131,7 +128,7 @@ export class FibbersDateTime extends LitElement implements LovelaceCard {
           ></fib-icon
         ></span>
         <span class="min-w-0 flex-1 [overflow-wrap:anywhere]">
-          <span class="${type.small} block text-ink2">${name}</span>
+          <span class="${type.small} block text-muted">${name}</span>
           <span
             class="${cx(
               "block text-ink",

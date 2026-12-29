@@ -8,13 +8,12 @@ import { forDomains, registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { chip, chipRow } from "@/foundation/chip";
 import { arrow, arrowTo, line, tile } from "@/foundation/row";
-import { missing } from "@/foundation/states";
+import { missing } from "@/foundation/status";
 import { type } from "@/foundation/type";
 import { updateWindow } from "@/foundation/window";
 import { inEditor } from "@core/in-editor";
 import { t } from "@shared/i18n";
 import { twSheet } from "@shared/tw";
-import { ThemeController } from "@shared/theme-host";
 import { friendlyName, pickEntity } from "@shared/util";
 import { cx, pressable } from "@/foundation/variants";
 import type {
@@ -77,8 +76,6 @@ interface SelectConfig extends LovelaceCardConfig {
 )
 export class FibbersSelect extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;
-
-  _theme = new ThemeController(this);
 
   @state() private config!: SelectConfig;
 
@@ -243,7 +240,7 @@ export class FibbersSelect extends LitElement implements LovelaceCard {
       chips.push(
         html`<button
           type="button"
-          class="${type.small} inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border border-line bg-card2 px-4 py-1 font-semibold text-ink2 hover:brightness-110"
+          class="${type.small} inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-box border border-line bg-card2 px-4 py-1 font-semibold text-muted hover:brightness-110"
           @click=${() => {
             if (this.hass && !inEditor(this))
               openStations(this.hass, cfg.entity, cfg.player);
@@ -259,7 +256,7 @@ export class FibbersSelect extends LitElement implements LovelaceCard {
     return html`<div class="relative">
       <button
         type="button"
-        class="${type.body} flex min-h-[48px] w-full items-center justify-between gap-2 rounded-[14px] border border-line bg-card2 px-4 py-2 text-left text-ink ${pressable({ hover: "bright" })}"
+        class="${type.body} flex min-h-[48px] w-full items-center justify-between gap-2 rounded-box border border-line bg-card2 px-4 py-2 text-left text-ink ${pressable({ hover: "bright" })}"
         aria-haspopup="listbox"
         aria-expanded=${this._open ? "true" : "false"}
         @click=${() => (this._open ? this._close() : this._openMenu())}
@@ -275,7 +272,7 @@ export class FibbersSelect extends LitElement implements LovelaceCard {
     // eslint-disable-next-line lit-a11y/accessible-name -- self-styled menu; the trigger button carries the label
     return html`<div
       class="absolute left-0 right-0 top-[calc(100%+4px)] z-10 max-h-[300px] overflow-auto overscroll-contain
-           rounded-[14px] border border-line bg-card p-1 shadow-[0_10px_30px_rgba(0,0,0,.5)]"
+           rounded-box border border-line bg-card p-1 shadow-[0_10px_30px_rgba(0,0,0,.5)]"
       role="listbox"
     >
       ${options.map(
@@ -286,9 +283,9 @@ export class FibbersSelect extends LitElement implements LovelaceCard {
             aria-selected=${o === current ? "true" : "false"}
             class="${cx(
               type.body,
-              "flex min-h-[48px] w-full items-center justify-between gap-2 rounded-[10px] px-3 py-2 text-left",
+              "flex min-h-[48px] w-full items-center justify-between gap-2 rounded-box px-3 py-2 text-left",
               pressable({ hover: "tint" }),
-              o === current ? "text-accent" : "text-ink",
+              o === current ? "text-mint" : "text-ink",
             )}"
             @click=${() => this._select(o)}
           >
@@ -296,7 +293,7 @@ export class FibbersSelect extends LitElement implements LovelaceCard {
             ${
               o === current
                 ? html`<fib-icon
-                    class="h-[20px] w-[20px] flex-none text-accent [--mdc-icon-size:20px]"
+                    class="h-[20px] w-[20px] flex-none text-mint [--mdc-icon-size:20px]"
                     icon="solar:check-circle-bold-duotone"
                   ></fib-icon>`
                 : ""

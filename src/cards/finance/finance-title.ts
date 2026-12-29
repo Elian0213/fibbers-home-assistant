@@ -7,7 +7,6 @@ import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { hassChanged } from "@shared/hass-gate";
 import { t } from "@shared/i18n";
-import { ThemeController } from "@shared/theme-host";
 import { twSheet } from "@shared/tw";
 import type { HomeAssistant, LovelaceCardEditor } from "@/types/home-assistant";
 
@@ -51,13 +50,10 @@ export class FibbersFinanceTitle extends LitElement {
   /** The page it spaced, to undo the same. */
   private _spaced?: FinanceTitleConfig["page"];
 
-  _theme = new ThemeController(this);
-
   static styles = [
     twSheet,
     css`
       :host {
-        --spacing: 4px;
       }
     `,
   ];
@@ -153,7 +149,7 @@ export class FibbersFinanceTitle extends LitElement {
       >
         ${t(this.hass, `money.page.title.${this._config.page}`)}
       </h1>
-      ${fact ? html`<p class="m-0 text-small text-ink2">${fact}</p>` : nothing}
+      ${fact ? html`<p class="m-0 text-small text-muted">${fact}</p>` : nothing}
     </div>`;
   }
 }

@@ -141,7 +141,3 @@ export const ReadyDutch = {
   globals: { language: "nl" },
 };
 
-export const ReadyLight = {
-  ...ready("part", ["€500 ready in Buffer"]),
-  globals: { theme: "light" },
-};

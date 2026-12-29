@@ -6,7 +6,7 @@ import { state } from "lit/decorators.js";
 import { registerElement } from "@core/register";
 import { chip } from "@/foundation/chip";
 import { row } from "@/foundation/row";
-import { empty, failed, loading } from "@/foundation/states";
+import { status } from "@/foundation/status";
 import { type } from "@/foundation/type";
 import { openBody, WindowBody } from "@/foundation/window-body";
 import { reading, sharedHistory, timePaths, type Point } from "@shared/history";
@@ -190,7 +190,7 @@ export class FibbersTemperatureWindow extends WindowBody<Config> {
         whole ? 0 : decimalsOf(this.hass, this.config.entity) || 1,
       );
     return html`<figure
-      class="${type.caption} m-0 grid grid-cols-[minmax(0,1fr)_auto] gap-x-2 gap-y-2 tabular-nums text-ink2"
+      class="${type.caption} m-0 grid grid-cols-[minmax(0,1fr)_auto] gap-x-2 gap-y-2 tabular-nums text-muted"
     >
       <div class="relative h-[170px]">
         ${[0, 50, 100].map(
@@ -210,7 +210,7 @@ export class FibbersTemperatureWindow extends WindowBody<Config> {
           })}
           viewBox="0 0 ${W} ${H}"
           preserveAspectRatio="none"
-          class="absolute inset-0 h-full w-full text-accent"
+          class="absolute inset-0 h-full w-full text-mint"
         >
           <path d=${area} style="fill:currentColor;opacity:0.14"></path>
           <path
@@ -255,8 +255,8 @@ export class FibbersTemperatureWindow extends WindowBody<Config> {
     >
       ${found.map(
         ([key, value]) =>
-          html`<div class="min-w-0 rounded-[14px] bg-card2 p-3">
-            <dt class="${type.small} text-ink2 [overflow-wrap:anywhere]">
+          html`<div class="min-w-0 rounded-box bg-card2 p-3">
+            <dt class="${type.small} text-muted [overflow-wrap:anywhere]">
               ${t(this.hass, key)}
             </dt>
             <dd class="${type.heading} m-0 tabular-nums text-ink">${value}</dd>
@@ -309,13 +309,20 @@ export class FibbersTemperatureWindow extends WindowBody<Config> {
 
   protected content(): unknown {
     const { hass } = this;
-    if (this._step === "loading") return loading(hass);
+    if (this._step === "loading")
+      return status(hass, { kind: "loading", within: true });
     if (this._step === "failed")
-      return failed(hass, t(hass, "sensor.failed"), this._load);
+      return status(hass, {
+        kind: "error",
+        title: t(hass, "sensor.failed"),
+        action: { run: this._load },
+        within: true,
+      });
     const { points, low, high } = this._shown();
     if (!low.length)
       return html`${this._hours.length ? this._chips() : nothing}
-      ${empty(t(hass, "sensor.no_history"))} ${this._others()}`;
+      ${status(hass, { kind: "empty", title: t(hass, "sensor.no_history"), within: true })}
+      ${this._others()}`;
     const lowest = Math.min(...low);
     const highest = Math.max(...high);
     return html`${this._hours.length ? this._chips() : nothing}

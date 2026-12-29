@@ -14,7 +14,9 @@
     "days_ago": "{count} d ago",
     "days_ago_one": "1 d ago",
     "undo": "Undo",
-    "show_more": "Show {n} more"
+    "show_more": "Show {n} more",
+    "less": "{name}: less",
+    "more": "{name}: more"
   },
   "room": {
     "off": "Off",

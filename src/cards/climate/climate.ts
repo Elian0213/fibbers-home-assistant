@@ -10,7 +10,6 @@ import { line, tile } from "@/foundation/row";
 import { type } from "@/foundation/type";
 import { t } from "@shared/i18n";
 import { twSheet } from "@shared/tw";
-import { ThemeController } from "@shared/theme-host";
 import { pickEntity, isUnavail, clamp } from "@shared/util";
 import { cx, pressable } from "@/foundation/variants";
 import type {
@@ -65,8 +64,6 @@ const EDITOR_SCHEMA = [
 )
 export class FibbersClimate extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;
-
-  _theme = new ThemeController(this);
 
   @state() private config!: ClimateConfig;
 
@@ -167,7 +164,7 @@ export class FibbersClimate extends LitElement implements LovelaceCard {
       </h2>
       <div class="flex flex-wrap items-baseline justify-between gap-x-2">
         <div class="${type.figure} text-ink">${cur != null ? cur : "—"}°</div>
-        <span class="${type.small} text-ink2"
+        <span class="${type.small} text-muted"
           >${ACTION_KEY[action] ? t(hl, `climate.${ACTION_KEY[action]}`) : t(hl, st.state !== "off" ? "climate.on" : "climate.off")}</span
         >
       </div>
@@ -191,10 +188,10 @@ export class FibbersClimate extends LitElement implements LovelaceCard {
       <div
         class="min-w-[68px] text-center @max-[240px]:order-first @max-[240px]:basis-full"
       >
-        <div class="${type.figure} text-accent">
+        <div class="${type.figure} text-mint">
           ${range ? `${low ?? "—"}–${high ?? "—"}` : (target ?? "—")}°
         </div>
-        <div class="${type.small} text-ink2">${t(hl, "climate.setpoint")}</div>
+        <div class="${type.small} text-muted">${t(hl, "climate.setpoint")}</div>
       </div>
       ${this._stepBtn(1, canBump)}
     </div>`;
@@ -206,7 +203,7 @@ export class FibbersClimate extends LitElement implements LovelaceCard {
       aria-label=${dir > 0 ? "Raise setpoint" : "Lower setpoint"}
       ?disabled=${!canBump}
       class="${cx(
-        "flex h-[56px] w-[56px] flex-none items-center justify-center rounded-full bg-card2 text-ink transition-transform active:scale-90",
+        "flex h-[56px] w-[56px] flex-none items-center justify-center rounded-box bg-card2 text-ink transition-transform active:scale-90",
         canBump
           ? pressable({ hover: "bright" })
           : "pointer-events-none opacity-40",
