@@ -64,6 +64,15 @@ export const Filled = body(HOUSE, {
   ),
 });
 
+/** The next payday has an amount of its own; the others share what is left. */
+export const OwnAmount = body(HOUSE, {
+  hass: withSavings({ next_payday_amount: 900, share_per_payday: 550 }),
+  play: async (ctx) => {
+    await shows("Then to savings After your bills and daily money €900")(ctx);
+    await expect(deepText(ctx.canvasElement)).not.toContain("€600");
+  },
+});
+
 /** Without `budget` nothing about today, without `plan_path` no button. */
 export const OnlySavings = body(
   { type: "custom:fibbers-finance-house" },
@@ -122,7 +131,7 @@ export const TakenOut = body(HOUSE, {
 export const Narrow = {
   ...body(HOUSE, {
     hass: withSavings(
-      { goal: 1234567, needed_per_payday: 123456 },
+      { goal: 1234567, next_payday_amount: 123456 },
       "-12345.67",
     ),
     width: 320,

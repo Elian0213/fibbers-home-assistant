@@ -3,6 +3,15 @@
 All notable changes to this project are documented here. This project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [3.2.1] — Unreleased
+
+Needs Fibbers Bridge 0.18.
+
+### Fixed
+
+- The window behind the home tile of `fibbers-goal` shows what the next payday itself saves. With an
+  amount of its own for that payday it showed the even share of all paydays.
+
 ## [3.2.0] — 2026-12-26
 
 Needs Fibbers Bridge 0.17 for the new part. With an older one the card is as it was.

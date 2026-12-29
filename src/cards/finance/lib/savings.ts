@@ -66,8 +66,10 @@ export interface Goal {
   date: string;
   /** 0 … 100. */
   progressPct: number;
-  /** What each payday after this period adds. */
+  /** What each payday after this period adds when they all add the same. */
   neededPerPayday: number;
+  /** What the next payday adds. */
+  nextPayday: number;
   paydaysLeft: number;
   paydays: Payday[];
   outlook: Outlook | null;
@@ -221,6 +223,7 @@ export function readSavings(state: string, attrs: Obj): Savings | null {
             date: str(attrs.goal_date),
             progressPct: Math.min(100, Math.max(0, num(attrs.progress_pct))),
             neededPerPayday: num(attrs.needed_per_payday),
+            nextPayday: num(attrs.next_payday_amount),
             paydaysLeft: num(attrs.paydays_left),
             paydays: list(attrs.paydays_remaining, payday),
             outlook: outlook(attrs.outlook),
