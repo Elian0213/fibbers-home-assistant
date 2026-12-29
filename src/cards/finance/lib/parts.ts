@@ -88,7 +88,11 @@ export const bigHeading = (
   html`<div
     class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5"
   >
-    <h2 class="m-0 text-heading font-bold leading-tight text-ink">${text}</h2>
+    <h2
+      class="m-0 text-heading font-bold leading-tight text-ink @[720px]:text-[20px]"
+    >
+      ${text}
+    </h2>
     ${
       typeof right === "string" && right
         ? html`<span class="text-small text-muted">${right}</span>`

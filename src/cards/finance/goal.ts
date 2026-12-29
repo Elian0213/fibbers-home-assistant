@@ -237,7 +237,7 @@ export class FibbersGoal extends FinanceCard<GoalConfig> {
     return html`<button
       type="button"
       class="${cx(
-        "grid min-h-[var(--fib-hit)] w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 border-0 bg-transparent p-0 text-left text-ink @[900px]:grid-cols-[auto_minmax(0,1fr)_auto] @[900px]:gap-x-6",
+        "grid min-h-[var(--fib-hit)] w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 border-0 bg-transparent p-0 text-left text-ink @[900px]:grid-cols-[auto_minmax(0,1fr)_auto_auto] @[900px]:gap-x-6",
         pressable({ hover: "bright" }),
       )}"
       @click=${open}
@@ -255,6 +255,7 @@ export class FibbersGoal extends FinanceCard<GoalConfig> {
         >${dotBar(goal.progressPct / 100, "ink")}</span
       >
       ${this._pill(goal)}
+      <span class="hidden @[900px]:col-start-4 @[900px]:block">${arrow}</span>
     </button>`;
   }
 }

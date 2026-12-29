@@ -134,7 +134,7 @@ export class FibbersAccounts extends FinanceCard<AccountsConfig> {
         class="${cx(
           "block font-bold leading-tight tabular-nums",
           b.onTap
-            ? "whitespace-nowrap text-[18px] @[720px]:text-title"
+            ? "whitespace-nowrap text-[18px] @[720px]:font-number @[720px]:text-[26px] @[720px]:font-normal"
             : "text-small",
           b.savings ? "text-ink" : b.tone,
         )}"

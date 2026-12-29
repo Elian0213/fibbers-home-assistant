@@ -75,7 +75,7 @@ export class FibbersDayPace extends FinanceCard {
       >
         ${ringShape(blocks(end, goal), RING, "block size-full")}
         <b
-          class="absolute inset-0 flex items-center justify-center whitespace-nowrap text-[18px] tabular-nums text-ink @[358px]:text-[21px] @[560px]:text-[30px]"
+          class="absolute inset-0 flex items-center justify-center whitespace-nowrap text-[18px] tabular-nums text-ink @[358px]:text-[21px] @[560px]:font-number @[560px]:text-[34px] @[560px]:font-normal"
           >${euros(hl, end.per_day)}</b
         >
       </span>

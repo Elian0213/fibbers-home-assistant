@@ -86,10 +86,10 @@ const AFTER_SWIPE_MS = 400;
 type OpenArgs = [kind: DialogKind, spec: DialogSpec];
 
 const EVENT: Record<DayEvent["kind"], { dot: string; pill: string }> = {
-  income: { dot: "bg-mint", pill: TONE.good.soft },
-  bill: { dot: "bg-bar", pill: "bg-card2 text-ink" },
-  savings: { dot: "bg-ink", pill: TONE.savings.soft },
-  holiday: { dot: "bg-muted", pill: "bg-track text-ink" },
+  income: { dot: "bg-mint", pill: "bg-card2 text-ink" },
+  bill: { dot: "bg-bar", pill: "bg-card2 text-muted" },
+  savings: { dot: "bg-ink", pill: "bg-card2 text-muted" },
+  holiday: { dot: "bg-muted", pill: "bg-card2 text-ink" },
 };
 
 /** A coming day; `over` when there is nothing to spend. */
@@ -659,7 +659,7 @@ export class FibbersWeek extends FinanceCard {
         </span>
       </span>
       <span
-        class="${cx("text-right text-[22px] font-bold tabular-nums", r.tone)}"
+        class="${cx("text-right font-number text-[26px] leading-none tabular-nums", r.tone)}"
         >${euros(this.hass, r.amount)}</span
       >
       <span class="grid place-items-center">${sign}</span>

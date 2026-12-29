@@ -91,7 +91,7 @@ export class FibbersPayPeriod extends PeriodCard {
         >
         <span
           class="${cx(
-            "block whitespace-nowrap text-[17px] font-bold leading-tight tabular-nums @[340px]:text-[19px] @[370px]:text-[22px] @[720px]:text-[32px]",
+            "block whitespace-nowrap text-[17px] font-bold leading-tight tabular-nums @[340px]:text-[19px] @[370px]:text-[22px] @[720px]:font-number @[720px]:text-[34px] @[720px]:font-normal",
             tone,
           )}"
           >${euros(this.hass, amount)}</span

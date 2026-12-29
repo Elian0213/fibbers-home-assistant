@@ -102,7 +102,7 @@ export class FibbersSavingsGrowth extends PeriodCard {
     return html`${bigHeading(
         title,
         html`<span
-          class="text-title font-bold leading-tight tabular-nums text-ink @[720px]:text-[28px]"
+          class="text-title font-bold leading-tight tabular-nums text-ink @[720px]:font-number @[720px]:text-[30px] @[720px]:font-normal"
           >${euros(hl, bars[index].after)}</span
         >`,
       )}
