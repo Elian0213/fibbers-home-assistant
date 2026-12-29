@@ -956,5 +956,8 @@
     "all_off": "Everything is already off",
     "ask": "Tap again: {name}",
     "turned_off_at": "Turned off at {time}"
+  },
+  "light": {
+    "default_name": "Lights"
   }
 }

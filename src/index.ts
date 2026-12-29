@@ -9,6 +9,7 @@ import "./cards/home/title";
 import "./cards/home/buttons";
 import "./cards/home/list";
 import "./cards/home/value";
+import "./cards/lights/light";
 import "./cards/layout/room";
 import "./cards/lights/light-group";
 import "./cards/lights/light-row";

@@ -956,5 +956,8 @@
     "all_off": "Alles is al uit",
     "ask": "Tik nog eens: {name}",
     "turned_off_at": "Uitgezet om {time}"
+  },
+  "light": {
+    "default_name": "Lampen"
   }
 }
