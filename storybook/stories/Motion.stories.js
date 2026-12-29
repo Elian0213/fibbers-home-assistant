@@ -53,7 +53,7 @@ const opened = (options, look, related = [MOTION_LIGHT]) => ({
     render(
       html`<button
         type="button"
-        style="min-height:48px;padding:0 16px;border:1px solid var(--color-line, #333e41);border-radius:14px;background:none;color:inherit;font:inherit;cursor:pointer"
+        style="min-height:48px;padding:0 16px;border:1px solid #22302c;border-radius:3px;background:none;color:inherit;font:inherit;cursor:pointer"
         @click=${() => openMotion(hass, MOTION, related)}
       >
         ${hass.states[MOTION]?.attributes.friendly_name ?? MOTION}

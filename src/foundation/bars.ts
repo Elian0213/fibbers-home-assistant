@@ -7,30 +7,19 @@ import { cx } from "@/foundation/variants";
 
 import { type } from "./type";
 
-/** What a color of a bar means. Literal classes for Tailwind. */
-const FILL = {
-  mint: "bg-mint",
-  soft: "bg-mintsoft",
-  ink: "bg-ink",
-  orange: "bg-orange",
-  bar: "bg-bar",
-  bar2: "bg-bar2",
-  day: "bg-day",
-  dayover: "bg-dayover",
-  track: "bg-track",
-} as const;
-const COLOR = {
-  mint: "var(--color-mint)",
-  soft: "var(--color-mintsoft)",
-  ink: "var(--color-ink)",
-  orange: "var(--color-orange)",
-  bar: "var(--color-bar)",
-  bar2: "var(--color-bar2)",
-  day: "var(--color-day)",
-  dayover: "var(--color-dayover)",
-  track: "var(--color-track)",
-} as const;
-export type Fill = keyof typeof FILL;
+/** The colors a bar can have. */
+export type Fill =
+  | "mint"
+  | "mintsoft"
+  | "ink"
+  | "orange"
+  | "bar"
+  | "bar2"
+  | "day"
+  | "dayover"
+  | "track";
+
+const color = (fill: Fill): string => `var(--color-${fill})`;
 
 const percent = (share: number): number => clamp(share, 0, 1) * 100;
 
@@ -50,8 +39,8 @@ export const bar = (
     aria-hidden="true"
   >
     <span
-      class="${FILL[fill]} rounded-inner"
-      style="width:${percent(share)}%"
+      class="rounded-inner"
+      style="width:${percent(share)}%;background:${color(fill)}"
     ></span>
     ${
       over
@@ -80,7 +69,7 @@ export const dots = (parts: { share: number; fill: Fill }[]): TemplateResult =>
         ({ share, fill }) =>
           html`<span
             class="fib-dots min-w-1.5"
-            style="--fib-pixel:${COLOR[fill]};flex:${share} 1 0"
+            style="--fib-pixel:${color(fill)};flex:${share} 1 0"
           ></span>`,
       )}
   </span>`;
@@ -100,8 +89,8 @@ export const stack = (parts: { share: number; fill: Fill }[]): TemplateResult =>
       .map(
         ({ share, fill }) =>
           html`<span
-            class="${FILL[fill]} min-w-0.5 rounded-inner"
-            style="flex:${share} 1 0"
+            class="min-w-0.5 rounded-inner"
+            style="flex:${share} 1 0;background:${color(fill)}"
           ></span>`,
       )}
   </span>`;
@@ -159,7 +148,7 @@ export const ring = (
     >
       ${fills.map(
         (fill, n) =>
-          svg`<path d=${blockPath(n, fills.length, { size, thick, gap })} style="fill:${COLOR[fill]}"></path>`,
+          svg`<path d=${blockPath(n, fills.length, { size, thick, gap })} style="fill:${color(fill)}"></path>`,
       )}
     </svg>
     <div class="absolute inset-0 flex flex-col items-center justify-center">
@@ -204,15 +193,15 @@ export function barChart(
             }
             <span class="flex w-full items-end" style="height:${high}px">
               <span
-                class="${FILL[fill]} block w-full rounded-t-inner"
-                style="height:${Math.max(at(value), 2).toFixed(1)}px"
+                class="block w-full rounded-t-inner"
+                style="height:${Math.max(at(value), 2).toFixed(1)}px;background:${color(fill)}"
               ></span>
             </span>
             <span
               class=${cx(
                 type.small,
                 "mt-1 whitespace-nowrap",
-                now ? "font-bold text-ink" : "text-muted",
+                now ? "font-semibold text-ink" : "text-muted",
               )}
               >${label}</span
             >

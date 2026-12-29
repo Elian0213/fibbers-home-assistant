@@ -106,7 +106,8 @@ Use `icon: solar:<name>-bold-duotone` and run `bun run gen-icons`. It writes two
   `storybook/stories/`. These are in the bundle.
 - `dist/icons.full.json`: the whole Solar Bold Duotone style. `<fib-icon>` (`src/shared/icon.ts`)
   fetches it once, the first time a dashboard names an icon that isn't in the bundle, from
-  `/hacsfiles/fibbers-home-assistant/icons.full.json` or `window.FIBBERS_ICONS_URL`.
+  `/hacsfiles/fibbers-home-assistant/icons.full.json` or `window.FIBBERS_ICONS_URL`. Geist
+  comes from the same folder.
 
 `bun run check` fails when `src/` or a story names a `solar:` icon that isn't in the core file:
 `gen-icons` wasn't run, or the name isn't a bold-duotone icon. An `mdi:` or `hass:` icon is drawn by

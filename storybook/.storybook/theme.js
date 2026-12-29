@@ -1,4 +1,5 @@
 import { create } from "storybook/theming";
+import { T } from "../../src/generated/tokens.gen.js";
 import logo from "./assets/fibbers-logo.svg";
 
 // Fibbers' look applied to the Storybook chrome + docs.
@@ -10,31 +11,31 @@ export default create({
   brandImage: logo,
   brandTarget: "_blank",
 
-  colorPrimary: "#7fe3b4",
-  colorSecondary: "#7fe3b4",
+  colorPrimary: T.mint,
+  colorSecondary: T.mint,
 
   // app chrome
-  appBg: "#0d1412",
-  appContentBg: "#0d1412",
-  appPreviewBg: "#0d1412",
-  appBorderColor: "#22302c",
+  appBg: T.bg,
+  appContentBg: T.bg,
+  appPreviewBg: T.bg,
+  appBorderColor: T.line,
   appBorderRadius: 3,
 
   // text
-  textColor: "#eaf3ee",
-  textInverseColor: "#0d1412",
-  textMutedColor: "#a3b5ad",
+  textColor: T.ink,
+  textInverseColor: T.bg,
+  textMutedColor: T.muted,
 
   // toolbar / sidebar
-  barBg: "#141d1a",
-  barTextColor: "#a3b5ad",
-  barSelectedColor: "#7fe3b4",
-  barHoverColor: "#7fe3b4",
+  barBg: T.card,
+  barTextColor: T.muted,
+  barSelectedColor: T.mint,
+  barHoverColor: T.mint,
 
   // form inputs
-  inputBg: "#1c2825",
-  inputBorder: "#22302c",
-  inputTextColor: "#eaf3ee",
+  inputBg: T.card2,
+  inputBorder: T.line,
+  inputTextColor: T.ink,
   inputBorderRadius: 3,
 
   fontBase: "Geist, system-ui, sans-serif",

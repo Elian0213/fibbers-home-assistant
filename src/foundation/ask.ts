@@ -1,4 +1,11 @@
-import type { ReactiveController, ReactiveControllerHost } from "lit";
+import {
+  html,
+  type ReactiveController,
+  type ReactiveControllerHost,
+  type TemplateResult,
+} from "lit";
+
+import { line, type RowOptions, surface } from "./row";
 
 const AGAIN_MS = 4000;
 
@@ -36,3 +43,25 @@ export class AskFirst implements ReactiveController {
     this._asked = undefined;
   }
 }
+
+/**
+ * A row that asks first. While it asks it says `question` instead of its name, also to a screen
+ * reader.
+ */
+export const askRow = (
+  ask: AskFirst,
+  id: string,
+  { question, run, ...row }: RowOptions & { question: string; run: () => void },
+): TemplateResult => {
+  const asks = ask.asks(id);
+  return surface(
+    line({
+      ...row,
+      name: html`<span role="status">${asks ? question : row.name}</span>`,
+      tone: asks ? "text-orange" : row.tone,
+      arrow: false,
+      onOpen: () => ask.tap(id, run),
+    }),
+    { look: asks ? "asks" : undefined },
+  );
+};

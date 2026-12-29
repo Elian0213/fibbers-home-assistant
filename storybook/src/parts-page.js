@@ -3,7 +3,7 @@ import { css, html, LitElement } from "lit";
 
 import { money } from "../../src/cards/finance/lib/money.ts";
 import { answer, part } from "../../src/foundation/answer.ts";
-import { AskFirst } from "../../src/foundation/ask.ts";
+import { AskFirst, askRow } from "../../src/foundation/ask.ts";
 import {
   bar,
   barChart,
@@ -91,7 +91,7 @@ const look = () =>
 const shapes = () => {
   const plan = [
     ...Array(25).fill("ink"),
-    "soft",
+    "mintsoft",
     ...Array(12).fill("bar2"),
     ...Array(2).fill("mint"),
   ];
@@ -281,7 +281,6 @@ class PartsPage extends LitElement {
         this.picked = label;
       },
     });
-    const asks = this.asking.asks("all");
     return section(
       "Buttons",
       choice([pick("Every day"), pick("Workdays"), pick("Weekend")], {
@@ -298,19 +297,13 @@ class PartsPage extends LitElement {
       }),
       button("Calculate a spend", () => {}, { tall: true, primary: true }),
       button("Save", () => {}, { primary: true, disabled: true }),
-      surface(
-        line({
-          name: asks ? "Tap again to turn everything off" : "Everything off",
-          icon: "solar:power-bold-duotone",
-          tone: asks ? "text-orange" : undefined,
-          second: "3 lamps, Apple TV, television, radio",
-          arrow: false,
-          onOpen: () =>
-            this.asking.tap("all", () =>
-              this.dispatchEvent(new CustomEvent("off")),
-            ),
-        }),
-      ),
+      askRow(this.asking, "all", {
+        name: "Everything off",
+        question: "Tap again to turn everything off",
+        icon: "solar:power-bold-duotone",
+        second: "3 lamps, Apple TV, television, radio",
+        run: () => this.dispatchEvent(new CustomEvent("off")),
+      }),
     );
   }
 
@@ -355,7 +348,8 @@ class PartsPage extends LitElement {
           control: stepper(this.hass, {
             name: "Sunrise takes",
             text: `${this.minutes} min`,
-            atMin: this.minutes <= 5,
+            atMin: this.minutes <= 15,
+            atMax: this.minutes >= 25,
             less: () => {
               this.minutes -= 5;
             },
@@ -431,7 +425,7 @@ class PartsPage extends LitElement {
           value: money(hass, 350, "saved"),
         },
         {
-          lead: mark({ glyph: "moved" }),
+          lead: mark({ glyph: "moved", tone: "moved" }),
           name: "Moved",
           value: money(hass, 200, "moved"),
         },
@@ -439,6 +433,7 @@ class PartsPage extends LitElement {
           lead: dayMark("1", "Mar", true),
           name: "Blinkfone",
           second: "4 days late, Robin",
+          attention: true,
           value: money(hass, -24, "out"),
         },
       ]),

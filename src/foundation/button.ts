@@ -5,7 +5,7 @@ import "@shared/icon";
 
 import { type } from "./type";
 
-const BASE = `${type.button} flex min-w-0 cursor-pointer items-center justify-center rounded-box text-center hyphens-auto [overflow-wrap:anywhere] hover:brightness-110 active:brightness-90 disabled:cursor-default disabled:opacity-50`;
+const BASE = `${type.button} flex min-w-0 cursor-pointer items-center justify-center rounded-box text-center hyphens-auto [overflow-wrap:anywhere] hover:brightness-110 active:brightness-90 disabled:cursor-default disabled:opacity-50 aria-disabled:cursor-default aria-disabled:opacity-50`;
 
 const image = (icon: string): TemplateResult =>
   html`<fib-icon
@@ -17,6 +17,8 @@ interface ButtonOptions {
   /** The one thing a card or a window is for, like Save. */
   primary?: boolean;
   disabled?: boolean;
+  /** Nothing more to do now, e.g. at the highest value. Unlike `disabled` it keeps the focus. */
+  spent?: boolean;
   icon?: string;
   /** 56 px instead of 48. */
   tall?: boolean;
@@ -32,6 +34,7 @@ export const button = (
   {
     primary = false,
     disabled = false,
+    spent = false,
     icon,
     tall = false,
     name,
@@ -48,8 +51,9 @@ export const button = (
       cls,
     )}
     aria-label=${name ?? nothing}
+    aria-disabled=${spent ? "true" : nothing}
     ?disabled=${disabled}
-    @click=${onTap}
+    @click=${spent ? nothing : onTap}
   >
     ${icon ? image(icon) : nothing} ${label}
   </button>`;

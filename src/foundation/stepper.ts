@@ -28,11 +28,11 @@ export const stepper = (
     role="group"
     aria-label=${name}
   >
-    ${button(glyph("minus"), less, { name: t(hl, "common.less", { name }), disabled: atMin, cls: "w-12 px-0" })}
+    ${button(glyph("minus"), less, { name: t(hl, "common.less", { name }), spent: atMin, cls: "w-12 px-0" })}
     <b
       class="${type.body} min-w-[58px] text-center font-bold tabular-nums"
       aria-live="polite"
       >${text}</b
     >
-    ${button(glyph("plus"), more, { name: t(hl, "common.more", { name }), disabled: atMax, cls: "w-12 px-0" })}
+    ${button(glyph("plus"), more, { name: t(hl, "common.more", { name }), spent: atMax, cls: "w-12 px-0" })}
   </span>`;

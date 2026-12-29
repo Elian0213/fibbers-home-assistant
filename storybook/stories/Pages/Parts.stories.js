@@ -229,6 +229,39 @@ const wait = (ms) =>
     setTimeout(done, ms);
   });
 
+/** Plus and minus keep the focus at the ends; of a few buttons one is picked. */
+export const StepperAndChoice = test(
+  "phone",
+  inEnglish(async ({ canvasElement }) => {
+    const { page } = await parts(canvasElement);
+    const named = (name) =>
+      deepAll(page, "button").find(
+        (b) => (b.getAttribute("aria-label") ?? deepText(b).trim()) === name,
+      );
+    const [less, more] = ["less", "more"].map((way) =>
+      named(`Sunrise takes: ${way}`),
+    );
+    less.focus();
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect(deepText(page)).toContain("15 min"));
+    expect(less).toHaveAttribute("aria-disabled", "true");
+    expect(document.activeElement.shadowRoot.activeElement).toBe(less);
+    await userEvent.keyboard("{Enter}");
+    expect(deepText(page)).toContain("15 min");
+    more.click();
+    await page.updateComplete;
+    more.click();
+    await waitFor(() => expect(deepText(page)).toContain("25 min"));
+    expect(more).toHaveAttribute("aria-disabled", "true");
+
+    expect(named("Every day")).toHaveAttribute("aria-pressed", "true");
+    named("Weekend").click();
+    await page.updateComplete;
+    expect(named("Weekend")).toHaveAttribute("aria-pressed", "true");
+    expect(named("Every day")).toHaveAttribute("aria-pressed", "false");
+  }),
+);
+
 /** The row that says why there is nothing: for the eye, a screen reader and who set it up. */
 export const Status = test(
   "phone",
@@ -273,6 +306,7 @@ export const AskFirst = test(
       deepAll(page, "button").find((b) => /everything off/i.test(deepText(b)));
     all().click();
     await waitFor(() => expect(deepText(all())).toContain("Tap again"));
+    expect(deepText(all().querySelector("[role=status]"))).toContain("Tap");
     expect(off).toBe(0);
     all().click();
     await waitFor(() => expect(deepText(all())).not.toContain("Tap again"));

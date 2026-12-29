@@ -11,17 +11,18 @@ export default {
  * each card can be set up from Home Assistant's GUI. (A stand-in lists the
  * fields; Home Assistant renders the real widgets.) */
 export const AllCards = {
-  render: (_args, ctx) => {
-    const light = ctx.globals.theme === "light";
+  render: () => {
     const wrap = document.createElement("div");
-    wrap.style.cssText = `display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;padding:16px;background:${light ? "#EEF1F0" : "#111516"};color:${light ? "#14201A" : "#EDF1F1"}`;
+    wrap.style.cssText =
+      "display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;padding:16px";
     const ids = Object.keys(HASS.states);
     (window.customCards || [])
       .filter((c) => c.type.startsWith("fibbers-"))
       .forEach((c) => {
         const cls = customElements.get(c.type);
         const box = document.createElement("section");
-        box.style.cssText = `border:1px solid ${light ? "#DFE4E1" : "#333E41"};border-radius:12px;padding:12px`;
+        box.style.cssText =
+          "border:1px solid #22302c;border-radius:3px;padding:12px";
         const h = document.createElement("h3");
         h.textContent = c.name;
         h.style.cssText = "margin:0 0 6px;font:600 13px system-ui";

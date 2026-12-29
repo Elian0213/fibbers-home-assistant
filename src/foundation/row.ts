@@ -8,7 +8,7 @@ import { type } from "./type";
 
 /** What a {@link row} shows. */
 export interface RowOptions {
-  name: string;
+  name: unknown;
   /** An icon, or for a person the first letter. */
   icon?: string;
   letter?: string;
@@ -20,7 +20,9 @@ export interface RowOptions {
   onIcon?: () => void;
   /** Or another color, as a class. */
   tone?: string;
-  second?: string;
+  second?: unknown;
+  /** The second line in orange: it's late. The value stays. */
+  attention?: boolean;
   /** The word for offline, or what is wrong. In orange; it replaces the second line and the value. */
   offline?: string;
   /** On the right: a number, or a word when it's `quiet`. */
@@ -54,7 +56,7 @@ const lead = (o: RowOptions): unknown => {
     ? html`<button
         type="button"
         class="-m-[9px] flex size-[44px] flex-none cursor-pointer items-center justify-center rounded-box"
-        aria-label=${o.name}
+        aria-label=${String(o.name)}
         @click=${o.onIcon}
       >
         ${image}
@@ -83,7 +85,7 @@ export function line(options: RowOptions): TemplateResult {
       ${
         offline || second
           ? html`<span
-              class="${type.small} ${WORDS} block ${offline ? "text-orange" : "text-muted"}"
+              class="${type.small} ${WORDS} block ${offline || options.attention ? "text-orange" : "text-muted"}"
               >${offline || second}</span
             >`
           : nothing
@@ -103,8 +105,11 @@ export function line(options: RowOptions): TemplateResult {
         : nothing
     }
     ${onOpen && !control && options.arrow !== false ? arrow : nothing}`;
-  const part =
-    "flex min-h-[68px] min-w-0 flex-1 items-center gap-3.5 py-2 text-left";
+  // A day or a mark is larger than an icon, and has less around it.
+  const part = cx(
+    "flex min-w-0 flex-1 items-center py-2 text-left",
+    options.lead ? "min-h-16 gap-3" : "min-h-[68px] gap-3.5",
+  );
   return html`<div class="flex items-center gap-3.5">
     ${options.onIcon ? lead(options) : nothing}
     ${
@@ -122,13 +127,13 @@ export function line(options: RowOptions): TemplateResult {
   </div>`;
 }
 
-/** The surface of a card. `attention` is the orange edge of what needs you. */
+/** The surface of a card, with an orange edge when it needs you: 2 px, or 1 when it only asks. */
 export const surface = (
   content: unknown,
-  { look, cls = "px-3" }: { look?: "attention"; cls?: string } = {},
+  { look, cls = "px-3" }: { look?: "attention" | "asks"; cls?: string } = {},
 ): TemplateResult =>
   html`<div
-    class=${cx("rounded-box bg-card", look && "outline-2 -outline-offset-2 outline-orange", cls)}
+    class=${cx("rounded-box bg-card", look === "attention" && "outline-2 -outline-offset-2 outline-orange", look === "asks" && "outline -outline-offset-1 outline-orange", cls)}
   >
     ${content}
   </div>`;

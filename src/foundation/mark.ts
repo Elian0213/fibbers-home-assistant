@@ -9,13 +9,14 @@ import { type } from "./type";
 export interface Mark {
   icon?: string;
   glyph?: Glyph;
-  /** Money that came in is mint, savings are white. */
-  tone?: "in" | "saved" | "attention";
+  /** Money that came in is mint, savings are white, what you moved yourself is gray. */
+  tone?: "in" | "saved" | "moved" | "attention";
 }
 
 const TONES = {
   in: "bg-mintbg text-mint",
   saved: "bg-ink text-bg",
+  moved: "bg-card2 text-muted",
   attention: "bg-card2 text-orange",
 } as const;
 

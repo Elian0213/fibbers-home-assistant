@@ -7,7 +7,7 @@ const pkg = JSON.parse(
   readFileSync(new URL("./package.json", import.meta.url), "utf8"),
 ) as { version: string };
 
-const BANNER = `/*! Fibbers v${pkg.version} — GENERATED from src/ by 'bun run build'. Do not hand-edit. */`;
+const BANNER = `/*! Fibbers v${pkg.version} — GENERATED from src/ by 'bun run build'. Do not hand-edit. Fonts under the SIL Open Font License 1.1 (https://openfontlicense.org): Geist, Copyright 2024 The Geist Project Authors; Jersey 20, Copyright 2023 The Soft Type Project Authors. */`;
 
 const alias = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 

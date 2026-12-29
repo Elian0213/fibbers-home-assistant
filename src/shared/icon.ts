@@ -3,7 +3,7 @@
  * src/); any other `solar:` name is fetched once from the sibling icons.full.json and
  * cached, then the pending glyphs re-render. No eager network; the svg paints with
  * currentColor, so the duotone secondary tints along with the primary. */
-import { assetUrl } from "./assets";
+import { iconsUrl } from "./assets";
 import { ICONS } from "../generated/icons.core.gen.js";
 
 /** A single icon definition: a viewBox and the inner SVG markup. */
@@ -37,7 +37,7 @@ function loadFull(): Promise<IconMap | null> {
   if (FULL) return Promise.resolve(FULL);
   if (fullPromise) return fullPromise;
   if (Date.now() - fullFailAt < RETRY_MS) return Promise.resolve(null);
-  fullPromise = fetch(assetUrl("icons.full.json"))
+  fullPromise = fetch(iconsUrl())
     .then((r) => {
       if (!r.ok) throw new Error(String(r.status));
       return r.json() as Promise<IconMap>;
@@ -122,7 +122,7 @@ class FibIcon extends HTMLElement {
         warned.add(name);
         console.warn(
           fullFailed
-            ? `[fibbers] couldn't load the Solar icon set from ${assetUrl("icons.full.json")}; "${name}" ` +
+            ? `[fibbers] couldn't load the Solar icon set from ${iconsUrl()}; "${name}" ` +
                 "and other non-core icons show a placeholder. Set window.FIBBERS_ICONS_URL " +
                 "if the file is elsewhere — mdi: names always work."
             : `[fibbers] icon "${name}" is not in the Solar set — use a ` +

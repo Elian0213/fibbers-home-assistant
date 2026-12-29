@@ -64,7 +64,7 @@ export const frameStyles = css`
     outline: none;
   }
   .level {
-    --window-end: calc(16px + env(safe-area-inset-bottom, 0px));
+    --window-end: calc(20px + env(safe-area-inset-bottom, 0px));
 
     display: flex;
     flex: 0 1 auto;
@@ -88,7 +88,7 @@ export const frameStyles = css`
     gap: 12px;
     align-items: flex-start;
     justify-content: space-between;
-    padding: 0 16px 14px;
+    padding: 0 16px 16px;
   }
   .grab,
   .head {
@@ -122,7 +122,7 @@ export const frameStyles = css`
   .content {
     flex: 0 1 auto;
     min-height: 0;
-    padding: 2px 16px 16px;
+    padding: 2px 16px;
     overflow: hidden auto;
     overscroll-behavior: contain;
     scrollbar-width: thin;
@@ -185,7 +185,7 @@ export function windowFrame(
             </button>`
           : nothing
       }
-      ${spec.icon ? mark(spec.icon) : nothing}
+      ${spec.icon ? html`<span class="my-0.5 flex-none">${mark(spec.icon)}</span>` : nothing}
       <div class="words">
         ${
           heading

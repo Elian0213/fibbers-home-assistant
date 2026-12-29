@@ -29,7 +29,7 @@ const config = {
     // allow importing the built bundle from ../dist (outside the storybook root)
     cfg.server = cfg.server || {};
     cfg.server.fs = { ...(cfg.server.fs || {}), allow: [".", "..", "../.."] };
-    // The Foundation page loads the shared parts from src.
+    // The Parts page loads the shared parts from src.
     const src = (path) =>
       fileURLToPath(new URL(`../../src${path}`, import.meta.url));
     cfg.resolve = {
