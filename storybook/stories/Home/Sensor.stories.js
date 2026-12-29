@@ -405,6 +405,26 @@ export const Precision = story(TILE, {
   },
 });
 
+const LIMIT = { "input_number.warm": { state: "24", attributes: {} } };
+
+/** A line at a limit from a helper, also when the values stay under it. */
+export const Limit = story(
+  { ...TILE, limit: "input_number.warm", limit_name: "above this it's warm" },
+  {
+    hass: tilesHass({ change: LIMIT }),
+    width: 374,
+    play: async (ctx) => {
+      await fits("20.4°", "above this it's warm")(ctx);
+      const [line] = deepAll(ctx.canvasElement, "[data-limit]");
+      const [box, chart] = [line, line.closest("svg")].map((el) =>
+        el.getBoundingClientRect(),
+      );
+      expect(box.top).toBeGreaterThanOrEqual(chart.top);
+      expect(box.top).toBeLessThan(chart.top + chart.height / 2);
+    },
+  },
+);
+
 /** An empty answer is asked again with the next states, without waiting for a minute. */
 export const HistoryComesLater = (() => {
   let times = 0;

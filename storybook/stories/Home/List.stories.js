@@ -2,6 +2,7 @@ import { expect, userEvent, waitFor } from "storybook/test";
 
 import { fakeHass, twelveHours } from "../../src/fake-hass.js";
 import { ALERT, alertHass } from "../../src/home/alert.js";
+import { lightsHass } from "../../src/home/lights.js";
 import { moreHass } from "../../src/home/more.js";
 import { dayBudget, householdHass } from "../../src/household.js";
 import {
@@ -222,6 +223,89 @@ export const Alarm = story(
       await waitFor(() =>
         expect(text(ctx.canvasElement)).toMatch(/(Today|Tomorrow), 07:30/),
       );
+    },
+  },
+);
+
+/** With a page of its own it says the time and the days, and has no switch. */
+export const AlarmWithAPage = story(
+  list({
+    kind: "alarm",
+    time: "input_datetime.alarm",
+    enable: "input_boolean.alarm",
+    tap_action: { action: "navigate", navigation_path: "/home/alarm" },
+  }),
+  {
+    hass: fakeHass(ALARM),
+    play: async (ctx) => {
+      await fits("Alarm", "Off, 07:30 every day")(ctx);
+      expect(deepAll(ctx.canvasElement, "[role=switch]")).toHaveLength(0);
+      const { pathname, search } = window.location;
+      await press(ctx.canvasElement, "Alarm");
+      expect(window.location.pathname).toBe("/home/alarm");
+      window.history.replaceState(null, "", pathname + search);
+    },
+  },
+);
+
+/** Lights: how bright, with a bar; the switch switches, the name opens the window. */
+export const Lights = story(
+  list(
+    { entity: "light.living_room", name: "Living room" },
+    { entity: "light.kitchen" },
+    { entity: "light.hall" },
+    { entity: "light.bedroom" },
+  ),
+  {
+    hass: lightsHass(),
+    play: async (ctx) => {
+      await waitFor(() =>
+        expect(rowsOf(ctx.canvasElement)).toEqual([
+          "Living room 2 of 3 on, 80%",
+          "Kitchen 10%",
+          "Hall Off",
+          "Bedroom Offline",
+        ]),
+      );
+      expect(deepAll(ctx.canvasElement, "li .fib-dots").length).toBe(4);
+      expect(deepAll(ctx.canvasElement, "[role=switch]")).toHaveLength(3);
+      await press(ctx.canvasElement, "Living room");
+      await waitFor(() =>
+        expect(
+          deepAll(document.body, "[role=dialog]").map(text).join(),
+        ).toContain("Living room"),
+      );
+      await closeDialog();
+    },
+  },
+);
+
+const battery = (name, pct) =>
+  st(String(pct), name, { device_class: "battery", unit_of_measurement: "%" });
+
+/** Batteries: a bar each, in orange when it's nearly empty. */
+export const Batteries = story(
+  {
+    type: "custom:fibbers-list",
+    filters: [{ attributes: { device_class: "battery" } }],
+  },
+  {
+    hass: fakeHass({
+      "sensor.dimmer": battery("Dimmer switch", 1),
+      "sensor.hall": battery("Hall switch", 92),
+      "sensor.gone": battery("Old switch", "unknown"),
+    }),
+    play: async ({ canvasElement }) => {
+      await waitFor(() =>
+        expect(rowsOf(canvasElement).slice(0, 2)).toEqual([
+          "Dimmer switch 1%",
+          "Hall switch 92%",
+        ]),
+      );
+      const fills = deepAll(canvasElement, "li span[style*=background]").map(
+        (el) => el.style.background,
+      );
+      expect(fills).toEqual(["var(--color-orange)", "var(--color-bar)"]);
     },
   },
 );

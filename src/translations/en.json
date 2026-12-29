@@ -63,7 +63,8 @@
     "light": "Light",
     "light_line": "Slowly brighter from {time}",
     "radio": "Radio",
-    "all_settings": "All alarm settings"
+    "all_settings": "All alarm settings",
+    "off_at": "Off, {time} {when}"
   },
   "greeting": {
     "morning": "Good morning",

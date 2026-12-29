@@ -22,6 +22,7 @@ import { formEditor } from "@core/editor";
 import { inEditor } from "@core/in-editor";
 import { AskFirst } from "@/foundation/ask";
 import { button } from "@/foundation/button";
+import { bar, dotBar } from "@/foundation/bars";
 import {
   line,
   row,
@@ -73,6 +74,8 @@ import {
   type RowConfig,
   rowProblem,
 } from "./list-config";
+import { dims, lampsNow, lampsOf, lampsText } from "../lights/lamps";
+import { openLights } from "../lights/light-window";
 import { NumberOf } from "./number";
 import { NUMBERS, withUnit } from "./number-math";
 
@@ -86,6 +89,7 @@ const SWITCHES = [
 ];
 const SELECTS = ["input_select", "select"];
 const PLAN = "sensor.household_day_budget";
+const LOW = 20; // percent, of a battery
 
 // The finance windows, beside each other where there is room.
 const BESIDE =
@@ -204,9 +208,17 @@ export class FibbersList extends HomeCard<ListConfig> {
           a.device_class === "battery" ||
           !!one.checks?.some((c) => c.entity === id),
       );
-    return [one.window && (one.entity ?? PLAN), ...Object.values(one)]
+    const ids = [one.window && (one.entity ?? PLAN), ...Object.values(one)]
       .flat()
       .filter((v): v is string => typeof v === "string" && v.includes("."));
+    // The lamps of a group too: each says how bright it is.
+    return [
+      ...ids,
+      ...lampsOf(
+        this.hass,
+        ids.filter((id) => id.startsWith("light.")),
+      ),
+    ];
   }
 
   /** Also what it drew before: something that no longer fits has to go. */
@@ -361,8 +373,21 @@ export class FibbersList extends HomeCard<ListConfig> {
         tone: "text-orange",
         offline: t(hass, "common.not_available"),
       };
-    const { on, time, second } = alarmTexts(hass, config);
+    const { on, time, second, days } = alarmTexts(hass, config);
     const warning = alarmWarning(hass, config);
+    // It leads to a page with the switch, so it only says how it is.
+    if (one.tap_action)
+      return {
+        name,
+        icon: one.icon ?? ALARM,
+        lit: on,
+        second:
+          warning ??
+          this._second(one) ??
+          (on ? second : t(hass, "alarm.off_at", { time, when: days })),
+        attention: !!warning,
+        onOpen: this._action(one),
+      };
     return {
       name: `${name} ${time}`,
       icon: one.icon ?? ALARM,
@@ -372,7 +397,7 @@ export class FibbersList extends HomeCard<ListConfig> {
       control: config.enable
         ? onOff(this._toggles(config.enable, t(hass, "alarm.alarm_on")))
         : undefined,
-      onOpen: this._action(one) ?? (() => hass && openAlarm(hass, config)),
+      onOpen: () => hass && openAlarm(hass, config),
     };
   }
 
@@ -523,6 +548,7 @@ export class FibbersList extends HomeCard<ListConfig> {
     return {
       ...head,
       value,
+      below: this._battery(st),
       second:
         own ??
         [areaOf(hass, id), value ? undefined : stateWords(hass, st)]
@@ -566,6 +592,7 @@ export class FibbersList extends HomeCard<ListConfig> {
     const asks = this._ask.asks(place);
     return {
       ...head,
+      ...(domainOf(id) === "light" ? this._light(head, one, id) : {}),
       name: one.confirm
         ? html`<span role="status"
             >${asks ? t(this.hass, "buttons.ask", { name }) : name}</span
@@ -580,6 +607,45 @@ export class FibbersList extends HomeCard<ListConfig> {
         press: one.confirm ? () => this._ask.tap(place, press) : press,
       }),
     };
+  }
+
+  /** A light says how bright it is, with a bar, and its name opens the window of the lights. */
+  private _light(
+    { second }: RowOptions,
+    one: RowConfig,
+    id: string,
+  ): Partial<RowOptions> {
+    const { hass } = this;
+    const lamps = lampsOf(hass, [id]);
+    const { on, pct } = lampsNow(hass, lamps);
+    return {
+      second: second ?? lampsText(hass, lamps),
+      below:
+        on && pct != null && dims(hass, lamps)
+          ? html`<span class="mt-1.5 block">${dotBar(pct / 100)}</span>`
+          : undefined,
+      onOpen:
+        this._action(one) ??
+        (() =>
+          hass &&
+          openLights(hass, {
+            name: one.name ?? friendlyName(hass.states[id], id),
+            entity: id,
+          })),
+    };
+  }
+
+  /** How full a battery is; nothing for anything else. */
+  private _battery({
+    state: level,
+    attributes,
+  }: HassEntity): TemplateResult | undefined {
+    const pct = Number(level);
+    if (attributes.device_class !== "battery" || !Number.isFinite(pct))
+      return undefined;
+    return html`<span class="mt-1.5 block"
+      >${bar(pct / 100, pct < LOW ? "orange" : "bar")}</span
+    >`;
   }
 
   private _number(one: RowConfig, id: string): NumberOf {
@@ -616,6 +682,15 @@ export class FibbersList extends HomeCard<ListConfig> {
     const { secondary = "state" } = this.config;
     const id = st.entity_id;
     if (domainOf(id) === "person") return this._entity({}, id);
+    const below = this._battery(st);
+    if (below && secondary === "state")
+      return {
+        name: friendlyName(st),
+        icon: iconOf(st),
+        value: this._figure(st),
+        below,
+        onOpen: () => moreInfo(this, id),
+      };
     const changed = Date.parse(st.last_changed);
     let second = fmtState(hass, st);
     if (secondary === "last_changed")

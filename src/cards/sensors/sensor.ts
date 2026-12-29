@@ -3,11 +3,12 @@
  *   type: custom:fibbers-sensor
  *   entity: sensor.kitchen_temperature      # or a weather entity: what comes next
  *   graph: true                             # of the last 24 hours; the weather always has one
+ *   limit: input_number.darker_than         # a dashed line in it, or a number
  *
  *   metrics:                                # several, two beside each other
  *     - { entity: sensor.cpu, name: Processor, secondary: Quiet }
  *   bars: true                              # each with a bar, up to its `max` */
-import { css, html, nothing, type TemplateResult } from "lit";
+import { css, html, nothing, svg, type TemplateResult } from "lit";
 
 import { formEditor } from "@core/editor";
 import { inEditor } from "@core/in-editor";
@@ -15,6 +16,7 @@ import { isNumericSensor, pickWhere, registerCard } from "@core/register";
 import { arrow } from "@/foundation/row";
 import { missing } from "@/foundation/status";
 import { type } from "@/foundation/type";
+import { legend } from "@/foundation/bars";
 import { cx } from "@/foundation/variants";
 import { HomeCard } from "@cards/home/home-card";
 import { type ActionConfig, runAction } from "@shared/actions";
@@ -72,6 +74,10 @@ interface Metric {
 
 interface SensorConfig extends LovelaceCardConfig, Partial<Metric> {
   graph?: boolean;
+  /** A dashed line in the graph: a number, or the helper that has it. */
+  limit?: number | string;
+  /** What that line means. */
+  limit_name?: string;
   metrics?: Metric[];
   bars?: boolean;
 }
@@ -96,6 +102,11 @@ const SCHEMA = [
     .filter(([name]) => name !== "max")
     .map(([name, { selector }]) => ({ name, selector })),
   { name: "graph", selector: { boolean: {} } },
+  {
+    name: "limit",
+    selector: { entity: { domain: ["input_number", "number"] } },
+  },
+  { name: "limit_name", selector: { text: {} } },
   {
     name: "metrics",
     selector: {
@@ -167,9 +178,9 @@ export class FibbersSensor extends HomeCard<SensorConfig> {
   }
 
   protected watched(): string[] {
-    const { entity, metrics } = this.config;
-    return [entity, ...(metrics ?? []).map((m) => m.entity)].filter(
-      (id): id is string => !!id,
+    const { entity, limit, metrics } = this.config;
+    return [entity, limit, ...(metrics ?? []).map((m) => m.entity)].filter(
+      (id): id is string => typeof id === "string" && !!id,
     );
   }
 
@@ -411,6 +422,7 @@ export class FibbersSensor extends HomeCard<SensorConfig> {
     from: string,
     to: string,
     tone: string,
+    limit?: number,
   ): TemplateResult {
     const { width, height } = GRAPH;
     return html`<svg
@@ -429,6 +441,11 @@ export class FibbersSensor extends HomeCard<SensorConfig> {
           stroke-linecap="round"
           vector-effect="non-scaling-stroke"
         ></path>
+        ${
+          limit == null
+            ? nothing
+            : svg`<path d="M0 ${limit.toFixed(1)}H${width}" fill="none" style="stroke:var(--color-ink)" stroke-width="2" stroke-dasharray="6 4" vector-effect="non-scaling-stroke" data-limit></path>`
+        }
       </svg>
       <span
         class="${type.caption} mt-1 flex justify-between gap-2 tabular-nums text-muted"
@@ -465,12 +482,33 @@ export class FibbersSensor extends HomeCard<SensorConfig> {
           ></span>`;
     const to = Date.now();
     const { width, height } = GRAPH;
-    return this._lines(
-      timePaths(points, width, height, { from: to - HOURS * 3600e3, to }),
+    const { limit: line, limit_name: name } = this.config;
+    const limit = Number(
+      typeof line === "string" ? (hass?.states[line]?.state ?? NaN) : line,
+    );
+    const range = { from: to - HOURS * 3600e3, to };
+    if (!Number.isFinite(limit))
+      return this._lines(
+        timePaths(points, width, height, range),
+        t(hass, "sensor.ago_24h"),
+        t(hass, "sensor.now"),
+        "text-mint",
+      );
+    // The line is always in view, also when the values stay far from it.
+    const [low, high] = [
+      Math.min(limit, ...series),
+      Math.max(limit, ...series),
+    ];
+    const pad = (high - low || 1) * 0.12;
+    const [min, max] = [low - pad, high + pad];
+    return html`${this._lines(
+      timePaths(points, width, height, { ...range, min, max }),
       t(hass, "sensor.ago_24h"),
       t(hass, "sensor.now"),
       "text-mint",
-    );
+      height - ((limit - min) / (max - min)) * height,
+    )}
+    ${name ? legend(name) : nothing}`;
   }
 
   private _withGraph(metric: Metric, st: HassEntity): TemplateResult {

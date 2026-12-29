@@ -39,6 +39,7 @@ describe("alarmTexts", () => {
       time: "07:30",
       second: "Off, every day",
       line: "Off. The next one would be tomorrow, 07:30",
+      days: "every day",
     });
   });
 

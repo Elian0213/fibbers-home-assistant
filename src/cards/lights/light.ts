@@ -34,7 +34,7 @@ import type {
   LovelaceCardEditor,
 } from "@/types/home-assistant";
 
-import { dims, lampsNow, lampsOf } from "./lamps";
+import { dims, lampsNow, lampsText, lampsOf } from "./lamps";
 import { openLights } from "./light-window";
 
 const SIZES = ["wide", "small"] as const;
@@ -205,16 +205,7 @@ export class FibbersLight extends HomeCard<LightConfig> {
     const { hass } = this;
     const { temperature_entity: temp, humidity_entity: hum } = this.config;
     const lamps = this._lamps();
-    const { on, pct, offline } = lampsNow(hass, lamps);
-    const parts: string[] = [];
-    if (offline) parts.push(t(hass, "common.offline"));
-    else if (!on) parts.push(t(hass, "light_row.off"));
-    else {
-      if (lamps.length > 1)
-        parts.push(t(hass, "room.state_count", { on, total: lamps.length }));
-      else if (pct == null) parts.push(t(hass, "light_row.on"));
-      if (pct != null) parts.push(`${pct}%`);
-    }
+    const parts = [lampsText(hass, lamps)];
     const read = (id: string | undefined, unit: string, decimals: number) => {
       const n = Number(hass?.states[id ?? ""]?.state || NaN);
       if (Number.isFinite(n)) parts.push(withUnit(hass, n, unit, decimals));

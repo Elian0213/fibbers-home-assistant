@@ -1,6 +1,7 @@
 /* Pure lamp accessors over `(hass, id)`. No config, no state: read one lamp's
  * state/attributes/derived colour. The element's active-lamp shorthands are thin
  * wrappers that pass `config.entity`. */
+import { t } from "@shared/i18n";
 import { clamp, isUnavail, isLight, brightnessPct } from "@shared/util";
 import type { HomeAssistant, HassEntity } from "@/types/home-assistant";
 
@@ -181,3 +182,15 @@ export const activatedAt = (st: HassEntity | null | undefined): number => {
   const at = Date.parse(st?.attributes.last_activated || st?.state || "");
   return Number.isNaN(at) ? 0 : at;
 };
+
+/** "2 of 3 on, 80%", "Off" or "Offline". */
+export function lampsText(hass: Hass, lamps: string[]): string {
+  const { on, pct, offline } = lampsNow(hass, lamps);
+  if (offline) return t(hass, "common.offline");
+  if (!on) return t(hass, "light_row.off");
+  let words = "";
+  if (lamps.length > 1)
+    words = t(hass, "room.state_count", { on, total: lamps.length });
+  else if (pct == null) words = t(hass, "light_row.on");
+  return [words, pct == null ? "" : `${pct}%`].filter(Boolean).join(", ");
+}

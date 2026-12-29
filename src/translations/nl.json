@@ -63,7 +63,8 @@
     "light": "Licht",
     "light_line": "Langzaam lichter vanaf {time}",
     "radio": "Radio",
-    "all_settings": "Alle instellingen van de wekker"
+    "all_settings": "Alle instellingen van de wekker",
+    "off_at": "Uit, {time} {when}"
   },
   "greeting": {
     "morning": "Goedemorgen",
