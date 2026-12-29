@@ -36,12 +36,11 @@ const switches = () => inDialog("[role=switch]");
 
 /** A button that opens the window, as a row of the More page does. */
 const opened = (options, look, related = [MOTION_LIGHT]) => ({
-  render: (_args, ctx) => {
-    // As the page does for a card: the language and the theme of the toolbar.
+  render: () => {
+    // As the page does for a card: the language of the toolbar.
     const dressed = (plain) => ({
       ...plain,
       locale: { ...plain.locale, language: previewLanguage() },
-      themes: { darkMode: ctx.globals.theme !== "light" },
     });
     const hass = dressed(
       tilesHass({

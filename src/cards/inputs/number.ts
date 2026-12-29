@@ -10,7 +10,6 @@ import { type Range, SlideBar, slider } from "@/foundation/slider";
 import { type } from "@/foundation/type";
 import { t } from "@shared/i18n";
 import { twSheet } from "@shared/tw";
-import { ThemeController } from "@shared/theme-host";
 import {
   fmtNum,
   friendlyName,
@@ -73,8 +72,6 @@ interface NumberConfig extends LovelaceCardConfig {
 )
 export class FibbersNumber extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;
-
-  _theme = new ThemeController(this);
 
   @state() private config!: NumberConfig;
 
@@ -211,7 +208,7 @@ export class FibbersNumber extends LitElement implements LovelaceCard {
   private _stepBtn(icon: string, dir: number): TemplateResult {
     return html`<button
       type="button"
-      class="flex h-[44px] w-[44px] flex-none cursor-pointer items-center justify-center rounded-full bg-card2 text-accent transition-transform hover:brightness-110 active:scale-90"
+      class="flex h-[44px] w-[44px] flex-none cursor-pointer items-center justify-center rounded-box bg-card2 text-mint transition-transform hover:brightness-110 active:scale-90"
       aria-label=${t(this.hass, dir > 0 ? "number.more" : "number.less")}
       @click=${() => this._bump(dir)}
     >

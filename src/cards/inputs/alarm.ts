@@ -8,14 +8,13 @@ import { formEditor } from "@core/editor";
 import { property, state } from "lit/decorators.js";
 
 import { arrow, line, tile } from "@/foundation/row";
-import { missing } from "@/foundation/states";
+import { missing } from "@/foundation/status";
 import { entityToggles, onOff } from "@/foundation/switch";
 import { type } from "@/foundation/type";
 import { updateWindow } from "@/foundation/window";
 import { inEditor } from "@core/in-editor";
 import { t, langOf } from "@shared/i18n";
 import { twSheet } from "@shared/tw";
-import { ThemeController } from "@shared/theme-host";
 import { isUnavail, pickEntity } from "@shared/util";
 import { cx } from "@/foundation/variants";
 import type {
@@ -107,8 +106,6 @@ const EDITOR_SCHEMA = [
 )
 export class FibbersAlarm extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;
-
-  _theme = new ThemeController(this);
 
   @state() private config!: AlarmConfig;
 
@@ -259,7 +256,11 @@ export class FibbersAlarm extends LitElement implements LovelaceCard {
   // --- render ------------------------------------------------------------------
 
   // One line of what happens, with its icon.
-  private _bit(icon: string, text: string, tone = "text-ink2"): TemplateResult {
+  private _bit(
+    icon: string,
+    text: string,
+    tone = "text-muted",
+  ): TemplateResult {
     return html`<span class="flex items-center gap-1.5 ${tone}">
       <fib-icon
         class="h-[18px] w-[18px] flex-none [--mdc-icon-size:18px]"
@@ -280,7 +281,7 @@ export class FibbersAlarm extends LitElement implements LovelaceCard {
       return this._bit(
         "solar:danger-triangle-bold-duotone",
         t(hl, "alarm.no_light"),
-        "font-semibold text-amber",
+        "font-semibold text-orange",
       );
     return light && this._bit("solar:sunrise-bold-duotone", light);
   }
@@ -336,13 +337,13 @@ export class FibbersAlarm extends LitElement implements LovelaceCard {
 
     return html`<div
       class="${cx(
-        "relative rounded-[20px] border px-4 pb-4 pt-2 @max-[240px]:px-3",
+        "relative rounded-box border px-4 pb-4 pt-2 @max-[240px]:px-3",
         on && !noLight ? "fib-lit" : "border-line bg-card",
       )}"
     >
       <button
         type="button"
-        class="absolute inset-0 cursor-pointer rounded-[20px] transition-colors hover:bg-white/[.04]"
+        class="absolute inset-0 cursor-pointer rounded-box transition-colors hover:bg-white/[.04]"
         aria-label=${`${name} ${time} — ${this._nextText(on)}`}
         @click=${() => this._open()}
       ></button>
@@ -352,7 +353,7 @@ export class FibbersAlarm extends LitElement implements LovelaceCard {
         <div class="flex min-h-[48px] items-center gap-2.5 @max-[240px]:gap-1">
           <!-- Half a column has no room for the icon beside the name. -->
           <span
-            class="flex flex-none @max-[240px]:hidden ${on ? "text-accent" : "text-ink2"}"
+            class="flex flex-none @max-[240px]:hidden ${on ? "text-mint" : "text-muted"}"
             ><fib-icon
               class="h-[24px] w-[24px] [--mdc-icon-size:24px]"
               icon=${icon}
@@ -381,7 +382,7 @@ export class FibbersAlarm extends LitElement implements LovelaceCard {
           ${
             dayMode
               ? html`<span
-                  class="rounded-full border border-line bg-card2 px-3 py-1 font-semibold text-ink2"
+                  class="rounded-box border border-line bg-card2 px-3 py-1 font-semibold text-muted"
                   >${dayMode}</span
                 >`
               : ""
@@ -389,7 +390,7 @@ export class FibbersAlarm extends LitElement implements LovelaceCard {
         </div>
 
         <!-- next occurrence · fade start -->
-        <div class="text-ink2">
+        <div class="text-muted">
           ${this._nextText(on)}${
             fadeStart
               ? html` · ${t(hl, "alarm.light_from", { time: fadeStart })}`
@@ -411,7 +412,7 @@ export class FibbersAlarm extends LitElement implements LovelaceCard {
             ? html`<div
                 class="${cx(
                   "[overflow-wrap:anywhere]",
-                  statusWarn ? "font-semibold text-amber" : "text-ink2",
+                  statusWarn ? "font-semibold text-orange" : "text-muted",
                 )}"
               >
                 ${status}

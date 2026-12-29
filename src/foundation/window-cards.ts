@@ -17,7 +17,7 @@ export const cardsContent = (
     ${until(
       children.ready.catch(
         () =>
-          html`<p class="${type.small} text-ink2">
+          html`<p class="${type.small} text-muted">
             ${t(hass, "sheet.load_error")}
           </p>`,
       ),

@@ -20,7 +20,6 @@ import { type } from "@/foundation/type";
 import { ChildCards } from "@shared/child-cards";
 import { hassChanged } from "@shared/hass-gate";
 import { t } from "@shared/i18n";
-import { ThemeController } from "@shared/theme-host";
 import { twSheet } from "@shared/tw";
 import { fmtState, isUnavail } from "@shared/util";
 import { cx, pressable } from "@/foundation/variants";
@@ -84,8 +83,6 @@ export class FibbersCollapse extends LitElement implements LovelaceCard {
   @state() private _open = false;
 
   @state() private _failed = false;
-
-  _theme = new ThemeController(this);
 
   // Re-render when the children arrive after the card helpers loaded.
   private _children = new ChildCards(() => this.requestUpdate());
@@ -177,14 +174,14 @@ export class FibbersCollapse extends LitElement implements LovelaceCard {
     const c = this._config;
     if (!c) return html``;
     const summary = this._summary();
-    return html`<div class="rounded-[20px] border border-line bg-card">
+    return html`<div class="rounded-box border border-line bg-card">
       <button
         type="button"
         id="toggle"
         class="${cx(
-          "flex min-h-[68px] w-full items-center gap-3 rounded-[20px] border-0 bg-transparent [container-type:inline-size]",
+          "flex min-h-[68px] w-full items-center gap-3 rounded-box border-0 bg-transparent [container-type:inline-size]",
           "px-4 py-2 text-left font-[inherit] text-ink",
-          "focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent",
+          "focus-visible:outline focus-visible:outline-2 focus-visible:outline-mint",
           pressable({ hover: "none" }),
         )}"
         aria-expanded=${this._open ? "true" : "false"}
@@ -194,7 +191,7 @@ export class FibbersCollapse extends LitElement implements LovelaceCard {
         ${
           c.icon
             ? html`<span
-                class="flex h-[44px] w-[44px] flex-none items-center justify-center rounded-[14px] bg-card2 text-ink2 @max-[240px]:hidden"
+                class="flex h-[44px] w-[44px] flex-none items-center justify-center rounded-box bg-card2 text-muted @max-[240px]:hidden"
                 ><fib-icon
                   class="h-[24px] w-[24px] [--mdc-icon-size:24px]"
                   icon=${c.icon}
@@ -215,7 +212,7 @@ export class FibbersCollapse extends LitElement implements LovelaceCard {
                   class=${cx(
                     "min-w-0 tabular-nums [overflow-wrap:anywhere]",
                     type.small,
-                    this._gone() ? "font-semibold text-amber" : "text-ink2",
+                    this._gone() ? "font-semibold text-orange" : "text-muted",
                   )}
                   >${summary}</span
                 >`
@@ -233,7 +230,7 @@ export class FibbersCollapse extends LitElement implements LovelaceCard {
       >
         ${
           this._failed
-            ? html`<p class="px-1 ${type.small} text-ink2" role="status">
+            ? html`<p class="px-1 ${type.small} text-muted" role="status">
                 ${t(this.hass, "sheet.load_error")}
               </p>`
             : this._children.cards

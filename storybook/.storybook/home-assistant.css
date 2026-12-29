@@ -2,3 +2,8 @@
 html {
   font-size: 14px;
 }
+body {
+  color: #eaf3ee;
+  background: #0d1412;
+  font-family: Geist, system-ui, sans-serif;
+}

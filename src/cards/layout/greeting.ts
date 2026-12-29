@@ -4,11 +4,10 @@ import { property, state } from "lit/decorators.js";
 
 import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
-import { missing } from "@/foundation/states";
+import { missing } from "@/foundation/status";
 import { type } from "@/foundation/type";
 import { t } from "@shared/i18n";
 import { twSheet } from "@shared/tw";
-import { ThemeController } from "@shared/theme-host";
 import { friendlyName } from "@shared/util";
 import type {
   HomeAssistant,
@@ -52,8 +51,6 @@ const EDITOR_SCHEMA = [
 )
 export class FibbersGreeting extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;
-
-  _theme = new ThemeController(this);
 
   @state() private config!: GreetingConfig;
 
@@ -124,7 +121,7 @@ export class FibbersGreeting extends LitElement implements LovelaceCard {
       <h1 class="${type.title} m-0 text-ink [overflow-wrap:anywhere]">
         ${title}
       </h1>
-      <span class="${type.small} text-ink2 [overflow-wrap:anywhere]"
+      <span class="${type.small} text-muted [overflow-wrap:anywhere]"
         >${this._home()}</span
       >
     </div>`;

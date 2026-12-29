@@ -104,12 +104,6 @@ export const Dutch = {
   globals: { language: "nl" },
 };
 
-/** Light. */
-export const Light = {
-  ...story(LINKS, { hass: householdHass(), width: 360 }),
-  globals: { theme: "light" },
-};
-
 /** Loading. */
 export const Loading = story(LINKS, {
   hass: householdHass({ [ID]: ["unknown", {}] }),

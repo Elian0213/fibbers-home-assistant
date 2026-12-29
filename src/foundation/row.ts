@@ -1,9 +1,9 @@
 import { html, nothing, type TemplateResult } from "lit";
 
-import { cssUrl } from "@shared/util";
 import { cx } from "@/foundation/variants";
 import "@shared/icon";
 
+import { glyph } from "./glyph";
 import { type } from "./type";
 
 /** What a {@link row} shows. */
@@ -12,140 +12,106 @@ export interface RowOptions {
   /** An icon, or for a person the first letter. */
   icon?: string;
   letter?: string;
-  /** Or a picture, as an address. */
-  picture?: string;
-  /** The icon in the accent color: it's on. */
+  /** Or something else on the left, e.g. a day. */
+  lead?: TemplateResult;
+  /** The icon is mint: it's on. */
   lit?: boolean;
   /** The icon does something of its own, e.g. switch the lamp. */
   onIcon?: () => void;
+  /** Or another color, as a class. */
+  tone?: string;
   second?: string;
-  /** The word for offline. It replaces the second line, the value and the control. */
+  /** The word for offline, or what is wrong. In orange; it replaces the second line and the value. */
   offline?: string;
-  /** On the right, e.g. a number. */
-  value?: string;
-  /** The value in the small size: a word, not a figure. */
+  /** On the right: a number, or a word when it's `quiet`. */
+  value?: unknown;
   quiet?: boolean;
-  /** False: no arrow, although it opens something. For a tile that is one button. */
-  arrow?: boolean;
-  /** On the right, a switch or a button of its own. */
+  /** On the right, a switch or a button of its own. The name opens the window then. */
   control?: TemplateResult;
+  /** Under the lines, e.g. a bar. */
+  below?: TemplateResult;
   /** The row opens something: it's a button then, with an arrow. */
   onOpen?: () => void;
+  /** False: no arrow, although it opens something. For a tile that is one button. */
+  arrow?: boolean;
 }
 
-const lead = ({
-  name,
-  icon,
-  letter,
-  picture,
-  lit,
-  onIcon,
-}: RowOptions): unknown => {
-  const box = "flex h-[44px] w-[44px] flex-none items-center justify-center";
-  if (letter)
+const lead = (o: RowOptions): unknown => {
+  if (o.lead) return o.lead;
+  const tone = o.tone ?? (o.lit ? "text-mint" : "text-muted");
+  if (o.letter)
     return html`<span
-      class="${box} ${type.body} rounded-full bg-accentbg font-bold text-accenttx"
+      class="${type.name} flex size-10 flex-none items-center justify-center rounded-box bg-mintbg text-mint"
       aria-hidden="true"
-      >${letter}</span
+      >${o.letter}</span
     >`;
-  if (picture)
-    return html`<span
-      class="${box} rounded-[14px] bg-card2 bg-cover bg-center"
-      style="background-image:${cssUrl(picture)}"
-    ></span>`;
-  if (!icon) return nothing;
-  const look = cx(
-    box,
-    "rounded-[14px]",
-    lit ? "bg-accentbg text-accent" : "bg-card2 text-ink2",
-  );
+  if (!o.icon) return nothing;
   const image = html`<fib-icon
-    class="h-[24px] w-[24px] [--mdc-icon-size:24px]"
-    icon=${icon}
+    class="size-[26px] flex-none [--mdc-icon-size:26px] ${tone}"
+    icon=${o.icon}
   ></fib-icon>`;
-  return onIcon
+  return o.onIcon
     ? html`<button
         type="button"
-        class="${look} cursor-pointer transition-transform active:scale-90"
-        aria-label=${name}
-        @click=${onIcon}
+        class="-m-[9px] flex size-[44px] flex-none cursor-pointer items-center justify-center rounded-box"
+        aria-label=${o.name}
+        @click=${o.onIcon}
       >
         ${image}
       </button>`
-    : html`<span class=${look}>${image}</span>`;
+    : image;
 };
 
-// The arrow of the icon set is a filled wedge, too faint at this size.
-export const arrow = html`<svg
-  class="h-[18px] w-[18px] flex-none text-ink2"
-  viewBox="0 0 24 24"
-  fill="none"
-  stroke="currentColor"
-  stroke-width="2.5"
-  stroke-linecap="round"
-  stroke-linejoin="round"
-  aria-hidden="true"
->
-  <path d="m9 5 7 7-7 7" />
-</svg>`;
+/** The arrow of a row that opens something. */
+export const arrow = html`<span class="flex flex-none text-muted"
+  >${glyph("right", 18)}</span
+>`;
 
 /** The arrow up or down, e.g. of a list that folds out. */
 export const arrowTo = (way: "up" | "down"): TemplateResult =>
-  html`<span
-    class="flex flex-none transition-transform ${way === "up" ? "-rotate-90" : "rotate-90"}"
-    >${arrow}</span
-  >`;
+  html`<span class="flex flex-none text-muted">${glyph(way, 18)}</span>`;
 
-/**
- * A row, at least 68 px high. Names wrap, they are never cut off. With `onOpen` and a `control` the
- * arrow is next to the name: that part opens, the control does its own thing.
- */
+const WORDS = "hyphens-auto [overflow-wrap:anywhere]";
+
+/** A row, at least 68 px high. Names wrap, they are never cut off. */
 export function line(options: RowOptions): TemplateResult {
-  const { name, second, offline, value, quiet, onOpen, onIcon } = options;
-  const pointer = options.arrow === false ? nothing : arrow;
+  const { name, second, offline, value, quiet, below, onOpen } = options;
   const control = offline ? undefined : options.control;
-  const inner = html`${onIcon ? nothing : lead(options)}
+  const inner = html`${options.onIcon ? nothing : lead(options)}
     <span class="min-w-0 flex-1">
-      <span class="flex items-center gap-1">
-        <span
-          class="${type.name} min-w-0 text-ink hyphens-auto [overflow-wrap:anywhere]"
-          >${name}</span
-        >${onOpen && control ? pointer : nothing}
-      </span>
+      <span class="${type.name} ${WORDS} block text-ink">${name}</span>
       ${
         offline || second
           ? html`<span
-              class=${cx(
-                "block hyphens-auto [overflow-wrap:anywhere]",
-                type.small,
-                offline ? "font-semibold text-amber" : "text-ink2",
-              )}
+              class="${type.small} ${WORDS} block ${offline ? "text-orange" : "text-muted"}"
               >${offline || second}</span
             >`
           : nothing
       }
+      ${below ?? nothing}
     </span>
     ${
-      value && !offline
-        ? html`<span
+      value != null && value !== "" && !offline
+        ? html`<b
             class=${cx(
-              "flex-none tabular-nums",
-              quiet ? `${type.small} text-ink2` : `${type.heading} text-ink`,
+              type.body,
+              "flex-none whitespace-nowrap font-bold tabular-nums",
+              quiet ? "text-muted" : "text-ink",
             )}
-            >${value}</span
+            >${value}</b
           >`
         : nothing
     }
-    ${onOpen && !control ? pointer : nothing}`;
+    ${onOpen && !control && options.arrow !== false ? arrow : nothing}`;
   const part =
-    "flex min-h-[68px] min-w-0 flex-1 items-center gap-3 py-2 text-left";
-  return html`<div class="flex items-center gap-3">
-    ${onIcon ? lead(options) : nothing}
+    "flex min-h-[68px] min-w-0 flex-1 items-center gap-3.5 py-2 text-left";
+  return html`<div class="flex items-center gap-3.5">
+    ${options.onIcon ? lead(options) : nothing}
     ${
       onOpen
         ? html`<button
             type="button"
-            class="${part} cursor-pointer rounded-[10px]"
+            class="${part} cursor-pointer rounded-box"
             @click=${onOpen}
           >
             ${inner}
@@ -156,18 +122,27 @@ export function line(options: RowOptions): TemplateResult {
   </div>`;
 }
 
+/** The surface of a card. `attention` is the orange edge of what needs you. */
+export const surface = (
+  content: unknown,
+  { look, cls = "px-3" }: { look?: "attention"; cls?: string } = {},
+): TemplateResult =>
+  html`<div
+    class=${cx("rounded-box bg-card", look && "outline-2 -outline-offset-2 outline-orange", cls)}
+  >
+    ${content}
+  </div>`;
+
 /** The surface of a tile, with rows or anything else in it. */
 export const tile = (
   content: unknown,
   { cls = "", list = false }: { cls?: string; list?: boolean } = {},
-): TemplateResult => {
-  const look = cx("rounded-[20px] border border-line bg-card px-4 py-1", cls);
-  return list
-    ? html`<ul class=${look}>
+): TemplateResult =>
+  list
+    ? html`<ul class="rounded-box bg-card px-3 ${cls}">
         ${content}
       </ul>`
-    : html`<div class=${look}>${content}</div>`;
-};
+    : surface(content, { cls: `px-3 ${cls}` });
 
 /** The same in a list, with a line above it. */
 export const row = (options: RowOptions): TemplateResult =>

@@ -138,7 +138,7 @@ export class FibbersCategoryTrend extends PeriodCard {
         @click=${() => this._open(row, m, months)}
       >
         <span
-          class="flex size-9 items-center justify-center rounded-[14px] bg-card2 text-ink2 @[370px]:size-11"
+          class="flex size-9 items-center justify-center rounded-box bg-card2 text-muted @[370px]:size-11"
         >
           <fib-icon
             class="size-[22px] [--mdc-icon-size:22px]"
@@ -169,7 +169,7 @@ export class FibbersCategoryTrend extends PeriodCard {
             (value, i) =>
               html`<span
                 class="${cx(
-                  "block min-h-[2px] w-[5px] rounded-[3px] @[370px]:w-[9px] @[900px]:w-3 @[1300px]:w-[22px]",
+                  "block min-h-[2px] w-[5px] rounded-box @[370px]:w-[9px] @[900px]:w-3 @[1300px]:w-[22px]",
                   this._fill(row, i),
                 )}"
                 style="height: ${(100 * Math.max(0, value)) / top}%"
@@ -180,13 +180,13 @@ export class FibbersCategoryTrend extends PeriodCard {
           class="whitespace-nowrap text-right text-body font-bold tabular-nums @[370px]:text-[18px] @[900px]:text-[20px]"
           >${euros(hl, row.value)}</span
         >
-        <span class="hidden text-ink2 @[900px]:block">${icon("open")}</span>
+        <span class="hidden text-muted @[900px]:block">${icon("open")}</span>
       </button>
     </li>`;
   }
 
   private _fill(row: TrendRow, i: number): string {
     if (i !== row.shown) return "bg-muted opacity-60";
-    return row.over ? "bg-red" : "bg-ink";
+    return row.over ? "bg-orange" : "bg-ink";
   }
 }

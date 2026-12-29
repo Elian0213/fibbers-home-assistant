@@ -4,12 +4,13 @@ import { property, query, state } from "lit/decorators.js";
 import { registerElement } from "@core/register";
 import { lockView } from "@core/view-reserve";
 import { t } from "@shared/i18n";
-import { ThemeController } from "@shared/theme-host";
 import { twSheet } from "@shared/tw";
 import { navigate } from "@shared/util";
 import { atSheet, setWindowLevel } from "@core/window-steps";
 import type { HomeAssistant } from "@/types/home-assistant";
 
+import { glyph } from "./glyph";
+import { type Mark, mark } from "./mark";
 import { type } from "./type";
 
 const SWIPE_AWAY = 80; // px
@@ -29,6 +30,8 @@ export interface WindowSpec {
   heading: Words;
   /** One line under it. */
   line?: Words<string | undefined>;
+  /** What kind it is, in front of the title. */
+  icon?: Mark;
   content: TemplateResult;
   /** Stays in view under the content. */
   footer?: TemplateResult;
@@ -52,17 +55,9 @@ export const frameStyles = css`
     max-height: 80vh; /* as high as its content until then */
     max-height: 80dvh;
     color: var(--color-ink);
-    background: var(--color-sheet);
-    border: 1px solid var(--color-line);
-    border-width: 1px 0 0;
-    border-radius: 24px 24px 0 0;
-    font-family:
-      ui-sans-serif,
-      system-ui,
-      -apple-system,
-      "Segoe UI",
-      Roboto,
-      sans-serif;
+    background: var(--color-card);
+    border-radius: 3px 3px 0 0;
+    font-family: var(--font-text);
     -webkit-font-smoothing: antialiased;
   }
   .panel:focus-visible {
@@ -83,9 +78,9 @@ export const frameStyles = css`
     flex: none;
     width: 34px;
     height: 4px;
-    margin: 12px auto 10px;
+    margin: 14px auto 10px;
     border-radius: 2px;
-    background: var(--color-grab, #3e4a4d);
+    background: var(--color-track);
   }
   .head {
     display: flex;
@@ -105,8 +100,8 @@ export const frameStyles = css`
     overflow-wrap: anywhere;
   }
   .words p {
-    margin: 2px 0 0;
-    color: var(--color-ink2);
+    margin: 0;
+    color: var(--color-muted);
     white-space: pre-line;
   }
   .close,
@@ -122,7 +117,7 @@ export const frameStyles = css`
     cursor: pointer;
     background: var(--color-card2);
     border: 0;
-    border-radius: 50%;
+    border-radius: 3px;
   }
   .content {
     flex: 0 1 auto;
@@ -146,8 +141,7 @@ export const frameStyles = css`
   }
   @media (min-width: 640px) {
     .panel {
-      border-width: 1px;
-      border-radius: 24px;
+      border-radius: 3px;
     }
     .grab {
       visibility: hidden;
@@ -156,21 +150,6 @@ export const frameStyles = css`
     }
   }
 `;
-
-const icon = (path: string): TemplateResult =>
-  html`<svg
-    width="18"
-    height="18"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    stroke-width="2.4"
-    stroke-linecap="round"
-    stroke-linejoin="round"
-    aria-hidden="true"
-  >
-    <path d=${path}></path>
-  </svg>`;
 
 /** The buttons of a frame. */
 interface FrameActions {
@@ -202,14 +181,17 @@ export function windowFrame(
               aria-label=${t(hass, "back.back")}
               @click=${back}
             >
-              ${icon("M15 5l-7 7 7 7")}
+              ${glyph("left", 20)}
             </button>`
           : nothing
       }
+      ${spec.icon ? mark(spec.icon) : nothing}
       <div class="words">
         ${
           heading
-            ? html`<h2 id=${id} class=${type.heading}>${heading}</h2>`
+            ? html`<h2 id=${id} class="text-heading font-semibold">
+                ${heading}
+              </h2>`
             : nothing
         }
         ${line ? html`<p class=${type.small}>${line}</p>` : nothing}
@@ -220,7 +202,7 @@ export function windowFrame(
         aria-label=${t(hass, "sheet.close")}
         @click=${close}
       >
-        ${icon("M6 6l12 12M18 6L6 18")}
+        ${glyph("close", 20)}
       </button>
     </div>
     <div class="content" tabindex="0">${content}</div>
@@ -339,7 +321,7 @@ export class FibbersWindow extends LitElement {
       .backdrop {
         position: absolute;
         inset: 0;
-        background: rgb(6 9 10 / 72%);
+        background: color-mix(in srgb, var(--color-bg) 80%, transparent);
         opacity: 0;
         touch-action: none;
         transition: opacity 0.24s ease;
@@ -399,7 +381,7 @@ export class FibbersWindow extends LitElement {
   /** The `#` it was opened at. */
   private _hash = "";
 
-  /** For the theme and the texts. */
+  /** For the texts. */
   @property({ attribute: false }) hass?: HomeAssistant;
 
   /** The entity of the level in view. */
@@ -409,7 +391,6 @@ export class FibbersWindow extends LitElement {
 
   constructor() {
     super();
-    this.addController(new ThemeController(this));
     this.addEventListener("click", this._onPress, true);
     this.addEventListener("click", this._onLink);
     this.addEventListener("context-request", (e) =>

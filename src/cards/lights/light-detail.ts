@@ -13,7 +13,6 @@ import { SlideBar } from "@/foundation/slider";
 import { entityToggles } from "@/foundation/switch";
 import { t } from "@shared/i18n";
 import { twSheet } from "@shared/tw";
-import { ThemeController } from "@shared/theme-host";
 import { brightnessPct, clamp, pickEntity } from "@shared/util";
 import type {
   HomeAssistant,
@@ -108,8 +107,6 @@ export class FibbersLightDetail
   implements LovelaceCard, LightDetailHost
 {
   @property({ attribute: false }) hass?: HomeAssistant;
-
-  _theme = new ThemeController(this);
 
   @state() config!: LightDetailConfig;
 
@@ -308,7 +305,6 @@ export class FibbersLightDetail
     const before = this.favourites();
     this._storeFavourites(removeFavourite(before, index));
     showToast({
-      hass: this.hass,
       message: t(this.hass, "light_detail.favourite_removed"),
       action: {
         label: t(this.hass, "common.undo"),
@@ -348,7 +344,6 @@ export class FibbersLightDetail
     )
       .then(() =>
         showToast({
-          hass: this.hass,
           message: t(this.hass, "light_detail.scene_saved", { room }),
         }),
       )

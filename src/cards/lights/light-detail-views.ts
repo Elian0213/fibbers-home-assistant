@@ -82,7 +82,7 @@ function favCss(f: Favourite): string {
 }
 
 const caption = (label: string): TemplateResult =>
-  html`<div class="${type.small} text-ink2 [overflow-wrap:anywhere]">
+  html`<div class="${type.small} text-muted [overflow-wrap:anywhere]">
     ${label}
   </div>`;
 
@@ -98,8 +98,6 @@ export const temperatureBar = (
       bar: host.bars.temp,
       label,
       text,
-      gradient:
-        "linear-gradient(90deg,#ff9838,#ffd9a0,#fff6ea,#e6efff,#bcd2ff)",
     })}
   </div>`;
 
@@ -173,7 +171,7 @@ export function favouritesRow(
         const on = !!current && sameFavourite(current, f);
         return html`<button
           type="button"
-          class="flex h-[44px] w-[44px] flex-none items-center justify-center rounded-full ${pressable(
+          class="flex h-[44px] w-[44px] flex-none items-center justify-center rounded-box ${pressable(
             { hover: "none" },
           )}"
           aria-label=${label(f)}
@@ -189,8 +187,8 @@ export function favouritesRow(
         >
           <span
             class="${cx(
-              "block h-8 w-8 rounded-full border border-[rgba(0,0,0,.25)] shadow-[0_1px_3px_rgba(0,0,0,.35)] transition-transform active:scale-90",
-              on && "ring-2 ring-accent ring-offset-2 ring-offset-card",
+              "block h-8 w-8 rounded-box border border-[rgba(0,0,0,.25)] shadow-[0_1px_3px_rgba(0,0,0,.35)] transition-transform active:scale-90",
+              on && "ring-2 ring-mint ring-offset-2 ring-offset-card",
             )}"
             style="background:${favCss(f)}"
           ></span>
@@ -198,13 +196,13 @@ export function favouritesRow(
       })}
       <button
         type="button"
-        class="flex h-[44px] w-[44px] flex-none items-center justify-center rounded-full disabled:opacity-40"
+        class="flex h-[44px] w-[44px] flex-none items-center justify-center rounded-box disabled:opacity-40"
         aria-label=${t(hl, "light_detail.save_favourite")}
         ?disabled=${!current}
         @click=${() => host.saveFavourite()}
       >
         <span
-          class="flex h-8 w-8 items-center justify-center rounded-full border border-dashed border-muted text-ink2"
+          class="flex h-8 w-8 items-center justify-center rounded-box border border-dashed border-muted text-muted"
         >
           <fib-icon
             class="h-4 w-4 [--mdc-icon-size:16px]"
@@ -242,7 +240,7 @@ export function wheelDisc(host: LightDetailHost, hl: unknown): TemplateResult {
   // eslint-disable-next-line lit-a11y/role-has-required-aria-attrs
   const disc = html`<div
     class="fib-wheel relative mx-auto aspect-square w-full touch-none
-             select-none rounded-full ${
+             select-none rounded-box ${
                disabled ? "pointer-events-none opacity-40" : "cursor-pointer"
              }"
     role="slider"
@@ -270,10 +268,10 @@ export function wheelDisc(host: LightDetailHost, hl: unknown): TemplateResult {
         "solar:lightbulb-bold-duotone";
       return html`<div
         class="fib-node pointer-events-none absolute flex items-center justify-center
-                 rounded-full border shadow-[0_2px_6px_rgba(0,0,0,.55)]
+                 rounded-box border shadow-[0_2px_6px_rgba(0,0,0,.55)]
                  ${
                    isActive
-                     ? "fib-node--active h-9 w-9 border-2 border-accent"
+                     ? "fib-node--active h-9 w-9 border-2 border-mint"
                      : "h-8 w-8 border-[rgba(0,0,0,.35)]"
                  }
                  ${wheel.isDragging(u.rep) ? "fib-node--dragging" : ""}"
@@ -301,7 +299,7 @@ export function wheelDisc(host: LightDetailHost, hl: unknown): TemplateResult {
   </div>`;
   return html`<div class="grid gap-2">
     ${disc}
-    <p class="${type.small} text-center text-ink2">
+    <p class="${type.small} text-center text-muted">
       ${t(hl, "light_detail.wheel_legend")}
     </p>
   </div>`;
@@ -331,17 +329,17 @@ export function lampList(host: LightDetailHost, hl: unknown): TemplateResult {
           ? ` · ${Math.round((Number(st.attributes.brightness) / 255) * 100)}%`
           : "";
       let tone = "border-transparent";
-      if (isActive) tone = "border-accent bg-accentbg";
-      else if (linked.has(id)) tone = "border-accentline";
+      if (isActive) tone = "border-mint bg-mintbg";
+      else if (linked.has(id)) tone = "border-mint";
       // Button-underlay: the select button fills the row behind pointer-events-none
       // content; the switch re-enables its own pointer events on top.
       return html`<div
-        class="relative flex min-h-[60px] items-center gap-3 rounded-[12px] border py-1 pl-3 pr-1 transition-colors ${tone}"
+        class="relative flex min-h-[60px] items-center gap-3 rounded-box border py-1 pl-3 pr-1 transition-colors ${tone}"
         role="listitem"
       >
         <button
           type="button"
-          class="absolute inset-0 cursor-pointer rounded-[12px] ${pressable({
+          class="absolute inset-0 cursor-pointer rounded-box ${pressable({
             hover: "tint",
           })}"
           aria-pressed=${isActive ? "true" : "false"}
@@ -351,7 +349,7 @@ export function lampList(host: LightDetailHost, hl: unknown): TemplateResult {
         ></button>
         <span
           class="${cx(
-            "pointer-events-none relative h-4 w-4 flex-none rounded-full",
+            "pointer-events-none relative h-4 w-4 flex-none rounded-box",
             on ? "shadow-[0_0_0_1px_rgba(0,0,0,.25)]" : "border-2 border-muted",
           )}"
           style=${on ? `background:${swatchColor(host.hass, id)}` : nothing}
@@ -364,7 +362,7 @@ export function lampList(host: LightDetailHost, hl: unknown): TemplateResult {
             class="${cx(
               type.small,
               "block",
-              unavail ? "font-semibold text-amber" : "text-ink2",
+              unavail ? "font-semibold text-orange" : "text-muted",
             )}"
             >${colourName(host, hl, id)}${pct}</span
           >
@@ -389,7 +387,7 @@ export function roomActions(
   const btn = (label: string, icon: string, onClick: () => void) =>
     html`<button
       type="button"
-      class="${type.small} flex min-h-[48px] min-w-0 items-center justify-center gap-1.5 rounded-[14px] border border-line bg-card2 px-2 font-semibold text-ink ${pressable(
+      class="${type.small} flex min-h-[48px] min-w-0 items-center justify-center gap-1.5 rounded-box border border-line bg-card2 px-2 font-semibold text-ink ${pressable(
         { hover: "bright" },
       )}"
       @click=${onClick}
@@ -438,8 +436,8 @@ export function renderHeader(
   return html`<div class="flex items-center gap-3">
     <div
       class="${cx(
-        "flex h-[44px] w-[44px] flex-none items-center justify-center rounded-[14px] transition-shadow",
-        !glow && "bg-card2 text-ink2",
+        "flex h-[44px] w-[44px] flex-none items-center justify-center rounded-box transition-shadow",
+        !glow && "bg-card2 text-muted",
       )}"
       style=${
         glow
@@ -455,7 +453,7 @@ export function renderHeader(
     <div class="min-w-0 flex-1">
       <div class="${type.name} text-ink [overflow-wrap:anywhere]">${title}</div>
       <div
-        class="${cx(type.small, unavail ? "font-semibold text-amber" : "text-ink2")}"
+        class="${cx(type.small, unavail ? "font-semibold text-orange" : "text-muted")}"
       >
         ${subtitle}
       </div>
@@ -484,7 +482,7 @@ export function renderRoomBar(
             ${cfg.groupName || cfg.title || t(hl, "light_detail.lights")}
           </h2>`
     }
-    <div class="${type.small} text-ink2">
+    <div class="${type.small} text-muted">
       ${t(hl, "light_detail.n_on", { on, total: lamps.length })}
     </div>
   </div>`;

@@ -60,9 +60,9 @@ const SIX = 6;
 
 const CELL =
   "whitespace-nowrap border-b border-line px-2.5 py-2.5 text-right tabular-nums";
-const HEAD = cx(CELL, "font-medium text-ink2");
+const HEAD = cx(CELL, "font-medium text-muted");
 const NAME =
-  "sticky left-0 whitespace-nowrap border-b border-line bg-sheet py-2.5 pr-3 text-left font-medium";
+  "sticky left-0 whitespace-nowrap border-b border-line bg-card py-2.5 pr-3 text-left font-medium";
 
 @registerElement("fibbers-finance-month-table")
 export class FibbersFinanceMonthTable extends DialogBody<MonthTableConfig> {
@@ -215,7 +215,7 @@ export class FibbersFinanceMonthTable extends DialogBody<MonthTableConfig> {
         >
       </div>
       <div class="flex items-baseline justify-between gap-3 text-[15px]">
-        <span class="text-ink2">${t(hl, "money.table.saved")}</span>
+        <span class="text-muted">${t(hl, "money.table.saved")}</span>
         <span
           class="${cx(
             "font-semibold tabular-nums",
@@ -311,7 +311,7 @@ export class FibbersFinanceMonthTable extends DialogBody<MonthTableConfig> {
           </tbody>
         </table>
       </div>
-      <p class="m-0 text-small leading-normal text-ink2">
+      <p class="m-0 text-small leading-normal text-muted">
         ${t(hl, "money.strip.note")}
       </p>`;
   }
@@ -333,14 +333,14 @@ export class FibbersFinanceMonthTable extends DialogBody<MonthTableConfig> {
     const hl = this.hass;
     return html`<tr class="${cls}">
       <th scope="row" class="${NAME}">${label}</th>
-      <td class="${cx(CELL, "text-ink2")}">${euros(hl, line.average ?? 0)}</td>
+      <td class="${cx(CELL, "text-muted")}">${euros(hl, line.average ?? 0)}</td>
       ${columns.map((i) => {
         const flag = flagAt(line, i);
         const value = line.values[i] ?? 0;
         // From Past savings are blue, or red when they were taken from.
         if (saving && this._ofPeriod)
           return html`<td
-            class="${cx(CELL, value < 0 ? "text-red" : "text-blueink")}"
+            class="${cx(CELL, value < 0 ? "text-orange" : "text-ink")}"
           >
             ${euros(hl, value)}
           </td>`;

@@ -19,7 +19,6 @@ import { property, state } from "lit/decorators.js";
 import { ref } from "lit/directives/ref.js";
 
 import { twSheet } from "@shared/tw";
-import { ThemeController } from "@shared/theme-host";
 import { pickEntity, store, moreInfo } from "@shared/util";
 import { setLightBrightness } from "@shared/actions";
 import { cx } from "@/foundation/variants";
@@ -87,8 +86,6 @@ export class FibbersRemote
   implements LovelaceCard, RemoteHost, SlideHost
 {
   @property({ attribute: false }) hass?: HomeAssistant;
-
-  _theme = new ThemeController(this);
 
   @state() private config!: RemoteConfig;
 

@@ -12,9 +12,9 @@ export const STAGES: [number, Stage][] = [
 ];
 
 /** What is saved, and the transfers after the next one. */
-export const SAVED = "var(--color-blue)";
+export const SAVED = "var(--color-ink)";
 export const LATER =
-  "color-mix(in srgb, var(--color-blue) 70%, var(--color-card))";
+  "color-mix(in srgb, var(--color-ink) 70%, var(--color-card))";
 
 export type SliceKind = "next" | "later" | "reaches";
 

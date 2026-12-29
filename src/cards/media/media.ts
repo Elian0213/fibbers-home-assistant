@@ -11,11 +11,10 @@ import { chip, chipRow } from "@/foundation/chip";
 import { line, tile } from "@/foundation/row";
 import { glyph } from "@/foundation/glyph";
 import { SlideBar, type SliderBar, slider } from "@/foundation/slider";
-import { missing } from "@/foundation/states";
+import { missing } from "@/foundation/status";
 import { type } from "@/foundation/type";
 import { t } from "@shared/i18n";
 import { twSheet } from "@shared/tw";
-import { ThemeController } from "@shared/theme-host";
 import {
   sliderDrag,
   SliderHold,
@@ -128,8 +127,6 @@ const EDITOR_SCHEMA = [
 )
 export class FibbersMedia extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;
-
-  _theme = new ThemeController(this);
 
   @state() private config!: MediaConfig;
 
@@ -399,9 +396,9 @@ export class FibbersMedia extends LitElement implements LovelaceCard {
       type="button"
       aria-label=${LABELS[service] || service}
       class=${cx(
-        "flex flex-none cursor-pointer items-center justify-center rounded-full transition-transform hover:brightness-110 active:scale-90",
+        "flex flex-none cursor-pointer items-center justify-center rounded-box transition-transform hover:brightness-110 active:scale-90",
         SIZES[opts.size || "side"],
-        opts.filled ? "bg-accent text-bg" : "bg-card2 text-ink",
+        opts.filled ? "bg-mint text-bg" : "bg-card2 text-ink",
       )}
       @click=${() => this._do(service)}
     >
@@ -421,14 +418,14 @@ export class FibbersMedia extends LitElement implements LovelaceCard {
     // Many players say where they are but can't seek: then it's only a bar to look at.
     if (!this._supports(MF.SEEK)) {
       return html`<div>
-        <div class="h-1.5 w-full rounded-[3px] bg-track">
+        <div class="h-1.5 w-full rounded-box bg-track">
           <div
-            class="h-full rounded-[3px] bg-accent"
+            class="h-full rounded-box bg-mint"
             style="width:${(pos / p.dur) * 100}%"
           ></div>
         </div>
         <div
-          class="${type.small} mt-1 flex justify-between tabular-nums text-ink2"
+          class="${type.small} mt-1 flex justify-between tabular-nums text-muted"
         >
           <span>${fmtTime(pos)}</span>${left}
         </div>
@@ -440,7 +437,7 @@ export class FibbersMedia extends LitElement implements LovelaceCard {
         label: t(hl, "media.seek"),
         text: fmtTime(pos),
       })}
-      <div class="${type.small} mt-1 text-right tabular-nums text-ink2">
+      <div class="${type.small} mt-1 text-right tabular-nums text-muted">
         ${left}
       </div>
     </div>`;
@@ -472,8 +469,8 @@ export class FibbersMedia extends LitElement implements LovelaceCard {
       class=${cx(
         "flex flex-none items-center justify-center overflow-hidden bg-cover bg-center @max-[240px]:hidden",
         compact
-          ? "h-[44px] w-[44px] rounded-[14px] bg-card2 text-ink2"
-          : "h-[88px] w-[88px] rounded-[16px] bg-bluebg text-blueink",
+          ? "h-[44px] w-[44px] rounded-box bg-card2 text-muted"
+          : "h-[88px] w-[88px] rounded-box bg-card2 text-ink",
       )}
       style=${art ? `background-image:${cssUrl(art)}` : ""}
     >
@@ -549,7 +546,7 @@ export class FibbersMedia extends LitElement implements LovelaceCard {
 
   private _renderArtist(artist: unknown): TemplateResult | string {
     if (!artist) return "";
-    return html`<div class="${type.small} text-ink2 [overflow-wrap:anywhere]">
+    return html`<div class="${type.small} text-muted [overflow-wrap:anywhere]">
       ${artist}
     </div>`;
   }
@@ -600,7 +597,7 @@ export class FibbersMedia extends LitElement implements LovelaceCard {
     const canVol = this._supports(MF.VOLUME_SET) && a.volume_level != null;
     if (!canVol) return "";
     return html`<div class="flex items-center gap-3">
-      <span class="flex w-[28px] flex-none text-ink2 @max-[240px]:hidden"
+      <span class="flex w-[28px] flex-none text-muted @max-[240px]:hidden"
         ><fib-icon
           class="h-[24px] w-[24px] [--mdc-icon-size:24px]"
           icon="solar:volume-loud-bold-duotone"
@@ -707,7 +704,7 @@ export class FibbersMedia extends LitElement implements LovelaceCard {
           html`<button
             type="button"
             aria-label=${f.name || f.media_content_id}
-            class="${type.small} flex cursor-pointer flex-col items-center gap-1 text-ink2"
+            class="${type.small} flex cursor-pointer flex-col items-center gap-1 text-muted"
             @click=${() =>
               this._do("play_media", {
                 media_content_id: f.media_content_id,
@@ -715,7 +712,7 @@ export class FibbersMedia extends LitElement implements LovelaceCard {
               })}
           >
             <div
-              class="flex h-[56px] w-[56px] items-center justify-center overflow-hidden rounded-[14px]
+              class="flex h-[56px] w-[56px] items-center justify-center overflow-hidden rounded-box
                    bg-card2 bg-cover bg-center"
               style=${f.thumbnail ? `background-image:${cssUrl(f.thumbnail)}` : ""}
             >
@@ -723,7 +720,7 @@ export class FibbersMedia extends LitElement implements LovelaceCard {
                 f.thumbnail
                   ? ""
                   : html`<fib-icon
-                      class="h-[24px] w-[24px] text-ink2 [--mdc-icon-size:24px]"
+                      class="h-[24px] w-[24px] text-muted [--mdc-icon-size:24px]"
                       icon=${f.icon || "solar:play-bold-duotone"}
                     ></fib-icon>`
               }

@@ -184,7 +184,7 @@ export class FibbersFinanceBills extends DialogBody<BillsDialogConfig> {
         amount: plainEuros(this.hass, ready.amount),
       },
     );
-    return html`${standing}, <span class="text-blueink">${text}</span>`;
+    return html`${standing}, <span class="text-ink">${text}</span>`;
   }
 
   // Where a bill stands, in colour only when it asks for attention.

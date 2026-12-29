@@ -100,7 +100,7 @@ export class FibbersSavingsGrowth extends PeriodCard {
     return html`${bigHeading(
         title,
         html`<span
-          class="text-title font-bold leading-tight tabular-nums text-blueink @[720px]:text-[28px]"
+          class="text-title font-bold leading-tight tabular-nums text-ink @[720px]:text-[28px]"
           >${euros(hl, bars[index].after)}</span
         >`,
       )}
@@ -136,8 +136,8 @@ export class FibbersSavingsGrowth extends PeriodCard {
       data-amount=${amount}
       aria-pressed=${shown ? "true" : "false"}
       class="${cx(
-        "block w-full min-w-0 rounded-[14px] border p-0 text-center",
-        shown ? "border-blue bg-bluebg" : "border-transparent bg-transparent",
+        "block w-full min-w-0 rounded-box border p-0 text-center",
+        shown ? "border-ink bg-card2" : "border-transparent bg-transparent",
         pressable({ hover: "bright" }),
       )}"
       @click=${() => this.month.select(b.key)}
@@ -158,7 +158,7 @@ export class FibbersSavingsGrowth extends PeriodCard {
           <span
             class="${cx(
               "mb-1 whitespace-nowrap font-bold leading-5 tabular-nums",
-              b.taken ? "text-red" : "text-blueink",
+              b.taken ? "text-orange" : "text-ink",
             )}"
             style="font-size: ${size}px"
             >${short ? shortEuros(hl, b.change) : amount}</span
@@ -169,8 +169,8 @@ export class FibbersSavingsGrowth extends PeriodCard {
                   class="${cx(
                     "mb-0.5 block w-4/5 max-w-[70px]",
                     b.taken
-                      ? "min-h-[4px] border-2 border-dashed border-red"
-                      : "min-h-[3px] rounded-[2px] rounded-t-[7px] bg-blue",
+                      ? "min-h-[4px] border-2 border-dashed border-orange"
+                      : "min-h-[3px] rounded-box rounded-t-box bg-ink",
                   )}"
                   style="height: calc(var(--bar) * ${b.block})"
                 ></span>`
@@ -178,8 +178,8 @@ export class FibbersSavingsGrowth extends PeriodCard {
           }
           <span
             class="${cx(
-              "block w-4/5 max-w-[70px] bg-blueline",
-              b.block ? "rounded-t-[2px]" : "rounded-t-[7px]",
+              "block w-4/5 max-w-[70px] bg-line",
+              b.block ? "rounded-t-box" : "rounded-t-box",
             )}"
             style="height: calc(var(--bar) * ${b.rest})"
           ></span>
@@ -187,7 +187,7 @@ export class FibbersSavingsGrowth extends PeriodCard {
         <span
           class="${cx(
             "block whitespace-nowrap pb-2 pt-1.5 text-[13px] leading-[18px] @[370px]:text-small",
-            shown ? "font-bold text-ink" : "text-ink2",
+            shown ? "font-bold text-ink" : "text-muted",
           )}"
           >${name}</span
         >

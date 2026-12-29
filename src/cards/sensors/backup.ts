@@ -8,7 +8,6 @@ import { formEditor } from "@core/editor";
 import { type } from "@/foundation/type";
 import { t } from "@shared/i18n";
 import { twSheet } from "@shared/tw";
-import { ThemeController } from "@shared/theme-host";
 import { agoText, timeOfDay } from "@shared/time";
 import { isUnavail } from "@shared/util";
 import type {
@@ -62,8 +61,6 @@ const clock = (hl: unknown, iso: string): string =>
 )
 export class FibbersBackup extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;
-
-  _theme = new ThemeController(this);
 
   @state() private config!: BackupConfig;
 
@@ -146,14 +143,14 @@ export class FibbersBackup extends LitElement implements LovelaceCard {
     }
 
     return html`<div
-      class="flex min-h-[78px] items-center gap-3 rounded-[20px] border px-4 py-3
-             ${warn ? "border-amberline bg-amberbg" : "border-line bg-card"}"
+      class="flex min-h-[78px] items-center gap-3 rounded-box border px-4 py-3
+             ${warn ? "border-orange bg-card2" : "border-line bg-card"}"
     >
       <!-- Half a column has no room for the icon beside the name. -->
       <span class="flex flex-none @max-[240px]:hidden">
         <span
-          class="flex h-[44px] w-[44px] items-center justify-center rounded-[14px]
-                 ${warn ? "text-amber" : "bg-accentbg text-accent"}"
+          class="flex h-[44px] w-[44px] items-center justify-center rounded-box
+                 ${warn ? "text-orange" : "bg-mintbg text-mint"}"
           ><fib-icon
             class="h-[24px] w-[24px] [--mdc-icon-size:24px]"
             icon="solar:diskette-bold-duotone"
@@ -162,13 +159,13 @@ export class FibbersBackup extends LitElement implements LovelaceCard {
       </span>
       <div class="min-w-0 flex-1 hyphens-auto [overflow-wrap:anywhere]">
         <div
-          class=${gone ? `${type.name} text-ink` : `${type.small} text-ink2`}
+          class=${gone ? `${type.name} text-ink` : `${type.small} text-muted`}
         >
           ${cfg.name || t(hl, "backup.default_name")}
         </div>
         ${value ? html`<div class="${type.heading} text-ink">${value}</div>` : ""}
         <div
-          class="${type.small} ${warn ? "font-semibold text-amber" : "text-ink2"}"
+          class="${type.small} ${warn ? "font-semibold text-orange" : "text-muted"}"
         >
           ${sub}
         </div>

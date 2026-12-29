@@ -64,11 +64,6 @@ export const PlanDesktopDutch = {
 };
 export const PlanNarrowest = check("plan", "narrow", "en");
 export const PlanNarrowestDutch = check("plan", "narrow", "nl");
-export const PlanPhoneLight = {
-  ...check("plan", "phone", "en"),
-  globals: { viewport: { value: "phone" }, theme: "light" },
-};
-
 const NEW_CARDS = ["savings-circle", "move-next", "day-pace", "plan-links"];
 
 /**
@@ -181,7 +176,7 @@ const longPeriod = (language) => ({
   play: async ({ canvasElement }) => {
     const hints = await waitFor(() => {
       const [flow] = deepAll(canvasElement, "fibbers-money-flow");
-      const found = [...flow.shadowRoot.querySelectorAll("li .text-ink2")];
+      const found = [...flow.shadowRoot.querySelectorAll("li .text-muted")];
       expect(found).toHaveLength(3);
       return found;
     });

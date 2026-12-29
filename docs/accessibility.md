@@ -7,8 +7,7 @@ issue — it's treated as a bug, not a nice-to-have.
 ## Keyboard
 
 - **Every control is reachable by Tab** and shows a visible focus ring (an
-  accent-coloured `:focus-visible` outline that reads on the dark and light
-  palettes). Controls that aren't native buttons (`role="button"` rows/tiles)
+  mint `:focus-visible` outline). Controls that aren't native buttons (`role="button"` rows/tiles)
   carry `tabindex` and activate on **Enter / Space**.
 - **Sliders** (brightness on `fibbers-light-row`, `fibbers-light-group`,
   `fibbers-light-detail` and in the window of a room, the `fibbers-number` value, and
@@ -83,8 +82,8 @@ focus onto the selected tab instead, which screen readers voice natively.
 ## What is tested
 
 Every story runs in Chromium with [axe](https://github.com/dequelabs/axe-core): the
-WCAG 2.0 to 2.2 A and AA rules and its best practices, contrast included, in dark, in
-light and in Dutch. The stories look like Home Assistant: its 14 px root font, and the
+WCAG 2.0 to 2.2 A and AA rules and its best practices, contrast included, in
+English and in Dutch. The stories look like Home Assistant: its 14 px root font, and the
 `layout` a sections view sets on every card.
 
 The four finance pages are also checked at 390 and 1920 px, in English and Dutch, and Plan at 320 px too:

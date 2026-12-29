@@ -108,7 +108,7 @@ export const NoUsualDay = story(WEEK, {
     await shows("Next 7 days")(ctx);
     await expect(deepText(ctx.canvasElement)).not.toContain("usual");
     await expect(
-      deepAll(ctx.canvasElement, ".bg-card2 .bg-amberbg"),
+      deepAll(ctx.canvasElement, ".bg-card2 .bg-dayover"),
     ).toHaveLength(0);
   },
 });
@@ -270,7 +270,7 @@ export const LastWeekWide = {
 /** In Dutch and light, at 390 px. */
 export const LastWeekDutch = {
   ...at(1, { hass: SO_FAR, width: 390 }),
-  globals: { language: "nl", theme: "light" },
+  globals: { language: "nl" },
 };
 
 /** Further back the range is the title. */
@@ -393,7 +393,7 @@ export const FailedDays = at(
   },
 );
 
-/** The same from 800 px, in light. */
+/** The same from 800 px. */
 export const FailedDaysWide = {
   ...at(
     1,
@@ -404,7 +404,7 @@ export const FailedDaysWide = {
     },
     shows("Couldn't load these days", "Try again"),
   ),
-  globals: { frame: "desktop", theme: "light" },
+  globals: { frame: "desktop" },
 };
 
 /** Back with one tap; the focus goes to ‹, as the button is gone. */
@@ -584,7 +584,7 @@ export const PastDayOpen = {
       play: fits("Er kunnen nog betalingen bijkomen."),
     },
   ),
-  globals: { language: "nl", theme: "light" },
+  globals: { language: "nl" },
 };
 
 /** Nothing spent. */
@@ -683,11 +683,6 @@ export const ExpensiveDayNarrow = expensive(320);
 export const ExpensiveDayPhone = expensive(390);
 /** On a desktop: the bar has the same break at its end. */
 export const ExpensiveDayWide = expensive(1100);
-export const ExpensiveDayLight = {
-  ...expensive(360),
-  globals: { theme: "light" },
-};
-
 /** Exactly three usual days fits, a cent more doesn't. */
 export const ThreeUsualDays = expensive(
   360,

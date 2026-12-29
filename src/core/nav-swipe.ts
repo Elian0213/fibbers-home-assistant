@@ -63,8 +63,8 @@ export function wireSwipe(barDiv: HTMLElement, tabsDiv: HTMLElement): void {
     buttonList(tabsDiv).forEach((btn, k) => {
       const sp = btn.querySelector<HTMLElement>(".tabc");
       if (!sp) return;
-      sp.classList.toggle("text-accent", k === i);
-      sp.classList.toggle("text-ink2", k !== i);
+      sp.classList.toggle("text-mint", k === i);
+      sp.classList.toggle("text-muted", k !== i);
     });
   };
 

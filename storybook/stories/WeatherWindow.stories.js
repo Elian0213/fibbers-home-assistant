@@ -105,9 +105,6 @@ export const TwelveHours = story(TILE, {
   },
 });
 
-/** The same in the light theme. */
-export const OpenLight = { ...Open, globals: { theme: "light" } };
-
 /** From the card without a variant: the same window. Without hours the line has no time. */
 export const FromTheCard = story(
   { type: "custom:fibbers-weather", entity: "weather.home", name: "Outside" },

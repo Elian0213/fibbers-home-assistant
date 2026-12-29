@@ -4,11 +4,10 @@ import { property, state } from "lit/decorators.js";
 
 import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
-import { missing } from "@/foundation/states";
+import { missing } from "@/foundation/status";
 import { type } from "@/foundation/type";
 import { lampsNow, lampsOf } from "@/cards/lights/room-window";
 import { t } from "@shared/i18n";
-import { ThemeController } from "@shared/theme-host";
 import { twSheet } from "@shared/tw";
 import type {
   HomeAssistant,
@@ -38,8 +37,6 @@ const EDITOR_SCHEMA = [
 })
 export class FibbersSection extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;
-
-  _theme = new ThemeController(this);
 
   @state() private config!: SectionConfig;
 
@@ -109,7 +106,7 @@ export class FibbersSection extends LitElement implements LovelaceCard {
       </h1>
       ${
         lamps.length
-          ? html`<span class="${type.small} tabular-nums text-ink2"
+          ? html`<span class="${type.small} tabular-nums text-muted"
               >${t(hass, "room.state_count", {
                 on: lampsNow(hass, lamps).on,
                 total: lamps.length,

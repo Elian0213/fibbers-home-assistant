@@ -92,7 +92,7 @@ describe("what a view is called", () => {
 });
 
 describe("how a day did", () => {
-  test("the bridge's own verdict, not the rounded amounts", () => {
+  test("the bridge's own verdict, not the rounded-box amounts", () => {
     expect(dayState(DAY)).toBe("over");
     expect(dayState({ ...DAY, within: true })).toBe("within");
     expect(dayState({ ...DAY, budget: null, within: null })).toBe("quiet");

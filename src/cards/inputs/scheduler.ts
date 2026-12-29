@@ -11,7 +11,6 @@ import { entityToggles, onOff } from "@/foundation/switch";
 import { type } from "@/foundation/type";
 import { t } from "@shared/i18n";
 import { twSheet } from "@shared/tw";
-import { ThemeController } from "@shared/theme-host";
 import { addMinutes, clockTime } from "@shared/time";
 import { moreInfo, pickEntity } from "@shared/util";
 import type {
@@ -58,8 +57,6 @@ interface SchedulerConfig extends LovelaceCardConfig {
 )
 export class FibbersScheduler extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;
-
-  _theme = new ThemeController(this);
 
   @state() private config!: SchedulerConfig;
 
@@ -145,16 +142,16 @@ export class FibbersScheduler extends LitElement implements LovelaceCard {
     const windowEnd = dur ? clockTime(this.hass, addMinutes(start, dur)) : "";
     return html`<button
       type="button"
-      class="flex min-h-[48px] w-full cursor-pointer flex-wrap items-center gap-x-2 rounded-[10px] text-left"
+      class="flex min-h-[48px] w-full cursor-pointer flex-wrap items-center gap-x-2 rounded-box text-left"
       @click=${() => moreInfo(this, cfg.time)}
     >
       <span
-        class="text-[30px] font-semibold leading-none ${on ? "text-ink" : "text-ink2"}"
+        class="text-[30px] font-semibold leading-none ${on ? "text-ink" : "text-muted"}"
         >${time || "—"}</span
       >
       ${
         windowEnd
-          ? html`<span class="${type.small} text-ink2"
+          ? html`<span class="${type.small} text-muted"
               >→ ${windowEnd} ·
               ${t(this.hass, "scheduler.duration", { n: dur! })}</span
             >`

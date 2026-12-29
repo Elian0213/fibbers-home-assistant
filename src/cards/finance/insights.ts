@@ -102,7 +102,7 @@ export class FibbersInsights extends FinanceCard<InsightsConfig> {
           )}"
           @click=${() => this._openProgress(m, plan)}
         >
-          ${planTitle(this.hass, plan)} ${icon("open", { cls: "text-ink2" })}
+          ${planTitle(this.hass, plan)} ${icon("open", { cls: "text-muted" })}
         </button>
       </h2>
       <ol class="m-0 grid list-none grid-cols-7 p-0">
@@ -126,16 +126,16 @@ export class FibbersInsights extends FinanceCard<InsightsConfig> {
     const mark = within
       ? icon("check", { size: 16, stroke: 3 })
       : html`<span
-          class="h-0.5 w-2.5 rounded-full bg-current"
+          class="h-0.5 w-2.5 rounded-box bg-current"
           aria-hidden="true"
         ></span>`;
     return html`<li
-      class="flex flex-col items-center gap-1.5 text-[13px] text-ink2"
+      class="flex flex-col items-center gap-1.5 text-[13px] text-muted"
     >
       <span
         class="${cx(
-          "grid size-8 place-items-center rounded-full",
-          within ? "bg-accent text-bg" : "bg-track text-ink2",
+          "grid size-8 place-items-center rounded-box",
+          within ? "bg-mint text-bg" : "bg-track text-muted",
         )}"
         >${d.known ? mark : ""}<span class="sr-only"
           >${d.known ? euros(hl, d.spent) : t(hl, "money.state.unknown")}</span
@@ -148,10 +148,10 @@ export class FibbersInsights extends FinanceCard<InsightsConfig> {
   private _soFar(d: PastDay): TemplateResult {
     const hl = this.hass;
     return html`<li
-      class="flex flex-col items-center gap-1.5 text-[13px] text-ink2"
+      class="flex flex-col items-center gap-1.5 text-[13px] text-muted"
     >
       <span
-        class="grid h-8 w-11 max-w-full place-items-center rounded-full font-bold tracking-[-0.02em] text-ink tabular-nums"
+        class="grid h-8 w-11 max-w-full place-items-center rounded-box font-bold tracking-[-0.02em] text-ink tabular-nums"
         style=${stripes(5)}
         aria-hidden="true"
         >${columnEuros(hl, d.spent)}</span

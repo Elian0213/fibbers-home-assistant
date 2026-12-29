@@ -7,13 +7,12 @@ import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { inEditor } from "@core/in-editor";
 import { glyph } from "@/foundation/glyph";
-import { missing } from "@/foundation/states";
+import { missing } from "@/foundation/status";
 import { type } from "@/foundation/type";
 import { updateWindow } from "@/foundation/window";
 import { lampsNow, lampsOf, openRoom } from "@/cards/lights/room-window";
 import { t } from "@shared/i18n";
 import { twSheet } from "@shared/tw";
-import { ThemeController } from "@shared/theme-host";
 import { longPress } from "@shared/gestures";
 import {
   areaIdOf,
@@ -85,8 +84,6 @@ interface RoomConfig extends LovelaceCardConfig {
 )
 export class FibbersRoom extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;
-
-  _theme = new ThemeController(this);
 
   @state() private config!: RoomConfig;
 
@@ -214,18 +211,18 @@ export class FibbersRoom extends LitElement implements LovelaceCard {
           ? t(hass, "room.on_plain", { count: on })
           : t(hass, "room.on_count", { count: on, pct });
     const climate = this._climate();
-    let ink = "text-ink2";
-    if (offline) ink = "font-semibold text-amber";
-    else if (lit) ink = "text-accenttx";
+    let ink = "text-muted";
+    if (offline) ink = "font-semibold text-orange";
+    else if (lit) ink = "text-mint";
     return html`<div
       class=${cx(
-        "relative rounded-[20px] border transition-colors",
-        lit ? "border-accent bg-accentbg" : "border-line bg-card",
+        "relative rounded-box border transition-colors",
+        lit ? "border-mint bg-mintbg" : "border-line bg-card",
       )}
     >
       <button
         type="button"
-        class="block min-h-[124px] w-full cursor-pointer rounded-[20px] p-[14px] text-left hover:brightness-110"
+        class="block min-h-[124px] w-full cursor-pointer rounded-box p-[14px] text-left hover:brightness-110"
         @pointerdown=${(e: PointerEvent) => this._hold.down(e)}
         @pointermove=${(e: PointerEvent) => this._hold.move(e)}
         @pointerup=${() => this._hold.up()}
@@ -236,7 +233,7 @@ export class FibbersRoom extends LitElement implements LovelaceCard {
         <fib-icon
           class=${cx(
             "block h-[26px] w-[26px] [--mdc-icon-size:26px]",
-            lit ? "text-accent" : "text-ink2",
+            lit ? "text-mint" : "text-muted",
           )}
           icon=${this.config.icon || "solar:home-angle-bold-duotone"}
         ></fib-icon>
@@ -249,7 +246,7 @@ export class FibbersRoom extends LitElement implements LovelaceCard {
         >
         ${
           climate
-            ? html`<span class="${type.small} block tabular-nums text-ink2"
+            ? html`<span class="${type.small} block tabular-nums text-muted"
                 >${climate}</span
               >`
             : nothing
@@ -261,8 +258,8 @@ export class FibbersRoom extends LitElement implements LovelaceCard {
           : html`<button
               type="button"
               class=${cx(
-                "absolute right-[8px] top-[8px] flex h-[48px] w-[48px] cursor-pointer items-center justify-center rounded-full transition-transform hover:brightness-110 active:scale-90",
-                lit ? "bg-accent text-bg" : "bg-card2 text-ink2",
+                "absolute right-[8px] top-[8px] flex h-[48px] w-[48px] cursor-pointer items-center justify-center rounded-box transition-transform hover:brightness-110 active:scale-90",
+                lit ? "bg-mint text-bg" : "bg-card2 text-muted",
               )}
               aria-label=${t(hass, lit ? "room.power_off" : "room.power_on", {
                 name,

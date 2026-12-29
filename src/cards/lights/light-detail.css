@@ -70,7 +70,7 @@
   line-height: 16px;
 }
 .fib-tag.is-active {
-  border-color: var(--color-accent);
+  border-color: var(--color-mint);
 }
 
 /* --- Colour wheel (donut): outer colour ring + warm-white centre -------------- *
@@ -163,7 +163,7 @@
   position: absolute;
   inset: -5px;
   border-radius: 50%;
-  border: 2px solid var(--color-accent);
+  border: 2px solid var(--color-mint);
   pointer-events: none;
   animation: fibNodePulse 2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }

@@ -62,7 +62,7 @@ export class FibbersFinanceSpend extends DialogBody {
         label: question,
         less: t(hl, "money.spend.less"),
         more: t(hl, "money.spend.more"),
-        cls: "h-14 rounded-[12px] border border-line bg-card2 text-ink",
+        cls: "h-14 rounded-box border border-line bg-card2 text-ink",
         onText: (text) => {
           this._text = text;
           this._ask();
@@ -140,7 +140,7 @@ export class FibbersFinanceSpend extends DialogBody {
         ${sectionTitle(t(hl, "money.spend.per_day"))}
         ${
           usual
-            ? html`<span class="text-[13px] text-ink2"
+            ? html`<span class="text-[13px] text-muted"
                 >${t(hl, "money.today.full_bar", {
                   amount: euros(hl, usual),
                 })}</span
@@ -162,9 +162,9 @@ export class FibbersFinanceSpend extends DialogBody {
       return html`<div
         class="grid grid-cols-[72px_minmax(0,1fr)_auto] items-center gap-3 text-[15px]"
       >
-        <span class="text-ink2">${label}</span>${amount(perDay)}
+        <span class="text-muted">${label}</span>${amount(perDay)}
       </div>`;
-    return html`<div class="grid grid-cols-1 gap-2 text-[15px] text-ink2">
+    return html`<div class="grid grid-cols-1 gap-2 text-[15px] text-muted">
       ${label}
       ${parts.map(
         (part) =>
@@ -196,7 +196,7 @@ export class FibbersFinanceSpend extends DialogBody {
       <span
         class="${cx(
           "min-w-[64px] text-right font-semibold tabular-nums",
-          tone === "over" ? "text-red" : "text-ink",
+          tone === "over" ? "text-orange" : "text-ink",
         )}"
         >${exactEuros(this.hass, perDay)}</span
       >`;

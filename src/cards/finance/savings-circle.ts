@@ -56,9 +56,9 @@ const SHOWN: Record<number, string> = {
 // A card narrower than this has the circle, without the dates.
 const NARROWEST = 284;
 
-const REACHED = "var(--color-accent)";
+const REACHED = "var(--color-mint)";
 const COLOR: Record<SliceKind, string> = {
-  next: "var(--color-blueink)",
+  next: "var(--color-ink)",
   later: LATER,
   reaches: REACHED,
 };
@@ -156,7 +156,7 @@ export class FibbersSavingsCircle extends FinanceCard {
       <button
         type="button"
         class="${cx(
-          "absolute left-1/2 top-1/2 flex size-[80px] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full border-0 bg-transparent p-0 text-ink @[302px]:size-[94px] @[358px]:size-[134px] @[900px]:size-[230px]",
+          "absolute left-1/2 top-1/2 flex size-[80px] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-box border-0 bg-transparent p-0 text-ink @[302px]:size-[94px] @[358px]:size-[134px] @[900px]:size-[230px]",
           pressable({ hover: "bright" }),
         )}"
         @click=${() =>
@@ -170,7 +170,7 @@ export class FibbersSavingsCircle extends FinanceCard {
           class="text-[20px] font-bold leading-[1.1] tabular-nums @[302px]:text-[22px] @[358px]:text-[29px] @[900px]:text-[42px]"
           >${euros(hl, balance)}</span
         >
-        <span class="text-small leading-normal text-ink2 @[900px]:text-[17px]"
+        <span class="text-small leading-normal text-muted @[900px]:text-[17px]"
           >${t(hl, "money.goal.of", { goal: euros(hl, goal.amount) })}</span
         >
         <span class="sr-only">, ${t(hl, "money.moves.title")}</span>
@@ -251,25 +251,25 @@ export class FibbersSavingsCircle extends FinanceCard {
     const cls =
       "grid min-h-[46px] w-full grid-cols-[16px_58px_minmax(0,1fr)_auto_18px] items-center gap-2 @[358px]:gap-3 border-0 bg-transparent p-0 text-left text-body tabular-nums";
     const inner = html`<span
-        class="size-4 rounded-[5px]"
+        class="size-4 rounded-box"
         style="background: ${COLOR[kind]}"
         aria-hidden="true"
       ></span>
-      <span class="whitespace-nowrap text-ink2">${date(hl, move.date)}</span>
-      <span class="whitespace-nowrap font-bold text-blueink"
+      <span class="whitespace-nowrap text-muted">${date(hl, move.date)}</span>
+      <span class="whitespace-nowrap font-bold text-ink"
         >${signedEuros(hl, move.amount)}</span
       >
       <span
         class="${cx(
           "font-bold",
           kind === "reaches"
-            ? "text-[17px] text-accent @[358px]:text-[20px]"
+            ? "text-[17px] text-mint @[358px]:text-[20px]"
             : "text-[17px] text-ink",
         )}"
         ><span class="sr-only">${t(hl, "money.transfers.after")} </span
         >${euros(hl, move.after)}</span
       >
-      ${change ? icon("open", { cls: "text-ink2" }) : nothing}`;
+      ${change ? icon("open", { cls: "text-muted" }) : nothing}`;
     return html`<li
       class="${cx(
         "border-t border-line first:border-t-0",

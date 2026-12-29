@@ -1,4 +1,4 @@
-import { renderCard, pageColors } from "../../src/story.js";
+import { renderCard } from "../../src/story.js";
 import { HASS } from "../../src/hass.js";
 
 export default {
@@ -102,13 +102,12 @@ const NAV = {
 
 /** A composed phone "Home" view — the hero shot for the README. */
 export const Dashboard = {
-  render: (_args, ctx) => {
-    const { bg, ink } = pageColors(ctx);
+  render: () => {
     const wrap = document.createElement("div");
     wrap.style.cssText =
       "max-width:390px;margin:0 auto;padding:16px 14px 96px;display:flex;flex-direction:column;" +
-      `gap:12px;min-height:100dvh;background:${bg};color:${ink};` +
-      "font-family:ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;";
+      `gap:12px;min-height:100dvh;` +
+      "font-family:Geist,system-ui,sans-serif;";
 
     wrap.appendChild(renderCard(GREETING, HASS));
 

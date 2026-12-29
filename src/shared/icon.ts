@@ -3,6 +3,7 @@
  * src/); any other `solar:` name is fetched once from the sibling icons.full.json and
  * cached, then the pending glyphs re-render. No eager network; the svg paints with
  * currentColor, so the duotone secondary tints along with the primary. */
+import { assetUrl } from "./assets";
 import { ICONS } from "../generated/icons.core.gen.js";
 
 /** A single icon definition: a viewBox and the inner SVG markup. */
@@ -28,16 +29,6 @@ let fullFailed = false;
 let fullFailAt = 0;
 const RETRY_MS = 1500;
 
-// HA loads a HACS plugin resource as a module (`import(url)`), so there is no
-// document.currentScript or <script> element to derive a base from. Use the HACS
-// path, overridable for a manual /local/ copy or a differently-named HACS dir.
-function iconsUrl(): string {
-  return (
-    (window as Window & { FIBBERS_ICONS_URL?: string }).FIBBERS_ICONS_URL ||
-    "/hacsfiles/fibbers-home-assistant/icons.full.json"
-  );
-}
-
 // Fetch the full Solar set once and cache it. On failure (404, dropped connection,
 // HA restarting mid-fetch) resolve to null and leave FULL null so the next miss can
 // retry. Never resolve to `{}`: that would look like a successful empty load and
@@ -46,7 +37,7 @@ function loadFull(): Promise<IconMap | null> {
   if (FULL) return Promise.resolve(FULL);
   if (fullPromise) return fullPromise;
   if (Date.now() - fullFailAt < RETRY_MS) return Promise.resolve(null);
-  fullPromise = fetch(iconsUrl())
+  fullPromise = fetch(assetUrl("icons.full.json"))
     .then((r) => {
       if (!r.ok) throw new Error(String(r.status));
       return r.json() as Promise<IconMap>;
@@ -131,7 +122,7 @@ class FibIcon extends HTMLElement {
         warned.add(name);
         console.warn(
           fullFailed
-            ? `[fibbers] couldn't load the Solar icon set from ${iconsUrl()}; "${name}" ` +
+            ? `[fibbers] couldn't load the Solar icon set from ${assetUrl("icons.full.json")}; "${name}" ` +
                 "and other non-core icons show a placeholder. Set window.FIBBERS_ICONS_URL " +
                 "if the file is elsewhere — mdi: names always work."
             : `[fibbers] icon "${name}" is not in the Solar set — use a ` +

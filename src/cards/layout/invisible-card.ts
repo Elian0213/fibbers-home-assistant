@@ -6,11 +6,11 @@
 import { LitElement, css, html, nothing, type TemplateResult } from "lit";
 import { property } from "lit/decorators.js";
 
-// The mock's surface: HA's own theme variables, so it follows the editor's
-// light/dark mode without pulling Tailwind into a card that has no UI.
+// The mock's surface: HA's own theme variables, so it looks like the editor
+// around it.
 const FRAME =
   "background:var(--card-background-color);" +
-  "border:1px solid var(--divider-color);border-radius:14px";
+  "border:1px solid var(--divider-color);border-radius:3px";
 
 /**
  * The inert preview surface of an invisible card.

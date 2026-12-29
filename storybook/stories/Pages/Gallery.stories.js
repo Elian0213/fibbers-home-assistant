@@ -1,4 +1,4 @@
-import { renderCard, pageColors } from "../../src/story.js";
+import { renderCard } from "../../src/story.js";
 import { HASS } from "../../src/hass.js";
 
 export default {
@@ -85,15 +85,14 @@ const CARDS = [
   },
 ];
 
-/** A gallery of the cards on the dark theme — the hero shot for the README. */
+/** A gallery of the cards — the hero shot for the README. */
 export const Gallery = {
-  render: (_args, ctx) => {
-    const { bg, ink } = pageColors(ctx);
+  render: () => {
     const wrap = document.createElement("div");
     wrap.style.cssText =
       "display:grid;grid-template-columns:repeat(2,minmax(320px,1fr));align-items:start;" +
-      `gap:14px;padding:20px;background:${bg};color:${ink};` +
-      "font-family:ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;";
+      `gap:14px;padding:20px;` +
+      "font-family:Geist,system-ui,sans-serif;";
     CARDS.forEach((c) => {
       const el = renderCard(c, HASS);
       el.style.display = "block";

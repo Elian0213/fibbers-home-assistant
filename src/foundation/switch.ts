@@ -101,7 +101,7 @@ export class Toggle implements ReactiveController {
 
 /** Say that this one didn't answer, at the bottom of the screen. */
 export function noAnswer(hass: HomeAssistant | undefined, name: string): void {
-  showToast({ hass, message: t(hass, "switch.no_answer", { name }) });
+  showToast({ message: t(hass, "switch.no_answer", { name }) });
 }
 
 /** A card with switches. */
@@ -146,14 +146,14 @@ export function entityToggles(
 }
 
 /**
- * The switch: 52 × 32 px in a tap area of 56 × 48. Off has a border and the knob on the left, so
- * it doesn't depend on its color. Offline there is none.
+ * The switch: 52 × 32 px in a tap area of 60 × 48. The knob is on the left when it's off, so it
+ * doesn't depend on its color. Offline there is none.
  */
 export function onOff({ on, busy, name, press }: Toggle): TemplateResult {
   return html`<button
     type="button"
     role="switch"
-    class="flex h-[48px] w-[56px] flex-none cursor-pointer items-center justify-center rounded-[16px]"
+    class="-mr-1 flex h-[48px] w-[60px] flex-none cursor-pointer items-center justify-center rounded-box"
     aria-checked=${on ? "true" : "false"}
     aria-label=${name}
     aria-busy=${busy ? "true" : nothing}
@@ -161,14 +161,14 @@ export function onOff({ on, busy, name, press }: Toggle): TemplateResult {
   >
     <span
       class=${cx(
-        "relative h-[32px] w-[52px] rounded-full border-2 transition-colors motion-reduce:transition-none",
-        on ? "border-accent bg-accent" : "border-muted bg-card2",
+        "relative h-[32px] w-[52px] rounded-box transition-colors motion-reduce:transition-none",
+        on ? "bg-mint" : "bg-track",
       )}
     >
       <span
         class=${cx(
-          "absolute top-[4px] h-[20px] w-[20px] rounded-full transition-[left] motion-reduce:transition-none",
-          on ? "left-[24px] bg-bg" : "left-[4px] bg-ink2",
+          "absolute top-[6px] size-[20px] rounded-inner transition-[left] motion-reduce:transition-none",
+          on ? "left-[26px] bg-bg" : "left-[6px] bg-muted",
         )}
       ></span>
     </span>

@@ -4,7 +4,6 @@ import { row } from "../../src/foundation/row.ts";
 import { SlideBar, slider } from "../../src/foundation/slider.ts";
 import { noAnswer, onOff, Toggle } from "../../src/foundation/switch.ts";
 import { openWindow } from "../../src/foundation/window.ts";
-import { ThemeController } from "../../src/shared/theme-host.ts";
 import { twSheet } from "../../src/shared/tw.ts";
 import { previewLanguage } from "./story.js";
 
@@ -48,7 +47,6 @@ class RoomExample extends LitElement {
         failed: () => noAnswer(this.hass, name()),
       });
     });
-    this.addController(new ThemeController(this));
   }
 
   render() {

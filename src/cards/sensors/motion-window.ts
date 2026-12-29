@@ -5,7 +5,7 @@ import { state } from "lit/decorators.js";
 
 import { registerElement } from "@core/register";
 import { line, row } from "@/foundation/row";
-import { empty, failed, loading, missing } from "@/foundation/states";
+import { missing, status } from "@/foundation/status";
 import { entityToggles, onOff } from "@/foundation/switch";
 import { type } from "@/foundation/type";
 import { openBody, WindowBody } from "@/foundation/window-body";
@@ -83,13 +83,13 @@ export class FibbersMotionWindow extends WindowBody<Config> {
     return html`<section>
       <div class="flex items-baseline justify-between gap-3">
         <h3 class="${type.name} m-0 text-ink">${t(hass, "motion.today")}</h3>
-        <span class="${type.small} tabular-nums text-ink2">${times}</span>
+        <span class="${type.small} tabular-nums text-muted">${times}</span>
       </div>
       <div class="mt-3 flex h-[96px] items-end gap-[4px]" aria-hidden="true">
         ${counts.map((count) =>
           count
             ? html`<span
-                class="min-h-[4px] flex-1 rounded-t-[4px] bg-accent"
+                class="min-h-[4px] flex-1 rounded-t-box bg-mint"
                 style="height:${(count / most) * 100}%"
               ></span>`
             : html`<span
@@ -98,7 +98,7 @@ export class FibbersMotionWindow extends WindowBody<Config> {
         )}
       </div>
       <div
-        class="${type.caption} relative mt-2 h-[16px] tabular-nums text-ink2"
+        class="${type.caption} relative mt-2 h-[16px] tabular-nums text-muted"
         aria-hidden="true"
       >
         ${[0, 6, 12, 18]
@@ -161,13 +161,23 @@ export class FibbersMotionWindow extends WindowBody<Config> {
 
   protected content(): unknown {
     const { hass } = this;
-    if (this._step === "loading") return loading(hass);
+    if (this._step === "loading")
+      return status(hass, { kind: "loading", within: true });
     if (this._step === "failed")
-      return failed(hass, t(hass, "sensor.failed"), () => this._load());
+      return status(hass, {
+        kind: "error",
+        title: t(hass, "sensor.failed"),
+        action: { run: () => this._load() },
+        within: true,
+      });
     return html`${
       this._times.length
         ? html`${this._bars()} ${this._last()}`
-        : empty(t(hass, "motion.none"))
+        : status(hass, {
+            kind: "empty",
+            title: t(hass, "motion.none"),
+            within: true,
+          })
     }
     ${this._related()}`;
   }

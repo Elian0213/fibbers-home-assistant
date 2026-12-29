@@ -14,7 +14,9 @@
     "days_ago": "{count} dagen geleden",
     "days_ago_one": "1 dag geleden",
     "undo": "Ongedaan",
-    "show_more": "Toon nog {n}"
+    "show_more": "Toon nog {n}",
+    "less": "{name}: minder",
+    "more": "{name}: meer"
   },
   "room": {
     "off": "Uit",

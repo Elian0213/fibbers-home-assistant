@@ -87,8 +87,8 @@ export const BelowZero = story(PACE, {
     await shows("€16,000 short")({ canvasElement });
     const circles = deepAll(canvasElement, "svg circle");
     expect(circles.map((c) => c.style.stroke)).toEqual([
-      "var(--color-accent)",
-      "var(--color-amber)",
+      "var(--color-mint)",
+      "var(--color-orange)",
     ]);
   },
 });
@@ -108,12 +108,6 @@ export const Dutch = {
     play: fits("Geef € 42 per dag uit", "ons plan", "€ 5.512 tekort"),
   }),
   globals: { language: "nl" },
-};
-
-/** Light. */
-export const Light = {
-  ...story(PACE, { hass: householdHass(), width: 360 }),
-  globals: { theme: "light" },
 };
 
 /** A bridge before 0.14 doesn't say what to keep to. */

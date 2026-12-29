@@ -5,7 +5,7 @@ import { state } from "lit/decorators.js";
 
 import { registerElement } from "@core/register";
 import { button } from "@/foundation/button";
-import { empty, missing } from "@/foundation/states";
+import { missing, status } from "@/foundation/status";
 import { type } from "@/foundation/type";
 import { openBody, WindowBody } from "@/foundation/window-body";
 import { t } from "@shared/i18n";
@@ -45,14 +45,14 @@ export class FibbersStationsWindow extends WindowBody<{
     return html`<li class="border-t border-line first:border-transparent">
       <button
         type="button"
-        class="flex min-h-[60px] w-full cursor-pointer items-center gap-3 rounded-[10px] py-2 text-left"
+        class="flex min-h-[60px] w-full cursor-pointer items-center gap-3 rounded-box py-2 text-left"
         aria-pressed=${picked ? "true" : "false"}
         @click=${() => this._select(option)}
       >
         <span
           class=${cx(
-            "flex h-[44px] w-[44px] flex-none items-center justify-center rounded-[14px]",
-            picked ? "bg-accentbg text-accent" : "bg-card2 text-ink2",
+            "flex h-[44px] w-[44px] flex-none items-center justify-center rounded-box",
+            picked ? "bg-mintbg text-mint" : "bg-card2 text-muted",
           )}
           ><fib-icon
             class="h-[24px] w-[24px] [--mdc-icon-size:24px]"
@@ -66,7 +66,7 @@ export class FibbersStationsWindow extends WindowBody<{
         ${
           picked
             ? html`<span
-                class="${type.small} flex flex-none items-center gap-1 text-accenttx"
+                class="${type.small} flex flex-none items-center gap-1 text-mint"
                 ><svg
                   width="18"
                   height="18"
@@ -95,9 +95,14 @@ export class FibbersStationsWindow extends WindowBody<{
     if (!st) return missing(this.hass, entity, "entity");
     const options = this._options;
     if (!options.length)
-      return empty(
-        t(this.hass, isUnavail(st) ? "common.not_available" : "select.none"),
-      );
+      return status(this.hass, {
+        kind: "empty",
+        title: t(
+          this.hass,
+          isUnavail(st) ? "common.not_available" : "select.none",
+        ),
+        within: true,
+      });
     return html`<ul>
       ${options
         .slice(0, this._shown)

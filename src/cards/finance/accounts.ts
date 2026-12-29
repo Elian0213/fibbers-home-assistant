@@ -147,8 +147,8 @@ export class FibbersAccounts extends FinanceCard<AccountsConfig> {
 
   private _tile(b: Balance): TemplateResult {
     const cls = cx(
-      "block h-full min-h-[64px] w-full rounded-[16px] border px-3 py-2.5 text-left @[720px]:min-h-[76px] @[720px]:px-4",
-      b.savings ? "border-bluebg bg-bluebg" : "border-line bg-card",
+      "block h-full min-h-[64px] w-full rounded-box border px-3 py-2.5 text-left @[720px]:min-h-[76px] @[720px]:px-4",
+      b.savings ? "border-card2 bg-card2" : "border-line bg-card",
     );
     const inner = html`<span class="block"
       ><span
@@ -161,7 +161,7 @@ export class FibbersAccounts extends FinanceCard<AccountsConfig> {
           b.onTap
             ? "whitespace-nowrap text-[18px] @[720px]:text-title"
             : "text-small",
-          b.savings ? "text-blueink" : b.tone,
+          b.savings ? "text-ink" : b.tone,
         )}"
         >${b.text}</span
       ></span
@@ -238,7 +238,7 @@ export class FibbersAccounts extends FinanceCard<AccountsConfig> {
       return {
         name,
         text: t(hl, "money.state.unknown"),
-        tone: "text-ink2",
+        tone: "text-muted",
       };
     return {
       name,
@@ -283,7 +283,7 @@ export class FibbersAccounts extends FinanceCard<AccountsConfig> {
       first ? "@[720px]:pr-6" : "@[720px]:px-6",
     );
     const inner = html`<span
-        class="flex w-full items-center gap-2 text-small text-ink2"
+        class="flex w-full items-center gap-2 text-small text-muted"
         ><span class="min-w-0 flex-1 truncate">${b.name}</span>${
           b.onTap ? icon("open") : ""
         }</span

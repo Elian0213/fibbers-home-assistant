@@ -60,7 +60,7 @@ export class FibbersFinanceWhy extends DialogBody {
     const left = this._result(
       t(hl, "money.calc.remaining"),
       exactEuros(hl, c.remaining),
-      c.remaining < 0 ? "text-red" : "text-ink",
+      c.remaining < 0 ? "text-orange" : "text-ink",
     );
     if (c.remaining <= 0)
       return html`${left}
@@ -130,7 +130,9 @@ export class FibbersFinanceWhy extends DialogBody {
   }
 
   private _note(text: string): TemplateResult {
-    return html`<p class="m-0 text-small leading-normal text-ink2">${text}</p>`;
+    return html`<p class="m-0 text-small leading-normal text-muted">
+      ${text}
+    </p>`;
   }
 
   // ---- what comes in and goes out -------------------------------------------
@@ -320,8 +322,7 @@ export class FibbersFinanceWhy extends DialogBody {
         <span class="text-body font-semibold text-ink"
           >${t(hl, "money.calc.per_day_label")}</span
         >
-        <span
-          class="text-[28px] font-bold leading-none tabular-nums text-accent"
+        <span class="text-[28px] font-bold leading-none tabular-nums text-mint"
           >${exactEuros(hl, perDay)}</span
         >
       </div>`;
@@ -338,7 +339,7 @@ export class FibbersFinanceWhy extends DialogBody {
           count: p.days,
         }),
         t(hl, "money.calc.per_day", { amount: exactEuros(hl, p.perDay) }),
-        "text-accent",
+        "text-mint",
       ),
     )}`;
   }

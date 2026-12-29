@@ -5,7 +5,7 @@
 ### A phone-first dashboard plugin for Home Assistant
 
 A bottom navigation bar that stays pinned to the screen, modal sheets you drag up from the bottom,
-and 48 cards that read their own entities and follow your light/dark theme. One file, installed
+and 48 cards that read their own entities. One file, installed
 through the Marketplace (HACS before Home Assistant 2026.11). It changes nothing else about your Home Assistant.
 
 [![Validate](https://github.com/Elian0213/fibbers-home-assistant/actions/workflows/validate.yml/badge.svg)](https://github.com/Elian0213/fibbers-home-assistant/actions/workflows/validate.yml)
@@ -37,7 +37,7 @@ view, and pinning a bar usually takes `card-mod`. Fibbers handles this without a
 - **Cards compute their own state.** Room tiles count their lights (_Off_ / _N of M on_ /
   _Offline_) without templates; the alert card checks for offline lights, low batteries and pending
   updates.
-- **Language and theme follow Home Assistant.** English and Dutch ship today (English is the
+- **The language follows Home Assistant.** English and Dutch ship today (English is the
   fallback); numbers and dates use your locale.
 - **Windows.** A tap on a temperature, a motion sensor, the weather, a room, the alarm or the alert
   opens a window with the detail, in the look of the cards.
@@ -303,19 +303,18 @@ from link**, or before Home Assistant 2026.11 in HACS as a custom repository (ca
 
 ## Theming
 
-Cards follow your Home Assistant theme: light on a light theme, dark on a dark one. Nothing else in
-Home Assistant changes.
+The cards are dark, also when Home Assistant is light. Nothing else in Home Assistant changes.
 
 The nav card's optional `theme:` also tints Home Assistant's own header, sidebar and more-info
 dialogs while that dashboard is open:
 
 ```yaml
 type: custom:fibbers-nav
-theme: fibbers # fibbers (dark) · fibbers-light · auto · fibbers-global · none (default)
+theme: fibbers # fibbers · fibbers-global · none (default)
 tabs: [...]
 ```
 
-`auto` follows Home Assistant's light/dark setting. `fibbers-global` applies the palette to all of
+`fibbers-global` applies the palette to all of
 Home Assistant for the browser session; for a permanent version install
 [`themes/fibbers.yaml`](themes/fibbers.yaml) as a Home Assistant theme. Add `more_info: true` to the
 nav to open Fibbers windows for `media_player`, `climate`, `light`, `weather`, numeric `sensor` and motion

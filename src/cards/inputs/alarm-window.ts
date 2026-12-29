@@ -7,7 +7,7 @@ import { registerElement } from "@core/register";
 import { button } from "@/foundation/button";
 import { chip } from "@/foundation/chip";
 import { row } from "@/foundation/row";
-import { empty, missing } from "@/foundation/states";
+import { missing, status } from "@/foundation/status";
 import { entityToggles, onOff } from "@/foundation/switch";
 import { type } from "@/foundation/type";
 import { closeWindow } from "@/foundation/window";
@@ -154,7 +154,11 @@ export class FibbersAlarmWindow extends WindowBody<AlarmConfig> {
                   : nothing
               }
             </div>`
-          : empty(t(hl, "common.not_available"))
+          : status(hl, {
+              kind: "empty",
+              title: t(hl, "common.not_available"),
+              within: true,
+            })
       }
       ${this._renderDays(hl)} ${this._renderParts(hl)}
     </div>`;
@@ -192,7 +196,7 @@ export class FibbersAlarmWindow extends WindowBody<AlarmConfig> {
     ): TemplateResult =>
       html`<button
         type="button"
-        class="flex h-[48px] w-[72px] cursor-pointer items-center justify-center rounded-[14px] text-ink transition-transform hover:bg-card2 active:scale-90"
+        class="flex h-[48px] w-[72px] cursor-pointer items-center justify-center rounded-box text-ink transition-transform hover:bg-card2 active:scale-90"
         aria-label=${label}
         @pointerdown=${() => this._startRepeat(() => this._step(dhr, dmin))}
         @pointerup=${() => this._stopRepeat()}

@@ -200,7 +200,7 @@ describe("normCoord", () => {
     expect(normCoord(60, 0, 240)).toBe(250); // quarter
     expect(normCoord(-50, 0, 240)).toBe(0); // past-left clamps
     expect(normCoord(400, 0, 240)).toBe(1000); // past-right clamps
-    expect(normCoord(180, 100, 240)).toBe(333); // offset origin, rounded
+    expect(normCoord(180, 100, 240)).toBe(333); // offset origin, rounded-box
   });
   test("degenerate size → centre", () => {
     expect(normCoord(5, 0, 0)).toBe(500);

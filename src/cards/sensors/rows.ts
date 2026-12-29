@@ -9,7 +9,6 @@ import { updateWindow } from "@/foundation/window";
 import { runAction, type ActionConfig } from "@shared/actions";
 import { t } from "@shared/i18n";
 import { twSheet } from "@shared/tw";
-import { ThemeController } from "@shared/theme-host";
 import { areaOf, fmtNum, fmtState, moreInfo } from "@shared/util";
 import type {
   HomeAssistant,
@@ -88,8 +87,6 @@ const DOMAIN_ICON: Record<string, string> = {
 )
 export class FibbersRows extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;
-
-  _theme = new ThemeController(this);
 
   @state() private config!: RowsConfig;
 

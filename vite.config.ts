@@ -19,6 +19,11 @@ const bannerPlugin = (): Plugin => ({
   name: "fibbers-banner",
   enforce: "post",
   generateBundle(_options, bundle) {
+    this.emitFile({
+      type: "asset",
+      fileName: "geist.woff2",
+      source: readFileSync(alias("./fonts/geist.woff2")),
+    });
     for (const file of Object.values(bundle)) {
       if (file.type === "chunk" && file.fileName === "fibbers.js") {
         file.code = `${BANNER}\n${file.code}`;

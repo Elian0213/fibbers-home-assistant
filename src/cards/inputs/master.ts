@@ -11,7 +11,6 @@ import { type } from "@/foundation/type";
 import { t } from "@shared/i18n";
 import { timeOfDay } from "@shared/time";
 import { twSheet } from "@shared/tw";
-import { ThemeController } from "@shared/theme-host";
 import { friendlyName, isUnavail, pickEntity } from "@shared/util";
 import { cx } from "@/foundation/variants";
 import type {
@@ -148,8 +147,6 @@ const slug = (name: string): string =>
 )
 export class FibbersMaster extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;
-
-  _theme = new ThemeController(this);
 
   @state() private config!: MasterConfig;
 
@@ -520,17 +517,17 @@ export class FibbersMaster extends LitElement implements LovelaceCard {
     const name = cfg.name || "";
     const icon = cfg.icon || DEFAULT_ICON;
     // Literal class strings per tone so Tailwind's scanner emits both palettes.
-    let tile = "bg-card2 text-ink2";
-    if (tone === "red") tile = "bg-redbg text-red";
-    else if (on) tile = "bg-accentbg text-accent";
+    let tile = "bg-card2 text-muted";
+    if (tone === "red") tile = "bg-card2 text-orange";
+    else if (on) tile = "bg-mintbg text-mint";
     const cardTone =
       tone === "red" && on
-        ? "border-redline bg-card shadow-[inset_0_0_0_1px_rgba(236,131,119,0.06)]"
+        ? "border-orange bg-card shadow-[inset_0_0_0_1px_rgba(236,131,119,0.06)]"
         : "border-line bg-card";
 
     return html`<div
       class="${cx(
-        "flex items-center gap-3 rounded-[20px] border px-4 py-[14px]",
+        "flex items-center gap-3 rounded-box border px-4 py-[14px]",
         cardTone,
       )}"
       style="--fib-tone: var(--color-${tone})"
@@ -548,7 +545,7 @@ export class FibbersMaster extends LitElement implements LovelaceCard {
     >
       <div
         class="${cx(
-          "flex h-[44px] w-[44px] flex-none items-center justify-center rounded-[14px]",
+          "flex h-[44px] w-[44px] flex-none items-center justify-center rounded-box",
           tile,
         )}"
       >
@@ -564,7 +561,7 @@ export class FibbersMaster extends LitElement implements LovelaceCard {
         >
           ${name}
         </div>
-        <div id="sub" class="${type.small} text-ink2 [overflow-wrap:anywhere]">
+        <div id="sub" class="${type.small} text-muted [overflow-wrap:anywhere]">
           ${this._subtitle()}
         </div>
       </div>

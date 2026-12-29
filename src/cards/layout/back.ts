@@ -9,12 +9,10 @@ import { arrow } from "@/foundation/row";
 import { type } from "@/foundation/type";
 import { nav, previous, goBack, startNav, stopNav } from "@core/nav-stack";
 import { t } from "@shared/i18n";
-import { reflectTheme } from "@shared/theme-host";
 import { twSheet } from "@shared/tw";
 import { norm } from "@shared/util";
 import { cx, pressable } from "@/foundation/variants";
 import type {
-  HomeAssistant,
   LovelaceCard,
   LovelaceCardConfig,
   LovelaceCardEditor,
@@ -76,15 +74,9 @@ export class FibbersBack extends LitElement implements LovelaceCard {
     this._compute();
   }
 
-  /** The label comes from the nav stack, not hass — but follow HA's light/dark mode. */
-  set hass(hass: HomeAssistant | undefined) {
-    reflectTheme(this, hass);
-  }
-
   /** Start route tracking + subscribe so the label follows the current previous page. */
   connectedCallback(): void {
     super.connectedCallback();
-    reflectTheme(this, nav.hassRef); // paint the theme before HA's first hass push
     // A back card needs the stack maintained even without a nav bar — but not
     // from inside the dashboard editor's preview.
     this._tracking = !inEditor(this);
@@ -121,7 +113,7 @@ export class FibbersBack extends LitElement implements LovelaceCard {
     return html`<button
       type="button"
       class="${cx(
-        "flex min-h-[48px] w-full items-center gap-2 rounded-[14px] border border-line bg-card px-4 py-2 text-left font-semibold text-ink2 active:bg-card2",
+        "flex min-h-[48px] w-full items-center gap-2 rounded-box border border-line bg-card px-4 py-2 text-left font-semibold text-muted active:bg-card2",
         type.small,
         pressable({ hover: "tint" }),
       )}"

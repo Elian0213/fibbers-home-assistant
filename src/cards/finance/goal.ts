@@ -7,7 +7,7 @@
 import { html, type TemplateResult } from "lit";
 
 import { arrow } from "@/foundation/row";
-import { missing } from "@/foundation/states";
+import { missing } from "@/foundation/status";
 import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { runAction, type ActionConfig } from "@shared/actions";
@@ -145,7 +145,7 @@ export class FibbersGoal extends FinanceCard<GoalConfig> {
     const glyph = "h-[22px] w-[22px] flex-none [--mdc-icon-size:22px]";
     const today = html`<span class="${name}"
         ><fib-icon
-          class="${glyph} text-ink2"
+          class="${glyph} text-muted"
           icon="solar:wallet-bold-duotone"
         ></fib-icon
         >${t(hl, "money.why.left")}</span
@@ -158,7 +158,7 @@ export class FibbersGoal extends FinanceCard<GoalConfig> {
     const row =
       "flex min-h-[52px] w-full flex-wrap items-center gap-x-2.5 border-0 bg-transparent p-0 text-left text-ink";
     return html`<div
-      class="h-full rounded-[20px] border border-line bg-card px-4 py-1.5 text-ink"
+      class="h-full rounded-box border border-line bg-card px-4 py-1.5 text-ink"
     >
       <button
         type="button"
@@ -174,7 +174,7 @@ export class FibbersGoal extends FinanceCard<GoalConfig> {
         >
           <span class="${name}"
             ><fib-icon
-              class="${glyph} text-blue"
+              class="${glyph} text-ink"
               icon="solar:home-smile-bold-duotone"
             ></fib-icon
             ><span class="min-w-0 [overflow-wrap:anywhere]"
@@ -183,7 +183,7 @@ export class FibbersGoal extends FinanceCard<GoalConfig> {
           >
           <span class="ml-auto flex items-center gap-2"
             ><span class="tabular-nums"
-              ><b class="text-heading text-blue"
+              ><b class="text-heading text-ink"
                 >${
                   amounts
                     ? euros(hl, balance)
@@ -192,7 +192,7 @@ export class FibbersGoal extends FinanceCard<GoalConfig> {
               >
               ${
                 amounts
-                  ? html`<span class="whitespace-nowrap text-small text-ink2"
+                  ? html`<span class="whitespace-nowrap text-small text-muted"
                       >${this._of(goal)}</span
                     >`
                   : ""
@@ -245,10 +245,10 @@ export class FibbersGoal extends FinanceCard<GoalConfig> {
       "grid min-h-[var(--fib-hit)] w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 border-0 bg-transparent p-0 text-left text-ink @[900px]:grid-cols-[auto_minmax(0,1fr)_auto_auto] @[900px]:gap-x-6";
     const inner = html`<span class="text-[15px] font-semibold"
         >${t(hl, "money.goal.title")}
-        <b class="ml-1 text-[20px] tabular-nums text-blue"
+        <b class="ml-1 text-[20px] tabular-nums text-ink"
           >${euros(hl, balance)}</b
         >
-        <span class="whitespace-nowrap font-normal text-ink2"
+        <span class="whitespace-nowrap font-normal text-muted"
           >${this._of(goal)}</span
         ></span
       >
@@ -266,7 +266,7 @@ export class FibbersGoal extends FinanceCard<GoalConfig> {
     >
       ${inner}
       <span class="hidden @[900px]:block"
-        >${icon("open", { cls: "text-ink2" })}</span
+        >${icon("open", { cls: "text-muted" })}</span
       >
     </button>`;
   }
@@ -288,15 +288,15 @@ export class FibbersGoal extends FinanceCard<GoalConfig> {
           )}
       >
         <span
-          class="text-[52px] font-bold leading-none tracking-[-0.03em] tabular-nums text-blue"
+          class="text-[52px] font-bold leading-none tracking-[-0.03em] tabular-nums text-ink"
           >${euros(hl, balance)}</span
         >
-        <span class="flex-1 text-body text-ink2">${this._of(goal)}</span>
+        <span class="flex-1 text-body text-muted">${this._of(goal)}</span>
         <span class="sr-only">${t(hl, "money.moves.title")}</span>
-        ${icon("open", { size: 24, cls: "text-ink2" })}
+        ${icon("open", { size: 24, cls: "text-muted" })}
       </button>
       <div
-        class="h-3 overflow-hidden rounded-full bg-track"
+        class="h-3 overflow-hidden rounded-box bg-track"
         role="meter"
         aria-label=${t(hl, "money.goal.meter")}
         aria-valuemin="0"
@@ -304,12 +304,12 @@ export class FibbersGoal extends FinanceCard<GoalConfig> {
         aria-valuenow=${Math.round(goal.progressPct)}
       >
         <div
-          class="${cx("h-full rounded-full", TONE.savings.fill)}"
+          class="${cx("h-full rounded-box", TONE.savings.fill)}"
           style="width: ${goal.progressPct}%"
         ></div>
       </div>
       <p
-        class="m-0 flex flex-wrap justify-between gap-x-4 gap-y-1 text-small text-ink2"
+        class="m-0 flex flex-wrap justify-between gap-x-4 gap-y-1 text-small text-muted"
       >
         ${goal.outlook ? this._outlook(goal.outlook) : ""}
         <span>${fullDate(hl, goal.date)}</span>

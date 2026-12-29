@@ -8,7 +8,6 @@ import { property, state } from "lit/decorators.js";
 import { type } from "@/foundation/type";
 import { t } from "@shared/i18n";
 import { twSheet } from "@shared/tw";
-import { ThemeController } from "@shared/theme-host";
 import { pickEntity } from "@shared/util";
 import { cx } from "@/foundation/variants";
 import { activatedAt } from "@/cards/lights/room-window";
@@ -62,8 +61,6 @@ interface ScenesConfig extends LovelaceCardConfig {
 )
 export class FibbersScene extends LitElement implements LovelaceCard {
   @property({ attribute: false }) hass?: HomeAssistant;
-
-  _theme = new ThemeController(this);
 
   @state() private config!: ScenesConfig;
 
@@ -175,8 +172,8 @@ export class FibbersScene extends LitElement implements LovelaceCard {
       ?hidden=${!show}
       class=${cx(
         type.small,
-        "flex min-h-[88px] cursor-pointer flex-col items-center justify-center gap-[8px] rounded-[16px] border px-[4px] py-[12px] font-semibold text-ink transition-transform hover:brightness-110 active:scale-[.96]",
-        isActive ? "border-accent bg-accentbg" : "border-line bg-card",
+        "flex min-h-[88px] cursor-pointer flex-col items-center justify-center gap-[8px] rounded-box border px-[4px] py-[12px] font-semibold text-ink transition-transform hover:brightness-110 active:scale-[.96]",
+        isActive ? "border-mint bg-mintbg" : "border-line bg-card",
       )}
       aria-pressed=${isActive ? "true" : "false"}
       @click=${() =>
@@ -186,7 +183,7 @@ export class FibbersScene extends LitElement implements LovelaceCard {
       <fib-icon
         class="${cx(
           "h-[24px] w-[24px] [--mdc-icon-size:24px]",
-          isActive ? "text-accent" : "text-ink2",
+          isActive ? "text-mint" : "text-muted",
         )}"
         icon=${s.icon || "solar:palette-bold-duotone"}
       ></fib-icon>
@@ -200,7 +197,7 @@ export class FibbersScene extends LitElement implements LovelaceCard {
   private _renderMore(hl: unknown, total: number): TemplateResult {
     return html`<button
       type="button"
-      class="${type.small} mt-[8px] flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-[14px] border border-line bg-card2 px-4 font-semibold text-ink hover:brightness-110"
+      class="${type.small} mt-[8px] flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-box border border-line bg-card2 px-4 font-semibold text-ink hover:brightness-110"
       aria-expanded=${this._open ? "true" : "false"}
       @click=${() => {
         this._open = !this._open;
