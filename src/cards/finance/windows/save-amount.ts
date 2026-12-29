@@ -51,16 +51,20 @@ export class FibbersFinanceSaveAmount extends AmountWindow<PreviewResult> {
     const hl = this.hass;
     const now = (amount: number): string =>
       t(hl, "money.save.total_sub", { amount: exactEuros(hl, amount) });
+    // Otherwise some have an amount of their own, and it isn't for all of them.
+    const even = after.share_per_payday === after.per_payday;
     const later =
       after.share_per_payday != null && paydays && goalDate
         ? row(
-            t(hl, "money.save.later"),
+            t(hl, even ? "money.save.later" : "money.save.others"),
             exactEuros(hl, after.share_per_payday),
             {
-              sub: t(hl, "money.save.later_sub", {
-                count: paydays,
-                date: fullDate(hl, goalDate),
-              }),
+              sub: even
+                ? t(hl, "money.save.later_sub", {
+                    count: paydays,
+                    date: fullDate(hl, goalDate),
+                  })
+                : undefined,
             },
           )
         : nothing;

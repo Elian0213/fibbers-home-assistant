@@ -371,8 +371,6 @@
       "salary_one": "{person}'s salary expected tomorrow"
     },
     "calc": {
-      "in": "Comes in",
-      "out": "Goes out",
       "remaining": "Left to spend",
       "per_day": "{amount} a day",
       "raise": "Less until {date}, because {person}'s income is not in yet.",
@@ -837,7 +835,8 @@
       "almost": "Almost there!",
       "reached": "We made it!",
       "list": "Transfers to savings",
-      "own": "own amount"
+      "own": "own amount",
+      "own_high": "own, too high"
     },
     "on_pace": {
       "title": "Are we on pace?",

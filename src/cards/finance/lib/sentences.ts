@@ -6,7 +6,7 @@ import { date, euros, monthName, signedEuros } from "./format";
 import { verdict, VERDICT_TONE, type Plan } from "./insights";
 import type { Tone } from "./parts";
 import type { Against } from "./pay-periods";
-import type { Habits } from "./savings";
+import { goalPercent, type Habits } from "./savings";
 
 export interface Says {
   number: string;
@@ -51,8 +51,7 @@ export function houseSays(
   amounts = true,
 ): Says {
   const left = goal - balance;
-  // Rounded down: 100% is only for a goal that is reached.
-  const pct = left > 0 ? Math.max(0, Math.floor((100 * balance) / goal)) : 100;
+  const pct = goalPercent(balance, goal);
   if (!amounts)
     return {
       number: `${pct}%`,

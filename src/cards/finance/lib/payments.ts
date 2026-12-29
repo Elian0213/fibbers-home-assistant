@@ -62,10 +62,16 @@ export const newestFirst = (lists: TxItem[][]): TxItem[] => [
   ).values(),
 ];
 
-/** What these payments cost together, below zero; what was moved is no spending, whatever its kind. */
+/** The bridge's category for money to savings. */
+const SAVINGS = "sparen";
+
+/** What these payments cost together, below zero; money to savings is moved, whatever its kind. */
 export const spentIn = (txs: (TxItem & { flow?: Flow })[]): number =>
   txs
-    .filter((tx) => tx.kind === "expense" && tx.flow !== "moved")
+    .filter(
+      (tx) =>
+        tx.kind === "expense" && tx.flow !== "moved" && tx.category !== SAVINGS,
+    )
     .reduce((sum, tx) => sum + tx.amount, 0);
 
 /** The last day that can miss payments, as an account goes on there; empty when none does. */

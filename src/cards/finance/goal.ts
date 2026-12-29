@@ -23,6 +23,7 @@ import { euros } from "./lib/format";
 import { choiceProblem, sensorProblem, type GridSize } from "./lib/grid";
 import { pill, type Tone } from "./lib/parts";
 import {
+  goalPercent,
   readSavings,
   savingsDialog,
   type Goal,
@@ -175,7 +176,7 @@ export class FibbersGoal extends FinanceCard<GoalConfig> {
                 >${
                   amounts
                     ? euros(hl, balance)
-                    : `${Math.round(goal.progressPct)}%`
+                    : `${goalPercent(balance, goal.amount)}%`
                 }</b
               >
               ${

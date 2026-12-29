@@ -371,8 +371,6 @@
       "salary_one": "Salaris van {person} morgen verwacht"
     },
     "calc": {
-      "in": "Komt binnen",
-      "out": "Gaat eruit",
       "remaining": "Over om uit te geven",
       "per_day": "{amount} per dag",
       "raise": "Minder tot {date}, want het inkomen van {person} is nog niet binnen.",
@@ -837,7 +835,8 @@
       "almost": "Bijna!",
       "reached": "Gelukt!",
       "list": "Overboekingen naar sparen",
-      "own": "eigen bedrag"
+      "own": "eigen bedrag",
+      "own_high": "eigen, te hoog"
     },
     "on_pace": {
       "title": "Liggen we op schema?",

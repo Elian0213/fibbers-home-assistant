@@ -304,6 +304,8 @@ describe("what a day cost", () => {
         tx({ amount: -40 }),
         tx({ amount: 10 }),
         moved,
+        // Of one account it has no flow.
+        tx({ category: "sparen", amount: -25 }),
         tx({ kind: "income", amount: 1960 }),
       ]),
     ).toBe(-30);

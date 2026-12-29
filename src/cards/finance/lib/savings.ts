@@ -235,6 +235,10 @@ export function readSavings(state: string, attrs: Obj): Savings | null {
   };
 }
 
+/** How much of the goal is saved, in whole percents; 100 only once it's all there. */
+export const goalPercent = (balance: number, goal: number): number =>
+  balance >= goal ? 100 : Math.max(0, Math.floor((100 * balance) / goal));
+
 /** "€500 short of the goal": how far an outcome ends from it. */
 export function goalDifference(hl: unknown, difference: number): string {
   const whole = Math.round(difference);

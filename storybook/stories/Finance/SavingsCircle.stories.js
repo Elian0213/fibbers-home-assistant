@@ -313,14 +313,9 @@ export const OwnAmounts = story(CIRCLE, {
   }),
   width: 320,
   play: async (ctx) => {
-    await fits("own amount")(ctx);
-    const own = deepAll(ctx.canvasElement, "li span").filter(
-      (el) => deepText(el).trim() === "own amount",
-    );
-    expect(own.map((el) => el.className.includes("text-orange"))).toEqual([
-      false,
-      true,
-    ]);
+    await fits("own amount", "own, too high")(ctx);
+    const [high] = deepAll(ctx.canvasElement, "li .text-orange");
+    expect(deepText(high)).toContain("own, too high");
   },
 });
 

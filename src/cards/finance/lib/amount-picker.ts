@@ -68,7 +68,8 @@ export class AmountPicker {
     const amount = this.amount ?? 0;
     // Rounded down: a cent more would be too much.
     const top = most == null ? null : Math.max(0, Math.floor(most));
-    this._most = top || Math.ceil(calculated) * 2 || NO_PLAN;
+    this._most =
+      top == null ? Math.ceil(calculated) * 2 || NO_PLAN : Math.max(1, top);
     const label = t(hass, "money.save.type");
     const pick = (key: string, value: number): Option => ({
       label: t(hass, `money.save.${key}`, { amount: amountText(hass, value) }),
@@ -97,7 +98,8 @@ export class AmountPicker {
         bar: this._bar,
         label: t(hass, "money.save.slide"),
         text: left,
-        says: amountText(hass, this._bar.value),
+        // More than its end can be typed.
+        says: amountText(hass, amount > this._most ? amount : this._bar.value),
         tall: true,
         short: true,
       })}

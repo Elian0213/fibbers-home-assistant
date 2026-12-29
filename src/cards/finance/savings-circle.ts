@@ -269,7 +269,7 @@ export class FibbersSavingsCircle extends FinanceCard {
           move.chosen
             ? html`<span
                 class="block text-caption font-normal ${move.short > 0 ? "text-orange" : "text-muted"}"
-                >${t(hl, "money.circle.own")}</span
+                >${t(hl, `money.circle.own${move.short > 0 ? "_high" : ""}`)}</span
               >`
             : nothing
         }</span

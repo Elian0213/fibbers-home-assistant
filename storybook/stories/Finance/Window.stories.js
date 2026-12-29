@@ -323,7 +323,8 @@ export const SavedInTheList = story(
       );
       await expect(rows()).toHaveLength(count);
       await expect(inWindow("input")[0].value).toBe("noodle");
-      await expect(steps()).toBe(2);
+      // The browser goes back a moment after the window does.
+      await waitFor(() => expect(steps()).toBe(2));
     },
   },
 );
