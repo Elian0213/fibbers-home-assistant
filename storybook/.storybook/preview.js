@@ -105,6 +105,20 @@ const preview = {
     },
   },
 
+  // A story measures its texts, so in the fonts of the cards. One that isn't there fails the story.
+  loaders: [
+    async () => {
+      const fonts = await Promise.all(
+        ["Geist", "Jersey 20"].map((font) =>
+          document.fonts.load(`16px "${font}"`),
+        ),
+      );
+      if (fonts.some((faces) => !faces.length))
+        throw new Error("The fonts of the cards aren't loaded");
+      return {};
+    },
+  ],
+
   decorators: [
     (story, ctx) => {
       setPreviewLang(ctx.globals.language); // before the story renders

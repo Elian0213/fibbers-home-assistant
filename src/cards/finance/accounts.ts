@@ -52,7 +52,7 @@ const SAVINGS = "sensor.household_savings";
 
 // Of a small tile: the space between two, and its padding and border.
 const TILE_GAP = 6;
-const TILE_PADDING = 28;
+const TILE_PADDING = 26;
 const WIDE_PX = 720;
 
 // Beside each other on a wide card, at most four in a row.

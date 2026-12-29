@@ -492,7 +492,7 @@
       "free": "Vrij te besteden",
       "empty": "Er zijn geen vaste lasten bekend voor deze periode.",
       "savings_left": "Nog te sparen deze periode",
-      "free_hint": "Budget voor de komende {count} dagen",
+      "free_hint": "Voor de komende {count} dagen",
       "total": "{amount} beschikbaar",
       "free_hint_one": "Budget voor vandaag"
     },

@@ -140,7 +140,7 @@ export const frameStyles = css`
     padding-bottom: var(--window-end);
   }
   .level > .content:last-child {
-    padding-bottom: calc(var(--window-end) + 4px);
+    --window-end: calc(20px + env(safe-area-inset-bottom, 0px));
   }
   @media (min-width: 640px) {
     .panel {

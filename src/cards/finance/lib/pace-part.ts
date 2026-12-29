@@ -86,7 +86,7 @@ function bar(hl: unknown, b: PaceBar, day: boolean): TemplateResult {
           taken || b.kind === "made"
             ? html`<span
                 class="${cx(
-                  "relative z-[1] whitespace-nowrap text-caption font-bold leading-[14px] tabular-nums",
+                  "relative z-[1] whitespace-nowrap text-caption font-bold leading-[14px] tracking-[-0.04em] tabular-nums",
                   taken ? "bg-card text-orange" : "text-ink",
                 )}"
                 data-text
