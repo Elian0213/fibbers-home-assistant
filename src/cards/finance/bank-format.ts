@@ -1,7 +1,8 @@
 /* Pure date helpers the bank cards share. Bank dates are "YYYY-MM-DD" local days; they
  * are parsed at noon so a DST switch never moves them to another day. */
 
-const isoDay = (d: Date): string =>
+/** The local day of a moment, "YYYY-MM-DD". */
+export const isoDay = (d: Date): string =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
 /** "YYYY-MM-DD" → a local Date at noon. */

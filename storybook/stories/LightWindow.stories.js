@@ -258,6 +258,19 @@ export const OneOffline = (() => {
   });
 })();
 
+/** All lamps of a group: one command for the group. */
+export const SwitchesTheGroup = (() => {
+  const { calls, hass } = listening(ROOM);
+  return opened(hass, "light.living_room", async () => {
+    calls.length = 0;
+    await says("Different colors");
+    inside("[role=switch]")[0].click();
+    expect(calls).toEqual([
+      ["light", "turn_off", { entity_id: "light.living_room" }],
+    ]);
+  });
+})();
+
 /** The switch of one lamp has nothing to do with the next one that is chosen. */
 export const SwitchesOneLamp = (() => {
   const { hass } = listening(ROOM);

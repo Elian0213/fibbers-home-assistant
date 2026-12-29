@@ -166,13 +166,14 @@ rows:
 | `entity` | What can be switched has a switch, a number its value, a time or a dropdown its choice. The rest opens its window |
 | `name`, `icon`, `secondary`, `secondary_entity`, `tap_action` | Instead of what the entity gives |
 | `confirm` | Ask before it switches |
-| `control` | `stepper`: a number with minus and plus, by `step`. `switch`: a switch |
+| `control` | `stepper`: a number with minus and plus, by `step`, with `unit`. `switch`: a switch |
 | `player` | Of a dropdown with radio stations: the player that plays them |
 | `related` | What belongs to a motion sensor, for the switches in its window |
 | `domain: automation` | One row for all automations |
-| `kind: needs_you` | What needs you, from `checks`: `unavailable_lights`, `low_battery` (`below`), `updates` and `backup` (`entity`, `max_hours`). Each can have an `exclude` or `exclude_pattern`. Nothing wrong: no row. `each: true`: a row for each thing |
-| `kind: alarm` | The alarm, with `time` and further `enable`, `days`, `light_enable`, `light_start`, `radio_enable`, `station`, `volume` and `status`. With a `tap_action` it leads to a page |
+| `kind: needs_you` | What needs you, from `checks`: `unavailable_lights`, `low_battery` (`below`), `updates` and `backup_age` (`entity`, `max_hours`). The first two can have an `exclude` or `exclude_pattern`. Nothing wrong: no row. `each: true`: a row for each thing |
+| `kind: alarm` | The alarm, with `time` and further `enable`, `days`, `light_enable`, `light_start`, `duration`, `brightness`, `radio_enable`, `station`, `volume`, `status`, `lights` or `lights_label`, and `config_path`, the page behind "All alarm settings". With a `tap_action` it leads to a page |
 | `kind: backup` | The last backup from `entity`, with `result`, `next` and `stale_hours` |
+| `kind: bank` | A bank that asks for an approval, from Fibbers Bridge, with a button for an admin. Nothing to approve: no row |
 | `window` | `savings`, `bills` or `coming_in`: a finance window |
 
 | Option of the list | |
@@ -197,7 +198,7 @@ rows:
 | `sensor` | `entity` | A sensor, or a weather entity for the forecast |
 | | `graph` | `true`: the last 24 hours, and the lowest of last night |
 | | `limit`, `limit_name` | A dashed line in the graph: a number or the helper that has it, and what it means |
-| | `metrics`, `bars` | Several sensors in one card, each with `entity`, `name`, `unit`, `decimals`, `secondary` and `max`. `bars: true`: a bar under each |
+| | `metrics`, `bars` | Several sensors in one card, each with `entity`, `name`, `unit`, `decimals`, `secondary` and `max`. `bars: true`: a bar under each percentage, and under what has a `max` |
 | | `unit`, `decimals`, `secondary`, `absolute_time`, `tap_action` | How it is written, and what a tap does |
 
 ### `player`
@@ -215,10 +216,14 @@ rows:
 
 | Option | |
 | --- | --- |
-| `tabs` | `name`, `icon` and `path`. `pages`: the pages that belong to the tab, which light it too. `badge: { entity }`: a dot while that entity is on |
+| `tabs` | `name`, `icon` and `path`. `pages`: the pages that belong to the tab, which light it too. `badge: { entity, when }`: a dot while that entity is on, or has the state in `when`. `match: prefix`: the tab is lit on every page under its path |
 | `hide_ha_tabs` | `true` hides the tabs of Home Assistant, `"header"` the whole header |
 | `more_info` | `true`: every card on the page, also Home Assistant's own, opens the Fibbers window of a light, a player, a thermostat, a sensor with a number, a motion sensor and a weather entity |
 | `theme` | See [Theming](#theming) |
+| `offset_bottom`, `extra_bottom` | Pixels between the bar and the bottom of the screen, and pixels of extra room under the last card |
+| `reserve` | Pixels of room under the last card, instead of what the bar needs |
+| `respect_sidebar` | `false`: the bar goes over the menu of Home Assistant |
+| `auto_hide` | `true`: the bar goes away while you scroll down |
 
 More about the bar is in [docs/navigation.md](docs/navigation.md).
 
@@ -309,6 +314,7 @@ views:
         column_span: 2
         cards:
           - { type: custom:fibbers-title, page: accounts }
+          - { type: custom:fibbers-list, rows: [{ kind: bank }] }
           - type: custom:fibbers-accounts
             accounts: &accounts
               - { name: Joint, entity: sensor.examplebank_joint_balance }

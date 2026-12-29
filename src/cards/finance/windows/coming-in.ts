@@ -12,13 +12,14 @@ import { allowanceName, midSentence } from "../lib/labels";
 import { actionButton, lead, row, rowSection, subLine } from "../lib/parts";
 import { comingInSays } from "../lib/sentences";
 import { incomeWindow } from "../lib/windows";
+import { DAY_BUDGET } from "../lib/period-names";
 
 const sum = (incomes: Income[]): number =>
   incomes.reduce((total, i) => total + i.amount, 0);
 
 @registerElement("fibbers-finance-coming-in")
 export class FibbersFinanceComingIn extends DialogBody {
-  protected readonly defaultEntity = "sensor.household_day_budget";
+  protected readonly defaultEntity = DAY_BUDGET;
 
   private get _budget(): DayBudget | null {
     const attrs = this.hass?.states[this.entityId()]?.attributes;

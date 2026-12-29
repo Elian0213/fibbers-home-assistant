@@ -4,7 +4,7 @@ import { fakeHass, twelveHours } from "../../src/fake-hass.js";
 import { ALERT, alertHass } from "../../src/home/alert.js";
 import { lightsHass } from "../../src/home/lights.js";
 import { moreHass } from "../../src/home/more.js";
-import { dayBudget, householdHass } from "../../src/household.js";
+import { approval, dayBudget, householdHass } from "../../src/household.js";
 import {
   closeDialog,
   deepAll,
@@ -248,6 +248,25 @@ export const AlarmWithAPage = story(
   },
 );
 
+/** It's on, on days nobody understands: the time is there still. */
+export const AlarmOnOddDays = story(
+  list({
+    kind: "alarm",
+    time: "input_datetime.alarm",
+    enable: "input_boolean.alarm",
+    days: "input_select.days",
+    tap_action: { action: "navigate", navigation_path: "/home/alarm" },
+  }),
+  {
+    hass: fakeHass({
+      ...ALARM,
+      "input_boolean.alarm": st("on", "Alarm"),
+      "input_select.days": st("Sometimes", "Days"),
+    }),
+    play: fits("Alarm", "On, 07:30"),
+  },
+);
+
 /** Lights: how bright, with a bar; the switch switches, the name opens the window. */
 export const Lights = story(
   list(
@@ -356,6 +375,75 @@ export const BackupFailed = story(
     },
   },
 );
+
+const day = (days) =>
+  new Date(Date.now() + days * 864e5).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "long",
+  });
+const BANK = list({ kind: "bank" });
+
+/** The bank gives nothing any more until someone approves again. */
+export const Bank = story(BANK, {
+  hass: householdHass(approval("Robin", -2)),
+  play: async (ctx) => {
+    const start = window.location.href;
+    await fits(
+      "The bank asks you to approve again",
+      `Robin: Amounts stopped on ${day(-2)}`,
+    )(ctx);
+    await press(ctx.canvasElement, "Approve at the bank");
+    expect(window.location.pathname).toBe(
+      "/config/integrations/integration/fibbers_bridge",
+    );
+    window.history.replaceState(null, "", start);
+  },
+});
+
+/** Both banks, before the access ends. */
+export const BankEndsSoon = story(BANK, {
+  hass: householdHass({ ...approval("Robin", 5), ...approval("Sam", 6) }),
+  play: async (ctx) => {
+    await fits(
+      `Robin: Access ends on ${day(5)}`,
+      `Sam: Access ends on ${day(6)}`,
+    )(ctx);
+  },
+});
+
+/** Someone who isn't an admin can't approve. */
+export const BankNotAdmin = story(BANK, {
+  hass: {
+    ...householdHass(approval("Robin", -2)),
+    user: { name: "Sam", is_admin: false },
+  },
+  play: async (ctx) => {
+    await fits("The bank asks you to approve again")(ctx);
+    expect(deepAll(ctx.canvasElement, "button")).toEqual([]);
+  },
+});
+
+/** Nothing to approve: no room, and it comes by itself. */
+export const BankHidden = story(BANK, {
+  hass: householdHass(),
+  play: async ({ canvasElement }) => {
+    const card = canvasElement.querySelector("fibbers-list");
+    expect(card.getBoundingClientRect().height).toBe(0);
+    card.hass = householdHass(approval("Robin", -2));
+    await waitFor(() =>
+      expect(card.getBoundingClientRect().height).toBeGreaterThan(100),
+    );
+  },
+});
+
+/** With a row beside it. */
+export const BankAndMore = story(list({ kind: "bank" }, { window: "bills" }), {
+  hass: householdHass(approval("Robin", -2)),
+  play: async (ctx) => {
+    await fits("The bank asks you to approve again", "Fixed costs")(ctx);
+    expect(rowsOf(ctx.canvasElement)).toHaveLength(1);
+  },
+});
 
 export const BackupNone = story(list(BACKUP), {
   hass: fakeHass({ "sensor.backup": st("unknown", "Backup") }),

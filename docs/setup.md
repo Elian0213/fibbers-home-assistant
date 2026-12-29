@@ -49,6 +49,7 @@ replace them with your own in step 5.
 | `sensor.server_processor`, `…_memory`, `…_temperature`, `…_disk` | From System Monitor | For System |
 | `sensor.network_down`, `sensor.network_up` | From your router | For System |
 | `sensor.backup_last_successful_automatic_backup` | Home Assistant makes it itself | For the "Backup" row |
+| `automation.light_in_the_morning`, `automation.radio_in_the_morning`, `automation.light_when_i_walk_in` | [Automations](#automations-for-the-helpers) you make | For the test buttons on Alarm and Kitchen |
 | `scene.bright`, `scene.films`, … | Your scenes | For the moods and "Film light" |
 | `sensor.household_savings`, `sensor.household_day_budget` | From [Fibbers Bridge](https://github.com/Elian0213/fibbers-bridge) | For "Our house" |
 
@@ -197,6 +198,7 @@ One card instead of a view also works: **Add card → Manual**, and paste the ca
         - { type: custom:fibbers-title, variant: home, people: [person.robin, person.sam] }
         - type: custom:fibbers-list
           rows:
+            - kind: bank
             - kind: needs_you
               checks: [{ type: unavailable_lights }, { type: low_battery, below: 20 }, { type: updates }]
         - type: custom:fibbers-nav
@@ -302,7 +304,7 @@ One card instead of a view also works: **Add card → Manual**, and paste the ca
                 action: perform-action
                 perform_action: input_boolean.toggle
                 target: { entity_id: input_boolean.kitchen_motion_light }
-              active_when: { entity: input_boolean.kitchen_motion_light, state: on }
+              active_when: { entity: input_boolean.kitchen_motion_light, state: "on" }
     - type: grid
       cards:
         - { type: custom:fibbers-title, variant: part, title: Playing and alarm }
@@ -748,12 +750,12 @@ view, and the cards under it have a condition on it.
           more_info: true
     - type: grid
       cards:
-        - { type: custom:fibbers-title, variant: part, title: Needs you }
         - type: custom:fibbers-list
           rows:
             - kind: needs_you
               each: true
               checks: [{ type: unavailable_lights }, { type: low_battery, below: 20 }, { type: updates }]
+          title: Needs you
         - { type: custom:fibbers-title, variant: part, title: Server }
         - type: custom:fibbers-sensor
           bars: true
@@ -835,7 +837,7 @@ screen that visitors see.
 | --- | --- |
 | An entity id that doesn't exist | The card or the row says so, with the id and the option it is in: "`light.living_rom` doesn't exist (option entity)" |
 | A lamp, sensor or player that is unavailable | Its name with "Offline" in orange. No slider and no switch |
-| Nothing that needs you | A `fibbers-list` with only `kind: needs_you` takes no room at all |
+| Nothing that needs you | A `fibbers-list` with only `kind: needs_you` and `kind: bank` takes no room at all |
 | A weather entity without an hourly forecast | The "Outside" tile without the graph |
 | A sensor without long-term statistics | The Temperature window with 24 hours only |
 | The savings sensor without a goal | "No savings goal is set yet." in the "Our house" tile |
@@ -848,10 +850,12 @@ screen that visitors see.
 Examples, to change to your own house. Paste one under **Settings → Automations & scenes → Create
 automation → Create new automation → ⋮ → Edit in YAML**.
 
-The kitchen light on motion, while its switch is on:
+The kitchen light when someone walks in, with the settings of the Kitchen page. "Test the light" there runs
+it: Home Assistant makes its id, `automation.light_when_i_walk_in`, from the name.
 
 ```yaml
-alias: Kitchen light on motion
+alias: Light when I walk in
+mode: restart
 triggers:
   - trigger: state
     entity_id: binary_sensor.kitchen_motion
@@ -860,8 +864,25 @@ conditions:
   - condition: state
     entity_id: input_boolean.kitchen_motion_light
     state: "on"
+  - condition: numeric_state
+    entity_id: sensor.kitchen_illuminance
+    below: input_number.kitchen_darker_than
 actions:
   - action: light.turn_on
+    target: { entity_id: light.kitchen }
+    data:
+      brightness_pct: >
+        {% set day = states("input_datetime.kitchen_day_from") %}
+        {% set night = states("input_datetime.kitchen_night_from") %}
+        {% set now_ = now().strftime("%H:%M:%S") %}
+        {{ states("input_number.kitchen_day_brightness" if day <= now_ < night
+           else "input_number.kitchen_night_brightness") | int(100) }}
+  - wait_for_trigger:
+      - trigger: state
+        entity_id: binary_sensor.kitchen_motion
+        to: "off"
+        for: { minutes: "{{ states('input_number.kitchen_stays_on') | int(5) }}" }
+  - action: light.turn_off
     target: { entity_id: light.kitchen }
 ```
 
@@ -869,40 +890,41 @@ The station that is picked on the Music page:
 
 ```yaml
 alias: Play the radio station
+mode: restart
 variables:
   addresses:
     Radio One: https://example.com/radio-one.mp3
     Radio Two: https://example.com/radio-two.mp3
+  station: "{{ states('input_select.radio_station') }}"
 triggers:
   - trigger: state
     entity_id: input_select.radio_station
-conditions:
-  - condition: template
-    value_template: "{{ trigger.to_state.state in addresses }}"
 actions:
+  - condition: template
+    value_template: "{{ station in addresses }}"
   - action: media_player.play_media
     target: { entity_id: media_player.living_room }
     data:
       media_content_type: music
-      media_content_id: "{{ addresses[trigger.to_state.state] }}"
+      media_content_id: "{{ addresses[station] }}"
 ```
 
 A station without an address in `addresses` plays nothing.
 
-The alarm: the light at its own time, the radio at the alarm time.
+The alarm is two automations: the light at its own time, and the radio at the alarm time. The two buttons under
+"Try it" on the Alarm page run them.
 
 ```yaml
-alias: Alarm
+alias: Light in the morning
 triggers:
   - trigger: time
     at: input_datetime.alarm_light_start
-    id: light
-  - trigger: time
-    at: input_datetime.alarm_time
-    id: radio
 conditions:
   - condition: state
     entity_id: input_boolean.alarm
+    state: "on"
+  - condition: state
+    entity_id: input_boolean.alarm_light
     state: "on"
   - condition: template
     value_template: >
@@ -911,54 +933,80 @@ conditions:
          or (days == "Workdays" and now().isoweekday() <= 5)
          or (days == "Weekend" and now().isoweekday() >= 6) }}
 actions:
-  - choose:
-      - conditions:
-          - { condition: trigger, id: light }
-          - { condition: state, entity_id: input_boolean.alarm_light, state: "on" }
-        sequence:
-          - action: light.turn_on
-            target: { entity_id: light.bedroom }
-            data: { brightness_pct: 100, transition: 900 }
-      - conditions:
-          - { condition: trigger, id: radio }
-          - { condition: state, entity_id: input_boolean.alarm_radio, state: "on" }
-        sequence:
-          - action: media_player.volume_set
-            target: { entity_id: media_player.living_room }
-            data:
-              volume_level: "{{ states('input_number.alarm_volume') | float(25) / 100 }}"
-          - action: input_select.select_option
-            target: { entity_id: input_select.radio_station }
-            data:
-              option: "{{ states('input_select.alarm_station') }}"
+  - action: light.turn_on
+    target:
+      entity_id: >
+        {{ (["light.bedroom"] if is_state("input_boolean.wake_bedroom", "on") else [])
+           + (["light.hall"] if is_state("input_boolean.wake_hall", "on") else [])
+           + (["light.kitchen"] if is_state("input_boolean.wake_kitchen", "on") else []) }}
+    data:
+      brightness_pct: "{{ states('input_number.sunrise_brightness') | int(100) }}"
+      transition: "{{ states('input_number.sunrise_minutes') | int(15) * 60 }}"
 ```
 
-The last step picks the station on the Music page, so the automation above plays it.
+```yaml
+alias: Radio in the morning
+triggers:
+  - trigger: time
+    at: input_datetime.alarm_time
+conditions:
+  - condition: state
+    entity_id: input_boolean.alarm
+    state: "on"
+  - condition: state
+    entity_id: input_boolean.alarm_radio
+    state: "on"
+  - condition: template
+    value_template: >
+      {% set days = states("input_select.alarm_days") %}
+      {{ days == "Every day"
+         or (days == "Workdays" and now().isoweekday() <= 5)
+         or (days == "Weekend" and now().isoweekday() >= 6) }}
+actions:
+  - action: media_player.volume_set
+    target: { entity_id: media_player.living_room }
+    data:
+      volume_level: "{{ states('input_number.alarm_volume') | float(25) / 100 }}"
+  - if: "{{ states('input_select.radio_station') == states('input_select.alarm_station') }}"
+    then:
+      # The station is chosen already, so choosing it again starts nothing.
+      - action: automation.trigger
+        target: { entity_id: automation.play_the_radio_station }
+    else:
+      - action: input_select.select_option
+        target: { entity_id: input_select.radio_station }
+        data:
+          option: "{{ states('input_select.alarm_station') }}"
+```
+
+Both ways the automation above plays the station.
 
 ## Move an older dashboard
 
 Fibbers 4 has 24 cards in place of 48. The [changelog](../CHANGELOG.md) has the list of old and new
-names. A script does the work, and tells you what it can't decide. You need
-[Node.js](https://nodejs.org) 20 or later and a copy of this repository:
+names. A script does the work, and tells you what it can't decide. Do this on a computer, before you update
+the cards.
 
-```sh
-git clone https://github.com/Elian0213/fibbers-home-assistant
-cd fibbers-home-assistant
-npm install --no-save yaml
-```
-
-1. Open your dashboard → the pencil → **⋮ → Raw configuration editor**. Copy everything into a file,
-   for example `old.yaml`. Keep that file: it's your way back.
-2. Run the script. It never changes your file, it writes a new one:
+1. **Copy your dashboard.** Open it → the pencil → **⋮ → Raw configuration editor**. Copy everything into a text
+   file with the name `old.yaml`, in a new empty folder. Keep that file: it's your way back.
+2. **Get the script.** Install [Node.js](https://nodejs.org) 20 or later. Open
+   [migrate-4.mjs](https://raw.githubusercontent.com/Elian0213/fibbers-home-assistant/main/scripts/migrate-4.mjs)
+   and save the page in the same folder, with the name `migrate-4.mjs`.
+3. **Run it.** Open a terminal in that folder (Windows: right-click in the folder → **Open in Terminal**), and
+   type these lines one by one:
 
    ```sh
-   node scripts/migrate-4.mjs old.yaml new.yaml
+   npm install yaml
+   node migrate-4.mjs old.yaml new.yaml
    ```
 
-3. Read what it prints. "Changed" is what it did. "To look at" is what has no place any more, such as
-   the color of a graph, with where the card is.
-4. Update the cards to 4.0.0, reload the browser, paste `new.yaml` in the raw configuration editor and
-   save.
+   It never changes your file, it writes a new one.
+4. **Read what it says.** "Changed" is what it did. "To look at" is what has no place any more, such as the color
+   of a graph, and which card it's in. A card that "stays as it was" you change by hand.
+5. **Update** the cards to 4.0.0, reload the browser, paste `new.yaml` in the raw configuration editor and save.
 
-A dashboard in YAML files works the same, one file at a time. `!include` and `!secret` stay as they
-are. To go back: paste `old.yaml`, and install the version you had.
+"Can't be read" means that the text isn't complete YAML: copy the whole dashboard again. To go back: paste
+`old.yaml`, and install the version you had.
+
+A dashboard in YAML files works the same, one file at a time. `!include` and `!secret` stay as they are. A list of
+an old card in another file, such as `chips: !include chips.yaml`, has to be moved by hand.

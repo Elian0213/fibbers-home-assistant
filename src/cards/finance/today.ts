@@ -21,6 +21,7 @@ import { icon } from "./lib/icons";
 import { TONE } from "./lib/parts";
 import { openQuestions } from "./lib/questions-focus";
 import { whyWindow } from "./lib/windows";
+import { DAY_BUDGET } from "./lib/period-names";
 
 interface TodayConfig extends FinanceCardConfig {
   /** Where the open questions are, usually the Accounts page. */
@@ -47,7 +48,7 @@ const LONG_AMOUNT = 5;
 export class FibbersToday extends FinanceCard<TodayConfig> {
   protected readonly grid = { rows: 7 };
 
-  protected readonly defaultEntity = "sensor.household_day_budget";
+  protected readonly defaultEntity = DAY_BUDGET;
 
   protected readonly surfaceClass = "";
 

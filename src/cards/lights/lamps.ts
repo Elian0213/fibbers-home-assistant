@@ -64,15 +64,6 @@ export function lampHasTemp(
   return lampModes(hass, id).includes("color_temp");
 }
 
-/** The lamp's hs_color, or [0,0] when it reports none. */
-export function lampHs(
-  hass: HomeAssistant | undefined,
-  id: string,
-): [number, number] {
-  const hs = lampAttr(hass, id, "hs_color");
-  return Array.isArray(hs) ? (hs as [number, number]) : [0, 0];
-}
-
 /** The lamp's [min,max] kelvin, defaulting to the strip and guarding hi>lo. */
 export function lampKRange(
   hass: HomeAssistant | undefined,

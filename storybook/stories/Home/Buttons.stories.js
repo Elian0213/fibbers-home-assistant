@@ -140,6 +140,28 @@ export const Stations = story(
   },
 );
 
+/** A select that has no choice yet: it can still be made. */
+export const NoChoiceYet = (() => {
+  const hass = homeHass();
+  const radio = hass.states[RADIO.entity];
+  return story(
+    { ...RADIO, show: 5 },
+    {
+      hass: {
+        ...hass,
+        states: {
+          ...hass.states,
+          [RADIO.entity]: { ...radio, state: "unknown" },
+        },
+      },
+      play: async (ctx) => {
+        await fits("Radio One", "All 18")(ctx);
+        expect(marked(ctx.canvasElement)).toEqual([]);
+      },
+    },
+  );
+})();
+
 /** Without `show`, or with room for all: every option. */
 export const EveryStation = story(
   { ...RADIO, show: 18 },
@@ -260,6 +282,33 @@ export const InTheEditor = {
     return card;
   },
 };
+
+/** Turned on again a little later: it goes off again. */
+export const OffAgain = at(
+  374,
+  moods(0, { buttons: [{ ...OFF.buttons[0], confirm: false }] }),
+  async (ctx) => {
+    await shows("2 lamps")(ctx);
+    const root = ctx.canvasElement;
+    const [card] = deepAll(root, "fibbers-buttons");
+    await press(root, "Everything off");
+    await shows("Undo")(ctx);
+    const { now } = Date;
+    try {
+      // Somebody turns a lamp on a few seconds later, and it goes off again.
+      Date.now = () => now() + 3000;
+      await card.hass.callService("light", "turn_on", {
+        entity_id: "light.tv_strip",
+      });
+      const isOn = () => card.hass.states["light.tv_strip"].state;
+      await waitFor(() => expect(isOn()).toBe("on"));
+      await press(root, "Everything off");
+      await waitFor(() => expect(isOn()).toBe("off"));
+    } finally {
+      Date.now = now;
+    }
+  },
+);
 
 /** Two quick taps: the way back is made once, with everything still on. */
 export const TwoQuickTaps = (() => {

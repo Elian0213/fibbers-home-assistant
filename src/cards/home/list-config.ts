@@ -28,7 +28,7 @@ export interface RowConfig {
   /** All of them in one row, with how many there are. */
   domain?: "automation";
   window?: FinanceWindow;
-  kind?: "alarm" | "needs_you" | "backup";
+  kind?: "alarm" | "needs_you" | "backup" | "bank";
   /** needs_you: what it looks at, and a row for each thing instead of one for all. */
   checks?: AlertCheck[];
   each?: boolean;
@@ -137,7 +137,7 @@ export const LIST_SCHEMA = [
           },
           kind: {
             label: "Kind",
-            selector: select("alarm", "needs_you", "backup"),
+            selector: select("alarm", "needs_you", "backup", "bank"),
           },
           checks: { label: "Checks", selector: { object: {} } },
           each: { label: "A row for each", selector: { boolean: {} } },
@@ -167,7 +167,7 @@ export const LIST_SCHEMA = [
   { name: "empty", selector: { text: {} } },
 ];
 
-const KINDS = ["alarm", "needs_you", "backup"];
+const KINDS = ["alarm", "needs_you", "backup", "bank"];
 const WINDOWS = ["savings", "bills", "coming_in"];
 
 /** Why a row can't work, or nothing. */

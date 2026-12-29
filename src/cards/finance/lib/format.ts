@@ -3,7 +3,7 @@
  * card formats through here. */
 import { langOf } from "@shared/i18n";
 
-import { daysBetween, parseDay } from "../bank-format";
+import { daysBetween, isoDay, parseDay } from "../bank-format";
 
 // A real minus sign lines up with the plus in tabular figures.
 const MINUS = "\u2212";
@@ -188,6 +188,10 @@ export function longDate(hl: unknown, iso: string): string {
   const p = dayParts(hl, iso, { day: "numeric", month: "long" });
   return `${p.day} ${p.month}`;
 }
+
+/** "21 March", of a moment. */
+export const dayMonth = (hl: unknown, moment: string): string =>
+  longDate(hl, isoDay(new Date(moment)));
 
 /** "In 4 days", "Tomorrow", "Yesterday": a day as seen from `today`. */
 export const fromToday = (hl: unknown, iso: string, today: string): string =>

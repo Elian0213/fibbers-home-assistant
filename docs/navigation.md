@@ -125,7 +125,7 @@ These still need a check on an iPhone:
   is briefly wrong, raise it.
 - **HA companion app tab bar**: if you enable the app's own bottom tabs, they sit
   under ours. There is no detection for that yet — either turn them off in the
-  app, or add a config offset.
+  app, or set `offset_bottom`.
 - **`auto_hide: true`**: the scroll listener uses `capture: true` on `document`
   to catch HA's inner scroller. It works in Chrome; verify the momentum-scroll
   case on iOS before trusting it.

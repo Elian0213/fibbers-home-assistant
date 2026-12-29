@@ -12,7 +12,7 @@ import {
   dots,
   legend,
   lineChart,
-  ring,
+  ringShape,
   stack,
 } from "../../src/foundation/bars.ts";
 import { button, choice } from "../../src/foundation/button.ts";
@@ -114,15 +114,10 @@ const shapes = () => {
         ])}
         ${blocks(Array.from({ length: 40 }, (_, n) => (n < 25 ? "ink" : "track")))}
         <div class="rings">
-          ${ring(plan, {
-            size: 190,
-            thick: 24,
-            inside: html`<span class=${type.figure}>€7,450</span>`,
-          })}
-          ${ring([...Array(14).fill("ink"), ...Array(10).fill("orange")], {
+          ${ringShape(plan, { size: 190, thick: 24 })}
+          ${ringShape([...Array(14).fill("ink"), ...Array(10).fill("orange")], {
             size: 92,
             thick: 13,
-            inside: html`<b class=${type.heading}>€93</b>`,
           })}
         </div>
         ${barChart(
@@ -136,10 +131,12 @@ const shapes = () => {
           { limit: 127 },
         )}
         ${legend("usual, €127")}
-        ${lineChart(sparklinePaths(DEGREES, lineChart.width, 72), {
+        ${lineChart(sparklinePaths(DEGREES, 300, 72), {
+          width: 300,
           high: 72,
         })}
-        ${lineChart(sparklinePaths(DEGREES, lineChart.width, 72), {
+        ${lineChart(sparklinePaths(DEGREES, 300, 72), {
+          width: 300,
           high: 72,
           fill: "ink",
           limit: 40,

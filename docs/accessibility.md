@@ -50,7 +50,7 @@ Space press it. On the touchpad Space chooses.
   `aria-valuetext`).
 - Controls with only an icon have a name, in the language of Home Assistant.
 - A window is announced as a dialog with its title as the name.
-- On-screen text follows your Home Assistant language .
+- On-screen text follows your Home Assistant language.
 
 ## Motion
 

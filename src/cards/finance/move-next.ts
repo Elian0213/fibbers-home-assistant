@@ -8,6 +8,7 @@ import { formEditor } from "@core/editor";
 import { t } from "@shared/i18n";
 import { cx } from "@/foundation/variants";
 import type { LovelaceCardEditor } from "@/types/home-assistant";
+import { DAY_BUDGET } from "./lib/period-names";
 
 import { daysBetween } from "./bank-format";
 import { readDayBudget } from "./lib/day-budget";
@@ -20,7 +21,6 @@ import { readMoves, type NextMove } from "./lib/savings";
 const SCHEMA = [{ name: "entity", selector: { entity: { domain: "sensor" } } }];
 
 /** The sensor that knows which day it is for the bridge. */
-const DAY_BUDGET = "sensor.household_day_budget";
 
 const NEAR = ["today", "tomorrow"];
 

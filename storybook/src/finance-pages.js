@@ -80,7 +80,14 @@ const PAGES = {
     ],
   ],
   accounts: [
-    [2, [title("accounts"), card("accounts", { accounts: ACCOUNTS })]],
+    [
+      2,
+      [
+        title("accounts"),
+        card("list", { rows: [{ kind: "bank" }] }),
+        card("accounts", { accounts: ACCOUNTS }),
+      ],
+    ],
     [2, [card("money-flow-list", { flow: "all" }), ...ASIDE], "phone"],
     [
       1,

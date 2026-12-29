@@ -55,6 +55,8 @@ update, and keep your old file.
 - `shortcuts` on `fibbers-remote`: buttons in a window, with previous and next for what plays.
 - `typing: true` on `fibbers-remote`: a keyboard for an Apple TV. Home Assistant records what is typed with it
   unless you leave actions out: see [remote.md](docs/remote.md#keyboard).
+- A row `kind: bank` in `fibbers-list`: a bank asks for an approval again. It's on Home and Accounts, with a
+  button for an admin.
 - `limit` and `limit_name` on `fibbers-sensor`: a dashed line in the graph.
 - `players` on `fibbers-player`: a row for each player.
 - The savings of one later payday, from the list in `fibbers-savings-circle`.

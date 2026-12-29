@@ -281,6 +281,28 @@ export const WrongId = asks(
   fits("media_player.livin doesn't exist (option entity)"),
 );
 
+export const StationsWrongId = asks(
+  { ...LIVING, stations: "input_select.stashun" },
+  {},
+  fits("Radio One", "input_select.stashun doesn't exist (option stations)"),
+);
+
+/** A player that hasn't said what it does yet can be used. */
+export const NotKnownYet = asks(
+  LIVING,
+  {
+    "media_player.living": player("Living room", "unknown", {
+      supported_features: SPEAKER,
+      volume_level: 0.25,
+    }),
+  },
+  async (ctx) => {
+    await fits("Living room", "25%")(ctx);
+    expect(deepText(ctx.canvasElement)).not.toContain("Offline");
+    expect(names(ctx.canvasElement)).toContain("Louder");
+  },
+);
+
 /** Half a column on a phone. */
 export const Narrow = asks(LIVING, {}, fits("Radio One", "Living room"), 250);
 

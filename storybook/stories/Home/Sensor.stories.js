@@ -341,12 +341,25 @@ export const Bars = story(sensor({ metrics: SERVER, bars: true }), {
   width: 374,
   play: async (ctx) => {
     await fits("8%", "51°", "Fine below 80°", "Offline")(ctx);
-    const parts = deepAll(ctx.canvasElement, ".bg-mint").map((bar) =>
+    const parts = deepAll(ctx.canvasElement, ".bg-track > span").map((bar) =>
       Math.round(parseFloat(bar.style.width)),
     );
     expect(parts).toEqual([8, 60, 21]);
   },
 });
+
+/** Without a percentage or a `max` nobody knows how full it is: no bar. */
+export const BarsWithoutAMax = story(
+  sensor({ bars: true, metrics: [{ entity: "sensor.power" }] }),
+  {
+    hass: fakeHass(HOUSE),
+    width: 374,
+    play: async (ctx) => {
+      await fits("1,430 W")(ctx);
+      expect(deepAll(ctx.canvasElement, ".bg-track")).toEqual([]);
+    },
+  },
+);
 
 /** Four beside each other on a desktop. */
 export const BarsWide = story(sensor({ metrics: SERVER, bars: true }), {
@@ -421,6 +434,28 @@ export const Limit = story(
       );
       expect(box.top).toBeGreaterThanOrEqual(chart.top);
       expect(box.top).toBeLessThan(chart.top + chart.height / 2);
+    },
+  },
+);
+
+export const LimitWrongId = story(
+  { ...TILE, limit: "input_number.wram" },
+  {
+    hass: tilesHass(),
+    width: 374,
+    play: fits("20.4°", "input_number.wram doesn't exist (option limit)"),
+  },
+);
+
+/** An empty `limit:` is no limit, not one at 0. */
+export const LimitEmpty = story(
+  { ...TILE, limit: null },
+  {
+    hass: tilesHass(),
+    width: 374,
+    play: async (ctx) => {
+      await fits("20.4°")(ctx);
+      await waitFor(() => expect(paths(ctx.canvasElement)).toHaveLength(2));
     },
   },
 );

@@ -6,7 +6,7 @@ import { numOr, obj, str, type Obj } from "./attrs";
 const PLATFORM = "fibbers_bridge";
 
 /** The bridge's translation keys of the bank sensors the cards read. */
-type BankSensorKey = "balance" | "last_sync" | "reads_today";
+type BankSensorKey = "balance" | "last_sync" | "reads_today" | "valid_until";
 
 interface RegistryEntry {
   platform?: string;
@@ -145,6 +145,43 @@ export const connections = (
       };
     })
     .sort((a, b) => (Date.parse(b.readAt) || 0) - (Date.parse(a.readAt) || 0));
+
+/** A connection someone has to approve at the bank again. */
+export interface Approval {
+  bank: string;
+  who: string;
+  /** Nothing comes in any more. */
+  stopped: boolean;
+  /** Stopped: the last read. Else when the access ends. "" when nobody knows. */
+  at: string;
+}
+
+/** The connections the bridge asks an approval for. */
+export function approvals(
+  hass: Registries | undefined,
+  now = Date.now(),
+): Approval[] {
+  if (!hass) return [];
+  const ends = bankSensors(hass, "valid_until");
+  return bankSensors(hass, "last_sync").flatMap((id) => {
+    const a = attributes(hass, id);
+    if (a.needs_approval !== true) return [];
+    const time = (of?: string): string => {
+      const at = str(obj(hass.states[of ?? ""])?.state);
+      return Number.isFinite(Date.parse(at)) ? at : "";
+    };
+    const until = time(ends.find((end) => sameDevice(hass, end, id)));
+    const stopped = !until || !!a.last_error || Date.parse(until) <= now;
+    return [
+      {
+        bank: str(a.bank),
+        who: str(a.person),
+        stopped,
+        at: stopped ? time(id) : until,
+      },
+    ];
+  });
+}
 
 /** Today's reads of the most used connection; null without one. */
 export function readsUsed(

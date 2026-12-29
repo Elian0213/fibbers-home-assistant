@@ -31,7 +31,8 @@ everything else works.
 ## The cards
 
 Every card fills the section it is in and has a loading, an empty and an error
-state. The cards of the household sensors take `entity` to read another one.
+state. The cards of the household sensors take `entity` to read another one, and
+`fibbers-money-flow` a `savings_entity`.
 
 **`fibbers-title`** with `page: today`, `plan`, `past` or `accounts` is the title of a page, with
 one short fact beside it: the date, the days to the goal, or when the bank was last read.
@@ -138,6 +139,10 @@ bridge.
 | `fibbers-money-flow-list` | The payments since payday. `flow`: `in`, `out` or `moved` is one list with its total, `all` (default) has the three totals as buttons. A tap opens a row in place; the search is on `all` and `out`. A move between two accounts is one row. | A payment's category; at the end older payments |
 | `fibbers-questions` | What only you know, one question at a time: whose an account is, whether a payment is a salary or a one-off, and what a shop sells (admin only). `count`: up to 5 at a time. `categories: false`, next to `fibbers-money-flow-list`: only asks what a shop sells when the list can't, because none of its payments is from this pay period. | The payments behind a question |
 | `fibbers-bank-status` | When each bank was last read, the reads used today, and a button to read it now | |
+
+A `fibbers-list` with `rows: [{ kind: bank }]` says when a bank asks for an approval again: from a week
+before the access ends, and when the bank refuses. An admin has a button to the page of Fibbers Bridge in Home
+Assistant, where the approval starts. Nothing to approve: it takes no room. Home has the same row.
 
 The view has a section for phones and two for desktops, with a `screen` condition on the section.
 On the cards instead it leaves half the page empty just below 900 px, where Home Assistant has

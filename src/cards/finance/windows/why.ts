@@ -28,6 +28,7 @@ import { lead, row, sumRow } from "../lib/parts";
 import { savingsDialog } from "../lib/savings";
 import { whySays } from "../lib/sentences";
 import { billsWindow, incomeWindow } from "../lib/windows";
+import { DAY_BUDGET } from "../lib/period-names";
 
 // How a line says what is done and what is still to come.
 const WORDS: Record<string, "income" | "bill" | "move"> = {
@@ -47,7 +48,7 @@ interface Group {
 
 @registerElement("fibbers-finance-why")
 export class FibbersFinanceWhy extends DialogBody {
-  protected readonly defaultEntity = "sensor.household_day_budget";
+  protected readonly defaultEntity = DAY_BUDGET;
 
   @state() private _unfolded: Record<string, boolean> = {};
 
@@ -268,9 +269,11 @@ export class FibbersFinanceWhy extends DialogBody {
       return () =>
         openFinanceDialog(this, "bills", {
           ...billsWindow(hl, m, this.entityId()),
+          title: this._label(l),
           params: {
             entity: this.entityId(),
             filter: l.expected ? "to_pay" : "paid",
+            rent: l.key === "rent",
           },
         });
     if (l.key === "savings")

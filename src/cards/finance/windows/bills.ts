@@ -34,10 +34,13 @@ import { midSentence } from "../lib/labels";
 import { lead, row, rowSection, sectionNote, subLine } from "../lib/parts";
 import { billsSays } from "../lib/sentences";
 import { tabs } from "../lib/tabs";
+import { DAY_BUDGET } from "../lib/period-names";
 
 interface BillsDialogConfig extends DialogBodyConfig {
   /** What to start on (default to pay). */
   filter?: BillFilter;
+  /** Only the rent, or all but the rent. */
+  rent?: boolean;
 }
 
 const total = (bills: { amount: number }[]): number =>
@@ -45,7 +48,7 @@ const total = (bills: { amount: number }[]): number =>
 
 @registerElement("fibbers-finance-bills")
 export class FibbersFinanceBills extends DialogBody<BillsDialogConfig> {
-  protected readonly defaultEntity = "sensor.household_day_budget";
+  protected readonly defaultEntity = DAY_BUDGET;
 
   @state() private _picked?: BillFilter;
 
@@ -62,15 +65,15 @@ export class FibbersFinanceBills extends DialogBody<BillsDialogConfig> {
       const m = readDayBudget(st.attributes);
       if (!m?.bills.length) return this.empty(t(hl, "money.bills.none"));
       const { today } = m;
-      const { late, open, paid } = billSections(
-        billsFor(m.bills, this._filter),
-      );
+      const { rent } = this.config;
+      const bills = m.bills.filter((b) => rent == null || !!b.rent === rent);
+      const { late, open, paid } = billSections(billsFor(bills, this._filter));
       const rows = (found: BillRow[]): TemplateResult[] =>
         found.map((r) => this._row(r, today.date));
       return html`${lead(
-        billsSays(hl, total(billsFor(m.bills, "to_pay")), today.budget),
+        billsSays(hl, total(billsFor(bills, "to_pay")), today.budget),
       )}
-      ${this._tabs(m.bills)}
+      ${this._tabs(bills)}
       ${
         late.length
           ? html`<div class="rounded-box border-2 border-orange px-3">

@@ -112,7 +112,14 @@
     "open_device": "Open het apparaat",
     "see_updates": "Bekijk de updates",
     "see_backups": "Bekijk de back-ups",
-    "last_backup": "De laatste back-up was {when}"
+    "last_backup": "De laatste back-up was {when}",
+    "bank": {
+      "title": "De bank vraagt opnieuw om toestemming",
+      "stopped": "Bedragen lopen tot {date}",
+      "never": "Nog niet gelezen",
+      "ends": "Toegang stopt op {date}",
+      "approve": "Toestemming geven bij de bank"
+    }
   },
   "climate": {
     "on": "Aan",

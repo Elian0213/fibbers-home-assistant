@@ -148,10 +148,7 @@ const PAGES = {
             variant: "home",
             people: ["person.robin", "person.sam"],
           }),
-          list({
-            kind: "needs_you",
-            checks: CHECKS,
-          }),
+          list({ kind: "bank" }, { kind: "needs_you", checks: CHECKS }),
         ],
       ],
       [3, TILES(6, 12), "phone"],
@@ -566,8 +563,10 @@ const PAGES = {
       [
         1,
         [
-          heading("Needs you"),
-          list({ kind: "needs_you", each: true, checks: CHECKS }),
+          {
+            ...list({ kind: "needs_you", each: true, checks: CHECKS }),
+            title: "Needs you",
+          },
           heading("Server"),
           card("sensor", {
             bars: true,

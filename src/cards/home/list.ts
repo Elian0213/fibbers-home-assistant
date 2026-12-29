@@ -10,6 +10,7 @@
  *     - { kind: alarm, time: input_datetime.alarm, enable: input_boolean.alarm }
  *     - { kind: needs_you, checks: [{ type: low_battery }] }
  *     - { kind: backup, entity: sensor.last_backup }
+ *     - { kind: bank }                            # a bank that asks for an approval
  *     - { window: bills }                         # a finance window
  *
  *   columns: 2                                    # tiles beside each other
@@ -34,9 +35,12 @@ import {
 import { status } from "@/foundation/status";
 import { entityToggles, onOff } from "@/foundation/switch";
 import { type } from "@/foundation/type";
+import { approvals, bankSensors } from "@cards/finance/lib/bank-sensors";
 import { readDayBudget } from "@cards/finance/lib/day-budget";
+import { DAY_BUDGET as PLAN } from "@cards/finance/lib/period-names";
 import type { DialogKind, DialogSpec } from "@cards/finance/lib/dialog";
 import { openFinanceDialog } from "@cards/finance/lib/dialog-body";
+import { dayMonth } from "@cards/finance/lib/format";
 import { savingsDialog } from "@cards/finance/lib/savings";
 import { billsWindow, comingInWindow } from "@cards/finance/lib/windows";
 import { runAction } from "@shared/actions";
@@ -50,9 +54,15 @@ import {
   friendlyName,
   isUnavail,
   moreInfo,
+  navigate,
 } from "@shared/util";
 import type { HassEntity, LovelaceCardEditor } from "@/types/home-assistant";
-import { type AlarmConfig, alarmTexts, alarmWarning } from "./alarm-config";
+import {
+  type AlarmConfig,
+  alarmTexts,
+  alarmWarning,
+  labelled,
+} from "./alarm-config";
 import { openAlarm } from "./alarm-window";
 import { openStations } from "./stations-window";
 import {
@@ -89,13 +99,16 @@ const SWITCHES = [
   "fan",
 ];
 const SELECTS = ["input_select", "select"];
-const PLAN = "sensor.household_day_budget";
 const LOW = 20; // percent, of a battery
 
 // The finance windows, beside each other where there is room.
 const BESIDE =
   "@[720px]:grid @[720px]:grid-cols-3 @[720px]:gap-x-12 @[720px]:[&>li]:border-t-0";
 const ALARM = "solar:alarm-bold-duotone";
+// Home Assistant asks for the approval there; its own step has no address.
+const BRIDGE = "/config/integrations/integration/fibbers_bridge";
+// What is only there when something is wrong.
+const HIDES = ["needs_you", "bank"];
 const WRONG = "solar:danger-triangle-bold-duotone";
 const CLASS_ICON: Record<string, string> = {
   battery: "solar:battery-low-bold-duotone",
@@ -201,6 +214,11 @@ export class FibbersList extends HomeCard<ListConfig> {
       all.filter(fits).map((st) => st.entity_id);
     if (one.domain)
       return those((st) => st.entity_id.startsWith("automation."));
+    if (one.kind === "bank")
+      return [
+        ...bankSensors(this.hass, "last_sync"),
+        ...bankSensors(this.hass, "valid_until"),
+      ];
     if (one.kind === "needs_you")
       return those(
         ({ entity_id: id, attributes: a }) =>
@@ -215,6 +233,7 @@ export class FibbersList extends HomeCard<ListConfig> {
     // The lamps of a group too: each says how bright it is.
     return [
       ...ids,
+      ...labelled(this.hass, one.lights_label as string | undefined),
       ...lampsOf(
         this.hass,
         ids.filter((id) => id.startsWith("light.")),
@@ -244,9 +263,17 @@ export class FibbersList extends HomeCard<ListConfig> {
     found.sort((a, b) =>
       sort === "last_changed"
         ? Date.parse(a.last_changed) - Date.parse(b.last_changed)
-        : friendlyName(a).localeCompare(friendlyName(b), lang),
+        : this._shownName(a).localeCompare(this._shownName(b), lang),
     );
     return max ? found.slice(0, max) : found;
+  }
+
+  /** A battery that shows how full it is has the name of its device. */
+  private _shownName(st: HassEntity): string {
+    const { secondary = "state" } = this.config;
+    return this.hass && secondary === "state" && this._battery(st)
+      ? batteryName(this.hass, st)
+      : friendlyName(st);
   }
 
   private _items(): AlertItem[] {
@@ -265,8 +292,9 @@ export class FibbersList extends HomeCard<ListConfig> {
       !!this.hass &&
       !!own.length &&
       !this._filters.length &&
-      own.every((one) => one.kind === "needs_you") &&
-      !this._items().length;
+      own.every((one) => HIDES.includes(one.kind ?? "")) &&
+      !this._items().length &&
+      !this._banks().length;
     if (this.hidden === hide) return;
     this.hidden = hide;
     this.style.display = hide ? "none" : "";
@@ -277,6 +305,33 @@ export class FibbersList extends HomeCard<ListConfig> {
         composed: true,
       }),
     );
+  }
+
+  /** Each connection that waits for someone at the bank. Only an admin can do that. */
+  private _banks(): TemplateResult[] {
+    const { hass } = this;
+    if (!hass || !this.config.rows?.some((one) => one.kind === "bank"))
+      return [];
+    const many = bankSensors(hass, "last_sync").length > 1;
+    return approvals(hass).map(({ bank, who, stopped, at }) => {
+      const when = stopped ? "stopped" : "ends";
+      const words = at
+        ? t(hass, `alert.bank.${when}`, { date: dayMonth(hass, at) })
+        : t(hass, "alert.bank.never");
+      return status(hass, {
+        kind: "bank",
+        title: t(hass, "alert.bank.title"),
+        text: many ? `${who || bank}: ${words}` : words,
+        action: hass.user?.is_admin
+          ? {
+              label: t(hass, "alert.bank.approve"),
+              run: () => {
+                if (!inEditor(this)) navigate(BRIDGE);
+              },
+            }
+          : undefined,
+      });
+    });
   }
 
   // --- the rows -------------------------------------------------------------------
@@ -376,16 +431,20 @@ export class FibbersList extends HomeCard<ListConfig> {
       };
     const { on, time, second, days } = alarmTexts(hass, config);
     const warning = alarmWarning(hass, config);
-    // It leads to a page with the switch, so it only says how it is.
+    const own = warning ?? this._second(one);
+    // It leads to a page with the switch, so it only says how it is, and always when.
     if (one.tap_action)
       return {
-        name,
+        name: own ? `${name} ${time}` : name,
         icon: one.icon ?? ALARM,
         lit: on,
         second:
-          warning ??
-          this._second(one) ??
-          (on ? second : t(hass, "alarm.off_at", { time, when: days })),
+          own ??
+          (on
+            ? [second, !second.includes(time) && time]
+                .filter(Boolean)
+                .join(", ")
+            : t(hass, "alarm.off_at", { time, when: days })),
         attention: !!warning,
         onOpen: this._action(one),
       };
@@ -393,7 +452,7 @@ export class FibbersList extends HomeCard<ListConfig> {
       name: `${name} ${time}`,
       icon: one.icon ?? ALARM,
       lit: on,
-      second: warning ?? this._second(one) ?? second,
+      second: own ?? second,
       attention: !!warning,
       control: config.enable
         ? onOff(this._toggles(config.enable, t(hass, "alarm.alarm_on")))
@@ -434,20 +493,19 @@ export class FibbersList extends HomeCard<ListConfig> {
     };
   }
 
+  private _clear(): RowOptions {
+    return {
+      name: t(this.hass, "alert.all_clear"),
+      icon: "solar:check-circle-bold-duotone",
+      lit: true,
+    };
+  }
+
   private _needsYou(one: RowConfig): RowOptions[] {
     const { hass } = this;
     const checks = one.checks ?? [];
     const found = hass ? byKind(findItems(hass, checks)) : [];
-    if (!found.length || !hass)
-      return this.preview
-        ? [
-            {
-              name: t(hass, "alert.all_clear"),
-              icon: "solar:check-circle-bold-duotone",
-              lit: true,
-            },
-          ]
-        : [];
+    if (!found.length || !hass) return this.preview ? [this._clear()] : [];
     const onOpen = (): void => openNeedsYou(hass, { checks });
     if (one.each)
       return found.map((item) => ({ ...this._thing(item), onOpen }));
@@ -686,7 +744,7 @@ export class FibbersList extends HomeCard<ListConfig> {
     const below = this._battery(st);
     if (below && secondary === "state")
       return {
-        name: hass ? batteryName(hass, st) : friendlyName(st),
+        name: this._shownName(st),
         icon: iconOf(st),
         value: this._figure(st),
         below,
@@ -715,7 +773,10 @@ export class FibbersList extends HomeCard<ListConfig> {
 
   protected content(): TemplateResult {
     const { hass } = this;
-    const { title, rows: own = [], show, empty } = this.config;
+    const { title, rows: asked = [], show, empty } = this.config;
+    const banks = this._banks();
+    // In the editor a list with only this shows a row too.
+    const own = asked.filter((one) => one.kind !== "bank");
     const found = this._found();
     this._drawn = found.map((st) => st.entity_id);
     const all = [
@@ -732,7 +793,10 @@ export class FibbersList extends HomeCard<ListConfig> {
     const more = !!show && show < all.length;
     const shown = more && !this._all ? all.slice(0, show) : all;
     const wrong = own.length > 0 && own.every((one) => one.each);
-    let list: unknown = nothing;
+    let list: unknown =
+      this.preview && asked.length && !own.length && !banks.length
+        ? rows([this._clear()])
+        : nothing;
     if (shown.length && this.config.columns === 2)
       list = html`<ul class="grid grid-cols-2 gap-2 @max-[260px]:grid-cols-1">
         ${shown.map(
@@ -766,7 +830,7 @@ export class FibbersList extends HomeCard<ListConfig> {
     else if (empty) list = status(hass, { kind: "good", title: empty });
     return html`<div class="grid grid-cols-1 gap-2">
       ${
-        title && list !== nothing
+        title && (list !== nothing || banks.length)
           ? html`<h2
               class="${type.heading} m-0 px-1 text-ink [overflow-wrap:anywhere]"
             >
@@ -774,7 +838,7 @@ export class FibbersList extends HomeCard<ListConfig> {
             </h2>`
           : nothing
       }
-      ${list}
+      ${banks} ${list}
       ${
         more
           ? button(

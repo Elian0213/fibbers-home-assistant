@@ -14,10 +14,11 @@ import { icon } from "../lib/icons";
 import type { PastDay, Plan } from "../lib/insights";
 import { lead, rowSection } from "../lib/parts";
 import { progressSays } from "../lib/sentences";
+import { DAY_BUDGET } from "../lib/period-names";
 
 @registerElement("fibbers-finance-progress")
 export class FibbersFinanceProgress extends DialogBody {
-  protected readonly defaultEntity = "sensor.household_day_budget";
+  protected readonly defaultEntity = DAY_BUDGET;
 
   protected content(): TemplateResult {
     return this.withSensor((st) => {

@@ -13,7 +13,6 @@ import {
   lampModes,
   lampHasColor,
   lampHasTemp,
-  lampHs,
   lampKRange,
   lampKelvin,
   swatchColor,
@@ -81,11 +80,6 @@ describe("attributes & capabilities", () => {
     expect(lampHasColor(hass, "light.warm")).toBe(false);
     expect(lampHasTemp(hass, "light.warm")).toBe(true);
     expect(lampHasTemp(hass, "light.plain_on")).toBe(false);
-  });
-
-  test("lampHs falls back to [0,0]", () => {
-    expect(lampHs(hass, "light.colour")).toEqual([210, 80]);
-    expect(lampHs(hass, "light.warm")).toEqual([0, 0]);
   });
 
   test("lampKRange reads bounds, defaults to the strip, guards hi>lo", () => {

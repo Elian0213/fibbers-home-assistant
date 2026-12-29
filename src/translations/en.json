@@ -112,7 +112,14 @@
     "open_device": "Open the device",
     "see_updates": "See updates",
     "see_backups": "See backups",
-    "last_backup": "The last backup was {when}"
+    "last_backup": "The last backup was {when}",
+    "bank": {
+      "title": "The bank asks you to approve again",
+      "stopped": "Amounts stopped on {date}",
+      "never": "Not read yet",
+      "ends": "Access ends on {date}",
+      "approve": "Approve at the bank"
+    }
   },
   "climate": {
     "on": "On",

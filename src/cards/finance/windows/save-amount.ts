@@ -12,10 +12,11 @@ import { readDayBudget, type Saving } from "../lib/day-budget";
 import { date, euros, exactEuros, fullDate } from "../lib/format";
 import { notice, row, rowSection, TONE } from "../lib/parts";
 import { invalidate } from "../lib/store";
+import { DAY_BUDGET } from "../lib/period-names";
 
 @registerElement("fibbers-finance-save-amount")
 export class FibbersFinanceSaveAmount extends AmountWindow<PreviewResult> {
-  protected readonly defaultEntity = "sensor.household_day_budget";
+  protected readonly defaultEntity = DAY_BUDGET;
 
   private get _saving(): Saving | null {
     const attrs = this.hass?.states[this.entityId()]?.attributes;

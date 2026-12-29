@@ -23,6 +23,7 @@ import { lead, paymentWhat, row, rowSection } from "../lib/parts";
 import { canChange, changeCategory } from "../lib/payments";
 import { daySays, pastDaySays } from "../lib/sentences";
 import { BridgeQuery } from "../lib/store";
+import { DAY_BUDGET } from "../lib/period-names";
 
 interface DayConfig extends DialogBodyConfig {
   /** The day, "YYYY-MM-DD". */
@@ -33,7 +34,7 @@ interface DayConfig extends DialogBodyConfig {
 
 @registerElement("fibbers-finance-day")
 export class FibbersFinanceDay extends DialogBody<DayConfig> {
-  protected readonly defaultEntity = "sensor.household_day_budget";
+  protected readonly defaultEntity = DAY_BUDGET;
 
   private _spent = new BridgeQuery(this, () => {
     const { past, date } = this.config ?? {};

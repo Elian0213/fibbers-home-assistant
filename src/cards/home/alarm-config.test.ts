@@ -134,6 +134,10 @@ describe("alarmWarning", () => {
     expect(warns({ ...off, "light.b": "off" }, { lights })).toBeUndefined();
   });
 
+  test("an empty list is an alarm without lamps", () => {
+    expect(warns({}, { lights: [] })).toBeUndefined();
+  });
+
   test("nothing has the label, or only a lamp that's offline", () => {
     const config = { lights_label: "wake" };
     expect(warns({}, config, {})).toBe("No lamp reachable");

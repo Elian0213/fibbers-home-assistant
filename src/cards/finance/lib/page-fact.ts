@@ -1,6 +1,7 @@
 /* The one short fact beside the title of a finance page. */
 import { t } from "@shared/i18n";
 import type { HomeAssistant } from "@/types/home-assistant";
+import { DAY_BUDGET } from "./period-names";
 
 import { daysBetween } from "../bank-format";
 import { bankSensors } from "./bank-sensors";
@@ -11,7 +12,6 @@ import { readSavings } from "./savings";
 export const FINANCE_PAGES = ["today", "plan", "past", "accounts"] as const;
 export type FinancePage = (typeof FINANCE_PAGES)[number];
 
-const DAY_BUDGET = "sensor.household_day_budget";
 const SAVINGS = "sensor.household_savings";
 
 /** The sensors behind it. */
