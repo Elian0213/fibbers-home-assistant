@@ -6,16 +6,9 @@ import { entityPosition } from "@shared/time";
 import { isUnavail } from "@shared/util";
 import type { HomeAssistant, HassEntity } from "@/types/home-assistant";
 
-import {
-  COMMANDS,
-  PLATFORM_DEVICE,
-  DEVICE_ICON,
-  SPEAKER_ICON,
-  OFF_STATES,
-  MF_SEEK,
-} from "./const";
-import type { ChipItem } from "./const";
+import { COMMANDS, OFF_STATES, PLATFORM_DEVICE } from "./const";
 import type { RemoteDevice } from "./config";
+import { supports } from "../player-state";
 import type { PlaybackInfo } from "./touchpad-controller";
 
 /** The device's command family: explicit `device:` wins, else the resolved platform, else generic. */
@@ -28,13 +21,6 @@ export function deviceKind(
     (d.entity ? PLATFORM_DEVICE[platform.get(d.entity) || ""] : "") ||
     "generic"
   );
-}
-
-/** The device's icon: explicit `icon:` wins, else a TV/gamepad by kind, else a speaker. */
-export function deviceIcon(d: RemoteDevice, kind: string): string {
-  if (d.icon) return d.icon;
-  if (!d.entity) return SPEAKER_ICON;
-  return DEVICE_ICON[kind] || DEVICE_ICON.generic;
 }
 
 /** The command string for a logical key: `commands:` override, else the kind's map (undefined = can't). */
@@ -171,52 +157,6 @@ export function volumeDelegated(d: RemoteDevice): boolean {
   return !!d.volume_entity && d.volume_entity !== d.media_player;
 }
 
-/** The level a volume player reports, in percent (0 without one). */
-export function volumeLevel(mp: HassEntity | null): number {
-  const level = mp?.attributes.volume_level;
-  return level != null ? Math.round(Number(level) * 100) : 0;
-}
-
-/** Now-playing summary a header/hero can render without re-deriving it. */
-export interface NowPlaying {
-  /** Primary line: media title, else app, else source. */
-  title: string;
-  /** Secondary line: artist/series when there's a title, else app/source. */
-  subtitle: string;
-  /** Cover art URL (`entity_picture`), or null. */
-  art: string | null;
-  /** True while the player is actively playing. */
-  playing: boolean;
-  /** True when there's real media on (a title or an app), vs merely powered on. */
-  active: boolean;
-}
-
-/** Derive the now-playing summary from a media_player (all-empty when null). */
-export function nowPlaying(mp: HassEntity | null): NowPlaying {
-  const a = (mp?.attributes ?? {}) as Record<string, unknown>;
-  const str = (v: unknown): string => (typeof v === "string" ? v : "");
-  const title = str(a.media_title) || str(a.app_name) || str(a.source);
-  const subtitle = a.media_title
-    ? str(a.media_artist) ||
-      str(a.media_series_title) ||
-      str(a.app_name) ||
-      str(a.source)
-    : "";
-  return {
-    title,
-    subtitle,
-    art: str(a.entity_picture) || null,
-    playing: mp?.state === "playing",
-    active: !!(a.media_title || a.app_name),
-  };
-}
-
-/** True when a media_player advertises a supported_features bit. */
-export function mpSupports(mp: HassEntity | null, bit: number): boolean {
-  // eslint-disable-next-line no-bitwise -- supported_features is a bitmask
-  return (((mp && mp.attributes.supported_features) || 0) & bit) === bit;
-}
-
 /**
  * Live playback for the touchpad scrub gesture: null only without a media_player.
  * `seekable` requires the SEEK bit AND a usable position/duration (drift-corrected
@@ -226,7 +166,7 @@ export function mpSupports(mp: HassEntity | null, bit: number): boolean {
 export function playbackInfo(mp: HassEntity | null): PlaybackInfo | null {
   if (!mp) return null;
   const a = mp.attributes;
-  const lp = mpSupports(mp, MF_SEEK) ? entityPosition(mp) : null;
+  const lp = supports(mp, "SEEK") ? entityPosition(mp) : null;
   // The foreground app's bundle id — the only reliable "is an app open?" signal for
   // Netflix-class apps, which report `idle` (no timeline) even while paused. "" on
   // the tvOS home screen; the scrub gate uses it to pick native touch over nav.
@@ -236,25 +176,27 @@ export function playbackInfo(mp: HassEntity | null): PlaybackInfo | null {
     : { state: mp.state, appId, seekable: false, pos: NaN, dur: NaN };
 }
 
-/** All source chips for a device: the player's `source_list` when `auto`, else the configured list. */
-export function allSources(d: RemoteDevice, mp: HassEntity | null): ChipItem[] {
-  if (!d.sources) return [];
-  return d.sources === "auto"
-    ? ((mp && mp.attributes.source_list) || []).map((s: string) => ({
-        name: s,
-        source: s,
-      }))
-    : d.sources.map((s) =>
-        typeof s === "string" ? { name: s, source: s } : s,
-      );
+/** An app of the player. */
+export interface App {
+  name: string;
+  source?: string;
+  icon?: string;
 }
 
-/** The favourite subset of sources (in `favourites:` order), or null when none configured. */
-export function favSources(
-  favourites: string[] | undefined,
-  all: ChipItem[],
-): ChipItem[] | null {
-  if (!Array.isArray(favourites) || !favourites.length) return null;
-  const byValue = new Map(all.map((s) => [s.source || s.name, s]));
-  return favourites.map((f) => byValue.get(f) || { name: f, source: f });
+/** The apps of a device: all of them, and those to show first. */
+export function appsOf(
+  { sources, favourites }: RemoteDevice,
+  player: HassEntity | null,
+): { all: App[]; first: App[] } {
+  const listed: (string | App)[] =
+    sources === "auto"
+      ? (player?.attributes.source_list ?? [])
+      : (sources ?? []);
+  const all = listed.map((one) =>
+    typeof one === "string" ? { name: one } : one,
+  );
+  const chosen = (favourites ?? []).map(
+    (name) => all.find((app) => (app.source ?? app.name) === name) ?? { name },
+  );
+  return { all, first: chosen.length ? chosen : all };
 }

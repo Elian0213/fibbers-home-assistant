@@ -179,7 +179,7 @@ export class SlideBar implements ReactiveController {
 export const inside = (pct: number): boolean => pct >= 25;
 
 /** What a {@link slider} needs of a {@link SlideBar}. */
-export type SliderBar = Pick<SlideBar, "value" | "range" | "key"> & {
+type SliderBar = Pick<SlideBar, "value" | "range" | "key"> & {
   pointer: Omit<PointerDragHandlers, "abort">;
 };
 

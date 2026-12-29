@@ -4,11 +4,13 @@ import type { HassEntity } from "@/types/home-assistant";
 /** The bits of MediaPlayerEntityFeature in Home Assistant. */
 const FEATURES = {
   PAUSE: 1,
+  SEEK: 2,
   VOLUME_SET: 4,
   VOLUME_MUTE: 8,
   PREVIOUS: 16,
   NEXT: 32,
   VOLUME_STEP: 1024,
+  SELECT_SOURCE: 2048,
   PLAY: 16384,
   GROUPING: 524288,
 } as const;
@@ -17,7 +19,7 @@ export type Feature = keyof typeof FEATURES;
 
 /** Whether the player can do this. Without the attribute, e.g. while it's off, it can't. */
 export const supports = (
-  st: HassEntity | undefined,
+  st: HassEntity | null | undefined,
   ...any: Feature[]
 ): boolean => {
   const has = Number(st?.attributes.supported_features ?? 0);

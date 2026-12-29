@@ -46,7 +46,7 @@ const UNDO_MS = 12_000;
 const SELECTS = ["input_select", "select"];
 
 /** One button; the shortcuts of the remote are the same. */
-interface ButtonConfig {
+export interface ButtonConfig {
   name?: string;
   icon?: string;
   /** A scene, or something to switch. */

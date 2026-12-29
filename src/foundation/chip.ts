@@ -59,7 +59,3 @@ export function chip({
     ${inner}
   </button>`;
 }
-
-/** Chips next to each other, on as many lines as they need. */
-export const chipRow = (chips: TemplateResult[]): TemplateResult =>
-  html`<div class="flex flex-wrap gap-2">${chips}</div>`;

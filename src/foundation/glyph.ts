@@ -26,6 +26,13 @@ const SHAPES = {
   play: solid("M7.5 4.5v15L19.5 12z"),
   previous: solid("M5 5h2.6v14H5zM19 5v14L9 12z"),
   next: solid("M16.4 5H19v14h-2.6zM5 5v14l10-7z"),
+  back: line("M19 12H5m5.5-5.5L5 12l5.5 5.5"),
+  home: line("M4.5 11 12 4.5l7.5 6.5M6.5 9.5v9h11v-9M10 18.5v-5h4v5"),
+  menu: line("M5 7.5h14M5 12h14M5 16.5h14"),
+  keyboard: line(
+    "M3.5 6.5h17v11h-17zM7 10h.1M10.3 10h.1M13.6 10h.1M17 10h.1M8 14h8",
+  ),
+  bolt: line("M13 3.5 5.5 13.5h6l-1 7 7.5-10h-6z"),
   sound: line("M4.5 9.5v5h3.5l4.5 3.5v-12L8 9.5zM16 9v6M19.5 7v10"),
   muted: line("M4.5 9.5v5h3.5l4.5 3.5v-12L8 9.5zM16 9.5l5 5m0-5-5 5"),
   in: line("M12 4.5V14m-4-3.7 4 4 4-4M5.5 19.5h13"),

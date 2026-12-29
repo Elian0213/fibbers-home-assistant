@@ -441,9 +441,8 @@ each other on a desktop need a section each. The conditions are on the sections,
       cards:
         - type: custom:fibbers-remote
           devices:
+            - { name: Apple TV, device: appletv, entity: remote.apple_tv, media_player: media_player.apple_tv, volume_entity: media_player.television, sources: auto }
             - { name: Television, device: philips, entity: remote.television, media_player: media_player.television }
-            - { name: Apple TV, device: appletv, entity: remote.apple_tv, media_player: media_player.apple_tv, sources: auto }
-            - { name: Speaker, media_player: media_player.living_room }
     - type: grid
       cards:
         - { type: custom:fibbers-title, variant: part, title: Quick actions }
