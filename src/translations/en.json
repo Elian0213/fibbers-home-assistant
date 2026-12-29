@@ -227,7 +227,21 @@
     "volume_at": "volume {n}%",
     "playing": "playing",
     "paused": "paused",
-    "off": "Off"
+    "off": "Off",
+    "louder": "Louder",
+    "quieter": "Quieter",
+    "mute": "Mute",
+    "unmute": "Sound on",
+    "muted": "Muted",
+    "play": "play",
+    "pause": "pause",
+    "next": "Next",
+    "previous": "Previous",
+    "next_station": "Next station",
+    "previous_station": "Previous station",
+    "favourites": "Favourites",
+    "left": "{count} minutes left",
+    "left_one": "1 minute left"
   },
   "graph": {
     "no_history": "No history"

@@ -26,6 +26,8 @@ const SHAPES = {
   play: solid("M7.5 4.5v15L19.5 12z"),
   previous: solid("M5 5h2.6v14H5zM19 5v14L9 12z"),
   next: solid("M16.4 5H19v14h-2.6zM5 5v14l10-7z"),
+  sound: line("M4.5 9.5v5h3.5l4.5 3.5v-12L8 9.5zM16 9v6M19.5 7v10"),
+  muted: line("M4.5 9.5v5h3.5l4.5 3.5v-12L8 9.5zM16 9.5l5 5m0-5-5 5"),
   in: line("M12 4.5V14m-4-3.7 4 4 4-4M5.5 19.5h13"),
   out: line("M12 14.5V5M8 8.7l4-4 4 4M5.5 19.5h13"),
   moved: line("M5 8.5h13m-3-3.2 3.2 3.2L15 11.7M19 16H6m3-3.2L5.8 16 9 19.2"),

@@ -227,7 +227,21 @@
     "volume_at": "volume {n}%",
     "playing": "speelt",
     "paused": "gepauzeerd",
-    "off": "Uit"
+    "off": "Uit",
+    "louder": "Harder",
+    "quieter": "Zachter",
+    "mute": "Geluid uit",
+    "unmute": "Geluid aan",
+    "muted": "Geluid uit",
+    "play": "afspelen",
+    "pause": "pauzeren",
+    "next": "Volgende",
+    "previous": "Vorige",
+    "next_station": "Volgende zender",
+    "previous_station": "Vorige zender",
+    "favourites": "Favorieten",
+    "left": "nog {count} minuten",
+    "left_one": "nog 1 minuut"
   },
   "graph": {
     "no_history": "Geen historie"

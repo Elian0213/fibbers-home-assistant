@@ -16,14 +16,9 @@ const CARDS = [
     entities: ["light.tv_strip", "light.floor_lamp", "light.desk"],
   },
   {
-    type: "custom:fibbers-media",
+    type: "custom:fibbers-player",
     entity: "media_player.living_room",
     name: "Living room",
-    sources: [
-      { name: "Radio One", source: "Radio One" },
-      { name: "Jazz Corner", source: "Jazz Corner" },
-      { name: "Harbor FM", source: "Harbor FM" },
-    ],
   },
   {
     type: "custom:fibbers-sensor",

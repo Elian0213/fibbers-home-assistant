@@ -73,7 +73,7 @@ describe("card registry", () => {
       "value",
       "light",
       "sensor",
-      "media",
+      "player",
       "remote",
       "accounts",
       "today",
@@ -103,7 +103,7 @@ describe("card registry", () => {
   test("these cards are offered for an entity", () => {
     expect(
       registered.filter((c) => c.suggests).map(({ tag }) => short(tag)),
-    ).toEqual(["buttons", "list", "value", "light", "sensor", "media"]);
+    ).toEqual(["buttons", "list", "value", "light", "sensor", "player"]);
   });
 
   test("a card that needs Fibbers Bridge has no live preview, every other card has", () => {

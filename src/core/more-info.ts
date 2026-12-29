@@ -62,7 +62,7 @@ function open(
       openWeather(hass, id);
       return true;
     case "media_player":
-      return cards([card("media", id)]);
+      return cards([card("player", id)]);
     case "climate":
       return cards([card("value", id)]);
     case "light":

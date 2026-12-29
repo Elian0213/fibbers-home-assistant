@@ -191,6 +191,8 @@ interface SliderOptions {
   text?: string;
   /** 56 px instead of 48. */
   tall?: boolean;
+  /** It's short: the number only fits in the filled part from about halfway. */
+  short?: boolean;
   /** What holding it does, e.g. open the lamps. */
   hold?: LongPress;
 }
@@ -201,6 +203,7 @@ export function slider({
   label,
   text,
   tall = false,
+  short = false,
   hold,
 }: SliderOptions): TemplateResult {
   const { value, pointer } = bar;
@@ -244,7 +247,7 @@ export function slider({
       style="width:${pct}%"
     ></span>
     ${
-      inside(pct)
+      (short ? pct >= 45 : inside(pct))
         ? // Twice, so a text wider than the filled part is readable on both sides of its end.
           html`<span class="${words} left-3.5 text-ink" aria-hidden="true"
               >${said}</span
