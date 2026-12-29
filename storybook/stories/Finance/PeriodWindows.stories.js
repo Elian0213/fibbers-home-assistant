@@ -204,8 +204,8 @@ export const ByPayPeriodPhone = {
     await inWindow(
       "This pay period, 18 days to payday",
       "€959 spent so far. Shopping and Eating out are €44 over usual together.",
-      "Groceries €57 left of €428 €371.40",
-      "Rent €845 on 7 Mar €0.00",
+      "Groceries €371.40 €57 left of €428",
+      "Rent €0.00 €845 on 7 Mar",
       "To savings Not counted as spent €1,000",
     );
     const [back] = deepAll(dialog(), "button[aria-label='Earlier pay period']");

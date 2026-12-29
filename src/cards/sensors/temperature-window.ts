@@ -4,7 +4,7 @@ import { html, nothing, type TemplateResult } from "lit";
 import { state } from "lit/decorators.js";
 
 import { registerElement } from "@core/register";
-import { chip } from "@/foundation/chip";
+import { choice } from "@/foundation/button";
 import { row } from "@/foundation/row";
 import { status } from "@/foundation/status";
 import { type } from "@/foundation/type";
@@ -139,18 +139,16 @@ export class FibbersTemperatureWindow extends WindowBody<Config> {
     };
   }
 
-  private _chips(): TemplateResult {
-    return html`<div class="grid grid-cols-3 gap-2">
-      ${(Object.keys(RANGES) as Range[]).map((range) =>
-        chip({
-          label: t(this.hass, `sensor.${range}`),
-          on: range === this._range,
-          onTap: () => {
-            this._range = range;
-          },
-        }),
-      )}
-    </div>`;
+  private _ranges(): TemplateResult {
+    return choice(
+      (Object.keys(RANGES) as Range[]).map((range) => ({
+        label: t(this.hass, `sensor.${range}`),
+        on: range === this._range,
+        onTap: () => {
+          this._range = range;
+        },
+      })),
+    );
   }
 
   /** Five moments under the graph, the last one now. */
@@ -321,12 +319,12 @@ export class FibbersTemperatureWindow extends WindowBody<Config> {
       });
     const { points, low, high } = this._shown();
     if (!low.length)
-      return html`${this._hours.length ? this._chips() : nothing}
+      return html`${this._hours.length ? this._ranges() : nothing}
       ${status(hass, { kind: "empty", title: t(hass, "sensor.no_history"), within: true })}
       ${this._others()}`;
     const lowest = Math.min(...low);
     const highest = Math.max(...high);
-    return html`${this._hours.length ? this._chips() : nothing}
+    return html`${this._hours.length ? this._ranges() : nothing}
     ${this._graph(points, lowest, highest)} ${this._values(lowest, highest)}
     ${this._others()}`;
   }

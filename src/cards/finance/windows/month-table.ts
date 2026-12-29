@@ -14,7 +14,7 @@ import type { SpendingLine, SpendingTableResult } from "../bank-api";
 import { DialogBody, type DialogBodyConfig } from "../lib/dialog-body";
 import { usualArrow } from "../lib/figures";
 import { euros, exactEuros } from "../lib/format";
-import { againstText, againstTone } from "../lib/against";
+import { againstShares, againstText, againstTone } from "../lib/against";
 import { categoryName } from "../lib/labels";
 import { trendRows, type TrendRow } from "../lib/pay-periods";
 import {
@@ -182,17 +182,13 @@ export class FibbersFinanceMonthTable extends DialogBody<MonthTableConfig> {
       </div>`;
   }
 
-  /** The bar is full at usual, or at what it took when that is more. */
   private _category({ label, icon, value, against }: TrendRow): TemplateResult {
     const hl = this.hass;
-    const over =
-      against?.is === "over" || against?.is === "more" ? against.amount : 0;
-    const usual = against?.is === "left" ? against.usual : value;
-    const full = Math.max(value, usual, 1);
+    const { share, over } = againstShares(value, against);
     return row(categoryName(hl, label), exactEuros(hl, value), {
       lead: mark({ icon, tone: "moved" }),
       below: html`<span class="my-1.5 block"
-          >${bar(Math.max(0, value - over) / full, "bar", { over: over / full })}</span
+          >${bar(share, "bar", { over })}</span
         >
         ${
           against

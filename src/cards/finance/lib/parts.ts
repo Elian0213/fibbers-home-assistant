@@ -330,8 +330,7 @@ export function row(
 ): TemplateResult {
   const cls =
     "flex min-h-[64px] w-full items-center gap-3 border-b border-line py-2 text-left last:border-b-0";
-  const inner = html`${mark ?? nothing}
-    <span class="min-w-0 flex-1">
+  const words = html`<span class="min-w-0 flex-1">
       <span
         class="block text-body font-semibold leading-[21px] text-ink [overflow-wrap:anywhere]"
         >${title}</span
@@ -343,7 +342,6 @@ export function row(
             >`
           : ""
       }
-      ${below ?? nothing}
     </span>
     <span
       class="${cx(
@@ -351,14 +349,23 @@ export function row(
         tone,
       )}"
       >${value}</span
-    >
-    ${
-      end
-        ? html`<span class="flex w-[18px] shrink-0 justify-end text-muted"
-            >${end === "none" ? "" : icon(end)}</span
-          >`
-        : ""
-    }`;
+    >`;
+  // Under the amount too, so the bars of a list are equally long.
+  const inner = html`${mark ?? nothing}
+  ${
+    below
+      ? html`<span class="min-w-0 flex-1"
+          ><span class="flex items-center gap-3">${words}</span>${below}</span
+        >`
+      : words
+  }
+  ${
+    end
+      ? html`<span class="flex w-[18px] shrink-0 justify-end text-muted"
+          >${end === "none" ? "" : icon(end)}</span
+        >`
+      : ""
+  }`;
   if (!onTap) return html`<div class="${cls}">${inner}</div>`;
   const folds = end === "fold" || end === "unfold";
   return html`<button

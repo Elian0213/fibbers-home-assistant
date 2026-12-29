@@ -70,7 +70,7 @@ export const OnAPhone = {
       await fits(
         "February 2031",
         "€2,152 spent. Shopping and Eating out are €128 over usual together.",
-        "Shopping €84 more",
+        "Shopping €263.85 €84 more",
         "€26 less",
         "To savings Not counted as spent €1,000",
       )(ctx);
