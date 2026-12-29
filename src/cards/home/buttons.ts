@@ -99,6 +99,9 @@ const SCHEMA = [
 const isScene = ({ entity, tap_action: tap }: ButtonConfig): boolean =>
   !tap && !!entity?.startsWith("scene.");
 
+// One or two take all the room there is.
+const FEW: Record<number, string> = { 1: "grid-cols-1", 2: "grid-cols-2" };
+
 @registerCard(
   "fibbers-buttons",
   "Fibbers Buttons",
@@ -213,7 +216,9 @@ export class FibbersButtons extends HomeCard<ButtonsConfig> {
       {
         label: friendlyName(st, entity),
         beside: !few,
-        grid: few ? "grid-cols-3" : "grid-cols-2 @min-[640px]:grid-cols-3",
+        grid: few
+          ? (FEW[options.length] ?? "grid-cols-3")
+          : "grid-cols-2 @min-[640px]:grid-cols-3",
         last:
           shown < options.length
             ? button(
@@ -296,7 +301,8 @@ export class FibbersButtons extends HomeCard<ButtonsConfig> {
               beside: !scenes,
               grid: scenes
                 ? "grid-cols-3 @max-[260px]:grid-cols-2 @min-[640px]:grid-cols-6"
-                : "grid-cols-2 @min-[640px]:grid-cols-4",
+                : (FEW[options.length] ??
+                  "grid-cols-2 @min-[640px]:grid-cols-4"),
             })
           : nothing
       }

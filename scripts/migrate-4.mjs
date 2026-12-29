@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 /* Moves a dashboard to the cards of 4.0.0.
  *
  *   node scripts/migrate-4.mjs old.yaml new.yaml

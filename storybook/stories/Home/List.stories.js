@@ -290,11 +290,16 @@ export const Batteries = story(
     filters: [{ attributes: { device_class: "battery" } }],
   },
   {
-    hass: fakeHass({
-      "sensor.dimmer": battery("Dimmer switch", 1),
-      "sensor.hall": battery("Hall switch", 92),
-      "sensor.gone": battery("Old switch", "unknown"),
-    }),
+    hass: {
+      ...fakeHass({
+        "sensor.dimmer": battery("Dimmer switch", 1),
+        "sensor.hall": battery("Hall switch", 92),
+        "sensor.gone": battery("Old switch", "unknown"),
+      }),
+      // A battery has the name of its device.
+      entities: { "sensor.dimmer": { device_id: "d1" } },
+      devices: { d1: { name: "Dimmer switch" } },
+    },
     play: async ({ canvasElement }) => {
       await waitFor(() =>
         expect(rowsOf(canvasElement).slice(0, 2)).toEqual([
@@ -647,7 +652,7 @@ export const SameNumberTwice = story(
 /** What needs you is nothing, but a filter found something: the card stays. */
 export const NeedsYouWithFilter = story(
   { ...list(NEEDS), filters: [{ domain: "sensor" }] },
-  { hass: alertHass(FINE), play: fits("Dimmer switch Battery") },
+  { hass: alertHass(FINE), play: fits("Dimmer switch") },
 );
 
 /** In the editor of Home Assistant: always there, and nothing opens. */

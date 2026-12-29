@@ -24,7 +24,7 @@ const above = (canvasElement, ...labels) =>
   });
 /** Who is home, what needs you, inside and outside, the rooms, what plays and the alarm. */
 export const Home = page("home");
-/** Every room with its slider, and the moods. */
+/** All lights, every room, and the moods. */
 export const Lights = page("lights");
 /** The speaker, the radio and what the televisions do. */
 export const Music = {
@@ -38,21 +38,59 @@ export const Music = {
 };
 /** The remote. */
 export const TV = page("tv");
-/** Who is home, settings, sensors and what runs behind the scenes. */
+/** Who is home, the settings, and the house. */
 export const More = {
   ...page("more"),
   // The alarm is off in this household: its row says so, not only the time.
   play: async ({ canvasElement }) => {
-    await waitFor(() => {
-      const row = deepAll(canvasElement, "button, a").find((el) =>
-        deepText(el).includes("Alarm"),
-      );
-      const text = deepText(row).replace(/\s+/g, " ");
-      expect(text).toContain("Off");
-      expect(text).not.toContain("07:30");
-    });
-    expect(above(canvasElement, "Settings", "Behind the scenes")).toEqual([
-      24, 24,
-    ]);
+    await waitFor(() =>
+      expect(deepText(canvasElement).replace(/\s+/g, " ")).toContain(
+        "Alarm Off, 07:30 every day",
+      ),
+    );
   },
 };
+
+const has = (name, ...texts) => ({
+  ...page(name),
+  play: async ({ canvasElement }) => {
+    await waitFor(() => {
+      const text = deepText(canvasElement).replace(/\s+/g, " ");
+      texts.forEach((t) => expect(text).toContain(t));
+    });
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(
+      window.innerWidth,
+    );
+  },
+});
+
+/** The alarm: when, the light, the radio, the lamps, and trying it. */
+export const Alarm = has(
+  "alarm",
+  "07:30",
+  "Workdays",
+  "Sunrise takes",
+  "Station Radio Two",
+  "Lamps that join in",
+  "Try it",
+);
+/** The light in the kitchen: by day and at night as two tabs, and when it turns on. */
+export const Kitchen = has(
+  "kitchen",
+  "By day",
+  "07:00",
+  "Cool white",
+  "Darker than",
+  "Below this line the light may turn on",
+  "Test the light",
+);
+/** What needs you first, then the server, the backup, the batteries and the network. */
+export const System = has(
+  "system",
+  "Needs you",
+  "Dimmer switch",
+  "Processor",
+  "Backup",
+  "Hall switch 92%",
+  "2.1 Mbit/s",
+);

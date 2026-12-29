@@ -58,6 +58,7 @@ import { openStations } from "./stations-window";
 import {
   type AlertItem,
   byKind,
+  batteryName,
   excludePattern,
   findItems,
   kindsOf,
@@ -685,7 +686,7 @@ export class FibbersList extends HomeCard<ListConfig> {
     const below = this._battery(st);
     if (below && secondary === "state")
       return {
-        name: friendlyName(st),
+        name: hass ? batteryName(hass, st) : friendlyName(st),
         icon: iconOf(st),
         value: this._figure(st),
         below,

@@ -3,7 +3,8 @@ import { expect } from "storybook/test";
 import { parse } from "yaml";
 import { migrateCard, migrateText } from "../../../scripts/migrate-4.mjs";
 import SETUP from "../../../scripts/fixtures/setup-3.yaml?raw";
-import { homeHass } from "../../src/home-pages.js";
+import GUIDE from "../../../docs/setup.md?raw";
+import { homeHass, viewOf } from "../../src/home-pages.js";
 import { inEnglish } from "../../src/story.js";
 
 export default {
@@ -107,3 +108,24 @@ export const EveryCard = accepts(() =>
       migrateCard({ type: `custom:fibbers-${name}`, ...options }).cards,
   ),
 );
+
+const NAMES = ["home", "lights", "music", "tv", "more", "alarm", "kitchen"];
+const PAGES = [...NAMES, "system"];
+
+/** The views in the guide, with the addresses of these pages. */
+const guide = () =>
+  [...GUIDE.matchAll(/```yaml\n(- title:[\s\S]*?)```/g)].flatMap(([, yaml]) =>
+    parse(
+      yaml
+        .replaceAll("/your-dashboard/", "/home/")
+        .replaceAll("/dashboard-finance/", "/finance/"),
+    ),
+  );
+
+/** The guide has the same views as the page stories. */
+export const Guide = {
+  ...accepts(() => cardsIn(guide())),
+  ...inEnglish(async () => {
+    await expect(guide()).toEqual(PAGES.map(viewOf));
+  }),
+};

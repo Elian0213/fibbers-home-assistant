@@ -1,4 +1,4 @@
-/* The five home pages as docs/setup.md configures them, in a stand-in for Home Assistant's
+/* The eight home pages as docs/setup.md configures them, in a stand-in for Home Assistant's
  * sections view, with the invented household of storybook/src/home/. */
 import css from "./finance-page.css?inline";
 import { makeHass } from "./hass.js";
@@ -74,6 +74,16 @@ const press = (name, icon, action, more = {}) => ({
   tap_action: action,
   ...more,
 });
+const goTo = (page) => ({ action: "navigate", navigation_path: at(page) });
+/** The title of a page under More. */
+const backTitle = (title) => card("title", { title, back: at("more") });
+const ALARM_ICON = "solar:alarm-bold-duotone";
+/** What the row "needs you" looks at. */
+const CHECKS = [
+  { type: "unavailable_lights" },
+  { type: "low_battery", below: 20 },
+  { type: "updates" },
+];
 const ALL = "light.all_lights";
 const light = (name, entity, icon, more = {}) =>
   card("light", { entity, name, icon: `solar:${icon}-bold-duotone`, ...more });
@@ -92,6 +102,9 @@ const NAV = card("nav", {
     name,
     icon: `solar:${icon}-bold-duotone`,
     path: at(name.toLowerCase()),
+    ...(name === "More"
+      ? { pages: ["alarm", "kitchen", "system"].map(at) }
+      : {}),
   })),
 });
 
@@ -137,11 +150,7 @@ const PAGES = {
           }),
           list({
             kind: "needs_you",
-            checks: [
-              { type: "unavailable_lights" },
-              { type: "low_battery", below: 20 },
-              { type: "updates" },
-            ],
+            checks: CHECKS,
           }),
         ],
       ],
@@ -206,47 +215,27 @@ const PAGES = {
   lights: [
     2,
     [
+      [2, [card("title", { title: "Lights", entity: ALL })]],
       [
-        2,
+        1,
         [
-          card("title", { title: "Lights", entity: ALL }),
           light("All lights", ALL, "lightbulb-bolt"),
-          card("buttons", {
-            buttons: [
-              press("Off", "power", call("light.turn_off", ALL)),
-              ...[30, 70, 100].map((pct) =>
-                press(
-                  `${pct}%`,
-                  null,
-                  call("light.turn_on", ALL, { brightness_pct: pct }),
-                ),
-              ),
-              press(
-                "Warm",
-                "sun-fog",
-                call("light.turn_on", ALL, { color_temp_kelvin: 2300 }),
-              ),
-            ],
-          }),
+          list(
+            ...[
+              ["Living room", "light.living_room", "sofa-2"],
+              ["Kitchen", "light.kitchen", "chef-hat"],
+              ["Hall", "light.hall", "exit"],
+              ["Bedroom", "light.bedroom", "bed"],
+            ].map(([name, entity, icon]) => ({
+              entity,
+              name,
+              icon: `solar:${icon}-bold-duotone`,
+            })),
+          ),
         ],
       ],
       [
-        2,
-        [
-          heading("Rooms"),
-          ...[
-            ["Living room", "light.living_room", "sofa-2"],
-            ["Kitchen", "light.kitchen", "chef-hat"],
-            ["Hall", "light.hall", "exit"],
-            ["Bedroom", "light.bedroom", "bed"],
-          ].map((lights) => ({
-            ...light(...lights),
-            grid_options: { columns: 12 },
-          })),
-        ],
-      ],
-      [
-        2,
+        1,
         [
           heading("Moods"),
           card("buttons", {
@@ -280,21 +269,21 @@ const PAGES = {
       [
         1,
         [
-          heading("Speaker"),
           card("player", {
             entity: "media_player.living_room",
             name: "Living room",
+            stations: "input_select.radio_station",
           }),
         ],
       ],
       [
         1,
         [
-          heading("Radio"),
+          heading("Stations"),
           card("buttons", {
             entity: "input_select.radio_station",
             player: "media_player.living_room",
-            show: 5,
+            show: 6,
           }),
           heading("Television"),
           card("player", {
@@ -305,16 +294,14 @@ const PAGES = {
     ],
   ],
   tv: [
-    2,
+    1,
     [
-      [2, [card("title", { title: "TV" })]],
-      [1, [REMOTE]],
       [
         1,
         [
-          heading("Quick actions"),
-          card("buttons", {
-            buttons: [
+          {
+            ...REMOTE,
+            shortcuts: [
               press(
                 "Film light",
                 "clapperboard-play",
@@ -330,7 +317,7 @@ const PAGES = {
               ),
               press("Lights off", "lightbulb", call("light.turn_off", ALL)),
             ],
-          }),
+          },
         ],
       ],
     ],
@@ -340,35 +327,260 @@ const PAGES = {
     [
       [2, [card("title", { title: "More" })]],
       [
-        1,
+        2,
         [
-          heading("Who is home"),
           card("list", {
             columns: 2,
             rows: [{ entity: "person.robin" }, { entity: "person.sam" }],
           }),
+        ],
+      ],
+      [
+        1,
+        [
           heading("Settings"),
-          card("list", {
-            rows: [
-              {
-                entity: "input_boolean.alarm",
-                name: "Alarm",
-                icon: "solar:alarm-bold-duotone",
-                tap_action: {
-                  action: "navigate",
-                  navigation_path: at("alarm"),
+          list(
+            {
+              kind: "alarm",
+              enable: "input_boolean.alarm",
+              time: "input_datetime.alarm_time",
+              days: "input_select.alarm_days",
+              tap_action: goTo("alarm"),
+            },
+            {
+              entity: "input_boolean.kitchen_motion_light",
+              name: "Kitchen light",
+              icon: "solar:chef-hat-bold-duotone",
+              secondary: "Turns on when you walk in",
+              tap_action: goTo("kitchen"),
+            },
+            { domain: "automation", name: "Automations" },
+          ),
+        ],
+      ],
+      [
+        1,
+        [
+          heading("House"),
+          list(
+            {
+              entity: "binary_sensor.kitchen_motion",
+              name: "Motion",
+              related: ["input_boolean.kitchen_motion_light"],
+            },
+            {
+              kind: "backup",
+              entity: "sensor.backup_last_successful_automatic_backup",
+            },
+            {
+              name: "System",
+              icon: "solar:cpu-bold-duotone",
+              secondary: "Memory, storage and network",
+              tap_action: goTo("system"),
+            },
+          ),
+        ],
+      ],
+    ],
+  ],
+  alarm: [
+    2,
+    [
+      [2, [backTitle("Alarm")]],
+      [
+        1,
+        [
+          list(
+            { entity: "input_boolean.alarm", name: "Alarm", icon: ALARM_ICON },
+            { entity: "input_datetime.alarm_time", name: "Time" },
+          ),
+          card("buttons", { entity: "input_select.alarm_days" }),
+          heading("Light"),
+          list(
+            {
+              entity: "input_number.sunrise_minutes",
+              name: "Sunrise takes",
+              icon: "solar:sunrise-bold-duotone",
+              control: "stepper",
+            },
+            {
+              entity: "input_number.reading_lamp_earlier",
+              name: "Reading lamp",
+              icon: "solar:lamp-bold-duotone",
+              secondary: "Starts earlier",
+              control: "stepper",
+            },
+          ),
+          card("value", {
+            entity: "input_number.sunrise_brightness",
+            name: "Brightness at the end",
+          }),
+        ],
+      ],
+      [
+        1,
+        [
+          heading("Radio"),
+          list(
+            {
+              entity: "input_boolean.alarm_radio",
+              name: "Radio",
+              icon: "solar:soundwave-bold-duotone",
+            },
+            {
+              entity: "input_select.alarm_station",
+              name: "Station",
+              icon: "solar:music-notes-bold-duotone",
+              player: "media_player.living_room",
+            },
+          ),
+          card("value", {
+            entity: "input_number.alarm_volume",
+            name: "Volume",
+          }),
+          heading("Lamps that join in"),
+          list(
+            ...[
+              ["input_boolean.wake_bedroom", "Bedroom strip", "bed"],
+              ["input_boolean.wake_hall", "Hall lamp", "exit"],
+              ["input_boolean.wake_reading", "Reading lamp", "lamp"],
+              ["input_boolean.wake_kitchen", "Kitchen strip", "chef-hat"],
+            ].map(([entity, name, icon]) => ({
+              entity,
+              name,
+              icon: `solar:${icon}-bold-duotone`,
+            })),
+          ),
+          heading("Try it"),
+          card("buttons", {
+            buttons: [
+              ["Light", "light_in_the_morning"],
+              ["Radio", "radio_in_the_morning"],
+            ].map(([name, id]) =>
+              press(name, null, call("automation.trigger", `automation.${id}`)),
+            ),
+          }),
+        ],
+      ],
+    ],
+  ],
+  kitchen: [
+    2,
+    [
+      [2, [backTitle("Kitchen")]],
+      [
+        1,
+        [
+          light("Kitchen strip", "light.kitchen", "chef-hat"),
+          list({
+            entity: "input_boolean.kitchen_motion_light",
+            name: "Light when we walk in",
+            icon: "solar:running-2-bold-duotone",
+          }),
+          heading("What it turns on"),
+          card("buttons", { entity: "input_select.kitchen_part" }),
+          ...["day", "night"].flatMap((part) =>
+            [
+              list({
+                entity: `input_datetime.kitchen_${part}_from`,
+                name: "Starts at",
+              }),
+              card("value", {
+                entity: `input_number.kitchen_${part}_brightness`,
+                name: "Brightness",
+              }),
+              card("buttons", { entity: `input_select.kitchen_${part}_color` }),
+            ].map((c) => ({
+              ...c,
+              // As two tabs: the buttons above say which of the two is in view.
+              visibility: [
+                {
+                  condition: "state",
+                  entity: "input_select.kitchen_part",
+                  state: part === "day" ? "By day" : "At night",
                 },
+              ],
+            })),
+          ),
+        ],
+      ],
+      [
+        1,
+        [
+          heading("When"),
+          list(
+            {
+              entity: "input_number.kitchen_stays_on",
+              name: "Stays on",
+              secondary: "After motion",
+              icon: "solar:hourglass-bold-duotone",
+              control: "stepper",
+            },
+            {
+              entity: "input_number.kitchen_darker_than",
+              name: "Darker than",
+              icon: "solar:sun-bold-duotone",
+              control: "stepper",
+            },
+          ),
+          card("sensor", {
+            entity: "sensor.kitchen_illuminance",
+            name: "Light in the kitchen",
+            graph: true,
+            limit: "input_number.kitchen_darker_than",
+            limit_name: "Below this line the light may turn on",
+            grid_options: { columns: 12 },
+          }),
+          heading("The sensor"),
+          card("sensor", {
+            metrics: [
+              {
+                entity: "sensor.kitchen_temperature",
+                name: "Temperature",
+                icon: "solar:temperature-bold-duotone",
               },
               {
-                entity: "input_boolean.kitchen_motion_light",
-                name: "Kitchen light",
-                icon: "solar:chef-hat-bold-duotone",
-                secondary: "Turns on when you walk in",
-                tap_action: {
-                  action: "navigate",
-                  navigation_path: at("kitchen"),
-                },
+                entity: "sensor.kitchen_battery",
+                name: "Battery",
+                icon: "solar:battery-low-bold-duotone",
               },
+            ],
+          }),
+          card("buttons", {
+            buttons: [
+              press(
+                "Test the light",
+                null,
+                call("automation.trigger", "automation.light_when_i_walk_in"),
+              ),
+            ],
+          }),
+        ],
+      ],
+    ],
+  ],
+  system: [
+    2,
+    [
+      [2, [backTitle("System")]],
+      [
+        1,
+        [
+          heading("Needs you"),
+          list({ kind: "needs_you", each: true, checks: CHECKS }),
+          heading("Server"),
+          card("sensor", {
+            bars: true,
+            metrics: [
+              { entity: "sensor.server_processor", name: "Processor" },
+              { entity: "sensor.server_memory", name: "Memory" },
+              {
+                entity: "sensor.server_temperature",
+                name: "Temperature",
+                secondary: "Fine below 80°",
+                max: 100,
+              },
+              { entity: "sensor.server_disk", name: "Disk" },
             ],
           }),
         ],
@@ -376,37 +588,27 @@ const PAGES = {
       [
         1,
         [
-          heading("Sensors"),
-          card("list", {
-            rows: [
-              { entity: "sensor.kitchen_temperature", name: "Inside" },
-              {
-                entity: "binary_sensor.kitchen_motion",
-                name: "Motion",
-                related: ["input_boolean.kitchen_motion_light"],
-              },
-            ],
+          heading("Backup"),
+          list({
+            kind: "backup",
+            entity: "sensor.backup_last_successful_automatic_backup",
           }),
-          heading("Behind the scenes"),
+          heading("Batteries"),
           card("list", {
-            rows: [
+            filters: [{ attributes: { device_class: "battery" } }],
+          }),
+          heading("Network"),
+          card("sensor", {
+            metrics: [
               {
-                domain: "automation",
-                name: "Automations",
-                icon: "solar:bolt-bold-duotone",
+                entity: "sensor.network_down",
+                name: "Download",
+                icon: "solar:download-minimalistic-bold-duotone",
               },
               {
-                kind: "backup",
-                entity: "sensor.backup_last_successful_automatic_backup",
-              },
-              {
-                name: "System",
-                icon: "solar:cpu-bold-duotone",
-                secondary: "Memory, storage and network",
-                tap_action: {
-                  action: "navigate",
-                  navigation_path: at("system"),
-                },
+                entity: "sensor.network_up",
+                name: "Upload",
+                icon: "solar:upload-minimalistic-bold-duotone",
               },
             ],
           }),
@@ -423,18 +625,50 @@ const element = (tag, cls, children) => {
   return el;
 };
 
+/** A page as a view of Home Assistant, as docs/setup.md has it. */
+export function viewOf(name) {
+  const [columns, sections] = PAGES[name];
+  const title = name === "tv" ? "TV" : name[0].toUpperCase() + name.slice(1);
+  const media = {
+    phone: "(max-width: 1349px)",
+    desktop: WIDE,
+  };
+  return {
+    title,
+    path: name,
+    type: "sections",
+    max_columns: columns,
+    sections: sections.map(([span, cards, only], i) => ({
+      type: "grid",
+      ...(span > 1 ? { column_span: span } : {}),
+      ...(only
+        ? {
+            visibility: [{ condition: "screen", media_query: media[only] }],
+          }
+        : {}),
+      cards: [
+        ...cards,
+        ...(i ? [] : [{ ...NAV, hide_ha_tabs: true, more_info: true }]),
+      ],
+    })),
+  };
+}
+
 /** One page, ready to show. */
 export function renderPage(
   name,
   { hass = homeHass(name === "tv" ? TV_ON : {}) } = {},
 ) {
   const [columns, sections] = PAGES[name];
+  // Home Assistant's own conditions, as far as these pages use them.
+  const seen = ({ visibility = [] }) =>
+    visibility.every((c) => hass.states[c.entity]?.state === c.state);
   const shown = sections.map(([span, cards, only]) => {
     const part = element(
       "div",
       "section",
-      cards.map((c) => {
-        const { grid_options: asked, ...config } = c;
+      cards.filter(seen).map((c) => {
+        const { grid_options: asked, visibility: _, ...config } = c;
         const el = renderCard(config, hass);
         el.wants = asked?.columns ?? el.getGridOptions?.().columns ?? 12;
         return el;

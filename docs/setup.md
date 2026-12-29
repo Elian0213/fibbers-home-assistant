@@ -1,19 +1,25 @@
 # The home pages
 
-Five views built from Fibbers cards: **Home**, **Lights**, **Music**, **TV** and **More**. This page
-has everything to put them into a Home Assistant: what to install, which entities and helpers they
+Eight views built from Fibbers cards: **Home**, **Lights**, **Music**, **TV** and **More**, and under
+More **Alarm**, **Kitchen** and **System**. This page has everything to put them into a Home Assistant: what to install, which entities and helpers they
 use, the views to paste, and what a page shows when something is missing.
 
 They are in the [live demo](https://elian0213.github.io/fibbers-home-assistant/) under **Pages →
 Home**, with an invented household. Back to the [README](../README.md).
 
-| Page   | What is on it                                                                              |
-| ------ | ------------------------------------------------------------------------------------------ |
-| Home   | Who is home, what needs you, inside, outside, the savings goal, the rooms, what plays, the alarm |
-| Lights | All lights, a slider per room, the moods                                                   |
-| Music  | The speaker, the radio stations, the televisions                                           |
-| TV     | The remote, and three quick actions                                                        |
-| More   | Who is home, settings, sensors, the automations, the backup                                |
+| Page | What is on it |
+| --- | --- |
+| Home | Who is home, what needs you, inside, outside, the savings goal, the rooms, what plays, the alarm |
+| Lights | All lights, every room, the moods |
+| Music | The speaker, the radio stations, the televisions |
+| TV | The remote, with shortcuts |
+| More | Who is home, the settings, and the house |
+| Alarm | When, the light, the radio, which lamps join in, and trying it |
+| Kitchen | The lamp, the light on motion by day and at night, and when it turns on |
+| System | What needs you, the server, the backup, the batteries, the network |
+
+**Coming from Fibbers 3?** Most cards have another name now. [Move your dashboard](#move-an-older-dashboard)
+has a script for it.
 
 ## 1. Install or update the cards
 
@@ -39,6 +45,9 @@ replace them with your own in step 5.
 | `media_player.television`, `remote.television` | A television and its remote | For TV |
 | `media_player.apple_tv`, `remote.apple_tv` | A streaming box and its remote | For TV |
 | `binary_sensor.kitchen_motion` | A motion sensor | For the "Motion" row |
+| `sensor.kitchen_illuminance`, `sensor.kitchen_battery` | The light level and the battery of that sensor | For Kitchen |
+| `sensor.server_processor`, `…_memory`, `…_temperature`, `…_disk` | From System Monitor | For System |
+| `sensor.network_down`, `sensor.network_up` | From your router | For System |
 | `sensor.backup_last_successful_automatic_backup` | Home Assistant makes it itself | For the "Backup" row |
 | `scene.bright`, `scene.films`, … | Your scenes | For the moods and "Film light" |
 | `sensor.household_savings`, `sensor.household_day_budget` | From [Fibbers Bridge](https://github.com/Elian0213/fibbers-bridge) | For "Our house" |
@@ -65,6 +74,15 @@ names, or change the id afterwards (the helper → the cog → **Entity ID**).
 | Number | Alarm volume | `input_number.alarm_volume` | 0 to 100, step 1 |
 | Dropdown | Radio station | `input_select.radio_station` | Your stations |
 | Toggle | Kitchen motion light | `input_boolean.kitchen_motion_light` | |
+| Number | Sunrise minutes, Reading lamp earlier | `input_number.sunrise_minutes`, `…reading_lamp_earlier` | 0 to 60, step 5, unit `min` |
+| Number | Sunrise brightness | `input_number.sunrise_brightness` | 0 to 100, unit `%` |
+| Toggle | Wake bedroom, Wake hall, Wake reading, Wake kitchen | `input_boolean.wake_bedroom`, … | |
+| Dropdown | Kitchen part | `input_select.kitchen_part` | Options `By day`, `At night` |
+| Date and/or time | Kitchen day from, Kitchen night from | `input_datetime.kitchen_day_from`, `…_night_from` | Time |
+| Number | Kitchen day brightness, Kitchen night brightness | `input_number.kitchen_day_brightness`, `…_night_brightness` | 0 to 100, unit `%` |
+| Dropdown | Kitchen day color, Kitchen night color | `input_select.kitchen_day_color`, `…_night_color` | Options `Cool white`, `Warm white`, `Orange` |
+| Number | Kitchen stays on | `input_number.kitchen_stays_on` | 0 to 30, unit `min` |
+| Number | Kitchen darker than | `input_number.kitchen_darker_than` | 0 to 200, step 5, unit `lx` |
 | Group → Light group | Living room, Kitchen, Hall, Bedroom | `light.living_room`, … | The lamps of the room |
 | Group → Light group | All lights | `light.all_lights` | Every lamp, or the four groups |
 
@@ -79,10 +97,16 @@ input_boolean:
   alarm_light: { name: Alarm light }
   alarm_radio: { name: Alarm radio }
   kitchen_motion_light: { name: Kitchen motion light }
+  wake_bedroom: { name: Wake bedroom }
+  wake_hall: { name: Wake hall }
+  wake_reading: { name: Wake reading }
+  wake_kitchen: { name: Wake kitchen }
 
 input_datetime:
   alarm_time: { name: Alarm time, has_time: true, has_date: false }
   alarm_light_start: { name: Alarm light start, has_time: true, has_date: false }
+  kitchen_day_from: { name: Kitchen day from, has_time: true, has_date: false }
+  kitchen_night_from: { name: Kitchen night from, has_time: true, has_date: false }
 
 input_select:
   alarm_days:
@@ -94,9 +118,25 @@ input_select:
   radio_station:
     name: Radio station
     options: *stations
+  kitchen_part:
+    name: Kitchen part
+    options: [By day, At night]
+  kitchen_day_color:
+    name: Kitchen day color
+    options: &colors [Cool white, Warm white, Orange]
+  kitchen_night_color:
+    name: Kitchen night color
+    options: *colors
 
 input_number:
   alarm_volume: { name: Alarm volume, min: 0, max: 100, step: 1 }
+  sunrise_minutes: { name: Sunrise minutes, min: 0, max: 60, step: 5, unit_of_measurement: min }
+  sunrise_brightness: { name: Sunrise brightness, min: 0, max: 100, step: 1, unit_of_measurement: "%" }
+  reading_lamp_earlier: { name: Reading lamp earlier, min: 0, max: 60, step: 5, unit_of_measurement: min }
+  kitchen_day_brightness: { name: Kitchen day brightness, min: 0, max: 100, step: 1, unit_of_measurement: "%" }
+  kitchen_night_brightness: { name: Kitchen night brightness, min: 0, max: 100, step: 1, unit_of_measurement: "%" }
+  kitchen_stays_on: { name: Kitchen stays on, min: 0, max: 30, step: 1, unit_of_measurement: min }
+  kitchen_darker_than: { name: Kitchen darker than, min: 0, max: 200, step: 5, unit_of_measurement: lx }
 
 light:
   - platform: group
@@ -154,31 +194,23 @@ One card instead of a view also works: **Add card → Manual**, and paste the ca
     - type: grid
       column_span: 3
       cards:
-        - type: custom:fibbers-title
-          variant: home
-          people: [person.robin, person.sam]
+        - { type: custom:fibbers-title, variant: home, people: [person.robin, person.sam] }
         - type: custom:fibbers-list
           rows:
             - kind: needs_you
-              checks:
-                - type: unavailable_lights
-                - type: low_battery
-                  below: 20
-                - type: updates
+              checks: [{ type: unavailable_lights }, { type: low_battery, below: 20 }, { type: updates }]
         - type: custom:fibbers-nav
-          hide_ha_tabs: true
-          more_info: true
           tabs:
             - { name: Home, icon: solar:home-2-bold-duotone, path: /your-dashboard/home }
             - { name: Lights, icon: solar:lightbulb-bolt-bold-duotone, path: /your-dashboard/lights }
             - { name: Music, icon: solar:music-notes-bold-duotone, path: /your-dashboard/music }
             - { name: TV, icon: solar:tv-bold-duotone, path: /your-dashboard/tv }
             - { name: More, icon: solar:widget-bold-duotone, path: /your-dashboard/more, pages: [/your-dashboard/alarm, /your-dashboard/kitchen, /your-dashboard/system] }
-    # A card takes a fixed number of grid columns: one section for one or two page columns, one for three (from 1350 px, next to the open menu).
+          hide_ha_tabs: true
+          more_info: true
     - type: grid
       column_span: 3
-      visibility:
-        - { condition: screen, media_query: "(max-width: 1349px)" }
+      visibility: [{ condition: screen, media_query: "(max-width: 1349px)" }]
       cards:
         - type: custom:fibbers-sensor
           graph: true
@@ -199,8 +231,7 @@ One card instead of a view also works: **Add card → Manual**, and paste the ca
           grid_options: { columns: 12 }
     - type: grid
       column_span: 3
-      visibility:
-        - { condition: screen, media_query: "(min-width: 1350px)" }
+      visibility: [{ condition: screen, media_query: "(min-width: 1350px)" }]
       cards:
         - type: custom:fibbers-sensor
           graph: true
@@ -224,30 +255,33 @@ One card instead of a view also works: **Add card → Manual**, and paste the ca
       cards:
         - { type: custom:fibbers-title, variant: part, title: Rooms }
         - type: custom:fibbers-light
-          size: small
           entity: light.living_room
           name: Living room
           icon: solar:sofa-2-bold-duotone
-        - type: custom:fibbers-light
           size: small
+        - type: custom:fibbers-light
           entity: light.kitchen
           name: Kitchen
           icon: solar:chef-hat-bold-duotone
-        - type: custom:fibbers-light
           size: small
+        - type: custom:fibbers-light
           entity: light.hall
           name: Hall
           icon: solar:exit-bold-duotone
-        - type: custom:fibbers-light
           size: small
+        - type: custom:fibbers-light
           entity: light.bedroom
           name: Bedroom
           icon: solar:bed-bold-duotone
+          size: small
         - type: custom:fibbers-buttons
           buttons:
             - name: All off
               icon: solar:power-bold-duotone
-              tap_action: { action: perform-action, perform_action: light.turn_off, target: { entity_id: light.all_lights } }
+              tap_action:
+                action: perform-action
+                perform_action: light.turn_off
+                target: { entity_id: light.all_lights }
             - name: Warm
               icon: solar:sun-fog-bold-duotone
               tap_action:
@@ -264,8 +298,11 @@ One card instead of a view also works: **Add card → Manual**, and paste the ca
                 data: { brightness_pct: 100 }
             - name: Kitchen sensor
               icon: solar:running-2-bold-duotone
-              active_when: { entity: input_boolean.kitchen_motion_light, state: "on" }
-              tap_action: { action: perform-action, perform_action: input_boolean.toggle, target: { entity_id: input_boolean.kitchen_motion_light } }
+              tap_action:
+                action: perform-action
+                perform_action: input_boolean.toggle
+                target: { entity_id: input_boolean.kitchen_motion_light }
+              active_when: { entity: input_boolean.kitchen_motion_light, state: on }
     - type: grid
       cards:
         - { type: custom:fibbers-title, variant: part, title: Playing and alarm }
@@ -290,6 +327,7 @@ One card instead of a view also works: **Add card → Manual**, and paste the ca
 The two sections in the middle hold the same three tiles: one for phones and one for desktops. A
 card takes a fixed number of grid columns, so two halves and a whole on a phone and three beside
 each other on a desktop need a section each. The conditions are on the sections, not on the cards.
+From 1350 px three columns fit next to Home Assistant's open menu.
 
 ### Lights
 
@@ -302,62 +340,29 @@ each other on a desktop need a section each. The conditions are on the sections,
     - type: grid
       column_span: 2
       cards:
-        - type: custom:fibbers-title
-          title: Lights
-          entity: light.all_lights
-        - type: custom:fibbers-light
-          entity: light.all_lights
-          name: All lights
-          icon: solar:lightbulb-bolt-bold-duotone
-        - type: custom:fibbers-buttons
-          buttons:
-            - name: "Off"
-              icon: solar:power-bold-duotone
-              tap_action: { action: perform-action, perform_action: light.turn_off, target: { entity_id: light.all_lights } }
-            - name: 30%
-              tap_action: { action: perform-action, perform_action: light.turn_on, target: { entity_id: light.all_lights }, data: { brightness_pct: 30 } }
-            - name: 70%
-              tap_action: { action: perform-action, perform_action: light.turn_on, target: { entity_id: light.all_lights }, data: { brightness_pct: 70 } }
-            - name: 100%
-              tap_action: { action: perform-action, perform_action: light.turn_on, target: { entity_id: light.all_lights }, data: { brightness_pct: 100 } }
-            - name: Warm
-              icon: solar:sun-fog-bold-duotone
-              tap_action: { action: perform-action, perform_action: light.turn_on, target: { entity_id: light.all_lights }, data: { color_temp_kelvin: 2300 } }
+        - { type: custom:fibbers-title, title: Lights, entity: light.all_lights }
         - type: custom:fibbers-nav
-          hide_ha_tabs: true
-          more_info: true
           tabs:
             - { name: Home, icon: solar:home-2-bold-duotone, path: /your-dashboard/home }
             - { name: Lights, icon: solar:lightbulb-bolt-bold-duotone, path: /your-dashboard/lights }
             - { name: Music, icon: solar:music-notes-bold-duotone, path: /your-dashboard/music }
             - { name: TV, icon: solar:tv-bold-duotone, path: /your-dashboard/tv }
             - { name: More, icon: solar:widget-bold-duotone, path: /your-dashboard/more, pages: [/your-dashboard/alarm, /your-dashboard/kitchen, /your-dashboard/system] }
+          hide_ha_tabs: true
+          more_info: true
     - type: grid
-      column_span: 2
       cards:
-        - { type: custom:fibbers-title, variant: part, title: Rooms }
         - type: custom:fibbers-light
-          entity: light.living_room
-          name: Living room
-          icon: solar:sofa-2-bold-duotone
-          grid_options: { columns: 12 }
-        - type: custom:fibbers-light
-          entity: light.kitchen
-          name: Kitchen
-          icon: solar:chef-hat-bold-duotone
-          grid_options: { columns: 12 }
-        - type: custom:fibbers-light
-          entity: light.hall
-          name: Hall
-          icon: solar:exit-bold-duotone
-          grid_options: { columns: 12 }
-        - type: custom:fibbers-light
-          entity: light.bedroom
-          name: Bedroom
-          icon: solar:bed-bold-duotone
-          grid_options: { columns: 12 }
+          entity: light.all_lights
+          name: All lights
+          icon: solar:lightbulb-bolt-bold-duotone
+        - type: custom:fibbers-list
+          rows:
+            - { entity: light.living_room, name: Living room, icon: solar:sofa-2-bold-duotone }
+            - { entity: light.kitchen, name: Kitchen, icon: solar:chef-hat-bold-duotone }
+            - { entity: light.hall, name: Hall, icon: solar:exit-bold-duotone }
+            - { entity: light.bedroom, name: Bedroom, icon: solar:bed-bold-duotone }
     - type: grid
-      column_span: 2
       cards:
         - { type: custom:fibbers-title, variant: part, title: Moods }
         - type: custom:fibbers-buttons
@@ -378,9 +383,6 @@ each other on a desktop need a section each. The conditions are on the sections,
 
 ### Music
 
-`player` on the radio buttons is the speaker that plays the stations: the stations window says
-"Playing" at the chosen station only while that speaker plays.
-
 ```yaml
 - title: Music
   path: music
@@ -392,29 +394,34 @@ each other on a desktop need a section each. The conditions are on the sections,
       cards:
         - { type: custom:fibbers-title, title: Music }
         - type: custom:fibbers-nav
-          hide_ha_tabs: true
-          more_info: true
           tabs:
             - { name: Home, icon: solar:home-2-bold-duotone, path: /your-dashboard/home }
             - { name: Lights, icon: solar:lightbulb-bolt-bold-duotone, path: /your-dashboard/lights }
             - { name: Music, icon: solar:music-notes-bold-duotone, path: /your-dashboard/music }
             - { name: TV, icon: solar:tv-bold-duotone, path: /your-dashboard/tv }
             - { name: More, icon: solar:widget-bold-duotone, path: /your-dashboard/more, pages: [/your-dashboard/alarm, /your-dashboard/kitchen, /your-dashboard/system] }
+          hide_ha_tabs: true
+          more_info: true
     - type: grid
       cards:
-        - { type: custom:fibbers-title, variant: part, title: Speaker }
-        - { type: custom:fibbers-player, entity: media_player.living_room, name: Living room, stations: input_select.radio_station }
+        - type: custom:fibbers-player
+          entity: media_player.living_room
+          name: Living room
+          stations: input_select.radio_station
     - type: grid
       cards:
-        - { type: custom:fibbers-title, variant: part, title: Radio }
+        - { type: custom:fibbers-title, variant: part, title: Stations }
         - type: custom:fibbers-buttons
           entity: input_select.radio_station
           player: media_player.living_room
-          show: 5
+          show: 6
         - { type: custom:fibbers-title, variant: part, title: Television }
         - type: custom:fibbers-player
           players: [media_player.apple_tv, media_player.television]
 ```
+
+`player` on the stations is the speaker that plays them: the window with all of them says "Playing"
+only while that speaker plays. `stations` on the player makes its previous and next go through them.
 
 ### TV
 
@@ -422,35 +429,30 @@ each other on a desktop need a section each. The conditions are on the sections,
 - title: TV
   path: tv
   type: sections
-  max_columns: 2
+  max_columns: 1
   sections:
-    - type: grid
-      column_span: 2
-      cards:
-        - { type: custom:fibbers-title, title: TV }
-        - type: custom:fibbers-nav
-          hide_ha_tabs: true
-          more_info: true
-          tabs:
-            - { name: Home, icon: solar:home-2-bold-duotone, path: /your-dashboard/home }
-            - { name: Lights, icon: solar:lightbulb-bolt-bold-duotone, path: /your-dashboard/lights }
-            - { name: Music, icon: solar:music-notes-bold-duotone, path: /your-dashboard/music }
-            - { name: TV, icon: solar:tv-bold-duotone, path: /your-dashboard/tv }
-            - { name: More, icon: solar:widget-bold-duotone, path: /your-dashboard/more, pages: [/your-dashboard/alarm, /your-dashboard/kitchen, /your-dashboard/system] }
     - type: grid
       cards:
         - type: custom:fibbers-remote
+          remember: false
           devices:
-            - { name: Apple TV, device: appletv, entity: remote.apple_tv, media_player: media_player.apple_tv, volume_entity: media_player.television, sources: auto }
-            - { name: Television, device: philips, entity: remote.television, media_player: media_player.television }
-    - type: grid
-      cards:
-        - { type: custom:fibbers-title, variant: part, title: Quick actions }
-        - type: custom:fibbers-buttons
-          buttons:
+            - name: Apple TV
+              device: appletv
+              entity: remote.apple_tv
+              media_player: media_player.apple_tv
+              sources: auto
+              volume_entity: media_player.television
+            - name: Television
+              device: philips
+              entity: remote.television
+              media_player: media_player.television
+          shortcuts:
             - name: Film light
               icon: solar:clapperboard-play-bold-duotone
-              tap_action: { action: perform-action, perform_action: scene.turn_on, target: { entity_id: scene.films } }
+              tap_action:
+                action: perform-action
+                perform_action: scene.turn_on
+                target: { entity_id: scene.films }
             - name: All TVs off
               icon: solar:power-bold-duotone
               tap_action:
@@ -459,10 +461,22 @@ each other on a desktop need a section each. The conditions are on the sections,
                 target: { entity_id: [media_player.television, media_player.apple_tv] }
             - name: Lights off
               icon: solar:lightbulb-bold-duotone
-              tap_action: { action: perform-action, perform_action: light.turn_off, target: { entity_id: light.all_lights } }
+              tap_action:
+                action: perform-action
+                perform_action: light.turn_off
+                target: { entity_id: light.all_lights }
+        - type: custom:fibbers-nav
+          tabs:
+            - { name: Home, icon: solar:home-2-bold-duotone, path: /your-dashboard/home }
+            - { name: Lights, icon: solar:lightbulb-bolt-bold-duotone, path: /your-dashboard/lights }
+            - { name: Music, icon: solar:music-notes-bold-duotone, path: /your-dashboard/music }
+            - { name: TV, icon: solar:tv-bold-duotone, path: /your-dashboard/tv }
+            - { name: More, icon: solar:widget-bold-duotone, path: /your-dashboard/more, pages: [/your-dashboard/alarm, /your-dashboard/kitchen, /your-dashboard/system] }
+          hide_ha_tabs: true
+          more_info: true
 ```
 
-The remote has more options, such as other brands and what the power button does:
+The remote has more options, such as other brands, what the power button does, and a keyboard:
 [remote.md](remote.md).
 
 ### More
@@ -478,45 +492,44 @@ The remote has more options, such as other brands and what the power button does
       cards:
         - { type: custom:fibbers-title, title: More }
         - type: custom:fibbers-nav
-          hide_ha_tabs: true
-          more_info: true
           tabs:
             - { name: Home, icon: solar:home-2-bold-duotone, path: /your-dashboard/home }
             - { name: Lights, icon: solar:lightbulb-bolt-bold-duotone, path: /your-dashboard/lights }
             - { name: Music, icon: solar:music-notes-bold-duotone, path: /your-dashboard/music }
             - { name: TV, icon: solar:tv-bold-duotone, path: /your-dashboard/tv }
             - { name: More, icon: solar:widget-bold-duotone, path: /your-dashboard/more, pages: [/your-dashboard/alarm, /your-dashboard/kitchen, /your-dashboard/system] }
+          hide_ha_tabs: true
+          more_info: true
     - type: grid
+      column_span: 2
       cards:
-        - { type: custom:fibbers-title, variant: part, title: Who is home }
         - type: custom:fibbers-list
           columns: 2
-          rows:
-            - { entity: person.robin }
-            - { entity: person.sam }
+          rows: [{ entity: person.robin }, { entity: person.sam }]
+    - type: grid
+      cards:
         - { type: custom:fibbers-title, variant: part, title: Settings }
         - type: custom:fibbers-list
           rows:
-            - entity: input_boolean.alarm
-              name: Alarm
-              icon: solar:alarm-bold-duotone
+            - kind: alarm
+              enable: input_boolean.alarm
+              time: input_datetime.alarm_time
+              days: input_select.alarm_days
               tap_action: { action: navigate, navigation_path: /your-dashboard/alarm }
             - entity: input_boolean.kitchen_motion_light
               name: Kitchen light
               icon: solar:chef-hat-bold-duotone
               secondary: Turns on when you walk in
               tap_action: { action: navigate, navigation_path: /your-dashboard/kitchen }
+            - { domain: automation, name: Automations }
     - type: grid
       cards:
-        - { type: custom:fibbers-title, variant: part, title: Sensors }
+        - { type: custom:fibbers-title, variant: part, title: House }
         - type: custom:fibbers-list
           rows:
-            - { entity: sensor.kitchen_temperature, name: Inside }
-            - { entity: binary_sensor.kitchen_motion, name: Motion, related: [input_boolean.kitchen_motion_light] }
-        - { type: custom:fibbers-title, variant: part, title: Behind the scenes }
-        - type: custom:fibbers-list
-          rows:
-            - { domain: automation, name: Automations, icon: solar:bolt-bold-duotone }
+            - entity: binary_sensor.kitchen_motion
+              name: Motion
+              related: [input_boolean.kitchen_motion_light]
             - { kind: backup, entity: sensor.backup_last_successful_automatic_backup }
             - name: System
               icon: solar:cpu-bold-duotone
@@ -524,87 +537,254 @@ The remote has more options, such as other brands and what the power button does
               tap_action: { action: navigate, navigation_path: /your-dashboard/system }
 ```
 
-The rows "Alarm", "Kitchen light" and "System", and "All alarm settings" in the Alarm window, lead to
-views of your own with the paths `alarm`, `kitchen` and `system`. Leave a row out, or make the
-view. Three small ones to start from:
+The rows Alarm, Kitchen light and System lead to the three views below. Leave a row out when you don't
+use its view.
+
+### Alarm
 
 ```yaml
 - title: Alarm
   path: alarm
   type: sections
+  max_columns: 2
   sections:
     - type: grid
+      column_span: 2
       cards:
         - { type: custom:fibbers-title, title: Alarm, back: /your-dashboard/more }
+        - type: custom:fibbers-nav
+          tabs:
+            - { name: Home, icon: solar:home-2-bold-duotone, path: /your-dashboard/home }
+            - { name: Lights, icon: solar:lightbulb-bolt-bold-duotone, path: /your-dashboard/lights }
+            - { name: Music, icon: solar:music-notes-bold-duotone, path: /your-dashboard/music }
+            - { name: TV, icon: solar:tv-bold-duotone, path: /your-dashboard/tv }
+            - { name: More, icon: solar:widget-bold-duotone, path: /your-dashboard/more, pages: [/your-dashboard/alarm, /your-dashboard/kitchen, /your-dashboard/system] }
+          hide_ha_tabs: true
+          more_info: true
+    - type: grid
+      cards:
         - type: custom:fibbers-list
           rows:
-            - { kind: alarm, enable: input_boolean.alarm, time: input_datetime.alarm_time, days: input_select.alarm_days }
+            - { entity: input_boolean.alarm, name: Alarm, icon: solar:alarm-bold-duotone }
+            - { entity: input_datetime.alarm_time, name: Time }
         - { type: custom:fibbers-buttons, entity: input_select.alarm_days }
         - { type: custom:fibbers-title, variant: part, title: Light }
         - type: custom:fibbers-list
           rows:
-            - { entity: input_boolean.alarm_light, name: Light }
-            - { entity: input_datetime.alarm_light_start, name: Light from }
+            - entity: input_number.sunrise_minutes
+              name: Sunrise takes
+              icon: solar:sunrise-bold-duotone
+              control: stepper
+            - entity: input_number.reading_lamp_earlier
+              name: Reading lamp
+              icon: solar:lamp-bold-duotone
+              secondary: Starts earlier
+              control: stepper
+        - type: custom:fibbers-value
+          entity: input_number.sunrise_brightness
+          name: Brightness at the end
+    - type: grid
+      cards:
         - { type: custom:fibbers-title, variant: part, title: Radio }
         - type: custom:fibbers-list
           rows:
-            - { entity: input_boolean.alarm_radio, name: Radio }
-            - { entity: input_select.alarm_station, name: Station }
-        - { type: custom:fibbers-value, entity: input_number.alarm_volume, name: Volume, unit: "%" }
-        - type: custom:fibbers-nav
-          hide_ha_tabs: true
-          more_info: true
-          tabs:
-            - { name: Home, icon: solar:home-2-bold-duotone, path: /your-dashboard/home }
-            - { name: Lights, icon: solar:lightbulb-bolt-bold-duotone, path: /your-dashboard/lights }
-            - { name: Music, icon: solar:music-notes-bold-duotone, path: /your-dashboard/music }
-            - { name: TV, icon: solar:tv-bold-duotone, path: /your-dashboard/tv }
-            - { name: More, icon: solar:widget-bold-duotone, path: /your-dashboard/more, pages: [/your-dashboard/alarm, /your-dashboard/kitchen, /your-dashboard/system] }
+            - entity: input_boolean.alarm_radio
+              name: Radio
+              icon: solar:soundwave-bold-duotone
+            - entity: input_select.alarm_station
+              name: Station
+              icon: solar:music-notes-bold-duotone
+              player: media_player.living_room
+        - { type: custom:fibbers-value, entity: input_number.alarm_volume, name: Volume }
+        - { type: custom:fibbers-title, variant: part, title: Lamps that join in }
+        - type: custom:fibbers-list
+          rows:
+            - entity: input_boolean.wake_bedroom
+              name: Bedroom strip
+              icon: solar:bed-bold-duotone
+            - entity: input_boolean.wake_hall
+              name: Hall lamp
+              icon: solar:exit-bold-duotone
+            - entity: input_boolean.wake_reading
+              name: Reading lamp
+              icon: solar:lamp-bold-duotone
+            - entity: input_boolean.wake_kitchen
+              name: Kitchen strip
+              icon: solar:chef-hat-bold-duotone
+        - { type: custom:fibbers-title, variant: part, title: Try it }
+        - type: custom:fibbers-buttons
+          buttons:
+            - name: Light
+              tap_action:
+                action: perform-action
+                perform_action: automation.trigger
+                target: { entity_id: automation.light_in_the_morning }
+            - name: Radio
+              tap_action:
+                action: perform-action
+                perform_action: automation.trigger
+                target: { entity_id: automation.radio_in_the_morning }
+```
 
+The lamps that join in are helpers here: your automation decides what it does with them. Without such
+helpers, put the lamps themselves in the list: a row then switches that lamp.
+
+### Kitchen
+
+```yaml
 - title: Kitchen
   path: kitchen
   type: sections
+  max_columns: 2
   sections:
     - type: grid
+      column_span: 2
       cards:
         - { type: custom:fibbers-title, title: Kitchen, back: /your-dashboard/more }
-        - type: custom:fibbers-list
-          rows:
-            - { entity: input_boolean.kitchen_motion_light, name: Light on when you walk in }
-        - type: custom:fibbers-light
-          entity: light.kitchen
-          name: Kitchen
-          icon: solar:chef-hat-bold-duotone
         - type: custom:fibbers-nav
-          hide_ha_tabs: true
-          more_info: true
           tabs:
             - { name: Home, icon: solar:home-2-bold-duotone, path: /your-dashboard/home }
             - { name: Lights, icon: solar:lightbulb-bolt-bold-duotone, path: /your-dashboard/lights }
             - { name: Music, icon: solar:music-notes-bold-duotone, path: /your-dashboard/music }
             - { name: TV, icon: solar:tv-bold-duotone, path: /your-dashboard/tv }
             - { name: More, icon: solar:widget-bold-duotone, path: /your-dashboard/more, pages: [/your-dashboard/alarm, /your-dashboard/kitchen, /your-dashboard/system] }
+          hide_ha_tabs: true
+          more_info: true
+    - type: grid
+      cards:
+        - type: custom:fibbers-light
+          entity: light.kitchen
+          name: Kitchen strip
+          icon: solar:chef-hat-bold-duotone
+        - type: custom:fibbers-list
+          rows:
+            - entity: input_boolean.kitchen_motion_light
+              name: Light when we walk in
+              icon: solar:running-2-bold-duotone
+        - { type: custom:fibbers-title, variant: part, title: What it turns on }
+        - { type: custom:fibbers-buttons, entity: input_select.kitchen_part }
+        - type: custom:fibbers-list
+          rows: [{ entity: input_datetime.kitchen_day_from, name: Starts at }]
+          visibility: [{ condition: state, entity: input_select.kitchen_part, state: By day }]
+        - type: custom:fibbers-value
+          entity: input_number.kitchen_day_brightness
+          name: Brightness
+          visibility: [{ condition: state, entity: input_select.kitchen_part, state: By day }]
+        - type: custom:fibbers-buttons
+          entity: input_select.kitchen_day_color
+          visibility: [{ condition: state, entity: input_select.kitchen_part, state: By day }]
+        - type: custom:fibbers-list
+          rows: [{ entity: input_datetime.kitchen_night_from, name: Starts at }]
+          visibility: [{ condition: state, entity: input_select.kitchen_part, state: At night }]
+        - type: custom:fibbers-value
+          entity: input_number.kitchen_night_brightness
+          name: Brightness
+          visibility: [{ condition: state, entity: input_select.kitchen_part, state: At night }]
+        - type: custom:fibbers-buttons
+          entity: input_select.kitchen_night_color
+          visibility: [{ condition: state, entity: input_select.kitchen_part, state: At night }]
+    - type: grid
+      cards:
+        - { type: custom:fibbers-title, variant: part, title: When }
+        - type: custom:fibbers-list
+          rows:
+            - entity: input_number.kitchen_stays_on
+              name: Stays on
+              secondary: After motion
+              icon: solar:hourglass-bold-duotone
+              control: stepper
+            - entity: input_number.kitchen_darker_than
+              name: Darker than
+              icon: solar:sun-bold-duotone
+              control: stepper
+        - type: custom:fibbers-sensor
+          entity: sensor.kitchen_illuminance
+          name: Light in the kitchen
+          graph: true
+          limit: input_number.kitchen_darker_than
+          limit_name: Below this line the light may turn on
+          grid_options: { columns: 12 }
+        - { type: custom:fibbers-title, variant: part, title: The sensor }
+        - type: custom:fibbers-sensor
+          metrics:
+            - entity: sensor.kitchen_temperature
+              name: Temperature
+              icon: solar:temperature-bold-duotone
+            - entity: sensor.kitchen_battery
+              name: Battery
+              icon: solar:battery-low-bold-duotone
+        - type: custom:fibbers-buttons
+          buttons:
+            - name: Test the light
+              tap_action:
+                action: perform-action
+                perform_action: automation.trigger
+                target: { entity_id: automation.light_when_i_walk_in }
+```
 
+"By day" and "At night" are two tabs: the helper `input_select.kitchen_part` has which of the two is in
+view, and the cards under it have a condition on it.
+
+### System
+
+```yaml
 - title: System
   path: system
   type: sections
+  max_columns: 2
   sections:
     - type: grid
+      column_span: 2
       cards:
         - { type: custom:fibbers-title, title: System, back: /your-dashboard/more }
-        - type: custom:fibbers-list
-          rows:
-            - { kind: backup, entity: sensor.backup_last_successful_automatic_backup }
         - type: custom:fibbers-nav
-          hide_ha_tabs: true
-          more_info: true
           tabs:
             - { name: Home, icon: solar:home-2-bold-duotone, path: /your-dashboard/home }
             - { name: Lights, icon: solar:lightbulb-bolt-bold-duotone, path: /your-dashboard/lights }
             - { name: Music, icon: solar:music-notes-bold-duotone, path: /your-dashboard/music }
             - { name: TV, icon: solar:tv-bold-duotone, path: /your-dashboard/tv }
             - { name: More, icon: solar:widget-bold-duotone, path: /your-dashboard/more, pages: [/your-dashboard/alarm, /your-dashboard/kitchen, /your-dashboard/system] }
+          hide_ha_tabs: true
+          more_info: true
+    - type: grid
+      cards:
+        - { type: custom:fibbers-title, variant: part, title: Needs you }
+        - type: custom:fibbers-list
+          rows:
+            - kind: needs_you
+              each: true
+              checks: [{ type: unavailable_lights }, { type: low_battery, below: 20 }, { type: updates }]
+        - { type: custom:fibbers-title, variant: part, title: Server }
+        - type: custom:fibbers-sensor
+          bars: true
+          metrics:
+            - { entity: sensor.server_processor, name: Processor }
+            - { entity: sensor.server_memory, name: Memory }
+            - entity: sensor.server_temperature
+              name: Temperature
+              secondary: Fine below 80°
+              max: 100
+            - { entity: sensor.server_disk, name: Disk }
+    - type: grid
+      cards:
+        - { type: custom:fibbers-title, variant: part, title: Backup }
+        - type: custom:fibbers-list
+          rows: [{ kind: backup, entity: sensor.backup_last_successful_automatic_backup }]
+        - { type: custom:fibbers-title, variant: part, title: Batteries }
+        - { type: custom:fibbers-list, filters: [{ attributes: { device_class: battery } }] }
+        - { type: custom:fibbers-title, variant: part, title: Network }
+        - type: custom:fibbers-sensor
+          metrics:
+            - entity: sensor.network_down
+              name: Download
+              icon: solar:download-minimalistic-bold-duotone
+            - entity: sensor.network_up
+              name: Upload
+              icon: solar:upload-minimalistic-bold-duotone
 ```
+
+The numbers of the server come from the System Monitor integration, or from whatever your server has.
+Batteries are found by themselves.
 
 ## 6. Or from the browser's console
 
@@ -640,10 +820,10 @@ A dashboard that is managed in YAML can't be saved like this. Edit its file inst
 | A finance dashboard | Remove `today_path` and `plan_path` | "Left today" has no arrow, and the window has no "Open the plan" button |
 | The day budget sensor | Remove `budget` | Has no "Left today" row |
 | A motion sensor | Remove the "Motion" row and the "Kitchen sensor" button | |
-| An alarm | Remove both "Alarm" rows | |
+| An alarm | Remove both "Alarm" rows and the Alarm view | |
 | Only some helpers of the alarm | Remove those options; only `time` is required | The alarm goes off every day without `days`, and has no switch without `enable` |
 | A television or a box | Remove that device from `devices` and from the `players` on Music | |
-| Scenes | Remove the "Moods" section and the "Film light" button | |
+| Scenes | Remove the "Moods" section and the shortcut "Film light" | |
 | A weather entity | Remove the `fibbers-sensor` card with `weather.home` | |
 
 `amounts: false` on `fibbers-goal` shows only the percentage, on the tile and in its window: for a
@@ -654,7 +834,7 @@ screen that visitors see.
 | What | Shows |
 | --- | --- |
 | An entity id that doesn't exist | The card or the row says so, with the id and the option it is in: "`light.living_rom` doesn't exist (option entity)" |
-| A lamp, sensor or player that is unavailable | Its name with "Offline" in amber. No slider and no switch |
+| A lamp, sensor or player that is unavailable | Its name with "Offline" in orange. No slider and no switch |
 | Nothing that needs you | A `fibbers-list` with only `kind: needs_you` takes no room at all |
 | A weather entity without an hourly forecast | The "Outside" tile without the graph |
 | A sensor without long-term statistics | The Temperature window with 24 hours only |
@@ -754,3 +934,31 @@ actions:
 ```
 
 The last step picks the station on the Music page, so the automation above plays it.
+
+## Move an older dashboard
+
+Fibbers 4 has 24 cards in place of 48. The [changelog](../CHANGELOG.md) has the list of old and new
+names. A script does the work, and tells you what it can't decide. You need
+[Node.js](https://nodejs.org) 20 or later and a copy of this repository:
+
+```sh
+git clone https://github.com/Elian0213/fibbers-home-assistant
+cd fibbers-home-assistant
+npm install --no-save yaml
+```
+
+1. Open your dashboard → the pencil → **⋮ → Raw configuration editor**. Copy everything into a file,
+   for example `old.yaml`. Keep that file: it's your way back.
+2. Run the script. It never changes your file, it writes a new one:
+
+   ```sh
+   node scripts/migrate-4.mjs old.yaml new.yaml
+   ```
+
+3. Read what it prints. "Changed" is what it did. "To look at" is what has no place any more, such as
+   the color of a graph, with where the card is.
+4. Update the cards to 4.0.0, reload the browser, paste `new.yaml` in the raw configuration editor and
+   save.
+
+A dashboard in YAML files works the same, one file at a time. `!include` and `!secret` stay as they
+are. To go back: paste `old.yaml`, and install the version you had.
