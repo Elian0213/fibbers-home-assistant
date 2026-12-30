@@ -109,7 +109,7 @@ export class FibbersMoveNext extends FinanceCard {
     return html`<li
       class="${cx(
         "mb-2 rounded-box border-2 px-4 py-3.5",
-        ready ? "border-ink bg-card2" : "border-orange bg-card2",
+        ready ? "border-mint bg-card2" : "border-orange bg-card2",
       )}"
     >
       <span class="block text-[15px] text-ink">${this._when(m)}</span>

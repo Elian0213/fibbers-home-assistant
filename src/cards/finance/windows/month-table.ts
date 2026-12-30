@@ -337,7 +337,7 @@ export class FibbersFinanceMonthTable extends DialogBody<MonthTableConfig> {
       ${columns.map((i) => {
         const flag = flagAt(line, i);
         const value = line.values[i] ?? 0;
-        // From Past savings are blue, or red when they were taken from.
+        // From Past savings are white, or orange when they were taken from.
         if (saving && this._ofPeriod)
           return html`<td
             class="${cx(CELL, value < 0 ? "text-orange" : "text-ink")}"

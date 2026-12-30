@@ -27,8 +27,6 @@ interface Pace extends WhatIf {
 /** Where the savings end on the goal date. */
 export interface Outlook {
   status: (typeof STATUSES)[number];
-  /** The most a day that still reaches the goal, in whole euros. */
-  maxPerDay: number;
   /** What to spend a day; it agrees with today's budget. */
   keepTo: WhatIf | null;
   /** Null until there is a pace to go by. */
@@ -165,7 +163,6 @@ function outlook(v: unknown): Outlook | null {
   if (!o || !status) return null;
   return {
     status,
-    maxPerDay: num(o.max_per_day),
     keepTo: whatIf(o.keep_to),
     pace: pace(o.pace),
     usual: whatIf(o.usual),

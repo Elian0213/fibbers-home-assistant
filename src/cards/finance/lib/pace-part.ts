@@ -6,15 +6,14 @@ import { t } from "@shared/i18n";
 import { cx } from "@/foundation/variants";
 
 import { columnAmount, date, euros, monthName, monthShort } from "./format";
-import { LATER, SAVED } from "./goal-circle";
 import { paceBars, type PaceBar, type PaceKind } from "./pace";
 import { stripes, TONE, type Tone } from "./parts";
 import { barLabels } from "./pay-periods";
 import type { Habits } from "./savings";
 
 const FILL: Record<PaceKind, string> = {
-  made: `background: ${SAVED}`,
-  short: `background: ${LATER}`,
+  made: "background: var(--color-ink)",
+  short: "background: var(--color-bar2)",
   open: stripes(4, "var(--color-muted)", "var(--color-line)"),
   taken: "background: var(--color-orange)",
 };
@@ -28,7 +27,7 @@ const outcome = (name: string, value: string, tone: Tone): TemplateResult =>
     <dt class="text-small text-muted" data-text>${name}</dt>
     <dd
       class="${cx(
-        "m-0 text-title font-bold leading-tight tabular-nums @[900px]:text-[30px]",
+        "m-0 font-number text-[26px] leading-tight tabular-nums @[900px]:text-[34px]",
         TONE[tone].text,
       )}"
       data-text
@@ -50,7 +49,7 @@ function dates(
     ${outcome(
       t(hl, "money.on_pace.habits"),
       reachedOn ? written(reachedOn) : t(hl, "money.on_pace.never"),
-      reachedOn && reachedOn <= planned ? "good" : "reserved",
+      reachedOn && reachedOn <= planned ? "good" : "over",
     )}
   </dl>`;
 }
@@ -97,7 +96,7 @@ function bar(hl: unknown, b: PaceBar, day: boolean): TemplateResult {
         <span
           class="${cx(
             "block min-h-[3px] w-full max-w-[70px]",
-            !taken && "rounded-t-box",
+            !taken && "rounded-t-[1px]",
           )}"
           style="height: calc(var(--bar) * ${b.height}); ${FILL[b.kind]}"
           data-bar

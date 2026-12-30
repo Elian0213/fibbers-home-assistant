@@ -89,7 +89,7 @@ const slicesStory = (count, labels, width = 360) =>
     },
   });
 
-/** Filled: eight transfers, the next one light and the last one green. */
+/** Filled: eight transfers, the next one light and the last one mint. */
 export const Filled = story(CIRCLE, {
   hass: householdHass(),
   width: 360,
@@ -236,13 +236,15 @@ export const TitlePastHalfway = titled(6600, "Past halfway!");
 export const TitleAlmost = titled(10800, "Almost there!");
 export const TitleStillAlmost = titled(11999.99, "Almost there!");
 
-/** The goal is reached: a green circle, and nothing left to move. */
+/** The goal is reached: a mint circle, and nothing left to move. */
 export const Reached = story(CIRCLE, {
   hass: saved(12000, { plan: ATTRS.plan.slice(0, 1) }),
   width: 360,
   play: async ({ canvasElement }) => {
     await shows("We made it!", "€12,000 of €12,000")({ canvasElement });
-    expect(shown(canvasElement, "svg circle")).toHaveLength(1);
+    const fills = shown(canvasElement, "svg path").map((b) => b.style.fill);
+    expect(fills).toHaveLength(40);
+    expect(new Set(fills)).toEqual(new Set(["var(--color-mint)"]));
     expect(deepAll(canvasElement, "ol")).toHaveLength(0);
   },
 });

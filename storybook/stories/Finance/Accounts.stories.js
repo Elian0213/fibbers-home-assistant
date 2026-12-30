@@ -11,7 +11,7 @@ export default {
     docs: {
       description: {
         component:
-          "What is on each account, from Fibbers Bridge's balance sensors (every one, or the `accounts` you name), and the savings. An account opens its payments, the savings the money that went in and out. Two beside each other on a phone, all in one row from 720 px. Invented household.",
+          "What is on each account, from Fibbers Bridge's balance sensors (every one, or the `accounts` you name), and the savings. An account opens its payments, the savings the money that went in and out. Four beside each other, or two when a name or an amount does not fit. Invented household.",
       },
     },
   },
@@ -27,13 +27,7 @@ const everyBalance = (state) =>
 /** Filled: three accounts and the savings. */
 export const Filled = story(CARD, {
   hass: householdHass(),
-  play: shows(
-    "Balances",
-    "Joint €1,412",
-    "Sam €236",
-    "Robin €470",
-    "Savings €7,450",
-  ),
+  play: shows("Joint €1,412", "Sam €236", "Robin €470", "Savings €7,450"),
 });
 
 /** An account opens its payments. */
@@ -115,7 +109,6 @@ export const Error = story(
   },
 );
 
-const COMPACT = { ...CARD, variant: "compact" };
 const perRow = (el) => {
   const tops = deepAll(el, "li[data-name]").map(
     (li) => li.getBoundingClientRect().top,
@@ -130,27 +123,18 @@ const inRows = (count, ...texts) => ({
   },
 });
 
-/** Compact: four small tiles beside each other, also on a phone. */
-export const Compact = story(COMPACT, {
+/** Four small tiles beside each other, also on a phone. */
+export const OneRow = story(CARD, {
   hass: householdHass(),
   width: 374,
   parameters: { frameWidth: "410px" },
   ...inRows(4, "Joint €1,412", "Savings €7,450"),
 });
 
-/** A tile opens the same window. */
-export const CompactOpens = story(COMPACT, {
-  hass: householdHass(),
-  play: async (ctx) => {
-    await press(ctx.canvasElement, "Robin");
-    await shows("Robin: €470.44 Payments")({ canvasElement: document.body });
-  },
-});
-
 /** A name that doesn't fit: two per row, never cut off. */
-export const CompactLongName = story(
+export const LongName = story(
   {
-    ...COMPACT,
+    ...CARD,
     accounts: [
       { name: "Gezamenlijk", entity: ACCOUNTS[0].entity },
       ...ACCOUNTS.slice(1),
@@ -160,9 +144,9 @@ export const CompactLongName = story(
 );
 
 /** More than four: two per row. */
-export const CompactFive = story(
+export const Five = story(
   {
-    ...COMPACT,
+    ...CARD,
     accounts: [...ACCOUNTS, { name: "Pot", entity: ACCOUNTS[0].entity }],
   },
   {
@@ -174,14 +158,14 @@ export const CompactFive = story(
 );
 
 /** Five digits don't fit four in a row either. */
-export const CompactFiveDigits = story(COMPACT, {
+export const FiveDigits = story(CARD, {
   hass: householdHass(everyBalance("12345.67")),
   width: 304,
   ...inRows(2, "€12,346"),
 });
 
-/** Compact on a desktop. */
-export const CompactWide = story(COMPACT, {
+/** On a desktop. */
+export const Wide = story(CARD, {
   hass: householdHass(),
   parameters: { frameWidth: "1100px" },
   ...inRows(4, "Joint €1,412"),

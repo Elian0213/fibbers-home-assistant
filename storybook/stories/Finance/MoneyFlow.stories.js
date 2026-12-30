@@ -60,13 +60,13 @@ export const Filled = story(FLOW, {
   },
 });
 
-/** Less than nothing to spend: red, and only the others in the bar. */
+/** Less than nothing to spend: orange, and only the others in the bar. */
 export const NothingFree = story(FLOW, {
   hass: withFlow({ free: -93.1, days: 1 }),
   play: async (ctx) => {
     await shows("Budget for today −€93")(ctx);
     const [bar] = deepAll(ctx.canvasElement, "[role=img]");
-    await expect(bar.children).toHaveLength(2);
+    await expect(deepAll(bar, ".fib-dots")).toHaveLength(2);
   },
 });
 
@@ -76,7 +76,7 @@ export const NothingToSave = story(FLOW, {
   play: async (ctx) => {
     await shows("To savings Still to save this period €0")(ctx);
     const [bar] = deepAll(ctx.canvasElement, "[role=img]");
-    await expect(bar.children).toHaveLength(2);
+    await expect(deepAll(bar, ".fib-dots")).toHaveLength(2);
   },
 });
 

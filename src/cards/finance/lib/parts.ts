@@ -18,11 +18,10 @@ import { categoryName } from "./labels";
 import { byDay, canChange } from "./payments";
 
 /**
- * Colour has one meaning on every finance card: green is good or free to
- * spend, amber reserved or needs attention, red over or taken out, blue
- * savings.
+ * What a color means on every finance card: mint is on plan or money in, orange over plan, late or
+ * needs you, white savings.
  */
-export type Tone = "good" | "reserved" | "over" | "savings" | "plain";
+export type Tone = "good" | "over" | "savings" | "plain";
 
 /** Per tone: text, a solid fill and a soft background. Literal classes for Tailwind. */
 export const TONE: Record<Tone, { text: string; fill: string; soft: string }> =
@@ -31,11 +30,6 @@ export const TONE: Record<Tone, { text: string; fill: string; soft: string }> =
       text: "text-mint",
       fill: "bg-mint",
       soft: "bg-mintbg text-mint",
-    },
-    reserved: {
-      text: "text-orange",
-      fill: "bg-orange",
-      soft: "bg-card2 text-orange",
     },
     over: {
       text: "text-orange",
@@ -94,7 +88,11 @@ export const bigHeading = (
   html`<div
     class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5"
   >
-    <h2 class="m-0 text-heading font-bold leading-tight text-ink">${text}</h2>
+    <h2
+      class="m-0 text-heading font-bold leading-tight text-ink @[720px]:text-[20px]"
+    >
+      ${text}
+    </h2>
     ${
       typeof right === "string" && right
         ? html`<span class="text-small text-muted">${right}</span>`
@@ -180,7 +178,7 @@ export const iconButton = (
     type="button"
     aria-label=${label}
     class="${cx(
-      "grid shrink-0 place-items-center rounded-box border border-line bg-card2 text-ink disabled:opacity-40",
+      "grid shrink-0 place-items-center rounded-box border border-line bg-transparent text-ink disabled:opacity-40",
       size,
       pressable({ hover: "bright" }),
     )}"
@@ -529,8 +527,8 @@ export const paymentList = (
   </div>`;
 
 /**
- * The colour of a comparison with usual. More spending than usual is red
- * and less is green; for savings (`saving`) it is the other way round.
+ * The colour of a comparison with usual. More spending than usual is orange
+ * and less is mint; for savings (`saving`) it is the other way round.
  */
 export function usualTone(flag: UsualFlag, saving = false): Tone {
   if (flag === "above") return saving ? "good" : "over";

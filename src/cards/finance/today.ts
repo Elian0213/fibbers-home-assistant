@@ -2,26 +2,23 @@
  * left of today's budget and what isn't booked yet, or else up to when the payments are
  * in, which opens the sum behind it, the days to payday, whether an income still has to
  * be recognised as the salary, and a button to see what buying something would do. */
-import { html, svg, type TemplateResult } from "lit";
+import { html, type TemplateResult } from "lit";
 
 import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import type { ActionConfig } from "@shared/actions";
 import { t } from "@shared/i18n";
+import { ringShape, type Fill } from "@/foundation/bars";
 import { cx, pressable } from "@/foundation/variants";
 import type { LovelaceCardEditor } from "@/types/home-assistant";
 
-import {
-  budgetTone,
-  readDayBudget,
-  salaryBefore,
-  type DayBudget,
-} from "./lib/day-budget";
+import { shareBlocks } from "./lib/blocks";
+import { readDayBudget, salaryBefore, type DayBudget } from "./lib/day-budget";
 import { openFinanceDialog } from "./lib/dialog-body";
 import { FinanceCard, type FinanceCardConfig } from "./lib/finance-card";
 import { date, day, euros } from "./lib/format";
 import { icon } from "./lib/icons";
-import { TONE, type Tone } from "./lib/parts";
+import { TONE } from "./lib/parts";
 import { openQuestions } from "./lib/questions-focus";
 import { whyWindow } from "./lib/windows";
 
@@ -35,15 +32,8 @@ const SCHEMA = [
   { name: "tap_action", selector: { ui_action: {} } },
 ];
 
-const RADIUS = 46;
-const AROUND = 2 * Math.PI * RADIUS;
-
-/** The ring's stroke per tone, which Tailwind has no class for. */
-const STROKE: Partial<Record<Tone, string>> = {
-  good: "var(--color-mint)",
-  reserved: "var(--color-orange)",
-  over: "var(--color-orange)",
-};
+const RING = { size: 240, thick: 8, gap: 7.5 };
+const BLOCKS = 48;
 
 // Longer amounts, like "−€1,235", get a smaller size to stay in the ring.
 const LONG_AMOUNT = 5;
@@ -111,25 +101,23 @@ export class FibbersToday extends FinanceCard<TodayConfig> {
         class="relative grid shrink-0 place-items-center"
         style="width: 252px; height: 252px"
       >
-        <svg
-          viewBox="0 0 100 100"
-          class="absolute inset-0 size-full -rotate-90"
+        <span
+          class="absolute inset-0 grid place-items-center"
           role="img"
           aria-label=${t(hl, "money.today.spent_of", {
             spent: euros(hl, spent),
             budget: euros(hl, budget),
           })}
+          >${ringShape(this._blocks(m), RING)}</span
         >
-          ${this._circle("var(--color-track)", 1)}${this._left(m)}
-        </svg>
         <div class="relative text-center">
           <span class="block text-[15px] font-semibold text-muted"
             >${t(hl, "money.today.title")}</span
           >
           <span
             class="${cx(
-              "block font-bold leading-none tracking-[-0.04em] tabular-nums",
-              amount.length > LONG_AMOUNT ? "text-[42px]" : "text-[64px]",
+              "block font-number leading-none tabular-nums",
+              amount.length > LONG_AMOUNT ? "text-[48px]" : "text-[64px]",
               left < 0 ? "text-orange" : "text-ink",
             )}"
             >${amount}</span
@@ -172,27 +160,10 @@ export class FibbersToday extends FinanceCard<TodayConfig> {
       : t(hl, "money.today.up_to", { day: day(hl, reported.until) });
   }
 
-  /** What is left as a part of the ring; all of it, in red, when over. */
-  private _left({ today, usualPerDay }: DayBudget): unknown {
-    const { budget, left } = today;
-    // Nothing at all, as the round ends would still show as a dot.
-    if (left === 0) return "";
-    const tone = budgetTone(budget, usualPerDay, left);
-    const share = left < 0 || left > budget ? 1 : left / budget;
-    return this._circle(STROKE[tone] ?? "", share);
-  }
-
-  private _circle(stroke: string, share: number): unknown {
-    return svg`<circle
-      cx="50"
-      cy="50"
-      r=${RADIUS}
-      fill="none"
-      stroke=${stroke}
-      stroke-width="8"
-      stroke-linecap="round"
-      stroke-dasharray="${share * AROUND} ${AROUND}"
-    ></circle>`;
+  /** What is left as a part of the ring; all of it when over. */
+  private _blocks({ today: { budget, left } }: DayBudget): Fill[] {
+    if (left < 0) return shareBlocks(1, BLOCKS, "orange");
+    return shareBlocks(budget > 0 ? left / budget : 0, BLOCKS, "mint");
   }
 
   private _payday(m: DayBudget): TemplateResult | string {
@@ -228,7 +199,7 @@ export class FibbersToday extends FinanceCard<TodayConfig> {
     const action = this.config.tap_action;
     const cls = cx(
       "flex min-h-[var(--fib-hit)] items-center gap-2 text-[15px] font-semibold",
-      TONE.reserved.text,
+      TONE.over.text,
     );
     const inner = html`${icon("question", { size: 20 })}
     ${t(this.hass, "money.today.check")}`;

@@ -24,8 +24,7 @@ const narrow = (type, text, extra = {}) =>
 export const Today = narrow("today", "€");
 export const Week = narrow("week", "€");
 export const Insights = narrow("insights", "€");
-export const GoalCompact = narrow("goal", "€", { variant: "compact" });
-export const GoalFull = narrow("goal", "€", { variant: "full" });
+export const Goal = narrow("goal", "€");
 export const MoneyFlow = narrow("money-flow", "€");
 export const SavingsCircle = narrow("savings-circle", "€");
 export const MoveNext = narrow("move-next", "€");

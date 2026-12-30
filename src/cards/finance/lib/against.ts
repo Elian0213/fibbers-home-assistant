@@ -22,7 +22,7 @@ export function againstText(hl: unknown, against: Against | null): string {
   return t(hl, `money.trend.${against.is}`, { amount });
 }
 
-/** Red for more than usual, green for less. */
+/** Orange for more than usual, mint for less. */
 export function againstTone(against: Against | null): string {
   if (against?.is === "over" || against?.is === "more") return "text-orange";
   return against?.is === "less" ? "text-mint" : "text-muted";

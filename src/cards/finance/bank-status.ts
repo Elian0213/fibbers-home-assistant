@@ -27,7 +27,7 @@ import {
 } from "./lib/bank-sensors";
 import { FinanceCard, type FinanceCardConfig } from "./lib/finance-card";
 import { ago } from "./lib/format";
-import { actionButton, cardTitle } from "./lib/parts";
+import { actionButton, bigHeading } from "./lib/parts";
 import { bridgeWrite } from "./lib/store";
 
 // The bridge reads every 8 hours unless set otherwise; past twice that a
@@ -139,26 +139,32 @@ export class FibbersBankStatus extends FinanceCard<BankStatusConfig> {
     const banks = connections(hl, accountRefs(hl, this.config.accounts));
     if (!banks.length) return this.empty(t(hl, "money.status.none"));
     const reads = readsUsed(hl);
-    return html`${cardTitle(
+    const one = banks.every((b) => b.bank === banks[0].bank);
+    return html`${bigHeading(
         t(hl, "money.status.title"),
-        reads ? t(hl, "money.status.reads_of", { ...reads }) : nothing,
+        reads ? t(hl, "money.status.reads_of", { ...reads }) : "",
       )}
       <ul class="m-0 list-none p-0">
-        ${banks.map((b) => this._bank(b))}
+        ${banks.map((b) => this._bank(b, one))}
       </ul>
       ${hl.user?.is_admin ? this._readNow() : nothing}`;
   }
 
-  private _bank({ bank, who, readAt, error }: Connection): TemplateResult {
+  /** `one`: every connection is with the same bank, so only who it is for matters. */
+  private _bank(
+    { bank, who, readAt, error }: Connection,
+    one: boolean,
+  ): TemplateResult {
     const hl = this.hass;
+    let name = bank;
+    if (who)
+      name = one ? who : t(hl, "money.status.name", { bank, person: who });
     const stale = !readAt || Date.now() - Date.parse(readAt) > STALE_MS;
     return html`<li
       class="flex min-h-[48px] items-center justify-between gap-3 border-b border-line py-2 last:border-b-0"
     >
       <span class="min-w-0">
-        <span class="block text-[15px] font-medium text-ink"
-          >${who ? t(hl, "money.status.name", { bank, person: who }) : bank}</span
-        >
+        <span class="block text-body text-ink">${name}</span>
         ${
           error
             ? html`<span class="block text-[13px] text-orange" title=${error}
@@ -183,7 +189,7 @@ export class FibbersBankStatus extends FinanceCard<BankStatusConfig> {
       ${actionButton(
         t(hl, this._busy ? "money.status.reading" : "money.status.read"),
         () => this._read(),
-        "w-full",
+        "min-h-12! w-full",
       )}
       <div role="status" class="text-small text-muted">
         ${this._outcome.map((line) => html`<p class="m-0 pt-2.5">${line}</p>`)}

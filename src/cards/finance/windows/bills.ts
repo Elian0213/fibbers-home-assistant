@@ -201,7 +201,7 @@ export class FibbersFinanceBills extends DialogBody<BillsDialogConfig> {
     if (notSeen(b, today))
       return subLine(
         t(hl, "money.bills.not_seen", { date: when }),
-        "reserved",
+        "over",
         b.owner,
       );
     return subLine(when, "plain", b.owner);

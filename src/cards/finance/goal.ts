@@ -1,11 +1,9 @@
-/* "Are we on track for the goal?" From `sensor.household_savings`: what is saved towards
- * the goal and, from the bridge's outlook, whether the pace since payday gets there. The
- * full variant heads the Plan page and opens what went in and out; the compact one is
- * one row on the Today page that can lead to the Plan page through `tap_action`. The
- * home one is a tile for the home page: the goal under its own name, which opens its
- * window, and what is left of today's budget. */
+/* "How far are the savings?" From `sensor.household_savings`: what is saved towards the goal and
+ * whether the pace gets there. With `variant: home` a tile for the home page: the goal under its own
+ * name, which opens its window, and what is left of today's budget. */
 import { html, type TemplateResult } from "lit";
 
+import { dotBar } from "@/foundation/bars";
 import { arrow } from "@/foundation/row";
 import { missing } from "@/foundation/status";
 import { registerCard } from "@core/register";
@@ -20,12 +18,10 @@ import type { LovelaceCardEditor } from "@/types/home-assistant";
 import { houseWindow, type HouseConfig } from "./windows/house";
 import { readDayBudget } from "./lib/day-budget";
 import { openFinanceDialog } from "./lib/dialog-body";
-import { bar } from "./lib/figures";
 import { FinanceCard, type FinanceCardConfig } from "./lib/finance-card";
-import { euros, fullDate, signedEuros } from "./lib/format";
+import { euros } from "./lib/format";
 import { choiceProblem, sensorProblem, type GridSize } from "./lib/grid";
-import { icon } from "./lib/icons";
-import { cardTitle, pill, TONE, type Tone } from "./lib/parts";
+import { pill, type Tone } from "./lib/parts";
 import {
   readSavings,
   savingsDialog,
@@ -33,12 +29,12 @@ import {
   type Outlook,
 } from "./lib/savings";
 
-const VARIANTS = ["compact", "full", "home"] as const;
+const VARIANTS = ["home"] as const;
 
 interface GoalConfig extends FinanceCardConfig, HouseConfig {
-  /** `full` (default) for the Plan page, `compact` for Today, `home` for the home page. */
+  /** `home` for the home page. */
   variant?: (typeof VARIANTS)[number];
-  /** Where the compact row leads, usually the Plan page. */
+  /** Where it leads, usually the Plan page. Without it, what went in and out. */
   tap_action?: ActionConfig;
   /** Where "Left today" of the home tile leads, usually the Today page. */
   today_path?: string;
@@ -60,7 +56,7 @@ const SCHEMA = [
 
 const STATUS_TONE: Record<Outlook["status"], Tone> = {
   on_track: "good",
-  almost: "reserved",
+  almost: "plain",
   behind: "over",
 };
 
@@ -71,16 +67,14 @@ const STATUS_TONE: Record<Outlook["status"], Tone> = {
   { docs: "cards-finance-goal", preview: false },
 )
 export class FibbersGoal extends FinanceCard<GoalConfig> {
-  /** The compact row is lower. */
   protected get grid(): GridSize {
-    if (this._home()) return { rows: 3 };
-    return { rows: this._compact() ? 2 : 4 };
+    return { rows: this._home() ? 3 : 2 };
   }
 
   protected readonly defaultEntity = "sensor.household_savings";
 
   static getStubConfig(): GoalConfig {
-    return { type: "custom:fibbers-goal", variant: "compact" };
+    return { type: "custom:fibbers-goal" };
   }
 
   static getConfigElement(): LovelaceCardEditor {
@@ -115,14 +109,8 @@ export class FibbersGoal extends FinanceCard<GoalConfig> {
     return this.withSensor((st) => {
       const s = readSavings(st.state, st.attributes);
       if (!s?.goal) return this.empty(t(this.hass, "money.goal.no_goal"));
-      return this._compact()
-        ? this._compactView(s.balance, s.goal)
-        : this._fullView(s.balance, s.goal);
+      return this._row(s.balance, s.goal);
     });
-  }
-
-  private _compact(): boolean {
-    return this.config?.variant === "compact";
   }
 
   private _home(): boolean {
@@ -158,7 +146,7 @@ export class FibbersGoal extends FinanceCard<GoalConfig> {
     const row =
       "flex min-h-[52px] w-full flex-wrap items-center gap-x-2.5 border-0 bg-transparent p-0 text-left text-ink";
     return html`<div
-      class="h-full rounded-box border border-line bg-card px-4 py-1.5 text-ink"
+      class="h-full rounded-box border border-card bg-card px-4 py-1.5 text-ink"
     >
       <button
         type="button"
@@ -174,7 +162,7 @@ export class FibbersGoal extends FinanceCard<GoalConfig> {
         >
           <span class="${name}"
             ><fib-icon
-              class="${glyph} text-ink"
+              class="${glyph} text-muted"
               icon="solar:home-smile-bold-duotone"
             ></fib-icon
             ><span class="min-w-0 [overflow-wrap:anywhere]"
@@ -200,7 +188,7 @@ export class FibbersGoal extends FinanceCard<GoalConfig> {
             >${arrow}</span
           >
         </span>
-        ${bar(goal.progressPct / 100, TONE.savings.fill, "h-3")}
+        ${dotBar(goal.progressPct / 100, "ink")}
       </button>
       ${
         left == null
@@ -238,103 +226,36 @@ export class FibbersGoal extends FinanceCard<GoalConfig> {
     });
   }
 
-  private _compactView(balance: number, goal: Goal): TemplateResult {
+  private _row(balance: number, goal: Goal): TemplateResult {
     const hl = this.hass;
     const action = this.config.tap_action;
-    const cls =
-      "grid min-h-[var(--fib-hit)] w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 border-0 bg-transparent p-0 text-left text-ink @[900px]:grid-cols-[auto_minmax(0,1fr)_auto_auto] @[900px]:gap-x-6";
-    const inner = html`<span class="text-[15px] font-semibold"
+    const open = (): void => {
+      if (action) runAction(action, hl, this);
+      else
+        openFinanceDialog(this, "savings", savingsDialog(hl, this.entityId()));
+    };
+    return html`<button
+      type="button"
+      class="${cx(
+        "grid min-h-[var(--fib-hit)] w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 border-0 bg-transparent p-0 text-left text-ink @[900px]:grid-cols-[auto_minmax(0,1fr)_auto_auto] @[900px]:gap-x-6",
+        pressable({ hover: "bright" }),
+      )}"
+      @click=${open}
+    >
+      <span class="text-[15px] font-semibold"
         >${t(hl, "money.goal.title")}
-        <b class="ml-1 text-[20px] tabular-nums text-ink"
+        <b class="ml-1 text-[20px] font-black tabular-nums text-ink"
           >${euros(hl, balance)}</b
         >
         <span class="whitespace-nowrap font-normal text-muted"
           >${this._of(goal)}</span
         ></span
       >
-      ${bar(
-        goal.progressPct / 100,
-        TONE.savings.fill,
-        "order-3 col-span-2 h-3 @[900px]:order-none @[900px]:col-span-1",
-      )}
-      ${this._pill(goal)}`;
-    if (!action) return html`<div class="${cls}">${inner}</div>`;
-    return html`<button
-      type="button"
-      class="${cx(cls, pressable({ hover: "bright" }))}"
-      @click=${() => runAction(action, hl, this)}
-    >
-      ${inner}
-      <span class="hidden @[900px]:block"
-        >${icon("open", { cls: "text-muted" })}</span
+      <span class="order-3 col-span-2 @[900px]:order-none @[900px]:col-span-1"
+        >${dotBar(goal.progressPct / 100, "ink")}</span
       >
+      ${this._pill(goal)}
+      <span class="hidden @[900px]:col-start-4 @[900px]:block">${arrow}</span>
     </button>`;
-  }
-
-  private _fullView(balance: number, goal: Goal): TemplateResult {
-    const hl = this.hass;
-    return html`${cardTitle(t(hl, "money.goal.title"), this._pill(goal))}
-      <button
-        type="button"
-        class="${cx(
-          "flex min-h-[var(--fib-hit)] w-full flex-wrap items-center gap-x-2 border-0 bg-transparent p-0 text-left",
-          pressable({ hover: "bright" }),
-        )}"
-        @click=${() =>
-          openFinanceDialog(
-            this,
-            "savings",
-            savingsDialog(hl, this.entityId()),
-          )}
-      >
-        <span
-          class="text-[52px] font-bold leading-none tracking-[-0.03em] tabular-nums text-ink"
-          >${euros(hl, balance)}</span
-        >
-        <span class="flex-1 text-body text-muted">${this._of(goal)}</span>
-        <span class="sr-only">${t(hl, "money.moves.title")}</span>
-        ${icon("open", { size: 24, cls: "text-muted" })}
-      </button>
-      <div
-        class="h-3 overflow-hidden rounded-box bg-track"
-        role="meter"
-        aria-label=${t(hl, "money.goal.meter")}
-        aria-valuemin="0"
-        aria-valuemax="100"
-        aria-valuenow=${Math.round(goal.progressPct)}
-      >
-        <div
-          class="${cx("h-full rounded-box", TONE.savings.fill)}"
-          style="width: ${goal.progressPct}%"
-        ></div>
-      </div>
-      <p
-        class="m-0 flex flex-wrap justify-between gap-x-4 gap-y-1 text-small text-muted"
-      >
-        ${goal.outlook ? this._outlook(goal.outlook) : ""}
-        <span>${fullDate(hl, goal.date)}</span>
-      </p>`;
-  }
-
-  /** Where the pace so far ends, and what a day may cost at most. */
-  private _outlook({ pace, maxPerDay }: Outlook): TemplateResult {
-    const hl = this.hass;
-    return html`${
-        pace
-          ? html`<span class="w-full"
-              >${`${t(hl, `money.goal.pace.${pace.since}`)}:`}
-              <b class="tabular-nums text-ink">${euros(hl, pace.projected)}</b>
-              <span
-                class="${cx(
-                  "whitespace-nowrap font-semibold tabular-nums",
-                  TONE[pace.difference < 0 ? "reserved" : "good"].text,
-                )}"
-                >${signedEuros(hl, pace.difference)}</span
-              ></span
-            >`
-          : ""
-      }<span
-        >${t(hl, "money.goal.max", { amount: euros(hl, maxPerDay) })}</span
-      >`;
   }
 }

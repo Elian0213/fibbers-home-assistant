@@ -85,7 +85,7 @@ export class FibbersInsights extends FinanceCard<InsightsConfig> {
       return html`<div class="flex h-full flex-col justify-between gap-4">
         ${plan ? this._plan(m, plan, days) : ""}
         ${this._list(m, "money.insights.good", good, "good")}
-        ${this._list(m, "money.insights.watch", watch, "reserved")}
+        ${this._list(m, "money.insights.watch", watch, "over")}
       </div>`;
     });
   }
@@ -135,7 +135,7 @@ export class FibbersInsights extends FinanceCard<InsightsConfig> {
       <span
         class="${cx(
           "grid size-8 place-items-center rounded-box",
-          within ? "bg-mint text-bg" : "bg-track text-muted",
+          within ? "bg-mint text-bg" : "text-muted",
         )}"
         >${d.known ? mark : ""}<span class="sr-only"
           >${d.known ? euros(hl, d.spent) : t(hl, "money.state.unknown")}</span
@@ -176,7 +176,7 @@ export class FibbersInsights extends FinanceCard<InsightsConfig> {
     });
     if (!rows.length) return "";
     return html`<div>
-      <h3 class="${cx("m-0 text-[13px] font-semibold", TONE[tone].text)}">
+      <h3 class="m-0 text-[13px] font-semibold text-muted">
         ${t(this.hass, title)}
       </h3>
       <ul class="m-0 grid list-none grid-cols-1 p-0">

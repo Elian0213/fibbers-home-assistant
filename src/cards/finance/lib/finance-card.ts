@@ -77,6 +77,11 @@ export abstract class FinanceCard<
   protected readonly surfaceClass: string =
     "grid grid-cols-1 content-start gap-3.5";
 
+  /** Without a surface around the content. */
+  protected plain(): boolean {
+    return false;
+  }
+
   /**
    * Whether the card waits while it isn't shown: it draws and asks nothing.
    * For a card that a view has once for phones and once for desktops, as Home
@@ -246,9 +251,10 @@ export abstract class FinanceCard<
 
   render(): TemplateResult {
     if (!this.config) return html``;
+    if (this.plain()) return html`<div class="h-full">${this.content()}</div>`;
     return html`<div
       class="${cx(
-        "h-full rounded-box border border-line bg-card p-4 text-ink @[400px]:p-6",
+        "h-full rounded-box border border-card bg-card p-4 text-ink @[400px]:p-6",
         this.surfaceClass,
       )}"
     >

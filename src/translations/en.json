@@ -416,13 +416,11 @@
       "on_track": "On track",
       "behind": "Behind",
       "of": "of {goal}",
-      "meter": "Saved towards the goal",
       "almost": "Almost",
       "pace": {
         "payday": "At your pace since payday",
         "last_period": "At your pace last period"
       },
-      "max": "Goal: at most {amount} a day",
       "on": "On {date}",
       "usual": "With your usual day",
       "plan": "Keeping to the plan",
@@ -647,15 +645,15 @@
     },
     "questions": {
       "title": "Quick questions",
-      "what": "What is “{shop}”?",
+      "what": "Which category is this?",
       "why": "{amount} in {count} payments",
       "why_one": "{amount} in 1 payment",
       "pick": "Pick a category",
       "none": "Nothing to ask: every payment of the last three months has a category.",
       "none_now": "Nothing to ask right now.",
-      "own": "“{name}”: is this your own account?",
+      "own": "Is this your own account?",
       "salary": "Is this {person}'s salary?",
-      "one_off": "“{name}”: is this a one-off?",
+      "one_off": "Is this a one-off?",
       "yes": "Yes",
       "no": "No"
     },
@@ -788,6 +786,7 @@
     "circle": {
       "to_go": "{amount} to go",
       "halfway": "Halfway!",
+      "block": "One block is {amount}",
       "past_halfway": "Past halfway!",
       "almost": "Almost there!",
       "reached": "We made it!",

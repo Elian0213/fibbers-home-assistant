@@ -1,4 +1,4 @@
-/* The savings goal as a circle: what is saved and a slice for each transfer until it is
+/* The savings goal as a circle: 40 blocks for what is saved and the transfers until it is
  * full, with the same transfers as a list. The middle opens what went in and out, the
  * next transfer the amount to save this period. Then whether we are on pace. */
 import { html, nothing, type TemplateResult } from "lit";
@@ -7,17 +7,17 @@ import { query, state } from "lit/decorators.js";
 import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { t } from "@shared/i18n";
+import { ringShape, type Fill } from "@/foundation/bars";
 import { cx, pressable } from "@/foundation/variants";
 import type { LovelaceCardEditor } from "@/types/home-assistant";
 
+import { GOAL_BLOCKS, goalBlocks } from "./lib/blocks";
 import { readDayBudget } from "./lib/day-budget";
 import { openFinanceDialog } from "./lib/dialog-body";
 import { FinanceCard, type FinanceCardConfig } from "./lib/finance-card";
-import { date, euros, signedEuros } from "./lib/format";
+import { date, euros, exactEuros, signedEuros } from "./lib/format";
 import {
-  LATER,
   milestone,
-  SAVED,
   slices,
   STAGES,
   type Slice,
@@ -26,13 +26,7 @@ import {
 import { icon } from "./lib/icons";
 import { pacePart } from "./lib/pace-part";
 import { actionButton, bigTitle } from "./lib/parts";
-import {
-  placeLabels,
-  ring,
-  type Arc,
-  type Label,
-  type Stage,
-} from "./lib/ring";
+import { placeLabels, type Label, type Stage } from "./lib/ring";
 import { readSavings, savingsDialog, type Goal } from "./lib/savings";
 import { saveAmountWindow } from "./lib/windows";
 
@@ -56,11 +50,10 @@ const SHOWN: Record<number, string> = {
 // A card narrower than this has the circle, without the dates.
 const NARROWEST = 284;
 
-const REACHED = "var(--color-mint)";
-const COLOR: Record<SliceKind, string> = {
-  next: "var(--color-ink)",
-  later: LATER,
-  reaches: REACHED,
+const COLOR: Record<SliceKind, Fill> = {
+  next: "mintsoft",
+  later: "bar2",
+  reaches: "mint",
 };
 
 @registerCard(
@@ -138,21 +131,17 @@ export class FibbersSavingsCircle extends FinanceCard {
 
   private _circle(balance: number, goal: Goal, parts: Slice[]): TemplateResult {
     const hl = this.hass;
-    const full = balance >= goal.amount;
-    const saved = Math.min(1, Math.max(0, balance / goal.amount));
     const drawn = parts.filter((p) => p.to > p.from);
-    const arcs = [
-      { from: 0, to: saved, color: full ? REACHED : SAVED },
-      ...drawn.map((p) => ({ ...p, color: COLOR[p.kind] })),
-    ];
+    const block = goal.amount / GOAL_BLOCKS;
+    const fills = goalBlocks(balance, goal.amount, parts);
     const labels = drawn.map((p) => ({
       text: date(hl, p.move.date),
       at: (p.from + p.to) / 2,
     }));
     return html`<div
-      class="relative mx-auto h-[188px] w-[250px] max-w-full shrink-0 @[302px]:h-[206px] @[302px]:w-[268px] @[358px]:h-[272px] @[358px]:w-[324px] @[900px]:col-start-1 @[900px]:row-span-2 @[900px]:row-start-1 @[900px]:h-[392px] @[900px]:w-[480px] @[900px]:self-center"
+      class="relative mx-auto mb-5 h-[188px] @[900px]:mb-0 w-[250px] max-w-full shrink-0 @[302px]:h-[206px] @[302px]:w-[268px] @[358px]:h-[272px] @[358px]:w-[324px] @[900px]:col-start-1 @[900px]:row-span-2 @[900px]:row-start-1 @[900px]:h-[392px] @[900px]:w-[480px] @[900px]:self-center"
     >
-      ${STAGES.map(([from, stage]) => this._drawing(from, stage, arcs, labels))}
+      ${STAGES.map(([from, stage]) => this._drawing(from, stage, fills, labels))}
       <button
         type="button"
         class="${cx(
@@ -167,7 +156,7 @@ export class FibbersSavingsCircle extends FinanceCard {
           )}
       >
         <span
-          class="text-[20px] font-bold leading-[1.1] tabular-nums @[302px]:text-[22px] @[358px]:text-[29px] @[900px]:text-[42px]"
+          class="font-number text-[22px] leading-[1.1] tabular-nums @[302px]:text-[24px] @[358px]:text-[29px] @[900px]:text-[52px]"
           >${euros(hl, balance)}</span
         >
         <span class="text-small leading-normal text-muted @[900px]:text-[17px]"
@@ -175,6 +164,15 @@ export class FibbersSavingsCircle extends FinanceCard {
         >
         <span class="sr-only">, ${t(hl, "money.moves.title")}</span>
       </button>
+      <p
+        class="absolute inset-x-0 top-full m-0 text-center text-caption text-muted"
+      >
+        ${t(hl, "money.circle.block", {
+          amount: Number.isInteger(block)
+            ? euros(hl, block)
+            : exactEuros(hl, block),
+        })}
+      </p>
     </div>`;
   }
 
@@ -185,15 +183,15 @@ export class FibbersSavingsCircle extends FinanceCard {
   private _drawing(
     from: number,
     stage: Stage,
-    arcs: Arc[],
+    fills: Fill[],
     labels: Label[],
   ): TemplateResult {
     return html`<div
       class="${cx("absolute inset-0", SHOWN[from])}"
       aria-hidden="true"
     >
-      ${ring(
-        arcs,
+      ${ringShape(
+        fills,
         stage,
         "absolute left-1/2 top-1/2 block -translate-x-1/2 -translate-y-1/2",
       )}
@@ -252,7 +250,7 @@ export class FibbersSavingsCircle extends FinanceCard {
       "grid min-h-[46px] w-full grid-cols-[16px_58px_minmax(0,1fr)_auto_18px] items-center gap-2 @[358px]:gap-3 border-0 bg-transparent p-0 text-left text-body tabular-nums";
     const inner = html`<span
         class="size-4 rounded-box"
-        style="background: ${COLOR[kind]}"
+        style="background: var(--color-${COLOR[kind]})"
         aria-hidden="true"
       ></span>
       <span class="whitespace-nowrap text-muted">${date(hl, move.date)}</span>
