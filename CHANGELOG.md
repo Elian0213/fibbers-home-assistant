@@ -3,7 +3,7 @@
 All notable changes to this project are documented here. This project adheres to
 [Semantic Versioning](https://semver.org/).
 
-## [4.0.0] — Unreleased
+## [4.0.0] — 2026-12-30
 
 Needs Fibbers Bridge 0.18 for the finance cards.
 
