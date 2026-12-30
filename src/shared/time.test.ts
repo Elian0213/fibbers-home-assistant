@@ -7,6 +7,7 @@ import {
   fmtTime,
   livePosition,
   timeOfDay,
+  whenText,
 } from "./time";
 
 describe("livePosition", () => {
@@ -140,4 +141,16 @@ describe("agoText", () => {
     expect(agoText(now - 4 * 60_000, "nl", now)).toBe("4 min geleden");
     expect(agoText(now - 3 * 3_600_000, "en", now)).toBe("3 hr ago");
   });
+});
+
+test("a moment to come says how long it takes", () => {
+  const now = Date.UTC(2031, 2, 3, 12);
+  const en = { locale: { language: "en" } } as never;
+  expect(whenText(now + 8 * 3.6e6, en, now)).toBe("in 8 hr");
+  expect(whenText(now + 3 * 864e5, en, now)).toBe("in 3 days");
+  expect(whenText(now + 5 * 6e4, en, now)).toBe("in 5 min");
+  expect(whenText(now + 20e3, en, now)).toBe("just now");
+  expect(whenText(now - 5 * 3.6e6, en, now)).toBe("5 hr ago");
+  // A clock that is behind: something that just happened isn't in the future.
+  expect(agoText(now + 2 * 6e4, en, now)).toBe("just now");
 });

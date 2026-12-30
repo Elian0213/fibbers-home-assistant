@@ -85,11 +85,9 @@ export const flowAmount = (hl: unknown, item: FlowItem): string =>
     ? exactEuros(hl, item.amount)
     : signedEuros(hl, item.amount, true);
 
-/** Green for money in and back, red for out, blue for savings. */
-export function flowTone(item: FlowItem): string {
-  if (item.flow === "moved") return item.savings ? "text-blueink" : "text-ink";
-  return item.amount < 0 ? "text-red" : "text-accent";
-}
+/** Mint for money in and back, white for the rest. */
+export const flowTone = (item: FlowItem): string =>
+  item.flow !== "moved" && item.amount >= 0 ? "text-mint" : "text-ink";
 
 /** "Joint, 17:42"; only the time when the title has both accounts. */
 export const flowWhere = (item: FlowItem): string =>

@@ -5,29 +5,24 @@ import { Meta } from "@storybook/addon-docs/blocks";
 # Usage
 
 A Fibbers dashboard is a normal Lovelace **sections** dashboard built from `custom:fibbers-*`
-cards. Two things to know:
+cards. One thing to know:
 
 - Put **one `fibbers-nav`** on **every** view, with the same `tabs`. It's a shared singleton, so
   it never stacks duplicates, and the active tab lights up from the URL.
-- **Sheets open by URL hash.** A `fibbers-room` with `sheet: living-room` opens the
-  `fibbers-sheet` whose `id: living-room` — put the sheet card anywhere in the view.
 
 ## The cards
 
-| Card                | What it does                 | Minimal YAML                                                                                            |
-| ------------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `fibbers-nav`       | Viewport-pinned bottom bar   | `type: custom:fibbers-nav`<br/>`tabs: [{ name: Home, icon: solar:home-2-bold-duotone, path: /d/home }]` |
-| `fibbers-back`      | Back control on a real stack | `type: custom:fibbers-back`<br/>`fallback: /d/home`                                                     |
-| `fibbers-section`   | Title of a section           | `type: custom:fibbers-section`<br/>`label: Rooms`                                                       |
-| `fibbers-room`      | Self-computing room tile     | `type: custom:fibbers-room`<br/>`name: Living room`<br/>`entities: [light.x]`                           |
-| `fibbers-light-row` | Light + brightness slider    | `type: custom:fibbers-light-row`<br/>`entity: light.x`                                                  |
-| `fibbers-sheet`     | Hash-routed modal            | `type: custom:fibbers-sheet`<br/>`id: living-room`<br/>`cards: [...]`                                   |
-| `fibbers-alert`     | "Attention needed" checks    | `type: custom:fibbers-alert`<br/>`checks: [{ type: updates }]`                                          |
-| `fibbers-chips`     | Action pill row              | `type: custom:fibbers-chips`<br/>`chips: [{ name: X, action: {...} }]`                                  |
-| `fibbers-scene`     | Scene tiles                  | `type: custom:fibbers-scene`<br/>`scenes: [{ name: Relax, scene: scene.relax }]`                        |
-| `fibbers-media`     | Now-playing + transport      | `type: custom:fibbers-media`<br/>`entity: media_player.living_room`                                     |
-| `fibbers-remote`    | TV/speaker remote            | `type: custom:fibbers-remote`<br/>`entity: remote.tv`<br/>`media_player: media_player.tv`               |
-| `fibbers-climate`   | Thermostat                   | `type: custom:fibbers-climate`<br/>`entity: climate.living_room`                                        |
+| Card                | What it does                    | Minimal YAML                                                                                            |
+| ------------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `fibbers-nav`       | Viewport-pinned bottom bar      | `type: custom:fibbers-nav`<br/>`tabs: [{ name: Home, icon: solar:home-2-bold-duotone, path: /d/home }]` |
+| `fibbers-title`     | Title of a page or a part of it | `type: custom:fibbers-title`<br/>`title: Rooms`<br/>`variant: part`                                     |
+| `fibbers-light` | A lamp, a room or the house | `type: custom:fibbers-light`<br/>`entity: light.living_room` |
+| `fibbers-buttons`   | Moods, stations, actions        | `type: custom:fibbers-buttons`<br/>`buttons: [{ entity: scene.relax }]`                                 |
+| `fibbers-list`      | Rows and switches               | `type: custom:fibbers-list`<br/>`rows: [{ entity: input_boolean.guests }]`                              |
+| `fibbers-value`     | A number or a thermostat        | `type: custom:fibbers-value`<br/>`entity: climate.living_room`                                          |
+| `fibbers-player`    | Now-playing + transport         | `type: custom:fibbers-player`<br/>`entity: media_player.living_room`                                     |
+| `fibbers-sensor`    | A number, a graph, the weather  | `type: custom:fibbers-sensor`<br/>`entity: sensor.living_room_temperature`<br/>`graph: true`            |
+| `fibbers-remote`    | Television or Apple TV remote   | `type: custom:fibbers-remote`<br/>`entity: remote.tv`<br/>`media_player: media_player.tv`               |
 
 Each card's own sidebar page shows every option and its live YAML — open the **Docs** tab or
 hit **Show code** to copy the exact config.
@@ -38,33 +33,12 @@ Every card can be configured from **Home Assistant's card UI**, no YAML required
 doesn't show, such as grid options, are kept untouched when you edit.
 
 **Language** follows your Home Assistant account (Settings → Profile → Language) — set it once and
-every card follows, the same way cards follow your light/dark theme. English and Dutch ship today,
+every card follows. English and Dutch ship today,
 English is the fallback. Use the **Language** control in the toolbar above to preview other languages
 here in Storybook.
 
-Tapping a **`fibbers-weather`** card opens a detail sheet: feels-like, humidity, wind, pressure
+Tapping a **`fibbers-sensor`** with a weather entity opens a window: feels-like, humidity, wind, pressure
 and sunrise/sunset, an hourly strip, and a multi-day forecast.
-
-### Remote extras (`controls:`)
-
-The remote can surface entities it can't infer — a picture-style preset, a screen-off
-switch — in a companion panel. Each entry is `{ entity, name?, icon?, type? }`; the
-kind follows the entity domain (`select` → chips, `light`/`number` → slider,
-`switch` → toggle):
-
-```yaml
-type: custom:fibbers-remote
-device: philips
-entity: remote.tv
-media_player: media_player.tv
-controls:
-  - { entity: input_select.tv_picture_style, name: Picture style } # → preset chips
-  - { entity: switch.tv_screen_off, name: Screen off } # → toggle
-```
-
-> **🧪 Beta — picture-style presets** aren't a Home Assistant entity by default and
-> depend on your TV: exposable on **Android-TV** Philips models, **not possible** on
-> **Titan OS** ones (2022+, e.g. PUS7608). See `docs/remote.md`.
 
 ## A full "Home" view
 
@@ -76,54 +50,39 @@ path: home
 sections:
   - type: grid
     cards:
-      - { type: custom:fibbers-section, label: Attention }
-      - type: custom:fibbers-alert
-        checks:
-          - { type: unavailable_lights }
-          - { type: low_battery, below: 20 }
-          - { type: updates }
-      - type: custom:fibbers-chips
-        chips:
+      - type: custom:fibbers-title
+        variant: home
+      - type: custom:fibbers-list
+        rows:
+          - kind: needs_you
+            checks:
+              - { type: unavailable_lights }
+              - { type: low_battery, below: 20 }
+              - { type: updates }
+      - type: custom:fibbers-buttons
+        buttons:
           - {
               name: Alarm,
               icon: solar:alarm-bold-duotone,
-              action: { action: toggle, entity: input_boolean.alarm },
-              active_when: { entity: input_boolean.alarm, state: "on" },
+              entity: input_boolean.alarm,
             }
-          - {
-              name: All off,
-              icon: solar:power-bold-duotone,
-              action:
-                {
-                  action: call-service,
-                  service: light.turn_off,
-                  target: { entity_id: light.all_lights },
-                },
-            }
-      - { type: custom:fibbers-section, label: Rooms }
-      - {
-          type: custom:fibbers-room,
-          name: Living room,
-          icon: solar:sofa-2-bold-duotone,
-          sheet: living-room,
-          entities: [light.tv_strip, light.floor_lamp, light.desk],
-        }
-      - {
-          type: custom:fibbers-room,
-          name: Bedroom,
-          icon: solar:bed-bold-duotone,
-          sheet: bedroom,
-          entities: [light.bedroom],
-        }
-      # the sheet a room opens (it takes no room in the grid):
-      - type: custom:fibbers-sheet
-        id: living-room
-        title: Living room
+          - name: All off
+            icon: solar:power-bold-duotone
+            tap_action:
+              action: perform-action
+              perform_action: light.turn_off
+              target: { entity_id: light.all_lights }
+      - { type: custom:fibbers-title, variant: part, title: Rooms }
+      - type: custom:fibbers-light
+        size: small
+        name: Living room
         icon: solar:sofa-2-bold-duotone
-        cards:
-          - { type: custom:fibbers-section, label: Lights }
-          - { type: custom:fibbers-light-row, entity: light.tv_strip }
-          - { type: custom:fibbers-light-row, entity: light.floor_lamp }
+        entities: [light.tv_strip, light.floor_lamp, light.desk]
+      - type: custom:fibbers-light
+        size: small
+        name: Bedroom
+        icon: solar:bed-bold-duotone
+        entities: [light.bedroom]
       # the bottom bar, in any section — repeat on every view with the same tabs:
       - type: custom:fibbers-nav
         hide_ha_tabs: true
@@ -137,7 +96,7 @@ sections:
           - { name: More, icon: solar:menu-dots-bold-duotone, path: /home/more }
 ```
 
-## Whole-app theme & Fibbers modals
+## The theme and the windows everywhere
 
 Two `fibbers-nav` options make Home Assistant feel like one Fibbers package. Both are
 opt-in and independent:
@@ -145,22 +104,17 @@ opt-in and independent:
 ```yaml
 type: custom:fibbers-nav
 theme: fibbers-global # green across ALL of HA: sidebar, header, Settings, dialogs
-more_info: true # tap an entity → a Fibbers modal instead of HA's more-info
+more_info: true # tap an entity → a Fibbers window instead of HA's more-info
 tabs: [...]
 ```
 
-- **`theme: fibbers-global`** (and `fibbers-global-light`) sets the palette on `<html>`, so
+- **`theme: fibbers-global`** sets the palette on `<html>`, so
   every HA surface — not just the dashboard — is themed. Any other value (`fibbers`,
   `none`, omitted) leaves HA's own chrome untouched.
-- **`more_info: true`** opens a Fibbers-styled modal for the entities it renders well —
-  `media_player`, `climate`, `light`, and a numeric `sensor` (current value + 24h history
-  with min/max/change). Every other domain falls through to HA's own (themed) dialog.
-  Tapping a **light** opens brightness + a colour wheel; opened from a **room / light-group**
-  it becomes a **room colour picker** — one wheel with a draggable marker per lamp
-  (drag two together to snap them to one colour) and the lamps as tiles below.
-
-Sliders show a live value bubble above the knob while dragging and update the entity
-live (debounced) as you slide, on every card.
+- **`more_info: true`** opens a Fibbers window for a light, a player, a thermostat, a sensor with a
+  number, a motion sensor and a weather entity. Every other entity opens Home Assistant's own dialog.
+  The window of a **light** has a color wheel, its brightness and the saved colors; the one of a **room**
+  has a button for each lamp, and one for all of them.
 
 ## Icons
 

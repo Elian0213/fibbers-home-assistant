@@ -1,11 +1,12 @@
-/* The "Why this amount?" window: the bridge's sum from what comes in and goes out this
- * period to what is left, then what yesterday cost and a usual day next to it, and in
- * the bar below what is left and what that is per day. A line opens what is in it. While
- * no income is known there is no sum, only today and the bridge's explanation in words. */
+/* "Why this amount a day?" What comes in and goes out until payday, in four groups that unfold, then what
+ * is left and what that is per day. A line opens what is in it. While no income is known there is no
+ * sum, only today and the bridge's explanation in words. */
 import { html, type TemplateResult } from "lit";
+import { state } from "lit/decorators.js";
 
 import { registerElement } from "@core/register";
 import { t } from "@shared/i18n";
+import { stack, type Fill } from "@/foundation/bars";
 import { cx } from "@/foundation/variants";
 
 import {
@@ -23,9 +24,11 @@ import {
   messageText,
   readable,
 } from "../lib/labels";
-import { row, rowSection, sumRow } from "../lib/parts";
+import { lead, row, sumRow } from "../lib/parts";
 import { savingsDialog } from "../lib/savings";
+import { whySays } from "../lib/sentences";
 import { billsWindow, incomeWindow } from "../lib/windows";
+import { DAY_BUDGET } from "../lib/period-names";
 
 // How a line says what is done and what is still to come.
 const WORDS: Record<string, "income" | "bill" | "move"> = {
@@ -36,38 +39,45 @@ const WORDS: Record<string, "income" | "bill" | "move"> = {
   savings: "move",
 };
 
+interface Group {
+  key: "in" | "bills" | "savings" | "spent";
+  fill: Fill;
+  lines: SumLine[];
+  total: number;
+}
+
 @registerElement("fibbers-finance-why")
 export class FibbersFinanceWhy extends DialogBody {
-  protected readonly defaultEntity = "sensor.household_day_budget";
+  protected readonly defaultEntity = DAY_BUDGET;
+
+  @state() private _unfolded: Record<string, boolean> = {};
 
   protected content(): TemplateResult {
     return this.withSensor(() => {
       const m = this._model();
       if (!m) return this.empty(t(this.hass, "money.today.empty"));
-      if (!m.calculation) return this._today(m);
-      return html`${this._section(m, m.calculation, "in")}
-      ${this._section(m, m.calculation, "out")} ${this._yesterday(m)}
-      ${m.calculation.remaining > 0 ? this._around(m, m.calculation) : ""}`;
+      const c = m.calculation;
+      if (!c) return this._today(m);
+      const hl = this.hass;
+      const groups = this._groups(c);
+      const goes = groups.filter((g) => g.key !== "in");
+      return html`<div class="grid grid-cols-1 gap-4">
+          ${lead(whySays(hl, m.today.budget, c))}
+          ${stack([
+            ...goes.map((g) => ({
+              share: Math.max(0, -g.total),
+              fill: g.fill,
+            })),
+            { share: Math.max(0, c.remaining), fill: "mint" as const },
+          ])}
+        </div>
+        <div>${groups.map((g) => this._group(g, m, c))}</div>
+        ${this._left(c)}
+        <div class="grid grid-cols-1 gap-1.5">
+          ${c.remaining > 0 ? this._around(m) : ""}
+          ${m.reported ? this._note(t(hl, "money.why.day_after")) : ""}
+        </div>`;
     });
-  }
-
-  /** The result: what is left and what a day gets. */
-  protected footer(): TemplateResult | null {
-    const m = this._model();
-    const c = m?.calculation;
-    if (!m || !c) return null;
-    const hl = this.hass;
-    const left = this._result(
-      t(hl, "money.calc.remaining"),
-      exactEuros(hl, c.remaining),
-      c.remaining < 0 ? "text-red" : "text-ink",
-    );
-    if (c.remaining <= 0)
-      return html`${left}
-      ${this._note(
-        t(hl, "money.calc.nothing", { date: date(hl, c.payday.date) }),
-      )}`;
-    return html`${left} ${c.parts.length > 1 ? this._parts(c) : this._perDay(c)}`;
   }
 
   private _model(): DayBudget | null {
@@ -82,7 +92,7 @@ export class FibbersFinanceWhy extends DialogBody {
     return html`<div class="grid grid-cols-1 gap-2">
         ${sumRow(t(hl, "money.why.budget"), exactEuros(hl, today.budget))}
         ${sumRow(
-          t(hl, "money.why.spent"),
+          t(hl, "money.why.spent_today"),
           signedEuros(hl, -today.spent, true),
           "over",
         )}
@@ -97,64 +107,76 @@ export class FibbersFinanceWhy extends DialogBody {
         explanation
           ? this._note(messageText(hl, "explanation", explanation))
           : ""
-      }
-      ${this._yesterday(m)}`;
-  }
-
-  /** What yesterday cost, and why today's card payments aren't there yet. */
-  private _yesterday({
-    yesterday,
-    reported,
-  }: DayBudget): TemplateResult | string {
-    if (!yesterday && !reported) return "";
-    const hl = this.hass;
-    const budget = yesterday?.budget;
-    const sub =
-      budget == null
-        ? ""
-        : t(hl, "money.today.of", { amount: exactEuros(hl, budget) });
-    return html`<div class="grid grid-cols-1 gap-1.5">
-      ${
-        yesterday
-          ? html`<div>
-              ${row(
-                t(hl, "money.why.yesterday"),
-                exactEuros(hl, yesterday.spent),
-                { sub, end: "none" },
-              )}
-            </div>`
-          : ""
-      }
-      ${reported ? this._note(t(hl, "money.why.day_after")) : ""}
-    </div>`;
+      }`;
   }
 
   private _note(text: string): TemplateResult {
-    return html`<p class="m-0 text-small leading-normal text-ink2">${text}</p>`;
+    return html`<p class="m-0 text-small leading-normal text-muted">
+      ${text}
+    </p>`;
   }
 
   // ---- what comes in and goes out -------------------------------------------
 
-  private _section(
-    m: DayBudget,
-    c: Calculation,
-    section: CalcLine["section"],
-  ): TemplateResult {
-    const hl = this.hass;
-    const rows = sumLines(c, section).map((l) => {
-      const onTap = this._opens(l, m, c);
-      return row(this._label(l), this._amount(l.section, l.amount), {
-        sub: this._detail(l, m, c.since),
-        end: onTap ? "open" : "none",
-        onTap,
-      });
+  private _groups(c: Calculation): Group[] {
+    const group = (key: Group["key"], fill: Fill, lines: SumLine[]): Group => ({
+      key,
+      fill,
+      lines,
+      total: lines.reduce((sum, l) => sum + l.amount, 0),
     });
-    return rowSection(
-      t(hl, `money.calc.${section}`),
-      this._amount(section, section === "in" ? c.totalIn : c.totalOut),
-      rows,
-      { tone: "text-ink", ends: true },
+    const goes = sumLines(c, "out");
+    const pick = (...keys: string[]): SumLine[] =>
+      goes.filter((l) => keys.includes(l.key));
+    const bills = pick("rent", "fixed_costs", "set_aside");
+    const savings = pick("savings", "own_accounts");
+    const spent = goes.filter(
+      (l) => !bills.includes(l) && !savings.includes(l),
     );
+    return [
+      group("in", "mint", sumLines(c, "in")),
+      group("bills", "bar", bills),
+      group("savings", "ink", savings),
+      group("spent", "bar2", spent),
+    ].filter((g) => g.lines.length);
+  }
+
+  private _group(g: Group, m: DayBudget, c: Calculation): TemplateResult {
+    const hl = this.hass;
+    const open = this._unfolded[g.key] ?? g.key === "in";
+    const comes = g.key === "in";
+    return html`${row(
+      t(hl, `money.why.${g.key}`),
+      signedEuros(hl, g.total, true),
+      {
+        lead: html`<span
+          class="${cx("size-3.5 flex-none rounded-[1px]", comes && "border-2 border-mint")}"
+          style="${comes ? "" : `background: var(--color-${g.fill})`}"
+          aria-hidden="true"
+        ></span>`,
+        tone: comes ? "text-mint" : undefined,
+        end: open ? "fold" : "unfold",
+        onTap: () => {
+          this._unfolded = { ...this._unfolded, [g.key]: !open };
+        },
+      },
+    )}
+    ${
+      open
+        ? html`<div class="border-b border-line pl-[26px] last:border-b-0">
+            ${g.lines.map((l) => this._line(l, m, c))}
+          </div>`
+        : ""
+    }`;
+  }
+
+  private _line(l: SumLine, m: DayBudget, c: Calculation): TemplateResult {
+    const onTap = this._opens(l, m, c);
+    return row(this._label(l), this._amount(l.section, l.amount), {
+      sub: this._detail(l, m, c.since),
+      end: onTap ? "open" : "none",
+      onTap,
+    });
   }
 
   // Everything that goes out has a minus; a plus under "Comes in" says nothing.
@@ -179,7 +201,7 @@ export class FibbersFinanceWhy extends DialogBody {
     return text === path ? readable(l.key) : text;
   }
 
-  /** What is done (✓), what is still to come and when. */
+  /** What is done, what is still to come and when. */
   private _detail(l: SumLine, m: DayBudget, since: string): string {
     const hl = this.hass;
     if (l.key === "other") {
@@ -219,18 +241,18 @@ export class FibbersFinanceWhy extends DialogBody {
       words === "move" && l.done > 0 ? "back" : "done",
       l.doneOn,
     );
-    if (!l.expected) return l.done ? `✓ ${done}` : "";
+    if (!l.expected) return l.done ? done : "";
     const parts = m.bills.filter((b) => b.rent && b.status !== "paid").length;
     if (!l.done)
       return l.key === "rent" && parts > 1
         ? say("parts", l.expectedOn, { count: parts })
         : say(l.late ? "late" : "expected", l.expectedOn);
     if (words === "move" && l.done > 0)
-      return `✓ ${done}, ${say("expected", l.expectedOn)}`;
-    return `✓ ${say("both", l.expectedOn, {
+      return `${done}, ${say("expected", l.expectedOn)}`;
+    return say("both", l.expectedOn, {
       done: exactEuros(hl, Math.abs(l.done)),
       expected: exactEuros(hl, Math.abs(l.expected)),
-    })}`;
+    });
   }
 
   /** Opens what is in a line; undefined when there is nothing behind it. */
@@ -247,10 +269,10 @@ export class FibbersFinanceWhy extends DialogBody {
       return () =>
         openFinanceDialog(this, "bills", {
           ...billsWindow(hl, m, this.entityId()),
-          title: `${this._label(l)}: ${exactEuros(hl, Math.abs(l.amount))}`,
+          title: this._label(l),
           params: {
             entity: this.entityId(),
-            filter: "all",
+            filter: l.expected ? "to_pay" : "paid",
             rent: l.key === "rent",
           },
         });
@@ -268,78 +290,55 @@ export class FibbersFinanceWhy extends DialogBody {
     return undefined;
   }
 
-  /** What explains the amount a day: spent today, a raise, a usual day. */
-  private _around(m: DayBudget, c: Calculation): TemplateResult {
+  /** What was spent today, and what a usual day would do. */
+  private _around({ today, usualPerDay, belowUsual }: DayBudget): unknown {
     const hl = this.hass;
-    const { today, usualPerDay, belowUsual } = m;
-    const raise = c.parts.length > 1 && c.parts.find((p) => p.income)?.income;
     const lines = [
       today.spent > 0 &&
         t(hl, "money.today.spent_of", {
           spent: exactEuros(hl, today.spent),
           budget: exactEuros(hl, today.budget),
         }),
-      raise &&
-        t(hl, "money.calc.raise", {
-          person: raise.person,
-          date: date(hl, raise.date),
-        }),
       usualPerDay &&
         t(hl, "money.calc.usual", { amount: exactEuros(hl, usualPerDay) }),
       belowUsual &&
         t(hl, "money.calc.lasts", { date: date(hl, belowUsual.lastsUntil) }),
     ];
-    return html`<div class="grid grid-cols-1 gap-1.5">
-      ${lines.map((line) => (line ? this._note(line) : ""))}
-    </div>`;
+    return lines.map((line) => (line ? this._note(line) : ""));
   }
 
-  // ---- the result -----------------------------------------------------------
-
-  private _result(label: string, value: string, tone: string): TemplateResult {
-    return html`<div
-      class="${cx("flex items-baseline justify-between gap-3 text-[15px]", tone)}"
-    >
-      <span class="min-w-0 text-ink">${label}</span>
-      <span class="shrink-0 font-semibold tabular-nums">${value}</span>
-    </div>`;
-  }
-
-  /** The same amount every day until payday. */
-  private _perDay(c: Calculation): TemplateResult {
+  /** What is left, and what that is per day; days before and after an income have their own. */
+  private _left({ remaining, parts }: Calculation): TemplateResult {
     const hl = this.hass;
-    const [{ days, perDay }] = c.parts;
-    return html`${this._result(
-        t(hl, "money.calc.days_until", { date: date(hl, c.payday.date) }),
-        `÷ ${days}`,
-        "text-ink",
+    const line = (label: string, value: string, tone = ""): TemplateResult =>
+      html`<p class="m-0 flex items-baseline justify-between gap-3 text-body">
+        <span class="min-w-0">${label}</span>
+        <b class="shrink-0 font-semibold tabular-nums ${tone}">${value}</b>
+      </p>`;
+    const perDay = (amount: number): string =>
+      t(hl, "money.calc.per_day", { amount: exactEuros(hl, amount) });
+    return html`<div class="grid grid-cols-1 gap-2 rounded-box bg-mintbg p-3.5">
+      ${line(
+        t(hl, "money.why.until_payday"),
+        exactEuros(hl, remaining),
+        remaining > 0 ? "text-mint" : "text-orange",
       )}
-      <div
-        class="flex items-baseline justify-between gap-3 border-t border-line pt-2.5"
-      >
-        <span class="text-body font-semibold text-ink"
-          >${t(hl, "money.calc.per_day_label")}</span
-        >
-        <span
-          class="text-[28px] font-bold leading-none tabular-nums text-accent"
-          >${exactEuros(hl, perDay)}</span
-        >
-      </div>`;
-  }
-
-  /** The days before and after an income each have their own amount. */
-  private _parts(c: Calculation): TemplateResult {
-    const hl = this.hass;
-    return html`${c.parts.map((p) =>
-      this._result(
-        t(hl, "money.calc.range", {
-          from: date(hl, p.start),
-          to: date(hl, p.end),
-          count: p.days,
-        }),
-        t(hl, "money.calc.per_day", { amount: exactEuros(hl, p.perDay) }),
-        "text-accent",
-      ),
-    )}`;
+      ${
+        remaining > 0
+          ? parts.map((p) =>
+              line(
+                parts.length > 1
+                  ? t(hl, "money.calc.range", {
+                      from: date(hl, p.start),
+                      to: date(hl, p.end),
+                      count: p.days,
+                    })
+                  : t(hl, "money.why.divided", { count: p.days }),
+                perDay(p.perDay),
+              ),
+            )
+          : ""
+      }
+    </div>`;
   }
 }

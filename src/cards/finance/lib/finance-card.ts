@@ -18,16 +18,15 @@ import { property, state } from "lit/decorators.js";
 import { updateWindow } from "@/foundation/window";
 import { hassChanged } from "@shared/hass-gate";
 import { t } from "@shared/i18n";
-import { ThemeController } from "@shared/theme-host";
 import { twSheet } from "@shared/tw";
 import type { HassEntity, HomeAssistant } from "@/types/home-assistant";
+import { status } from "@/foundation/status";
 import { cx } from "@/foundation/variants";
 import "@shared/icon";
 
 import { isUnauthorized, type BankCommand, type BankResult } from "../bank-api";
 import type { AccountRef } from "./bank-sensors";
 import { GRID_OPTIONS, sensorProblem, type GridSize } from "./grid";
-import { emptyState, errorState, loadingState } from "./parts";
 import { syncChanged, type BridgeQuery } from "./store";
 
 /** Config keys every finance card accepts. */
@@ -54,8 +53,6 @@ export abstract class FinanceCard<
 
   @state() protected config!: C;
 
-  _theme = new ThemeController(this);
-
   static styles = [
     twSheet,
     css`
@@ -63,8 +60,6 @@ export abstract class FinanceCard<
         display: block;
         height: 100%;
         container-type: inline-size;
-        /* Home Assistant's root font is 14 px, which would shrink every rem. */
-        --spacing: 4px;
       }
     `,
   ];
@@ -81,6 +76,11 @@ export abstract class FinanceCard<
    */
   protected readonly surfaceClass: string =
     "grid grid-cols-1 content-start gap-3.5";
+
+  /** Without a surface around the content. */
+  protected plain(): boolean {
+    return false;
+  }
 
   /**
    * Whether the card waits while it isn't shown: it draws and asks nothing.
@@ -167,17 +167,22 @@ export abstract class FinanceCard<
 
   /** Grey blocks while the data loads. */
   protected loading(): TemplateResult {
-    return loadingState(this.hass);
+    return status(this.hass, { kind: "loading", within: true });
   }
 
   /** Nothing to show, in words. */
   protected empty(text: string): TemplateResult {
-    return emptyState(text);
+    return status(this.hass, { kind: "empty", title: text, within: true });
   }
 
   /** An error with a retry button. */
   protected error(message: string, retry: () => void): TemplateResult {
-    return errorState(this.hass, message, retry);
+    return status(this.hass, {
+      kind: "error",
+      title: message,
+      action: { run: retry },
+      within: true,
+    });
   }
 
   /**
@@ -246,9 +251,10 @@ export abstract class FinanceCard<
 
   render(): TemplateResult {
     if (!this.config) return html``;
+    if (this.plain()) return html`<div class="h-full">${this.content()}</div>`;
     return html`<div
       class="${cx(
-        "h-full rounded-[20px] border border-line bg-card p-4 text-ink @[400px]:p-6",
+        "h-full rounded-box border border-card bg-card p-4 text-ink @[400px]:p-6",
         this.surfaceClass,
       )}"
     >

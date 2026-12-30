@@ -1,4 +1,4 @@
-import { renderCard, pageColors } from "../../src/story.js";
+import { renderCard } from "../../src/story.js";
 import { HASS } from "../../src/hass.js";
 
 export default {
@@ -9,91 +9,94 @@ export default {
 
 const CARDS = [
   {
-    type: "custom:fibbers-room",
+    type: "custom:fibbers-light",
+    size: "small",
     name: "Living room",
     icon: "solar:sofa-2-bold-duotone",
     entities: ["light.tv_strip", "light.floor_lamp", "light.desk"],
-    sheet: "living-room",
   },
   {
-    type: "custom:fibbers-media",
+    type: "custom:fibbers-player",
     entity: "media_player.living_room",
     name: "Living room",
-    sources: [
-      { name: "Radio One", source: "Radio One" },
-      { name: "Jazz Corner", source: "Jazz Corner" },
-      { name: "Harbor FM", source: "Harbor FM" },
-    ],
   },
   {
-    type: "custom:fibbers-graph",
+    type: "custom:fibbers-sensor",
+    graph: true,
     entity: "sensor.living_room_temperature",
     name: "Climate · living room",
-    color: "amber",
     decimals: 1,
-    show_stats: true,
   },
-  { type: "custom:fibbers-climate", entity: "climate.living_room" },
+  { type: "custom:fibbers-value", entity: "climate.living_room" },
   {
-    type: "custom:fibbers-weather",
+    type: "custom:fibbers-sensor",
     entity: "weather.home",
     name: "Home",
   },
   {
-    type: "custom:fibbers-alert",
-    checks: [
-      { type: "unavailable_lights" },
-      { type: "low_battery", below: 20 },
-      { type: "updates" },
+    type: "custom:fibbers-list",
+    rows: [
+      {
+        kind: "needs_you",
+        checks: [
+          { type: "unavailable_lights" },
+          { type: "low_battery", below: 20 },
+          { type: "updates" },
+        ],
+      },
     ],
   },
   {
-    type: "custom:fibbers-scene",
-    favourites: 6,
-    scenes: [
-      { name: "Relax", icon: "solar:moon-bold-duotone", scene: "scene.relax" },
-      { name: "Bright", icon: "solar:sun-bold-duotone", scene: "scene.bright" },
+    type: "custom:fibbers-buttons",
+    buttons: [
+      { name: "Relax", icon: "solar:moon-bold-duotone", entity: "scene.relax" },
+      {
+        name: "Bright",
+        icon: "solar:sun-bold-duotone",
+        entity: "scene.bright",
+      },
       {
         name: "Films",
         icon: "solar:clapperboard-play-bold-duotone",
-        scene: "scene.films",
+        entity: "scene.films",
       },
       {
         name: "Romantic",
         icon: "solar:tea-cup-bold-duotone",
-        scene: "scene.romantic",
+        entity: "scene.romantic",
       },
       {
         name: "Read",
         icon: "solar:book-2-bold-duotone",
-        scene: "scene.read",
+        entity: "scene.read",
       },
       {
         name: "Night light",
         icon: "solar:moon-stars-bold-duotone",
-        scene: "scene.night_light",
+        entity: "scene.night_light",
       },
     ],
   },
   {
-    type: "custom:fibbers-scheduler",
-    name: "Alarm",
-    time: "input_datetime.alarm_time",
-    enable: "input_boolean.alarm",
-    duration: "input_number.alarm_fade",
-    days: ["Mon", "Tue", "Wed", "Thu", "Fri"],
+    type: "custom:fibbers-list",
+    rows: [
+      {
+        kind: "alarm",
+        time: "input_datetime.alarm_time",
+        enable: "input_boolean.alarm",
+      },
+    ],
   },
 ];
 
-/** A gallery of the cards on the dark theme — the hero shot for the README. */
+/** A gallery of the cards — the hero shot for the README. */
 export const Gallery = {
-  render: (_args, ctx) => {
-    const { bg, ink } = pageColors(ctx);
+  render: () => {
     const wrap = document.createElement("div");
     wrap.style.cssText =
       "display:grid;grid-template-columns:repeat(2,minmax(320px,1fr));align-items:start;" +
-      `gap:14px;padding:20px;background:${bg};color:${ink};` +
-      "font-family:ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;";
+      `gap:14px;padding:20px;` +
+      "font-family:Geist,system-ui,sans-serif;";
     CARDS.forEach((c) => {
       const el = renderCard(c, HASS);
       el.style.display = "block";

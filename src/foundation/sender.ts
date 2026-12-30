@@ -23,7 +23,7 @@ export class Sender {
   send(value: number): void {
     this._next = value;
     clearTimeout(this._timer);
-    const wait = this._at + LIVE_MS - Date.now();
+    const wait = this._at + LIVE_MS - performance.now();
     if (wait <= 0) this.flush();
     else this._timer = setTimeout(() => this.flush(), wait);
   }
@@ -35,7 +35,7 @@ export class Sender {
     this._next = null;
     if (value === null) return;
     this.sent = value;
-    this._at = Date.now();
+    this._at = performance.now();
     this._out(value);
   }
 

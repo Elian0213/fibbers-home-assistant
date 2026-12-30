@@ -7,9 +7,8 @@ import { registerCard } from "@core/register";
 import { t } from "@shared/i18n";
 import { cx, pressable } from "@/foundation/variants";
 
-import type { SpendingTableResult } from "./bank-api";
 import { openFinanceDialog } from "./lib/dialog-body";
-import { euros, exactEuros } from "./lib/format";
+import { euros } from "./lib/format";
 import { periodStepper } from "./lib/parts";
 import type { PastCardConfig, PastView } from "./lib/past-card";
 import { cameIn } from "./lib/pay-periods";
@@ -47,7 +46,7 @@ export class FibbersPayPeriod extends PeriodCard {
         ${this._amount(
           t(hl, "money.period.came_in"),
           cameIn(table, index),
-          () => this._openCameIn(table, months, index),
+          () => this._openCameIn(months, index),
         )}
         ${this._amount(t(hl, "money.summary.spent"), m.spent, () =>
           this.openPayments(
@@ -61,7 +60,7 @@ export class FibbersPayPeriod extends PeriodCard {
           t(hl, "money.summary.saved"),
           m.saved,
           () => this._openSaved(m, months, index),
-          m.saved < 0 ? "text-red" : "text-blueink",
+          m.saved < 0 ? "text-orange" : "text-ink",
         )}
       </ul>`;
   }
@@ -86,12 +85,12 @@ export class FibbersPayPeriod extends PeriodCard {
         @click=${onTap}
       >
         <span
-          class="block text-caption leading-5 text-ink2 @[340px]:text-[13px] @[370px]:text-small"
+          class="block text-caption leading-5 text-muted @[340px]:text-[13px] @[370px]:text-small"
           >${label}</span
         >
         <span
           class="${cx(
-            "block whitespace-nowrap text-[17px] font-bold leading-tight tabular-nums @[340px]:text-[19px] @[370px]:text-[22px] @[720px]:text-[32px]",
+            "block whitespace-nowrap text-[17px] font-bold leading-tight tabular-nums @[340px]:text-[19px] @[370px]:text-[22px] @[720px]:font-number @[720px]:text-[34px] @[720px]:font-normal",
             tone,
           )}"
           >${euros(this.hass, amount)}</span
@@ -107,22 +106,16 @@ export class FibbersPayPeriod extends PeriodCard {
   ): void {
     const { params } = savingsDialog(this.hass);
     openFinanceDialog(this, "savings", {
-      title: this.amountTitle("money.summary.saved", m.saved),
+      title: t(this.hass, "money.summary.saved"),
       subtitle: this.under(months, index),
       params: { ...params, start: m.start, end: m.end },
     });
   }
 
-  private _openCameIn(
-    table: SpendingTableResult,
-    months: SpendingMonth[],
-    index: number,
-  ): void {
+  private _openCameIn(months: SpendingMonth[], index: number): void {
     const hl = this.hass;
     openFinanceDialog(this, "income", {
-      title: t(hl, "money.came_in.title", {
-        amount: exactEuros(hl, cameIn(table, index)),
-      }),
+      title: t(hl, "money.came_in.window"),
       subtitle: this.under(months, index),
       params: this.periodParams(months[index], months),
     });

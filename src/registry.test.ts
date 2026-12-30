@@ -67,39 +67,16 @@ describe("card registry", () => {
   test("the picker shows every card, in this order", () => {
     expect(registered.map(({ tag }) => short(tag))).toEqual([
       "nav",
-      "back",
-      "sheet",
-      "collapse",
-      "section",
-      "room",
-      "light-group",
-      "light-row",
-      "light-detail",
-      "alert",
-      "chips",
-      "scene",
-      "stat",
-      "graph",
-      "entities",
-      "rows",
-      "presence",
-      "backup",
-      "weather",
-      "media",
-      "sysmon",
-      "scheduler",
+      "title",
+      "buttons",
+      "list",
+      "value",
+      "light",
+      "sensor",
+      "player",
       "remote",
-      "climate",
-      "number",
-      "select",
-      "toggle",
-      "master",
-      "datetime",
-      "alarm",
-      "greeting",
       "accounts",
       "today",
-      "finance-title",
       "week",
       "insights",
       "goal",
@@ -107,7 +84,6 @@ describe("card registry", () => {
       "savings-circle",
       "move-next",
       "day-pace",
-      "plan-links",
       "period",
       "savings-growth",
       "category-trend",
@@ -127,27 +103,12 @@ describe("card registry", () => {
   test("these cards are offered for an entity", () => {
     expect(
       registered.filter((c) => c.suggests).map(({ tag }) => short(tag)),
-    ).toEqual([
-      "room",
-      "light-group",
-      "light-row",
-      "stat",
-      "graph",
-      "presence",
-      "weather",
-      "media",
-      "climate",
-      "number",
-      "select",
-      "toggle",
-      "datetime",
-    ]);
+    ).toEqual(["buttons", "list", "value", "light", "sensor", "player"]);
   });
 
   test("a card that needs Fibbers Bridge has no live preview, every other card has", () => {
     registered.forEach(({ tag, docs, preview }) => {
-      const needsBridge =
-        docs?.startsWith("cards-finance-") && tag !== "fibbers-finance-title";
+      const needsBridge = docs?.startsWith("cards-finance-");
       expect(`${tag} ${preview}`).toBe(`${tag} ${!needsBridge}`);
     });
   });

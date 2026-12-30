@@ -10,8 +10,7 @@ const supportsAdopt =
   "adoptedStyleSheets" in Document.prototype &&
   "replaceSync" in CSSStyleSheet.prototype;
 
-// Baseline a11y CSS shared by every card: one accent focus ring (reads on the
-// dark and light palettes) so nothing that gains focus is left without one, plus
+// Baseline a11y CSS shared by every card: one mint focus ring so nothing that gains focus is left without one, plus
 // a prefers-reduced-motion reset so no card animates for a user who asked not to
 // see motion (the nav bar and sheet honour it in their own stylesheets already).
 // --fib-hit is the WCAG touch minimum in absolute px (rem would shrink it — HA's
@@ -27,20 +26,20 @@ const supportsAdopt =
 // equal specificity, and BASE_CSS is concatenated after the utilities — so listing
 // slider here would win, LOOSEN none back to manipulation, and let the browser
 // pointercancel a slightly-vertical drag for scrolling again).
-const BASE_CSS = `:host{--fib-hit:44px;--fib-gap:11px;--fib-gap-lg:13px;-webkit-tap-highlight-color:transparent}
-:focus-visible{outline:2px solid var(--color-accent,#74B98A);outline-offset:2px}
+const BASE_CSS = `:host{font-family:var(--font-text);--fib-hit:44px;--fib-gap:11px;--fib-gap-lg:13px;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--color-mint);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,::before,::after{transition:none !important;animation:none !important}}
 button,[role="button"],[role="tab"],[role="switch"],[role="slider"]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 button,[role="button"],[role="tab"],[role="switch"]{touch-action:manipulation}
 .fib-hit{position:relative}
 .fib-hit::after{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);min-width:var(--fib-hit);min-height:var(--fib-hit);width:100%;height:100%}
-.fib-scroll{scrollbar-width:thin;scrollbar-color:var(--color-line,#333e41) transparent}
+.fib-pixels{background:conic-gradient(from 270deg at 4px 4px,var(--fib-pixel,var(--color-track)) 90deg,transparent 0) 2px 2px/6px 6px color-mix(in srgb,var(--color-bg),var(--color-card))}
+.fib-dots{background:conic-gradient(from 270deg at 4px 4px,var(--fib-pixel,currentColor) 90deg,transparent 0) 0 0/6px 6px}
+.fib-scroll{scrollbar-width:thin;scrollbar-color:var(--color-line) transparent}
 .fib-scroll::-webkit-scrollbar{width:6px;height:6px}
 .fib-scroll::-webkit-scrollbar-track{background:transparent}
-.fib-scroll::-webkit-scrollbar-thumb{background:var(--color-line,#333e41);border-radius:3px}
-.fib-scroll:hover::-webkit-scrollbar-thumb{background:var(--color-accent,#74b98a)}
-.fib-lit{border-color:#2E5238;background-image:linear-gradient(145deg,#1E3427,#132016)}
-:host([data-fib-theme="light"]) .fib-lit{border-color:#bfe0cc;background-image:linear-gradient(145deg,#e7f4ec,#ddeee3)}`;
+.fib-scroll::-webkit-scrollbar-thumb{background:var(--color-line);border-radius:3px}
+.fib-scroll:hover::-webkit-scrollbar-thumb{background:var(--color-mint)}`;
 
 // Build the shared sheet once at module load: a constructable CSSStyleSheet where
 // supported (also hoisting @property rules to the document), else a Lit unsafeCSS

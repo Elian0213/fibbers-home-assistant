@@ -37,6 +37,7 @@ import { stripes, TONE, type Tone } from "./lib/parts";
 import { openQuestions } from "./lib/questions-focus";
 import { savingsDialog } from "./lib/savings";
 import { billsWindow, planTitle, progressWindow } from "./lib/windows";
+import { DAY_BUDGET } from "./lib/period-names";
 
 interface InsightsConfig extends FinanceCardConfig {
   /** Where the open questions lead, usually the Accounts page. */
@@ -63,7 +64,7 @@ interface Words {
 export class FibbersInsights extends FinanceCard<InsightsConfig> {
   protected readonly grid = { rows: 6 };
 
-  protected readonly defaultEntity = "sensor.household_day_budget";
+  protected readonly defaultEntity = DAY_BUDGET;
 
   protected readonly surfaceClass = "";
 
@@ -85,7 +86,7 @@ export class FibbersInsights extends FinanceCard<InsightsConfig> {
       return html`<div class="flex h-full flex-col justify-between gap-4">
         ${plan ? this._plan(m, plan, days) : ""}
         ${this._list(m, "money.insights.good", good, "good")}
-        ${this._list(m, "money.insights.watch", watch, "reserved")}
+        ${this._list(m, "money.insights.watch", watch, "over")}
       </div>`;
     });
   }
@@ -100,9 +101,9 @@ export class FibbersInsights extends FinanceCard<InsightsConfig> {
             TONE[VERDICT_TONE[verdict(plan)]].text,
             pressable({ hover: "bright" }),
           )}"
-          @click=${() => this._openProgress(m, plan)}
+          @click=${() => this._openProgress(m)}
         >
-          ${planTitle(this.hass, plan)} ${icon("open", { cls: "text-ink2" })}
+          ${planTitle(this.hass, plan)} ${icon("open", { cls: "text-muted" })}
         </button>
       </h2>
       <ol class="m-0 grid list-none grid-cols-7 p-0">
@@ -111,11 +112,11 @@ export class FibbersInsights extends FinanceCard<InsightsConfig> {
     </div>`;
   }
 
-  private _openProgress(m: DayBudget, plan: Plan): void {
+  private _openProgress(m: DayBudget): void {
     openFinanceDialog(
       this,
       "progress",
-      progressWindow(this.hass, m, plan, this.entityId()),
+      progressWindow(this.hass, m, this.entityId()),
     );
   }
 
@@ -126,16 +127,16 @@ export class FibbersInsights extends FinanceCard<InsightsConfig> {
     const mark = within
       ? icon("check", { size: 16, stroke: 3 })
       : html`<span
-          class="h-0.5 w-2.5 rounded-full bg-current"
+          class="h-0.5 w-2.5 rounded-box bg-current"
           aria-hidden="true"
         ></span>`;
     return html`<li
-      class="flex flex-col items-center gap-1.5 text-[13px] text-ink2"
+      class="flex flex-col items-center gap-1.5 text-[13px] text-muted"
     >
       <span
         class="${cx(
-          "grid size-8 place-items-center rounded-full",
-          within ? "bg-accent text-bg" : "bg-track text-ink2",
+          "grid size-8 place-items-center rounded-box",
+          within ? "bg-mint text-bg" : "text-muted",
         )}"
         >${d.known ? mark : ""}<span class="sr-only"
           >${d.known ? euros(hl, d.spent) : t(hl, "money.state.unknown")}</span
@@ -148,10 +149,10 @@ export class FibbersInsights extends FinanceCard<InsightsConfig> {
   private _soFar(d: PastDay): TemplateResult {
     const hl = this.hass;
     return html`<li
-      class="flex flex-col items-center gap-1.5 text-[13px] text-ink2"
+      class="flex flex-col items-center gap-1.5 text-[13px] text-muted"
     >
       <span
-        class="grid h-8 w-11 max-w-full place-items-center rounded-full font-bold tracking-[-0.02em] text-ink tabular-nums"
+        class="grid h-8 w-11 max-w-full place-items-center rounded-box font-bold tracking-[-0.02em] text-ink tabular-nums"
         style=${stripes(5)}
         aria-hidden="true"
         >${columnEuros(hl, d.spent)}</span
@@ -172,11 +173,11 @@ export class FibbersInsights extends FinanceCard<InsightsConfig> {
   ): TemplateResult | string {
     const rows = lines.flatMap((l) => {
       const words = this._words(l);
-      return words ? [this._line(words, tone, this._opens(m, l, words))] : [];
+      return words ? [this._line(words, tone, this._opens(m, l))] : [];
     });
     if (!rows.length) return "";
     return html`<div>
-      <h3 class="${cx("m-0 text-[13px] font-semibold", TONE[tone].text)}">
+      <h3 class="m-0 text-[13px] font-semibold text-muted">
         ${t(this.hass, title)}
       </h3>
       <ul class="m-0 grid list-none grid-cols-1 p-0">
@@ -288,14 +289,13 @@ export class FibbersInsights extends FinanceCard<InsightsConfig> {
   private _opens(
     m: DayBudget,
     { opens, params }: InsightLine,
-    { text }: Words,
   ): (() => void) | null {
     const hl = this.hass;
     const action = this.config.tap_action;
     const plan = m.insights?.plan;
     switch (opens) {
       case "progress":
-        return plan ? () => this._openProgress(m, plan) : null;
+        return plan ? () => this._openProgress(m) : null;
       case "savings":
         return () => openFinanceDialog(this, "savings", savingsDialog(hl));
       case "bills":
@@ -304,7 +304,7 @@ export class FibbersInsights extends FinanceCard<InsightsConfig> {
       case "category":
         return () =>
           openFinanceDialog(this, "category", {
-            title: text,
+            title: categoryName(hl, str(params.label)),
             subtitle: monthLong(hl, str(params.month)),
             params: {
               category: params.category,

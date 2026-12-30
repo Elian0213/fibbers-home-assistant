@@ -4,13 +4,15 @@ import { property, query, state } from "lit/decorators.js";
 import { registerElement } from "@core/register";
 import { lockView } from "@core/view-reserve";
 import { t } from "@shared/i18n";
-import { ThemeController } from "@shared/theme-host";
 import { twSheet } from "@shared/tw";
 import { navigate } from "@shared/util";
-import { atSheet, setWindowLevel } from "@core/window-steps";
+import { setWindowLevel } from "@core/window-steps";
 import type { HomeAssistant } from "@/types/home-assistant";
 
+import { glyph } from "./glyph";
+import { type Mark, mark } from "./mark";
 import { type } from "./type";
+import { cx } from "./variants";
 
 const SWIPE_AWAY = 80; // px
 const CLOSING = 300; // ms, a little more than the movement in the styles
@@ -18,7 +20,10 @@ const CLOSING = 300; // ms, a little more than the movement in the styles
 /** A text, or how to make it from the states of now, so it follows them while the window is open. */
 export type Words<T = string> = T | ((hass: HomeAssistant) => T);
 
-const say = <T>(words: Words<T>, hass?: HomeAssistant): T | undefined => {
+const say = <T>(
+  words: Words<T> | undefined,
+  hass?: HomeAssistant,
+): T | undefined => {
   if (typeof words !== "function") return words;
   return hass ? (words as (hass: HomeAssistant) => T)(hass) : undefined;
 };
@@ -29,6 +34,10 @@ export interface WindowSpec {
   heading: Words;
   /** One line under it. */
   line?: Words<string | undefined>;
+  /** That line in orange: something is wrong. */
+  attention?: Words<boolean>;
+  /** What kind it is, in front of the title. */
+  icon?: Mark;
   content: TemplateResult;
   /** Stays in view under the content. */
   footer?: TemplateResult;
@@ -52,17 +61,9 @@ export const frameStyles = css`
     max-height: 80vh; /* as high as its content until then */
     max-height: 80dvh;
     color: var(--color-ink);
-    background: var(--color-sheet);
-    border: 1px solid var(--color-line);
-    border-width: 1px 0 0;
-    border-radius: 24px 24px 0 0;
-    font-family:
-      ui-sans-serif,
-      system-ui,
-      -apple-system,
-      "Segoe UI",
-      Roboto,
-      sans-serif;
+    background: var(--color-card);
+    border-radius: 3px 3px 0 0;
+    font-family: var(--font-text);
     -webkit-font-smoothing: antialiased;
   }
   .panel:focus-visible {
@@ -83,9 +84,9 @@ export const frameStyles = css`
     flex: none;
     width: 34px;
     height: 4px;
-    margin: 12px auto 10px;
+    margin: 14px auto 10px;
     border-radius: 2px;
-    background: var(--color-grab, #3e4a4d);
+    background: var(--color-track);
   }
   .head {
     display: flex;
@@ -93,7 +94,7 @@ export const frameStyles = css`
     gap: 12px;
     align-items: flex-start;
     justify-content: space-between;
-    padding: 0 16px 14px;
+    padding: 0 16px 16px;
   }
   .grab,
   .head {
@@ -105,9 +106,12 @@ export const frameStyles = css`
     overflow-wrap: anywhere;
   }
   .words p {
-    margin: 2px 0 0;
-    color: var(--color-ink2);
+    margin: 0;
+    color: var(--color-muted);
     white-space: pre-line;
+  }
+  .words p.warn {
+    color: var(--color-orange);
   }
   .close,
   .back {
@@ -122,12 +126,12 @@ export const frameStyles = css`
     cursor: pointer;
     background: var(--color-card2);
     border: 0;
-    border-radius: 50%;
+    border-radius: 3px;
   }
   .content {
     flex: 0 1 auto;
     min-height: 0;
-    padding: 2px 16px 16px;
+    padding: 2px 16px 20px;
     overflow: hidden auto;
     overscroll-behavior: contain;
     scrollbar-width: thin;
@@ -144,10 +148,12 @@ export const frameStyles = css`
   .level > :last-child {
     padding-bottom: var(--window-end);
   }
+  .level > .content:last-child {
+    --window-end: calc(20px + env(safe-area-inset-bottom, 0px));
+  }
   @media (min-width: 640px) {
     .panel {
-      border-width: 1px;
-      border-radius: 24px;
+      border-radius: 3px;
     }
     .grab {
       visibility: hidden;
@@ -156,21 +162,6 @@ export const frameStyles = css`
     }
   }
 `;
-
-const icon = (path: string): TemplateResult =>
-  html`<svg
-    width="18"
-    height="18"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    stroke-width="2.4"
-    stroke-linecap="round"
-    stroke-linejoin="round"
-    aria-hidden="true"
-  >
-    <path d=${path}></path>
-  </svg>`;
 
 /** The buttons of a frame. */
 interface FrameActions {
@@ -191,6 +182,8 @@ export function windowFrame(
   const { content, footer, hass } = spec;
   const heading = say(spec.heading, hass);
   const line = say(spec.line, hass);
+  // Its line breaks show, so nothing may stand around the text itself.
+  const look = cx(type.small, say(spec.attention, hass) && "warn");
   return html`<div class="level" ?hidden=${hidden}>
     <div class="grab" aria-hidden="true"></div>
     <div class="head">
@@ -202,17 +195,20 @@ export function windowFrame(
               aria-label=${t(hass, "back.back")}
               @click=${back}
             >
-              ${icon("M15 5l-7 7 7 7")}
+              ${glyph("left", 20)}
             </button>`
           : nothing
       }
+      ${spec.icon ? html`<span class="my-0.5 flex-none">${mark(spec.icon)}</span>` : nothing}
       <div class="words">
         ${
           heading
-            ? html`<h2 id=${id} class=${type.heading}>${heading}</h2>`
+            ? html`<h2 id=${id} class="text-heading font-semibold">
+                ${heading}
+              </h2>`
             : nothing
         }
-        ${line ? html`<p class=${type.small}>${line}</p>` : nothing}
+        ${line ? html`<p class=${look}>${line}</p>` : nothing}
       </div>
       <button
         type="button"
@@ -220,7 +216,7 @@ export function windowFrame(
         aria-label=${t(hass, "sheet.close")}
         @click=${close}
       >
-        ${icon("M6 6l12 12M18 6L6 18")}
+        ${glyph("close", 20)}
       </button>
     </div>
     <div class="content" tabindex="0">${content}</div>
@@ -339,7 +335,7 @@ export class FibbersWindow extends LitElement {
       .backdrop {
         position: absolute;
         inset: 0;
-        background: rgb(6 9 10 / 72%);
+        background: color-mix(in srgb, var(--color-bg) 80%, transparent);
         opacity: 0;
         touch-action: none;
         transition: opacity 0.24s ease;
@@ -399,7 +395,7 @@ export class FibbersWindow extends LitElement {
   /** The `#` it was opened at. */
   private _hash = "";
 
-  /** For the theme and the texts. */
+  /** For the texts. */
   @property({ attribute: false }) hass?: HomeAssistant;
 
   /** The entity of the level in view. */
@@ -409,7 +405,6 @@ export class FibbersWindow extends LitElement {
 
   constructor() {
     super();
-    this.addController(new ThemeController(this));
     this.addEventListener("click", this._onPress, true);
     this.addEventListener("click", this._onLink);
     this.addEventListener("context-request", (e) =>
@@ -515,19 +510,13 @@ export class FibbersWindow extends LitElement {
     window[change]("keydown", this._onKey as EventListener);
     window[change]("focusin", this._onFocus);
     window[change]("location-changed", this.close);
-    window[change]("hashchange", this.moved as unknown as EventListener);
+    window[change]("hashchange", this._moved as EventListener);
   }
 
-  /**
-   * The page went to another `#`: whether that's so. The browser may tell it late, when the page is
-   * somewhere else again. At the address of a sheet the step is the sheet's.
-   */
-  moved = ({ newURL }: HashChangeEvent): boolean => {
-    if (newURL !== window.location.href) return false;
-    if (this.open && window.location.hash === this._hash) return false;
-    if (atSheet()) this._finish();
-    else this.close();
-    return true;
+  /** The page went to another `#`. The browser may tell it late, when it's somewhere else again. */
+  private _moved = ({ newURL }: HashChangeEvent): void => {
+    if (newURL === window.location.href && window.location.hash !== this._hash)
+      this.close();
   };
 
   private _onKey = (e: KeyboardEvent): void => {
@@ -639,12 +628,6 @@ export const backInWindow = (): void => shared?.back();
 
 /** Close it, with every level. */
 export const closeWindow = (): void => shared?.close();
-
-/** The page went to another `#`; false when that's old news or the open window's own. */
-export const windowMoved = (e: HashChangeEvent): boolean => {
-  shared ??= document.createElement("fibbers-window");
-  return shared.moved(e);
-};
 
 /** Keep the open window up to date. */
 export const updateWindow = (hass: HomeAssistant): void =>

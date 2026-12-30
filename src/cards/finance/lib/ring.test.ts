@@ -3,7 +3,6 @@ import { describe, expect, test } from "bun:test";
 import { STAGES } from "./goal-circle";
 import examples from "./fixtures/plan-page.json";
 import {
-  arcPath,
   LABEL_HEIGHT,
   placeLabels,
   type Label,
@@ -86,21 +85,5 @@ describe("the dates around the circle", () => {
 
   test("none for no slices", () => {
     expect(placeLabels([], STAGES[0][1], 8)).toEqual([]);
-  });
-});
-
-describe("an arc", () => {
-  const size = { size: 100, stroke: 10 };
-  const path = (from: number, to: number) =>
-    arcPath({ from, to, color: "" }, size);
-
-  test("more than half goes the long way round", () => {
-    expect(path(0, 0.75)).toContain(" 0 1 1 ");
-    expect(path(0, 0.25)).toContain(" 0 0 1 ");
-  });
-
-  test("a tiny one still has a length", () => {
-    const [from, to] = path(0.25, 0.252).split(/A.* 1 /);
-    expect(from.slice(1)).not.toBe(to);
   });
 });

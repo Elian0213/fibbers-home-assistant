@@ -3,7 +3,7 @@ import { html, nothing, type PropertyValues, type TemplateResult } from "lit";
 
 import { registerElement } from "@core/register";
 import { line, tile } from "@/foundation/row";
-import { empty, failed, loading, missing } from "@/foundation/states";
+import { missing, status } from "@/foundation/status";
 import { type } from "@/foundation/type";
 import { openBody, WindowBody } from "@/foundation/window-body";
 import { t, langOf } from "@shared/i18n";
@@ -83,7 +83,7 @@ const picture = (
   size: string,
   dark = false,
 ): TemplateResult =>
-  html`<span class="flex justify-center text-ink2">
+  html`<span class="flex justify-center text-muted">
     <fib-icon class=${size} icon=${pictureFor(condition, dark)}></fib-icon>
     <span class="sr-only">${conditionText(hass, condition)}</span>
   </span>`;
@@ -91,7 +91,7 @@ const picture = (
 const title = (text: string, side?: string): TemplateResult =>
   html`<div class="flex flex-wrap items-baseline justify-between gap-x-3 pb-2">
     <h3 class="${type.name} m-0 text-ink">${text}</h3>
-    ${side ? html`<span class="${type.small} text-ink2">${side}</span>` : nothing}
+    ${side ? html`<span class="${type.small} text-muted">${side}</span>` : nothing}
   </div>`;
 
 /** fibbers-weather-window — what the Weather window shows. */
@@ -139,8 +139,8 @@ export class FibbersWeatherWindow extends WindowBody<WeatherWindowConfig> {
       <ol class="m-0 grid list-none grid-cols-5 gap-1.5 p-0">
         ${columns.map(
           (c) =>
-            html`<li class="min-w-0 rounded-[14px] bg-card2 py-2.5 text-center">
-              <span class="${type.small} block tabular-nums text-ink2"
+            html`<li class="min-w-0 rounded-box bg-card2 py-2.5 text-center">
+              <span class="${type.small} block tabular-nums text-muted"
                 >${c.label}</span
               >
               <span class="my-1.5 block"
@@ -157,7 +157,7 @@ export class FibbersWeatherWindow extends WindowBody<WeatherWindowConfig> {
               ${
                 chances
                   ? html`<span
-                      class="${type.small} block min-h-[20px] tabular-nums text-blueink"
+                      class="${type.small} block min-h-[20px] tabular-nums text-muted"
                       >${percent(c.chance)}</span
                     >`
                   : nothing
@@ -196,14 +196,16 @@ export class FibbersWeatherWindow extends WindowBody<WeatherWindowConfig> {
             ${
               chances
                 ? html`<span
-                    class="${type.small} text-right tabular-nums text-blueink"
+                    class="${type.small} text-right tabular-nums text-muted"
                     >${percent(f.precipitation_probability)}</span
                   >`
                 : nothing
             }
             <span class="text-right tabular-nums">
               <b class="${type.name} text-ink">${degrees(f.temperature)}</b>
-              <span class="${type.small} text-ink2">${degrees(f.templow)}</span>
+              <span class="${type.small} text-muted"
+                >${degrees(f.templow)}</span
+              >
             </span>
           </li>`;
         })}
@@ -238,8 +240,8 @@ export class FibbersWeatherWindow extends WindowBody<WeatherWindowConfig> {
       <dl class="m-0 grid grid-cols-3 gap-2">
         ${known.map(
           ([label, value]) =>
-            html`<div class="min-w-0 rounded-[14px] bg-card2 p-3">
-              <dt class="${type.small} text-ink2 [overflow-wrap:anywhere]">
+            html`<div class="min-w-0 rounded-box bg-card2 p-3">
+              <dt class="${type.small} text-muted [overflow-wrap:anywhere]">
                 ${label}
               </dt>
               <dd
@@ -269,15 +271,22 @@ export class FibbersWeatherWindow extends WindowBody<WeatherWindowConfig> {
       );
     const feed = this._feed;
     if (feed.failed)
-      return failed(hass, t(hass, "weather.failed"), () =>
-        feed.sync(this.hass, id),
-      );
-    if (feed.pending) return loading(hass);
+      return status(hass, {
+        kind: "error",
+        title: t(hass, "weather.failed"),
+        action: { run: () => feed.retry(this.hass, id) },
+        within: true,
+      });
+    if (feed.pending) return status(hass, { kind: "loading", within: true });
     const hours = this._hours(hass, st);
     const days = this._days(hass);
     return [
       hours === nothing && days === nothing
-        ? empty(t(hass, "weather.no_forecast"))
+        ? status(hass, {
+            kind: "empty",
+            title: t(hass, "weather.no_forecast"),
+            within: true,
+          })
         : [hours, days],
       this._more(hass, st),
     ];

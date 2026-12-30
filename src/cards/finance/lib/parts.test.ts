@@ -4,9 +4,6 @@ import { html } from "lit";
 import {
   actionButton,
   cardTitle,
-  emptyState,
-  errorState,
-  loadingState,
   pill,
   subLine,
   sumRow,
@@ -22,25 +19,6 @@ describe("template text", () => {
       "Hello world",
     );
     expect(templateText([html`a`, "b", 3])).toBe("a b 3");
-  });
-});
-
-describe("states", () => {
-  test("loading tells screen readers, without text on screen", () => {
-    expect(templateText(loadingState("en"))).toBe("Loading…");
-  });
-
-  test("empty says why in words", () => {
-    expect(templateText(emptyState("Nothing yet"))).toBe("Nothing yet");
-  });
-
-  test("error says what and offers a retry", () => {
-    expect(templateText(errorState("en", "It broke", () => {}))).toBe(
-      "It broke Try again",
-    );
-    expect(templateText(errorState("nl", "Kapot", () => {}))).toContain(
-      "Opnieuw proberen",
-    );
   });
 });
 
@@ -86,7 +64,7 @@ describe("sub line", () => {
     expect(templateText(subLine("due 7 Mar", "plain", "Sam"))).toBe(
       "due 7 Mar, Sam",
     );
-    expect(subLine("", "reserved", "Sam")).toBe("Sam");
+    expect(subLine("", "over", "Sam")).toBe("Sam");
     expect(subLine("", "plain")).toBe("");
   });
 });

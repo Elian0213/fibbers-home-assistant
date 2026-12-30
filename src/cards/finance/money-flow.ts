@@ -7,6 +7,7 @@ import { html, type TemplateResult } from "lit";
 import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import { t } from "@shared/i18n";
+import { dots, type Fill } from "@/foundation/bars";
 import { cx, pressable } from "@/foundation/variants";
 import type { LovelaceCardEditor } from "@/types/home-assistant";
 
@@ -16,13 +17,13 @@ import {
   type PeriodFlow,
 } from "./lib/day-budget";
 import { openFinanceDialog } from "./lib/dialog-body";
-import { shareBar } from "./lib/figures";
 import { FinanceCard, type FinanceCardConfig } from "./lib/finance-card";
 import { date, euros } from "./lib/format";
 import { sensorProblem } from "./lib/grid";
-import { cardTitle, TONE } from "./lib/parts";
+import { cardTitle } from "./lib/parts";
 import { readSavings } from "./lib/savings";
 import { billsWindow, saveAmountWindow, whyWindow } from "./lib/windows";
+import { DAY_BUDGET } from "./lib/period-names";
 
 interface MoneyFlowConfig extends FinanceCardConfig {
   /** The savings sensor (default sensor.household_savings). */
@@ -39,7 +40,7 @@ interface Part {
   label: string;
   hint: string;
   amount: number;
-  fill: string;
+  fill: Fill;
   open?: () => void;
 }
 
@@ -52,7 +53,7 @@ interface Part {
 export class FibbersMoneyFlow extends FinanceCard<MoneyFlowConfig> {
   protected readonly grid = { rows: 4 };
 
-  protected readonly defaultEntity = "sensor.household_day_budget";
+  protected readonly defaultEntity = DAY_BUDGET;
 
   protected readonly surfaceClass = "";
 
@@ -93,13 +94,14 @@ export class FibbersMoneyFlow extends FinanceCard<MoneyFlowConfig> {
         )}
         ${
           flow
-            ? html`<div class="mt-3">
-                ${shareBar(
-                  parts.map((p) => ({ value: p.amount, fill: p.fill })),
-                  parts
-                    .map((p) => `${p.label} ${euros(hl, p.amount)}`)
-                    .join(", "),
-                )}
+            ? html`<div
+                class="mt-3"
+                role="img"
+                aria-label=${parts
+                  .map((p) => `${p.label} ${euros(hl, p.amount)}`)
+                  .join(", ")}
+              >
+                ${dots(parts.map((p) => ({ share: p.amount, fill: p.fill })))}
               </div>`
             : ""
         }
@@ -117,7 +119,7 @@ export class FibbersMoneyFlow extends FinanceCard<MoneyFlowConfig> {
       label: t(hl, "money.flow.bills"),
       hint: t(hl, "money.flow.bills_hint"),
       amount,
-      fill: TONE.reserved.fill,
+      fill: "bar",
       open: () =>
         openFinanceDialog(this, "bills", billsWindow(hl, m, this.entityId())),
     };
@@ -131,7 +133,7 @@ export class FibbersMoneyFlow extends FinanceCard<MoneyFlowConfig> {
         label: t(hl, "money.flow.savings"),
         hint: t(hl, "money.flow.savings_left"),
         amount: flow.toSavings,
-        fill: TONE.savings.fill,
+        fill: "ink",
         open: m.saving
           ? () =>
               openFinanceDialog(
@@ -145,7 +147,7 @@ export class FibbersMoneyFlow extends FinanceCard<MoneyFlowConfig> {
         label: t(hl, "money.flow.free"),
         hint: t(hl, "money.flow.free_hint", { count: flow.days }),
         amount: flow.free,
-        fill: TONE[flow.free < 0 ? "over" : "good"].fill,
+        fill: flow.free < 0 ? "orange" : "mint",
         open: () =>
           openFinanceDialog(this, "why", whyWindow(hl, m, this.entityId())),
       },
@@ -165,7 +167,7 @@ export class FibbersMoneyFlow extends FinanceCard<MoneyFlowConfig> {
         label: t(hl, "money.flow.savings"),
         hint: t(hl, "money.flow.savings_hint"),
         amount: goal.neededPerPayday,
-        fill: TONE.savings.fill,
+        fill: "ink",
       },
     ];
   }
@@ -174,17 +176,18 @@ export class FibbersMoneyFlow extends FinanceCard<MoneyFlowConfig> {
     const cls =
       "flex min-h-[var(--fib-hit)] w-full items-center gap-3 border-0 bg-transparent px-0 py-3 text-left text-ink @[800px]:py-0";
     const inner = html`<span
-        class="${cx("size-3 shrink-0 rounded-full", fill)}"
+        class="size-3 shrink-0"
+        style="background: var(--color-${fill})"
         aria-hidden="true"
       ></span>
       <span class="min-w-0 flex-1">
         <span class="block text-[15px] font-semibold">${label}</span>
-        <span class="block text-[13px] text-ink2">${hint}</span>
+        <span class="block text-[13px] text-muted">${hint}</span>
       </span>
       <span
         class="${cx(
-          "shrink-0 text-title font-bold tabular-nums @[800px]:text-[26px]",
-          amount < 0 && "text-red",
+          "shrink-0 font-number text-[22px] tabular-nums @[800px]:text-[28px]",
+          amount < 0 && "text-orange",
         )}"
         >${euros(this.hass, amount)}</span
       >`;

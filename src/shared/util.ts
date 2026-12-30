@@ -76,8 +76,7 @@ export function deepFindAll(localName: string): Element[] {
  * ancestor — so a bubbling event from there stops at <body> and never reaches
  * HA's listener. Target <home-assistant> directly, falling back to the host for
  * the normal in-view case.
- * @param extra — merged into the event detail (e.g. `{ siblings,
- *   groupName }` so a room/group modal can switch between its lamps in place)
+ * @param extra — merged into the event detail (e.g. `{ name }`)
  */
 export function moreInfo(
   host: Element | null | undefined,
@@ -178,14 +177,6 @@ export const snapToStep = (
   const snapped = Math.round((n - min) / s) * s + min;
   return clamp(Number(snapped.toFixed(4)), min, max);
 };
-
-/**
- * A CSS `url("…")` value safe to interpolate into an inline style. encodeURI
- * escapes the `"` (and control chars) that could otherwise break out of the
- * quotes, so a signed entity_picture URL with odd characters can't inject CSS.
- */
-export const cssUrl = (url: string): string =>
-  `url("${encodeURI(String(url))}")`;
 
 /**
  * HA's own localised state text (motion → "Vrij", timestamp → "2 dagen geleden",
@@ -337,3 +328,7 @@ export const areaOf = (
   hass: HomeAssistant | null | undefined,
   entityId: string,
 ): string | undefined => hass?.areas?.[areaIdOf(hass, entityId) ?? ""]?.name;
+
+/** The first letter as a capital, for a text that starts a line. */
+export const capital = (text: string): string =>
+  text.charAt(0).toLocaleUpperCase() + text.slice(1);

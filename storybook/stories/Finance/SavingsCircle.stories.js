@@ -89,7 +89,7 @@ const slicesStory = (count, labels, width = 360) =>
     },
   });
 
-/** Filled: eight transfers, the next one light and the last one green. */
+/** Filled: eight transfers, the next one light and the last one mint. */
 export const Filled = story(CIRCLE, {
   hass: householdHass(),
   width: 360,
@@ -206,12 +206,6 @@ export const Dutch = {
   globals: { language: "nl" },
 };
 
-/** Light. */
-export const Light = {
-  ...story(CIRCLE, { hass: householdHass(), width: 360 }),
-  globals: { theme: "light" },
-};
-
 export const OneSlice = slicesStory(1, 1);
 export const EightSlices = slicesStory(8, 8);
 /** More than eight: only the next date and the last one. */
@@ -242,13 +236,15 @@ export const TitlePastHalfway = titled(6600, "Past halfway!");
 export const TitleAlmost = titled(10800, "Almost there!");
 export const TitleStillAlmost = titled(11999.99, "Almost there!");
 
-/** The goal is reached: a green circle, and nothing left to move. */
+/** The goal is reached: a mint circle, and nothing left to move. */
 export const Reached = story(CIRCLE, {
   hass: saved(12000, { plan: ATTRS.plan.slice(0, 1) }),
   width: 360,
   play: async ({ canvasElement }) => {
     await shows("We made it!", "€12,000 of €12,000")({ canvasElement });
-    expect(shown(canvasElement, "svg circle")).toHaveLength(1);
+    const fills = shown(canvasElement, "svg path").map((b) => b.style.fill);
+    expect(fills).toHaveLength(40);
+    expect(new Set(fills)).toEqual(new Set(["var(--color-mint)"]));
     expect(deepAll(canvasElement, "ol")).toHaveLength(0);
   },
 });
@@ -269,7 +265,7 @@ export const OpensSavings = story(CIRCLE, {
     middle.focus();
     middle.click();
     await waitFor(() =>
-      expect(deepText(document.body)).toContain("With your usual day"),
+      expect(deepText(document.body)).toContain("Saved per month"),
     );
     await userEvent.keyboard("{Escape}");
     await waitFor(() =>
@@ -291,7 +287,7 @@ export const OpensTheAmount = story(CIRCLE, {
   },
 });
 
-/** A bridge that can't save an amount: the next transfer is a plain row. */
+/** A bridge that can't save an amount: that transfer is a plain row, the later paydays open. */
 export const NothingToChoose = story(CIRCLE, {
   hass: householdHass({
     [DAY_BUDGET]: [
@@ -302,7 +298,37 @@ export const NothingToChoose = story(CIRCLE, {
   width: 360,
   play: async ({ canvasElement }) => {
     await shows("7 Mar")({ canvasElement });
-    expect(deepAll(canvasElement, "li button")).toHaveLength(0);
+    expect(deepAll(canvasElement, "li button")).toHaveLength(7);
+  },
+});
+
+/** A payday with an amount of its own says so, in orange when it's more than there is. */
+export const OwnAmounts = story(CIRCLE, {
+  hass: saved(7450, {
+    plan: ATTRS.plan.map((m, i) => ({
+      ...m,
+      chosen: i === 2 || i === 3,
+      short: i === 3 ? 120 : 0,
+    })),
+  }),
+  width: 320,
+  play: async (ctx) => {
+    await fits("own amount", "own, too high")(ctx);
+    const [high] = deepAll(ctx.canvasElement, "li .text-orange");
+    expect(deepText(high)).toContain("own, too high");
+  },
+});
+
+/** A later payday opens its own amount. */
+export const OpensPayday = story(CIRCLE, {
+  hass: householdHass(),
+  play: async ({ canvasElement }) => {
+    await press(canvasElement, "21 Apr");
+    await shows(
+      "Move to savings On payday, 21 April 2031",
+      "The plan, €600",
+    )({ canvasElement: document.body });
+    await closeDialog();
   },
 });
 

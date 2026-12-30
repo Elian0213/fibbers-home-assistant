@@ -13,7 +13,7 @@ Three concepts, deliberately few:
 |---|---|---|
 | **Tab** | A top-level destination (`Home`, `Lights`, `Music`, `TV`, `More`) | A stack **root**. Entering a tab clears the stack. |
 | **Page** | A subview reached from a tab (`Alarm`, `Kitchen`, `System`) | **Pushed** onto the stack. |
-| **Sheet** | A modal over the current page (room controls, all scenes) | Hash-based, never touches the stack. |
+| **Window** | The detail over the current page (a room, a temperature, an amount) | The back button closes it, or goes to the one before. Never touches the stack. |
 
 The stack lives in `sessionStorage` under `fibbers:navstack`, so it survives a
 reload but not a new tab — which is the behaviour you want.
@@ -23,27 +23,22 @@ reload but not a new tab — which is the behaviour you want.
 ### Why a stack rather than `history.back()`
 
 `history.back()` walks the *browser's* history, which on a Lovelace dashboard is
-polluted by hash changes from sheets, more-info dialogs, and HA's own internal
-navigation. Pressing back after closing a sheet would reopen it. A stack that
+polluted by windows, more-info dialogs, and HA's own internal
+navigation. Pressing back after closing a window would reopen it. A stack that
 only records real view changes gives predictable behaviour, and falls back to
 `history.back()` only when it has nothing of its own.
 
-### Back labelling
+### The way back
 
-`fibbers-back` names the destination from where you actually came:
+A title with `back` has a button in front of it:
 
 ```yaml
-type: custom:fibbers-back
-fallback: /dashboard-home/more       # used on a cold deep-link
-labels:                              # path -> human name
-  /dashboard-home/more: More
-  /dashboard-home/lights: Lights
-  /dashboard-home/home: Home
+type: custom:fibbers-title
+title: System
+back: /dashboard-home/more
 ```
 
-Arrive at `System` from `More` and it reads *Back to More*. Arrive from
-`Lights` and it reads *Back to Lights*. Open the URL directly and it uses
-`fallback`. Set `label:` to pin the text and skip all of that.
+It goes to the page you came from. Open the address directly, and it goes to the path in `back`.
 
 ### Tab highlighting from a page
 
@@ -112,9 +107,9 @@ appears.
 | Symptom | Cause | Fix in code |
 |---|---|---|
 | Thin lighter strip below the bar | Rubber-band overscroll drags the page past a fixed element and reveals the app background | `box-shadow: 0 60px 0 60px <nav>` paints a solid block below the bar. Do not replace with a taller element — the shadow costs no layout. |
-| Bar flickers or ghosts while scrolling | `backdrop-filter` on a fixed element in WKWebView | Removed entirely. Solid `#161C1E` instead. If you want translucency, test on device first. |
+| Bar flickers or ghosts while scrolling | `backdrop-filter` on a fixed element in WKWebView | Removed entirely. A solid color instead. If you want translucency, test on device first. |
 | Bar juddering behind momentum scroll | Bar repainting on the main thread | `transform: translateZ(0)` promotes it to its own layer. |
-| Bar sits too high / too low | `env(safe-area-inset-bottom)` is `0` unless the webview sets `viewport-fit=cover` | `calc(9px + env(safe-area-inset-bottom, 0px))` — a real floor plus the inset. |
+| Bar sits too high / too low | `env(safe-area-inset-bottom)` is `0` unless the webview sets `viewport-fit=cover` | `calc(7.5px + env(safe-area-inset-bottom, 0px))` — a real floor plus the inset. |
 | Wrong height after rotating | Safe-area inset changes, spacer does not | `ResizeObserver` on the bar plus `orientationchange` (with a 250 ms delay, because iOS reports the old inset immediately). |
 | Grey flash on tap | Default tap highlight | `-webkit-tap-highlight-color: transparent`. |
 | ~300 ms delay before the tab switches | Double-tap-to-zoom detection | `touch-action: manipulation`. |
@@ -130,7 +125,7 @@ These still need a check on an iPhone:
   is briefly wrong, raise it.
 - **HA companion app tab bar**: if you enable the app's own bottom tabs, they sit
   under ours. There is no detection for that yet — either turn them off in the
-  app, or add a config offset.
+  app, or set `offset_bottom`.
 - **`auto_hide: true`**: the scroll listener uses `capture: true` on `document`
   to catch HA's inner scroller. It works in Chrome; verify the momentum-scroll
   case on iOS before trusting it.
@@ -148,6 +143,4 @@ routes, and you get animated push/pop transitions like a native app. The
 trade-off is real — you lose the visual editor, per-view URLs, `visibility`
 conditions and the sections grid, and you own the layout engine forever.
 
-Recommendation: don't. Add slide transitions to sheets instead, where they are
-cheap and you already control the DOM. Revisit only if the tab-switch feeling
-still bothers you after the sheets land.
+Recommendation: don't.

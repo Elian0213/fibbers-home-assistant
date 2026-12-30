@@ -77,6 +77,8 @@ export interface TouchpadHost extends ReactiveControllerHost {
   /** Fire-and-forget a native touch phase (0–1000 coords) at the Apple TV surface. */
   nativeTouch(mode: "press" | "hold" | "release", x: number, y: number): void;
   unavail(): boolean;
+  /** How far a seek went, in words: "Ahead 1:02". */
+  moved(seconds: number): string;
   /** The resolved touchpad options for the current device. */
   opts(): Required<TouchpadOptions>;
   /** Whether to log emit→ack latency. */
@@ -117,7 +119,7 @@ export class TouchpadController implements ReactiveController {
 
   private fillEl?: HTMLElement;
 
-  private durEl?: HTMLElement;
+  private movedEl?: HTMLElement;
 
   private reducedMotion = false;
 
@@ -238,7 +240,7 @@ export class TouchpadController implements ReactiveController {
     this.scrubBox = root.querySelector(".tp-scrub") as HTMLElement;
     this.timeEl = root.querySelector(".tp-time") as HTMLElement;
     this.fillEl = root.querySelector(".tp-fill") as HTMLElement;
-    this.durEl = root.querySelector(".tp-dur") as HTMLElement;
+    this.movedEl = root.querySelector(".tp-moved") as HTMLElement;
     this.reducedMotion =
       typeof window !== "undefined" &&
       !!window.matchMedia &&
@@ -292,7 +294,7 @@ export class TouchpadController implements ReactiveController {
   /** Pointer-cancel: clean end with zero velocity (no tap, no momentum). */
   readonly cancel = (e: PointerEvent): void => {
     if (e.pointerId !== this.pid) return;
-    e.stopPropagation(); // ours alone — the deck's SlideController must not abort too
+    e.stopPropagation(); // ours alone
     this._endGesture(e, true);
   };
 
@@ -774,7 +776,10 @@ export class TouchpadController implements ReactiveController {
 
   private _paintScrub(): void {
     if (this.timeEl) this.timeEl.textContent = fmtTime(this.scrubPos);
-    if (this.durEl) this.durEl.textContent = fmtTime(this.scrubDur);
+    if (this.movedEl)
+      this.movedEl.textContent = this.host.moved(
+        this.scrubPos - this.scrubFrom,
+      );
     if (this.fillEl)
       this.fillEl.style.width = `${this.scrubDur > 0 ? (this.scrubPos / this.scrubDur) * 100 : 0}%`;
   }

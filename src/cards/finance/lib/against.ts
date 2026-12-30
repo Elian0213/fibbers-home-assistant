@@ -22,8 +22,31 @@ export function againstText(hl: unknown, against: Against | null): string {
   return t(hl, `money.trend.${against.is}`, { amount });
 }
 
-/** Red for more than usual, green for less. */
+/** Orange for more than usual, mint for less. */
 export function againstTone(against: Against | null): string {
-  if (against?.is === "over" || against?.is === "more") return "text-red";
-  return against?.is === "less" ? "text-accent" : "text-ink2";
+  if (against?.is === "over" || against?.is === "more") return "text-orange";
+  return against?.is === "less" ? "text-mint" : "text-muted";
+}
+
+/** A bar that is full at usual, or at what it took when that is more; `over` is the part past usual. */
+export function againstShares(
+  value: number,
+  against: Against | null,
+): { share: number; over: number } {
+  const took = Math.max(0, value);
+  if (!took) return { share: 0, over: 0 };
+  switch (against?.is) {
+    case "over":
+    case "more":
+      return {
+        share: Math.max(0, took - against.amount) / took,
+        over: against.amount / took,
+      };
+    case "left":
+      return { share: took / Math.max(took, against.usual), over: 0 };
+    case "less":
+      return { share: took / (took + against.amount), over: 0 };
+    default:
+      return { share: 1, over: 0 };
+  }
 }

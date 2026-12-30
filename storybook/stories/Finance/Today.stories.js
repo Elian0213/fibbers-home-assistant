@@ -36,9 +36,11 @@ const withDay = (state, options) => householdHass({ [ID]: state }, options);
 
 // The colour of the part of the ring that is left; none when all is spent.
 const ringColour = (canvas) =>
-  deepAll(canvas, "circle")[1]?.getAttribute("stroke");
+  deepAll(canvas, "svg path")
+    .map((block) => block.style.fill)
+    .find((fill) => fill !== "var(--color-track)");
 
-/** Something spent: amber, as the budget is far below a usual day. */
+/** Something spent, of a budget far below a usual day. */
 export const Filled = story(TODAY, {
   hass: withDay(DAYS.spent),
   play: async (ctx) => {
@@ -47,25 +49,25 @@ export const Filled = story(TODAY, {
       "18 days to payday",
       "Calculate a spend",
     )(ctx);
-    await expect(ringColour(ctx.canvasElement)).toBe("var(--color-amber)");
+    await expect(ringColour(ctx.canvasElement)).toBe("var(--color-mint)");
   },
 });
 
-/** A budget near a usual day: green. */
+/** A budget near a usual day. */
 export const UsualDay = story(TODAY, {
   hass: withDay(dayBudget({ budget: 80, spent: 20 })),
   play: async (ctx) => {
     await shows("€60 of €80")(ctx);
-    await expect(ringColour(ctx.canvasElement)).toBe("var(--color-accent)");
+    await expect(ringColour(ctx.canvasElement)).toBe("var(--color-mint)");
   },
 });
 
-/** Over budget: a full red ring, and what the days from tomorrow get. */
+/** Over budget: a full orange ring, and what the days from tomorrow get. */
 export const OverBudget = story(TODAY, {
   hass: withDay(DAYS.over),
   play: async (ctx) => {
     await shows("−€15 of €42", "From tomorrow €41 a day")(ctx);
-    await expect(ringColour(ctx.canvasElement)).toBe("var(--color-red)");
+    await expect(ringColour(ctx.canvasElement)).toBe("var(--color-orange)");
   },
 });
 
@@ -144,7 +146,6 @@ export const NotBookedYesterday = {
     hass: notBooked(dayBudget(), { Joint: 28, Robin: 9 }),
     play: shows("€42 of €42 €37 not booked yet"),
   }),
-  globals: { theme: "light" },
 };
 
 /** More than the budget of today. */
@@ -152,7 +153,7 @@ export const NotBookedOver = story(TODAY, {
   hass: notBooked(DAYS.over, { Joint: 57 }, 57),
   play: async (ctx) => {
     await shows("−€15 of €42 €57 not booked yet", "From tomorrow €41")(ctx);
-    await expect(ringColour(ctx.canvasElement)).toBe("var(--color-red)");
+    await expect(ringColour(ctx.canvasElement)).toBe("var(--color-orange)");
   },
 });
 
@@ -248,7 +249,10 @@ export const OpensWhy = story(TODAY, {
     const [ring] = deepAll(ctx.canvasElement, "button");
     ring.focus();
     await press(ctx.canvasElement, "Why this amount?");
-    await shows("Why €42 a day?", "Goes out")({ canvasElement: document.body });
+    await shows(
+      "Why €42 a day?",
+      "Already spent",
+    )({ canvasElement: document.body });
     const [dialog] = deepAll(document.body, "[role=dialog]");
     dialog.dispatchEvent(
       new KeyboardEvent("keydown", {

@@ -8,13 +8,13 @@ import { state } from "lit/decorators.js";
 import { registerElement } from "@core/register";
 import { showToast } from "@core/toast";
 import { t } from "@shared/i18n";
+import { button } from "@/foundation/button";
 import { cx } from "@/foundation/variants";
 
 import { errorText, type Category } from "../bank-api";
 import { DialogBody, type DialogBodyConfig } from "../lib/dialog-body";
 import { icon } from "../lib/icons";
 import { categoryName } from "../lib/labels";
-import { actionButton, primaryButton } from "../lib/parts";
 import { addBankRule, bridgeWrite, BridgeQuery } from "../lib/store";
 
 interface ChangeCategoryConfig extends DialogBodyConfig {
@@ -69,7 +69,7 @@ export class FibbersFinanceChangeCategory extends DialogBody<ChangeCategoryConfi
         });
       if (!c.transaction_id || this._everywhere)
         await addBankRule(hl, this._category, c.shop);
-      showToast({ message: t(hl, "money.change.saved"), hass: hl });
+      showToast({ message: t(hl, "money.change.saved") });
       this.done();
     } catch (e) {
       this._problem = errorText(e);
@@ -85,7 +85,7 @@ export class FibbersFinanceChangeCategory extends DialogBody<ChangeCategoryConfi
       this._categories,
       ({ categories }) =>
         html`<fieldset class="m-0 grid grid-cols-2 gap-2 border-0 p-0">
-          <legend class="mb-2.5 p-0 text-[15px] font-semibold text-ink">
+          <legend class="mb-2.5 p-0 text-body font-bold text-ink">
             ${t(hl, "money.change.legend")}
           </legend>
           ${categories.map((c) => this._option(c))}
@@ -97,11 +97,11 @@ export class FibbersFinanceChangeCategory extends DialogBody<ChangeCategoryConfi
     const checked = key === this._category;
     return html`<label
       class="${cx(
-        "flex min-h-[48px] cursor-pointer items-center gap-2 rounded-[12px] border px-3 text-[15px] leading-tight text-ink",
+        "flex min-h-[48px] cursor-pointer items-center gap-2 rounded-box border px-3 text-[15px] leading-tight text-ink",
         // The input itself is out of sight, so its focus shows here.
-        "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent",
+        "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-mint",
         checked
-          ? "border-accent bg-accentbg font-semibold"
+          ? "border-mint bg-mintbg font-semibold"
           : "border-line bg-card2",
       )}"
       ><input
@@ -133,7 +133,7 @@ export class FibbersFinanceChangeCategory extends DialogBody<ChangeCategoryConfi
               class="flex min-h-[var(--fib-hit)] cursor-pointer items-center gap-3 text-small leading-snug text-ink"
               ><input
                 type="checkbox"
-                class="size-5 flex-none [accent-color:var(--color-accent)]"
+                class="size-5 flex-none [accent-color:var(--color-mint)]"
                 .checked=${this._everywhere}
                 @change=${(e: Event) => {
                   this._everywhere = (e.target as HTMLInputElement).checked;
@@ -142,27 +142,23 @@ export class FibbersFinanceChangeCategory extends DialogBody<ChangeCategoryConfi
                 >${t(hl, "money.change.everywhere", { shop })}</span
               ></label
             >`
-          : html`<p class="m-0 text-small leading-normal text-ink2">
+          : html`<p class="m-0 text-small leading-normal text-muted">
               ${t(hl, "money.change.rule", { shop })}
             </p>`
       }
       ${
         this._problem
-          ? html`<p class="m-0 text-small text-red" role="alert">
+          ? html`<p class="m-0 text-small text-orange" role="alert">
               ${this._problem}
             </p>`
           : nothing
       }
-      <div class="flex gap-2.5">
-        ${actionButton(
-          t(hl, "money.change.cancel"),
-          () => this.done(),
-          "flex-1",
-        )}
-        ${primaryButton(
+      <div class="grid grid-cols-2 gap-2">
+        ${button(t(hl, "money.change.cancel"), () => this.done())}
+        ${button(
           t(hl, this._busy ? "money.change.saving" : "money.change.save"),
           () => this._save(),
-          !changes || this._busy,
+          { primary: true, disabled: !changes || this._busy },
         )}
       </div>`;
   }

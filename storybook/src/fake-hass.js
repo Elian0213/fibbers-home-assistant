@@ -10,8 +10,10 @@ export function onLiveUpdate(cb) {
 
 function apply(states, domain, service, data) {
   [].concat(data.entity_id ?? []).forEach((id) => {
-    const st = states[id];
-    if (!st) return;
+    if (!states[id]) return;
+    // A new object, as Home Assistant gives: the cards see by that what changed.
+    const st = { ...states[id], attributes: { ...states[id].attributes } };
+    states[id] = st;
     const a = st.attributes;
     // The position counts from the moment it was reported.
     const moved = () => {
@@ -38,9 +40,14 @@ function apply(states, domain, service, data) {
     } else if (domain === "light" && service === "turn_off") {
       st.state = "off";
     } else if (
-      ["switch", "input_boolean", "fan", "automation", "script"].includes(
-        domain,
-      )
+      [
+        "homeassistant",
+        "switch",
+        "input_boolean",
+        "fan",
+        "automation",
+        "script",
+      ].includes(domain)
     ) {
       if (service === "toggle") st.state = st.state === "on" ? "off" : "on";
       else if (service === "turn_on") st.state = "on";
@@ -159,7 +166,6 @@ export function fakeHass(states = {}, { answers = {}, bridge = false } = {}) {
   return {
     states: all,
     locale: { language: "en", time_format: "24" },
-    themes: { darkMode: true },
     user: { name: "Sam", is_admin: true },
     localize: (key) => key,
     formatEntityState,

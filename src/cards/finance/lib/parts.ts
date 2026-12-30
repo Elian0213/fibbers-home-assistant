@@ -3,47 +3,39 @@
 import { html, nothing, type TemplateResult } from "lit";
 
 import { t } from "@shared/i18n";
+import { type } from "@/foundation/type";
 import { cx, pressable } from "@/foundation/variants";
-import type { HomeAssistant } from "@/types/home-assistant";
 
-import {
-  isUnauthorized,
-  type TxItem,
-  type TxKind,
-  type UsualFlag,
-} from "../bank-api";
-import { day, signedEuros } from "./format";
+import { isUnauthorized, type TxItem, type UsualFlag } from "../bank-api";
 import { icon, type IconName } from "./icons";
 import { categoryName } from "./labels";
-import { byDay, canChange } from "./payments";
+import type { Says } from "./sentences";
 
 /**
- * Colour has one meaning on every finance card: green is good or free to
- * spend, amber reserved or needs attention, red over or taken out, blue
- * savings.
+ * What a color means on every finance card: mint is on plan or money in, orange over plan, late or
+ * needs you, white savings.
  */
-export type Tone = "good" | "reserved" | "over" | "savings" | "plain";
+export type Tone = "good" | "over" | "savings" | "plain";
 
 /** Per tone: text, a solid fill and a soft background. Literal classes for Tailwind. */
 export const TONE: Record<Tone, { text: string; fill: string; soft: string }> =
   {
     good: {
-      text: "text-accent",
-      fill: "bg-accent",
-      soft: "bg-accentbg text-accenttx",
+      text: "text-mint",
+      fill: "bg-mint",
+      soft: "bg-mintbg text-mint",
     },
-    reserved: {
-      text: "text-amber",
-      fill: "bg-amber",
-      soft: "bg-amberbg text-ambertx",
+    over: {
+      text: "text-orange",
+      fill: "bg-orange",
+      soft: "bg-card2 text-orange",
     },
-    over: { text: "text-red", fill: "bg-red", soft: "bg-redbg text-redtx" },
     savings: {
-      text: "text-blue",
-      fill: "bg-blue",
-      soft: "bg-bluebg text-blueink",
+      text: "text-ink",
+      fill: "bg-ink",
+      soft: "bg-card2 text-ink",
     },
-    plain: { text: "text-ink", fill: "bg-muted", soft: "bg-card2 text-ink2" },
+    plain: { text: "text-ink", fill: "bg-muted", soft: "bg-card2 text-muted" },
   };
 
 /**
@@ -70,14 +62,14 @@ export const cardTitle = (
     class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5"
   >
     <h2
-      class="m-0 text-[15px] font-semibold text-ink2"
+      class="m-0 text-[15px] font-semibold text-muted"
       tabindex=${focusable ? "-1" : nothing}
     >
       ${text}
     </h2>
     ${
       typeof right === "string"
-        ? html`<span class="text-small tabular-nums text-ink2">${right}</span>`
+        ? html`<span class="text-small tabular-nums text-muted">${right}</span>`
         : right
     }
   </div>`;
@@ -90,10 +82,14 @@ export const bigHeading = (
   html`<div
     class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5"
   >
-    <h2 class="m-0 text-heading font-bold leading-tight text-ink">${text}</h2>
+    <h2
+      class="m-0 text-heading font-bold leading-tight text-ink @[720px]:text-[20px]"
+    >
+      ${text}
+    </h2>
     ${
       typeof right === "string" && right
-        ? html`<span class="text-small text-ink2">${right}</span>`
+        ? html`<span class="text-small text-muted">${right}</span>`
         : right
     }
   </div>`;
@@ -106,19 +102,26 @@ export const bigTitle = (text: string): TemplateResult =>
     ${text}
   </h2>`;
 
+/** Under the title of a window: the number, and what it means. */
+export const lead = ({ number, tone, text }: Says): TemplateResult =>
+  html`<div class="grid grid-cols-1 gap-2">
+    <p class="m-0 ${type.number} ${TONE[tone].text}">${number}</p>
+    <p class="m-0 text-body leading-[23px] text-ink">${text}</p>
+  </div>`;
+
 /** The heading of a section inside a dialog. */
 export const sectionTitle = (text: string): TemplateResult =>
-  html`<h3 class="m-0 text-[15px] font-semibold text-ink">${text}</h3>`;
+  html`<h3 class="m-0 text-body font-bold text-ink">${text}</h3>`;
 
 /** A line of words where a section has no rows. */
 export const sectionNote = (text: string): TemplateResult =>
-  html`<p class="m-0 py-2 text-small text-ink2">${text}</p>`;
+  html`<p class="m-0 py-2 text-small text-muted">${text}</p>`;
 
 /** A small coloured pill: a verdict or a status word. */
 export const pill = (text: string, tone: Tone): TemplateResult =>
   html`<span
     class="${cx(
-      "inline-flex shrink-0 items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-[13px] font-semibold",
+      "inline-flex shrink-0 items-center whitespace-nowrap rounded-box px-2.5 py-0.5 text-[13px] font-semibold",
       TONE[tone].soft,
     )}"
     >${text}</span
@@ -136,30 +139,12 @@ export const actionButton = (
   html`<button
     type="button"
     class="${cx(
-      "min-h-[var(--fib-hit)] rounded-[12px] border border-line bg-card2 text-small font-semibold text-ink",
+      "min-h-[var(--fib-hit)] rounded-box border border-line bg-card2 text-small font-semibold text-ink",
       // Three buttons beside each other bring their own padding.
       !cls.includes("px-") && "px-[18px]",
       pressable({ hover: "bright" }),
       cls,
     )}"
-    @click=${onClick}
-  >
-    ${label}
-  </button>`;
-
-/** The one thing a window is for, like Save. */
-export const primaryButton = (
-  label: string,
-  onClick: () => void,
-  disabled = false,
-): TemplateResult =>
-  html`<button
-    type="button"
-    class="${cx(
-      "min-h-[var(--fib-hit)] flex-1 rounded-[12px] border border-accent bg-accent px-[18px] text-small font-semibold text-bg disabled:opacity-50",
-      pressable({ hover: "bright" }),
-    )}"
-    ?disabled=${disabled}
     @click=${onClick}
   >
     ${label}
@@ -176,7 +161,7 @@ export const iconButton = (
     type="button"
     aria-label=${label}
     class="${cx(
-      "grid shrink-0 place-items-center rounded-[12px] border border-line bg-card2 text-ink disabled:opacity-40",
+      "grid shrink-0 place-items-center rounded-box border border-line bg-transparent text-ink disabled:opacity-40",
       size,
       pressable({ hover: "bright" }),
     )}"
@@ -211,7 +196,7 @@ const periodArrow = (
     aria-label=${t(hl, label)}
     aria-disabled=${onClick ? "false" : "true"}
     class="${cx(
-      "grid size-12 shrink-0 place-items-center rounded-[14px] border border-line",
+      "grid size-12 shrink-0 place-items-center rounded-box border border-line",
       onClick
         ? cx("bg-card2 text-ink", pressable({ hover: "bright" }))
         : "cursor-default bg-transparent text-line",
@@ -251,7 +236,7 @@ export const periodStepper = (
       ${
         which
           ? html`<p
-              class="m-0 mt-0.5 text-[13px] leading-5 text-ink2 @[400px]:text-small"
+              class="m-0 mt-0.5 text-[13px] leading-5 text-muted @[400px]:text-small"
             >
               ${which}
             </p>`
@@ -271,7 +256,7 @@ export const searchField = (
     <span class="sr-only">${t(hl, "money.transactions.search")}</span>
     <input
       type="search"
-      class="h-11 w-full min-w-0 rounded-[12px] border border-muted bg-card2 px-3 text-[15px] text-ink placeholder:text-ink2"
+      class="h-11 w-full min-w-0 rounded-box border border-muted bg-card2 px-3 text-[15px] text-ink placeholder:text-muted"
       placeholder=${t(hl, "money.transactions.search_hint")}
       .value=${value}
       @input=${(e: Event) => onInput((e.target as HTMLInputElement).value)}
@@ -286,12 +271,12 @@ export const iconSearch = (
 ): TemplateResult =>
   html`<label class="relative block">
     <span class="sr-only">${t(hl, "money.transactions.search")}</span>
-    <span class="pointer-events-none absolute left-3.5 top-[15px] text-ink2"
+    <span class="pointer-events-none absolute left-3.5 top-[15px] text-muted"
       >${icon("search")}</span
     >
     <input
       type="search"
-      class="h-12 w-full min-w-0 rounded-[14px] border border-muted bg-card pl-11 pr-3 text-body text-ink placeholder:text-ink2"
+      class="h-12 w-full min-w-0 rounded-box border border-muted bg-card pl-11 pr-3 text-body text-ink placeholder:text-muted"
       placeholder=${t(hl, "money.flow_list.search")}
       .value=${value}
       @input=${(e: Event) => onInput((e.target as HTMLInputElement).value)}
@@ -305,7 +290,7 @@ export const notice = (
   size: "text-small" | "text-[15px]" = "text-[15px]",
 ): TemplateResult =>
   html`<p
-    class="${cx("m-0 rounded-[12px] px-3.5 py-3 leading-normal", size, TONE[tone].soft)}"
+    class="${cx("m-0 rounded-box px-3.5 py-3 leading-normal", size, TONE[tone].soft)}"
     role="status"
   >
     ${text}
@@ -324,23 +309,35 @@ export interface RowOptions {
    */
   end?: "open" | "fold" | "unfold" | "none";
   onTap?: () => void;
+  /** On the left, e.g. a day. */
+  lead?: TemplateResult;
+  /** Under the lines, e.g. a bar. */
+  below?: TemplateResult;
 }
 
 /** A row in a window: a title and a smaller line, an amount right. */
 export function row(
   title: string,
   value: string,
-  { sub = "", tone = "text-ink", end, onTap }: RowOptions = {},
+  {
+    sub = "",
+    tone = "text-ink",
+    end,
+    onTap,
+    lead: mark,
+    below,
+  }: RowOptions = {},
 ): TemplateResult {
   const cls =
-    "flex min-h-[56px] w-full items-center gap-3 border-b border-line py-2 text-left last:border-b-0";
-  const inner = html`<span class="min-w-0 flex-1">
-      <span class="block truncate text-[15px] font-medium text-ink"
+    "flex min-h-[64px] w-full items-center gap-3 border-b border-line py-2 text-left last:border-b-0";
+  const words = html`<span class="min-w-0 flex-1">
+      <span
+        class="block text-body font-semibold leading-[21px] text-ink [overflow-wrap:anywhere]"
         >${title}</span
       >
       ${
         sub
-          ? html`<span class="mt-0.5 block text-[13px] leading-snug text-ink2"
+          ? html`<span class="mt-0.5 block text-small leading-snug text-muted"
               >${sub}</span
             >`
           : ""
@@ -348,18 +345,27 @@ export function row(
     </span>
     <span
       class="${cx(
-        "shrink-0 whitespace-nowrap text-[15px] font-semibold tabular-nums",
+        "shrink-0 whitespace-nowrap text-body font-semibold tabular-nums",
         tone,
       )}"
       >${value}</span
-    >
-    ${
-      end
-        ? html`<span class="flex w-[18px] shrink-0 justify-end text-ink2"
-            >${end === "none" ? "" : icon(end)}</span
-          >`
-        : ""
-    }`;
+    >`;
+  // Under the amount too, so the bars of a list are equally long.
+  const inner = html`${mark ?? nothing}
+  ${
+    below
+      ? html`<span class="min-w-0 flex-1"
+          ><span class="flex items-center gap-3">${words}</span>${below}</span
+        >`
+      : words
+  }
+  ${
+    end
+      ? html`<span class="flex w-[18px] shrink-0 justify-end text-muted"
+          >${end === "none" ? "" : icon(end)}</span
+        >`
+      : ""
+  }`;
   if (!onTap) return html`<div class="${cls}">${inner}</div>`;
   const folds = end === "fold" || end === "unfold";
   return html`<button
@@ -372,68 +378,29 @@ export function row(
   </button>`;
 }
 
-/**
- * Rows under their heading, with a total. `ends` when the rows have an end,
- * so the total stands above the amounts.
- */
+/** Rows under their heading, with a total or a fact on the right. */
 export const rowSection = (
   title: string,
   total: string,
   rows: unknown,
-  { tone = "text-ink2", ends = false } = {},
 ): TemplateResult =>
   html`<section class="grid grid-cols-1">
-    <div
-      class="${cx(
-        "flex items-baseline justify-between gap-3 border-b border-line pb-2",
-        ends && "pr-[30px]",
-      )}"
-    >
-      ${sectionTitle(title)}
-      ${
-        total
-          ? html`<span
-              class="${cx("shrink-0 text-[15px] font-semibold tabular-nums", tone)}"
-              >${total}</span
-            >`
-          : ""
-      }
-    </div>
+    ${
+      title
+        ? html`<div class="flex items-baseline justify-between gap-3">
+            ${sectionTitle(title)}
+            ${
+              total
+                ? html`<span class="shrink-0 text-small tabular-nums text-muted"
+                    >${total}</span
+                  >`
+                : ""
+            }
+          </div>`
+        : ""
+    }
     <div>${rows}</div>
   </section>`;
-
-/** A one-line row on a card: a date, a name, a pill if any, an amount. */
-export const lineRow = (
-  when: string,
-  title: string,
-  value: string,
-  onTap: () => void,
-  { tone = "text-ink", mark = nothing }: { tone?: string; mark?: unknown } = {},
-): TemplateResult =>
-  html`<li class="border-b border-line last:border-b-0">
-    <button
-      type="button"
-      class="${cx(
-        "flex min-h-[48px] w-full items-center gap-3 border-0 bg-transparent p-0 text-left",
-        pressable({ hover: "bright" }),
-      )}"
-      @click=${onTap}
-    >
-      <span class="w-14 shrink-0 text-small text-ink2">${when}</span>
-      <span class="min-w-0 flex-1 truncate text-[15px] font-medium text-ink"
-        >${title}</span
-      >
-      ${mark}
-      <span
-        class="${cx(
-          "shrink-0 whitespace-nowrap text-[15px] font-semibold tabular-nums",
-          tone,
-        )}"
-        >${value}</span
-      >
-      ${icon("open", { cls: "text-ink2" })}
-    </button>
-  </li>`;
 
 /**
  * A line of a sum: label left, amount right. `total` draws the result line
@@ -467,13 +434,6 @@ export function subLine(status: string, tone: Tone, who?: string | null): Sub {
     >${who ? `, ${who}` : ""}`;
 }
 
-const PAYMENT_TONE: Record<TxKind, string> = {
-  expense: "text-ink",
-  income: "text-accent",
-  reimbursement: "text-accent",
-  transfer: "text-ink2",
-};
-
 /** What a payment was: its category, or for money in and moves the kind. */
 export const paymentWhat = (hl: unknown, tx: TxItem): string =>
   tx.kind === "expense"
@@ -482,68 +442,14 @@ export const paymentWhat = (hl: unknown, tx: TxItem): string =>
     : t(hl, `money.payments.kind.${tx.kind}`);
 
 /**
- * One payment: its name, what it was and the account, the amount in cents.
- * `onTap` makes the row a button that opens something.
- */
-const paymentRow = (
-  hl: unknown,
-  tx: TxItem,
-  { onTap }: Pick<RowOptions, "onTap"> = {},
-): TemplateResult =>
-  row(tx.title, signedEuros(hl, tx.amount, true), {
-    sub: [paymentWhat(hl, tx), tx.account].filter(Boolean).join(", "),
-    tone: PAYMENT_TONE[tx.kind],
-    end: onTap ? "open" : "none",
-    onTap,
-  });
-
-/**
- * Payments newest first, under a heading per day. `onChange` opens the
- * category of one, for the payments and people that may change it.
- */
-export const paymentList = (
-  hass: HomeAssistant | undefined,
-  txs: TxItem[],
-  onChange: (tx: TxItem) => void,
-): TemplateResult =>
-  html`<div>
-    ${byDay(txs).map(
-      ({ date, payments }) =>
-        html`<section class="pt-3 first:pt-0">
-          <h3
-            class="m-0 border-b border-line pb-1.5 text-[13px] font-semibold text-ink2"
-          >
-            ${day(hass, date)}
-          </h3>
-          ${payments.map((tx) =>
-            paymentRow(hass, tx, {
-              onTap: canChange(hass, tx) ? () => onChange(tx) : undefined,
-            }),
-          )}
-        </section>`,
-    )}
-  </div>`;
-
-/**
- * The colour of a comparison with usual. More spending than usual is red
- * and less is green; for savings (`saving`) it is the other way round.
+ * The colour of a comparison with usual. More spending than usual is orange
+ * and less is mint; for savings (`saving`) it is the other way round.
  */
 export function usualTone(flag: UsualFlag, saving = false): Tone {
   if (flag === "above") return saving ? "good" : "over";
   if (flag === "below") return saving ? "over" : "good";
   return "plain";
 }
-
-// ---- the three states -----------------------------------------------------
-
-/** Grey blocks while the data loads. */
-export const loadingState = (hl: unknown): TemplateResult =>
-  html`<div class="grid content-start gap-3" role="status" aria-busy="true">
-    <span class="sr-only">${t(hl, "money.state.loading")}</span>
-    <div class="h-5 w-2/5 animate-pulse rounded-md bg-card2"></div>
-    <div class="h-10 w-3/5 animate-pulse rounded-md bg-card2"></div>
-    <div class="h-4 w-4/5 animate-pulse rounded-md bg-card2"></div>
-  </div>`;
 
 /** Why a section has no data: only an admin may ask, an error, or loading. */
 export function sectionState(
@@ -555,25 +461,3 @@ export function sectionState(
     isUnauthorized(error) ? t(hl, "money.state.admin_only") : error.message,
   );
 }
-
-/** Nothing to show yet, said in words. */
-export const emptyState = (text: string): TemplateResult =>
-  html`<div
-    class="flex min-h-[96px] items-center justify-center px-4 text-center text-[15px] leading-normal text-ink2"
-  >
-    ${text}
-  </div>`;
-
-/** Something went wrong: what, and a button to try again. */
-export const errorState = (
-  hl: unknown,
-  message: string,
-  retry: () => void,
-): TemplateResult =>
-  html`<div
-    class="flex min-h-[120px] flex-col items-center justify-center gap-3 text-center"
-    role="alert"
-  >
-    <div class="text-[15px] leading-normal text-ink2">${message}</div>
-    ${actionButton(t(hl, "money.state.retry"), retry)}
-  </div>`;

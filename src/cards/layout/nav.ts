@@ -8,7 +8,7 @@ import { registerCard } from "@core/register";
 import {
   attach,
   detach,
-  reflectBarTheme,
+  nameBar,
   renderBar,
   type NavConfig,
 } from "@core/body-layer";
@@ -22,6 +22,7 @@ import type {
   LovelaceCardConfig,
   LovelaceCardEditor,
 } from "@/types/home-assistant";
+import { THEMES } from "@core/theme";
 import "@shared/icon";
 
 import { InvisibleCard, mockFrame } from "./invisible-card";
@@ -34,16 +35,10 @@ const EDITOR_SCHEMA = [
         mode: "dropdown",
         options: [
           { value: "none", label: "None" },
-          { value: "fibbers", label: "Fibbers (dark)" },
-          { value: "fibbers-light", label: "Fibbers Light" },
-          { value: "auto", label: "Auto" },
+          { value: "fibbers", label: "Fibbers" },
           {
             value: "fibbers-global",
             label: "Fibbers Global (this browser session)",
-          },
-          {
-            value: "fibbers-global-light",
-            label: "Fibbers Global Light (session)",
           },
         ],
       },
@@ -140,19 +135,9 @@ export class FibbersNav extends InvisibleCard implements LovelaceCard {
     }
     if (
       config.theme != null &&
-      ![
-        "none",
-        "fibbers",
-        "fibbers-light",
-        "auto",
-        "fibbers-global",
-        "fibbers-global-light",
-      ].includes(config.theme)
+      !(THEMES as readonly string[]).includes(config.theme)
     ) {
-      throw new Error(
-        'fibbers-nav: `theme` must be "fibbers", "fibbers-light", "auto", ' +
-          '"fibbers-global", "fibbers-global-light", or "none"',
-      );
+      throw new Error(`fibbers-nav: \`theme\` must be ${THEMES.join(", ")}`);
     }
     if (config.reserve != null && !Number.isFinite(Number(config.reserve))) {
       throw new Error("fibbers-nav: `reserve` must be a number of pixels");
@@ -171,8 +156,8 @@ export class FibbersNav extends InvisibleCard implements LovelaceCard {
   /** Feed hass to the nav stack; only re-render the bar when a tab carries a live badge. */
   set hass(hass: HomeAssistant) {
     if (this.preview) return; // card picker: never touch the nav singleton
+    if (nav.hassRef?.language !== hass.language) nameBar(hass);
     nav.hassRef = hass;
-    reflectBarTheme(hass); // follows HA light/dark like every card
     updateWindow(hass);
     // HA replaces a state object whenever it changes, so identity is enough to
     // skip the re-render on the (many) pushes that don't touch a badge entity.

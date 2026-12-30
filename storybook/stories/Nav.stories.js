@@ -67,9 +67,6 @@ export const WithOffset = story({ ...NAV, offset_bottom: 48 });
 /** `extra_bottom` pads the reserved view space so content clears the bar with room to spare. */
 export const ExtraBottom = story({ ...NAV, extra_bottom: 24 });
 
-/** Light theme palette instead of the default Fibbers dark bar. */
-export const LightTheme = story({ ...NAV, theme: "fibbers-light" });
-
 /** `hide_ha_tabs: "header"` swaps HA's own view tabs for this bar as the sole navigation. */
 export const HidesHaTabs = story({ ...NAV, hide_ha_tabs: "header" });
 
@@ -274,6 +271,10 @@ export const PagesOfATab = {
       window.dispatchEvent(new Event("location-changed"));
     };
     await waitFor(() => expect(menu().querySelector("button")).toBeTruthy());
+    const dutch = import.meta.env.STORYBOOK_LANG === "nl";
+    await expect(document.getElementById("fibbers-nav").ariaLabel).toBe(
+      dutch ? "Pagina's" : "Pages",
+    );
     try {
       go("/dashboard-home/home");
       await expect(lit()).toEqual(["Home"]);

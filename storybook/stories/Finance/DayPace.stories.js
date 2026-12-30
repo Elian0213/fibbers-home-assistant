@@ -59,7 +59,7 @@ export const AllReach = story(PACE, {
   },
 });
 
-/** None does, the plan neither: amber and without a check. */
+/** None does, the plan neither: orange and without a check. */
 export const NoneReach = story(PACE, {
   hass: withOutlook({ keep_to: end(0, 11000) }),
   width: 360,
@@ -85,11 +85,10 @@ export const BelowZero = story(PACE, {
   width: 360,
   play: async ({ canvasElement }) => {
     await shows("€16,000 short")({ canvasElement });
-    const circles = deepAll(canvasElement, "svg circle");
-    expect(circles.map((c) => c.style.stroke)).toEqual([
-      "var(--color-accent)",
-      "var(--color-amber)",
+    const rings = deepAll(canvasElement, "li > span > svg").map((ring) => [
+      ...new Set([...ring.querySelectorAll("path")].map((b) => b.style.fill)),
     ]);
+    expect(rings).toEqual([["var(--color-mint)"], ["var(--color-orange)"]]);
   },
 });
 
@@ -108,12 +107,6 @@ export const Dutch = {
     play: fits("Geef € 42 per dag uit", "ons plan", "€ 5.512 tekort"),
   }),
   globals: { language: "nl" },
-};
-
-/** Light. */
-export const Light = {
-  ...story(PACE, { hass: householdHass(), width: 360 }),
-  globals: { theme: "light" },
 };
 
 /** A bridge before 0.14 doesn't say what to keep to. */

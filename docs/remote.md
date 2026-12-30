@@ -9,21 +9,19 @@ or supply a `commands:` map.
 
 From top to bottom:
 
-- **The devices**, with `devices:`: a bar with a button per device. A swipe over the card goes to
-  the next one.
-- **The state**: "Television is on" or "Television is off", and under it what plays, "Playing" or
-  "Paused", and the time when the app reports one. A tap opens the player. A device that is
-  unavailable has its name and "Offline". The round power button is beside it.
-- **The wheel**: one round disc with up, down, left and right on it and OK in the middle. An Apple
-  TV has the touchpad here, and a device without keys, such as a speaker, the cover of what plays.
-- **Back, Home and Menu**, and play, pause, previous and next, as far as the device has them.
-- **The volume**: a slider with "Volume 47%" in it and mute beside it. See below for a player
-  that reports no level.
-- **Channel**: a bar with − and +, for a device with channel commands.
-- **"Apps on Apple TV"**: the sources of the player as buttons, three in a row, with `sources:`.
-  The one that is on is marked. After nine, or after the `favourites`, "All N" shows the rest.
+- **The devices**, with `devices:`: a button per device, and the power button beside them.
+- **What plays**, "Playing" or "Paused", and how many minutes are left when the app reports it. A device that
+  is off says "Television is off". With `shortcuts:` there is a button that opens them, with previous and
+  next for what plays.
+- **The touchpad** for an Apple TV, **arrows** with OK in the middle for a television. Off, it has a button
+  "Turn on". `dpad:` chooses one of the two.
+- **Back, Home and Menu**, play and pause, and the keyboard (below), as far as the device has them.
+- **The volume**: minus, a slider and plus, with mute beside it. Without a level there is no slider.
+  Holding minus or plus goes on.
+- **Channel**: minus and plus, for a device with channel commands.
+- **The apps**, with `sources:`: three of them, and "All N" for the rest. The one that is on is marked.
 
-On a wide card the apps and the `controls:` stand beside the remote.
+When a device refuses a command, the bottom of the screen says "Television didn't answer".
 
 ## Built-in families
 
@@ -34,9 +32,7 @@ On a wide card the apps and the `controls:` stand beside the remote.
 | `androidtv` | `androidtv`  | `DPAD_UP` `DPAD_DOWN` `DPAD_LEFT` `DPAD_RIGHT` `DPAD_CENTER` `BACK` `HOME` `MENU` `VOLUME_UP` `VOLUME_DOWN` `MUTE` `CHANNEL_UP` `CHANNEL_DOWN` `MEDIA_*`     |
 | `generic`   | (unknown)    | none — you must supply `commands:`                                                                                                                           |
 
-Buttons a platform can't do aren't rendered (no channel on Apple TV, no menu on
-Philips). A rejected command is logged once (`console.warn`) with the command and
-the platform, and the button flashes.
+Buttons a platform can't do aren't there (no channel on Apple TV, no menu on Philips).
 
 ## Overriding
 
@@ -76,34 +72,65 @@ yourself: **Settings → Devices & services → Entities → your remote**, the 
 
 ## Card options
 
-A card is one device (flat config) or several behind a switcher (`devices:`). Each
-device takes:
+A card is one device, or several with `devices:`. Each device takes:
 
-| key             | type             | what it does                                                                                                                                                                                              |
-| --------------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `entity`        | `remote.*`       | the remote the d-pad / nav / transport / volume send through. Omit for a speaker.                                                                                                                         |
-| `media_player`  | `media_player.*` | drives the state line, the volume **slider** (when it reports `volume_level`), the apps, and lets transport prefer the player's own services.                                                            |
-| `volume_entity` | `media_player.*` | delegate **only the volume row** to another player — see [Delegated volume](#delegated-volume).                                                                                                           |
-| `device`        | enum             | `appletv` \| `philips` \| `androidtv` \| `generic` — override the platform guess.                                                                                                                         |
-| `commands`      | map              | per-key command overrides, merged over the device family.                                                                                                                                                 |
-| `dpad`          | enum             | `swipe` \| `buttons` \| `both` \| `grid` — d-pad interaction/shape.                                                                                                                                       |
-| `sources`       | `"auto"` \| list | the apps (needs `media_player`). `auto` uses the player's `source_list`; list items may be `{ name, source, icon, picture }` — a button shows the picture, else the icon and the name. |
-| `favourites`    | list             | the subset shown collapsed before "All N".                                                                                                                                                                |
-| `name`, `icon`  | string           | device label / icon.                                                                                                                                                                                      |
-| `remember`      | bool             | persist the selected device (default `true`).                                                                                                                                                             |
-| `auto_select`   | `"playing"`      | on mount, open the device whose `media_player` is playing.                                                                                                                                                |
-| `swipe`         | bool             | card-level; horizontal drag pages between `devices:` (default `true`). `false` disables the gesture — the switcher rail always works regardless.                                                          |
-| `keyboard`      | bool             | card-level; when the card has focus, arrows/Enter/Escape drive the d-pad, `+`/`-`/`m` the volume, `[`/`]` the device (default `true`). See [accessibility.md](accessibility.md).                          |
-| `haptics`       | bool             | card-level; a short vibration on each discrete key press (default `false`; no effect on iOS, which has no `navigator.vibrate`). The touchpad has its own `touchpad.haptics`.                              |
-| `controls`      | list             | an extra controls panel — see below.                                                                                                                                                                      |
-| `touchpad`      | map              | Apple TV touchpad options: `size` (`compact` = 238px default · `large` = the full remote column · a px number 160–480), plus `edge_click`, `momentum`, `haptics`, `sensitivity`, `scrub`, `native_touch`. |
-| `power_on`      | entity \| action | what the power button does while the device is **off** — see [Power](#power).                                                                                                                             |
-| `power_off`     | entity \| action | what the power button does while the device is **on** — see [Power](#power).                                                                                                                              |
+| Option | |
+| --- | --- |
+| `entity` | The remote (`remote.*`). Needed. A speaker has no remote: use `fibbers-player` |
+| `media_player` | Its player: what plays, the volume and the apps |
+| `volume_entity` | Another player that makes the sound, see [Delegated volume](#delegated-volume) |
+| `name` | Instead of the name of the remote |
+| `device` | `appletv`, `philips`, `androidtv` or `generic`, instead of the guess |
+| `commands` | Other commands than those of its family |
+| `dpad` | `touchpad` or `buttons` |
+| `touchpad` | `edge_click`, `momentum`, `haptics`, `sensitivity` (0.25 to 4), `scrub`, `native_touch` |
+| `sources` | `auto` for the sources of the player, or a list of names or `{ name, source, icon }`. Needs `media_player` |
+| `favourites` | The apps that are shown first |
+| `typing` | `true`: a keyboard for an Apple TV, see [Keyboard](#keyboard) |
+| `power_on`, `power_off` | What the power button does, see [Power](#power) |
 
-Volume degrades honestly: a `media_player` that reports `volume_level` gets a
-positional slider; one that doesn't (many Apple TVs) gets a **scrub strip** — drag
-to change, the ends are Volume−/Volume+ buttons — because there is no level to place
-a thumb at.
+And the card itself:
+
+| Option | |
+| --- | --- |
+| `devices` | A list of devices |
+| `shortcuts` | Buttons in a window, with the options of `buttons` in `fibbers-buttons` |
+| `remember` | `false`: start with the first device every time |
+| `auto_select` | `playing`: start with the device that plays, when none was chosen before |
+| `keyboard` | `false`: the keys of your computer don't work the remote. See [accessibility.md](accessibility.md) |
+| `haptics` | `true`: a short vibration with each button. Not on an iPhone |
+
+```yaml
+type: custom:fibbers-remote
+devices:
+  - name: Apple TV
+    entity: remote.apple_tv
+    media_player: media_player.apple_tv
+    volume_entity: media_player.television
+    sources: auto
+  - name: Television
+    entity: remote.television
+    media_player: media_player.television
+shortcuts:
+  - { name: Film light, icon: solar:clapperboard-play-bold-duotone, entity: scene.films }
+```
+
+A player that reports no level has minus and plus only, without a slider.
+
+### Keyboard
+
+With `typing: true` an Apple TV has a Keyboard button. It works while the Apple TV asks for a text: Home
+Assistant has a sensor for that (`keyboard_focused`), on the same device. The card doesn't keep what you
+type.
+
+**Home Assistant does keep it for a while.** It records every action, with its text, for as long as your
+recorder keeps history. To leave actions out, put this in `configuration.yaml` and restart:
+
+```yaml
+recorder:
+  exclude:
+    event_types: [call_service]
+```
 
 ### Delegated volume
 
@@ -119,12 +146,9 @@ Chromecast — and the sound actually leaves a TV, a soundbar or an AVR:
   volume_entity: media_player.tv # sound leaves the Philips, not the Apple TV
 ```
 
-Everything else on the card — the state, transport, the apps — stays on
-`media_player`. Only the volume row (slider/scrub, mute, percentage) follows
-`volume_entity`, and a `.via` chip names the player it's driving. When it's set, the
-device's own `volume_up` / `volume_down` / `volume_mute` commands are **not** used —
-the delegated player's services are. The row stays put (visible but inert) while the
-delegate is asleep, so nothing jumps as the TV wakes.
+What plays, and the apps, stay those of `media_player`. The volume and mute are those of
+`volume_entity`; the volume commands of the device itself aren't used. While that player is off there is no
+volume.
 
 ### Power
 
@@ -156,61 +180,20 @@ follows its Apple TV over HDMI-CEC:
   device: appletv
   entity: remote.living_room
   media_player: media_player.living_room
-  touchpad:
-    size: large
 ```
 
 Or run a script: `power_on: { action: perform-action, perform_action: script.tv_on }`.
 
-## Multiple devices & swiping
+## Picture settings
 
-With `devices:`, swipe left/right on the body (or use the bar with the devices) to page
-between them. Because devices differ in shape, the card **reserves the tallest
-panel's height** so paging never jumps. A device with no d-pad — a speaker, or a
-`media_player`-only entry — fills its primary zone with a **now-playing hero** (cover
-art from `entity_picture`, title and artist), so it stands the same height as a TV's
-wheel/touchpad instead of collapsing to a stub. Disable the gesture with
-`swipe: false`; the rail always works.
-
-## Extra controls (`controls:`)
-
-`controls:` renders whatever the remote can't infer — a picture-style preset, a
-backlight, a screen-off switch — in the companion panel. Each entry is
-`{ entity, name?, icon?, type? }`; the kind is inferred from the entity domain
-(`type:` overrides):
-
-| entity domain              | renders as        | service                            |
-| -------------------------- | ----------------- | ---------------------------------- |
-| `select` / `input_select`  | preset chips      | `select_option`                    |
-| `light`                    | brightness slider | `light.turn_on` (`brightness_pct`) |
-| `number` / `input_number`  | value slider      | `set_value`                        |
-| `switch` / `input_boolean` | pill toggle       | `toggle`                           |
-| `button` / `scene`         | press key         | `press` / `turn_on`                |
-
-```yaml
-type: custom:fibbers-remote
-device: philips
-entity: remote.tv
-media_player: media_player.tv
-controls:
-  - entity: input_select.tv_picture_style # → preset chips
-    name: Picture style
-  - entity: switch.tv_screen_off # → toggle
-    name: Screen off
-```
-
-### Picture-style presets — 🧪 beta, and TV-dependent
-
-Picture-style presets (e.g. `Dolby Vision Dark`) and picture brightness aren't Home
-Assistant entities out of the box — `philips_js` exposes no picture control — so the
-card can only render them if **you expose them yourself**, and whether that's even
-possible depends on your TV's OS:
+Picture style and brightness aren't entities of Home Assistant: `philips_js` has no picture control. Whether
+you can add them yourself depends on the system of your television:
 
 - **Android-TV Philips (≈2016–2021)** — the JointSpace API has the `menuitems` module,
   so picture style/brightness _can_ be exposed as an `input_select`/`number` (via
   [`pylips`](https://github.com/eslavnov/pylips) MQTT or a `rest_command` to
-  `…/menuitems/settings/update`). Point a `controls:` entry at it and the card renders
-  it. The example above assumes such an entity exists.
+  `…/menuitems/settings/update`). Put such an entity in a `fibbers-list` or `fibbers-value` under the
+  remote.
 - **Titan OS Philips (2022+, e.g. PUS7608/7609)** — the API has **no `menuitems`**, so
   picture style/brightness are **not controllable over the network by any tool**. Change
   them on the TV itself.
@@ -270,9 +253,7 @@ HA entities, so to drive them from Fibbers you:
 1. Expose each as an `input_select` (picture style) / `input_number` (brightness) — via
    [`eslavnov/pylips`](https://github.com/eslavnov/pylips) (MQTT) or a `rest_command`
    POSTing to `…/menuitems/settings/update`.
-2. Point a `controls:` entry at it — see [Extra controls](#extra-controls-controls).
-
-The card renders whatever you wire up; it can't invent the entity.
+2. Put it in a `fibbers-list` or a `fibbers-value` under the remote.
 
 #### Titan OS family — picture settings are ❌ impossible
 

@@ -156,24 +156,11 @@ describe("ForecastFeed", () => {
     works = true;
     feed.sync(hass, "weather.home");
     await settled();
+    expect(feed.failed).toBe(true); // a new state of the house waits
+    feed.retry(hass, "weather.home");
+    await settled();
     expect(feed.failed).toBe(false);
     feed.hostDisconnected();
     expect(stopped.sort()).toEqual(["daily", "hourly"]);
-  });
-
-  test("other kinds ask again", async () => {
-    const feed = new ForecastFeed(host() as never, ["daily"]);
-    const asked: string[] = [];
-    const hass = hassWith((_cb, msg) => {
-      asked.push(msg.forecast_type);
-      return Promise.resolve(() => {});
-    });
-    feed.sync(hass, "weather.home");
-    feed.use(["daily", "hourly"]);
-    feed.sync(hass, "weather.home");
-    expect(asked).toEqual(["daily", "daily", "hourly"]);
-    feed.use(["daily", "hourly"]);
-    feed.sync(hass, "weather.home");
-    expect(asked.length).toBe(3);
   });
 });

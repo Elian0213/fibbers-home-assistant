@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
 import {
+  approvals,
   accountRefs,
   accountsOf,
   accountsProblem,
@@ -8,6 +9,7 @@ import {
   connections,
   deviceName,
   readsUsed,
+  type Registries,
 } from "./bank-sensors";
 
 describe("bankSensors", () => {
@@ -181,5 +183,88 @@ describe("connections", () => {
       used: 3,
       of: 5,
     });
+  });
+});
+
+describe("approvals: which connection needs someone at the bank", () => {
+  const NOW = Date.parse("2031-03-03T12:00:00Z");
+  const home = (
+    needs: boolean,
+    {
+      until = "",
+      error = null as string | null,
+      read = "2031-03-01T08:12:00Z",
+    },
+  ): Registries => ({
+    states: {
+      "sensor.a_last_sync": {
+        state: read,
+        attributes: {
+          bank: "Example Bank",
+          person: "Robin",
+          needs_approval: needs,
+          last_error: error,
+        },
+      },
+      "sensor.a_ends": { state: until || "unknown" },
+    },
+    entities: {
+      "sensor.a_last_sync": {
+        platform: "fibbers_bridge",
+        translation_key: "last_sync",
+        device_id: "a",
+      },
+      "sensor.a_ends": {
+        platform: "fibbers_bridge",
+        translation_key: "valid_until",
+        device_id: "a",
+      },
+    },
+  });
+  const one = { bank: "Example Bank", who: "Robin" };
+
+  test("none while the bridge doesn't ask for it", () => {
+    expect(approvals(home(false, {}), NOW)).toEqual([]);
+    expect(approvals(home(false, { error: "timeout" }), NOW)).toEqual([]);
+    expect(approvals(undefined, NOW)).toEqual([]);
+  });
+
+  test("access that ends soon", () => {
+    const until = "2031-03-08T09:00:00Z";
+    expect(approvals(home(true, { until }), NOW)).toEqual([
+      { ...one, stopped: false, at: until },
+    ]);
+  });
+
+  test("access that ended, or a bank that refuses: since the last read", () => {
+    const at = "2031-03-01T08:12:00Z";
+    expect(
+      approvals(home(true, { until: "2031-03-02T09:00:00Z" }), NOW),
+    ).toEqual([{ ...one, stopped: true, at }]);
+    expect(
+      approvals(
+        home(true, { until: "2031-08-01T09:00:00Z", error: "refused" }),
+        NOW,
+      ),
+    ).toEqual([{ ...one, stopped: true, at }]);
+  });
+
+  test("another error in the last week doesn't mean it stopped", () => {
+    const until = "2031-03-08T09:00:00Z";
+    expect(approvals(home(true, { until, error: "timeout" }), NOW)).toEqual([
+      { ...one, stopped: false, at: until },
+    ]);
+  });
+
+  test("refused, and Home Assistant started again since: no error is known", () => {
+    expect(
+      approvals(home(true, { until: "2031-06-08T09:00:00Z" }), NOW),
+    ).toEqual([{ ...one, stopped: true, at: "2031-03-01T08:12:00Z" }]);
+  });
+
+  test("never read, and no end known", () => {
+    expect(approvals(home(true, { read: "unknown" }), NOW)).toEqual([
+      { ...one, stopped: true, at: "" },
+    ]);
   });
 });

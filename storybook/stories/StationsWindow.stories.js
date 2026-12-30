@@ -1,6 +1,6 @@
 import { expect, waitFor } from "storybook/test";
 
-import { openStations } from "../../src/cards/inputs/stations-window.ts";
+import { openStations } from "../../src/cards/home/stations-window.ts";
 import { homeHass } from "../src/home-pages.js";
 import { deepAll, deepText, press, shows } from "../src/shows.js";
 import { inEnglish, previewLanguage, story } from "../src/story.js";
@@ -20,13 +20,13 @@ const closeAll = async () => {
 };
 
 export default {
-  title: "Cards/Inputs & Controls/Stations window",
+  title: "Windows/Stations",
   tags: ["autodocs"],
   parameters: {
     docs: {
       description: {
         component:
-          'The window "All 18" of fibbers-select opens: every option as a row, the one that is picked marked, ten at a time. A tap picks it. With `player` the mark says "Playing" while that speaker plays. Invented household.',
+          'The window "All 18" of fibbers-buttons opens: every option as a row, the one that is picked marked, ten at a time. A tap picks it. With `player` the mark says "Playing" while that speaker plays. Invented household.',
       },
     },
   },
@@ -34,11 +34,9 @@ export default {
 };
 
 const RADIO = {
-  type: "custom:fibbers-select",
+  type: "custom:fibbers-buttons",
   entity: "input_select.radio_station",
-  mode: "chips",
-  chips_max: 5,
-  header: false,
+  show: 5,
 };
 const WITH_SPEAKER = { ...RADIO, player: "media_player.living_room" };
 
@@ -52,7 +50,12 @@ export const Open = story(WITH_SPEAKER, {
   hass: homeHass(),
   play: async (ctx) => {
     await press(ctx.canvasElement, "All 18");
-    await inWindow("Radio stations", "18 stations", "Rock Yard", "Show 8 more");
+    await inWindow(
+      "Radio stations",
+      "18 stations, Living room",
+      "Rock Yard",
+      "Show 8 more",
+    );
     await expect(rows()).toHaveLength(10);
     await expect(rows()[0].textContent).toContain("Playing");
     await expect(rows()[0].textContent).not.toContain("Chosen");
@@ -136,7 +139,7 @@ export const Pick = (() => {
 
 // The window by itself, for what the card never opens it with.
 const opened = (entity, patch, play) => ({
-  render: (_, ctx) => {
+  render: () => {
     const open = document.createElement("button");
     open.type = "button";
     open.textContent = "Open";
@@ -147,7 +150,6 @@ const opened = (entity, patch, play) => ({
         {
           ...homeHass(patch),
           locale: { language },
-          themes: { darkMode: ctx.globals.theme !== "light" },
         },
         entity,
       );
@@ -170,7 +172,7 @@ export const One = opened(
     },
   },
   async () => {
-    await inWindow("Radio stations", "1 station", "Radio One", "Chosen");
+    await inWindow("Radio stations", "1 option", "Radio One", "Chosen");
     await expect(deepText(dialog())).not.toContain("Show");
   },
 );
@@ -184,7 +186,7 @@ export const NoStations = opened(
       attributes: { friendly_name: "Radio stations", options: [] },
     },
   },
-  () => inWindow("Radio stations", "0 stations", "No stations"),
+  () => inWindow("Radio stations", "0 options", "No options"),
 );
 
 /** The helper doesn't answer. */

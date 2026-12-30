@@ -128,69 +128,65 @@ const manyPayments = householdHass(
   },
 );
 
-/** A hundred long rows on a phone: the last one ends above the bar. */
+/** A hundred long rows on a phone: nothing is wider than the window, and the last button is in reach. */
 export const LongList = story(CARD, {
   hass: manyPayments,
   play: async (ctx) => {
     await openPayments(ctx, "Robin");
     const [body] = inWindow(".content");
-    const [bar] = inWindow(".sticky");
     await expect(body.scrollWidth).toBe(body.clientWidth);
-    await expect(bar.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+    body.scrollTo(0, body.scrollHeight);
+    const earlier = inWindow("button").at(-1);
+    await expect(earlier.getBoundingClientRect().bottom).toBeLessThanOrEqual(
       window.innerHeight,
     );
-    const bottom = (row) => row.getBoundingClientRect().bottom;
-    const barTop = () => bar.getBoundingClientRect().top;
-    const payments = inWindow("section button");
-    body.scrollTo(0, body.scrollHeight);
-    await expect(bottom(payments.at(-1))).toBeLessThanOrEqual(barTop());
-    // Nor does it cover a row the keyboard moves to on the way there.
-    body.scrollTo(0, 0);
-    const covered = payments.filter((row) => {
-      row.focus();
-      return bottom(row) > barTop();
-    });
-    await expect(covered).toHaveLength(0);
     for (const shown of [50, 75, 100]) {
-      await press(document.body, "Load 25 more");
+      await press(document.body, "Show earlier days");
 
       await waitFor(() =>
         expect(inWindow("section button")).toHaveLength(shown),
       );
     }
-    await expect(inWindow(".sticky")).toHaveLength(0);
     await shows("−€12,345.67")({ canvasElement: document.body });
   },
 });
 
 /** The bar closes off the bottom, the title stands above the content. */
-export const Edges = story(CARD, {
-  hass: manyPayments,
-  play: async (ctx) => {
-    const { dialog } = await openPayments(ctx, "Robin");
-    const [body] = inWindow(".content");
-    const [bar] = inWindow(".sticky");
-    const box = (el) => el.getBoundingClientRect();
-    // No strip of the next row under the bar.
-    await expect(box(bar).bottom).toBeGreaterThanOrEqual(
-      box(body).bottom - 0.5,
-    );
+export const Edges = story(
+  { type: "custom:fibbers-period" },
+  {
+    hass: pastHass(),
+    play: async (ctx) => {
+      await press(ctx.canvasElement, "Came in");
+      await waitFor(() => expect(inWindow(".sticky")).toHaveLength(1));
+      await waitFor(() =>
+        expect(inWindow("section").length).toBeGreaterThan(0),
+      );
+      const [dialog] = inWindow("[role=dialog]");
+      const [body] = inWindow(".content");
+      const [bar] = inWindow(".sticky");
+      const box = (el) => el.getBoundingClientRect();
+      // No strip of the next row under the bar.
+      await expect(box(bar).bottom).toBeGreaterThanOrEqual(
+        box(body).bottom - 0.5,
+      );
 
-    const [title] = inWindow(".head h2");
-    const [heading] = inWindow("section h3");
-    await expect(box(title).left).toBe(box(heading).left);
+      const [sign] = inWindow(".head > span");
+      const [heading] = inWindow("section h3");
+      await expect(box(sign).left).toBe(box(heading).left);
 
-    const [close] = inWindow(".head button");
-    await expect([box(close).width, box(close).height]).toEqual([44, 44]);
+      const [close] = inWindow(".head button");
+      await expect([box(close).width, box(close).height]).toEqual([44, 44]);
 
-    // The focus is on the dialog, without a ring around the whole window.
-    await userEvent.keyboard("{Shift}");
-    dialog.focus();
-    await expect(getComputedStyle(dialog).outlineStyle).toBe("none");
-    close.focus();
-    await expect(getComputedStyle(close).outlineStyle).toBe("solid");
+      // The focus is on the dialog, without a ring around the whole window.
+      await userEvent.keyboard("{Shift}");
+      dialog.focus();
+      await expect(getComputedStyle(dialog).outlineStyle).toBe("none");
+      close.focus();
+      await expect(getComputedStyle(close).outlineStyle).toBe("solid");
+    },
   },
-});
+);
 
 const title = () => deepText(inWindow("h2")[0]).trim();
 const steps = () => window.history.state?.fibWindow ?? 0;
@@ -240,7 +236,7 @@ export const ThreeDeep = story(
       for (const goBack of ways) {
         await press(canvasElement, "Eating out");
         await waitFor(() => expect(inWindow("h2")).toHaveLength(1));
-        const category = await deeper("button", "Show these payments", 120);
+        const category = await deeper("button", "See these", 120);
         const payments = await deeper("section button", "Taco Stand", 60);
         await expect(title()).toContain("Taco Stand");
         await expect(steps()).toBe(3);
@@ -265,7 +261,7 @@ export const ThreeDeep = story(
 
       // The close button closes all three.
       await press(canvasElement, "Eating out");
-      await deeper("button", "Show these payments");
+      await deeper("button", "See these");
       await deeper("section button", "Taco Stand");
       inWindow(".close")[0].click();
       await waitFor(() =>
@@ -307,7 +303,8 @@ export const SavedInTheList = story(
     play: async ({ canvasElement }) => {
       await press(canvasElement, "Why this amount?");
       await waitFor(() => expect(inWindow("h2")).toHaveLength(1));
-      await deeper("button", "Already spent", 40);
+      await press(document.body, "Already spent");
+      await deeper("button", "without fixed costs", 40);
       const list = title();
       await waitFor(() => expect(inWindow("input")[0]).toBeTruthy());
       await userEvent.type(inWindow("input")[0], "noodle");
@@ -326,7 +323,8 @@ export const SavedInTheList = story(
       );
       await expect(rows()).toHaveLength(count);
       await expect(inWindow("input")[0].value).toBe("noodle");
-      await expect(steps()).toBe(2);
+      // The browser goes back a moment after the window does.
+      await waitFor(() => expect(steps()).toBe(2));
     },
   },
 );

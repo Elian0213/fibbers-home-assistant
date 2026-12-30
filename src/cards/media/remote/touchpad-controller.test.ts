@@ -30,6 +30,7 @@ function makeHost(bridgeReady: boolean): TouchpadHost {
     nativeTouchReady: () => bridgeReady,
     nativeTouch: () => {},
     unavail: () => false,
+    moved: () => "",
     opts: () => resolveTouchpadOptions(undefined),
     debug: () => false,
   };

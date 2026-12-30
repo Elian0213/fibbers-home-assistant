@@ -2,28 +2,26 @@
  * left of today's budget and what isn't booked yet, or else up to when the payments are
  * in, which opens the sum behind it, the days to payday, whether an income still has to
  * be recognised as the salary, and a button to see what buying something would do. */
-import { html, svg, type TemplateResult } from "lit";
+import { html, type TemplateResult } from "lit";
 
 import { registerCard } from "@core/register";
 import { formEditor } from "@core/editor";
 import type { ActionConfig } from "@shared/actions";
 import { t } from "@shared/i18n";
+import { ringShape, type Fill } from "@/foundation/bars";
 import { cx, pressable } from "@/foundation/variants";
 import type { LovelaceCardEditor } from "@/types/home-assistant";
 
-import {
-  budgetTone,
-  readDayBudget,
-  salaryBefore,
-  type DayBudget,
-} from "./lib/day-budget";
+import { shareBlocks } from "./lib/blocks";
+import { readDayBudget, salaryBefore, type DayBudget } from "./lib/day-budget";
 import { openFinanceDialog } from "./lib/dialog-body";
 import { FinanceCard, type FinanceCardConfig } from "./lib/finance-card";
 import { date, day, euros } from "./lib/format";
 import { icon } from "./lib/icons";
-import { TONE, type Tone } from "./lib/parts";
+import { TONE } from "./lib/parts";
 import { openQuestions } from "./lib/questions-focus";
 import { whyWindow } from "./lib/windows";
+import { DAY_BUDGET } from "./lib/period-names";
 
 interface TodayConfig extends FinanceCardConfig {
   /** Where the open questions are, usually the Accounts page. */
@@ -35,15 +33,8 @@ const SCHEMA = [
   { name: "tap_action", selector: { ui_action: {} } },
 ];
 
-const RADIUS = 46;
-const AROUND = 2 * Math.PI * RADIUS;
-
-/** The ring's stroke per tone, which Tailwind has no class for. */
-const STROKE: Partial<Record<Tone, string>> = {
-  good: "var(--color-accent)",
-  reserved: "var(--color-amber)",
-  over: "var(--color-red)",
-};
+const RING = { size: 240, thick: 8, gap: 7.5 };
+const BLOCKS = 48;
 
 // Longer amounts, like "−€1,235", get a smaller size to stay in the ring.
 const LONG_AMOUNT = 5;
@@ -57,7 +48,7 @@ const LONG_AMOUNT = 5;
 export class FibbersToday extends FinanceCard<TodayConfig> {
   protected readonly grid = { rows: 7 };
 
-  protected readonly defaultEntity = "sensor.household_day_budget";
+  protected readonly defaultEntity = DAY_BUDGET;
 
   protected readonly surfaceClass = "";
 
@@ -79,12 +70,13 @@ export class FibbersToday extends FinanceCard<TodayConfig> {
         <button
           type="button"
           class="${cx(
-            "min-h-[48px] w-full whitespace-nowrap rounded-[14px] border-0 bg-accent px-6 text-[15px] font-semibold text-bg",
+            "min-h-[48px] w-full whitespace-nowrap rounded-box border-0 bg-mint px-6 text-[15px] font-semibold text-bg",
             pressable({ hover: "bright" }),
           )}"
           @click=${() =>
             openFinanceDialog(this, "spend", {
               title: t(hl, "money.today.spend"),
+              subtitle: t(hl, "money.spend.question"),
               params: { entity: this.entityId() },
             })}
         >
@@ -101,7 +93,7 @@ export class FibbersToday extends FinanceCard<TodayConfig> {
     return html`<button
       type="button"
       class="${cx(
-        "rounded-full border-0 bg-transparent p-0 text-ink",
+        "rounded-box border-0 bg-transparent p-0 text-ink",
         pressable({ hover: "bright" }),
       )}"
       @click=${() =>
@@ -111,30 +103,28 @@ export class FibbersToday extends FinanceCard<TodayConfig> {
         class="relative grid shrink-0 place-items-center"
         style="width: 252px; height: 252px"
       >
-        <svg
-          viewBox="0 0 100 100"
-          class="absolute inset-0 size-full -rotate-90"
+        <span
+          class="absolute inset-0 grid place-items-center"
           role="img"
           aria-label=${t(hl, "money.today.spent_of", {
             spent: euros(hl, spent),
             budget: euros(hl, budget),
           })}
+          >${ringShape(this._blocks(m), RING)}</span
         >
-          ${this._circle("var(--color-track)", 1)}${this._left(m)}
-        </svg>
         <div class="relative text-center">
-          <span class="block text-[15px] font-semibold text-ink2"
+          <span class="block text-[15px] font-semibold text-muted"
             >${t(hl, "money.today.title")}</span
           >
           <span
             class="${cx(
-              "block font-bold leading-none tracking-[-0.04em] tabular-nums",
-              amount.length > LONG_AMOUNT ? "text-[42px]" : "text-[64px]",
-              left < 0 ? "text-red" : "text-ink",
+              "block font-number leading-none tabular-nums",
+              amount.length > LONG_AMOUNT ? "text-[48px]" : "text-[64px]",
+              left < 0 ? "text-orange" : "text-ink",
             )}"
             >${amount}</span
           >
-          <span class="mt-2 block text-small text-ink2"
+          <span class="mt-2 block text-small text-muted"
             >${t(hl, "money.today.of", { amount: euros(hl, budget) })}</span
           >
           ${this._bank(m)}
@@ -151,7 +141,7 @@ export class FibbersToday extends FinanceCard<TodayConfig> {
   private _bank(m: DayBudget): TemplateResult | string {
     const text = this._unbooked(m) || this._reported(m);
     return text
-      ? html`<span class="mt-1 block text-caption text-ink2">${text}</span>`
+      ? html`<span class="mt-1 block text-caption text-muted">${text}</span>`
       : "";
   }
 
@@ -172,27 +162,10 @@ export class FibbersToday extends FinanceCard<TodayConfig> {
       : t(hl, "money.today.up_to", { day: day(hl, reported.until) });
   }
 
-  /** What is left as a part of the ring; all of it, in red, when over. */
-  private _left({ today, usualPerDay }: DayBudget): unknown {
-    const { budget, left } = today;
-    // Nothing at all, as the round ends would still show as a dot.
-    if (left === 0) return "";
-    const tone = budgetTone(budget, usualPerDay, left);
-    const share = left < 0 || left > budget ? 1 : left / budget;
-    return this._circle(STROKE[tone] ?? "", share);
-  }
-
-  private _circle(stroke: string, share: number): unknown {
-    return svg`<circle
-      cx="50"
-      cy="50"
-      r=${RADIUS}
-      fill="none"
-      stroke=${stroke}
-      stroke-width="8"
-      stroke-linecap="round"
-      stroke-dasharray="${share * AROUND} ${AROUND}"
-    ></circle>`;
+  /** What is left as a part of the ring; all of it when over. */
+  private _blocks({ today: { budget, left } }: DayBudget): Fill[] {
+    if (left < 0) return shareBlocks(1, BLOCKS, "orange");
+    return shareBlocks(budget > 0 ? left / budget : 0, BLOCKS, "mint");
   }
 
   private _payday(m: DayBudget): TemplateResult | string {
@@ -204,7 +177,7 @@ export class FibbersToday extends FinanceCard<TodayConfig> {
       ${t(this.hass, "money.today.payday", { count: m.flow.days })}${more.map(
         (line) =>
           html`<span
-            class="mt-1 block text-small font-normal leading-tight text-ink2"
+            class="mt-1 block text-small font-normal leading-tight text-muted"
             >${line}</span
           >`,
       )}
@@ -228,7 +201,7 @@ export class FibbersToday extends FinanceCard<TodayConfig> {
     const action = this.config.tap_action;
     const cls = cx(
       "flex min-h-[var(--fib-hit)] items-center gap-2 text-[15px] font-semibold",
-      TONE.reserved.text,
+      TONE.over.text,
     );
     const inner = html`${icon("question", { size: 20 })}
     ${t(this.hass, "money.today.check")}`;
@@ -242,7 +215,7 @@ export class FibbersToday extends FinanceCard<TodayConfig> {
           )}"
           @click=${() => openQuestions(action, this)}
         >
-          ${inner}${icon("open", { cls: "text-ink2" })}
+          ${inner}${icon("open", { cls: "text-muted" })}
         </button>`
       : html`<p class="${cx("m-0", cls)}">${inner}</p>`;
   }

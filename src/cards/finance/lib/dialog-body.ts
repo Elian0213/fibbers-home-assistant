@@ -10,7 +10,13 @@ import { inEditor } from "@core/in-editor";
 import { t } from "@shared/i18n";
 import type { HomeAssistant } from "@/types/home-assistant";
 
-import { dialogCard, page, type DialogKind, type DialogSpec } from "./dialog";
+import {
+  DIALOG_MARKS,
+  dialogCard,
+  page,
+  type DialogKind,
+  type DialogSpec,
+} from "./dialog";
 import { FinanceCard, type FinanceCardConfig } from "./finance-card";
 import type { GridSize } from "./grid";
 import { actionButton } from "./parts";
@@ -29,6 +35,7 @@ export function openFinanceDialog(
   openCards({
     heading: title,
     line: subtitle,
+    icon: DIALOG_MARKS[kind],
     cards: [dialogCard(kind, { ...params, title, subtitle })],
     hass: opener.hass,
     wide,
@@ -76,7 +83,7 @@ export abstract class DialogBody<
     ${
       more
         ? html`<div class="flex items-center justify-between gap-3 pt-2">
-            <span class="text-[13px] text-ink2"
+            <span class="text-[13px] text-muted"
               >${t(this.hass, "money.dialog.shown", {
                 shown: shown.length,
                 total: rows.length,
@@ -111,7 +118,7 @@ export abstract class DialogBody<
       ${
         footer
           ? html`<div
-              class="sticky bottom-[calc(-1*var(--window-end))] -mx-4 mb-[calc(-1*var(--window-end))] grid grid-cols-1 gap-2.5 border-t border-line bg-sheet px-4 pb-[var(--window-end)] pt-3"
+              class="sticky bottom-[calc(-1*var(--window-end))] -mx-4 mb-[calc(-1*var(--window-end))] grid grid-cols-1 gap-2.5 border-t border-line bg-card px-4 pb-[var(--window-end)] pt-3"
             >
               ${footer}
             </div>`

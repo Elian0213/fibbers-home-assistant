@@ -1,42 +1,55 @@
-/* How the balance is known when the bank isn't read for it, then the longer view of the
- * savings: where they end on the goal date as we spend now, on usual days and by the
- * plan, and what was really saved per pay period. Then the money that went in and out,
- * newest first, a section per month with that month's totals. The moves come from every
- * account's payments (`transactions`); which account is the goal's only an admin may ask
- * (`bank_accounts`), so anyone else sees the totals per month of the savings sensor. */
+/* What was saved per month next to what the plan needs, and the money that went in and out: a row per
+ * month that unfolds to its moves. The moves come from every account's payments (`transactions`); which
+ * account is the goal's only an admin may ask (`bank_accounts`), so anyone else sees the totals per
+ * month of the savings sensor. With `start` and `end` only the moves of one pay period. */
 import { html, type TemplateResult } from "lit";
+import { state } from "lit/decorators.js";
 
 import { registerElement } from "@core/register";
 import { t } from "@shared/i18n";
 
-import type { BankRequest, WhatIf } from "../bank-api";
+import type { BankRequest } from "../bank-api";
+import { numOr } from "../lib/attrs";
 import { bankSensors } from "../lib/bank-sensors";
 import { DialogBody, type DialogBodyConfig } from "../lib/dialog-body";
+import { pastBars } from "../lib/figures";
 import {
+  date,
   day,
   euros,
   exactEuros,
   fullDate,
   monthLong,
+  monthShort,
   signedEuros,
 } from "../lib/format";
-import { midSentence } from "../lib/labels";
-import { row, rowSection, sectionNote, sectionState, TONE } from "../lib/parts";
+import {
+  lead,
+  row,
+  rowSection,
+  sectionNote,
+  sectionState,
+  TONE,
+} from "../lib/parts";
+import { barLabels } from "../lib/pay-periods";
 import {
   countedSavings,
-  goalDifference,
   readSavings,
   savingsByMonth,
   savingsMoves,
   savingsTotals,
   type Goal,
+  type Habits,
   type SavingsMonth,
   type SavingsMove,
 } from "../lib/savings";
+import { savedSays, savingsSays } from "../lib/sentences";
 import { BridgeQuery } from "../lib/store";
 
 // The most the bridge sends for one account in one call.
 const PER_ACCOUNT = 500;
+
+const SIX = 6;
 
 const keptTone = (kept: number): string =>
   TONE[kept < 0 ? "over" : "savings"].text;
@@ -50,6 +63,8 @@ interface SavingsDialogConfig extends DialogBodyConfig {
 @registerElement("fibbers-finance-savings")
 export class FibbersFinanceSavings extends DialogBody<SavingsDialogConfig> {
   protected readonly defaultEntity = "sensor.household_savings";
+
+  @state() private _unfolded: Record<string, boolean> = {};
 
   private _known = new BridgeQuery(this, () => ["savings_accounts", {}]);
 
@@ -70,70 +85,65 @@ export class FibbersFinanceSavings extends DialogBody<SavingsDialogConfig> {
     return ["transactions", { entity_id, limit: PER_ACCOUNT, kind }];
   }
 
-  /** How the balance is known, where it is going, then every month. */
   protected content(): TemplateResult {
     if (this.config.start) return this._months();
-    const st = this.hass?.states[this.entityId()];
+    const hl = this.hass;
+    const st = hl?.states[this.entityId()];
     const savings = st && readSavings(st.state, st.attributes);
-    return html`${
+    const goal = savings?.goal;
+    const habits = goal?.outlook?.habits;
+    return html`${goal && habits ? this._habits(goal, habits) : ""}
+    ${this._months()}
+    ${goal && habits?.reachedOn ? this._reached(goal, habits, habits.reachedOn) : ""}
+    ${
       savings?.fromTransfers
-        ? sectionNote(t(this.hass, "money.moves.from_transfers"))
+        ? sectionNote(t(hl, "money.moves.from_transfers"))
         : ""
-    }${savings?.goal ? this._outlook(savings.goal) : ""}
-    ${this._months()}`;
+    }`;
   }
 
-  private _outlook({ date, outlook }: Goal): TemplateResult | "" {
-    if (!outlook) return "";
+  /** The average, and the last months next to what the plan needs. */
+  private _habits({ neededPerPayday }: Goal, habits: Habits): TemplateResult {
     const hl = this.hass;
-    const { pace, usual, plan, habits } = outlook;
-    const reachedOn = habits?.reachedOn;
-    return html`<div>
-      ${rowSection(
-        t(hl, "money.goal.on", { date: fullDate(hl, date) }),
-        "",
-        html`${usual ? this._outcome("money.goal.usual", usual) : ""}
-        ${pace ? this._outcome(`money.goal.pace.${pace.since}`, pace) : ""}
-        ${plan ? this._planned(plan) : ""}
-        ${
-          habits
-            ? row(t(hl, "money.goal.average"), exactEuros(hl, habits.perPayday))
-            : ""
-        }`,
-      )}
-      ${
-        reachedOn
-          ? html`<p class="m-0 text-[13px] text-ink2">
-              ${t(hl, "money.goal.old_pace", { date: fullDate(hl, reachedOn) })}
-            </p>`
-          : ""
-      }
-    </div>`;
+    const periods = habits.periods.slice(-SIX);
+    const labels = barLabels(periods.map((p) => p.start));
+    return html`${lead(savingsSays(hl, habits, neededPerPayday))}
+    ${pastBars(
+      hl,
+      "",
+      periods.map((p, i) => ({
+        label: labels[i].day
+          ? date(hl, p.start)
+          : monthShort(hl, p.start.slice(0, 7)),
+        value: p.saved,
+        over: p.saved <= -0.5,
+        shown: Math.round(p.saved) >= Math.round(neededPerPayday),
+        says:
+          neededPerPayday > 0 &&
+          Math.round(p.saved) >= Math.round(neededPerPayday)
+            ? t(hl, "money.savings_window.made")
+            : undefined,
+      })),
+      {
+        line: neededPerPayday || null,
+        says: "money.on_pace.line",
+        fill: "ink",
+        label: t(hl, "money.on_pace.list"),
+      },
+    )}`;
   }
 
-  // The plan ends on the goal, unless more is saved than is missing or it can't be reached.
-  private _planned(plan: WhatIf): TemplateResult {
+  /** "At €483 a month we reach €12,000 on 19 December, not 30 September." */
+  private _reached(goal: Goal, habits: Habits, on: string): TemplateResult {
     const hl = this.hass;
-    if (Math.round(plan.difference))
-      return this._outcome("money.goal.plan", plan);
-    return row(t(hl, "money.savings_window.exact"), euros(hl, plan.projected), {
-      sub: t(hl, "money.savings_window.exact_hint", {
-        amount: exactEuros(hl, plan.per_day),
+    return sectionNote(
+      t(hl, `money.savings_window.${on > goal.date ? "late" : "in_time"}`, {
+        average: euros(hl, habits.perPayday),
+        goal: euros(hl, goal.amount),
+        on: fullDate(hl, on),
+        by: fullDate(hl, goal.date),
       }),
-    });
-  }
-
-  private _outcome(
-    title: string,
-    { per_day: perDay, projected, difference }: WhatIf,
-  ): TemplateResult {
-    const hl = this.hass;
-    const spending = t(hl, "money.whatif.per_day", {
-      amount: exactEuros(hl, perDay),
-    });
-    return row(t(hl, title), euros(hl, projected), {
-      sub: `${spending}, ${midSentence(goalDifference(hl, difference))}`,
-    });
+    );
   }
 
   /** The moves, or why they can't be shown and the months without them. */
@@ -153,14 +163,8 @@ export class FibbersFinanceSavings extends DialogBody<SavingsDialogConfig> {
     const moves = savingsMoves(pages, countedSavings(accounts, goal));
     if (this.config.start) return this._between(moves);
     if (!moves.length) return sectionNote(t(hl, "money.moves.none"));
-    return html`${this.paged(savingsByMonth(moves), (m) =>
-      rowSection(
-        monthLong(hl, m.month),
-        t(hl, "money.moves.kept", { amount: signedEuros(hl, m.kept, true) }),
-        html`${sectionNote(this._inOut(m))}
-        ${m.moves.map((move) => this._move(move))}`,
-        { tone: keptTone(m.kept) },
-      ),
+    return html`${this._list(
+      this.paged(savingsByMonth(moves), (m) => this._month(m)),
     )}
     ${
       pages.some((p) => p.has_more)
@@ -176,13 +180,47 @@ export class FibbersFinanceSavings extends DialogBody<SavingsDialogConfig> {
     if (!moves.length) return sectionNote(t(this.hass, "money.moves.none"));
     const into = moves.reduce((sum, m) => sum + Math.max(0, m.amount), 0);
     const out = moves.reduce((sum, m) => sum + Math.max(0, -m.amount), 0);
-    const timesOut = moves.filter((m) => m.amount < 0).length;
-    return html`<div>
-      ${sectionNote(
-        this._inOut({ month: "", in: into, out, kept: into - out, timesOut }),
-      )}
-      ${this.paged(moves, (m) => this._move(m))}
-    </div>`;
+    return html`${lead(savedSays(this.hass, into, out))}
+      <div>${this.paged(moves, (m) => this._move(m))}</div>`;
+  }
+
+  /** Every month under one heading, with what is saved now. */
+  private _list(rows: unknown): TemplateResult {
+    const hl = this.hass;
+    const balance = numOr(hl?.states[this.entityId()]?.state, null);
+    return rowSection(
+      t(hl, "money.savings_window.months"),
+      balance == null
+        ? ""
+        : t(hl, "money.savings_window.now", { amount: euros(hl, balance) }),
+      rows,
+    );
+  }
+
+  /** A month; it unfolds to its moves. */
+  private _month(m: SavingsMonth & { moves: SavingsMove[] }): TemplateResult {
+    const hl = this.hass;
+    const open = this._unfolded[m.month] ?? false;
+    const [only] = m.moves;
+    const sub =
+      m.moves.length === 1 && !m.out
+        ? t(hl, "money.savings_window.moved", { day: day(hl, only.date) })
+        : this._inOut(m);
+    return html`${row(monthLong(hl, m.month), signedEuros(hl, m.kept), {
+      sub: m.out ? html`<span class="text-orange">${sub}</span>` : sub,
+      tone: keptTone(m.kept),
+      end: open ? "fold" : "unfold",
+      onTap: () => {
+        this._unfolded = { ...this._unfolded, [m.month]: !open };
+      },
+    })}
+    ${
+      open
+        ? html`<div class="border-b border-line pl-4 last:border-b-0">
+            ${m.moves.map((move) => this._move(move))}
+          </div>`
+        : ""
+    }`;
   }
 
   // "€650.00 in, €200.00 out, taken out once".
@@ -214,13 +252,13 @@ export class FibbersFinanceSavings extends DialogBody<SavingsDialogConfig> {
     const months = savingsTotals(
       hl?.states[this.entityId()]?.attributes.months,
     );
-    return html`<div>
-      ${months.map((m) =>
-        row(monthLong(hl, m.month), signedEuros(hl, m.kept, true), {
+    return this._list(
+      months.map((m) =>
+        row(monthLong(hl, m.month), signedEuros(hl, m.kept), {
           sub: this._inOut(m),
           tone: keptTone(m.kept),
         }),
-      )}
-    </div>`;
+      ),
+    );
   }
 }

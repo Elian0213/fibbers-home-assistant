@@ -180,7 +180,7 @@ export const Filled = onPace(householdHass(), [
   "what the plan needs, €600",
 ]);
 
-/** The habits reach the goal before the plan does: green, and no years. */
+/** The habits reach the goal before the plan does: mint, and no years. */
 export const Ahead = onPace(
   withHabits(
     habits([700, 800, 900, 650, 1000, 900, 800, 1000, 1000], {

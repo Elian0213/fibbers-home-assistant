@@ -11,7 +11,7 @@ export default {
     docs: {
       description: {
         component:
-          "The window of the alert card: per thing what it is, a line of help and one button. Invented household.",
+          "The window of `kind: needs_you`: per thing what it is, a line of help and what can be done. Invented household.",
       },
     },
   },
@@ -44,12 +44,12 @@ const says = (...texts) =>
   });
 
 /** Open the window from the card and look. */
-const opened = (hass, look, { config = ALERT, from = "need" } = {}) =>
+const opened = (hass, look, config = ALERT) =>
   story(config, {
     hass,
     width: 390,
     play: async (ctx) => {
-      await press(ctx.canvasElement, from);
+      await press(ctx.canvasElement, "need");
       await look(ctx);
     },
   });
@@ -75,7 +75,7 @@ async function goesTo(label) {
   return went[0];
 }
 
-/** A battery, a lamp and three updates, each with one button. */
+/** A battery, a lamp and three updates. */
 export const Filled = opened(alertHass(), async () => {
   await says(
     "3 things need you",
@@ -88,17 +88,11 @@ export const Filled = opened(alertHass(), async () => {
   );
   expect(buttons()).toEqual([
     "Open the device",
+    "Try again",
     "Open the device",
     "See updates",
   ]);
 });
-
-/** The rows of the card without a variant open the same window. */
-export const FromTheRows = opened(
-  alertHass(),
-  () => says("3 things need you", "Dimmer switch, 1% left"),
-  { config: { type: ALERT.type, checks: ALERT.checks }, from: "Low battery" },
-);
 
 /** A lamp that doesn't answer opens the page of its device, with the line of help above it. */
 export const LampOpensItsDevice = opened(
@@ -108,7 +102,7 @@ export const LampOpensItsDevice = opened(
   },
   async () => {
     await says("Bedroom lamp is offline", "Is it switched off at the wall?");
-    expect(buttons()).toEqual(["Open the device"]);
+    expect(buttons()).toEqual(["Try again", "Open the device"]);
     expect(await goesTo("Open the device")).toBe(
       "/config/devices/device/bedroom_lamp",
     );
@@ -174,10 +168,49 @@ export const NothingLeft = opened(
   alertHass(only("sensor.dimmer_switch_battery", { state: "1" })),
   async ({ canvasElement }) => {
     await says("Dimmer switch, 1% left");
-    const { hass } = canvasElement.querySelector("fibbers-alert");
-    hass.states["sensor.dimmer_switch_battery"].state = "64";
-    await hass.callService("homeassistant", "reload_all", {});
+    const { hass } = canvasElement.querySelector("fibbers-list");
+    canvasElement.querySelector("fibbers-list").hass = {
+      ...hass,
+      states: {
+        ...hass.states,
+        "sensor.dimmer_switch_battery": {
+          ...hass.states["sensor.dimmer_switch_battery"],
+          state: "64",
+        },
+      },
+    };
     await says("All clear");
     expect(buttons()).toEqual([]);
+  },
+);
+
+/** Try again asks Home Assistant to look at the lamp. */
+export const TriesAgain = (() => {
+  const calls = [];
+  const hass = alertHass(only("light.bedroom", { state: "unavailable" }));
+  return opened(
+    { ...hass, callService: (...call) => calls.push(call) },
+    async () => {
+      await press(document.body, "Try again");
+      expect(calls).toEqual([
+        ["homeassistant", "update_entity", { entity_id: "light.bedroom" }],
+      ]);
+    },
+  );
+})();
+
+const BACKUP = { type: "backup_age", entity: "sensor.last_backup" };
+
+/** With a check on the backup: when the last one was. */
+export const LastBackup = opened(
+  alertHass({
+    "sensor.last_backup": {
+      state: new Date(Date.now() - 5 * 3.6e6).toISOString(),
+    },
+  }),
+  () => says("3 things need you", "The last backup was 5 hr ago"),
+  {
+    ...ALERT,
+    rows: [{ ...ALERT.rows[0], checks: [...ALERT.rows[0].checks, BACKUP] }],
   },
 );

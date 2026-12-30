@@ -8,7 +8,7 @@ import type { SavingsAccount, TxPageResult, WhatIf } from "../bank-api";
 
 import { isDay, list, numOr, obj, str, type Obj } from "./attrs";
 import type { DialogSpec } from "./dialog";
-import { euros, exactEuros } from "./format";
+import { euros } from "./format";
 import { newestFirst } from "./payments";
 
 interface Payday {
@@ -27,8 +27,6 @@ interface Pace extends WhatIf {
 /** Where the savings end on the goal date. */
 export interface Outlook {
   status: (typeof STATUSES)[number];
-  /** The most a day that still reaches the goal, in whole euros. */
-  maxPerDay: number;
   /** What to spend a day; it agrees with today's budget. */
   keepTo: WhatIf | null;
   /** Null until there is a pace to go by. */
@@ -82,6 +80,10 @@ export interface PlannedMove {
   /** Taken out again in the same period. */
   takenOut: number;
   done: boolean;
+  /** The payday has an amount of its own, not the share. */
+  chosen: boolean;
+  /** What that amount is above what the period has. */
+  short: number;
   /** The savings once it is moved. */
   after: number;
 }
@@ -114,6 +116,8 @@ function plannedMove(v: unknown): PlannedMove | null {
     amount: num(m.amount),
     takenOut: num(m.taken_out),
     done: m.done === true,
+    chosen: m.chosen === true,
+    short: num(m.short),
     after: num(m.after),
   };
 }
@@ -165,7 +169,6 @@ function outlook(v: unknown): Outlook | null {
   if (!o || !status) return null;
   return {
     status,
-    maxPerDay: num(o.max_per_day),
     keepTo: whatIf(o.keep_to),
     pace: pace(o.pace),
     usual: whatIf(o.usual),
@@ -231,6 +234,10 @@ export function readSavings(state: string, attrs: Obj): Savings | null {
         : null,
   };
 }
+
+/** How much of the goal is saved, in whole percents; 100 only once it's all there. */
+export const goalPercent = (balance: number, goal: number): number =>
+  balance >= goal ? 100 : Math.max(0, Math.floor((100 * balance) / goal));
 
 /** "€500 short of the goal": how far an outcome ends from it. */
 export function goalDifference(hl: unknown, difference: number): string {
@@ -359,19 +366,11 @@ export const savingsTotals = (raw: unknown): SavingsMonth[] =>
     };
   }).reverse();
 
-/** The savings window; its title has the balance once that is known. */
-export function savingsDialog(
+/** The savings window. */
+export const savingsDialog = (
   hass: HomeAssistant | undefined,
   entity = "sensor.household_savings",
-): DialogSpec {
-  const balance = numOr(hass?.states[entity]?.state, null);
-  return {
-    title:
-      balance == null
-        ? t(hass, "money.accounts.savings")
-        : t(hass, "money.moves.dialog_title", {
-            amount: exactEuros(hass, balance),
-          }),
-    params: { entity },
-  };
-}
+): DialogSpec => ({
+  title: t(hass, "money.savings_window.title"),
+  params: { entity },
+});

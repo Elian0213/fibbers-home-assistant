@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test";
+import { expect, spyOn, test } from "bun:test";
 
 import type { ReactiveControllerHost } from "lit";
 import { inside, type Range, SlideBar } from "./slider";
@@ -134,13 +134,16 @@ test("a held key does too", async () => {
   expect(sent).toEqual([51, 58]);
 });
 
-test("the same value again is sent when the lamp changed in between", async () => {
+test("the same value again is sent when the lamp changed in between", () => {
   const { sent, slide, lamp } = make();
+  const clock = spyOn(performance, "now").mockReturnValue(1000);
   slide.key(key("End"));
   lamp.level = 100;
-  await Bun.sleep(310);
+  slide.settle();
   lamp.level = 30;
+  clock.mockReturnValue(1400);
   slide.key(key("End"));
+  clock.mockRestore();
   expect(sent).toEqual([100, 100]);
 });
 
@@ -233,4 +236,49 @@ test("for another lamp what was on its way goes first, and its value counts", ()
   slide.settle();
   expect(sent).toEqual([51, 52]);
   expect(shown()).toBe(50);
+});
+
+/** A slider at 50 whose lamp refuses, each time when it's told to. */
+const refusing = () => {
+  const refuse: (() => void)[] = [];
+  const slide = new SlideBar(host, {
+    current: () => 50,
+    commit: () =>
+      new Promise((_, no) => {
+        refuse.push(() => no(new Error("no")));
+      }),
+  });
+  const answer = async (i: number): Promise<void> => {
+    refuse[i]();
+    await Bun.sleep(0);
+  };
+  return { slide, answer };
+};
+
+test("refused, it goes back at once: by a button as well as by a key", async () => {
+  const { slide, answer } = refusing();
+  slide.set(55);
+  expect(slide.value).toBe(55);
+  await answer(0);
+  expect(slide.value).toBe(50);
+  slide.key(key("ArrowRight"));
+  await answer(1);
+  expect(slide.value).toBe(50);
+});
+
+test("a refusal of an older value leaves the newer one", async () => {
+  const { slide, answer } = refusing();
+  slide.set(55);
+  slide.set(60);
+  await answer(0);
+  expect(slide.value).toBe(60);
+});
+
+test("a refusal while a key is held leaves the value that still has to go", async () => {
+  const { slide, answer } = refusing();
+  slide.key(key("ArrowRight"));
+  slide.key(key("ArrowRight"));
+  await answer(0);
+  expect(slide.value).toBe(52);
+  slide.settle();
 });

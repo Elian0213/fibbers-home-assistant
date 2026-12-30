@@ -1,23 +1,13 @@
 /* The heart of the showcase: one `config` object drives BOTH the live card and
  * the YAML shown in the "Show code" / Docs panel — so they can never drift.
  *
- *   export const Lit = story({ type: "custom:fibbers-room", name: "Living room", ... });
+ *   export const Lit = story({ type: "custom:fibbers-light", entity: "light.living_room", ... });
  */
 import yaml from "js-yaml";
 import { onLiveUpdate } from "./fake-hass.js";
 import { HASS } from "./hass.js";
 
 const tagOf = (type) => String(type || "").replace(/^custom:/, "");
-
-// The light/dark toolbar toggle (see .storybook/preview.js) flips this before a
-// story renders; renderCard seeds the mock hass's `themes.darkMode` from it so
-// each card's ThemeController switches the palette exactly as it would in HA.
-let previewDark = true;
-
-/** Set by the theme toolbar decorator before each render. */
-export function setPreviewDark(dark) {
-  previewDark = dark;
-}
 
 // The language toolbar (see .storybook/preview.js) sets this before a story
 // renders; snapshot seeds the mock hass's `locale.language` from it,
@@ -33,24 +23,14 @@ export function setPreviewLang(lang) {
 /** The language the stories render in, for data that comes translated. */
 export const previewLanguage = () => previewLang;
 
-/** Page/ground colours for a composed page story that paints its own column.
- *  Reads the theme toolbar value off the story context so Pages/* follow it too. */
-export function pageColors(ctx) {
-  const light = ctx && ctx.globals && ctx.globals.theme === "light";
-  return light
-    ? { bg: "#EEF1F0", ink: "#14201A" }
-    : { bg: "#111516", ink: "#EDF1F1" };
-}
-
 const liveCards = new Set();
 
-/** A fresh hass referencing the (mutable) mock states, with the toolbar's
- *  dark/light applied. A new object each call so Lit re-renders. */
+/** A fresh hass referencing the (mutable) mock states. A new object each call so Lit re-renders. */
 function snapshot(base) {
   return {
     ...base,
+    states: { ...base.states },
     locale: { ...(base && base.locale), language: previewLang },
-    themes: { ...(base && base.themes), darkMode: previewDark },
   };
 }
 

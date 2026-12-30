@@ -4,8 +4,7 @@
 import { render, html, nothing, type LitElement } from "lit";
 
 import { type } from "@/foundation/type";
-import { reflectTheme } from "@shared/theme-host";
-import { T } from "@shared/tokens";
+import { t } from "@shared/i18n";
 import { twSheet } from "@shared/tw";
 import { norm, here, navigate } from "@shared/util";
 
@@ -28,6 +27,7 @@ import {
 import { wireSwipe } from "@core/nav-swipe";
 import { applyTheme, removeTheme } from "@core/theme";
 import { setViewReserve, removeViewReserve } from "@core/view-reserve";
+import { T } from "../generated/tokens.gen.js";
 import "@shared/icon";
 
 export type { NavConfig };
@@ -45,10 +45,10 @@ const HOST_CSS = `
   @media (prefers-reduced-motion: reduce) { :host { transition: none; } }
   .bar {
     position: relative;
-    background: var(--color-nav, ${T.nav});
+    background: var(--color-card, ${T.card});
     border-top: 1px solid var(--color-line, ${T.line});
-    padding: 7px 6px calc(9px + env(safe-area-inset-bottom, 0px));
-    box-shadow: 0 60px 0 60px var(--color-nav, ${T.nav});
+    padding: 7.5px 4px calc(7.5px + env(safe-area-inset-bottom, 0px));
+    box-shadow: 0 60px 0 60px var(--color-card, ${T.card});
     transform: translateZ(0);
     /* the bar owns its touch gestures: a horizontal drag scrubs between tabs.
        none, NOT pan-y — on iOS pan-y lets the browser directional-lock a
@@ -58,27 +58,26 @@ const HOST_CSS = `
   }
   /* desktop sidebar inset: drop the 60px horizontal spread so the overscroll
      floor never bleeds a nav-coloured slab over the sidebar */
-  :host([data-inset="true"]) .bar { box-shadow: 0 60px 0 0 var(--color-nav, ${T.nav}); }
+  :host([data-inset="true"]) .bar { box-shadow: 0 60px 0 0 var(--color-card, ${T.card}); }
   .tabs { display: flex; align-items: stretch; gap: 2px; }
   /* the tab buttons pick up the shadow's global button{touch-action:manipulation}
      — override so a touch landing on a button doesn't re-enable panning and
      re-trigger the iOS pointercancel (none keeps taps instant, no 300ms delay). */
   .tabs button { touch-action: none; }
-  /* the single soft-green focus pill that glides to the active tab.
+  /* what follows a finger that swipes from tab to tab; only then.
      z-index:-1 tucks it behind the icons/labels but above the bar fill. */
   .ind {
     position: absolute; left: 0; top: 0; z-index: -1;
-    border-radius: 9px;
-    /* the pill tints from the live theme accent, so it tracks light/dark like
-       every card instead of a hard-coded green wash */
-    background: color-mix(in srgb, var(--color-accent, ${T.accent}) 12%, transparent);
+    border-radius: 3px;
+    background: color-mix(in srgb, var(--color-mint, ${T.mint}) 12%, transparent);
     opacity: 0;
     pointer-events: none;
     transform-origin: center;
     will-change: transform, width;
     transition:
       transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-      width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.28s;
   }
   @media (prefers-reduced-motion: reduce) {
     .ind { transition: none; }
@@ -99,7 +98,7 @@ function syncViewReserve(): void {
   const base =
     cfg.reserve != null
       ? Number(cfg.reserve)
-      : (bar.height || 74) + ROOM + extra;
+      : (bar.height || 64) + ROOM + extra;
   setViewReserve(base + offset);
 }
 
@@ -158,8 +157,8 @@ export function renderBar(): void {
       return html`<button
         type="button"
         aria-current=${i === active ? "page" : nothing}
-        class="group relative flex min-w-0 flex-1 flex-col items-center pb-[3px] pt-[5px]
-               focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent
+        class="group relative flex min-w-0 flex-1 flex-col items-center
+               focus-visible:outline focus-visible:outline-2 focus-visible:outline-mint
                focus-visible:[outline-offset:-2px]"
         @pointerdown=${(e: Event) => press(e, true)}
         @pointerup=${(e: Event) => press(e, false)}
@@ -170,18 +169,15 @@ export function renderBar(): void {
           navigate(tab.path);
         }}
       >
-        <!-- content pill (the tabc span), capped to content width and centred;
-             the active green wash now lives on the shared sliding .ind behind it,
-             so this only carries text colour (crossfaded as the pill arrives) -->
         <span
-          class="${type.caption} tabc pointer-events-none mx-auto flex w-full max-w-[96px] flex-col items-center
-                 gap-[3px] whitespace-nowrap rounded-[9px] px-[2px] py-1 font-medium leading-[1.1]
+          class="${type.caption} tabc pointer-events-none mx-auto flex h-12 w-full max-w-[96px] flex-col items-center
+                 justify-center gap-0.5 whitespace-nowrap rounded-box px-[2px] font-medium leading-[18px]
                  transition-colors duration-200
                  group-data-[pressed=true]:bg-[rgba(255,255,255,0.06)]
-                 ${i === active ? "text-accent" : "text-ink2"}"
+                 ${i === active ? "text-mint" : "text-muted"}"
         >
           <fib-icon
-            class="h-[17px] w-[17px] [--mdc-icon-size:17px]"
+            class="size-[18px] [--mdc-icon-size:18px]"
             icon=${tab.icon || "solar:record-circle-bold-duotone"}
           ></fib-icon>
           <span>${tab.name || ""}</span>
@@ -189,7 +185,7 @@ export function renderBar(): void {
         ${
           badge
             ? html`<span
-                class="absolute left-1/2 top-1 ml-[7px] h-[5px] w-[5px] rounded-full bg-accent"
+                class="absolute left-1/2 top-1 ml-[9px] size-1.5 rounded-[1px] bg-orange"
               ></span>`
             : ""
         }
@@ -198,23 +194,18 @@ export function renderBar(): void {
     div!,
   );
   measureBar();
-  syncIndicator(true); // glide the pill to the (possibly new) active tab
+  syncIndicator(true);
 }
 
-/**
- * Reflect HA's light/dark mode onto the bar host, so the nav bar follows the
- * theme like every card does. Called from the nav card's `set hass`.
- * @param hass — the Home Assistant object (carries `themes.darkMode`)
- */
-export function reflectBarTheme(hass: unknown): void {
-  if (bar.host) reflectTheme(bar.host, hass);
-}
+/** What a screen reader calls the bar. */
+export const nameBar = (hass: typeof nav.hassRef, host = bar.host): void =>
+  host?.setAttribute("aria-label", t(hass, "nav.label"));
 
 function buildBar(): HTMLElement {
   const host = document.createElement("div");
   host.id = "fibbers-nav";
   host.setAttribute("role", "navigation");
-  host.setAttribute("aria-label", "Dashboard sections");
+  nameBar(nav.hassRef, host);
   const shadow = host.attachShadow({ mode: "open" });
   shadow.adoptedStyleSheets = [twSheet as CSSStyleSheet, hostSheet];
   const div = document.createElement("div");
@@ -226,7 +217,6 @@ function buildBar(): HTMLElement {
   div.append(ind, tabs); // pill first (behind), tab row second
   shadow.append(div);
   document.body.appendChild(host);
-  reflectTheme(host, nav.hassRef); // paint the theme before HA's first hass push
 
   wireSwipe(div, tabs); // swipe-to-switch + click-swallow + arrows
 
@@ -261,7 +251,7 @@ function buildBar(): HTMLElement {
 export function attach(owner: LitElement, config: NavConfig): void {
   bar.owners.add(owner);
   bar.config = config;
-  registerTabs((config.tabs || []).map((t) => t.path));
+  registerTabs((config.tabs || []).map((tab) => tab.path));
   if (!bar.host || !document.body.contains(bar.host)) bar.host = buildBar();
   const offset = Number(config.offset_bottom) || 0;
   bar.host.style.bottom = offset ? `${offset}px` : "";

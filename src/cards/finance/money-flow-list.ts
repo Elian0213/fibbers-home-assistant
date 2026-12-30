@@ -59,11 +59,7 @@ const SCHEMA = [
 const FIRST = 15;
 const NEXT = 25;
 
-const TOTAL: Record<Flow, { text: string; fill: string; line: string }> = {
-  in: { text: "text-accent", fill: "bg-accentbg", line: "border-accent" },
-  out: { text: "text-red", fill: "bg-redbg", line: "border-red" },
-  moved: { text: "text-ink", fill: "bg-card2", line: "border-ink2" },
-};
+const tone = (flow: Flow): string => (flow === "in" ? "text-mint" : "text-ink");
 
 @registerCard(
   "fibbers-money-flow-list",
@@ -188,16 +184,18 @@ export class FibbersMoneyFlowList extends FinanceCard<MoneyFlowListConfig> {
         </div>`;
     const flow = this._flow;
     return html`<div class="flex items-baseline justify-between gap-3">
-      <h2 class="m-0 min-w-0 text-heading font-bold leading-tight text-ink">
+      <h2
+        class="m-0 min-w-0 text-heading font-bold leading-tight text-ink @[720px]:text-[20px]"
+      >
         ${t(hl, `money.flow_list.title_${flow}`)}
-        <span class="whitespace-nowrap text-small font-normal text-ink2"
+        <span class="whitespace-nowrap text-small font-normal text-muted"
           >${t(hl, "money.flow_list.since", from)}</span
         >
       </h2>
       <span
         class="${cx(
           "whitespace-nowrap text-title font-bold leading-tight tabular-nums @[450px]:text-[28px]",
-          TOTAL[flow].text,
+          tone(flow),
         )}"
         >${this._total(flow, totals[flow])}</span
       >
@@ -205,15 +203,13 @@ export class FibbersMoneyFlowList extends FinanceCard<MoneyFlowListConfig> {
   }
 
   private _choice(flow: Flow, amount: number): TemplateResult {
-    const { text, fill, line } = TOTAL[flow];
     const shown = flow === this._flow;
     return html`<button
       type="button"
       aria-pressed=${shown ? "true" : "false"}
       class="${cx(
-        "min-h-[68px] min-w-0 rounded-[16px] border-2 px-2 py-2 text-left @[370px]:min-h-[76px] @[370px]:px-3",
-        fill,
-        shown ? line : "border-transparent",
+        "min-h-[68px] min-w-0 rounded-box border-2 bg-card2 px-2 py-2 text-left @[370px]:min-h-[76px] @[370px]:px-3",
+        shown ? "border-mint" : "border-transparent",
         pressable({ hover: "bright" }),
       )}"
       @click=${() => {
@@ -226,8 +222,8 @@ export class FibbersMoneyFlowList extends FinanceCard<MoneyFlowListConfig> {
       >
       <span
         class="${cx(
-          "block whitespace-nowrap text-[15px] font-bold leading-snug tabular-nums @[370px]:text-[19px]",
-          text,
+          "block whitespace-nowrap text-[15px] font-bold leading-snug tracking-[-0.04em] tabular-nums @[370px]:text-[21px]",
+          tone(flow),
         )}"
         >${this._total(flow, amount)}</span
       >
@@ -295,12 +291,12 @@ export class FibbersMoneyFlowList extends FinanceCard<MoneyFlowListConfig> {
         }}
       >
         <span
-          class="row-span-2 flex h-[52px] w-12 flex-col items-center justify-center rounded-[14px] bg-card2"
+          class="row-span-2 flex h-[52px] w-12 flex-col items-center justify-center rounded-box bg-card2"
         >
           <span class="text-[19px] font-bold leading-[22px] tabular-nums"
             >${Number(dayOf)}</span
           >
-          <span class="text-caption leading-[14px] text-ink2"
+          <span class="text-caption leading-[14px] text-muted"
             >${monthShort(hl, `${item.date.slice(0, 4)}-${month}`)}</span
           >
         </span>
@@ -318,7 +314,7 @@ export class FibbersMoneyFlowList extends FinanceCard<MoneyFlowListConfig> {
         ${
           detail
             ? html`<span
-                class="col-span-2 col-start-2 pb-1 text-small leading-5 text-ink2 [overflow-wrap:anywhere]"
+                class="col-span-2 col-start-2 pb-1 text-small leading-5 text-muted [overflow-wrap:anywhere]"
                 >${detail}</span
               >`
             : ""
@@ -332,7 +328,7 @@ export class FibbersMoneyFlowList extends FinanceCard<MoneyFlowListConfig> {
         )}"
       >
         ${this._label(item)}
-        <span class="text-small leading-5 text-ink2">${flowWhere(item)}</span>
+        <span class="text-small leading-5 text-muted">${flowWhere(item)}</span>
       </div>
       ${open ? this._more(item) : ""}
     </li>`;
@@ -345,7 +341,7 @@ export class FibbersMoneyFlowList extends FinanceCard<MoneyFlowListConfig> {
         type="button"
         data-pick
         class="${cx(
-          "inline-flex min-h-[var(--fib-hit)] items-center gap-2 rounded-full border border-amber bg-amberbg px-3.5 text-small font-semibold text-amber",
+          "inline-flex min-h-[var(--fib-hit)] items-center gap-2 rounded-box border border-orange bg-card2 px-3.5 text-small font-semibold text-orange",
           pressable({ hover: "bright" }),
         )}"
         @click=${() => this._pick(item)}
@@ -358,17 +354,11 @@ export class FibbersMoneyFlowList extends FinanceCard<MoneyFlowListConfig> {
     )?.icon;
     const glyph = name || own;
     return html`<span
-      class="${cx(
-        "inline-flex min-h-[26px] items-center gap-1.5 rounded-full px-2.5 text-[13px] font-semibold",
-        item.savings ? "bg-bluebg text-blueink" : "bg-card2 text-ink",
-      )}"
+      class="inline-flex min-h-[26px] items-center gap-1.5 rounded-box px-2.5 text-[13px] font-semibold bg-card2 text-ink"
       >${
         glyph
           ? html`<fib-icon
-              class="${cx(
-                "size-4 [--mdc-icon-size:16px]",
-                !item.savings && "text-ink2",
-              )}"
+              class="size-4 text-muted [--mdc-icon-size:16px]"
               icon=${glyph}
             ></fib-icon>`
           : ""
@@ -387,9 +377,7 @@ export class FibbersMoneyFlowList extends FinanceCard<MoneyFlowListConfig> {
 
   private _more(item: FlowItem): TemplateResult {
     const hl = this.hass;
-    return html`<div
-      class="mb-3.5 rounded-[14px] bg-card2 px-4 py-3.5 text-ink"
-    >
+    return html`<div class="mb-3.5 rounded-box bg-card2 px-4 py-3.5 text-ink">
       ${
         item.description
           ? html`<p
@@ -399,7 +387,7 @@ export class FibbersMoneyFlowList extends FinanceCard<MoneyFlowListConfig> {
             </p>`
           : ""
       }
-      <p class="m-0 text-small leading-5 text-ink2">
+      <p class="m-0 text-small leading-5 text-muted">
         ${[item.account, day(hl, item.date), item.time].filter(Boolean).join(", ")}
       </p>
       ${

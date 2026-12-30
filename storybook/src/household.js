@@ -984,6 +984,7 @@ const outcome = (rest) => ({
   to_save: data.savingsDue,
   save_on: data.moveOn,
   per_payday: data.goal.per,
+  share_per_payday: data.goal.per,
   from_savings: null,
   ...rest,
 });
@@ -1033,10 +1034,39 @@ function saveOutcome(amount) {
     ],
     to_save: amount,
     per_payday: cents((toGoal - amount) / data.goal.count),
+    share_per_payday: cents((toGoal - amount) / data.goal.count),
   });
 }
 
-const preview = ({ spend, save }) => ({
+// A later payday: the others share what it leaves.
+const paydayPreview = (save) => {
+  const { count, date, amount: goal } = data.goal;
+  const even = cents((toGoal - data.savingsDue) / count);
+  const has = 2559.1; // after the fixed costs of a normal period
+  const ends = (amount, chosen) => {
+    const rest = toGoal - data.savingsDue - amount;
+    return {
+      amount,
+      chosen,
+      short: cents(Math.max(0, amount - has)),
+      per_day: cents(Math.max(0, has - amount) / 31),
+      share_per_payday: cents(Math.max(0, rest) / (count - 1)),
+      plan_end: goal + Math.max(0, -rest),
+      plan_short: 0,
+    };
+  };
+  return {
+    before: ends(even, false),
+    after: ends(save, save !== even),
+    period: { start: data.payday, end: "2031-04-20", days: 31 },
+    calculated: even,
+    most: has,
+    paydays_left: count,
+    goal_date: date,
+  };
+};
+
+const periodPreview = ({ spend, save }) => ({
   before: outcome(),
   after: spend == null ? saveOutcome(save) : spendOutcome(spend),
   period: { until: data.end, payday: data.payday, days: data.days },
@@ -1078,7 +1108,9 @@ const COMMANDS = {
   bank_transactions: bankTransactions,
   transactions,
   bank_query: bankQuery,
-  bank_preview: preview,
+  bank_preview: (request) =>
+    request.payday ? paydayPreview(request.save) : periodPreview(request),
+  set_payday_amount: (request) => ({ amount: null, ...request }),
   questions: () => ({ questions: QUESTIONS }),
   answer_question: ({ question, yes }) => ({ question, yes }),
   categories: () => ({
@@ -1154,12 +1186,26 @@ export const refused = async () => {
   throw { code: "unauthorized", message: "Unauthorized" };
 };
 
+const bankKey = (id) => {
+  if (id.endsWith("_last_sync")) return "last_sync";
+  return id.endsWith("_access_ends") ? "valid_until" : "balance";
+};
 const registry = (id) => ({
   entity_id: id,
   platform: "fibbers_bridge",
-  translation_key: id.endsWith("_last_sync") ? "last_sync" : "balance",
+  translation_key: bankKey(id),
   device_id: id.includes("robin") ? "examplebank-robin" : "examplebank-sam",
 });
+
+/** The bank of one person asks for an approval: access ends in `days`, or ended. */
+export const approval = (person, days) => {
+  const id = `sensor.examplebank_${person.toLowerCase()}`;
+  const [read, attributes] = sync(person, 0, days < 0 ? -days * 1440 : 38);
+  return {
+    [`${id}_last_sync`]: [read, { ...attributes, needs_approval: true }],
+    [`${id}_access_ends`]: [minutesAgo(-days * 1440), {}],
+  };
+};
 
 /**
  * A hass with the household. `patch` replaces sensors, `send` the bridge's

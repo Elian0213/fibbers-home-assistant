@@ -72,12 +72,6 @@ export const forDomains =
   (_hass, id) =>
     domains.includes(domain(id)) ? { entity: id } : null;
 
-/** A config as the card and as its tile. */
-export const withTile = (config: Config): Variant[] => [
-  { label: "Card", config },
-  { label: "Tile", config: { ...config, variant: "tile" } },
-];
-
 /** A sensor that reads a number, of one of these device classes when any are given. */
 export const isNumericSensor = (
   st: HassEntity | undefined,

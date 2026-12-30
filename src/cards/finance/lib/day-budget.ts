@@ -67,7 +67,7 @@ export interface Income {
 const BILL_GROUPS = ["rent", "bank_fees"] as const;
 export type BillGroup = (typeof BILL_GROUPS)[number];
 
-type BillStatus = "paid" | "open" | "late";
+export type BillStatus = "paid" | "open" | "late";
 
 /** An amount that is ready, and whether that is all of the bill. */
 export interface Ready {
@@ -395,27 +395,15 @@ export const daysOfBudget = (amount: number, budget: number): number =>
     ? Math.ceil(Math.round(amount * 100) / Math.round(budget * 100))
     : 0;
 
-// Under this part of a usual day a budget needs attention.
-const LOW = 0.6;
-
-/**
- * How a day's budget is: red without one or once it is overspent (`left`
- * below zero), amber when it is far below a `usual` day, green otherwise.
- */
-export function budgetTone(
-  budget: number,
-  usual: number | null,
-  left = budget,
-): Tone {
-  if (budget <= 0 || left < 0) return "over";
-  return usual && budget < LOW * usual ? "reserved" : "good";
-}
+/** How a day's budget is: over once nothing is left of it. */
+export const budgetTone = (budget: number, left = budget): Tone =>
+  budget <= 0 || left < 0 ? "over" : "good";
 
 export const billsOn = (bills: Bill[], date: string): Bill[] =>
   bills.filter((b) => b.date === date);
 
-/** The bills dialog's tabs. */
-export const BILL_FILTERS = ["to_pay", "paid", "all"] as const;
+/** What the window of the fixed costs can show. */
+export const BILL_FILTERS = ["to_pay", "paid"] as const;
 export type BillFilter = (typeof BILL_FILTERS)[number];
 
 const BILL_ORDER: BillStatus[] = ["late", "open", "paid"];
@@ -423,9 +411,7 @@ const BILL_ORDER: BillStatus[] = ["late", "open", "paid"];
 /** The bills a tab shows: late ones first, then by date. */
 export const billsFor = (bills: Bill[], filter: BillFilter): Bill[] =>
   bills
-    .filter(
-      (b) => filter === "all" || (filter === "paid") === (b.status === "paid"),
-    )
+    .filter((b) => (filter === "paid") === (b.status === "paid"))
     .sort(
       (a, b) =>
         BILL_ORDER.indexOf(a.status) - BILL_ORDER.indexOf(b.status) ||

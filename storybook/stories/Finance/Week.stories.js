@@ -101,14 +101,14 @@ export const Mixed = story(WEEK, {
   play: shows("−€15", "€0", "€32", "€96"),
 });
 
-/** Without a usual day: no dashed line and no legend, green or red. */
+/** Without a usual day: no dashed line and no legend, mint or orange. */
 export const NoUsualDay = story(WEEK, {
   hass: patched({ usual_per_day: null }),
   play: async (ctx) => {
     await shows("Next 7 days")(ctx);
     await expect(deepText(ctx.canvasElement)).not.toContain("usual");
     await expect(
-      deepAll(ctx.canvasElement, ".bg-card2 .bg-amberbg"),
+      deepAll(ctx.canvasElement, ".bg-card2 .bg-dayover"),
     ).toHaveLength(0);
   },
 });
@@ -144,8 +144,8 @@ export const OpensDay = story(WEEK, {
   play: async (ctx) => {
     await press(ctx.canvasElement, "Rent");
     await shows(
-      "€42 on Fri 7 Mar",
-      "Move to savings −€350.00",
+      "Friday 7 March In 4 days",
+      "Move to savings €350.00",
     )({
       canvasElement: document.body,
     });
@@ -158,10 +158,10 @@ export const DayWindow = story(
   {
     hass: householdHass(),
     play: shows(
-      "Comes in Care allowance, Robin €87.00",
-      "Goes out Rent Joint −€845.00",
-      "Move to savings −€350.00",
-      "Already taken off your €42.",
+      "€42 to spend that day. Everything below is already counted in it.",
+      "Money in Care allowance Robin +€87.00",
+      "Money out Rent Joint, in 2 parts −€845.00",
+      "To savings not spent Move to savings €350.00",
     ),
   },
 );
@@ -171,7 +171,9 @@ export const DayWindowQuiet = story(
   { ...DAY, date: "2031-03-04" },
   {
     hass: householdHass(),
-    play: shows("No income or fixed costs expected on this day."),
+    play: shows(
+      "€42 to spend that day. No income or fixed costs are expected.",
+    ),
   },
 );
 
@@ -270,7 +272,7 @@ export const LastWeekWide = {
 /** In Dutch and light, at 390 px. */
 export const LastWeekDutch = {
   ...at(1, { hass: SO_FAR, width: 390 }),
-  globals: { language: "nl", theme: "light" },
+  globals: { language: "nl" },
 };
 
 /** Further back the range is the title. */
@@ -393,7 +395,7 @@ export const FailedDays = at(
   },
 );
 
-/** The same from 800 px, in light. */
+/** The same from 800 px. */
 export const FailedDaysWide = {
   ...at(
     1,
@@ -404,7 +406,7 @@ export const FailedDaysWide = {
     },
     shows("Couldn't load these days", "Try again"),
   ),
-  globals: { frame: "desktop", theme: "light" },
+  globals: { frame: "desktop" },
 };
 
 /** Back with one tap; the focus goes to ‹, as the button is gone. */
@@ -525,8 +527,8 @@ export const OpensPastDay = at(
       "Sun 2 €37, Sunday 2 March, €37 spent, not complete",
     ).click();
     await shows(
-      "€37 so far on Sun 2 Mar",
-      "Budget €60",
+      "Sunday 2 March",
+      "€37 spent so far. More payments can still come in.",
     )({
       canvasElement: document.body,
     });
@@ -584,7 +586,7 @@ export const PastDayOpen = {
       play: fits("Er kunnen nog betalingen bijkomen."),
     },
   ),
-  globals: { language: "nl", theme: "light" },
+  globals: { language: "nl" },
 };
 
 /** Nothing spent. */
@@ -683,11 +685,6 @@ export const ExpensiveDayNarrow = expensive(320);
 export const ExpensiveDayPhone = expensive(390);
 /** On a desktop: the bar has the same break at its end. */
 export const ExpensiveDayWide = expensive(1100);
-export const ExpensiveDayLight = {
-  ...expensive(360),
-  globals: { theme: "light" },
-};
-
 /** Exactly three usual days fits, a cent more doesn't. */
 export const ThreeUsualDays = expensive(
   360,

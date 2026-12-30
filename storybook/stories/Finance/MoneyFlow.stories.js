@@ -60,13 +60,13 @@ export const Filled = story(FLOW, {
   },
 });
 
-/** Less than nothing to spend: red, and only the others in the bar. */
+/** Less than nothing to spend: orange, and only the others in the bar. */
 export const NothingFree = story(FLOW, {
   hass: withFlow({ free: -93.1, days: 1 }),
   play: async (ctx) => {
     await shows("Budget for today −€93")(ctx);
     const [bar] = deepAll(ctx.canvasElement, "[role=img]");
-    await expect(bar.children).toHaveLength(2);
+    await expect(deepAll(bar, ".fib-dots")).toHaveLength(2);
   },
 });
 
@@ -76,7 +76,7 @@ export const NothingToSave = story(FLOW, {
   play: async (ctx) => {
     await shows("To savings Still to save this period €0")(ctx);
     const [bar] = deepAll(ctx.canvasElement, "[role=img]");
-    await expect(bar.children).toHaveLength(2);
+    await expect(deepAll(bar, ".fib-dots")).toHaveLength(2);
   },
 });
 
@@ -147,7 +147,7 @@ export const OpensWindows = story(FLOW, {
   play: async (ctx) => {
     const dialog = { canvasElement: document.body };
     await press(ctx.canvasElement, "Fixed costs");
-    await shows("€1,098.99 in fixed costs")(dialog);
+    await shows("Rent and fixed costs", "€1,099 still to pay.")(dialog);
     closeDialog();
     await press(ctx.canvasElement, "To savings");
     await shows("Move to savings", "Until payday on 21 Mar")(dialog);

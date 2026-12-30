@@ -34,7 +34,7 @@ export const states = {
       media_artist: "Live radio",
       media_content_type: "music",
       volume_level: 0.25,
-      supported_features: PLAYS + 4,
+      supported_features: PLAYS + 4 + 8,
     },
   },
   "media_player.apple_tv": {
@@ -101,17 +101,21 @@ export const states = {
 
 /** The alarm with everything the Alarm window shows. */
 export const ALARM = {
-  type: "custom:fibbers-alarm",
-  variant: "compact",
-  enable: "input_boolean.alarm",
-  time: "input_datetime.alarm_time",
-  days: "input_select.alarm_days",
-  light_enable: "input_boolean.alarm_light",
-  light_start: "input_datetime.alarm_light_start",
-  radio_enable: "input_boolean.alarm_radio",
-  station: "input_select.alarm_station",
-  volume: "input_number.alarm_volume",
-  config_path: "/home/alarm",
+  type: "custom:fibbers-list",
+  rows: [
+    {
+      kind: "alarm",
+      enable: "input_boolean.alarm",
+      time: "input_datetime.alarm_time",
+      days: "input_select.alarm_days",
+      light_enable: "input_boolean.alarm_light",
+      light_start: "input_datetime.alarm_light_start",
+      radio_enable: "input_boolean.alarm_radio",
+      station: "input_select.alarm_station",
+      volume: "input_number.alarm_volume",
+      config_path: "/home/alarm",
+    },
+  ],
 };
 
 // These windows show what Home Assistant already has: they ask for nothing.

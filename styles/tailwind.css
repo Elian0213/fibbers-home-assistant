@@ -10,96 +10,47 @@
 /* Its own output is in there: scanned, a class nobody uses any more would stay. */
 @source not "../src/generated";
 
-/* Fibbers palette → Tailwind theme, so `bg-card`, `text-accent`, `border-line`
-   etc. resolve. Kept in sync with `T` in src/shared/tokens.ts and DARK_VARS in
-   src/core/global-css.ts. This is the DARK palette (the default). */
-@theme {
-  --color-bg: #111516;
-  --color-card: #1d2426;
-  --color-card2: #262f31;
-  --color-hover: #2e393b; /* pointer hover fill, between card2 and line */
-  --color-line: #333e41;
-  --color-ink: #edf1f1;
-  --color-ink2: #a9b6b9;
-  --color-muted: #8b999c;
-  --color-accent: #74b98a;
-  --color-accentbg: #17281c;
-  --color-accentline: #2b4a34;
-  --color-accenttx: #cfe6d5;
-  --color-amber: #e8a33d;
-  --color-amberbg: #3a2b12;
-  --color-amberline: #4e3a18;
-  --color-ambertx: #ebd9bc;
-  --color-blue: #5aafd6;
-  --color-bluebg: #152b36;
-  --color-blueline: #2c5a70;
-  --color-blueink: #9bd2ea;
-  --color-green: #63c295;
-  --color-red: #ec8377;
-  --color-redbg: #3a1a17;
-  --color-redline: #5a2b26;
-  --color-redtx: #f3c3bc;
-  --color-sheet: #171e20;
-  --color-track: #2c3639; /* slider/progress track */
+/* The one source of colors, corners and type. `gen-tw` also writes the colors to
+   src/generated/tokens.gen.js, for the CSS that can't use a class. */
+@theme static {
+  --color-bg: #0d1412; /* the page */
+  --color-card: #141d1a; /* a card, a window, the bottom bar */
+  --color-card2: #1c2825; /* a button, a tile on a card */
+  --color-track: #2a3a35; /* the rest of a slider or bar */
+  --color-line: #22302c; /* between rows */
+  --color-ink: #eaf3ee; /* text, amounts, savings */
+  --color-muted: #a3b5ad; /* a second line, an icon that is off */
+  --color-mint: #7fe3b4; /* on, selected, money in */
+  --color-mintbg: #1a2b25; /* behind a selected choice or a money-in icon */
+  --color-mintsoft: #c9f5e0; /* the next block in the plan */
+  --color-orange: #ffa25e; /* late, over plan, offline, needs you */
+  --color-bar: #8aa097; /* a bar: fixed costs, spent, a normal month */
+  --color-bar2: #5e746a; /* a bar: earlier months, already spent */
+  --color-day: #24453a; /* a bar: a day within budget */
+  --color-dayover: #5e3a24; /* a bar: a day over budget */
 
-  /* The type scale. The heading and the figure are larger on a desktop, below. */
-  --text-caption: 12px; /* the menu bar, labels along a graph */
+  --spacing: 4px; /* not a rem: Home Assistant's root font is 14 px */
+
+  --radius-box: 3px; /* a card, a button, a window, a slider */
+  --radius-inner: 2px; /* inside a control */
+
+  --font-text: Geist, system-ui, sans-serif;
+  --font-number: "Jersey 20", Geist, sans-serif; /* the one big number */
+
+  --text-caption: 12px; /* labels along a graph */
   --text-caption--line-height: 16px;
   --text-small: 14px; /* second lines */
   --text-small--line-height: 20px;
-  --text-body: 16px; /* names in rows and tiles, those bold */
-  --text-body--line-height: 22px;
-  --text-heading: 18px; /* the title of a card or a section */
-  --text-heading--line-height: 1.25;
+  --text-button: 15px;
+  --text-button--line-height: 20px;
+  --text-body: 16px;
+  --text-body--line-height: 23px;
+  --text-heading: 18px; /* the title of a card or a window */
+  --text-heading--line-height: 24px;
   --text-title: 24px; /* the title of a page */
-  --text-title--line-height: 1.3;
-  --text-figure: 26px; /* the number a tile is about */
-  --text-figure--line-height: 1.2;
-}
-
-@media (min-width: 900px) {
-  :host {
-    --text-heading: 20px;
-    --text-figure: 30px;
-  }
-}
-
-/* LIGHT palette — opt-in via `data-fib-theme="light"` on the card host, which
-   src/shared/theme-host.ts sets from `hass.themes.darkMode`. The `@theme` block
-   above stays dark, so the default (no attribute) is byte-for-byte unchanged for
-   existing installs. This `:host(...)` rule is authored directly (not via the
-   :root→:host rewrite in src/shared/tw.ts, which can't produce the functional
-   `:host()` form) and is adopted into every card's shadow root. `--color-nav`
-   and `--color-grab` have no dark `@theme` entry — their dark values come from the
-   `var(--color-nav, <dark>)` fallbacks in core/body-layer + core/body-sheet. */
-:host([data-fib-theme="light"]) {
-  --color-bg: #eef1f0;
-  --color-card: #ffffff;
-  --color-card2: #eaeeec;
-  --color-hover: #e2e7e4; /* pointer hover fill, between card2 and line */
-  --color-line: #dfe4e1;
-  --color-ink: #14201a;
-  --color-ink2: #3e4b47;
-  --color-muted: #5a6763;
-  --color-accent: #2f6b45;
-  --color-accentbg: #e3f0e7;
-  --color-accentline: #b9d8c4;
-  --color-accenttx: #1e4a30;
-  --color-amber: #8a5c0c;
-  --color-amberbg: #f7ecd6;
-  --color-amberline: #e4ce9e;
-  --color-ambertx: #6b4e12;
-  --color-blue: #2968a8;
-  --color-bluebg: #e1edf6;
-  --color-blueline: #b3d0e6;
-  --color-blueink: #1e4e7e;
-  --color-green: #2f6b45;
-  --color-red: #b83a32;
-  --color-redbg: #fbe6e3;
-  --color-redline: #eebbb5;
-  --color-redtx: #8f2b24;
-  --color-sheet: #ffffff;
-  --color-track: #d8ddda;
-  --color-nav: #ffffff;
-  --color-grab: #c4cbc7;
+  --text-title--line-height: 30px;
+  --text-figure: 26px; /* the number of a tile */
+  --text-figure--line-height: 31px;
+  --text-number: 60px; /* the number of a window */
+  --text-number--line-height: 52px;
 }

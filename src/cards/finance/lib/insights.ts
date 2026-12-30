@@ -94,7 +94,7 @@ export function readInsights(v: unknown): Insights | null {
 export type Verdict = "over" | "under" | "on";
 
 export const VERDICT_TONE: Record<Verdict, Tone> = {
-  over: "reserved",
+  over: "over",
   under: "good",
   on: "plain",
 };

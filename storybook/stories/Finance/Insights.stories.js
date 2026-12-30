@@ -1,6 +1,13 @@
 import { expect, waitFor } from "storybook/test";
 
-import { DAYS, dayBudget, householdHass } from "../../src/household.js";
+import {
+  answering,
+  DAYS,
+  dayBudget,
+  householdHass,
+  refused,
+  sync,
+} from "../../src/household.js";
 import { KIOSK, pastHass } from "../../src/past-household.js";
 import {
   closeDialog,
@@ -59,7 +66,7 @@ const circles = (canvas) =>
 
 const titleColour = (canvas) =>
   deepAll(canvas, "h2 button")[0].className.match(
-    /text-(amber|accent|ink)\b/,
+    /text-(orange|mint|ink)\b/,
   )[1];
 
 /** More spent than planned: nothing calls the spending itself good. */
@@ -79,7 +86,7 @@ export const OverPlan = story(INSIGHTS, {
       "Blinkfone, 2 days late €24",
       "Questions to answer 3",
     )({ canvasElement });
-    await expect(titleColour(canvasElement)).toBe("amber");
+    await expect(titleColour(canvasElement)).toBe("orange");
     const text = deepText(canvasElement);
     await expect(text).not.toContain("within plan");
     await expect(text).not.toContain("Less on");
@@ -96,7 +103,7 @@ export const UnderPlan = story(INSIGHTS, {
       "Less than usual per day −€42",
       "4 days within plan",
     )({ canvasElement });
-    await expect(titleColour(canvasElement)).toBe("accent");
+    await expect(titleColour(canvasElement)).toBe("mint");
     await expect(circles(canvasElement)).toEqual([
       "within",
       "within",
@@ -204,7 +211,10 @@ export const TakenOut = story(INSIGHTS, {
   play: async (ctx) => {
     await shows("Taken out of savings, 2 times −€200")(ctx);
     await press(ctx.canvasElement, "Taken out of savings");
-    await shows("€7,450.00 saved")({ canvasElement: document.body });
+    await shows(
+      "Saved per month",
+      "now €7,450",
+    )({ canvasElement: document.body });
   },
 });
 
@@ -294,7 +304,10 @@ export const OpensBills = story(INSIGHTS, {
   hass: householdHass(),
   play: async (ctx) => {
     await press(ctx.canvasElement, "Blinkfone");
-    await shows("€1,098.99 in fixed costs")({ canvasElement: document.body });
+    await shows(
+      "Rent and fixed costs",
+      "€1,099 still to pay.",
+    )({ canvasElement: document.body });
   },
 });
 
@@ -316,7 +329,12 @@ export const OpensProgress = story(INSIGHTS, {
   hass: householdHass(),
   play: async (ctx) => {
     await press(ctx.canvasElement, "over plan");
-    await shows("Difference")({ canvasElement: document.body });
+    await shows(
+      "Are we on plan?",
+      "more spent than planned",
+    )({
+      canvasElement: document.body,
+    });
   },
 });
 
@@ -348,6 +366,36 @@ export const OpensQuestions = {
       const { top } = heading.getBoundingClientRect();
       expect(top).toBeGreaterThanOrEqual(0);
       expect(top).toBeLessThan(window.innerHeight);
+    });
+  }),
+};
+
+/** Someone who isn't an admin gets there too, and reads why there is nothing to answer. */
+export const OpensQuestionsNotAdmin = {
+  render: () => {
+    const page = document.createElement("div");
+    const space = document.createElement("div");
+    space.style.height = "1500px";
+    const hass = householdHass(
+      { "sensor.examplebank_sam_last_sync": sync("Sam", 2, 21) },
+      { send: answering({ questions: refused }) },
+    );
+    page.append(
+      renderCard(INSIGHTS, hass),
+      space,
+      renderCard({ type: "custom:fibbers-questions" }, hass),
+    );
+    return page;
+  },
+  ...inEnglish(async ({ canvasElement }) => {
+    const { pathname, search } = window.location;
+    await press(canvasElement, "Questions to answer");
+    window.history.replaceState(null, "", pathname + search);
+    const card = canvasElement.querySelector("fibbers-questions");
+    await waitFor(() => {
+      const [heading] = deepAll(card, "h2");
+      expect(card.shadowRoot.activeElement).toBe(heading);
+      expect(deepText(card)).toContain("Only a Home Assistant admin");
     });
   }),
 };
@@ -417,5 +465,5 @@ export const DaySoFarDutch = {
     width: 320,
     play: fits("tot nu toe, niet compleet"),
   }),
-  globals: { language: "nl", theme: "light" },
+  globals: { language: "nl" },
 };

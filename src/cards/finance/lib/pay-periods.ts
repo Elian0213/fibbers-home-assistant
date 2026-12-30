@@ -69,7 +69,7 @@ export interface TrendRow {
   icon: string;
   value: number;
   against: Against | null;
-  /** Above usual, so its bar and words are red. */
+  /** Above usual, so its bar and words are orange. */
   over: boolean;
   /** What six pay periods spent, oldest first, and which one is shown. */
   bars: number[];

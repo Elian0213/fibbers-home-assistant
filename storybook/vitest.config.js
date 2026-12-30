@@ -13,6 +13,9 @@ const dir = dirname(fileURLToPath(import.meta.url));
 // Storybook 10 (storybook#36116) and is deprecated in favour of this addon.
 export default defineConfig({
   plugins: [storybookTest({ configDir: join(dir, ".storybook") })],
+  // Vite finds it at the lazy import in a file's first story, and holds it back until no other page
+  // loads modules any more: with many files at once that took longer than a test may.
+  optimizeDeps: { include: ["axe-core"] },
   test: {
     name: "storybook",
     browser: {

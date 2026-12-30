@@ -122,16 +122,6 @@ const categoryMonth = (row: SpendingRow, i: number): CategoryMonth => ({
   average: row.average,
 });
 
-/** The categories with spending in column `i`, largest first. */
-export const categoriesIn = (
-  r: SpendingTableResult,
-  i: number,
-): CategoryMonth[] =>
-  r.rows
-    .map((row) => categoryMonth(row, i))
-    .filter((c) => c.value > 0)
-    .sort((a, b) => b.value - a.value);
-
 /** One category in every column, oldest first; empty when it is unknown. */
 export function categoryMonths(
   r: SpendingTableResult,

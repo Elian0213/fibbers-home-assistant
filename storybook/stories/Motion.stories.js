@@ -1,7 +1,7 @@
 import { html, render } from "lit";
 import { expect, waitFor } from "storybook/test";
 
-import { openMotion } from "../../src/cards/sensors/motion-window.ts";
+import { openMotion } from "../../src/cards/home/motion-window.ts";
 import { updateWindow } from "../../src/foundation/window.ts";
 import { MOTION, MOTION_LIGHT, tilesHass } from "../src/home/tiles.js";
 import { closeDialog, deepAll, deepText, press } from "../src/shows.js";
@@ -36,12 +36,11 @@ const switches = () => inDialog("[role=switch]");
 
 /** A button that opens the window, as a row of the More page does. */
 const opened = (options, look, related = [MOTION_LIGHT]) => ({
-  render: (_args, ctx) => {
-    // As the page does for a card: the language and the theme of the toolbar.
+  render: () => {
+    // As the page does for a card: the language of the toolbar.
     const dressed = (plain) => ({
       ...plain,
       locale: { ...plain.locale, language: previewLanguage() },
-      themes: { darkMode: ctx.globals.theme !== "light" },
     });
     const hass = dressed(
       tilesHass({
@@ -54,7 +53,7 @@ const opened = (options, look, related = [MOTION_LIGHT]) => ({
     render(
       html`<button
         type="button"
-        style="min-height:48px;padding:0 16px;border:1px solid var(--color-line, #333e41);border-radius:14px;background:none;color:inherit;font:inherit;cursor:pointer"
+        style="min-height:48px;padding:0 16px;border:1px solid #22302c;border-radius:3px;background:none;color:inherit;font:inherit;cursor:pointer"
         @click=${() => openMotion(hass, MOTION, related)}
       >
         ${hass.states[MOTION]?.attributes.friendly_name ?? MOTION}
@@ -73,7 +72,7 @@ const opened = (options, look, related = [MOTION_LIGHT]) => ({
 export const Filled = opened({}, async () => {
   await says(
     "Kitchen motion",
-    "Clear",
+    "4 min ago",
     "Today",
     "34 times",
     "Now",

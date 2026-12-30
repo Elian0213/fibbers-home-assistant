@@ -2,6 +2,9 @@
  * key parity, so the "key present in en but missing in nl" fallback line is
  * unreachable with real keys — the catalog-level fallback (unknown language →
  * en) is covered instead. */
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+
 import { describe, expect, test } from "bun:test";
 
 import en from "../translations/en.json";
@@ -84,16 +87,14 @@ describe("t — pluralisation", () => {
     expect(t("en", "alert.updates_available", { count: 1 })).toBe(
       "1 update available",
     );
-    expect(t("nl", "alert.lights_offline", { count: 1 })).toBe("Lamp offline");
+    expect(t("nl", "buttons.lamps", { count: 1 })).toBe("1 lamp");
   });
 
   test("count !== 1 uses the base key", () => {
     expect(t("en", "alert.updates_available", { n: 4, count: 4 })).toBe(
       "4 updates available",
     );
-    expect(t("nl", "alert.lights_offline", { count: 2 })).toBe(
-      "Lampen offline",
-    );
+    expect(t("nl", "buttons.lamps", { count: 2 })).toBe("2 lampen");
     expect(t("en", "alert.updates_available", { n: 0, count: 0 })).toBe(
       "0 updates available",
     );
@@ -106,7 +107,7 @@ describe("t — pluralisation", () => {
   });
 
   test("a key without a _one sibling just uses the base key", () => {
-    expect(t("en", "presence.count_home", { n: 1, count: 1 })).toBe("1 home");
+    expect(t("en", "common.minutes_ago", { n: 1, count: 1 })).toBe("1 min ago");
   });
 });
 
@@ -141,4 +142,18 @@ describe("counted texts", () => {
     expect(t("nl", "money.questions.why", why)).toContain("1 betaling");
     expect(t("nl", "common.days_ago", { count: 1 })).toBe("1 dag geleden");
   });
+});
+
+test("every text the cards ask for exists", () => {
+  const root = join(import.meta.dir, "..");
+  const asked = readdirSync(root, { recursive: true, encoding: "utf8" })
+    .filter((file) => /\.ts$/.test(file) && !/\.test\.ts$|generated/.test(file))
+    .flatMap((file) => [
+      ...readFileSync(join(root, file), "utf8").matchAll(
+        /\bt\(\s*[\w.]+,\s*"([a-z][\w.]+)"/g,
+      ),
+    ])
+    .map(([, key]) => key);
+  expect(asked.length).toBeGreaterThan(200);
+  expect(asked.filter((key) => t("en", key) === key)).toEqual([]);
 });

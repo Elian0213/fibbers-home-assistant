@@ -10,7 +10,7 @@ const card = (type, config = {}) => ({
   ...config,
 });
 
-const title = (page) => card("finance-title", { page });
+const title = (page) => card("title", { page });
 const goTo = (page) => ({
   action: "navigate",
   navigation_path: `/dashboard-finance/${page}`,
@@ -46,7 +46,7 @@ const PAGES = {
       [
         card("week"),
         card("money-flow"),
-        card("goal", { variant: "compact", tap_action: goTo("plan") }),
+        card("goal", { tap_action: goTo("plan") }),
       ],
     ],
   ],
@@ -58,7 +58,13 @@ const PAGES = {
         card("savings-circle"),
         card("move-next", HALF),
         card("day-pace", HALF),
-        card("plan-links"),
+        card("list", {
+          rows: [
+            { window: "savings" },
+            { window: "bills" },
+            { window: "coming_in" },
+          ],
+        }),
       ],
     ],
   ],
@@ -78,7 +84,8 @@ const PAGES = {
       2,
       [
         title("accounts"),
-        card("accounts", { variant: "compact", accounts: ACCOUNTS }),
+        card("list", { rows: [{ kind: "bank" }] }),
+        card("accounts", { accounts: ACCOUNTS }),
       ],
     ],
     [2, [card("money-flow-list", { flow: "all" }), ...ASIDE], "phone"],

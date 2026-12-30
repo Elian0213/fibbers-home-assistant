@@ -4,8 +4,8 @@
  * dashboard. What it doesn't know falls through to Home Assistant's own dialog. */
 import { closeWindow, windowEntity } from "@/foundation/window";
 import { openCards } from "@/foundation/window-cards";
-import { openRoom } from "@cards/lights/room-window";
-import { openMotion } from "@cards/sensors/motion-window";
+import { openLights } from "@cards/lights/light-window";
+import { openMotion } from "@cards/home/motion-window";
 import { openTemperature } from "@cards/sensors/temperature-window";
 import { openWeather } from "@cards/sensors/weather-window";
 import { nav } from "@core/nav-stack";
@@ -14,9 +14,6 @@ import type { HomeAssistant } from "@/types/home-assistant";
 /** The `hass-more-info` event detail HA dispatches, plus what Fibbers cards add. */
 interface MoreInfoDetail {
   entityId?: string;
-  /** The lamps of a room, to switch between in the window of one of them. */
-  siblings?: string[];
-  groupName?: string;
   /** What belongs to a motion sensor, e.g. the light it turns on. */
   related?: string[];
   /** A name for the title, when the card has one. */
@@ -34,23 +31,22 @@ const currentHass = (): HomeAssistant | null => {
 
 const MOTION = ["motion", "occupancy", "presence"];
 
-const card = (type: string, entity: string, more = {}) => ({
+const card = (type: string, entity: string) => ({
   type: `custom:fibbers-${type}`,
   entity,
-  ...more,
 });
 
 /** Opens the window of an entity; false when Home Assistant's own dialog has to. */
 function open(
   hass: HomeAssistant,
   id: string,
-  { siblings, groupName, related, name }: MoreInfoDetail,
+  { related, name }: MoreInfoDetail,
 ): boolean {
   const st = hass.states[id];
   const [domain] = id.split(".");
   const heading = st.attributes.friendly_name || id;
-  const cards = (list: unknown[], title = heading, wide = false): boolean => {
-    openCards({ heading: title, cards: list, hass, entity: id, wide });
+  const cards = (list: unknown[]): boolean => {
+    openCards({ heading, cards: list, hass, entity: id });
     return true;
   };
   switch (domain) {
@@ -66,30 +62,12 @@ function open(
       openWeather(hass, id);
       return true;
     case "media_player":
-      return cards([card("media", id)]);
+      return cards([card("player", id)]);
     case "climate":
-      return cards([card("climate", id)]);
-    case "light": {
-      const lamps = (siblings ?? []).filter((s) => hass.states[s]);
-      if (lamps.length > 1)
-        return cards(
-          [
-            card("light-detail", id, {
-              siblings: lamps,
-              groupName,
-              in_window: true,
-            }),
-          ],
-          groupName || heading,
-          true,
-        );
-      // A group of lamps is a room; one lamp has the color wheel.
-      if (Array.isArray(st.attributes.entity_id)) {
-        openRoom(hass, { name: heading, entity: id });
-        return true;
-      }
-      return cards([card("light-detail", id)]);
-    }
+      return cards([card("value", id)]);
+    case "light":
+      openLights(hass, { name: name ?? heading, entity: id });
+      return true;
     default:
       return false;
   }

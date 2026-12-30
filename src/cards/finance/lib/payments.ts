@@ -6,7 +6,7 @@ import type { ReactiveController, ReactiveControllerHost } from "lit";
 import { t } from "@shared/i18n";
 import type { HomeAssistant } from "@/types/home-assistant";
 
-import type { BankRequest, TxItem, TxKind } from "../bank-api";
+import type { Flow, BankRequest, TxItem, TxKind } from "../bank-api";
 import type { DialogSpec } from "./dialog";
 import { day, signedEuros } from "./format";
 import { TYPING_MS } from "./preview";
@@ -61,6 +61,27 @@ export const newestFirst = (lists: TxItem[][]): TxItem[] => [
       .map((tx) => [`${tx.account} ${tx.id}`, tx]),
   ).values(),
 ];
+
+/** The bridge's category for money to savings. */
+const SAVINGS = "sparen";
+
+/** What these payments cost together, below zero; money to savings is moved, whatever its kind. */
+export const spentIn = (txs: (TxItem & { flow?: Flow })[]): number =>
+  txs
+    .filter(
+      (tx) =>
+        tx.kind === "expense" && tx.flow !== "moved" && tx.category !== SAVINGS,
+    )
+    .reduce((sum, tx) => sum + tx.amount, 0);
+
+/** The last day that can miss payments, as an account goes on there; empty when none does. */
+export const incompleteUntil = (
+  pages: { transactions: { date: string }[]; has_more: boolean }[],
+): string =>
+  pages
+    .filter((p) => p.has_more)
+    .map((p) => p.transactions.at(-1)?.date ?? "")
+    .reduce((a, b) => (a > b ? a : b), "");
 
 /** A newest-first list per day. */
 export function byDay<T extends TxItem>(

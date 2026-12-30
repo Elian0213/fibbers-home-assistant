@@ -28,7 +28,7 @@ export default {
     docs: {
       description: {
         component:
-          "What Fibbers Bridge doesn't know yet, at most `count` at a time (3): whether money that came in is a salary, an account is your own, a large payment is a one-off, and which category a shop has. The amount opens the payments behind it. Admin only. Invented household.",
+          "What Fibbers Bridge doesn't know yet, `count` at a time (1): whether money that came in is a salary, an account is your own, a large payment is a one-off, and which category a shop has. The amount opens the payments behind it. Admin only. Invented household.",
       },
     },
   },
@@ -51,16 +51,12 @@ const asks =
 
 const KIOSK = OPEN.find((q) => q.name === "Corner Kiosk");
 
-/** Filled: an account first, then two shops. */
+/** One at a time: the others wait. */
 export const Filled = story(QUESTIONS, {
   hass: householdHass(),
   play: async (ctx) => {
-    await shows(
-      "Quick questions",
-      "“Rainy Fund”: is this your own account? €240 Yes No",
-      "What is “Corner Kiosk”? €38 Pick a category",
-      "Market Stall",
-    )(ctx);
+    await shows("Is this your own account? Rainy Fund €240 Yes No")(ctx);
+    expect(deepText(ctx.canvasElement)).not.toContain("Corner Kiosk");
     // A page that leads here moves the focus to the heading.
     const [heading] = deepAll(ctx.canvasElement, "h2");
     heading.focus();
@@ -75,10 +71,10 @@ export const EveryKind = story(
     hass: bridge(9, { questions: asks(SALARY, OPEN[0], ONE_OFF, KIOSK) }),
     play: async (ctx) => {
       await shows(
-        "Is this Robin's salary? €1,960 Yes No",
-        "“Rainy Fund”: is this your own account? €240 Yes No",
-        "“Sofa Shop”: is this a one-off? €500 Yes No",
-        "What is “Corner Kiosk”? €38 Pick a category",
+        "Is this Robin's salary? Northwind Ltd €1,960 Yes No",
+        "Is this your own account? Rainy Fund €240 Yes No",
+        "Is this a one-off? Sofa Shop €500 Yes No",
+        "Which category is this? Corner Kiosk €38 Pick a category",
       )(ctx);
       await press(ctx.canvasElement, "€1,960");
       await shows(
@@ -98,8 +94,8 @@ export const EveryKindDutch = {
       width: 320,
       play: fits(
         "Is dit het salaris van Robin?",
-        "“Rainy Fund”: is dit je eigen rekening?",
-        "“Sofa Shop”: is dit eenmalig?",
+        "Is dit je eigen rekening?",
+        "Is dit eenmalig?",
       ),
     },
   ),
@@ -132,7 +128,7 @@ export const Answered = story(QUESTIONS, {
   }),
   play: async (ctx) => {
     await press(ctx.canvasElement, "Yes");
-    await shows("Rainy Fund", "Corner Kiosk", "Market Stall")(ctx);
+    await shows("Rainy Fund")(ctx);
     await expect(deepText(ctx.canvasElement)).not.toContain("Sofa Shop");
     await expect(answers).toEqual([{ question: "one-off", yes: true }]);
   },
@@ -165,7 +161,7 @@ export const OpensPayments = story(QUESTIONS, {
 
 /** The amount of a shop opens its payments. */
 export const OpensShop = story(QUESTIONS, {
-  hass: householdHass(),
+  hass: bridge(14, { questions: asks(KIOSK) }),
   play: async (ctx) => {
     await press(ctx.canvasElement, "€38");
     await shows(
@@ -192,26 +188,29 @@ export const OnePayment = story(
 );
 
 /** Long names and a large amount, at 320 px. */
-export const Narrow = story(QUESTIONS, {
-  hass: bridge(5, {
-    questions: asks(
-      {
-        id: "q1",
-        kind: "own_account",
-        name: "The savings for the house and the garden",
-        total: 12345.67,
-        count: 100,
-      },
-      {
-        ...ONE_OFF,
-        name: "The Furniture Shop at the End of the Street",
-        total: 12345.67,
-      },
-    ),
-  }),
-  width: 320,
-  play: fits("the house and the garden", "€12,346", "Furniture Shop"),
-});
+export const Narrow = story(
+  { ...QUESTIONS, count: 2 },
+  {
+    hass: bridge(5, {
+      questions: asks(
+        {
+          id: "q1",
+          kind: "own_account",
+          name: "The savings for the house and the garden",
+          total: 12345.67,
+          count: 100,
+        },
+        {
+          ...ONE_OFF,
+          name: "The Furniture Shop at the End of the Street",
+          total: 12345.67,
+        },
+      ),
+    }),
+    width: 320,
+    play: fits("the house and the garden", "€12,346", "Furniture Shop"),
+  },
+);
 
 /** Every payment has a category. */
 export const Empty = story(QUESTIONS, {
@@ -240,17 +239,20 @@ const BESIDE = { ...QUESTIONS, categories: false };
  * Next to the money list: a shop with a payment in this pay period is asked
  * there, one with only older payments still here.
  */
-export const BesideTheMoneyList = story(BESIDE, {
-  hass: besideList(11, [OPEN[0], kiosk, stall]),
-  play: async (ctx) => {
-    await shows(
-      "Rainy Fund",
-      "What is “Market Stall”?",
-      "Pick a category",
-    )(ctx);
-    expect(deepText(ctx.canvasElement)).not.toContain("Corner Kiosk");
+export const BesideTheMoneyList = story(
+  { ...BESIDE, count: 3 },
+  {
+    hass: besideList(11, [OPEN[0], kiosk, stall]),
+    play: async (ctx) => {
+      await shows(
+        "Rainy Fund",
+        "Which category is this? Market Stall",
+        "Pick a category",
+      )(ctx);
+      expect(deepText(ctx.canvasElement)).not.toContain("Corner Kiosk");
+    },
   },
-});
+);
 
 /** Everything that is open is asked in the money list: nothing here, for now. */
 export const NothingBesideTheList = story(
@@ -269,7 +271,7 @@ export const BesideAListThatFails = story(
   { ...BESIDE, count: 4 },
   {
     hass: besideList(13, [kiosk], { money_flow: refused }),
-    play: shows("What is “Corner Kiosk”?"),
+    play: shows("Which category is this? Corner Kiosk"),
   },
 );
 

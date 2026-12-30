@@ -1,10 +1,8 @@
 /* Bills that belong together as one row (the parts of a rent, the fees of every bank
- * account), and the sections the bills window shows them in: late, this week, next week,
- * after that, and paid. */
+ * account), and what is late, open and paid. */
 import { t } from "@shared/i18n";
 
-import { addDays, parseDay } from "../bank-format";
-import type { Bill, BillGroup, Ready } from "./day-budget";
+import type { Bill, BillGroup, BillStatus, Ready } from "./day-budget";
 
 /** One bill, or the bills of one group. */
 export interface BillRow {
@@ -67,49 +65,15 @@ export function readyFor({
   return parts.length === groupCount ? { account, ...group } : null;
 }
 
-// ---- the sections of the bills window ---------------------------------------
-
-type BillSectionKey = "late" | "this_week" | "next_week" | "after" | "paid";
-
-const SECTIONS: BillSectionKey[] = [
-  "late",
-  "this_week",
-  "next_week",
-  "after",
-  "paid",
-];
-
-export interface BillSection {
-  key: BillSectionKey;
-  total: number;
-  rows: BillRow[];
-}
-
-/** The Monday and Sunday of the week after `today`. */
-export function nextWeek(today: string): { start: string; end: string } {
-  // getDay() counts Sunday as 0.
-  const toMonday = 8 - (parseDay(today).getDay() || 7);
-  const start = addDays(today, toMonday);
-  return { start, end: addDays(start, 6) };
-}
-
 /**
- * The bills in the order of the window, sections without bills left out. A
- * paid bill stands on the day it was paid. One that isn't seen yet is still
- * this week's, whatever its day.
+ * The bills in the order of the window, by the day they are due. A paid bill stands on the day it was
+ * paid.
  */
-export function billSections(bills: Bill[], today: string): BillSection[] {
-  const next = nextWeek(today);
-  const sectionOf = (b: Bill): BillSectionKey => {
-    if (b.status !== "open") return b.status;
-    if (b.date < next.start) return "this_week";
-    return b.date <= next.end ? "next_week" : "after";
-  };
+export function billSections(bills: Bill[]): Record<BillStatus, BillRow[]> {
   const dated = bills
     .map((b) => ({ ...b, date: b.paidOn ?? b.date }))
     .sort((a, b) => a.date.localeCompare(b.date));
-  return SECTIONS.map((key) => {
-    const own = dated.filter((b) => sectionOf(b) === key);
-    return { key, total: billsTotal(own), rows: groupBills(own) };
-  }).filter((s) => s.rows.length);
+  const rows = (status: BillStatus): BillRow[] =>
+    groupBills(dated.filter((b) => b.status === status));
+  return { late: rows("late"), open: rows("open"), paid: rows("paid") };
 }

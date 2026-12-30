@@ -100,7 +100,7 @@ export function goBack(fallback?: string): void {
 
 // Route tracking runs only while a nav bar or back control is mounted (ref-counted),
 // not merely because the HACS resource is loaded — otherwise every HA page (Settings,
-// Developer Tools) would fold its path onto the back stack, and a `fibbers-back` card
+// Developer Tools) would fold its path onto the back stack, and a `fibbers-title` with `back`
 // could then send the user into Settings.
 let navOn = 0;
 

@@ -22,18 +22,20 @@ custom cards and the optional per-dashboard theming.
 
 | Folder                   | What goes there                                                                                                                                                                                                                                          |
 | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `core/`                  | Singletons that touch Home Assistant's page: the bottom bar (`body-layer.ts` and `nav-*.ts`), the sheets with an address, the theme and global CSS, the styles written into Home Assistant's header, more-info, the toast, the form editor, registration |
-| `foundation/`            | How controls look: button, row, slider, switch, chip, the window, the type scale, the class recipes (`variants.ts`), the loading, empty and error states                                                                                                 |
-| `shared/`                | Helpers without a look: `i18n`, `time`, `history`, `color`, `actions`, `gestures`, `util`, `icon`, `tokens`, `tw`, and what a card needs to follow the theme and the states (`theme-host`, `hass-gate`, `child-cards`)                                   |
-| `cards/<group>/`         | One file per card, with the windows and helpers only that group uses beside it. The groups: `climate`, `finance`, `inputs`, `layout`, `lights`, `media`, `sensors`. `media/remote/` is the one card with a folder of its own                             |
+| `core/`                  | Singletons that touch Home Assistant's page: the bottom bar (`body-layer.ts` and `nav-*.ts`), the theme and global CSS, the styles written into Home Assistant's header, more-info, the toast, the form editor, registration |
+| `foundation/`            | How controls look: button, row, slider, stepper, switch, the status row, bars and charts, the window, the type scale                                                                                                 |
+| `shared/`                | Helpers without a look: `i18n`, `time`, `history`, `color`, `actions`, `gestures`, `util`, `icon`, `assets`, `tw`, and what a card needs to follow the states (`hass-gate`, `child-cards`)                                   |
+| `cards/<group>/`         | One file per card, with the windows and helpers only that group uses beside it. The groups: `finance`, `home`, `layout`, `lights`, `media`, `sensors`. `media/remote/` is the one card with a folder of its own                             |
 | `cards/finance/lib/`     | What the finance cards share: the money logic (formats, pay periods, flows, savings), each with its test, and the base classes and parts the cards are built from                                                                                        |
 | `cards/finance/windows/` | The windows of the finance cards                                                                                                                                                                                                                         |
-| `generated/`             | `tailwind.gen.js` and `icons.core.gen.js`, written by `gen-tw` and `gen-icons`. Never edited by hand                                                                                                                                                     |
+| `generated/`             | `tailwind.gen.js`, `tokens.gen.js` and `icons.core.gen.js`, written by `gen-tw` and `gen-icons`. Never edited by hand                                                                                                                                                     |
 | `translations/`          | `en.json` and `nl.json`                                                                                                                                                                                                                                  |
 | `types/`                 | The types of Home Assistant that the cards use                                                                                                                                                                                                           |
 
-A **window** is what opens over the page: `foundation/window.ts`. `fibbers-sheet` is the public
-card that opens one from the address (`#hall`), and keeps its name.
+A **window** is what opens over the page: `foundation/window.ts`.
+
+`scripts/migrate-4.mjs` moves a dashboard of version 3 to these cards. The story **Pages › Moved** gives
+what it writes, and the YAML in the docs, to the cards themselves.
 
 ## Build and test
 
@@ -43,7 +45,7 @@ bun run build         # src/ -> dist/fibbers.js
 bun run watch         # rebuild on change (unminified, with a source map)
 bun run check         # see below
 bun run test:stories  # build, then every story as a browser test with an axe pass
-                      # (STORYBOOK_THEME=light, STORYBOOK_LANG=nl)
+                      # (STORYBOOK_LANG=nl)
 bun run storybook     # Storybook on :6009 with live rebuild
 ```
 
@@ -67,14 +69,22 @@ change.
 
 ## Design tokens
 
-Cards style with the theme-aware `--color-*` custom properties defined in `styles/tailwind.css`
-(a dark set and a light set, swapped by `ThemeController`) — usually through their Tailwind
-utilities (`bg-card2`, `text-muted`, `border-line`, …). Never hardcode a hex in a card. The raw
-palette also lives in `src/shared/tokens.ts` (`T`) for the nav bar's interpolated CSS.
+`styles/tailwind.css` is the one source of the colors, corners, sizes and fonts. Cards use them as
+Tailwind utilities (`bg-card2`, `text-muted`, `rounded-box`). `gen-tw` also writes the colors to
+`src/generated/tokens.gen.js` (`T`), for CSS that can't use a class: the bar and the palette for the
+rest of Home Assistant. Never write a hex in a card. The cards are dark only.
 
-Semantics: **green** = brand / active / positive, **amber** = attention/warning (the alert card
-only), **red** = error, **blue** = info. Lit rooms/scenes glow
-`linear-gradient(145deg,#1E3427,#132016)` with a `#2E5238` border.
+**Mint** is on, selected, money in and on plan. **White** is text, amounts and savings. **Orange**
+is late, over plan, offline or something that needs you, and nothing else. **Gray** is off, and
+money between your own accounts.
+
+`--spacing` is 4 px and not a rem, as Home Assistant's root font is 14 px.
+
+The fonts are in `fonts/`, with their licenses. Jersey 20 goes in the bundle; the build puts Geist
+next to it as `dist/geist.woff2`. `src/core/fonts.ts` adds both to the document.
+
+A card draws nothing of its own that `foundation/` has: a row, a switch, a slider, a button, a bar, a
+chart, a status. **Pages › Parts** in Storybook shows them all.
 
 ## Home Assistant gotchas
 
@@ -98,7 +108,8 @@ Use `icon: solar:<name>-bold-duotone` and run `bun run gen-icons`. It writes two
   `storybook/stories/`. These are in the bundle.
 - `dist/icons.full.json`: the whole Solar Bold Duotone style. `<fib-icon>` (`src/shared/icon.ts`)
   fetches it once, the first time a dashboard names an icon that isn't in the bundle, from
-  `/hacsfiles/fibbers-home-assistant/icons.full.json` or `window.FIBBERS_ICONS_URL`.
+  `/hacsfiles/fibbers-home-assistant/icons.full.json` or `window.FIBBERS_ICONS_URL`. Geist
+  comes from the same folder.
 
 `bun run check` fails when `src/` or a story names a `solar:` icon that isn't in the core file:
 `gen-icons` wasn't run, or the name isn't a bold-duotone icon. An `mdi:` or `hass:` icon is drawn by
@@ -113,7 +124,7 @@ Home Assistant's `ha-icon`.
 3. Merge with a merge commit. On `main`, set the date in the changelog.
 4. When `main` is green, tag it `X.Y.Z`, without a `v`, and push the tag. The **release** workflow
    runs the check again, compares `dist/` with the commit, and makes a GitHub release with
-   `fibbers.js` and `icons.full.json`, which is what HACS reads.
+   `fibbers.js`, `icons.full.json` and `geist.woff2`, which is what HACS reads.
 5. Give the release the title `[0X.0Y.0Z] Short title` and the changelog section as notes.
 
 The default HACS store (optional, once, by hand): a pull request that adds the repository to

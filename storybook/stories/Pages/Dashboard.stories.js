@@ -1,4 +1,4 @@
-import { renderCard, pageColors } from "../../src/story.js";
+import { renderCard } from "../../src/story.js";
 import { HASS } from "../../src/hass.js";
 
 export default {
@@ -8,69 +8,71 @@ export default {
 };
 
 // A phone-width "Home" view: a scrollable column of cards under the pinned nav bar.
-const GREETING = {
-  type: "custom:fibbers-greeting",
+const TITLE = {
+  type: "custom:fibbers-title",
+  variant: "home",
   name_from: "person.sam",
-  lights: "light.all_lights",
-  sensors: ["sensor.living_room_temperature"],
 };
 
 const ROOMS = [
   {
-    type: "custom:fibbers-room",
+    type: "custom:fibbers-light",
+    size: "small",
     name: "Living room",
     icon: "solar:sofa-2-bold-duotone",
     entities: ["light.tv_strip", "light.floor_lamp", "light.desk"],
-    sheet: "living-room",
   },
   {
-    type: "custom:fibbers-room",
+    type: "custom:fibbers-light",
+    size: "small",
     name: "Kitchen",
     icon: "solar:chef-hat-minimalistic-bold-duotone",
     entities: ["light.kitchen"],
-    sheet: "kitchen",
   },
 ];
 
 const LIGHT = {
-  type: "custom:fibbers-light-row",
+  type: "custom:fibbers-light",
   entity: "light.tv_strip",
   name: "TV strip",
 };
 
 const GRAPH = {
-  type: "custom:fibbers-graph",
+  type: "custom:fibbers-sensor",
+  graph: true,
   entity: "sensor.living_room_temperature",
   name: "Climate · living room",
-  color: "amber",
   decimals: 1,
-  show_stats: true,
 };
 
-const ALERT = {
-  type: "custom:fibbers-alert",
-  checks: [
-    { type: "unavailable_lights" },
-    { type: "low_battery", below: 20 },
-    { type: "updates" },
+const NEEDS_YOU = {
+  type: "custom:fibbers-list",
+  rows: [
+    {
+      kind: "needs_you",
+      checks: [
+        { type: "unavailable_lights" },
+        { type: "low_battery", below: 20 },
+        { type: "updates" },
+      ],
+    },
   ],
 };
 
-const SCENE = {
-  type: "custom:fibbers-scene",
-  favourites: 4,
-  scenes: [
-    { name: "Relax", icon: "solar:moon-bold-duotone", scene: "scene.relax" },
-    { name: "Bright", icon: "solar:sun-bold-duotone", scene: "scene.bright" },
+const MOODS = {
+  type: "custom:fibbers-buttons",
+  buttons: [
+    { name: "Relax", icon: "solar:moon-bold-duotone", entity: "scene.relax" },
+    { name: "Bright", icon: "solar:sun-bold-duotone", entity: "scene.bright" },
     {
       name: "Films",
       icon: "solar:clapperboard-play-bold-duotone",
-      scene: "scene.films",
+      entity: "scene.films",
     },
     {
       name: "Romantic",
       icon: "solar:tea-cup-bold-duotone",
-      scene: "scene.romantic",
+      entity: "scene.romantic",
     },
   ],
 };
@@ -102,15 +104,14 @@ const NAV = {
 
 /** A composed phone "Home" view — the hero shot for the README. */
 export const Dashboard = {
-  render: (_args, ctx) => {
-    const { bg, ink } = pageColors(ctx);
+  render: () => {
     const wrap = document.createElement("div");
     wrap.style.cssText =
       "max-width:390px;margin:0 auto;padding:16px 14px 96px;display:flex;flex-direction:column;" +
-      `gap:12px;min-height:100dvh;background:${bg};color:${ink};` +
-      "font-family:ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;";
+      `gap:12px;min-height:100dvh;` +
+      "font-family:Geist,system-ui,sans-serif;";
 
-    wrap.appendChild(renderCard(GREETING, HASS));
+    wrap.appendChild(renderCard(TITLE, HASS));
 
     const roomRow = document.createElement("div");
     roomRow.style.cssText =
@@ -118,7 +119,7 @@ export const Dashboard = {
     ROOMS.forEach((r) => roomRow.appendChild(renderCard(r, HASS)));
     wrap.appendChild(roomRow);
 
-    [LIGHT, GRAPH, ALERT, SCENE].forEach((c) =>
+    [LIGHT, GRAPH, NEEDS_YOU, MOODS].forEach((c) =>
       wrap.appendChild(renderCard(c, HASS)),
     );
 

@@ -9,7 +9,6 @@ import {
   areaOf,
   brightnessPct,
   clamp,
-  cssUrl,
   debounce,
   fmtNum,
   fmtState,
@@ -133,7 +132,7 @@ describe("brightnessPct", () => {
     );
   });
 
-  test("on with brightness → rounded percentage of 255", () => {
+  test("on with brightness → rounded-box percentage of 255", () => {
     expect(
       brightnessPct(ent({ state: "on", attributes: { brightness: 128 } })),
     ).toBe(50);
@@ -284,16 +283,6 @@ describe("isUnavail", () => {
   test("a real state does not", () => {
     expect(isUnavail(ent({ state: "on" }))).toBe(false);
     expect(isUnavail(ent({ state: "0" }))).toBe(false);
-  });
-});
-
-describe("cssUrl", () => {
-  test('wraps a URL in url("…")', () => {
-    expect(cssUrl("http://x/y.png")).toBe('url("http://x/y.png")');
-  });
-
-  test("encodes quotes so a URL can't break out of the CSS string", () => {
-    expect(cssUrl('a"b')).toBe('url("a%22b")');
   });
 });
 

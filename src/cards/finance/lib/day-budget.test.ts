@@ -172,18 +172,11 @@ describe("readDayBudget", () => {
 });
 
 describe("days and bills", () => {
-  test("a budget is judged against a usual day", () => {
-    expect(budgetTone(54, 90)).toBe("good");
-    expect(budgetTone(53, 90)).toBe("reserved");
-    expect(budgetTone(0, 90)).toBe("over");
-    // Today keeps the colour it started with until it is overspent.
-    expect(budgetTone(60, 90, 0)).toBe("good");
-    expect(budgetTone(60, 90, -1)).toBe("over");
-  });
-
-  test("without a usual day a budget is only good or gone", () => {
-    expect(budgetTone(1, null)).toBe("good");
-    expect(budgetTone(0, null)).toBe("over");
+  test("a budget is over once nothing is left", () => {
+    expect(budgetTone(53)).toBe("good");
+    expect(budgetTone(0)).toBe("over");
+    expect(budgetTone(60, 0)).toBe("good");
+    expect(budgetTone(60, -1)).toBe("over");
   });
 
   test("the bills of one day", () => {
@@ -218,7 +211,6 @@ describe("days and bills", () => {
       billsFor(BILLS, f).map((b) => b.name);
     expect(names("to_pay")).toEqual(["Late", "Open sooner", "Open later"]);
     expect(names("paid")).toEqual(["Paid early"]);
-    expect(names("all")).toHaveLength(4);
   });
 
   test("an open bill past its day is not seen yet", () => {

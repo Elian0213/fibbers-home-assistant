@@ -27,16 +27,16 @@ const EATING_OUT = {
 export const Filled = story(EATING_OUT, {
   hass: householdHass(),
   play: shows(
-    "Where it went",
-    "Noodle Bar 5 payments €78.20",
+    "€171 spent. That is €44 more than usual.",
+    "Where it went 10 payments",
+    "Noodle Bar 5 payments −€78.20",
     "Last six months",
-    "usually €128",
-    "↑171",
-    "Show these payments",
+    "usual, €128",
+    "See these 10 payments",
   ),
 });
 
-/** A month's arrow is left out when its whole euros are the usual. */
+/** A month whose whole euros are the usual isn't more. */
 export const SameEuros = story(
   { ...EATING_OUT, count: 12 },
   {
@@ -51,10 +51,7 @@ export const SameEuros = story(
         }),
       },
     ),
-    play: async (ctx) => {
-      await shows("usually €171", "171")(ctx);
-      expect(deepText(ctx.canvasElement)).not.toContain("↑171");
-    },
+    play: shows("€171 spent. That is as usual.", "usual, €171"),
   },
 );
 
@@ -77,7 +74,7 @@ export const LongNames = story(
     ]),
     width: 320,
     sheet: true,
-    play: fits("The Noodle Bar on the corner", "1 payment", "€12,345.67"),
+    play: fits("The Noodle Bar on the corner", "1 payment", "−€12,345.67"),
   },
 );
 
@@ -88,7 +85,7 @@ export const NoPayments = story(
     hass: shops([]),
     play: async (ctx) => {
       await shows("No payments in this month.")(ctx);
-      expect(deepText(ctx.canvasElement)).not.toContain("Show these payments");
+      expect(deepText(ctx.canvasElement)).not.toContain("See these");
     },
   },
 );
@@ -103,7 +100,7 @@ export const NotAdmin = story(
         "Only a Home Assistant admin can see this.",
         "Last six months",
       )(ctx);
-      expect(deepText(ctx.canvasElement)).not.toContain("Show these payments");
+      expect(deepText(ctx.canvasElement)).not.toContain("See these");
     },
   },
 );

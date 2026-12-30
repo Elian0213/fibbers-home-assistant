@@ -1,7 +1,6 @@
 {
   "common": {
     "and": "and",
-    "more_info": "more info",
     "show_all": "All {n}",
     "not_available": "Not available",
     "offline": "Offline",
@@ -14,51 +13,22 @@
     "days_ago": "{count} d ago",
     "days_ago_one": "1 d ago",
     "undo": "Undo",
-    "show_more": "Show {n} more"
+    "show_more": "Show {n} more",
+    "less": "{name}: less",
+    "more": "{name}: more"
   },
   "room": {
-    "off": "Off",
-    "offline": "Offline",
     "state_count": "{on} of {total} on",
-    "power_on": "{name}: all on",
-    "power_off": "{name}: all off",
-    "on_count": "{count} lights on, {pct}%",
-    "on_count_one": "1 light on, {pct}%",
-    "on_plain": "{count} lights on",
-    "on_plain_one": "1 light on",
     "lamps_on": "{on} of {total} lamps on",
     "lamps": "Lamps",
     "scenes": "Scenes",
-    "all_off": "Turn all off",
     "no_lamps": "No lamps here"
   },
   "light_row": {
     "on": "On",
-    "off": "Off",
-    "color": "Colour",
-    "warm": "Warm",
-    "neutral": "Neutral",
-    "cool": "Cool"
+    "off": "Off"
   },
   "light_detail": {
-    "on": "On",
-    "off": "Off",
-    "offline": "Offline",
-    "power": "Power",
-    "brightness": "Brightness",
-    "temperature": "Temperature",
-    "colour": "Colour",
-    "lights": "Lights",
-    "wheel_legend": "Ring = colour · centre = warm ↔ cool white",
-    "favourites": "Favourites",
-    "save_favourite": "Save current colour",
-    "favourite_removed": "Favourite removed",
-    "whole_room": "Whole room",
-    "lamp_brightness": "{name} · brightness",
-    "colour_all": "All this colour",
-    "save_scene": "Save as scene",
-    "scene_saved": "Scene for {room} saved",
-    "n_on": "{on} of {total} on",
     "c_warm_white": "Warm white",
     "c_neutral_white": "Neutral white",
     "c_cool_white": "Cool white",
@@ -70,12 +40,8 @@
     "c_cyan": "Cyan",
     "c_blue": "Blue",
     "c_purple": "Purple",
-    "c_pink": "Pink"
-  },
-  "light_group": {
-    "default_name": "Lights",
-    "off": "Off",
-    "offline": "Offline"
+    "c_pink": "Pink",
+    "c_candle": "Candle light"
   },
   "alarm": {
     "title": "Alarm",
@@ -83,8 +49,6 @@
     "off": "Off",
     "today": "today",
     "tomorrow": "tomorrow",
-    "light_from": "light from {time}",
-    "radio_off": "Radio off",
     "days": "Days",
     "no_light": "no lamp reachable",
     "hour_up": "Hour up",
@@ -99,7 +63,8 @@
     "light": "Light",
     "light_line": "Slowly brighter from {time}",
     "radio": "Radio",
-    "all_settings": "All alarm settings"
+    "all_settings": "All alarm settings",
+    "off_at": "Off, {time} {when}"
   },
   "greeting": {
     "morning": "Good morning",
@@ -113,16 +78,11 @@
   "backup": {
     "default_name": "Backup",
     "none": "No backup found",
-    "succeeded": "Succeeded",
     "failed": "Failed",
     "next": "next {time}"
   },
   "alert": {
-    "attention_needed": "Attention needed",
     "all_clear": "All clear",
-    "lights_offline": "Lights offline",
-    "lights_offline_one": "Light offline",
-    "low_battery": "Low battery",
     "updates": "Updates",
     "updates_available": "{n} updates available",
     "updates_available_one": "1 update available",
@@ -135,6 +95,9 @@
       "updates": "updates",
       "backup": "backup"
     },
+    "row_battery": "Battery {n}%, needs a new one",
+    "row_offline": "Does not answer",
+    "row_offline_since": "Does not answer, {ago}",
     "battery_left": "{name}, {n}% left",
     "battery_help": "It needs a new battery.",
     "is_offline": "{name} is offline",
@@ -148,16 +111,24 @@
     "backup_help": "Make a new one.",
     "open_device": "Open the device",
     "see_updates": "See updates",
-    "see_backups": "See backups"
+    "see_backups": "See backups",
+    "last_backup": "The last backup was {when}",
+    "bank": {
+      "title": "The bank asks you to approve again",
+      "stopped": "Amounts stopped on {date}",
+      "never": "Not read yet",
+      "ends": "Access ends on {date}",
+      "approve": "Approve at the bank"
+    }
   },
   "climate": {
-    "default_name": "Thermostat",
-    "setpoint": "Setpoint",
     "on": "On",
     "off": "Off",
     "mode_heat": "Heat",
     "mode_cool": "Cool",
     "mode_fan_only": "Fan",
+    "mode_heat_cool": "Heat and cool",
+    "now": "Now {temp}, {doing}",
     "mode_auto": "Auto",
     "mode_dry": "Dry",
     "mode_off": "Off",
@@ -170,66 +141,47 @@
   },
   "presence": {
     "unknown": "Unknown",
-    "title": "Presence",
     "home": "Home",
-    "away": "Away",
-    "nobody_home": "Nobody home",
-    "count_home": "{n} home"
+    "away": "Away"
   },
   "back": {
     "back": "Back",
     "back_to": "Back to {name}"
   },
-  "master": {
-    "all_off": "Everything is already off",
-    "n_lamps": "{count} lamps",
-    "n_lamps_one": "1 lamp",
-    "turned_off_at": "Turned off at {time}",
-    "undo": "Undo"
-  },
-  "number": {
-    "more": "more",
-    "less": "less"
-  },
   "remote": {
-    "default_name": "Remote",
     "devices": "Devices",
-    "navigation": "Navigation",
     "back": "Back",
     "home": "Home",
     "menu": "Menu",
-    "volume": "Volume",
-    "mute": "Mute",
-    "on": "On",
-    "off": "Off",
-    "playing": "Playing",
-    "paused": "Paused",
-    "touchpad_hint": "Touchpad — drag to move, tap to select, hold for options",
-    "volume_via": "Volume via {name}",
-    "nothing_playing": "Nothing playing",
     "power_on": "Turn on",
     "power_off": "Turn off",
-    "previous": "Previous",
-    "next": "Next",
-    "play_pause": "Play / pause",
-    "fewer": "Fewer",
-    "volume_down": "Volume down",
-    "volume_up": "Volume up",
     "channel_down": "Channel down",
     "channel_up": "Channel up",
-    "dpad": "D-pad",
     "is_on": "{name} is on",
     "is_off": "{name} is off",
     "channel": "Channel",
-    "apps_on": "Apps on {name}"
-  },
-  "scene": {
-    "show_less": "Less",
-    "all": "All {n} moods"
-  },
-  "scheduler": {
-    "default_name": "Alarm",
-    "duration": "{n} min"
+    "apps_on": "Apps on {name}",
+    "label": "Remote of {name}",
+    "pad": "Touch pad: swipe to move, tap to choose, hold for options",
+    "hint": "Swipe to move, tap to choose",
+    "arrows": "Arrows",
+    "up": "Up",
+    "down": "Down",
+    "left": "Left",
+    "right": "Right",
+    "turn_on": "Turn it on to use the remote",
+    "ahead_by": "Ahead {time}",
+    "back_by": "Back {time}",
+    "keyboard": "Keyboard",
+    "shortcuts": "Shortcuts",
+    "what_plays": "What is playing",
+    "apps": "Apps",
+    "text": "Text",
+    "send": "Send",
+    "sent": "Sent",
+    "not_sent": "Couldn't send the text",
+    "no_field": "No text field is open",
+    "no_field_help": "Choose a search field on the Apple TV first"
   },
   "sheet": {
     "close": "Close",
@@ -277,12 +229,25 @@
   "media": {
     "idle": "Nothing playing",
     "speakers": "Speakers",
-    "seek": "Seek",
     "volume": "Volume",
     "volume_at": "volume {n}%",
     "playing": "playing",
     "paused": "paused",
-    "off": "Off"
+    "off": "Off",
+    "louder": "Louder",
+    "quieter": "Quieter",
+    "mute": "Mute",
+    "unmute": "Sound on",
+    "muted": "Muted",
+    "play": "play",
+    "pause": "pause",
+    "next": "Next",
+    "previous": "Previous",
+    "favourites": "Favourites",
+    "left": "{count} minutes left",
+    "left_one": "1 minute left",
+    "next_station": "Next station",
+    "previous_station": "Previous station"
   },
   "graph": {
     "no_history": "No history"
@@ -306,6 +271,58 @@
     }
   },
   "money": {
+    "says": {
+      "plan_over": "more spent than planned in {count} days.",
+      "plan_over_one": "more spent than planned in 1 day.",
+      "plan_under": "less spent than planned in {count} days.",
+      "plan_under_one": "less spent than planned in 1 day.",
+      "plan_on": "spent in {count} days, as planned.",
+      "plan_on_one": "spent in 1 day, as planned.",
+      "plan_why": "That is why {from} a day is now {now}.",
+      "house": "saved. {left} to go, that is {pct}% done.",
+      "house_reached": "saved. The goal is reached.",
+      "house_share": "of the goal is saved.",
+      "day": "to spend that day.",
+      "day_busy": "Everything below is already counted in it.",
+      "day_quiet": "No income or fixed costs are expected.",
+      "past_day": "spent.",
+      "past_day_open": "spent so far. More payments can still come in.",
+      "past_day_over": "spent, {over} more than the {budget} of that day.",
+      "past_day_within": "spent of the {budget} of that day.",
+      "coming_some": "in total. {amount} of it comes before payday.",
+      "coming_before": "in total, all before payday.",
+      "coming_after": "in total, all from payday on.",
+      "income": "came in.",
+      "income_so_far": "came in so far.",
+      "income_still": "{amount} still comes on {date}.",
+      "spent": "spent.",
+      "spent_so_far": "spent so far.",
+      "leaves": "That leaves {amount} of the usual {usual}.",
+      "more_to_go": "That is {amount} more than usual, with {count} days to go.",
+      "more_to_go_one": "That is {amount} more than usual, with 1 day to go.",
+      "usual": "That is as usual.",
+      "more": "That is {amount} more than usual.",
+      "less": "That is {amount} less than usual.",
+      "due": "{amount} still has to be paid, on {date}.",
+      "bills": "still to pay.",
+      "bills_none": "Everything of this period is paid.",
+      "bills_off": "It is already taken off your {amount} a day.",
+      "over_none": "Nothing is over usual.",
+      "over_one": "{a} is {amount} over usual.",
+      "over_two": "{a} and {b} are {amount} over usual together.",
+      "over_many": "{count} categories are {amount} over usual together.",
+      "over_many_one": "1 category is {amount} over usual.",
+      "why": "This is what is left, shared over the {count} days until payday.",
+      "why_one": "This is what is left for the last day before payday.",
+      "average": "a month on average.",
+      "average_one": "The plan needs {amount}, and only {month} made that.",
+      "average_none": "The plan needs {amount}, and no month made that yet.",
+      "average_some": "The plan needs {amount}, and {made} of {of} months made that.",
+      "saved": "went to savings.",
+      "saved_both": "went to savings: {in} in and {out} out.",
+      "coming_total": "in total.",
+      "income_still_some": "{amount} still comes before payday."
+    },
     "state": {
       "loading": "Loading…",
       "retry": "Try again",
@@ -336,8 +353,7 @@
     },
     "dialog": {
       "shown": "{shown} of {total}",
-      "more": "Load more",
-      "more_n": "Load 25 more"
+      "more": "Load more"
     },
     "today": {
       "title": "Left today",
@@ -362,8 +378,6 @@
       "salary_one": "{person}'s salary expected tomorrow"
     },
     "calc": {
-      "in": "Comes in",
-      "out": "Goes out",
       "remaining": "Left to spend",
       "per_day": "{amount} a day",
       "raise": "Less until {date}, because {person}'s income is not in yet.",
@@ -409,8 +423,6 @@
       },
       "usual": "Your usual: {amount} a day",
       "lasts": "At that pace it lasts through {date}",
-      "days_until": "Days until payday, {date}",
-      "per_day_label": "Per day",
       "range": "{from} to {to}, {count} days",
       "range_one": "{from}, 1 day",
       "set_aside": {
@@ -421,10 +433,16 @@
     "why": {
       "title": "Why {amount} a day?",
       "budget": "Budget for today",
-      "spent": "Spent today",
+      "spent": "Already spent",
       "left": "Left today",
-      "yesterday": "Yesterday",
-      "day_after": "Card payments show up the day after."
+      "day_after": "Card payments show up the day after.",
+      "in": "Came in or still comes",
+      "bills": "Rent and fixed costs",
+      "savings": "To savings",
+      "until_payday": "Left until payday",
+      "divided": "Divided by {count} days",
+      "divided_one": "For 1 day",
+      "spent_today": "Spent today"
     },
     "week": {
       "last": "Last 7 days",
@@ -439,47 +457,39 @@
       "spent_on": "{amount} spent on {day}",
       "so_far_on": "{amount} so far on {day}",
       "amount_so_far": "{amount} so far",
-      "budget": "Budget {amount}",
-      "no_budget": "No budget known for that day",
       "fixed_costs": "Fixed costs, not counted",
       "more": "More payments can still come in.",
       "nothing": "Nothing spent.",
       "day_so_far": "{day}, {amount} so far, not complete"
     },
     "day": {
-      "quiet": "No income or fixed costs expected on this day.",
       "unknown": "This day is no longer in the day budget.",
-      "note": "Already taken off your {amount}.",
       "title": "{amount} on {day}",
-      "savings": "Move to savings"
+      "savings": "Move to savings",
+      "in": "Money in",
+      "out": "Money out",
+      "not_spent": "not spent",
+      "parts": "in {count} parts",
+      "parts_one": "in 1 part"
     },
     "goal": {
       "title": "Savings goal",
       "on_track": "On track",
       "behind": "Behind",
       "of": "of {goal}",
-      "meter": "Saved towards the goal",
       "almost": "Almost",
       "pace": {
         "payday": "At your pace since payday",
         "last_period": "At your pace last period"
       },
-      "max": "Goal: at most {amount} a day",
       "on": "On {date}",
       "usual": "With your usual day",
       "plan": "Keeping to the plan",
-      "average": "Saved per pay period, on average",
-      "old_pace": "At that pace the goal is reached on {date}.",
       "no_goal": "No savings goal is set yet.",
-      "for": "{amount} for {name}",
       "by": "{amount} by {date}",
-      "to_go": "To go",
-      "this_period": "This period",
       "next": "What comes next",
-      "next_payday": "Next payday",
-      "then_savings": "Then to savings",
-      "then_savings_sub": "After your bills and daily money",
-      "open_plan": "Open the plan"
+      "open_plan": "Open the plan",
+      "makes": "Do we make it?"
     },
     "flow": {
       "title": "Until {date}",
@@ -495,38 +505,27 @@
       "free_hint_one": "Budget for today"
     },
     "bills": {
-      "dialog_title": "{amount} in fixed costs",
       "none": "No fixed costs this period.",
       "late": "{count} days late",
       "late_one": "1 day late",
       "filter": {
         "to_pay": "To pay",
-        "paid": "Paid",
-        "all": "All"
+        "paid": "Paid"
       },
       "filter_label": "Which fixed costs",
       "none_to_pay": "Nothing is left to pay this period.",
       "none_paid": "No fixed costs are paid yet this period.",
-      "none_all": "No fixed costs this period.",
       "not_seen": "due {date}, no payment seen yet",
-      "dialog_sub": "Still to pay until {date}",
-      "group": {
-        "late": "Late",
-        "this_week": "This week",
-        "range": "{from} to {to}",
-        "after": "After that",
-        "paid": "Paid since {date}"
-      },
-      "parts": "{day}, in {count} parts",
-      "parts_one": "{day}, in 1 part",
-      "payments": "{from} to {to}, {count} payments",
-      "payments_one": "{from} to {to}, 1 payment",
       "name": {
         "rent": "Rent",
         "bank_fees": "Bank fees"
       },
       "ready": "ready in {account}",
-      "ready_part": "{amount} ready in {account}"
+      "ready_part": "{amount} ready in {account}",
+      "title": "Rent and fixed costs",
+      "to_come": "Still to come",
+      "until": "{count} payments, until {date}",
+      "until_one": "1 payment, on {date}"
     },
     "advice": {
       "save_this_period": {
@@ -593,13 +592,13 @@
     "strip": {
       "note": "↑ more, ↓ less than usual",
       "last_six": "Last six months",
-      "usually": "usually {amount}",
-      "last_six_period": "Last six pay periods"
+      "last_six_period": "Last six pay periods",
+      "above": "above usual",
+      "usual": "usual, {amount}"
     },
     "summary": {
       "previous": "Previous month",
       "next": "Next month",
-      "came_in": "Came in",
       "spent": "Spent",
       "saved": "Saved"
     },
@@ -609,21 +608,21 @@
       "payments": "{count} payments",
       "payments_one": "1 payment",
       "unknown": "This category is not in the spending table.",
-      "title": "{amount} on {category}",
-      "all": "Show these payments",
-      "no_shops_period": "No payments in this pay period."
+      "all": "See these {count} payments",
+      "no_shops_period": "No payments in this pay period.",
+      "all_one": "See this payment"
     },
     "left": {
       "paid_back": "Paid back"
     },
     "came_in": {
-      "sources": "Who it came from",
+      "sources": "Where it came from",
       "payments": "Every payment",
       "none": "No income in this month.",
-      "title": "{amount} came in",
-      "all": "Show all {count} payments",
-      "all_one": "Show 1 payment",
-      "none_period": "Nothing came in during this pay period."
+      "all": "See these {count} payments",
+      "all_one": "See this payment",
+      "none_period": "Nothing came in during this pay period.",
+      "window": "Money in"
     },
     "standouts": {
       "above": "More than usual on {category}"
@@ -634,16 +633,18 @@
       "filter_label": "Show",
       "filter": {
         "all": "All",
-        "out": "Money out",
-        "in": "Money in",
-        "transfers": "Transfers"
+        "out": "Out",
+        "in": "In",
+        "transfers": "Moved"
       },
       "kind": {
         "income": "Income",
         "reimbursement": "Refund",
         "transfer": "Transfer"
       },
-      "no_category": "No category yet"
+      "no_category": "No category yet",
+      "earlier": "Show earlier days",
+      "spent": "{amount} spent"
     },
     "table": {
       "caption": "Spending per category per month, with the usual month",
@@ -663,7 +664,8 @@
       "all_period_one": "1 pay period",
       "months": "Months",
       "choice_period": "Which pay periods",
-      "caption_period": "Spending per category per pay period, with the usual one"
+      "caption_period": "Spending per category per pay period, with the usual one",
+      "not_spent": "Not counted as spent"
     },
     "categories": {
       "title": "Where it went",
@@ -689,15 +691,15 @@
     },
     "questions": {
       "title": "Quick questions",
-      "what": "What is “{shop}”?",
+      "what": "Which category is this?",
       "why": "{amount} in {count} payments",
       "why_one": "{amount} in 1 payment",
       "pick": "Pick a category",
       "none": "Nothing to ask: every payment of the last three months has a category.",
       "none_now": "Nothing to ask right now.",
-      "own": "“{name}”: is this your own account?",
+      "own": "Is this your own account?",
       "salary": "Is this {person}'s salary?",
-      "one_off": "“{name}”: is this a one-off?",
+      "one_off": "Is this a one-off?",
       "yes": "Yes",
       "no": "No"
     },
@@ -710,10 +712,8 @@
     "moves": {
       "title": "In and out, month by month",
       "none": "No money has moved to or from savings yet.",
-      "dialog_title": "{amount} saved",
       "sub": "{day}, from {account}",
       "sub_back": "{day}, to {account}",
-      "kept": "Kept {amount}",
       "in_out": "{in} in, {out} out",
       "taken_out": "taken out {count} times",
       "taken_out_one": "taken out once",
@@ -791,20 +791,14 @@
       "options": "What you can do",
       "wait": "Wait until payday, {date}.",
       "days": "That is {count} days of your budget",
-      "days_one": "That is 1 day of your budget"
-    },
-    "diff": {
-      "more": "{amount} more than usual",
-      "less": "{amount} less than usual",
-      "usual": "As usual",
-      "short_usual": "as usual"
+      "days_one": "That is 1 day of your budget",
+      "savings_own": "Take {amount} from savings."
     },
     "save": {
       "title": "Move to savings",
       "sub": "Until payday on {date}",
-      "question": "How much do you still want to move?",
-      "plan": "Follow the plan: {amount}",
-      "most": "The most: {amount}",
+      "plan": "The plan, {amount}",
+      "most": "The most, {amount}",
       "means": "What that means",
       "total": "Saved this period",
       "total_sub": "Now {amount}",
@@ -817,23 +811,38 @@
       "less": "Move less",
       "more": "Move more",
       "type": "Amount to move",
-      "failed": "Couldn't save the amount: {message}"
+      "failed": "Couldn't save the amount: {message}",
+      "on_payday": "On payday, {date}",
+      "left": "{amount} a day left",
+      "per_day_from": "Left per day from {date}",
+      "others": "Each other payday",
+      "plan_end": "The plan ends on",
+      "payday_short": "{amount} more than is left after the fixed costs.",
+      "plan_short": "The plan ends {amount} short of the goal.",
+      "plan_ok": "The plan still reaches the goal.",
+      "slide": "Slide to an amount",
+      "ready": "Amounts that are ready",
+      "gone": "This payday is no longer in the plan."
     },
     "progress": {
-      "planned": "Plan, {count} days of {amount}",
-      "planned_one": "Plan, 1 day of {amount}",
-      "difference": "Difference",
-      "budget": "{amount} a day at the start, {now} a day now",
-      "days": "Last {count} days",
-      "days_one": "Yesterday"
+      "planned": "We planned",
+      "days": "Day by day",
+      "title": "Are we on plan?",
+      "spent": "We spent",
+      "over": "{over} of {count} days over",
+      "over_one": "{over} of 1 day over",
+      "line": "the plan, {amount} a day"
     },
     "circle": {
       "to_go": "{amount} to go",
       "halfway": "Halfway!",
+      "block": "One block is {amount}",
       "past_halfway": "Past halfway!",
       "almost": "Almost there!",
       "reached": "We made it!",
-      "list": "Transfers to savings"
+      "list": "Transfers to savings",
+      "own": "own amount",
+      "own_high": "own, too high"
     },
     "on_pace": {
       "title": "Are we on pace?",
@@ -875,8 +884,13 @@
       "coming_in": "Coming in"
     },
     "savings_window": {
-      "exact": "To end exactly on the goal",
-      "exact_hint": "{amount} a day on average"
+      "title": "Saved per month",
+      "months": "Month by month",
+      "now": "now {amount}",
+      "moved": "Moved on {day}",
+      "late": "At {average} a month we reach {goal} on {on}, not {by}.",
+      "in_time": "At {average} a month we reach {goal} on {on}.",
+      "made": "enough for the plan"
     },
     "growth": {
       "title": "Savings",
@@ -919,6 +933,17 @@
       "empty": "Nothing yet in this pay period.",
       "more": "Show more",
       "older": "Older payments"
+    },
+    "coming_in": {
+      "title": "Still coming in",
+      "sub": "The next payment of each income",
+      "before": "Before payday",
+      "from": "From payday, {date}",
+      "salary": "Salary",
+      "late": "late"
+    },
+    "diff": {
+      "short_usual": "as usual"
     }
   },
   "automation": {
@@ -939,8 +964,10 @@
     "chosen": "Chosen",
     "stations": "{count} stations",
     "stations_one": "1 station",
-    "none": "No stations",
-    "playing": "Playing"
+    "none": "No options",
+    "playing": "Playing",
+    "choices": "{count} options",
+    "choices_one": "1 option"
   },
   "sensor": {
     "last_night": "{value} last night",
@@ -964,5 +991,33 @@
     "times_one": "1 time",
     "last_times": "Last times",
     "none": "No motion today"
+  },
+  "buttons": {
+    "all": "All {n}",
+    "all_moods": "All {n} moods",
+    "less": "Less",
+    "lamps": "{count} lamps",
+    "lamps_one": "1 lamp",
+    "all_off": "Everything is already off",
+    "ask": "Tap again: {name}",
+    "turned_off_at": "Turned off at {time}"
+  },
+  "light": {
+    "default_name": "Lights",
+    "all": "All",
+    "saved": "Saved colors",
+    "save": "Save this color",
+    "removed": "Color removed",
+    "different": "Different colors",
+    "off": "Off.",
+    "touch": "Touch the wheel to turn it on.",
+    "dead": "This lamp does not answer.",
+    "dead_help": "Is it switched off at the wall?",
+    "keys": "Color of {name}: {color}. The arrow keys change it.",
+    "brightness": "Brightness of {name}",
+    "on_at": "On, {pct}%"
+  },
+  "nav": {
+    "label": "Pages"
   }
 }

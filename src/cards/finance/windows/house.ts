@@ -1,7 +1,6 @@
-/* The window of the goal on the home page: the bar, what is still to go, what this pay
- * period put in, and what comes next: the next payday, what goes to savings then and
- * what is left today. From `sensor.household_savings` and, for today, the day budget.
- * With `amounts: false` only the percentage and the dates are left. */
+/* "How far are we with the house?" What is saved for the goal, whether we make it on the plan, on our
+ * usual day and at our pace, and what to move next. From `sensor.household_savings`. With
+ * `amounts: false` only the percentage and the dates are left. */
 import { html, type TemplateResult } from "lit";
 
 import { button } from "@/foundation/button";
@@ -11,23 +10,40 @@ import { t } from "@shared/i18n";
 import { navigate } from "@shared/util";
 import type { HomeAssistant } from "@/types/home-assistant";
 
+import { bar, blocks } from "@/foundation/bars";
+import { dayMark } from "@/foundation/mark";
+
+import type { WhatIf } from "../bank-api";
 import { numOr } from "../lib/attrs";
-import { readDayBudget } from "../lib/day-budget";
+import { GOAL_BLOCKS, shareBlocks } from "../lib/blocks";
 import type { DialogSpec } from "../lib/dialog";
 import { DialogBody, type DialogBodyConfig } from "../lib/dialog-body";
-import { bar } from "../lib/figures";
-import { date, day, euros, signedEuros } from "../lib/format";
+import {
+  euros,
+  exactEuros,
+  fullDate,
+  longWeekday,
+  monthShort,
+} from "../lib/format";
 import { midSentence } from "../lib/labels";
-import { row, rowSection, TONE } from "../lib/parts";
-import { readSavings, type Goal, type Savings } from "../lib/savings";
+import { lead, rowSection } from "../lib/parts";
+import {
+  goalDifference,
+  reachesGoal,
+  readSavings,
+  type Goal,
+  type Outlook,
+  type Savings,
+} from "../lib/savings";
+import { houseSays } from "../lib/sentences";
 
-/** What the home tile of the goal and its window share. */
+/** The options of the home tile of the goal; its window gets some of them. */
 export interface HouseConfig {
   /** The savings sensor. */
   entity?: string;
   /** What the goal is called; "Savings goal" without it. */
   name?: string;
-  /** The day budget sensor, for what is left today. */
+  /** The day budget sensor, for "Left today" on the tile. */
   budget?: string;
   /** False: only the percentage, for a screen that visitors see. */
   amounts?: boolean;
@@ -35,48 +51,37 @@ export interface HouseConfig {
   plan_path?: string;
 }
 
-const percent = (goal: Goal): string => `${Math.round(goal.progressPct)}%`;
-
-/** The window of the goal; its title has what is saved once that is known. */
+/** The window of the goal. */
 export function houseWindow(
   hl: HomeAssistant | undefined,
   {
     entity = "sensor.household_savings",
     name,
-    budget,
     amounts = true,
     plan_path,
   }: HouseConfig,
 ): DialogSpec {
   const st = hl?.states[entity];
-  const s = st && readSavings(st.state, st.attributes);
-  const called = name || t(hl, "money.goal.title");
+  const goal = st && readSavings(st.state, st.attributes)?.goal;
+  const by = goal && fullDate(hl, goal.date);
   return {
-    title: s?.goal
-      ? t(hl, "money.goal.for", {
-          amount: amounts ? euros(hl, s.balance) : percent(s.goal),
-          name: midSentence(called),
+    title: name || t(hl, "money.goal.title"),
+    subtitle: by
+      ? t(hl, amounts ? "money.goal.by" : "money.goal.on", {
+          amount: euros(hl, goal.amount),
+          date: by,
         })
-      : called,
-    subtitle:
-      s?.goal && amounts
-        ? t(hl, "money.goal.of", { goal: euros(hl, s.goal.amount) })
-        : undefined,
-    params: { entity, budget, amounts, plan_path },
+      : undefined,
+    params: { entity, amounts, plan_path },
   };
 }
 
 type HouseDialogConfig = DialogBodyConfig &
-  Pick<HouseConfig, "budget" | "amounts" | "plan_path">;
+  Pick<HouseConfig, "amounts" | "plan_path">;
 
 @registerElement("fibbers-finance-house")
 export class FibbersFinanceHouse extends DialogBody<HouseDialogConfig> {
   protected readonly defaultEntity = "sensor.household_savings";
-
-  protected watched(): string[] {
-    const { budget } = this.config ?? {};
-    return [...super.watched(), ...(budget ? [budget] : [])];
-  }
 
   private get _amounts(): boolean {
     return this.config.amounts !== false;
@@ -87,86 +92,94 @@ export class FibbersFinanceHouse extends DialogBody<HouseDialogConfig> {
       const hl = this.hass;
       const s = readSavings(st.state, st.attributes);
       if (!s?.goal) return this.empty(t(hl, "money.goal.no_goal"));
-      const { goal } = s;
-      const amount = euros(hl, goal.amount);
-      const by = date(hl, goal.date);
-      const next = this._next(goal);
-      return html`<div>
-        ${bar(goal.progressPct / 100, TONE.savings.fill, "h-3.5")}
-        <p
-          class="m-0 mt-2 flex flex-wrap justify-between gap-x-4 text-small tabular-nums text-ink2"
-        >
-          <span>${percent(goal)}</span>
-          <span
-            >${
-              this._amounts
-                ? t(hl, "money.goal.by", { amount, date: by })
-                : t(hl, "money.goal.on", { date: by })
-            }</span
-          >
-        </p>
-        ${this._amounts ? this._boxes(s, goal) : ""}
-        ${
-          next.length
-            ? html`<div class="mt-[22px]">
-                ${rowSection(t(hl, "money.goal.next"), "", next)}
-              </div>`
-            : ""
-        }
-      </div>`;
+      const { goal, balance } = s;
+      return html`<div class="grid grid-cols-1 gap-4">
+          ${lead(houseSays(hl, balance, goal.amount, this._amounts))}
+          ${blocks(shareBlocks(balance / goal.amount, GOAL_BLOCKS, "ink"))}
+          ${this._amounts ? this._block(goal) : ""}
+        </div>
+        ${this._amounts && goal.outlook ? this._outlook(goal, goal.outlook) : ""}
+        ${this._next(s)}`;
     });
   }
 
-  /** What is still to go, and what this pay period put in. */
-  private _boxes({ balance, plan }: Savings, goal: Goal): TemplateResult {
+  private _block({ amount }: Goal): TemplateResult {
     const hl = this.hass;
-    const moved = plan.find((m) => m.done);
-    const box = (label: string, value: string): TemplateResult =>
-      html`<div class="min-w-0 rounded-[14px] bg-card2 p-3">
-        <dt class="text-small text-ink2">${label}</dt>
-        <dd class="m-0 text-[20px] font-bold leading-[1.3] tabular-nums">
-          ${value}
-        </dd>
-      </div>`;
-    return html`<dl class="m-0 mt-[18px] grid grid-cols-2 gap-2">
-      ${box(
-        t(hl, "money.goal.to_go"),
-        euros(hl, Math.max(0, goal.amount - balance)),
-      )}
-      ${
-        moved
-          ? box(
-              t(hl, "money.goal.this_period"),
-              signedEuros(hl, moved.amount - moved.takenOut),
-            )
-          : ""
-      }
-    </dl>`;
+    const block = amount / GOAL_BLOCKS;
+    return html`<p class="m-0 text-small text-muted">
+      ${t(hl, "money.circle.block", {
+        amount: Number.isInteger(block)
+          ? euros(hl, block)
+          : exactEuros(hl, block),
+      })}
+    </p>`;
   }
 
-  private _next(goal: Goal): TemplateResult[] {
+  /** "Do we make it?" On the plan, as usual and at the pace so far. */
+  private _outlook(
+    goal: Goal,
+    { plan, usual, pace }: Outlook,
+  ): TemplateResult | "" {
     const hl = this.hass;
-    const payday = goal.paydays[0]?.date;
-    const st = this.config.budget ? hl?.states[this.config.budget] : undefined;
-    const m = st && this._amounts ? readDayBudget(st.attributes) : null;
-    return [
-      payday
-        ? row(t(hl, "money.goal.next_payday"), "", { sub: day(hl, payday) })
-        : null,
-      payday && this._amounts && goal.nextPayday > 0
-        ? row(t(hl, "money.goal.then_savings"), euros(hl, goal.nextPayday), {
-            sub: t(hl, "money.goal.then_savings_sub"),
-            tone: TONE.savings.text,
-          })
-        : null,
-      m
-        ? row(t(hl, "money.why.left"), euros(hl, m.today.left), {
-            sub: m.flow
-              ? t(hl, "money.today.payday", { count: m.flow.days })
-              : "",
-          })
-        : null,
-    ].filter((r): r is TemplateResult => !!r);
+    if (!plan && !usual && !pace) return "";
+    const line = (name: string, end: WhatIf | null): TemplateResult | "" => {
+      if (!end) return "";
+      const reaches = reachesGoal(end);
+      return html`<li class="grid grid-cols-1 gap-1.5 pt-4">
+        <p class="m-0 flex justify-between gap-3 text-body font-semibold">
+          <span>${t(hl, name)}</span
+          ><b class="tabular-nums ${reaches ? "text-mint" : "text-orange"}"
+            >${euros(hl, end.projected)}</b
+          >
+        </p>
+        ${bar(end.projected / goal.amount, reaches ? "mint" : "orange", { high: 12 })}
+        <p class="m-0 text-small text-muted">
+          ${t(hl, "money.whatif.per_day", { amount: euros(hl, end.per_day) })},
+          ${midSentence(goalDifference(hl, end.difference))}
+        </p>
+      </li>`;
+    };
+    return html`<section>
+      <h3 class="m-0 text-body font-bold text-ink">
+        ${t(hl, "money.goal.makes")}
+      </h3>
+      <ul class="m-0 list-none p-0">
+        ${line("money.goal.plan", plan)} ${line("money.goal.usual", usual)}
+        ${pace ? line(`money.goal.pace.${pace.since}`, pace) : ""}
+      </ul>
+    </section>`;
+  }
+
+  /** The next two transfers of the plan. */
+  private _next({ plan }: Savings): TemplateResult | "" {
+    const hl = this.hass;
+    const moves = plan.filter((m) => !m.done).slice(0, 2);
+    if (!moves.length) return "";
+    return rowSection(
+      t(hl, "money.goal.next"),
+      "",
+      moves.map(({ date, amount }) => {
+        const [, , dayOf] = date.split("-");
+        return html`<div
+          class="flex min-h-[65px] items-center gap-3 border-b border-line last:border-b-0"
+        >
+          ${dayMark(String(Number(dayOf)), monthShort(hl, date.slice(0, 7)))}
+          <span class="min-w-0 flex-1 text-body font-semibold"
+            >${t(hl, "money.flow.savings")}<span
+              class="block text-small font-normal text-muted"
+              >${longWeekday(hl, date)}</span
+            ></span
+          >
+          ${
+            this._amounts
+              ? html`<b class="text-body font-semibold tabular-nums"
+                  >${euros(hl, amount)}</b
+                >`
+              : ""
+          }
+        </div>`;
+      }),
+    );
   }
 
   protected footer(): TemplateResult | null {
