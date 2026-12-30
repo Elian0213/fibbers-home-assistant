@@ -11,8 +11,9 @@ import { type } from "@/foundation/type";
 import { openBody, WindowBody } from "@/foundation/window-body";
 import { reading, sharedHistory, timePaths, type Point } from "@shared/history";
 import { langOf, t } from "@shared/i18n";
+import { stateWords } from "@shared/state-words";
 import { agoText, timeOfDay, weekdayShort } from "@shared/time";
-import { areaOf, fmtState, friendlyName, isUnavail } from "@shared/util";
+import { areaOf, friendlyName, isUnavail } from "@shared/util";
 import type { HomeAssistant } from "@/types/home-assistant";
 
 const HOUR = 3600e3;
@@ -301,7 +302,7 @@ export class FibbersTemperatureWindow extends WindowBody<Config> {
                   e.display_precision ?? undefined,
                 ),
               })
-            : row({ name, second: fmtState(hass, st) });
+            : row({ name, second: stateWords(hass, st) });
         })}
       </ul>
     </section>`;

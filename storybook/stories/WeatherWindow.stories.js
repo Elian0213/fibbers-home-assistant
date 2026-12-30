@@ -5,7 +5,7 @@ import { story } from "../src/story.js";
 import { forecast, states, weatherHass } from "../src/home/weather.js";
 
 export default {
-  title: "Cards/Status & Data/Weather window",
+  title: "Windows/Weather",
   parameters: {
     layout: "fullscreen",
     docs: {
@@ -20,8 +20,7 @@ export default {
 };
 
 const TILE = {
-  type: "custom:fibbers-weather",
-  variant: "tile",
+  type: "custom:fibbers-sensor",
   entity: "weather.home",
   name: "Outside",
 };
@@ -105,12 +104,6 @@ export const TwelveHours = story(TILE, {
   },
 });
 
-/** From the card without a variant: the same window. Without hours the line has no time. */
-export const FromTheCard = story(
-  { type: "custom:fibbers-weather", entity: "weather.home", name: "Outside" },
-  { hass: weatherHass(), play: opens("8° and rain", "Feels like 5°", "22:00") },
-);
-
 /** A forecast without a chance of rain or a "feels like": those leave. */
 export const WithoutChance = story(TILE, {
   hass: weatherHass(
@@ -172,14 +165,15 @@ export const Failed = {
   },
 };
 
-/** The weather service is offline. */
-export const Offline = story(
-  { type: "custom:fibbers-weather", entity: "weather.home", name: "Outside" },
-  {
-    hass: weatherHass({ state: "unavailable" }),
-    play: async (ctx) => {
-      await opens("Home", "Offline")(ctx);
-      expect(words()).not.toContain("Next hours");
-    },
+/** The weather service goes offline while the window is open. */
+export const Offline = story(TILE, {
+  hass: weatherHass(),
+  play: async (ctx) => {
+    await opens("8° and rain", "Next hours")(ctx);
+    ctx.canvasElement.querySelector("fibbers-sensor").hass = weatherHass({
+      state: "unavailable",
+    });
+    await waitFor(() => expect(words()).toContain("Offline"));
+    expect(words()).not.toContain("Next hours");
   },
-);
+});

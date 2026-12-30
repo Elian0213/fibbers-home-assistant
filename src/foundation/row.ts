@@ -16,8 +16,6 @@ export interface RowOptions {
   lead?: TemplateResult;
   /** The icon is mint: it's on. */
   lit?: boolean;
-  /** The icon does something of its own, e.g. switch the lamp. */
-  onIcon?: () => void;
   /** Or another color, as a class. */
   tone?: string;
   second?: unknown;
@@ -50,20 +48,10 @@ const lead = (o: RowOptions): unknown => {
       >${o.letter}</span
     >`;
   if (!o.icon) return nothing;
-  const image = html`<fib-icon
+  return html`<fib-icon
     class="size-[26px] flex-none [--mdc-icon-size:26px] ${tone}"
     icon=${o.icon}
   ></fib-icon>`;
-  return o.onIcon
-    ? html`<button
-        type="button"
-        class="-m-[9px] flex size-[44px] flex-none cursor-pointer items-center justify-center rounded-box"
-        aria-label=${String(o.name)}
-        @click=${o.onIcon}
-      >
-        ${image}
-      </button>`
-    : image;
 };
 
 /** The arrow of a row that opens something. */
@@ -83,7 +71,7 @@ export function line(options: RowOptions): TemplateResult {
   const control = offline ? undefined : options.control;
   let tone = options.bright ? "text-ink" : "text-muted";
   if (offline || options.attention) tone = "text-orange";
-  const inner = html`${options.onIcon ? nothing : lead(options)}
+  const inner = html`${lead(options)}
     <span class="min-w-0 flex-1">
       <span class="${type.name} ${WORDS} block text-ink">${name}</span>
       ${
@@ -121,7 +109,6 @@ export function line(options: RowOptions): TemplateResult {
     options.lead ? "min-h-16 gap-3" : "min-h-[68px] gap-3.5",
   );
   return html`<div class="flex items-center gap-3.5">
-    ${options.onIcon ? lead(options) : nothing}
     ${
       onOpen
         ? html`<button

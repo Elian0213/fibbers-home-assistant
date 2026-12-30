@@ -16,8 +16,7 @@ cards. One thing to know:
 | ------------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------- |
 | `fibbers-nav`       | Viewport-pinned bottom bar      | `type: custom:fibbers-nav`<br/>`tabs: [{ name: Home, icon: solar:home-2-bold-duotone, path: /d/home }]` |
 | `fibbers-title`     | Title of a page or a part of it | `type: custom:fibbers-title`<br/>`title: Rooms`<br/>`variant: part`                                     |
-| `fibbers-room`      | Self-computing room tile        | `type: custom:fibbers-room`<br/>`name: Living room`<br/>`entities: [light.x]`                           |
-| `fibbers-light-row` | Light + brightness slider       | `type: custom:fibbers-light-row`<br/>`entity: light.x`                                                  |
+| `fibbers-light` | A lamp, a room or the house | `type: custom:fibbers-light`<br/>`entity: light.living_room` |
 | `fibbers-buttons`   | Moods, stations, actions        | `type: custom:fibbers-buttons`<br/>`buttons: [{ entity: scene.relax }]`                                 |
 | `fibbers-list`      | Rows and switches               | `type: custom:fibbers-list`<br/>`rows: [{ entity: input_boolean.guests }]`                              |
 | `fibbers-value`     | A number or a thermostat        | `type: custom:fibbers-value`<br/>`entity: climate.living_room`                                          |
@@ -37,7 +36,7 @@ every card follows. English and Dutch ship today,
 English is the fallback. Use the **Language** control in the toolbar above to preview other languages
 here in Storybook.
 
-Tapping a **`fibbers-weather`** card opens a detail sheet: feels-like, humidity, wind, pressure
+Tapping a **`fibbers-sensor`** with a weather entity opens a window: feels-like, humidity, wind, pressure
 and sunrise/sunset, an hourly strip, and a multi-day forecast.
 
 ### Remote extras (`controls:`)
@@ -94,11 +93,13 @@ sections:
               perform_action: light.turn_off
               target: { entity_id: light.all_lights }
       - { type: custom:fibbers-title, variant: part, title: Rooms }
-      - type: custom:fibbers-room
+      - type: custom:fibbers-light
+        size: small
         name: Living room
         icon: solar:sofa-2-bold-duotone
         entities: [light.tv_strip, light.floor_lamp, light.desk]
-      - type: custom:fibbers-room
+      - type: custom:fibbers-light
+        size: small
         name: Bedroom
         icon: solar:bed-bold-duotone
         entities: [light.bedroom]

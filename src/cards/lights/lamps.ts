@@ -1,11 +1,10 @@
 /* Pure lamp accessors over `(hass, id)`. No config, no state: read one lamp's
  * state/attributes/derived colour. The element's active-lamp shorthands are thin
  * wrappers that pass `config.entity`. */
-import { hsToRgb, readableFill } from "@shared/color";
-import { clamp, isUnavail } from "@shared/util";
+import { clamp, isUnavail, isLight, brightnessPct } from "@shared/util";
 import type { HomeAssistant, HassEntity } from "@/types/home-assistant";
 
-import { STRIP_LO, STRIP_HI } from "./light-detail-math";
+import { STRIP_LO, STRIP_HI } from "./wheel-math";
 import type { Favourite } from "./light-favourites";
 
 const COLOR_MODES = ["hs", "rgb", "rgbw", "rgbww", "xy"];
@@ -88,7 +87,8 @@ export function lampKelvin(
   hass: HomeAssistant | undefined,
   id: string,
 ): number | null {
-  const k = Number(lampAttr(hass, id, "color_temp_kelvin"));
+  // Null for a lamp that is off, and Number(null) is 0.
+  const k = Number(lampAttr(hass, id, "color_temp_kelvin") ?? NaN);
   return Number.isFinite(k) ? k : null;
 }
 
@@ -127,18 +127,57 @@ export function lampColour(
   return k != null ? { k } : null;
 }
 
-/** A fill colour + text colour for a bar painted in the lamp's colour. */
-export function lampFill(
-  hass: HomeAssistant | undefined,
-  id: string,
-): { fill: string; ink: string } {
-  const raw = lampAttr(hass, id, "rgb_color");
-  let rgb: [number, number, number] = [255, 230, 194]; // warm white
-  if (Array.isArray(raw)) rgb = [raw[0], raw[1], raw[2]];
-  else {
-    const c = lampColour(hass, id);
-    if (c && "h" in c) rgb = hsToRgb(c.h, c.s);
-  }
-  const { fill, ink } = readableFill(rgb);
-  return { fill: `rgb(${fill.map(Math.round).join(",")})`, ink };
+type Hass = HomeAssistant | undefined;
+
+/** The lamps behind these ids: those of a group, also of a group in a group, else the light. */
+export function lampsOf(hass: Hass, ids: (string | undefined)[]): string[] {
+  const lamps = new Set<string>();
+  const seen = new Set<string>();
+  const add = (id: string): void => {
+    if (seen.has(id)) return;
+    seen.add(id);
+    const members: unknown = hass?.states[id]?.attributes.entity_id;
+    if (!Array.isArray(members)) lamps.add(id);
+    else members.filter((m) => isLight(m) && hass?.states[m]).forEach(add);
+  };
+  ids.filter(isLight).forEach(add);
+  return [...lamps];
 }
+
+/** Whether there is anything to dim. A lamp that doesn't say may be. */
+export const dims = (hass: Hass, lamps: string[]): boolean =>
+  lamps.some((id) => {
+    const modes = lampModes(hass, id);
+    return !modes.length || modes.some((mode) => mode !== "onoff");
+  });
+
+/** How many of these lamps are on, and how bright those are; null when none of them says. */
+export function lampsNow(
+  hass: Hass,
+  lamps: string[],
+): { on: number; offline: boolean; pct: number | null } {
+  let on = 0;
+  let reached = 0;
+  const levels: number[] = [];
+  lamps.forEach((id) => {
+    const st = hass?.states[id];
+    if (!st || isUnavail(st)) return;
+    reached += 1;
+    if (st.state !== "on") return;
+    on += 1;
+    if (st.attributes.brightness != null) levels.push(brightnessPct(st));
+  });
+  return {
+    on,
+    offline: reached === 0,
+    pct: levels.length
+      ? Math.round(levels.reduce((a, b) => a + b, 0) / levels.length)
+      : null,
+  };
+}
+
+/** When a scene was last turned on, 0 for never. */
+export const activatedAt = (st: HassEntity | null | undefined): number => {
+  const at = Date.parse(st?.attributes.last_activated || st?.state || "");
+  return Number.isNaN(at) ? 0 : at;
+};

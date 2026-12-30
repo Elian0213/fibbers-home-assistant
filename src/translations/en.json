@@ -19,48 +19,17 @@
     "more": "{name}: more"
   },
   "room": {
-    "off": "Off",
-    "offline": "Offline",
     "state_count": "{on} of {total} on",
-    "power_on": "{name}: all on",
-    "power_off": "{name}: all off",
-    "on_count": "{count} lights on, {pct}%",
-    "on_count_one": "1 light on, {pct}%",
-    "on_plain": "{count} lights on",
-    "on_plain_one": "1 light on",
     "lamps_on": "{on} of {total} lamps on",
     "lamps": "Lamps",
     "scenes": "Scenes",
-    "all_off": "Turn all off",
     "no_lamps": "No lamps here"
   },
   "light_row": {
     "on": "On",
-    "off": "Off",
-    "color": "Colour",
-    "warm": "Warm",
-    "neutral": "Neutral",
-    "cool": "Cool"
+    "off": "Off"
   },
   "light_detail": {
-    "on": "On",
-    "off": "Off",
-    "offline": "Offline",
-    "power": "Power",
-    "brightness": "Brightness",
-    "temperature": "Temperature",
-    "colour": "Colour",
-    "lights": "Lights",
-    "wheel_legend": "Ring = colour · centre = warm ↔ cool white",
-    "favourites": "Favourites",
-    "save_favourite": "Save current colour",
-    "favourite_removed": "Favourite removed",
-    "whole_room": "Whole room",
-    "lamp_brightness": "{name} · brightness",
-    "colour_all": "All this colour",
-    "save_scene": "Save as scene",
-    "scene_saved": "Scene for {room} saved",
-    "n_on": "{on} of {total} on",
     "c_warm_white": "Warm white",
     "c_neutral_white": "Neutral white",
     "c_cool_white": "Cool white",
@@ -72,12 +41,8 @@
     "c_cyan": "Cyan",
     "c_blue": "Blue",
     "c_purple": "Purple",
-    "c_pink": "Pink"
-  },
-  "light_group": {
-    "default_name": "Lights",
-    "off": "Off",
-    "offline": "Offline"
+    "c_pink": "Pink",
+    "c_candle": "Candle light"
   },
   "alarm": {
     "title": "Alarm",
@@ -956,5 +921,20 @@
     "all_off": "Everything is already off",
     "ask": "Tap again: {name}",
     "turned_off_at": "Turned off at {time}"
+  },
+  "light": {
+    "default_name": "Lights",
+    "all": "All",
+    "saved": "Saved colors",
+    "save": "Save this color",
+    "removed": "Color removed",
+    "different": "Different colors",
+    "off": "Off.",
+    "touch": "Touch the wheel to turn it on.",
+    "dead": "This lamp does not answer.",
+    "dead_help": "Is it switched off at the wall?",
+    "keys": "Color of {name}: {color}. The arrow keys change it.",
+    "brightness": "Brightness of {name}",
+    "on_at": "On, {pct}%"
   }
 }

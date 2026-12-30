@@ -16,13 +16,15 @@ const TITLE = {
 
 const ROOMS = [
   {
-    type: "custom:fibbers-room",
+    type: "custom:fibbers-light",
+    size: "small",
     name: "Living room",
     icon: "solar:sofa-2-bold-duotone",
     entities: ["light.tv_strip", "light.floor_lamp", "light.desk"],
   },
   {
-    type: "custom:fibbers-room",
+    type: "custom:fibbers-light",
+    size: "small",
     name: "Kitchen",
     icon: "solar:chef-hat-minimalistic-bold-duotone",
     entities: ["light.kitchen"],
@@ -30,18 +32,17 @@ const ROOMS = [
 ];
 
 const LIGHT = {
-  type: "custom:fibbers-light-row",
+  type: "custom:fibbers-light",
   entity: "light.tv_strip",
   name: "TV strip",
 };
 
 const GRAPH = {
-  type: "custom:fibbers-graph",
+  type: "custom:fibbers-sensor",
+  graph: true,
   entity: "sensor.living_room_temperature",
   name: "Climate · living room",
-  color: "amber",
   decimals: 1,
-  show_stats: true,
 };
 
 const NEEDS_YOU = {

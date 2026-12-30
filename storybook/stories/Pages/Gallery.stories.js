@@ -9,7 +9,8 @@ export default {
 
 const CARDS = [
   {
-    type: "custom:fibbers-room",
+    type: "custom:fibbers-light",
+    size: "small",
     name: "Living room",
     icon: "solar:sofa-2-bold-duotone",
     entities: ["light.tv_strip", "light.floor_lamp", "light.desk"],
@@ -25,16 +26,15 @@ const CARDS = [
     ],
   },
   {
-    type: "custom:fibbers-graph",
+    type: "custom:fibbers-sensor",
+    graph: true,
     entity: "sensor.living_room_temperature",
     name: "Climate · living room",
-    color: "amber",
     decimals: 1,
-    show_stats: true,
   },
   { type: "custom:fibbers-value", entity: "climate.living_room" },
   {
-    type: "custom:fibbers-weather",
+    type: "custom:fibbers-sensor",
     entity: "weather.home",
     name: "Home",
   },

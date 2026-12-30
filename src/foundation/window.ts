@@ -12,6 +12,7 @@ import type { HomeAssistant } from "@/types/home-assistant";
 import { glyph } from "./glyph";
 import { type Mark, mark } from "./mark";
 import { type } from "./type";
+import { cx } from "./variants";
 
 const SWIPE_AWAY = 80; // px
 const CLOSING = 300; // ms, a little more than the movement in the styles
@@ -19,7 +20,10 @@ const CLOSING = 300; // ms, a little more than the movement in the styles
 /** A text, or how to make it from the states of now, so it follows them while the window is open. */
 export type Words<T = string> = T | ((hass: HomeAssistant) => T);
 
-const say = <T>(words: Words<T>, hass?: HomeAssistant): T | undefined => {
+const say = <T>(
+  words: Words<T> | undefined,
+  hass?: HomeAssistant,
+): T | undefined => {
   if (typeof words !== "function") return words;
   return hass ? (words as (hass: HomeAssistant) => T)(hass) : undefined;
 };
@@ -30,6 +34,8 @@ export interface WindowSpec {
   heading: Words;
   /** One line under it. */
   line?: Words<string | undefined>;
+  /** That line in orange: something is wrong. */
+  attention?: Words<boolean>;
   /** What kind it is, in front of the title. */
   icon?: Mark;
   content: TemplateResult;
@@ -104,6 +110,9 @@ export const frameStyles = css`
     color: var(--color-muted);
     white-space: pre-line;
   }
+  .words p.warn {
+    color: var(--color-orange);
+  }
   .close,
   .back {
     display: flex;
@@ -173,6 +182,8 @@ export function windowFrame(
   const { content, footer, hass } = spec;
   const heading = say(spec.heading, hass);
   const line = say(spec.line, hass);
+  // Its line breaks show, so nothing may stand around the text itself.
+  const look = cx(type.small, say(spec.attention, hass) && "warn");
   return html`<div class="level" ?hidden=${hidden}>
     <div class="grab" aria-hidden="true"></div>
     <div class="head">
@@ -197,7 +208,7 @@ export function windowFrame(
               </h2>`
             : nothing
         }
-        ${line ? html`<p class=${type.small}>${line}</p>` : nothing}
+        ${line ? html`<p class=${look}>${line}</p>` : nothing}
       </div>
       <button
         type="button"

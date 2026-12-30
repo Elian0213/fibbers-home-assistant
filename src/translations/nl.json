@@ -19,48 +19,17 @@
     "more": "{name}: meer"
   },
   "room": {
-    "off": "Uit",
-    "offline": "Offline",
     "state_count": "{on} van {total} aan",
-    "power_on": "{name}: alles aan",
-    "power_off": "{name}: alles uit",
-    "on_count": "{count} lampen aan, {pct}%",
-    "on_count_one": "1 lamp aan, {pct}%",
-    "on_plain": "{count} lampen aan",
-    "on_plain_one": "1 lamp aan",
     "lamps_on": "{on} van {total} lampen aan",
     "lamps": "Lampen",
     "scenes": "Scènes",
-    "all_off": "Alles uit",
     "no_lamps": "Hier zijn geen lampen"
   },
   "light_row": {
     "on": "Aan",
-    "off": "Uit",
-    "color": "Kleur",
-    "warm": "Warm",
-    "neutral": "Neutraal",
-    "cool": "Koel"
+    "off": "Uit"
   },
   "light_detail": {
-    "on": "Aan",
-    "off": "Uit",
-    "offline": "Offline",
-    "power": "Aan/uit",
-    "brightness": "Helderheid",
-    "temperature": "Temperatuur",
-    "colour": "Kleur",
-    "lights": "Lampen",
-    "wheel_legend": "Rand = kleur · midden = warm ↔ koel wit",
-    "favourites": "Favorieten",
-    "save_favourite": "Huidige kleur bewaren",
-    "favourite_removed": "Favoriet verwijderd",
-    "whole_room": "Hele kamer",
-    "lamp_brightness": "{name} · helderheid",
-    "colour_all": "Alles deze kleur",
-    "save_scene": "Bewaar als scène",
-    "scene_saved": "Scène voor {room} opgeslagen",
-    "n_on": "{on} van {total} aan",
     "c_warm_white": "Warm wit",
     "c_neutral_white": "Neutraal wit",
     "c_cool_white": "Koel wit",
@@ -72,12 +41,8 @@
     "c_cyan": "Cyaan",
     "c_blue": "Blauw",
     "c_purple": "Paars",
-    "c_pink": "Roze"
-  },
-  "light_group": {
-    "default_name": "Lampen",
-    "off": "Uit",
-    "offline": "Offline"
+    "c_pink": "Roze",
+    "c_candle": "Kaarslicht"
   },
   "alarm": {
     "title": "Wekker",
@@ -956,5 +921,20 @@
     "all_off": "Alles is al uit",
     "ask": "Tik nog eens: {name}",
     "turned_off_at": "Uitgezet om {time}"
+  },
+  "light": {
+    "default_name": "Lampen",
+    "all": "Alle",
+    "saved": "Bewaarde kleuren",
+    "save": "Deze kleur bewaren",
+    "removed": "Kleur verwijderd",
+    "different": "Verschillende kleuren",
+    "off": "Uit.",
+    "touch": "Raak de cirkel aan om aan te zetten.",
+    "dead": "Deze lamp reageert niet.",
+    "dead_help": "Staat hij uit bij de schakelaar?",
+    "keys": "Kleur van {name}: {color}. De pijltjestoetsen veranderen hem.",
+    "brightness": "Helderheid van {name}",
+    "on_at": "Aan, {pct}%"
   }
 }

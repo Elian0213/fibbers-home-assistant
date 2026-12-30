@@ -75,14 +75,10 @@ const press = (name, icon, action, more = {}) => ({
   ...more,
 });
 const ALL = "light.all_lights";
-const group = (name, entity, icon) =>
-  card("light-group", { entity, name, icon: `solar:${icon}-bold-duotone` });
+const light = (name, entity, icon, more = {}) =>
+  card("light", { entity, name, icon: `solar:${icon}-bold-duotone`, ...more });
 const room = (name, entity, icon) =>
-  card("room", {
-    name,
-    icon: `solar:${icon}-bold-duotone`,
-    entities: [entity],
-  });
+  light(name, entity, icon, { size: "small" });
 
 /** The menu every page has. */
 const NAV = card("nav", {
@@ -105,14 +101,13 @@ const NAV = card("nav", {
 const WIDE = "(min-width: 1350px)";
 
 const TILES = (half, whole) => [
-  card("graph", {
-    variant: "tile",
+  card("sensor", {
+    graph: true,
     entity: "sensor.kitchen_temperature",
     name: "Inside",
     grid_options: { columns: half },
   }),
-  card("weather", {
-    variant: "tile",
+  card("sensor", {
     entity: "weather.home",
     name: "Outside",
     grid_options: { columns: half },
@@ -215,7 +210,7 @@ const PAGES = {
         2,
         [
           card("title", { title: "Lights", entity: ALL }),
-          group("All lights", ALL, "lightbulb-bolt"),
+          light("All lights", ALL, "lightbulb-bolt"),
           card("buttons", {
             buttons: [
               press("Off", "power", call("light.turn_off", ALL)),
@@ -245,7 +240,7 @@ const PAGES = {
             ["Hall", "light.hall", "exit"],
             ["Bedroom", "light.bedroom", "bed"],
           ].map((lights) => ({
-            ...group(...lights),
+            ...light(...lights),
             grid_options: { columns: 12 },
           })),
         ],

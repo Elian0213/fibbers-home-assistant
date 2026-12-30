@@ -3,7 +3,6 @@
 import type { ReactiveController, ReactiveControllerHost } from "lit";
 
 import { t } from "@shared/i18n";
-import { weekdayShort } from "@shared/time";
 import type { HassEntity, HomeAssistant } from "@/types/home-assistant";
 
 /** A single forecast entry from the weather/subscribe_forecast feed (daily or hourly). */
@@ -50,6 +49,11 @@ export class ForecastFeed implements ReactiveController {
 
   private unsubs: (() => void)[] = [];
 
+  /** Refused this many times in a row, and not before then again. */
+  private misses = 0;
+
+  private notBefore = 0;
+
   constructor(
     host: ReactiveControllerHost & HTMLElement,
     types: ForecastType[],
@@ -71,13 +75,6 @@ export class ForecastFeed implements ReactiveController {
     return this.types.every((type) => this.errors.has(type));
   }
 
-  /** Ask for these kinds from the next `sync` on. */
-  use(types: ForecastType[]): void {
-    if (types.join() === this.types.join()) return;
-    this.types = types;
-    this.stop();
-  }
-
   /**
    * Subscribe to `entityId`'s forecasts unless already subscribed to it.
    * @param hass — the current hass
@@ -85,6 +82,7 @@ export class ForecastFeed implements ReactiveController {
    */
   sync(hass: HomeAssistant | undefined, entityId: string | undefined): void {
     if (!entityId || this.subFor === entityId) return;
+    if (this.shown === entityId && Date.now() < this.notBefore) return;
     const conn = hass && hass.connection;
     if (!conn || !conn.subscribeMessage) return;
     this.stop();
@@ -103,6 +101,7 @@ export class ForecastFeed implements ReactiveController {
             const forecast = (msg && msg.forecast) || [];
             if (type === "hourly") known.set(entityId, forecast);
             this.errors.delete(type);
+            this.misses = 0;
             this.data = { ...this.data, [type]: forecast };
             this.host.requestUpdate();
           },
@@ -124,10 +123,21 @@ export class ForecastFeed implements ReactiveController {
           if (run !== this.run) return;
           this.errors.add(type);
           // An entity without hourly forecasts fails for that kind only, and stays as it is.
-          if (this.failed) this.subFor = null; // asks again at the next sync
+          if (this.failed) {
+            this.subFor = null; // asks again at a next sync
+            this.notBefore =
+              Date.now() + Math.min(1000 * 2 ** this.misses, 60e3);
+            this.misses += 1;
+          }
           this.host.requestUpdate();
         });
     });
+  }
+
+  /** Somebody asks for it: now, and not a moment later. */
+  retry(hass: HomeAssistant | undefined, entityId: string | undefined): void {
+    this.notBefore = 0;
+    this.sync(hass, entityId);
   }
 
   hostDisconnected(): void {
@@ -177,10 +187,6 @@ export const degrees = (n: unknown): string =>
 /** With a capital first. */
 export const capital = (text: string, lang: string): string =>
   text ? text[0].toLocaleUpperCase(lang) + text.slice(1) : text;
-
-/** Localised short weekday for a forecast datetime (trailing "." stripped); "" on a bad date. */
-export const dayName = (iso: string, lang: string): string =>
-  weekdayShort(iso, lang);
 
 /** The words of a condition, or the condition itself when Home Assistant has a new one. */
 export const conditionText = (hl: unknown, condition: string | undefined) =>

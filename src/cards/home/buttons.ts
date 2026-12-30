@@ -19,7 +19,7 @@ import { AskFirst, askRow } from "@/foundation/ask";
 import { button, choice, type Option } from "@/foundation/button";
 import { line, surface } from "@/foundation/row";
 import { missing, status } from "@/foundation/status";
-import { activatedAt } from "@cards/lights/room-window";
+import { activatedAt } from "@cards/lights/lamps";
 import { runAction, type ActionConfig } from "@shared/actions";
 import { t } from "@shared/i18n";
 import { timeOfDay } from "@shared/time";

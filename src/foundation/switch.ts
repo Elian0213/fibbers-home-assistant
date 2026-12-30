@@ -72,7 +72,7 @@ export class Toggle implements ReactiveController {
     const turn = this._turn;
     const fail = (): void => {
       if (turn !== this._turn || !this.busy) return;
-      this._settle();
+      this.settle();
       this._options.failed();
       this._host.requestUpdate();
     };
@@ -84,16 +84,16 @@ export class Toggle implements ReactiveController {
   /** The answer is in when the state is the one asked for. */
   hostUpdate(): void {
     const { current, answer } = this._options;
-    if (current() === this._asked || answer?.() !== this._before)
-      this._settle();
+    if (current() === this._asked || answer?.() !== this._before) this.settle();
   }
 
   /** The card is gone: nothing to say any more. */
   hostDisconnected(): void {
-    this._settle();
+    this.settle();
   }
 
-  private _settle(): void {
+  /** From here on it is about something else: what was asked no longer counts. */
+  settle(): void {
     clearTimeout(this._timer);
     this._asked = null;
   }
