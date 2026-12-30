@@ -17,10 +17,11 @@ import { moneyField } from "../lib/money-field";
 import { amountText, parseMoney } from "../lib/money-text";
 import { notice, row, rowSection, sectionTitle, TONE } from "../lib/parts";
 import { Preview } from "../lib/preview";
+import { DAY_BUDGET } from "../lib/period-names";
 
 @registerElement("fibbers-finance-spend")
 export class FibbersFinanceSpend extends DialogBody {
-  protected readonly defaultEntity = "sensor.household_day_budget";
+  protected readonly defaultEntity = DAY_BUDGET;
 
   /** What is in the field: as typed, or written out. */
   @state() private _text = "";

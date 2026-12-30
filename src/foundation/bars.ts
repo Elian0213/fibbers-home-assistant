@@ -31,7 +31,7 @@ export const bar = (
     over = 0,
     at,
     high = 8,
-  }: { over?: number; at?: number; high?: 8 | 12 | 20 } = {},
+  }: { over?: number; at?: number; high?: 8 | 10 | 12 | 20 } = {},
 ): TemplateResult =>
   html`<span
     class="relative flex w-full gap-0.5 overflow-hidden rounded-inner bg-track"
@@ -153,21 +153,6 @@ export const ringShape = (
     )}
   </svg>`;
 
-/** The same with something in the middle. */
-export const ring = (
-  fills: Fill[],
-  { inside = nothing, ...shape }: RingSize & { inside?: unknown },
-): TemplateResult =>
-  html`<div
-    class="relative"
-    style="width:${shape.size}px;height:${shape.size}px"
-  >
-    ${ringShape(fills, shape)}
-    <div class="absolute inset-0 flex flex-col items-center justify-center">
-      ${inside}
-    </div>
-  </div>`;
-
 /** One column of a {@link barChart}. */
 export interface Column {
   label: string;
@@ -241,41 +226,40 @@ export const legend = (text: string): TemplateResult =>
     ${text}
   </p>`;
 
-const WIDTH = 300; // of the drawing; it stretches to its box
-
 /**
  * A line with the area under it, from the paths of `shared/history`.
+ * @param width — how wide the paths are; the drawing stretches to its box
  * @param limit — the height of a dashed line, from the top
  */
 export const lineChart = (
   { line, area }: { line: string; area: string },
   {
+    width,
     high,
     fill = "mint",
     limit,
-  }: { high: number; fill?: "mint" | "ink"; limit?: number },
+  }: { width: number; high: number; fill?: "mint" | "ink"; limit?: number },
 ): TemplateResult =>
   html`<svg
-    viewBox="0 0 ${WIDTH} ${high}"
+    viewBox="0 0 ${width} ${high}"
     preserveAspectRatio="none"
     class="block w-full overflow-visible ${fill === "mint" ? "text-mint" : "text-ink"}"
     style="height:${high}px"
     aria-hidden="true"
   >
-    <path d=${area} fill="currentColor" opacity=".2"></path>
+    <path d=${area} fill="currentColor" opacity="0.16"></path>
     <path
       d=${line}
       fill="none"
       stroke="currentColor"
-      stroke-width="2"
+      stroke-width="2.5"
       stroke-linejoin="round"
+      stroke-linecap="round"
       vector-effect="non-scaling-stroke"
     ></path>
     ${
       limit === undefined
         ? nothing
-        : svg`<path d="M0 ${limit}H${WIDTH}" fill="none" style="stroke:var(--color-ink)" stroke-width="2" stroke-dasharray="6 4" vector-effect="non-scaling-stroke"></path>`
+        : svg`<path d="M0 ${limit.toFixed(1)}H${width}" fill="none" style="stroke:var(--color-ink)" stroke-width="2" stroke-dasharray="6 4" vector-effect="non-scaling-stroke" data-limit></path>`
     }
   </svg>`;
-/** How wide the paths for {@link lineChart} have to be. */
-lineChart.width = WIDTH;

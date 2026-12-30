@@ -10,6 +10,7 @@ import { t } from "@shared/i18n";
 import { ringShape, type Fill } from "@/foundation/bars";
 import { cx, pressable } from "@/foundation/variants";
 import type { LovelaceCardEditor } from "@/types/home-assistant";
+import { DAY_BUDGET } from "./lib/period-names";
 
 import { GOAL_BLOCKS, goalBlocks } from "./lib/blocks";
 import { readDayBudget } from "./lib/day-budget";
@@ -33,7 +34,6 @@ import { paydayAmountWindow, saveAmountWindow } from "./lib/windows";
 const SCHEMA = [{ name: "entity", selector: { entity: { domain: "sensor" } } }];
 
 /** The sensor that knows whether this period's amount can be chosen. */
-const DAY_BUDGET = "sensor.household_day_budget";
 
 // More dates than this around the circle are hard to read, and more rows
 // than this on a phone wait behind a button.

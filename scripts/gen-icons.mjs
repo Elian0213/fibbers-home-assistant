@@ -84,10 +84,7 @@ export const ICONS = ${JSON.stringify(core, null, 2)};
 );
 
 // The full set as a plain JSON asset, shipped alongside fibbers.js.
-writeFileSync(
-  join(root, "dist/icons.full.json"),
-  `${JSON.stringify(full)}\n`,
-);
+writeFileSync(join(root, "dist/icons.full.json"), `${JSON.stringify(full)}\n`);
 
 console.log(
   `gen-icons: core ${Object.keys(core).length} → src/generated/icons.core.gen.js, ` +

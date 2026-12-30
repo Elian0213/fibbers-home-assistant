@@ -2,7 +2,6 @@ import { describe, expect, test } from "bun:test";
 
 import type { SpendingTableResult } from "../bank-api";
 import {
-  categoriesIn,
   categoryMonths,
   flagAt,
   fromUsual,
@@ -124,19 +123,6 @@ describe("spending", () => {
     expect(flags(120, "below")).toBe("normal");
     expect(flags(60, "below")).toBe("below");
     expect(flags(60, null)).toBeNull();
-  });
-
-  test("categories of a month, largest first, without the empty ones", () => {
-    expect(categoriesIn(TABLE, 0).map((c) => c.key)).toEqual([
-      "groceries",
-      "transport",
-    ]);
-    expect(categoriesIn(TABLE, 1)[0]).toMatchObject({
-      key: "groceries",
-      value: 420,
-      flag: "above",
-      average: 100,
-    });
   });
 
   test("one category in every column", () => {

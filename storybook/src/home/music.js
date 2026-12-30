@@ -34,7 +34,7 @@ export const states = {
       media_artist: "Live radio",
       media_content_type: "music",
       volume_level: 0.25,
-      supported_features: PLAYS + 4,
+      supported_features: PLAYS + 4 + 8,
     },
   },
   "media_player.apple_tv": {

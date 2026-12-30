@@ -2,8 +2,9 @@ import { expect, userEvent, waitFor } from "storybook/test";
 
 import { fakeHass, twelveHours } from "../../src/fake-hass.js";
 import { ALERT, alertHass } from "../../src/home/alert.js";
+import { lightsHass } from "../../src/home/lights.js";
 import { moreHass } from "../../src/home/more.js";
-import { dayBudget, householdHass } from "../../src/household.js";
+import { approval, dayBudget, householdHass } from "../../src/household.js";
 import {
   closeDialog,
   deepAll,
@@ -226,6 +227,113 @@ export const Alarm = story(
   },
 );
 
+/** With a page of its own it says the time and the days, and has no switch. */
+export const AlarmWithAPage = story(
+  list({
+    kind: "alarm",
+    time: "input_datetime.alarm",
+    enable: "input_boolean.alarm",
+    tap_action: { action: "navigate", navigation_path: "/home/alarm" },
+  }),
+  {
+    hass: fakeHass(ALARM),
+    play: async (ctx) => {
+      await fits("Alarm", "Off, 07:30 every day")(ctx);
+      expect(deepAll(ctx.canvasElement, "[role=switch]")).toHaveLength(0);
+      const { pathname, search } = window.location;
+      await press(ctx.canvasElement, "Alarm");
+      expect(window.location.pathname).toBe("/home/alarm");
+      window.history.replaceState(null, "", pathname + search);
+    },
+  },
+);
+
+/** It's on, on days nobody understands: the time is there still. */
+export const AlarmOnOddDays = story(
+  list({
+    kind: "alarm",
+    time: "input_datetime.alarm",
+    enable: "input_boolean.alarm",
+    days: "input_select.days",
+    tap_action: { action: "navigate", navigation_path: "/home/alarm" },
+  }),
+  {
+    hass: fakeHass({
+      ...ALARM,
+      "input_boolean.alarm": st("on", "Alarm"),
+      "input_select.days": st("Sometimes", "Days"),
+    }),
+    play: fits("Alarm", "On, 07:30"),
+  },
+);
+
+/** Lights: how bright, with a bar; the switch switches, the name opens the window. */
+export const Lights = story(
+  list(
+    { entity: "light.living_room", name: "Living room" },
+    { entity: "light.kitchen" },
+    { entity: "light.hall" },
+    { entity: "light.bedroom" },
+  ),
+  {
+    hass: lightsHass(),
+    play: async (ctx) => {
+      await waitFor(() =>
+        expect(rowsOf(ctx.canvasElement)).toEqual([
+          "Living room 2 of 3 on, 80%",
+          "Kitchen 10%",
+          "Hall Off",
+          "Bedroom Offline",
+        ]),
+      );
+      expect(deepAll(ctx.canvasElement, "li .fib-dots").length).toBe(4);
+      expect(deepAll(ctx.canvasElement, "[role=switch]")).toHaveLength(3);
+      await press(ctx.canvasElement, "Living room");
+      await waitFor(() =>
+        expect(
+          deepAll(document.body, "[role=dialog]").map(text).join(),
+        ).toContain("Living room"),
+      );
+      await closeDialog();
+    },
+  },
+);
+
+const battery = (name, pct) =>
+  st(String(pct), name, { device_class: "battery", unit_of_measurement: "%" });
+
+/** Batteries: a bar each, in orange when it's nearly empty. */
+export const Batteries = story(
+  {
+    type: "custom:fibbers-list",
+    filters: [{ attributes: { device_class: "battery" } }],
+  },
+  {
+    hass: {
+      ...fakeHass({
+        "sensor.dimmer": battery("Dimmer switch Battery", 1),
+        "sensor.hall": battery("Hall switch", 92),
+        "sensor.gone": battery("Old switch", "unknown"),
+      }),
+      // A battery has the name of its device.
+      entities: { "sensor.dimmer": { device_id: "d1" } },
+      devices: { d1: { name: "Dimmer switch" } },
+    },
+    play: async ({ canvasElement }) => {
+      await waitFor(() =>
+        expect(rowsOf(canvasElement).slice(0, 2)).toEqual([
+          "Dimmer switch 1%",
+          "Hall switch 92%",
+        ]),
+      );
+      const fills = deepAll(canvasElement, "li span[style*=background]").map(
+        (el) => el.style.background,
+      );
+      expect(fills).toEqual(["var(--color-orange)", "var(--color-bar)"]);
+    },
+  },
+);
+
 const backup = (hours, more = {}) =>
   fakeHass({
     "sensor.backup": st(hoursAgo(hours), "Backup", {
@@ -267,6 +375,75 @@ export const BackupFailed = story(
     },
   },
 );
+
+const day = (days) =>
+  new Date(Date.now() + days * 864e5).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "long",
+  });
+const BANK = list({ kind: "bank" });
+
+/** The bank gives nothing any more until someone approves again. */
+export const Bank = story(BANK, {
+  hass: householdHass(approval("Robin", -2)),
+  play: async (ctx) => {
+    const start = window.location.href;
+    await fits(
+      "The bank asks you to approve again",
+      `Robin: Amounts stopped on ${day(-2)}`,
+    )(ctx);
+    await press(ctx.canvasElement, "Approve at the bank");
+    expect(window.location.pathname).toBe(
+      "/config/integrations/integration/fibbers_bridge",
+    );
+    window.history.replaceState(null, "", start);
+  },
+});
+
+/** Both banks, before the access ends. */
+export const BankEndsSoon = story(BANK, {
+  hass: householdHass({ ...approval("Robin", 5), ...approval("Sam", 6) }),
+  play: async (ctx) => {
+    await fits(
+      `Robin: Access ends on ${day(5)}`,
+      `Sam: Access ends on ${day(6)}`,
+    )(ctx);
+  },
+});
+
+/** Someone who isn't an admin can't approve. */
+export const BankNotAdmin = story(BANK, {
+  hass: {
+    ...householdHass(approval("Robin", -2)),
+    user: { name: "Sam", is_admin: false },
+  },
+  play: async (ctx) => {
+    await fits("The bank asks you to approve again")(ctx);
+    expect(deepAll(ctx.canvasElement, "button")).toEqual([]);
+  },
+});
+
+/** Nothing to approve: no room, and it comes by itself. */
+export const BankHidden = story(BANK, {
+  hass: householdHass(),
+  play: async ({ canvasElement }) => {
+    const card = canvasElement.querySelector("fibbers-list");
+    expect(card.getBoundingClientRect().height).toBe(0);
+    card.hass = householdHass(approval("Robin", -2));
+    await waitFor(() =>
+      expect(card.getBoundingClientRect().height).toBeGreaterThan(100),
+    );
+  },
+});
+
+/** With a row beside it. */
+export const BankAndMore = story(list({ kind: "bank" }, { window: "bills" }), {
+  hass: householdHass(approval("Robin", -2)),
+  play: async (ctx) => {
+    await fits("The bank asks you to approve again", "Fixed costs")(ctx);
+    expect(rowsOf(ctx.canvasElement)).toHaveLength(1);
+  },
+});
 
 export const BackupNone = story(list(BACKUP), {
   hass: fakeHass({ "sensor.backup": st("unknown", "Backup") }),
@@ -563,7 +740,7 @@ export const SameNumberTwice = story(
 /** What needs you is nothing, but a filter found something: the card stays. */
 export const NeedsYouWithFilter = story(
   { ...list(NEEDS), filters: [{ domain: "sensor" }] },
-  { hass: alertHass(FINE), play: fits("Dimmer switch Battery") },
+  { hass: alertHass(FINE), play: fits("Dimmer switch") },
 );
 
 /** In the editor of Home Assistant: always there, and nothing opens. */

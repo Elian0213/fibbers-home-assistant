@@ -21,7 +21,8 @@ cards. One thing to know:
 | `fibbers-list`      | Rows and switches               | `type: custom:fibbers-list`<br/>`rows: [{ entity: input_boolean.guests }]`                              |
 | `fibbers-value`     | A number or a thermostat        | `type: custom:fibbers-value`<br/>`entity: climate.living_room`                                          |
 | `fibbers-player`    | Now-playing + transport         | `type: custom:fibbers-player`<br/>`entity: media_player.living_room`                                     |
-| `fibbers-remote`    | TV/speaker remote               | `type: custom:fibbers-remote`<br/>`entity: remote.tv`<br/>`media_player: media_player.tv`               |
+| `fibbers-sensor`    | A number, a graph, the weather  | `type: custom:fibbers-sensor`<br/>`entity: sensor.living_room_temperature`<br/>`graph: true`            |
+| `fibbers-remote`    | Television or Apple TV remote   | `type: custom:fibbers-remote`<br/>`entity: remote.tv`<br/>`media_player: media_player.tv`               |
 
 Each card's own sidebar page shows every option and its live YAML — open the **Docs** tab or
 hit **Show code** to copy the exact config.
@@ -38,27 +39,6 @@ here in Storybook.
 
 Tapping a **`fibbers-sensor`** with a weather entity opens a window: feels-like, humidity, wind, pressure
 and sunrise/sunset, an hourly strip, and a multi-day forecast.
-
-### Remote extras (`controls:`)
-
-The remote can surface entities it can't infer — a picture-style preset, a screen-off
-switch — in a companion panel. Each entry is `{ entity, name?, icon?, type? }`; the
-kind follows the entity domain (`select` → chips, `light`/`number` → slider,
-`switch` → toggle):
-
-```yaml
-type: custom:fibbers-remote
-device: philips
-entity: remote.tv
-media_player: media_player.tv
-controls:
-  - { entity: input_select.tv_picture_style, name: Picture style } # → preset chips
-  - { entity: switch.tv_screen_off, name: Screen off } # → toggle
-```
-
-> **🧪 Beta — picture-style presets** aren't a Home Assistant entity by default and
-> depend on your TV: exposable on **Android-TV** Philips models, **not possible** on
-> **Titan OS** ones (2022+, e.g. PUS7608). See `docs/remote.md`.
 
 ## A full "Home" view
 
@@ -116,7 +96,7 @@ sections:
           - { name: More, icon: solar:menu-dots-bold-duotone, path: /home/more }
 ```
 
-## Whole-app theme & Fibbers modals
+## The theme and the windows everywhere
 
 Two `fibbers-nav` options make Home Assistant feel like one Fibbers package. Both are
 opt-in and independent:
@@ -124,22 +104,17 @@ opt-in and independent:
 ```yaml
 type: custom:fibbers-nav
 theme: fibbers-global # green across ALL of HA: sidebar, header, Settings, dialogs
-more_info: true # tap an entity → a Fibbers modal instead of HA's more-info
+more_info: true # tap an entity → a Fibbers window instead of HA's more-info
 tabs: [...]
 ```
 
 - **`theme: fibbers-global`** sets the palette on `<html>`, so
   every HA surface — not just the dashboard — is themed. Any other value (`fibbers`,
   `none`, omitted) leaves HA's own chrome untouched.
-- **`more_info: true`** opens a Fibbers-styled modal for the entities it renders well —
-  `media_player`, `climate`, `light`, and a numeric `sensor` (current value + 24h history
-  with min/max/change). Every other domain falls through to HA's own (themed) dialog.
-  Tapping a **light** opens brightness + a colour wheel; opened from a **room / light-group**
-  it becomes a **room colour picker** — one wheel with a draggable marker per lamp
-  (drag two together to snap them to one colour) and the lamps as tiles below.
-
-Sliders show a live value bubble above the knob while dragging and update the entity
-live (debounced) as you slide, on every card.
+- **`more_info: true`** opens a Fibbers window for a light, a player, a thermostat, a sensor with a
+  number, a motion sensor and a weather entity. Every other entity opens Home Assistant's own dialog.
+  The window of a **light** has a color wheel, its brightness and the saved colors; the one of a **room**
+  has a button for each lamp, and one for all of them.
 
 ## Icons
 

@@ -280,7 +280,9 @@ export const OpensBills = story(
       await press(ctx.canvasElement, "Why this amount?");
       await press(document.body, "Rent and fixed costs");
       await press(document.body, "To pay 7 Mar");
-      await shows("€1,099 still to pay.", "Gridline Energy")(dialog);
+      // Only the rent: that is what the line is about.
+      await shows("€845 still to pay.")(dialog);
+      await expect(deepText(document.body)).not.toContain("Gridline Energy");
       arrowBack();
       // The group is still unfolded.
       await shows("Why €42 a day?", "To pay 7 Mar")(dialog);

@@ -33,7 +33,13 @@ export function alarmTexts(
   hass: HomeAssistant | undefined,
   config: AlarmConfig,
   now = new Date(),
-): { on: boolean; time: string; second: string; line: string } {
+): {
+  on: boolean;
+  time: string;
+  second: string;
+  line: string;
+  days: string;
+} {
   const state = (id?: string): string | undefined =>
     id ? hass?.states[id]?.state : undefined;
   const on = config.enable ? state(config.enable) === "on" : true;
@@ -59,8 +65,22 @@ export function alarmTexts(
   let line = t(hass, on ? "alarm.on" : "alarm.off");
   if (when)
     line = t(hass, on ? "alarm.line_on" : "alarm.line_off", { when, time });
-  return { on, time, second: on ? soon : off, line };
+  return { on, time, second: on ? soon : off, line, days };
 }
+
+/** The lamps with a label. */
+export const labelled = (
+  hass: HomeAssistant | undefined,
+  label?: string,
+): string[] =>
+  label
+    ? Object.entries(hass?.entities ?? {})
+        .filter(
+          ([id, entity]) =>
+            id.startsWith("light.") && entity.labels?.includes(label),
+        )
+        .map(([id]) => id)
+    : [];
 
 /** Why the alarm may not wake anybody: none of its lamps answers, or the last run went wrong. */
 export function alarmWarning(
@@ -69,15 +89,10 @@ export function alarmWarning(
 ): string | undefined {
   const last = hass?.states[status ?? ""]?.state ?? "";
   if (last.startsWith("FOUT")) return last;
-  let ids = lights;
-  if (!ids && label && hass?.entities)
-    ids = Object.entries(hass.entities)
-      .filter(
-        ([id, entity]) =>
-          id.startsWith("light.") && entity.labels?.includes(label),
-      )
-      .map(([id]) => id);
-  return ids?.every((id) => isUnavail(hass?.states[id]))
+  // No lamps is fine; a label that no lamp has is a mistake.
+  const none = lights ? !lights.length : !label || !hass?.entities;
+  const ids = lights ?? labelled(hass, label);
+  return !none && ids.every((id) => isUnavail(hass?.states[id]))
     ? capital(t(hass, "alarm.no_light"))
     : undefined;
 }

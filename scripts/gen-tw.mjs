@@ -37,4 +37,6 @@ writeFileSync(
     `export const T = {\n${colors.join("\n")}\n};\n`,
 );
 
-console.log(`gen-tw: wrote src/generated/tailwind.gen.js (${css.length} bytes of CSS)`);
+console.log(
+  `gen-tw: wrote src/generated/tailwind.gen.js (${css.length} bytes of CSS)`,
+);

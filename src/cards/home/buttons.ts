@@ -23,7 +23,7 @@ import { activatedAt } from "@cards/lights/lamps";
 import { runAction, type ActionConfig } from "@shared/actions";
 import { t } from "@shared/i18n";
 import { timeOfDay } from "@shared/time";
-import { friendlyName, isUnavail } from "@shared/util";
+import { friendlyName } from "@shared/util";
 import type {
   HomeAssistant,
   LovelaceCardConfig,
@@ -43,6 +43,7 @@ import {
 } from "./targets";
 
 const UNDO_MS = 12_000;
+const SETTLE_MS = 2000; // until every state is in after turning off
 const SELECTS = ["input_select", "select"];
 
 /** One button; the shortcuts of the remote are the same. */
@@ -94,10 +95,14 @@ const SCHEMA = [
   { name: "entity", selector: { entity: { domain: SELECTS } } },
   { name: "player", selector: { entity: { domain: "media_player" } } },
   { name: "show", selector: { number: { min: 1, mode: "box" } } },
+  { name: "columns", selector: { number: { min: 2, max: 2, mode: "box" } } },
 ];
 
 const isScene = ({ entity, tap_action: tap }: ButtonConfig): boolean =>
   !tap && !!entity?.startsWith("scene.");
+
+// One or two take all the room there is.
+const FEW: Record<number, string> = { 1: "grid-cols-1", 2: "grid-cols-2" };
 
 @registerCard(
   "fibbers-buttons",
@@ -113,7 +118,10 @@ export class FibbersButtons extends HomeCard<ButtonsConfig> {
   @state() private _all = false;
 
   /** The buttons that just turned things off, and when. */
-  @state() private _done = new Map<number, { at: string; undo: boolean }>();
+  @state() private _done = new Map<
+    number,
+    { at: string; since: number; undo: boolean }
+  >();
 
   /** The buttons that are turning things off right now. */
   private _going = new Set<number>();
@@ -191,7 +199,8 @@ export class FibbersButtons extends HomeCard<ButtonsConfig> {
     const { entity = "", player, show } = this.config;
     const st = hass?.states[entity];
     if (hass && !st) return missing(hass, entity, "entity");
-    if (hass && isUnavail(st))
+    // Without a choice yet it can still be made.
+    if (st?.state === "unavailable")
       return status(hass, {
         kind: "offline",
         title: friendlyName(st, entity),
@@ -213,7 +222,9 @@ export class FibbersButtons extends HomeCard<ButtonsConfig> {
       {
         label: friendlyName(st, entity),
         beside: !few,
-        grid: few ? "grid-cols-3" : "grid-cols-2 @min-[640px]:grid-cols-3",
+        grid: few
+          ? (FEW[options.length] ?? "grid-cols-3")
+          : "grid-cols-2 @min-[640px]:grid-cols-3",
         last:
           shown < options.length
             ? button(
@@ -296,7 +307,8 @@ export class FibbersButtons extends HomeCard<ButtonsConfig> {
               beside: !scenes,
               grid: scenes
                 ? "grid-cols-3 @max-[260px]:grid-cols-2 @min-[640px]:grid-cols-6"
-                : "grid-cols-2 @min-[640px]:grid-cols-4",
+                : (FEW[options.length] ??
+                  "grid-cols-2 @min-[640px]:grid-cols-4"),
             })
           : nothing
       }
@@ -357,14 +369,10 @@ export class FibbersButtons extends HomeCard<ButtonsConfig> {
   ): Promise<void> {
     const { hass } = this;
     const active = activeOf(hass, targets);
-    // A second tap would keep the states of after the first.
-    if (
-      !hass ||
-      !idsOf(active).length ||
-      this._going.has(i) ||
-      this._done.has(i)
-    )
-      return;
+    // A second tap right away would keep the states of after the first.
+    const done = this._done.get(i);
+    const again = done && Date.now() - done.since < SETTLE_MS;
+    if (!hass || !idsOf(active).length || this._going.has(i) || again) return;
     this._going.add(i);
     const undo = await turnOff(hass, active, undoId(name, i)).finally(() =>
       this._going.delete(i),
@@ -373,6 +381,7 @@ export class FibbersButtons extends HomeCard<ButtonsConfig> {
     if (!this.isConnected) return;
     this._done = new Map(this._done).set(i, {
       at: timeOfDay(hass, new Date()),
+      since: Date.now(),
       undo,
     });
     this._timers.set(

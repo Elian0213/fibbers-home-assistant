@@ -55,6 +55,7 @@ import {
   type Scale,
 } from "./lib/weeks";
 import { dayWindow } from "./lib/windows";
+import { DAY_BUDGET } from "./lib/period-names";
 
 const SCHEMA = [{ name: "entity", selector: { entity: { domain: "sensor" } } }];
 
@@ -145,7 +146,7 @@ interface DayView {
 export class FibbersWeek extends FinanceCard {
   protected readonly grid = { rows: 5 };
 
-  protected readonly defaultEntity = "sensor.household_day_budget";
+  protected readonly defaultEntity = DAY_BUDGET;
 
   protected readonly surfaceClass = "";
 

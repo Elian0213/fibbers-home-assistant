@@ -169,8 +169,16 @@ export class FibbersLightWindow
       : lamps;
   }
 
-  private _reached(): string[] {
+  private _each(): string[] {
     return this.targets().filter((id) => !isUnavail(this.hass?.states[id]));
+  }
+
+  /** What to switch: a group whose lamps all answer is told as one, so they change together. */
+  private _reached(): string | string[] {
+    const { entity, entities } = this.config;
+    const each = this._each();
+    const whole = !this._picked && each.length === this._lamps().length;
+    return entity && !entities?.length && whole ? entity : each;
   }
 
   private _name(): string {
@@ -391,7 +399,7 @@ export class FibbersLightWindow
             @pointerup=${this._hold.up}
             @pointercancel=${this._hold.up}
             @click=${() =>
-              !this._hold.fired && this._wheel.apply(this._reached(), shade)}
+              !this._hold.fired && this._wheel.apply(this._each(), shade)}
           >
             <span
               class="size-[30px] rounded-box ${on ? "outline-2 outline-offset-2 outline-mint" : ""}"

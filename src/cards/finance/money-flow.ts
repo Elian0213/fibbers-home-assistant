@@ -23,6 +23,7 @@ import { sensorProblem } from "./lib/grid";
 import { cardTitle } from "./lib/parts";
 import { readSavings } from "./lib/savings";
 import { billsWindow, saveAmountWindow, whyWindow } from "./lib/windows";
+import { DAY_BUDGET } from "./lib/period-names";
 
 interface MoneyFlowConfig extends FinanceCardConfig {
   /** The savings sensor (default sensor.household_savings). */
@@ -52,7 +53,7 @@ interface Part {
 export class FibbersMoneyFlow extends FinanceCard<MoneyFlowConfig> {
   protected readonly grid = { rows: 4 };
 
-  protected readonly defaultEntity = "sensor.household_day_budget";
+  protected readonly defaultEntity = DAY_BUDGET;
 
   protected readonly surfaceClass = "";
 

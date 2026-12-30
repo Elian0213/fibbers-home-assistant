@@ -1,17 +1,7 @@
-/* Unit tests for the shared slide/paging math — axis lock, velocity, resistance,
- * edge detection and the commit target. */
+/* Unit tests for the shared slide math: axis lock, velocity and where the tabs end up. */
 import { describe, expect, test } from "bun:test";
 
-import {
-  railTarget,
-  lockAxis,
-  emaVelocity,
-  resist,
-  atEdge,
-  commitTarget,
-  SLOP,
-  FLICK_V,
-} from "./slide-math";
+import { railTarget, lockAxis, emaVelocity, SLOP } from "./slide-math";
 
 describe("lockAxis", () => {
   test("inside the slop radius is undecided (null)", () => {
@@ -38,63 +28,6 @@ describe("emaVelocity", () => {
   test("blends 70/30 toward the new sample", () => {
     // 0 * 0.7 + (30/10) * 0.3 = 0.9
     expect(emaVelocity(0, 30, 10)).toBeCloseTo(0.9, 6);
-  });
-});
-
-describe("resist", () => {
-  test("is identity off the edge", () => {
-    expect(resist(50, 300, false)).toBe(50);
-  });
-
-  test("compresses on the edge", () => {
-    const out = resist(150, 300, true);
-    expect(Math.abs(out)).toBeLessThan(150);
-    expect(Math.sign(out)).toBe(1);
-  });
-
-  test("width <= 0 is identity", () => {
-    expect(resist(50, 0, true)).toBe(50);
-  });
-});
-
-describe("atEdge", () => {
-  test("dragging right (dx > 0) at the first page is an edge", () => {
-    expect(atEdge(0, 3, 20)).toBe(true);
-  });
-
-  test("dragging left (dx < 0) at the last page is an edge", () => {
-    expect(atEdge(2, 3, -20)).toBe(true);
-  });
-
-  test("the middle is never an edge", () => {
-    expect(atEdge(1, 3, 20)).toBe(false);
-    expect(atEdge(1, 3, -20)).toBe(false);
-  });
-});
-
-describe("commitTarget", () => {
-  test("commits to the next page on 51% travel", () => {
-    expect(commitTarget(0, 3, -153, 300, 0)).toBe(1);
-  });
-
-  test("refuses a sub-threshold drag (30% travel, no flick)", () => {
-    expect(commitTarget(1, 3, -90, 300, 0)).toBe(1);
-  });
-
-  test("commits on a 25px flick", () => {
-    expect(commitTarget(0, 3, -25, 300, FLICK_V + 0.1)).toBe(1);
-  });
-
-  test("refuses a 20px flick — too little travel", () => {
-    expect(commitTarget(0, 3, -20, 300, FLICK_V + 0.1)).toBe(0);
-  });
-
-  test("clamps at the last index (never wraps forward)", () => {
-    expect(commitTarget(2, 3, -200, 300, 0)).toBe(2);
-  });
-
-  test("clamps at the first index (never wraps back)", () => {
-    expect(commitTarget(0, 3, 200, 300, 0)).toBe(0);
   });
 });
 

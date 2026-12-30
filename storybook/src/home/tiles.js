@@ -152,7 +152,22 @@ function motionHistory(msg) {
   ];
 }
 
-const HISTORY = { [INSIDE]: insideHistory, [MOTION]: motionHistory };
+/** Dark, light around noon, and dark again. */
+const lightHistory = (msg) => {
+  const start = Date.parse(msg.start_time) / 1000;
+  return Array.from({ length: 25 }, (_, i) => ({
+    s: String(
+      Math.round(2 + 118 * Math.max(0, Math.sin(((i - 7) / 12) * Math.PI))),
+    ),
+    lu: start + i * 3600,
+  }));
+};
+
+const HISTORY = {
+  [INSIDE]: insideHistory,
+  [MOTION]: motionHistory,
+  "sensor.kitchen_illuminance": lightHistory,
+};
 
 /** What the tile and the two windows ask Home Assistant. */
 export const answers = {

@@ -3,6 +3,7 @@
  *   type: custom:fibbers-sensor
  *   entity: sensor.kitchen_temperature      # or a weather entity: what comes next
  *   graph: true                             # of the last 24 hours; the weather always has one
+ *   limit: input_number.darker_than         # a dashed line in it, or a number
  *
  *   metrics:                                # several, two beside each other
  *     - { entity: sensor.cpu, name: Processor, secondary: Quiet }
@@ -15,6 +16,7 @@ import { isNumericSensor, pickWhere, registerCard } from "@core/register";
 import { arrow } from "@/foundation/row";
 import { missing } from "@/foundation/status";
 import { type } from "@/foundation/type";
+import { bar, legend, lineChart } from "@/foundation/bars";
 import { cx } from "@/foundation/variants";
 import { HomeCard } from "@cards/home/home-card";
 import { type ActionConfig, runAction } from "@shared/actions";
@@ -29,7 +31,7 @@ import {
 import { t } from "@shared/i18n";
 import "@shared/icon";
 import { whenText, timeOfDay } from "@shared/time";
-import { clamp, fmtNum, fmtState, friendlyName, isUnavail } from "@shared/util";
+import { fmtNum, fmtState, friendlyName, isUnavail } from "@shared/util";
 import type {
   HassEntity,
   HomeAssistant,
@@ -72,6 +74,10 @@ interface Metric {
 
 interface SensorConfig extends LovelaceCardConfig, Partial<Metric> {
   graph?: boolean;
+  /** A dashed line in the graph: a number, or the helper that has it. */
+  limit?: number | string;
+  /** What that line means. */
+  limit_name?: string;
   metrics?: Metric[];
   bars?: boolean;
 }
@@ -96,6 +102,11 @@ const SCHEMA = [
     .filter(([name]) => name !== "max")
     .map(([name, { selector }]) => ({ name, selector })),
   { name: "graph", selector: { boolean: {} } },
+  {
+    name: "limit",
+    selector: { entity: { domain: ["input_number", "number"] } },
+  },
+  { name: "limit_name", selector: { text: {} } },
   {
     name: "metrics",
     selector: {
@@ -167,9 +178,9 @@ export class FibbersSensor extends HomeCard<SensorConfig> {
   }
 
   protected watched(): string[] {
-    const { entity, metrics } = this.config;
-    return [entity, ...(metrics ?? []).map((m) => m.entity)].filter(
-      (id): id is string => !!id,
+    const { entity, limit, metrics } = this.config;
+    return [entity, limit, ...(metrics ?? []).map((m) => m.entity)].filter(
+      (id): id is string => typeof id === "string" && !!id,
     );
   }
 
@@ -320,12 +331,14 @@ export class FibbersSensor extends HomeCard<SensorConfig> {
 
   private _bar(metric: Metric): TemplateResult {
     const { hass } = this;
-    const { entity, secondary, max = 100 } = metric;
+    const { entity, secondary } = metric;
     const st = hass?.states[entity];
     const n = Number(st?.state || NaN);
     if (!st || !Number.isFinite(n)) return this._number(metric);
     const { text, unit } = this._value(st, metric);
     const short = unit.startsWith("°") ? "°" : unit;
+    // Only a percentage says by itself how full it is.
+    const full = metric.max ?? (unit === "%" ? 100 : 0);
     return this._surface(
       "block h-full rounded-box bg-card p-3",
       html`<span class="${type.small} block text-muted"
@@ -335,12 +348,13 @@ export class FibbersSensor extends HomeCard<SensorConfig> {
           class="block font-number text-[34px] leading-9 font-normal tabular-nums text-ink"
           >${`${text}${["°", "%"].includes(short) ? "" : " "}${short}`}</b
         >
-        <span class="mt-2 block h-2.5 overflow-hidden rounded-inner bg-track"
-          ><span
-            class="block h-full rounded-inner bg-mint"
-            style="width:${clamp((n / max) * 100, 0, 100)}%"
-          ></span
-        ></span>
+        ${
+          full
+            ? html`<span class="mt-2 block"
+                >${bar(n / full, "mint", { high: 10 })}</span
+              >`
+            : nothing
+        }
         ${
           secondary
             ? html`<span class="${type.small} mt-1.5 block text-muted"
@@ -407,29 +421,14 @@ export class FibbersSensor extends HomeCard<SensorConfig> {
   }
 
   private _lines(
-    { line, area }: { line: string; area: string },
+    paths: { line: string; area: string },
     from: string,
     to: string,
-    tone: string,
+    fill: "mint" | "ink",
+    limit?: number,
   ): TemplateResult {
     const { width, height } = GRAPH;
-    return html`<svg
-        viewBox="0 0 ${width} ${height}"
-        preserveAspectRatio="none"
-        class="block h-12 w-full overflow-visible ${tone}"
-        aria-hidden="true"
-      >
-        <path d=${area} fill="currentColor" opacity="0.16"></path>
-        <path
-          d=${line}
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2.5"
-          stroke-linejoin="round"
-          stroke-linecap="round"
-          vector-effect="non-scaling-stroke"
-        ></path>
-      </svg>
+    return html`${lineChart(paths, { width, high: height, fill, limit })}
       <span
         class="${type.caption} mt-1 flex justify-between gap-2 tabular-nums text-muted"
         ><span>${from}</span><span>${to}</span></span
@@ -465,12 +464,40 @@ export class FibbersSensor extends HomeCard<SensorConfig> {
           ></span>`;
     const to = Date.now();
     const { width, height } = GRAPH;
-    return this._lines(
-      timePaths(points, width, height, { from: to - HOURS * 3600e3, to }),
+    const { limit: line, limit_name: name } = this.config;
+    const limit = Number(
+      (typeof line === "string" ? hass?.states[line]?.state : line) ?? NaN,
+    );
+    const range = { from: to - HOURS * 3600e3, to };
+    if (!Number.isFinite(limit))
+      return html`${this._lines(
+        timePaths(points, width, height, range),
+        t(hass, "sensor.ago_24h"),
+        t(hass, "sensor.now"),
+        "mint",
+      )}
+      ${
+        typeof line === "string" && !hass?.states[line]
+          ? html`<p class="${type.small} m-0 text-orange">
+              ${t(hass, "common.missing_entity", { entity: line, option: "limit" })}
+            </p>`
+          : nothing
+      }`;
+    // The line is always in view, also when the values stay far from it.
+    const [low, high] = [
+      Math.min(limit, ...series),
+      Math.max(limit, ...series),
+    ];
+    const pad = (high - low || 1) * 0.12;
+    const [min, max] = [low - pad, high + pad];
+    return html`${this._lines(
+      timePaths(points, width, height, { ...range, min, max }),
       t(hass, "sensor.ago_24h"),
       t(hass, "sensor.now"),
-      "text-mint",
-    );
+      "mint",
+      height - ((limit - min) / (max - min)) * height,
+    )}
+    ${name ? legend(name) : nothing}`;
   }
 
   private _withGraph(metric: Metric, st: HassEntity): TemplateResult {
@@ -550,7 +577,7 @@ export class FibbersSensor extends HomeCard<SensorConfig> {
               sparklinePaths(series, GRAPH.width, GRAPH.height),
               t(this.hass, "weather.now"),
               this._tomorrow(hours, now),
-              "text-ink",
+              "ink",
             )
           : nothing,
       offline,

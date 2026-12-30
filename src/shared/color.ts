@@ -81,38 +81,3 @@ export function deltaE76(
 ): number {
   return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 }
-
-/** WCAG relative luminance of an sRGB colour (0 black … 1 white). */
-export function luminance([r, g, b]: [number, number, number]): number {
-  const lin = (c: number): number => {
-    const v = c / 255;
-    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
-  };
-  return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
-}
-
-/** WCAG contrast ratio between two luminances (1 … 21). */
-export const contrast = (a: number, b: number): number =>
-  (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-
-const DARK_INK: [number, number, number] = [17, 21, 22];
-
-/**
- * A fill + ink pair for text printed on a lamp's colour. Mid-luminance colours
- * (a saturated purple) clear 4.5:1 with neither black nor white, so the fill is
- * darkened in small steps until white does.
- */
-export function readableFill(rgb: [number, number, number]): {
-  fill: [number, number, number];
-  ink: string;
-} {
-  let c = rgb;
-  for (let i = 0; i < 10; i++) {
-    const l = luminance(c);
-    if (contrast(l, luminance(DARK_INK)) >= 4.5)
-      return { fill: c, ink: "#111516" };
-    if (contrast(l, 1) >= 4.5) return { fill: c, ink: "#ffffff" };
-    c = [c[0] * 0.9, c[1] * 0.9, c[2] * 0.9];
-  }
-  return { fill: c, ink: "#ffffff" };
-}

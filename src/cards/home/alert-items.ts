@@ -62,6 +62,13 @@ const nameOf = (s: HassEntity): string =>
 const gone = (s: HassEntity | undefined): boolean =>
   !s || s.state === "unavailable" || s.state === "unknown";
 
+/** What a battery is in: the name of its device, or its own. */
+export function batteryName(hass: AlertSource, s: HassEntity): string {
+  const device = hass.entities?.[s.entity_id]?.device_id;
+  const known = device ? hass.devices?.[device] : undefined;
+  return known?.name_by_user || known?.name || nameOf(s);
+}
+
 function found(c: AlertCheck, hass: AlertSource, now: number): AlertItem[] {
   const states = Object.values(hass.states);
   const re = excludePattern(c);
@@ -91,17 +98,13 @@ function found(c: AlertCheck, hass: AlertSource, now: number): AlertItem[] {
             parseFloat(s.state) < below &&
             kept(s),
         )
-        .map((s) => {
-          const device = deviceOf(s.entity_id);
-          const known = device ? hass.devices?.[device] : undefined;
-          return {
-            kind: "battery" as const,
-            entity: s.entity_id,
-            name: known?.name_by_user || known?.name || nameOf(s),
-            n: parseFloat(s.state),
-            device,
-          };
-        });
+        .map((s) => ({
+          kind: "battery" as const,
+          entity: s.entity_id,
+          name: batteryName(hass, s),
+          n: parseFloat(s.state),
+          device: deviceOf(s.entity_id),
+        }));
     }
     case "updates": {
       const ups = states.filter(

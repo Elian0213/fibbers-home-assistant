@@ -30,15 +30,61 @@ function sourceFiles(dir) {
 // English (e.g. "order" ⊅ "orde"). Short international words (min, auto, media,
 // offline) are intentionally excluded.
 const DUTCH = [
-  "Uit", "Aan", "Onbereikbaar", "Aanwezigheid", "Niemand", "Goedemorgen",
-  "Goedemiddag", "Goedenavond", "Goedenacht", "Terug", "Wekker", "Thermostaat",
-  "Ingesteld", "Verwarmen", "Verwarmt", "Koelen", "Koelt", "Ventilator",
-  "Ventileert", "Drogen", "Droogt", "Inactief", "Mislukt", "Geslaagd",
-  "geleden", "Batterij", "beschikbaar", "Lampen", "lampen", "Kleur", "Neutraal",
-  "Helder", "Zonnig", "Bewolkt", "bewolkt", "Stortregen", "Onweer", "Sneeuw",
-  "Hagel", "Winderig", "inklappen", "uitklappen", "historie", "Aandacht",
-  "orde", "spelen", "volgende", "Afstandsbediening", "Minder", "Alle",
-  "scènes", "Avond", "Sluiten", "Kaarten", "geladen",
+  "Uit",
+  "Aan",
+  "Onbereikbaar",
+  "Aanwezigheid",
+  "Niemand",
+  "Goedemorgen",
+  "Goedemiddag",
+  "Goedenavond",
+  "Goedenacht",
+  "Terug",
+  "Wekker",
+  "Thermostaat",
+  "Ingesteld",
+  "Verwarmen",
+  "Verwarmt",
+  "Koelen",
+  "Koelt",
+  "Ventilator",
+  "Ventileert",
+  "Drogen",
+  "Droogt",
+  "Inactief",
+  "Mislukt",
+  "Geslaagd",
+  "geleden",
+  "Batterij",
+  "beschikbaar",
+  "Lampen",
+  "lampen",
+  "Kleur",
+  "Neutraal",
+  "Helder",
+  "Zonnig",
+  "Bewolkt",
+  "bewolkt",
+  "Stortregen",
+  "Onweer",
+  "Sneeuw",
+  "Hagel",
+  "Winderig",
+  "inklappen",
+  "uitklappen",
+  "historie",
+  "Aandacht",
+  "orde",
+  "spelen",
+  "volgende",
+  "Afstandsbediening",
+  "Minder",
+  "Alle",
+  "scènes",
+  "Avond",
+  "Sluiten",
+  "Kaarten",
+  "geladen",
 ];
 const DENY = new RegExp(`\\b(${DUTCH.join("|")})\\b`);
 
@@ -46,18 +92,14 @@ const DENY = new RegExp(`\\b(${DUTCH.join("|")})\\b`);
 // `"Aandacht nodig" from real checks`) doesn't trip the guard. The line-comment
 // pattern preserves `://` so a URL inside a string survives.
 const stripComments = (src) =>
-  src
-    .replace(/\/\*[\s\S]*?\*\//g, "")
-    .replace(/(^|[^:])\/\/[^\n]*/g, "$1");
+  src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:])\/\/[^\n]*/g, "$1");
 
 // Every "…", '…' and `…` literal (templates may span lines).
 const LITERAL = /"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`(?:[^`\\]|\\.)*`/gs;
 
 // Every card, plus the body-portal modules that also render user-facing text.
 const files = sourceFiles(cardsDir);
-files.push(
-  join(root, "src/core/body-layer.ts"),
-);
+files.push(join(root, "src/core/body-layer.ts"));
 
 const hits = [];
 for (const file of files) {

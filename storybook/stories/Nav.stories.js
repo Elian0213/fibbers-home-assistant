@@ -271,6 +271,10 @@ export const PagesOfATab = {
       window.dispatchEvent(new Event("location-changed"));
     };
     await waitFor(() => expect(menu().querySelector("button")).toBeTruthy());
+    const dutch = import.meta.env.STORYBOOK_LANG === "nl";
+    await expect(document.getElementById("fibbers-nav").ariaLabel).toBe(
+      dutch ? "Pagina's" : "Pages",
+    );
     try {
       go("/dashboard-home/home");
       await expect(lit()).toEqual(["Home"]);

@@ -341,12 +341,25 @@ export const Bars = story(sensor({ metrics: SERVER, bars: true }), {
   width: 374,
   play: async (ctx) => {
     await fits("8%", "51°", "Fine below 80°", "Offline")(ctx);
-    const parts = deepAll(ctx.canvasElement, ".bg-mint").map((bar) =>
+    const parts = deepAll(ctx.canvasElement, ".bg-track > span").map((bar) =>
       Math.round(parseFloat(bar.style.width)),
     );
     expect(parts).toEqual([8, 60, 21]);
   },
 });
+
+/** Without a percentage or a `max` nobody knows how full it is: no bar. */
+export const BarsWithoutAMax = story(
+  sensor({ bars: true, metrics: [{ entity: "sensor.power" }] }),
+  {
+    hass: fakeHass(HOUSE),
+    width: 374,
+    play: async (ctx) => {
+      await fits("1,430 W")(ctx);
+      expect(deepAll(ctx.canvasElement, ".bg-track")).toEqual([]);
+    },
+  },
+);
 
 /** Four beside each other on a desktop. */
 export const BarsWide = story(sensor({ metrics: SERVER, bars: true }), {
@@ -404,6 +417,48 @@ export const Precision = story(TILE, {
     expect(deepText(ctx.canvasElement)).not.toContain("20.43");
   },
 });
+
+const LIMIT = { "input_number.warm": { state: "24", attributes: {} } };
+
+/** A line at a limit from a helper, also when the values stay under it. */
+export const Limit = story(
+  { ...TILE, limit: "input_number.warm", limit_name: "above this it's warm" },
+  {
+    hass: tilesHass({ change: LIMIT }),
+    width: 374,
+    play: async (ctx) => {
+      await fits("20.4°", "above this it's warm")(ctx);
+      const [line] = deepAll(ctx.canvasElement, "[data-limit]");
+      const [box, chart] = [line, line.closest("svg")].map((el) =>
+        el.getBoundingClientRect(),
+      );
+      expect(box.top).toBeGreaterThanOrEqual(chart.top);
+      expect(box.top).toBeLessThan(chart.top + chart.height / 2);
+    },
+  },
+);
+
+export const LimitWrongId = story(
+  { ...TILE, limit: "input_number.wram" },
+  {
+    hass: tilesHass(),
+    width: 374,
+    play: fits("20.4°", "input_number.wram doesn't exist (option limit)"),
+  },
+);
+
+/** An empty `limit:` is no limit, not one at 0. */
+export const LimitEmpty = story(
+  { ...TILE, limit: null },
+  {
+    hass: tilesHass(),
+    width: 374,
+    play: async (ctx) => {
+      await fits("20.4°")(ctx);
+      await waitFor(() => expect(paths(ctx.canvasElement)).toHaveLength(2));
+    },
+  },
+);
 
 /** An empty answer is asked again with the next states, without waiting for a minute. */
 export const HistoryComesLater = (() => {

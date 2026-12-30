@@ -3,6 +3,86 @@
 All notable changes to this project are documented here. This project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [4.0.0] — Unreleased
+
+Needs Fibbers Bridge 0.18 for the finance cards.
+
+A new design, and 24 cards in place of 48. **Most cards have another name**: a dashboard with an old name
+shows "Custom element doesn't exist" there after the update. A script moves a dashboard and says
+what it can't decide: [Move an older dashboard](docs/setup.md#move-an-older-dashboard). Do that before you
+update, and keep your old file.
+
+### Old and new cards
+
+| Old card | New card |
+| --- | --- |
+| `fibbers-section` | `fibbers-title`: `variant: part` for a part of a page |
+| `fibbers-greeting` | `fibbers-title` with `variant: home` |
+| `fibbers-finance-title` | `fibbers-title` with `page` |
+| `fibbers-back` | `fibbers-title` with `back` |
+| `fibbers-chips` | `fibbers-buttons` |
+| `fibbers-scene` | `fibbers-buttons` |
+| `fibbers-master` | `fibbers-buttons`: a button with `targets`, and `confirm` for a second tap |
+| `fibbers-select` | `fibbers-buttons` with `entity`, or a row in `fibbers-list` |
+| `fibbers-rows` | `fibbers-list` |
+| `fibbers-entities` | `fibbers-list` with `filters` |
+| `fibbers-toggle` | A row in `fibbers-list` |
+| `fibbers-datetime` | A row in `fibbers-list` |
+| `fibbers-presence` | `fibbers-list` with the people, and `columns: 2` |
+| `fibbers-plan-links` | `fibbers-list` with rows `window: savings`, `bills` and `coming_in` |
+| `fibbers-backup` | A row with `kind: backup` in `fibbers-list` |
+| `fibbers-alert` | A row with `kind: needs_you` in `fibbers-list` |
+| `fibbers-alarm` | A row with `kind: alarm` in `fibbers-list` |
+| `fibbers-scheduler` | `fibbers-list` with a row for each helper |
+| `fibbers-collapse` | `fibbers-list` with `show`. Other cards stand under a title |
+| `fibbers-number` | `fibbers-value` |
+| `fibbers-climate` | `fibbers-value` |
+| `fibbers-room` | `fibbers-light` with `size: small` |
+| `fibbers-light-group` | `fibbers-light` |
+| `fibbers-light-row` | `fibbers-light` |
+| `fibbers-light-detail` | The window of `fibbers-light` |
+| `fibbers-stat` | `fibbers-sensor` |
+| `fibbers-graph` | `fibbers-sensor` with `graph: true` |
+| `fibbers-weather` | `fibbers-sensor` with a weather entity |
+| `fibbers-sysmon` | `fibbers-sensor` with `metrics` and `bars: true` |
+| `fibbers-media` | `fibbers-player` |
+| `fibbers-sheet` | Nothing |
+
+`fibbers-nav`, `fibbers-remote` and the fifteen other finance cards keep their names.
+
+### Added
+
+- `shortcuts` on `fibbers-remote`: buttons in a window, with previous and next for what plays.
+- `typing: true` on `fibbers-remote`: a keyboard for an Apple TV. Home Assistant records what is typed with it
+  unless you leave actions out: see [remote.md](docs/remote.md#keyboard).
+- A row `kind: bank` in `fibbers-list`: a bank asks for an approval again. It's on Home and Accounts, with a
+  button for an admin.
+- `limit` and `limit_name` on `fibbers-sensor`: a dashed line in the graph.
+- `players` on `fibbers-player`: a row for each player.
+- The savings of one later payday, from the list in `fibbers-savings-circle`.
+- `scripts/migrate-4.mjs`, which moves a dashboard.
+- Three more home pages in [setup.md](docs/setup.md): Alarm, Kitchen and System.
+
+### Changed
+
+- **The cards are always dark**, in mint, white, orange and gray. Orange is only for what is late, over plan,
+  offline or needs you. The fonts, Geist and Jersey 20, come with the cards.
+- Turning everything off takes a second tap in place of holding.
+- `fibbers-goal` has one design and `home`. `fibbers-accounts` has one design. The variants `compact` and
+  `full` are gone.
+- `fibbers-goal` without a `tap_action` opens the savings.
+- `fibbers-questions` asks one question at a time.
+- `dpad` on `fibbers-remote` is `touchpad` or `buttons`.
+- The bar at the bottom has a name for screen readers in your own language.
+
+### Removed
+
+- Of `fibbers-remote`: a swipe to the next device, `controls`, `icon` and `touchpad.size`. A speaker
+  without a remote has `fibbers-player`.
+- Of the player: the cover, the seek bar and `sources`.
+- The light theme.
+- A window from the address (`#hall`), which was `fibbers-sheet`.
+
 ## [3.2.1] — 2026-12-29
 
 Needs Fibbers Bridge 0.18.
@@ -81,7 +161,7 @@ options are the same.
 - `packages/finance.yaml`, the helpers of `fibbers-agreements` and `fibbers-expense`. It also made
   `input_text.fibbers_light_favourites`, where the window of a light keeps the favourite colours
   for every device. A copy in your Home Assistant keeps working. Without it, make that helper by
-  hand: see [Favourite colours](README.md#favourite-colours).
+  hand: see [Favourite colours](README.md#saved-colors).
 - `window.FIBBERS` has only `VERSION`, `nav` and `navigate`. `goBack`, `previous`, `tokens`, `bar`
   and `injectGlobalCss` are gone.
 

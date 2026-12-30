@@ -39,6 +39,7 @@ describe("alarmTexts", () => {
       time: "07:30",
       second: "Off, every day",
       line: "Off. The next one would be tomorrow, 07:30",
+      days: "every day",
     });
   });
 
@@ -131,6 +132,10 @@ describe("alarmWarning", () => {
     const off = { "light.a": "unavailable", "light.b": "unavailable" };
     expect(warns(off, { lights })).toBe("No lamp reachable");
     expect(warns({ ...off, "light.b": "off" }, { lights })).toBeUndefined();
+  });
+
+  test("an empty list is an alarm without lamps", () => {
+    expect(warns({}, { lights: [] })).toBeUndefined();
   });
 
   test("nothing has the label, or only a lamp that's offline", () => {

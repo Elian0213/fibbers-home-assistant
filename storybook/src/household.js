@@ -1186,12 +1186,26 @@ export const refused = async () => {
   throw { code: "unauthorized", message: "Unauthorized" };
 };
 
+const bankKey = (id) => {
+  if (id.endsWith("_last_sync")) return "last_sync";
+  return id.endsWith("_access_ends") ? "valid_until" : "balance";
+};
 const registry = (id) => ({
   entity_id: id,
   platform: "fibbers_bridge",
-  translation_key: id.endsWith("_last_sync") ? "last_sync" : "balance",
+  translation_key: bankKey(id),
   device_id: id.includes("robin") ? "examplebank-robin" : "examplebank-sam",
 });
+
+/** The bank of one person asks for an approval: access ends in `days`, or ended. */
+export const approval = (person, days) => {
+  const id = `sensor.examplebank_${person.toLowerCase()}`;
+  const [read, attributes] = sync(person, 0, days < 0 ? -days * 1440 : 38);
+  return {
+    [`${id}_last_sync`]: [read, { ...attributes, needs_approval: true }],
+    [`${id}_access_ends`]: [minutesAgo(-days * 1440), {}],
+  };
+};
 
 /**
  * A hass with the household. `patch` replaces sensors, `send` the bridge's

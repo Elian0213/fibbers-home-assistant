@@ -24,7 +24,7 @@ import { HomeCard } from "@cards/home/home-card";
 import { t } from "@shared/i18n";
 import "@shared/icon";
 import { entityPosition } from "@shared/time";
-import { capital, friendlyName, isUnavail, pickEntity } from "@shared/util";
+import { capital, friendlyName, pickEntity } from "@shared/util";
 import type {
   HassEntity,
   HomeAssistant,
@@ -224,7 +224,7 @@ export class FibbersPlayer extends HomeCard<PlayerConfig> {
           option: listed ? "players" : "entity",
         }),
       };
-    if (!st || isUnavail(st))
+    if (!st || st.state === "unavailable")
       return {
         name,
         icon: st ? this._icon(st) : undefined,
@@ -435,15 +435,19 @@ export class FibbersPlayer extends HomeCard<PlayerConfig> {
 
   protected content(): TemplateResult {
     const { hass } = this;
-    const { entity = "", name, compact, players: list } = this.config;
+    const { entity = "", name, compact, stations, players: list } = this.config;
     if (list?.length)
       return rows(list.map(asPlayer).map((one) => this._row(one, true)));
     const st = hass?.states[entity];
     if (hass && !st) return missing(hass, entity, "entity", name);
-    if (compact || !st || isUnavail(st))
+    if (compact || !st || st.state === "unavailable")
       return html`<ul class=${cx("rounded-box bg-card px-3")}>
         ${row(this._row({ entity, name }, false))}
       </ul>`;
-    return this._full(st, name ?? friendlyName(st, entity));
+    const full = this._full(st, name ?? friendlyName(st, entity));
+    return stations && !hass?.states[stations]
+      ? html`${full}
+          <div class="mt-2">${missing(hass, stations, "stations")}</div>`
+      : full;
   }
 }

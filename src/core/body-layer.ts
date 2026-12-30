@@ -4,6 +4,7 @@
 import { render, html, nothing, type LitElement } from "lit";
 
 import { type } from "@/foundation/type";
+import { t } from "@shared/i18n";
 import { twSheet } from "@shared/tw";
 import { norm, here, navigate } from "@shared/util";
 
@@ -196,11 +197,15 @@ export function renderBar(): void {
   syncIndicator(true);
 }
 
+/** What a screen reader calls the bar. */
+export const nameBar = (hass: typeof nav.hassRef, host = bar.host): void =>
+  host?.setAttribute("aria-label", t(hass, "nav.label"));
+
 function buildBar(): HTMLElement {
   const host = document.createElement("div");
   host.id = "fibbers-nav";
   host.setAttribute("role", "navigation");
-  host.setAttribute("aria-label", "Dashboard sections");
+  nameBar(nav.hassRef, host);
   const shadow = host.attachShadow({ mode: "open" });
   shadow.adoptedStyleSheets = [twSheet as CSSStyleSheet, hostSheet];
   const div = document.createElement("div");
@@ -246,7 +251,7 @@ function buildBar(): HTMLElement {
 export function attach(owner: LitElement, config: NavConfig): void {
   bar.owners.add(owner);
   bar.config = config;
-  registerTabs((config.tabs || []).map((t) => t.path));
+  registerTabs((config.tabs || []).map((tab) => tab.path));
   if (!bar.host || !document.body.contains(bar.host)) bar.host = buildBar();
   const offset = Number(config.offset_bottom) || 0;
   bar.host.style.bottom = offset ? `${offset}px` : "";

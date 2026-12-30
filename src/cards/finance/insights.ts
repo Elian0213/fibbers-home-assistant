@@ -37,6 +37,7 @@ import { stripes, TONE, type Tone } from "./lib/parts";
 import { openQuestions } from "./lib/questions-focus";
 import { savingsDialog } from "./lib/savings";
 import { billsWindow, planTitle, progressWindow } from "./lib/windows";
+import { DAY_BUDGET } from "./lib/period-names";
 
 interface InsightsConfig extends FinanceCardConfig {
   /** Where the open questions lead, usually the Accounts page. */
@@ -63,7 +64,7 @@ interface Words {
 export class FibbersInsights extends FinanceCard<InsightsConfig> {
   protected readonly grid = { rows: 6 };
 
-  protected readonly defaultEntity = "sensor.household_day_budget";
+  protected readonly defaultEntity = DAY_BUDGET;
 
   protected readonly surfaceClass = "";
 

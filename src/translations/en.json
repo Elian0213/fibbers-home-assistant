@@ -63,7 +63,8 @@
     "light": "Light",
     "light_line": "Slowly brighter from {time}",
     "radio": "Radio",
-    "all_settings": "All alarm settings"
+    "all_settings": "All alarm settings",
+    "off_at": "Off, {time} {when}"
   },
   "greeting": {
     "morning": "Good morning",
@@ -111,7 +112,14 @@
     "open_device": "Open the device",
     "see_updates": "See updates",
     "see_backups": "See backups",
-    "last_backup": "The last backup was {when}"
+    "last_backup": "The last backup was {when}",
+    "bank": {
+      "title": "The bank asks you to approve again",
+      "stopped": "Amounts stopped on {date}",
+      "never": "Not read yet",
+      "ends": "Access ends on {date}",
+      "approve": "Approve at the bank"
+    }
   },
   "climate": {
     "on": "On",
@@ -221,7 +229,6 @@
   "media": {
     "idle": "Nothing playing",
     "speakers": "Speakers",
-    "seek": "Seek",
     "volume": "Volume",
     "volume_at": "volume {n}%",
     "playing": "playing",
@@ -236,11 +243,11 @@
     "pause": "pause",
     "next": "Next",
     "previous": "Previous",
-    "next_station": "Next station",
-    "previous_station": "Previous station",
     "favourites": "Favourites",
     "left": "{count} minutes left",
-    "left_one": "1 minute left"
+    "left_one": "1 minute left",
+    "next_station": "Next station",
+    "previous_station": "Previous station"
   },
   "graph": {
     "no_history": "No history"
@@ -592,7 +599,6 @@
     "summary": {
       "previous": "Previous month",
       "next": "Next month",
-      "came_in": "Came in",
       "spent": "Spent",
       "saved": "Saved"
     },
@@ -1010,5 +1016,8 @@
     "keys": "Color of {name}: {color}. The arrow keys change it.",
     "brightness": "Brightness of {name}",
     "on_at": "On, {pct}%"
+  },
+  "nav": {
+    "label": "Pages"
   }
 }
