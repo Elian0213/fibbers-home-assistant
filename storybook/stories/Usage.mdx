@@ -5,29 +5,24 @@ import { Meta } from "@storybook/addon-docs/blocks";
 # Usage
 
 A Fibbers dashboard is a normal Lovelace **sections** dashboard built from `custom:fibbers-*`
-cards. Two things to know:
+cards. One thing to know:
 
 - Put **one `fibbers-nav`** on **every** view, with the same `tabs`. It's a shared singleton, so
   it never stacks duplicates, and the active tab lights up from the URL.
-- **Sheets open by URL hash.** A `fibbers-room` with `sheet: living-room` opens the
-  `fibbers-sheet` whose `id: living-room` — put the sheet card anywhere in the view.
 
 ## The cards
 
-| Card                | What it does                 | Minimal YAML                                                                                            |
-| ------------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `fibbers-nav`       | Viewport-pinned bottom bar   | `type: custom:fibbers-nav`<br/>`tabs: [{ name: Home, icon: solar:home-2-bold-duotone, path: /d/home }]` |
-| `fibbers-back`      | Back control on a real stack | `type: custom:fibbers-back`<br/>`fallback: /d/home`                                                     |
-| `fibbers-section`   | Title of a section           | `type: custom:fibbers-section`<br/>`label: Rooms`                                                       |
-| `fibbers-room`      | Self-computing room tile     | `type: custom:fibbers-room`<br/>`name: Living room`<br/>`entities: [light.x]`                           |
-| `fibbers-light-row` | Light + brightness slider    | `type: custom:fibbers-light-row`<br/>`entity: light.x`                                                  |
-| `fibbers-sheet`     | Hash-routed modal            | `type: custom:fibbers-sheet`<br/>`id: living-room`<br/>`cards: [...]`                                   |
-| `fibbers-alert`     | "Attention needed" checks    | `type: custom:fibbers-alert`<br/>`checks: [{ type: updates }]`                                          |
-| `fibbers-chips`     | Action pill row              | `type: custom:fibbers-chips`<br/>`chips: [{ name: X, action: {...} }]`                                  |
-| `fibbers-scene`     | Scene tiles                  | `type: custom:fibbers-scene`<br/>`scenes: [{ name: Relax, scene: scene.relax }]`                        |
-| `fibbers-media`     | Now-playing + transport      | `type: custom:fibbers-media`<br/>`entity: media_player.living_room`                                     |
-| `fibbers-remote`    | TV/speaker remote            | `type: custom:fibbers-remote`<br/>`entity: remote.tv`<br/>`media_player: media_player.tv`               |
-| `fibbers-climate`   | Thermostat                   | `type: custom:fibbers-climate`<br/>`entity: climate.living_room`                                        |
+| Card                | What it does                    | Minimal YAML                                                                                            |
+| ------------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `fibbers-nav`       | Viewport-pinned bottom bar      | `type: custom:fibbers-nav`<br/>`tabs: [{ name: Home, icon: solar:home-2-bold-duotone, path: /d/home }]` |
+| `fibbers-title`     | Title of a page or a part of it | `type: custom:fibbers-title`<br/>`title: Rooms`<br/>`variant: part`                                     |
+| `fibbers-room`      | Self-computing room tile        | `type: custom:fibbers-room`<br/>`name: Living room`<br/>`entities: [light.x]`                           |
+| `fibbers-light-row` | Light + brightness slider       | `type: custom:fibbers-light-row`<br/>`entity: light.x`                                                  |
+| `fibbers-buttons`   | Moods, stations, actions        | `type: custom:fibbers-buttons`<br/>`buttons: [{ entity: scene.relax }]`                                 |
+| `fibbers-list`      | Rows and switches               | `type: custom:fibbers-list`<br/>`rows: [{ entity: input_boolean.guests }]`                              |
+| `fibbers-value`     | A number or a thermostat        | `type: custom:fibbers-value`<br/>`entity: climate.living_room`                                          |
+| `fibbers-media`     | Now-playing + transport         | `type: custom:fibbers-media`<br/>`entity: media_player.living_room`                                     |
+| `fibbers-remote`    | TV/speaker remote               | `type: custom:fibbers-remote`<br/>`entity: remote.tv`<br/>`media_player: media_player.tv`               |
 
 Each card's own sidebar page shows every option and its live YAML — open the **Docs** tab or
 hit **Show code** to copy the exact config.
@@ -76,54 +71,37 @@ path: home
 sections:
   - type: grid
     cards:
-      - { type: custom:fibbers-section, label: Attention }
-      - type: custom:fibbers-alert
-        checks:
-          - { type: unavailable_lights }
-          - { type: low_battery, below: 20 }
-          - { type: updates }
-      - type: custom:fibbers-chips
-        chips:
+      - type: custom:fibbers-title
+        variant: home
+      - type: custom:fibbers-list
+        rows:
+          - kind: needs_you
+            checks:
+              - { type: unavailable_lights }
+              - { type: low_battery, below: 20 }
+              - { type: updates }
+      - type: custom:fibbers-buttons
+        buttons:
           - {
               name: Alarm,
               icon: solar:alarm-bold-duotone,
-              action: { action: toggle, entity: input_boolean.alarm },
-              active_when: { entity: input_boolean.alarm, state: "on" },
+              entity: input_boolean.alarm,
             }
-          - {
-              name: All off,
-              icon: solar:power-bold-duotone,
-              action:
-                {
-                  action: call-service,
-                  service: light.turn_off,
-                  target: { entity_id: light.all_lights },
-                },
-            }
-      - { type: custom:fibbers-section, label: Rooms }
-      - {
-          type: custom:fibbers-room,
-          name: Living room,
-          icon: solar:sofa-2-bold-duotone,
-          sheet: living-room,
-          entities: [light.tv_strip, light.floor_lamp, light.desk],
-        }
-      - {
-          type: custom:fibbers-room,
-          name: Bedroom,
-          icon: solar:bed-bold-duotone,
-          sheet: bedroom,
-          entities: [light.bedroom],
-        }
-      # the sheet a room opens (it takes no room in the grid):
-      - type: custom:fibbers-sheet
-        id: living-room
-        title: Living room
+          - name: All off
+            icon: solar:power-bold-duotone
+            tap_action:
+              action: perform-action
+              perform_action: light.turn_off
+              target: { entity_id: light.all_lights }
+      - { type: custom:fibbers-title, variant: part, title: Rooms }
+      - type: custom:fibbers-room
+        name: Living room
         icon: solar:sofa-2-bold-duotone
-        cards:
-          - { type: custom:fibbers-section, label: Lights }
-          - { type: custom:fibbers-light-row, entity: light.tv_strip }
-          - { type: custom:fibbers-light-row, entity: light.floor_lamp }
+        entities: [light.tv_strip, light.floor_lamp, light.desk]
+      - type: custom:fibbers-room
+        name: Bedroom
+        icon: solar:bed-bold-duotone
+        entities: [light.bedroom]
       # the bottom bar, in any section — repeat on every view with the same tabs:
       - type: custom:fibbers-nav
         hide_ha_tabs: true

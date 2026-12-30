@@ -64,7 +64,7 @@ export const PlanDesktopDutch = {
 };
 export const PlanNarrowest = check("plan", "narrow", "en");
 export const PlanNarrowestDutch = check("plan", "narrow", "nl");
-const NEW_CARDS = ["savings-circle", "move-next", "day-pace", "plan-links"];
+const NEW_CARDS = ["savings-circle", "move-next", "day-pace", "list"];
 
 /**
  * The page is put in place here, to see it from its first layout on: a resize

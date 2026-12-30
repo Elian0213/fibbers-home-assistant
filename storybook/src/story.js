@@ -29,6 +29,7 @@ const liveCards = new Set();
 function snapshot(base) {
   return {
     ...base,
+    states: { ...base.states },
     locale: { ...(base && base.locale), language: previewLang },
   };
 }

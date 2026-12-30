@@ -337,3 +337,7 @@ export const areaOf = (
   hass: HomeAssistant | null | undefined,
   entityId: string,
 ): string | undefined => hass?.areas?.[areaIdOf(hass, entityId) ?? ""]?.name;
+
+/** The first letter as a capital, for a text that starts a line. */
+export const capital = (text: string): string =>
+  text.charAt(0).toLocaleUpperCase() + text.slice(1);

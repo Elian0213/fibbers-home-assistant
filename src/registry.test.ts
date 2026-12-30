@@ -67,39 +67,22 @@ describe("card registry", () => {
   test("the picker shows every card, in this order", () => {
     expect(registered.map(({ tag }) => short(tag))).toEqual([
       "nav",
-      "back",
-      "sheet",
-      "collapse",
-      "section",
+      "title",
+      "buttons",
+      "list",
+      "value",
       "room",
       "light-group",
       "light-row",
       "light-detail",
-      "alert",
-      "chips",
-      "scene",
       "stat",
       "graph",
-      "entities",
-      "rows",
-      "presence",
-      "backup",
       "weather",
       "media",
       "sysmon",
-      "scheduler",
       "remote",
-      "climate",
-      "number",
-      "select",
-      "toggle",
-      "master",
-      "datetime",
-      "alarm",
-      "greeting",
       "accounts",
       "today",
-      "finance-title",
       "week",
       "insights",
       "goal",
@@ -107,7 +90,6 @@ describe("card registry", () => {
       "savings-circle",
       "move-next",
       "day-pace",
-      "plan-links",
       "period",
       "savings-growth",
       "category-trend",
@@ -128,26 +110,22 @@ describe("card registry", () => {
     expect(
       registered.filter((c) => c.suggests).map(({ tag }) => short(tag)),
     ).toEqual([
+      "buttons",
+      "list",
+      "value",
       "room",
       "light-group",
       "light-row",
       "stat",
       "graph",
-      "presence",
       "weather",
       "media",
-      "climate",
-      "number",
-      "select",
-      "toggle",
-      "datetime",
     ]);
   });
 
   test("a card that needs Fibbers Bridge has no live preview, every other card has", () => {
     registered.forEach(({ tag, docs, preview }) => {
-      const needsBridge =
-        docs?.startsWith("cards-finance-") && tag !== "fibbers-finance-title";
+      const needsBridge = docs?.startsWith("cards-finance-");
       expect(`${tag} ${preview}`).toBe(`${tag} ${!needsBridge}`);
     });
   });

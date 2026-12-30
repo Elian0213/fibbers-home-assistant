@@ -126,10 +126,10 @@ export function entityToggles(
       const now = { name } as { toggle: Toggle; name: string };
       now.toggle = new Toggle(host, {
         name: () => now.name,
-        current: () => stateOf(id)?.state === "on",
+        current: () => ["on", "open"].includes(stateOf(id)?.state ?? ""),
         set: () => host.hass?.callService(domain, "toggle", { entity_id: id }),
         ask,
-        // A cover never gets "on", and a script is off again before anybody sees it.
+        // A cover is opening for a while, and a script is off again before anybody sees it.
         answer: () => {
           const st = stateOf(id);
           const plain = st?.state === "on" || st?.state === "off";
@@ -149,7 +149,12 @@ export function entityToggles(
  * The switch: 52 × 32 px in a tap area of 60 × 48. The knob is on the left when it's off, so it
  * doesn't depend on its color. Offline there is none.
  */
-export function onOff({ on, busy, name, press }: Toggle): TemplateResult {
+export function onOff({
+  on,
+  busy,
+  name,
+  press,
+}: Pick<Toggle, "on" | "busy" | "name" | "press">): TemplateResult {
   return html`<button
     type="button"
     role="switch"

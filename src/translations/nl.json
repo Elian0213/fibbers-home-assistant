@@ -85,8 +85,6 @@
     "off": "Uit",
     "today": "vandaag",
     "tomorrow": "morgen",
-    "light_from": "licht vanaf {time}",
-    "radio_off": "Radio uit",
     "days": "Dagen",
     "no_light": "geen lamp bereikbaar",
     "hour_up": "Uur omhoog",
@@ -115,16 +113,11 @@
   "backup": {
     "default_name": "Back-up",
     "none": "Geen back-up gevonden",
-    "succeeded": "Geslaagd",
     "failed": "Mislukt",
     "next": "volgende {time}"
   },
   "alert": {
-    "attention_needed": "Aandacht nodig",
     "all_clear": "Alles in orde",
-    "lights_offline": "Lampen offline",
-    "lights_offline_one": "Lamp offline",
-    "low_battery": "Batterij laag",
     "updates": "Updates",
     "updates_available": "{n} updates beschikbaar",
     "updates_available_one": "1 update beschikbaar",
@@ -137,6 +130,9 @@
       "updates": "updates",
       "backup": "back-up"
     },
+    "row_battery": "Batterij {n}%, heeft een nieuwe nodig",
+    "row_offline": "Reageert niet",
+    "row_offline_since": "Reageert niet, {ago}",
     "battery_left": "{name}, nog {n}%",
     "battery_help": "Er moet een nieuwe batterij in.",
     "is_offline": "{name} is offline",
@@ -150,16 +146,17 @@
     "backup_help": "Maak een nieuwe.",
     "open_device": "Open het apparaat",
     "see_updates": "Bekijk de updates",
-    "see_backups": "Bekijk de back-ups"
+    "see_backups": "Bekijk de back-ups",
+    "last_backup": "De laatste back-up was {when}"
   },
   "climate": {
-    "default_name": "Thermostaat",
-    "setpoint": "Ingesteld",
     "on": "Aan",
     "off": "Uit",
     "mode_heat": "Verwarmen",
     "mode_cool": "Koelen",
     "mode_fan_only": "Ventilator",
+    "mode_heat_cool": "Warm en koel",
+    "now": "Nu {temp}, {doing}",
     "mode_auto": "Auto",
     "mode_dry": "Drogen",
     "mode_off": "Uit",
@@ -172,26 +169,12 @@
   },
   "presence": {
     "unknown": "Onbekend",
-    "title": "Aanwezigheid",
     "home": "Thuis",
-    "away": "Weg",
-    "nobody_home": "Niemand thuis",
-    "count_home": "{n} thuis"
+    "away": "Weg"
   },
   "back": {
     "back": "Terug",
     "back_to": "Terug naar {name}"
-  },
-  "master": {
-    "all_off": "Alles is al uit",
-    "n_lamps": "{count} lampen",
-    "n_lamps_one": "1 lamp",
-    "turned_off_at": "Uitgezet om {time}",
-    "undo": "Ongedaan maken"
-  },
-  "number": {
-    "more": "meer",
-    "less": "minder"
   },
   "remote": {
     "default_name": "Afstandsbediening",
@@ -226,12 +209,7 @@
     "apps_on": "Apps op {name}"
   },
   "scene": {
-    "show_less": "Minder",
-    "all": "Alle {n} sferen"
-  },
-  "scheduler": {
-    "default_name": "Wekker",
-    "duration": "{n} min"
+    "show_less": "Minder"
   },
   "sheet": {
     "close": "Sluiten",
@@ -941,8 +919,10 @@
     "chosen": "Gekozen",
     "stations": "{count} zenders",
     "stations_one": "1 zender",
-    "none": "Geen zenders",
-    "playing": "Speelt nu"
+    "none": "Geen keuzes",
+    "playing": "Speelt nu",
+    "choices": "{count} keuzes",
+    "choices_one": "1 keuze"
   },
   "sensor": {
     "last_night": "{value} vannacht",
@@ -966,5 +946,15 @@
     "times_one": "1 keer",
     "last_times": "Laatste keren",
     "none": "Vandaag geen beweging"
+  },
+  "buttons": {
+    "all": "Alle {n}",
+    "all_moods": "Alle {n} sferen",
+    "less": "Minder",
+    "lamps": "{count} lampen",
+    "lamps_one": "1 lamp",
+    "all_off": "Alles is al uit",
+    "ask": "Tik nog eens: {name}",
+    "turned_off_at": "Uitgezet om {time}"
   }
 }

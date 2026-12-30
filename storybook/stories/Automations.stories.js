@@ -18,7 +18,7 @@ export default {
 };
 
 const ROW = {
-  type: "custom:fibbers-rows",
+  type: "custom:fibbers-list",
   rows: [{ domain: "automation", name: "Automations" }],
 };
 
@@ -84,7 +84,7 @@ export const Filled = opened(moreHass(), async () => {
 /** A switch asks Home Assistant, and the row stays where it is. */
 export const Switched = opened(moreHass(), async ({ canvasElement }) => {
   await waitFor(() => expect(names()).toHaveLength(25));
-  const card = canvasElement.querySelector("fibbers-rows");
+  const card = canvasElement.querySelector("fibbers-list");
   const [first] = switches();
   expect(first.getAttribute("aria-checked")).toBe("false");
   first.click();

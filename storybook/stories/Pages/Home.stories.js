@@ -13,7 +13,7 @@ const page = (name) => ({ render: () => renderPage(name) });
 // How far each of these headings is under the card above it, in its own section.
 const above = (canvasElement, ...labels) =>
   labels.map((label) => {
-    const heading = deepAll(canvasElement, "fibbers-section").find(
+    const heading = deepAll(canvasElement, "fibbers-title").find(
       (el) => deepText(el).trim() === label,
     );
     const [words] = deepAll(heading, "h2");

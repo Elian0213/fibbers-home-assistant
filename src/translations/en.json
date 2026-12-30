@@ -85,8 +85,6 @@
     "off": "Off",
     "today": "today",
     "tomorrow": "tomorrow",
-    "light_from": "light from {time}",
-    "radio_off": "Radio off",
     "days": "Days",
     "no_light": "no lamp reachable",
     "hour_up": "Hour up",
@@ -115,16 +113,11 @@
   "backup": {
     "default_name": "Backup",
     "none": "No backup found",
-    "succeeded": "Succeeded",
     "failed": "Failed",
     "next": "next {time}"
   },
   "alert": {
-    "attention_needed": "Attention needed",
     "all_clear": "All clear",
-    "lights_offline": "Lights offline",
-    "lights_offline_one": "Light offline",
-    "low_battery": "Low battery",
     "updates": "Updates",
     "updates_available": "{n} updates available",
     "updates_available_one": "1 update available",
@@ -137,6 +130,9 @@
       "updates": "updates",
       "backup": "backup"
     },
+    "row_battery": "Battery {n}%, needs a new one",
+    "row_offline": "Does not answer",
+    "row_offline_since": "Does not answer, {ago}",
     "battery_left": "{name}, {n}% left",
     "battery_help": "It needs a new battery.",
     "is_offline": "{name} is offline",
@@ -150,16 +146,17 @@
     "backup_help": "Make a new one.",
     "open_device": "Open the device",
     "see_updates": "See updates",
-    "see_backups": "See backups"
+    "see_backups": "See backups",
+    "last_backup": "The last backup was {when}"
   },
   "climate": {
-    "default_name": "Thermostat",
-    "setpoint": "Setpoint",
     "on": "On",
     "off": "Off",
     "mode_heat": "Heat",
     "mode_cool": "Cool",
     "mode_fan_only": "Fan",
+    "mode_heat_cool": "Heat and cool",
+    "now": "Now {temp}, {doing}",
     "mode_auto": "Auto",
     "mode_dry": "Dry",
     "mode_off": "Off",
@@ -172,26 +169,12 @@
   },
   "presence": {
     "unknown": "Unknown",
-    "title": "Presence",
     "home": "Home",
-    "away": "Away",
-    "nobody_home": "Nobody home",
-    "count_home": "{n} home"
+    "away": "Away"
   },
   "back": {
     "back": "Back",
     "back_to": "Back to {name}"
-  },
-  "master": {
-    "all_off": "Everything is already off",
-    "n_lamps": "{count} lamps",
-    "n_lamps_one": "1 lamp",
-    "turned_off_at": "Turned off at {time}",
-    "undo": "Undo"
-  },
-  "number": {
-    "more": "more",
-    "less": "less"
   },
   "remote": {
     "default_name": "Remote",
@@ -226,12 +209,7 @@
     "apps_on": "Apps on {name}"
   },
   "scene": {
-    "show_less": "Less",
-    "all": "All {n} moods"
-  },
-  "scheduler": {
-    "default_name": "Alarm",
-    "duration": "{n} min"
+    "show_less": "Less"
   },
   "sheet": {
     "close": "Close",
@@ -941,8 +919,10 @@
     "chosen": "Chosen",
     "stations": "{count} stations",
     "stations_one": "1 station",
-    "none": "No stations",
-    "playing": "Playing"
+    "none": "No options",
+    "playing": "Playing",
+    "choices": "{count} options",
+    "choices_one": "1 option"
   },
   "sensor": {
     "last_night": "{value} last night",
@@ -966,5 +946,15 @@
     "times_one": "1 time",
     "last_times": "Last times",
     "none": "No motion today"
+  },
+  "buttons": {
+    "all": "All {n}",
+    "all_moods": "All {n} moods",
+    "less": "Less",
+    "lamps": "{count} lamps",
+    "lamps_one": "1 lamp",
+    "all_off": "Everything is already off",
+    "ask": "Tap again: {name}",
+    "turned_off_at": "Turned off at {time}"
   }
 }

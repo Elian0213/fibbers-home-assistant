@@ -59,7 +59,8 @@ const card = (type, config = {}) => ({
   type: `custom:fibbers-${type}`,
   ...config,
 });
-const section = (label) => card("section", { label });
+const heading = (title) => card("title", { variant: "part", title });
+const list = (...rows) => card("list", { rows });
 const at = (page) => `/home/${page}`;
 const call = (action, entity, data) => ({
   action: "perform-action",
@@ -67,10 +68,10 @@ const call = (action, entity, data) => ({
   target: { entity_id: entity },
   ...(data ? { data } : {}),
 });
-const chip = (name, icon, action, more = {}) => ({
+const press = (name, icon, action, more = {}) => ({
   name,
   ...(icon ? { icon: `solar:${icon}-bold-duotone` } : {}),
-  action,
+  tap_action: action,
   ...more,
 });
 const ALL = "light.all_lights";
@@ -135,9 +136,12 @@ const PAGES = {
       [
         3,
         [
-          card("greeting", { people: ["person.robin", "person.sam"] }),
-          card("alert", {
-            variant: "compact",
+          card("title", {
+            variant: "home",
+            people: ["person.robin", "person.sam"],
+          }),
+          list({
+            kind: "needs_you",
             checks: [
               { type: "unavailable_lights" },
               { type: "low_battery", below: 20 },
@@ -151,15 +155,15 @@ const PAGES = {
       [
         2,
         [
-          section("Rooms"),
+          heading("Rooms"),
           room("Living room", "light.living_room", "sofa-2"),
           room("Kitchen", "light.kitchen", "chef-hat"),
           room("Hall", "light.hall", "exit"),
           room("Bedroom", "light.bedroom", "bed"),
-          card("chips", {
-            chips: [
-              chip("All off", "power", call("light.turn_off", ALL)),
-              chip(
+          card("buttons", {
+            buttons: [
+              press("All off", "power", call("light.turn_off", ALL)),
+              press(
                 "Warm",
                 "sun-fog",
                 call("light.turn_on", ALL, {
@@ -167,12 +171,12 @@ const PAGES = {
                   color_temp_kelvin: 2300,
                 }),
               ),
-              chip(
+              press(
                 "Bright",
                 "sun",
                 call("light.turn_on", ALL, { brightness_pct: 100 }),
               ),
-              chip(
+              press(
                 "Kitchen sensor",
                 "running-2",
                 call(
@@ -193,7 +197,7 @@ const PAGES = {
       [
         1,
         [
-          section("Playing and alarm"),
+          heading("Playing and alarm"),
           card("media", {
             entity: "media_player.living_room",
             name: "Living room",
@@ -210,19 +214,19 @@ const PAGES = {
       [
         2,
         [
-          card("section", { variant: "page", label: "Lights", entity: ALL }),
+          card("title", { title: "Lights", entity: ALL }),
           group("All lights", ALL, "lightbulb-bolt"),
-          card("chips", {
-            chips: [
-              chip("Off", "power", call("light.turn_off", ALL)),
+          card("buttons", {
+            buttons: [
+              press("Off", "power", call("light.turn_off", ALL)),
               ...[30, 70, 100].map((pct) =>
-                chip(
+                press(
                   `${pct}%`,
                   null,
                   call("light.turn_on", ALL, { brightness_pct: pct }),
                 ),
               ),
-              chip(
+              press(
                 "Warm",
                 "sun-fog",
                 call("light.turn_on", ALL, { color_temp_kelvin: 2300 }),
@@ -234,7 +238,7 @@ const PAGES = {
       [
         2,
         [
-          section("Rooms"),
+          heading("Rooms"),
           ...[
             ["Living room", "light.living_room", "sofa-2"],
             ["Kitchen", "light.kitchen", "chef-hat"],
@@ -249,10 +253,10 @@ const PAGES = {
       [
         2,
         [
-          section("Moods"),
-          card("scene", {
-            favourites: 6,
-            scenes: [
+          heading("Moods"),
+          card("buttons", {
+            show: 6,
+            buttons: [
               ["Bright", "sun"],
               ["Romantic", "heart"],
               ["Cozy fire", "fire"],
@@ -267,7 +271,7 @@ const PAGES = {
             ].map(([name, icon]) => ({
               name,
               icon: `solar:${icon}-bold-duotone`,
-              scene: `scene.${name.toLowerCase().replace(" ", "_")}`,
+              entity: `scene.${name.toLowerCase().replace(" ", "_")}`,
             })),
           }),
         ],
@@ -277,11 +281,11 @@ const PAGES = {
   music: [
     2,
     [
-      [2, [card("section", { variant: "page", label: "Music" })]],
+      [2, [card("title", { title: "Music" })]],
       [
         1,
         [
-          section("Speaker"),
+          heading("Speaker"),
           card("media", {
             entity: "media_player.living_room",
             name: "Living room",
@@ -291,16 +295,13 @@ const PAGES = {
       [
         1,
         [
-          section("Radio"),
-          card("select", {
+          heading("Radio"),
+          card("buttons", {
             entity: "input_select.radio_station",
             player: "media_player.living_room",
-            mode: "chips",
-            chips_max: 5,
-            header: false,
-            icon: "solar:soundwave-bold-duotone",
+            show: 5,
           }),
-          section("Television"),
+          heading("Television"),
           card("media", {
             entity: "media_player.apple_tv",
             name: "Apple TV",
@@ -318,20 +319,20 @@ const PAGES = {
   tv: [
     2,
     [
-      [2, [card("section", { variant: "page", label: "TV" })]],
+      [2, [card("title", { title: "TV" })]],
       [1, [REMOTE]],
       [
         1,
         [
-          section("Quick actions"),
-          card("chips", {
-            chips: [
-              chip(
+          heading("Quick actions"),
+          card("buttons", {
+            buttons: [
+              press(
                 "Film light",
                 "clapperboard-play",
                 call("scene.turn_on", "scene.films"),
               ),
-              chip(
+              press(
                 "All TVs off",
                 "power",
                 call("media_player.turn_off", [
@@ -339,7 +340,7 @@ const PAGES = {
                   "media_player.apple_tv",
                 ]),
               ),
-              chip("Lights off", "lightbulb", call("light.turn_off", ALL)),
+              press("Lights off", "lightbulb", call("light.turn_off", ALL)),
             ],
           }),
         ],
@@ -349,18 +350,17 @@ const PAGES = {
   more: [
     2,
     [
-      [2, [card("section", { variant: "page", label: "More" })]],
+      [2, [card("title", { title: "More" })]],
       [
         1,
         [
-          section("Who is home"),
-          card("presence", {
-            people: ["person.robin", "person.sam"],
-            title: false,
-            count: false,
+          heading("Who is home"),
+          card("list", {
+            columns: 2,
+            rows: [{ entity: "person.robin" }, { entity: "person.sam" }],
           }),
-          section("Settings"),
-          card("rows", {
+          heading("Settings"),
+          card("list", {
             rows: [
               {
                 entity: "input_boolean.alarm",
@@ -388,8 +388,8 @@ const PAGES = {
       [
         1,
         [
-          section("Sensors"),
-          card("rows", {
+          heading("Sensors"),
+          card("list", {
             rows: [
               { entity: "sensor.kitchen_temperature", name: "Inside" },
               {
@@ -399,8 +399,8 @@ const PAGES = {
               },
             ],
           }),
-          section("Behind the scenes"),
-          card("rows", {
+          heading("Behind the scenes"),
+          card("list", {
             rows: [
               {
                 domain: "automation",
@@ -408,9 +408,8 @@ const PAGES = {
                 icon: "solar:bolt-bold-duotone",
               },
               {
+                kind: "backup",
                 entity: "sensor.backup_last_successful_automatic_backup",
-                name: "Backup",
-                icon: "solar:server-bold-duotone",
               },
               {
                 name: "System",

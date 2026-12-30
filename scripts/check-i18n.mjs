@@ -56,7 +56,6 @@ const LITERAL = /"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`(?:[^`\\]|\\.)*`/gs;
 // Every card, plus the body-portal modules that also render user-facing text.
 const files = sourceFiles(cardsDir);
 files.push(
-  join(root, "src/core/body-sheet.ts"),
   join(root, "src/core/body-layer.ts"),
 );
 

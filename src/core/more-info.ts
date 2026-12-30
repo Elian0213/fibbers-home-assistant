@@ -5,7 +5,7 @@
 import { closeWindow, windowEntity } from "@/foundation/window";
 import { openCards } from "@/foundation/window-cards";
 import { openRoom } from "@cards/lights/room-window";
-import { openMotion } from "@cards/sensors/motion-window";
+import { openMotion } from "@cards/home/motion-window";
 import { openTemperature } from "@cards/sensors/temperature-window";
 import { openWeather } from "@cards/sensors/weather-window";
 import { nav } from "@core/nav-stack";
@@ -68,7 +68,7 @@ function open(
     case "media_player":
       return cards([card("media", id)]);
     case "climate":
-      return cards([card("climate", id)]);
+      return cards([card("value", id)]);
     case "light": {
       const lamps = (siblings ?? []).filter((s) => hass.states[s]);
       if (lamps.length > 1)

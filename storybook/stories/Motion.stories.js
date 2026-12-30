@@ -1,7 +1,7 @@
 import { html, render } from "lit";
 import { expect, waitFor } from "storybook/test";
 
-import { openMotion } from "../../src/cards/sensors/motion-window.ts";
+import { openMotion } from "../../src/cards/home/motion-window.ts";
 import { updateWindow } from "../../src/foundation/window.ts";
 import { MOTION, MOTION_LIGHT, tilesHass } from "../src/home/tiles.js";
 import { closeDialog, deepAll, deepText, press } from "../src/shows.js";
@@ -72,7 +72,7 @@ const opened = (options, look, related = [MOTION_LIGHT]) => ({
 export const Filled = opened({}, async () => {
   await says(
     "Kitchen motion",
-    "Clear",
+    "4 min ago",
     "Today",
     "34 times",
     "Now",

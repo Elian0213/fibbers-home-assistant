@@ -380,12 +380,3 @@ export function makeHass({ change = {}, bridge = false } = {}) {
 }
 
 export const HASS = makeHass();
-export const HASS_ALL_CLEAR = makeHass({
-  change: {
-    "light.bedroom": { state: "off" },
-    "update.home_assistant_core": { state: "off" },
-  },
-});
-export const HASS_BATT_LOW = makeHass({
-  change: { "sensor.kitchen_battery": { state: "8" } },
-});

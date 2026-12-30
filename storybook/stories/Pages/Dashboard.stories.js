@@ -8,11 +8,10 @@ export default {
 };
 
 // A phone-width "Home" view: a scrollable column of cards under the pinned nav bar.
-const GREETING = {
-  type: "custom:fibbers-greeting",
+const TITLE = {
+  type: "custom:fibbers-title",
+  variant: "home",
   name_from: "person.sam",
-  lights: "light.all_lights",
-  sensors: ["sensor.living_room_temperature"],
 };
 
 const ROOMS = [
@@ -21,14 +20,12 @@ const ROOMS = [
     name: "Living room",
     icon: "solar:sofa-2-bold-duotone",
     entities: ["light.tv_strip", "light.floor_lamp", "light.desk"],
-    sheet: "living-room",
   },
   {
     type: "custom:fibbers-room",
     name: "Kitchen",
     icon: "solar:chef-hat-minimalistic-bold-duotone",
     entities: ["light.kitchen"],
-    sheet: "kitchen",
   },
 ];
 
@@ -47,30 +44,34 @@ const GRAPH = {
   show_stats: true,
 };
 
-const ALERT = {
-  type: "custom:fibbers-alert",
-  checks: [
-    { type: "unavailable_lights" },
-    { type: "low_battery", below: 20 },
-    { type: "updates" },
+const NEEDS_YOU = {
+  type: "custom:fibbers-list",
+  rows: [
+    {
+      kind: "needs_you",
+      checks: [
+        { type: "unavailable_lights" },
+        { type: "low_battery", below: 20 },
+        { type: "updates" },
+      ],
+    },
   ],
 };
 
-const SCENE = {
-  type: "custom:fibbers-scene",
-  favourites: 4,
-  scenes: [
-    { name: "Relax", icon: "solar:moon-bold-duotone", scene: "scene.relax" },
-    { name: "Bright", icon: "solar:sun-bold-duotone", scene: "scene.bright" },
+const MOODS = {
+  type: "custom:fibbers-buttons",
+  buttons: [
+    { name: "Relax", icon: "solar:moon-bold-duotone", entity: "scene.relax" },
+    { name: "Bright", icon: "solar:sun-bold-duotone", entity: "scene.bright" },
     {
       name: "Films",
       icon: "solar:clapperboard-play-bold-duotone",
-      scene: "scene.films",
+      entity: "scene.films",
     },
     {
       name: "Romantic",
       icon: "solar:tea-cup-bold-duotone",
-      scene: "scene.romantic",
+      entity: "scene.romantic",
     },
   ],
 };
@@ -109,7 +110,7 @@ export const Dashboard = {
       `gap:12px;min-height:100dvh;` +
       "font-family:Geist,system-ui,sans-serif;";
 
-    wrap.appendChild(renderCard(GREETING, HASS));
+    wrap.appendChild(renderCard(TITLE, HASS));
 
     const roomRow = document.createElement("div");
     roomRow.style.cssText =
@@ -117,7 +118,7 @@ export const Dashboard = {
     ROOMS.forEach((r) => roomRow.appendChild(renderCard(r, HASS)));
     wrap.appendChild(roomRow);
 
-    [LIGHT, GRAPH, ALERT, SCENE].forEach((c) =>
+    [LIGHT, GRAPH, NEEDS_YOU, MOODS].forEach((c) =>
       wrap.appendChild(renderCard(c, HASS)),
     );
 

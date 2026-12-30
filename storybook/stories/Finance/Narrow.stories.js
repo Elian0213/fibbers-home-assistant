@@ -30,7 +30,9 @@ export const MoneyFlow = narrow("money-flow", "€");
 export const SavingsCircle = narrow("savings-circle", "€");
 export const MoveNext = narrow("move-next", "€");
 export const DayPace = narrow("day-pace", "€");
-export const PlanLinks = narrow("plan-links", "Fixed costs");
+export const FinanceWindows = narrow("list", "Fixed costs", {
+  rows: [{ window: "savings" }, { window: "bills" }, { window: "coming_in" }],
+});
 export const Accounts = narrow("accounts", "Savings", { accounts: ACCOUNTS });
 export const Questions = narrow("questions", "€");
 export const BankStatus = narrow("bank-status", "Bank updates");

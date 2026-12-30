@@ -22,8 +22,12 @@ interface ButtonOptions {
   icon?: string;
   /** 56 px instead of 48. */
   tall?: boolean;
+  /** Only a line around it: it shows more of what is above it. */
+  outline?: boolean;
   /** For a button with only a shape in it. */
   name?: string;
+  /** Whether what it folds out is there. */
+  expanded?: boolean;
   cls?: string;
 }
 
@@ -37,7 +41,9 @@ export const button = (
     spent = false,
     icon,
     tall = false,
+    outline = false,
     name,
+    expanded,
     cls = "w-full",
   }: ButtonOptions = {},
 ): TemplateResult =>
@@ -47,10 +53,13 @@ export const button = (
       BASE,
       "gap-2 px-3",
       tall ? "min-h-[56px]" : "min-h-[48px]",
-      primary ? "bg-mint text-bg" : "bg-card2 text-ink",
+      primary && "bg-mint text-bg",
+      outline && "border border-line bg-bg text-ink",
+      !primary && !outline && "bg-card2 text-ink",
       cls,
     )}
     aria-label=${name ?? nothing}
+    aria-expanded=${expanded === undefined ? nothing : String(expanded)}
     aria-disabled=${spent ? "true" : nothing}
     ?disabled=${disabled}
     @click=${spent ? nothing : onTap}
@@ -67,19 +76,24 @@ export interface Option {
   onTap: () => void;
 }
 
-const COLUMNS = {
-  2: "grid-cols-2",
-  3: "grid-cols-3",
-  4: "grid-cols-4",
-} as const;
+interface ChoiceOptions {
+  /** The columns, as classes. */
+  grid?: string;
+  /** What they are for, for a screen reader. */
+  label?: string;
+  /** The icon beside the word instead of above it, and 56 px high. */
+  beside?: boolean;
+  /** One more at the end, e.g. for the rest of them. */
+  last?: TemplateResult;
+}
 
-/** Buttons next to each other of which one is picked, with the icon above the word. */
+/** Buttons next to each other of which one is picked. */
 export const choice = (
   options: Option[],
-  { columns = 3, label }: { columns?: 2 | 3 | 4; label?: string } = {},
+  { grid = "grid-cols-3", label, beside = false, last }: ChoiceOptions = {},
 ): TemplateResult =>
   html`<div
-    class="grid gap-2 ${COLUMNS[columns]}"
+    class="grid gap-2 ${grid}"
     role=${label ? "group" : nothing}
     aria-label=${label ?? nothing}
   >
@@ -89,8 +103,10 @@ export const choice = (
           type="button"
           class=${cx(
             BASE,
-            "border px-1.5",
-            icon ? "min-h-[76px] flex-col gap-1.5" : "min-h-[48px]",
+            "border",
+            !beside && icon && "min-h-[76px] flex-col gap-1.5 px-1.5",
+            !beside && !icon && "min-h-[48px] px-1.5",
+            beside && "min-h-[56px] gap-2 px-3",
             on
               ? "border-mint bg-mintbg text-mint"
               : "border-transparent bg-card2 text-ink",
@@ -101,4 +117,5 @@ export const choice = (
           ${icon ? image(icon) : nothing} ${text}
         </button>`,
     )}
+    ${last ?? nothing}
   </div>`;
