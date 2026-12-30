@@ -59,10 +59,6 @@ export const arrow = html`<span class="flex flex-none text-muted"
   >${glyph("right", 18)}</span
 >`;
 
-/** The arrow up or down, e.g. of a list that folds out. */
-export const arrowTo = (way: "up" | "down"): TemplateResult =>
-  html`<span class="flex flex-none text-muted">${glyph(way, 18)}</span>`;
-
 const WORDS = "hyphens-auto [overflow-wrap:anywhere]";
 
 /** A row, at least 68 px high. Names wrap, they are never cut off. */

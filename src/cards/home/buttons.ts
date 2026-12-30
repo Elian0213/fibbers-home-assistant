@@ -46,7 +46,7 @@ const UNDO_MS = 12_000;
 const SELECTS = ["input_select", "select"];
 
 /** One button; the shortcuts of the remote are the same. */
-interface ButtonConfig {
+export interface ButtonConfig {
   name?: string;
   icon?: string;
   /** A scene, or something to switch. */
@@ -62,6 +62,8 @@ interface ButtonConfig {
 }
 
 interface ButtonsConfig extends LovelaceCardConfig {
+  /** Two beside each other, also for moods. */
+  columns?: 2;
   buttons?: ButtonConfig[];
   entity?: string;
   player?: string;
@@ -143,12 +145,14 @@ export class FibbersButtons extends HomeCard<ButtonsConfig> {
     buttons,
     entity,
     show,
+    columns,
   }: ButtonsConfig): string | undefined {
     if (entity) {
       if (!SELECTS.includes(entity.split(".")[0]))
         return "entity must be an input_select or a select";
     } else if (!Array.isArray(buttons) || !buttons.length)
       return "buttons must be a list, or set entity";
+    if (columns != null && columns !== 2) return "columns must be 2";
     if (show != null && !(Number.isInteger(show) && show > 0))
       return "show must be a whole number above 0";
     return (entity ? [] : (buttons ?? []))
@@ -275,7 +279,7 @@ export class FibbersButtons extends HomeCard<ButtonsConfig> {
   private _buttons(): TemplateResult {
     const { buttons = [], show } = this.config;
     const plain = buttons.filter((b) => !b.confirm && !b.targets);
-    const scenes = plain.every(isScene);
+    const scenes = plain.every(isScene) && this.config.columns !== 2;
     const last = this._lastScene();
     const shown =
       show && show < plain.length && !this._all ? plain.slice(0, show) : plain;

@@ -11,7 +11,7 @@ import "./cards/home/list";
 import "./cards/home/value";
 import "./cards/lights/light";
 import "./cards/sensors/sensor";
-import "./cards/media/media";
+import "./cards/media/player";
 import "./cards/media/remote";
 import "./cards/finance/accounts";
 import "./cards/finance/today";

@@ -269,7 +269,7 @@ One card instead of a view also works: **Add card → Manual**, and paste the ca
     - type: grid
       cards:
         - { type: custom:fibbers-title, variant: part, title: Playing and alarm }
-        - type: custom:fibbers-media
+        - type: custom:fibbers-player
           entity: media_player.living_room
           name: Living room
           compact: true
@@ -403,7 +403,7 @@ each other on a desktop need a section each. The conditions are on the sections,
     - type: grid
       cards:
         - { type: custom:fibbers-title, variant: part, title: Speaker }
-        - { type: custom:fibbers-media, entity: media_player.living_room, name: Living room }
+        - { type: custom:fibbers-player, entity: media_player.living_room, name: Living room, stations: input_select.radio_station }
     - type: grid
       cards:
         - { type: custom:fibbers-title, variant: part, title: Radio }
@@ -412,8 +412,8 @@ each other on a desktop need a section each. The conditions are on the sections,
           player: media_player.living_room
           show: 5
         - { type: custom:fibbers-title, variant: part, title: Television }
-        - { type: custom:fibbers-media, entity: media_player.apple_tv, name: Apple TV, compact: true }
-        - { type: custom:fibbers-media, entity: media_player.television, name: Television, compact: true }
+        - type: custom:fibbers-player
+          players: [media_player.apple_tv, media_player.television]
 ```
 
 ### TV
@@ -441,9 +441,8 @@ each other on a desktop need a section each. The conditions are on the sections,
       cards:
         - type: custom:fibbers-remote
           devices:
+            - { name: Apple TV, device: appletv, entity: remote.apple_tv, media_player: media_player.apple_tv, volume_entity: media_player.television, sources: auto }
             - { name: Television, device: philips, entity: remote.television, media_player: media_player.television }
-            - { name: Apple TV, device: appletv, entity: remote.apple_tv, media_player: media_player.apple_tv, sources: auto }
-            - { name: Speaker, media_player: media_player.living_room }
     - type: grid
       cards:
         - { type: custom:fibbers-title, variant: part, title: Quick actions }
@@ -643,7 +642,7 @@ A dashboard that is managed in YAML can't be saved like this. Edit its file inst
 | A motion sensor | Remove the "Motion" row and the "Kitchen sensor" button | |
 | An alarm | Remove both "Alarm" rows | |
 | Only some helpers of the alarm | Remove those options; only `time` is required | The alarm goes off every day without `days`, and has no switch without `enable` |
-| A television or a box | Remove that device from `devices` and its `fibbers-media` card | |
+| A television or a box | Remove that device from `devices` and from the `players` on Music | |
 | Scenes | Remove the "Moods" section and the "Film light" button | |
 | A weather entity | Remove the `fibbers-sensor` card with `weather.home` | |
 

@@ -193,7 +193,7 @@ const PAGES = {
         1,
         [
           heading("Playing and alarm"),
-          card("media", {
+          card("player", {
             entity: "media_player.living_room",
             name: "Living room",
             compact: true,
@@ -281,7 +281,7 @@ const PAGES = {
         1,
         [
           heading("Speaker"),
-          card("media", {
+          card("player", {
             entity: "media_player.living_room",
             name: "Living room",
           }),
@@ -297,15 +297,8 @@ const PAGES = {
             show: 5,
           }),
           heading("Television"),
-          card("media", {
-            entity: "media_player.apple_tv",
-            name: "Apple TV",
-            compact: true,
-          }),
-          card("media", {
-            entity: "media_player.television",
-            name: "Television",
-            compact: true,
+          card("player", {
+            players: ["media_player.apple_tv", "media_player.television"],
           }),
         ],
       ],

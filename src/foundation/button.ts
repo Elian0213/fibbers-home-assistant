@@ -24,6 +24,10 @@ interface ButtonOptions {
   tall?: boolean;
   /** Only a line around it: it shows more of what is above it. */
   outline?: boolean;
+  /** Whether it's the one that is chosen. */
+  pressed?: boolean;
+  /** Sends the form it's in. */
+  submit?: boolean;
   /** For a button with only a shape in it. */
   name?: string;
   /** Whether what it folds out is there. */
@@ -42,13 +46,15 @@ export const button = (
     icon,
     tall = false,
     outline = false,
+    submit = false,
+    pressed,
     name,
     expanded,
     cls = "w-full",
   }: ButtonOptions = {},
 ): TemplateResult =>
   html`<button
-    type="button"
+    type=${submit ? "submit" : "button"}
     class=${cx(
       BASE,
       "gap-2 px-3",
@@ -59,6 +65,7 @@ export const button = (
       cls,
     )}
     aria-label=${name ?? nothing}
+    aria-pressed=${pressed === undefined ? nothing : String(pressed)}
     aria-expanded=${expanded === undefined ? nothing : String(expanded)}
     aria-disabled=${spent ? "true" : nothing}
     ?disabled=${disabled}

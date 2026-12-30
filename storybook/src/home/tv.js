@@ -18,6 +18,10 @@ export const states = {
     state: "on",
     attributes: { friendly_name: "Apple TV" },
   },
+  "binary_sensor.apple_tv_keyboard": {
+    state: "off",
+    attributes: { friendly_name: "Apple TV keyboard" },
+  },
 };
 
 /** The players while the television is on: the patch of the TV page. */
@@ -49,7 +53,12 @@ export const TV_ON = {
 export const hass = {
   entities: {
     "remote.television": { platform: "philips_js" },
-    "remote.apple_tv": { platform: "apple_tv" },
+    "remote.apple_tv": { platform: "apple_tv", device_id: "apple_tv" },
+    "binary_sensor.apple_tv_keyboard": {
+      platform: "apple_tv",
+      device_id: "apple_tv",
+      translation_key: "keyboard_focused",
+    },
   },
 };
 
@@ -66,16 +75,14 @@ export const APPLE_TV = {
   media_player: "media_player.apple_tv",
   sources: "auto",
 };
-export const SPEAKER = {
-  name: "Speaker",
-  media_player: "media_player.living_room",
-};
-
 /** The remote of the TV page. */
 export const REMOTE = {
   type: "custom:fibbers-remote",
   remember: false,
-  devices: [TELEVISION, APPLE_TV, SPEAKER],
+  devices: [
+    { ...APPLE_TV, volume_entity: "media_player.television" },
+    TELEVISION,
+  ],
 };
 
 // The remote shows what Home Assistant already has: it asks for nothing.

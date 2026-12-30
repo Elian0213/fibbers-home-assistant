@@ -6,20 +6,16 @@ import type { HomeAssistant, HassEntity } from "@/types/home-assistant";
 
 import {
   deviceKind,
-  deviceIcon,
   cmdFor,
   isDeviceOn,
   deviceUnavail,
-  mpSupports,
-  allSources,
-  favSources,
   volumeEntityId,
   volumeDelegated,
   powerPlan,
   playbackInfo,
-  volumeLevel,
   RECONNECT_TIMEOUT_MS,
   type PowerStep,
+  appsOf,
 } from "./device";
 import type { RemoteDevice } from "./config";
 
@@ -47,29 +43,6 @@ describe("deviceKind", () => {
     expect(deviceKind({ entity: "remote.unknown" }, platform)).toBe("generic");
     expect(deviceKind({ media_player: "media_player.x" }, platform)).toBe(
       "generic",
-    );
-  });
-});
-
-describe("deviceIcon", () => {
-  test("explicit icon wins", () => {
-    expect(
-      deviceIcon({ entity: "remote.tv", icon: "mdi:cast" }, "appletv"),
-    ).toBe("mdi:cast");
-  });
-
-  test("a media_player-only device (no remote) is a speaker", () => {
-    expect(deviceIcon({ media_player: "media_player.x" }, "generic")).toBe(
-      "solar:smart-speaker-bold-duotone",
-    );
-  });
-
-  test("a TV kind gets the tv icon, generic gets the gamepad", () => {
-    expect(deviceIcon({ entity: "remote.tv" }, "appletv")).toBe(
-      "solar:tv-bold-duotone",
-    );
-    expect(deviceIcon({ entity: "remote.x" }, "generic")).toBe(
-      "solar:gamepad-bold-duotone",
     );
   });
 });
@@ -117,6 +90,21 @@ describe("isDeviceOn", () => {
   test("missing entity → false", () => {
     expect(isDeviceOn(hass, { entity: "remote.absent" })).toBe(false);
     expect(isDeviceOn(undefined, { entity: "remote.on" })).toBe(false);
+  });
+
+  test("a player without a state leaves it to the remote", () => {
+    const h = {
+      states: {
+        "remote.tv": { state: "on", attributes: {} },
+        "media_player.tv": { state: "unavailable", attributes: {} },
+        "media_player.box": { state: "unknown", attributes: {} },
+      },
+    } as unknown as HomeAssistant;
+    const tv = { entity: "remote.tv", media_player: "media_player.tv" };
+    expect(isDeviceOn(h, tv)).toBe(true);
+    expect(isDeviceOn(h, { ...tv, media_player: "media_player.box" })).toBe(
+      true,
+    );
   });
 
   test("the media_player wins over a connected-but-asleep Apple TV remote", () => {
@@ -259,48 +247,6 @@ describe("deviceUnavail", () => {
   });
 });
 
-describe("mpSupports", () => {
-  // PAUSE (1) | PREV (16) | PLAY (16384) = 16401
-  const mp = {
-    attributes: { supported_features: 16401 },
-  } as unknown as HassEntity;
-  test("matches only the advertised bits", () => {
-    expect(mpSupports(mp, 1)).toBe(true);
-    expect(mpSupports(mp, 16)).toBe(true);
-    expect(mpSupports(mp, 16384)).toBe(true);
-    expect(mpSupports(mp, 32)).toBe(false);
-    expect(mpSupports(null, 1)).toBe(false);
-  });
-});
-
-describe("allSources", () => {
-  test("`auto` maps the player's source_list", () => {
-    const mp = {
-      attributes: { source_list: ["HDMI1", "Netflix"] },
-    } as unknown as HassEntity;
-    expect(allSources({ sources: "auto" }, mp)).toEqual([
-      { name: "HDMI1", source: "HDMI1" },
-      { name: "Netflix", source: "Netflix" },
-    ]);
-  });
-
-  test("a configured list mixes strings and chip items", () => {
-    expect(
-      allSources(
-        { sources: ["Netflix", { name: "YT", source: "YouTube" }] },
-        null,
-      ),
-    ).toEqual([
-      { name: "Netflix", source: "Netflix" },
-      { name: "YT", source: "YouTube" },
-    ]);
-  });
-
-  test("no sources → empty", () => {
-    expect(allSources({}, null)).toEqual([]);
-  });
-});
-
 describe("volumeEntityId", () => {
   test("falls back to the device's own media_player", () => {
     expect(volumeEntityId({ media_player: "media_player.atv" })).toBe(
@@ -346,38 +292,8 @@ describe("volumeDelegated", () => {
   });
 });
 
-describe("favSources", () => {
-  const all = [
-    { name: "Netflix", source: "Netflix" },
-    { name: "YT", source: "YouTube" },
-  ];
-  test("maps favourites in order, passing through unknown ones", () => {
-    expect(favSources(["YouTube", "Spotify"], all)).toEqual([
-      { name: "YT", source: "YouTube" },
-      { name: "Spotify", source: "Spotify" },
-    ]);
-  });
-
-  test("no favourites → null", () => {
-    expect(favSources(undefined, all)).toBeNull();
-    expect(favSources([], all)).toBeNull();
-  });
-});
-
 const player = (state: string, attributes: Record<string, unknown>) =>
   ({ state, attributes }) as unknown as HassEntity;
-
-describe("volumeLevel", () => {
-  test("is the level in percent, rounded-box", () => {
-    expect(volumeLevel(player("on", { volume_level: 0.474 }))).toBe(47);
-    expect(volumeLevel(player("on", { volume_level: 1 }))).toBe(100);
-  });
-
-  test("is 0 without a level or a player", () => {
-    expect(volumeLevel(player("on", {}))).toBe(0);
-    expect(volumeLevel(null)).toBe(0);
-  });
-});
 
 describe("playbackInfo", () => {
   test("no player → null", () => {
@@ -415,5 +331,42 @@ describe("playbackInfo", () => {
     const mp = player("idle", { supported_features: 2, app_id: "tv.filmbox" });
     expect(playbackInfo(mp)?.seekable).toBe(false);
     expect(playbackInfo(mp)?.appId).toBe("tv.filmbox");
+  });
+});
+
+describe("appsOf", () => {
+  const box = {
+    attributes: { source_list: ["Films", "Series", "News"] },
+  } as unknown as HassEntity;
+  const names = (found: { name: string }[]) => found.map(({ name }) => name);
+
+  test("auto takes those of the player", () => {
+    expect(names(appsOf({ sources: "auto" }, box).all)).toEqual([
+      "Films",
+      "Series",
+      "News",
+    ]);
+    expect(appsOf({ sources: "auto" }, null).all).toEqual([]);
+  });
+
+  test("a list has names, or a name for a source", () => {
+    const sources = ["Films", { name: "Radio", source: "app.radio" }];
+    expect(appsOf({ sources }, box).all).toEqual([
+      { name: "Films" },
+      { name: "Radio", source: "app.radio" },
+    ]);
+  });
+
+  test("the favourites come first, in their own order", () => {
+    const found = appsOf(
+      { sources: "auto", favourites: ["News", "Films"] },
+      box,
+    );
+    expect(names(found.first)).toEqual(["News", "Films"]);
+    expect(found.all).toHaveLength(3);
+  });
+
+  test("without sources there are none", () => {
+    expect(appsOf({}, box).all).toEqual([]);
   });
 });
