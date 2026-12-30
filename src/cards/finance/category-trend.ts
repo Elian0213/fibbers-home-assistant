@@ -9,9 +9,9 @@ import { t } from "@shared/i18n";
 import { cx, pressable } from "@/foundation/variants";
 
 import { openFinanceDialog } from "./lib/dialog-body";
-import { euros, exactEuros } from "./lib/format";
+import { euros } from "./lib/format";
 import { icon } from "./lib/icons";
-import { categoryName, midSentence } from "./lib/labels";
+import { categoryName } from "./lib/labels";
 import { actionButton, bigHeading, sectionNote } from "./lib/parts";
 import type { PastCardConfig, PastView } from "./lib/past-card";
 import { againstText, againstTone } from "./lib/against";
@@ -90,7 +90,8 @@ export class FibbersCategoryTrend extends PeriodCard {
   private _openTable(m: SpendingMonth, months: SpendingMonth[]): void {
     const month = this.basis() === "month";
     openFinanceDialog(this, "month-table", {
-      title: t(this.hass, `money.table.${month ? "title" : "title_period"}`),
+      title: t(this.hass, "money.category.shops"),
+      subtitle: t(this.hass, `money.table.${month ? "title" : "title_period"}`),
       wide: true,
       params: { ...this.periodParams(m, months), month: m.key },
     });
@@ -102,17 +103,9 @@ export class FibbersCategoryTrend extends PeriodCard {
     months: SpendingMonth[],
   ): void {
     const hl = this.hass;
-    const which =
-      this.whichPeriod(months, months.indexOf(m), true) ||
-      this.datesOf(m, months);
     openFinanceDialog(this, "category", {
-      title: t(hl, "money.category.title", {
-        amount: exactEuros(hl, row.value),
-        category: midSentence(categoryName(hl, row.label)),
-      }),
-      subtitle: [which, againstText(hl, row.against)]
-        .filter(Boolean)
-        .join(", "),
+      title: categoryName(hl, row.label),
+      subtitle: this.under(months, months.indexOf(m)),
       params: { ...this.periodParams(m, months), category: row.key },
     });
   }

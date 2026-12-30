@@ -147,7 +147,7 @@ export const OpensWindows = story(FLOW, {
   play: async (ctx) => {
     const dialog = { canvasElement: document.body };
     await press(ctx.canvasElement, "Fixed costs");
-    await shows("€1,098.99 in fixed costs")(dialog);
+    await shows("Rent and fixed costs", "€1,099 still to pay.")(dialog);
     closeDialog();
     await press(ctx.canvasElement, "To savings");
     await shows("Move to savings", "Until payday on 21 Mar")(dialog);

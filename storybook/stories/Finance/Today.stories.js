@@ -249,7 +249,10 @@ export const OpensWhy = story(TODAY, {
     const [ring] = deepAll(ctx.canvasElement, "button");
     ring.focus();
     await press(ctx.canvasElement, "Why this amount?");
-    await shows("Why €42 a day?", "Goes out")({ canvasElement: document.body });
+    await shows(
+      "Why €42 a day?",
+      "Already spent",
+    )({ canvasElement: document.body });
     const [dialog] = deepAll(document.body, "[role=dialog]");
     dialog.dispatchEvent(
       new KeyboardEvent("keydown", {

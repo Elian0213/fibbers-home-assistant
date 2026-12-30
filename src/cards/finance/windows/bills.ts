@@ -1,19 +1,17 @@
-/* The bills of this pay period: to pay, paid or all. What is still to pay stands per
- * week, the late ones first. Bills that belong together are one row that unfolds in
- * place. */
+/* The fixed costs of this pay period: what is still to pay, the late ones first, or what is paid. Those
+ * that belong together are one row that unfolds in place. */
 import { html, type TemplateResult } from "lit";
 import { state } from "lit/decorators.js";
 
+import { dayMark } from "@/foundation/mark";
 import { registerElement } from "@core/register";
 import { t } from "@shared/i18n";
 
 import {
   billRowName,
   billSections,
-  nextWeek,
   readyFor,
   type BillRow,
-  type BillSection,
 } from "../lib/bill-groups";
 import {
   BILL_FILTERS,
@@ -22,19 +20,28 @@ import {
   readDayBudget,
   type Bill,
   type BillFilter,
-  type DayBudget,
 } from "../lib/day-budget";
 import { DialogBody, type DialogBodyConfig } from "../lib/dialog-body";
-import { date, day, exactEuros, plainEuros } from "../lib/format";
-import { chips } from "../lib/chips";
-import { row, rowSection, sectionNote, subLine } from "../lib/parts";
+import {
+  date,
+  day,
+  fromToday,
+  monthShort,
+  plainEuros,
+  signedEuros,
+} from "../lib/format";
+import { midSentence } from "../lib/labels";
+import { lead, row, rowSection, sectionNote, subLine } from "../lib/parts";
+import { billsSays } from "../lib/sentences";
+import { tabs } from "../lib/tabs";
 
 interface BillsDialogConfig extends DialogBodyConfig {
-  /** The filter to start on (default to pay). */
+  /** What to start on (default to pay). */
   filter?: BillFilter;
-  /** Only the rent, or everything but the rent. */
-  rent?: boolean;
 }
+
+const total = (bills: { amount: number }[]): number =>
+  bills.reduce((sum, b) => sum + b.amount, 0);
 
 @registerElement("fibbers-finance-bills")
 export class FibbersFinanceBills extends DialogBody<BillsDialogConfig> {
@@ -42,7 +49,7 @@ export class FibbersFinanceBills extends DialogBody<BillsDialogConfig> {
 
   @state() private _picked?: BillFilter;
 
-  /** The rows the reader folded (false) or unfolded (true). */
+  /** The groups that are unfolded. */
   @state() private _unfolded: Record<string, boolean> = {};
 
   private get _filter(): BillFilter {
@@ -53,111 +60,108 @@ export class FibbersFinanceBills extends DialogBody<BillsDialogConfig> {
     return this.withSensor((st) => {
       const hl = this.hass;
       const m = readDayBudget(st.attributes);
-      const { rent } = this.config;
-      const bills = m?.bills.filter((b) => rent == null || b.rent === rent);
-      if (!m || !bills?.length) return this.empty(t(hl, "money.bills.none"));
-      const sections = billSections(
-        billsFor(bills, this._filter),
-        m.today.date,
+      if (!m?.bills.length) return this.empty(t(hl, "money.bills.none"));
+      const { today } = m;
+      const { late, open, paid } = billSections(
+        billsFor(m.bills, this._filter),
       );
-      // One group starts unfolded, which shows that the others can be.
-      const first = sections
-        .flatMap((s) =>
-          s.rows.map((r) => (r.group ? `${s.key} ${r.group}` : "")),
-        )
-        .find(Boolean);
-      return html`${chips<BillFilter>(
-        BILL_FILTERS.map((f) => ({
-          value: f,
-          label: t(hl, `money.bills.filter.${f}`),
-        })),
-        this._filter,
-        (f) => {
-          this._picked = f;
-        },
-        t(hl, "money.bills.filter_label"),
+      const rows = (found: BillRow[]): TemplateResult[] =>
+        found.map((r) => this._row(r, today.date));
+      return html`${lead(
+        billsSays(hl, total(billsFor(m.bills, "to_pay")), today.budget),
       )}
+      ${this._tabs(m.bills)}
       ${
-        sections.length
-          ? sections.map((s) => this._section(s, m, first))
+        late.length
+          ? html`<div class="rounded-box border-2 border-orange px-3">
+              ${rows(late)}
+            </div>`
+          : ""
+      }
+      ${
+        open.length
+          ? rowSection(
+              t(hl, "money.bills.to_come"),
+              late.length
+                ? signedEuros(hl, -total(open.flatMap((r) => r.parts)), true)
+                : "",
+              rows(open),
+            )
+          : ""
+      }
+      ${paid.length ? html`<div>${rows(paid)}</div>` : ""}
+      ${
+        late.length || open.length || paid.length
+          ? ""
           : sectionNote(t(hl, `money.bills.none_${this._filter}`))
       }`;
     });
   }
 
-  private _section(
-    s: BillSection,
-    m: DayBudget,
-    first: string | undefined,
-  ): TemplateResult {
-    const today = m.today.date;
-    return rowSection(
-      this._sectionName(s, m),
-      exactEuros(this.hass, s.total),
-      s.rows.map((r) =>
-        r.group
-          ? this._group(r, `${s.key} ${r.group}`, first, today)
-          : this._bill(r.parts[0], today),
-      ),
-      { ends: true },
+  private _tabs(bills: Bill[]): TemplateResult {
+    const hl = this.hass;
+    return tabs<BillFilter>(
+      BILL_FILTERS.map((value) => {
+        const found = billsFor(bills, value);
+        return {
+          value,
+          label: `${t(hl, `money.bills.filter.${value}`)}, ${found.length}`,
+          amount: signedEuros(hl, -total(found), true),
+        };
+      }),
+      this._filter,
+      (picked) => {
+        this._picked = picked;
+      },
+      t(hl, "money.bills.filter_label"),
     );
   }
 
-  private _sectionName({ key }: BillSection, m: DayBudget): string {
+  private _row(r: BillRow, today: string): TemplateResult {
+    if (!r.group) return this._bill(r.parts[0], today);
     const hl = this.hass;
-    if (key === "next_week") {
-      const { start, end } = nextWeek(m.today.date);
-      return t(hl, "money.bills.group.range", {
-        from: date(hl, start),
-        to: date(hl, end),
-      });
-    }
-    if (key === "paid")
-      return m.period
-        ? t(hl, "money.bills.group.paid", { date: date(hl, m.period.start) })
-        : t(hl, "money.bills.filter.paid");
-    return t(hl, `money.bills.group.${key}`);
-  }
-
-  private _group(
-    r: BillRow,
-    key: string,
-    first: string | undefined,
-    today: string,
-  ): TemplateResult {
-    const hl = this.hass;
-    const open = this._unfolded[key] ?? key === first;
+    const open = this._unfolded[r.group] ?? false;
     const count = r.parts.length;
+    const owners = [...new Set(r.parts.map((b) => b.owner).filter(Boolean))];
     const when =
       r.start === r.end
-        ? t(hl, "money.bills.parts", { day: day(hl, r.start), count })
-        : t(hl, "money.bills.payments", {
-            from: day(hl, r.start),
-            to: day(hl, r.end),
-            count,
-          });
-    return html`${row(billRowName(hl, r), exactEuros(hl, r.total), {
-      sub:
-        r.parts[0].status === "paid"
-          ? `\u2713 ${when}`
-          : this._withReady(when, r),
+        ? t(hl, "money.day.parts", { count })
+        : t(hl, "money.bills.until", { count, date: date(hl, r.end) });
+    const { group } = r;
+    return html`${row(billRowName(hl, r), signedEuros(hl, -r.total, true), {
+      lead: this._mark(r.start),
+      sub: this._withReady(
+        [owners.length === 1 ? owners[0] : "", when].filter(Boolean).join(", "),
+        r,
+      ),
       end: open ? "fold" : "unfold",
       onTap: () => {
-        this._unfolded = { ...this._unfolded, [key]: !open };
+        this._unfolded = { ...this._unfolded, [group]: !open };
       },
     })}
     ${
       open
-        ? html`<div class="border-b border-line pl-4 last:border-b-0">
-            ${r.parts.map((b) => this._bill(b, today))}
+        ? html`<div class="border-b border-line pl-[52px] last:border-b-0">
+            ${r.parts.map((b) => this._bill(b, today, true))}
           </div>`
         : ""
     }`;
   }
 
-  private _bill(b: Bill, today: string): TemplateResult {
-    return row(b.name, exactEuros(this.hass, b.amount), {
-      sub: this._withReady(this._standing(b, today), {
+  private _mark(iso: string, late = false): TemplateResult {
+    return dayMark(
+      String(Number(iso.slice(8))),
+      monthShort(this.hass, iso.slice(0, 7)),
+      late,
+    );
+  }
+
+  /** `part` of a group: its day is in words, as the group has the mark. */
+  private _bill(b: Bill, today: string, part = false): TemplateResult {
+    const hl = this.hass;
+    return row(b.name, signedEuros(hl, -b.amount, true), {
+      lead: part ? undefined : this._mark(b.date, b.status === "late"),
+      sub: this._withReady(this._standing(b, today, part), {
         name: b.name,
         group: null,
         start: b.date,
@@ -169,7 +173,7 @@ export class FibbersFinanceBills extends DialogBody<BillsDialogConfig> {
     });
   }
 
-  // "Fri 7 Mar, ready in Buffer": what the account set aside has for it.
+  // "Joint, in 4 days, ready in Buffer": what the account set aside has for it.
   private _withReady(
     standing: string | TemplateResult,
     r: BillRow,
@@ -187,23 +191,28 @@ export class FibbersFinanceBills extends DialogBody<BillsDialogConfig> {
     return html`${standing}, <span class="text-ink">${text}</span>`;
   }
 
-  // Where a bill stands, in colour only when it asks for attention.
-  private _standing(b: Bill, today: string): string | TemplateResult {
+  // Where it stands, in orange only when it asks for attention.
+  private _standing(
+    b: Bill,
+    today: string,
+    part: boolean,
+  ): string | TemplateResult {
     const hl = this.hass;
-    const when = day(hl, b.date);
     if (b.status === "late")
       return subLine(
         t(hl, "money.bills.late", { count: b.daysLate }),
         "over",
         b.owner,
       );
-    if (b.status === "paid") return subLine(`\u2713 ${when}`, "plain", b.owner);
-    if (notSeen(b, today))
+    if (b.status === "open" && notSeen(b, today))
       return subLine(
-        t(hl, "money.bills.not_seen", { date: when }),
+        t(hl, "money.bills.not_seen", { date: day(hl, b.date) }),
         "over",
         b.owner,
       );
-    return subLine(when, "plain", b.owner);
+    let when = part ? day(hl, b.date) : "";
+    if (!part && b.status === "open")
+      when = midSentence(fromToday(hl, b.date, today));
+    return [b.owner, when].filter(Boolean).join(", ");
   }
 }

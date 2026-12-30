@@ -6,7 +6,7 @@ import type { HomeAssistant } from "@/types/home-assistant";
 
 import { daysBetween } from "../bank-format";
 import { readDayBudget } from "./day-budget";
-import type { PeriodBar } from "./figures";
+import type { PastBar } from "./figures";
 import { date, fullDate, monthLong, monthShort } from "./format";
 import {
   barLabels,
@@ -103,8 +103,8 @@ export function sixPeriods(
   hass: Hass,
   months: SpendingMonth[],
   start: string,
-  amount: (i: number) => Pick<PeriodBar, "value" | "over">,
-): PeriodBar[] {
+  amount: (i: number) => Pick<PastBar, "value" | "over">,
+): PastBar[] {
   const index = months.findIndex((m) => m.start === start);
   const first = Math.max(0, index - TREND_PERIODS + 1);
   const labels = periodLabels(hass, months);

@@ -95,17 +95,17 @@ export const stack = (parts: { share: number; fill: Fill }[]): TemplateResult =>
       )}
   </span>`;
 
-/** A whole in blocks of the same size, two rows of twenty. */
-export const blocks = (full: number, of: number): TemplateResult =>
+/** A whole in blocks of the same size, 20 beside each other. */
+export const blocks = (fills: Fill[]): TemplateResult =>
   html`<span
     class="grid gap-[3px] [grid-template-columns:repeat(20,minmax(0,1fr))]"
     aria-hidden="true"
   >
-    ${Array.from(
-      { length: of },
-      (_, n) =>
+    ${fills.map(
+      (fill) =>
         html`<span
-          class="aspect-square rounded-[1px] ${n < full ? "bg-ink" : "bg-track"}"
+          class="aspect-square rounded-[1px]"
+          style="background:${color(fill)}"
         ></span>`,
     )}
   </span>`;

@@ -5,6 +5,8 @@
  * `fibbers-finance-<kind>` that receives the params as its config. Lists in a body show
  * 25 rows, then "Load more". */
 
+import type { Mark } from "@/foundation/mark";
+
 /** The bodies the finance dialog can show. */
 export const DIALOG_KINDS = [
   "why",
@@ -21,9 +23,25 @@ export const DIALOG_KINDS = [
   "month-table",
   "progress",
   "house",
+  "payday-amount",
 ] as const;
 
 export type DialogKind = (typeof DIALOG_KINDS)[number];
+
+/** What kind of window it is, in front of its title; one to fill in has none. */
+export const DIALOG_MARKS: Partial<Record<DialogKind, Mark>> = {
+  why: { icon: "solar:calculator-minimalistic-bold-duotone" },
+  day: { icon: "solar:calendar-bold-duotone" },
+  payments: { icon: "solar:bill-list-bold-duotone" },
+  progress: { glyph: "out" },
+  bills: { glyph: "out" },
+  category: { glyph: "out" },
+  "month-table": { glyph: "out" },
+  income: { glyph: "in", tone: "in" },
+  "coming-in": { glyph: "in", tone: "in" },
+  savings: { glyph: "saved", tone: "saved" },
+  house: { glyph: "saved", tone: "saved" },
+};
 
 /** What a card passes when it opens a dialog. */
 export interface DialogSpec {

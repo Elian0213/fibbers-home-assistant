@@ -211,7 +211,10 @@ export const TakenOut = story(INSIGHTS, {
   play: async (ctx) => {
     await shows("Taken out of savings, 2 times −€200")(ctx);
     await press(ctx.canvasElement, "Taken out of savings");
-    await shows("€7,450.00 saved")({ canvasElement: document.body });
+    await shows(
+      "Saved per month",
+      "now €7,450",
+    )({ canvasElement: document.body });
   },
 });
 
@@ -301,7 +304,10 @@ export const OpensBills = story(INSIGHTS, {
   hass: householdHass(),
   play: async (ctx) => {
     await press(ctx.canvasElement, "Blinkfone");
-    await shows("€1,098.99 in fixed costs")({ canvasElement: document.body });
+    await shows(
+      "Rent and fixed costs",
+      "€1,099 still to pay.",
+    )({ canvasElement: document.body });
   },
 });
 
@@ -323,7 +329,12 @@ export const OpensProgress = story(INSIGHTS, {
   hass: householdHass(),
   play: async (ctx) => {
     await press(ctx.canvasElement, "over plan");
-    await shows("Difference")({ canvasElement: document.body });
+    await shows(
+      "Are we on plan?",
+      "more spent than planned",
+    )({
+      canvasElement: document.body,
+    });
   },
 });
 

@@ -43,12 +43,11 @@ const withInsights = (patch) => {
 export const Filled = story(PROGRESS, {
   hass: householdHass(),
   play: shows(
-    "Plan, 10 days of €60.17 €601.70",
-    "Spent −€927.96",
-    "Difference −€326.26",
-    "€60.17 a day at the start, €42.05 a day now",
-    "Last 7 days Sun 2 Mar €83.30",
+    "€326 more spent than planned in 10 days. That is why €60 a day is now €42.",
+    "We planned €601.70 We spent €927.96",
+    "Day by day 3 of 7 days over Sun 2 Mar €83.30",
     "Mon 24 Feb €91.45",
+    "the plan, €60 a day",
   ),
 });
 
@@ -56,8 +55,7 @@ export const Filled = story(PROGRESS, {
 export const UnderPlan = story(PROGRESS, {
   hass: withDay(DAYS.under),
   play: shows(
-    "Difference +€121.70",
-    "€60.17 a day at the start, €66.94 a day now",
+    "€122 less spent than planned in 10 days. That is why €60 a day is now €67.",
   ),
 });
 
@@ -75,8 +73,8 @@ export const UnknownDay = story(PROGRESS, {
   }),
   play: async (ctx) => {
     await shows(
-      "Plan, 1 day of €60.17",
-      "Yesterday Sun 2 Mar Not known yet",
+      "less spent than planned in 1 day.",
+      "Day by day Sun 2 Mar Not known yet",
     )(ctx);
     await expect(deepAll(ctx.canvasElement, "button")).toHaveLength(0);
   },
@@ -95,7 +93,7 @@ export const Narrow = {
       },
     }),
     width: 320,
-    play: fits("Verschil", "−€ 111.111,10", "Laatste 7 dagen"),
+    play: fits("€ 111.111 meer uitgegeven", "€ 234.567,80", "Dag voor dag"),
   }),
   globals: { language: "nl" },
 };
@@ -130,7 +128,7 @@ export const OpensDay = story(
       await shows("€83.30 on Sun 2 Mar", "Fresh Corner", "Noodle Bar")(dialog);
       await expect(deepText(document.body)).not.toContain("Daily Basket");
       arrowBack();
-      await shows("€326 over plan since payday", "Difference")(dialog);
+      await shows("Are we on plan?", "€326 more spent")(dialog);
     },
   },
 );
@@ -140,5 +138,5 @@ export const DaySoFar = story(PROGRESS, {
   hass: withInsights({
     days: [{ date: "2031-03-02", spent: 37, known: false, within: null }],
   }),
-  play: shows("Spent −€927.96", "Sun 2 Mar €37.00 so far"),
+  play: shows("We spent €927.96", "Sun 2 Mar €37.00 So far"),
 });

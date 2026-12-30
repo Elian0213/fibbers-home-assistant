@@ -309,7 +309,8 @@ interface SetCategoryRequest {
 }
 
 /** What spending or saving an amount would do; nothing is changed. */
-export type PreviewRequest = { spend: number } | { save: number };
+export type PreviewRequest =
+  { spend: number } | { save: number; payday?: string };
 
 interface PreviewPart {
   start: string;
@@ -329,7 +330,10 @@ export interface PreviewOutcome {
   saved: number;
   to_save: number;
   save_on: string | null;
+  /** The even share of the later paydays. */
   per_payday: number | null;
+  /** What those without an amount of their own add; null when they all have one. */
+  share_per_payday: number | null;
   /** Covering the shortfall from savings; null when they can't. */
   from_savings: { amount: number; per_payday: number } | null;
 }
@@ -345,6 +349,31 @@ export interface PreviewResult {
   most: number | null;
   paydays_left: number | null;
   goal_date: string | null;
+}
+
+interface PaydayOutcome {
+  amount: number;
+  /** An amount of its own, not the share. */
+  chosen: boolean;
+  /** What it is above what the period has; null while no income is known. */
+  short: number | null;
+  per_day: number;
+  /** What each payday without an amount of its own adds; null when all have one. */
+  share_per_payday: number | null;
+  plan_end: number;
+  /** How far the plan ends below the goal. */
+  plan_short: number;
+}
+
+/** The preview of an amount for a later payday. */
+export interface PaydayPreview {
+  before: PaydayOutcome;
+  after: PaydayOutcome;
+  period: { start: string; end: string; days: number };
+  calculated: number;
+  most: number | null;
+  paydays_left: number;
+  goal_date: string;
 }
 
 interface Asked {
@@ -416,7 +445,11 @@ interface BankCommands {
   money_flow: [MoneyFlowRequest, MoneyFlowResult];
   transactions: [TransactionsRequest, TxPageResult];
   savings_accounts: [object, SavingsAccountsResult];
-  bank_preview: [PreviewRequest, PreviewResult];
+  bank_preview: [PreviewRequest, PreviewResult | PaydayPreview];
+  set_payday_amount: [
+    { date: string; amount?: number },
+    { date: string; amount: number | null },
+  ];
   questions: [object, { questions: Question[] }];
   answer_question: [QuestionAnswer, QuestionAnswer];
   set_category: [SetCategoryRequest, { id: string; category: string | null }];

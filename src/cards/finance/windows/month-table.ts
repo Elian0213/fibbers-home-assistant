@@ -6,15 +6,17 @@ import { state } from "lit/decorators.js";
 
 import { registerElement } from "@core/register";
 import { t } from "@shared/i18n";
+import { bar } from "@/foundation/bars";
+import { mark } from "@/foundation/mark";
 import { cx } from "@/foundation/variants";
 
 import type { SpendingLine, SpendingTableResult } from "../bank-api";
 import { DialogBody, type DialogBodyConfig } from "../lib/dialog-body";
 import { usualArrow } from "../lib/figures";
 import { euros, exactEuros } from "../lib/format";
-import { againstText, againstTone } from "../lib/against";
+import { againstShares, againstText, againstTone } from "../lib/against";
 import { categoryName } from "../lib/labels";
-import { trendRows } from "../lib/pay-periods";
+import { trendRows, type TrendRow } from "../lib/pay-periods";
 import {
   fullPeriodDates,
   periodDates,
@@ -22,28 +24,27 @@ import {
   unpaidRent,
   whichPeriod,
 } from "../lib/period-names";
-import { chips, type Chip } from "../lib/chips";
 import {
+  lead,
   monthStepper,
   periodStepper,
   row,
   sectionNote,
-  subLine,
   TONE,
   usualTone,
 } from "../lib/parts";
-import { columnLabel, columnName, usualDifference } from "../lib/past-card";
+import { columnLabel, columnName } from "../lib/past-card";
+import { spentSays } from "../lib/sentences";
 import {
-  categoriesIn,
   flagAt,
   monthIndex,
   readMonths,
   spendingRequest,
   type Basis,
-  type CategoryMonth,
   type SpendingMonth,
 } from "../lib/spending";
 import { BridgeQuery } from "../lib/store";
+import { tabs, type Tab } from "../lib/tabs";
 
 interface MonthTableConfig extends DialogBodyConfig {
   basis?: Basis;
@@ -100,7 +101,7 @@ export class FibbersFinanceMonthTable extends DialogBody<MonthTableConfig> {
     return this.config?.period != null;
   }
 
-  // On a phone there are no chips: it steps through what the page shows.
+  // On a phone there is no choice: it steps through what the page shows.
   private get _basis(): Basis {
     const columns = this._columns();
     if (this._ofPeriod)
@@ -129,117 +130,90 @@ export class FibbersFinanceMonthTable extends DialogBody<MonthTableConfig> {
     return monthIndex(months, this._month ?? this.config.month);
   }
 
+  /** One month or pay period: what it cost, and each category next to usual. */
   private _monthView(
     table: SpendingTableResult,
     months: SpendingMonth[],
   ): TemplateResult {
     const hl = this.hass;
     const i = this._index(months);
-    const show = (m?: SpendingMonth): (() => void) | null =>
-      m
+    const m = months[i];
+    const show = (to?: SpendingMonth): (() => void) | null =>
+      to
         ? () => {
-            this._month = m.key;
+            this._month = to.key;
           }
         : null;
-    const name = columnName(hl, table.basis, months[i]);
-    const categories = categoriesIn(table, i);
-    if (this._ofPeriod) return this._periodView(table, months, i, show);
-    return html`${monthStepper(
-      hl,
-      name,
-      show(months[i - 1]),
-      show(months[i + 1]),
-    )}
-    ${
-      categories.length
-        ? html`<div>${categories.map((c) => this._category(c))}</div>`
-        : sectionNote(t(hl, "money.categories.none"))
-    }`;
-  }
-
-  /** One pay period, as on the page: what is left of usual, and the rent to come. */
-  private _periodView(
-    table: SpendingTableResult,
-    months: SpendingMonth[],
-    i: number,
-    show: (m?: SpendingMonth) => (() => void) | null,
-  ): TemplateResult {
-    const hl = this.hass;
-    const rows = trendRows(table, i, unpaidRent(hl));
-    return html`${periodStepper(hl, {
-      dates: periodDates(hl, table.basis, months[i], months),
-      fullDates: fullPeriodDates(hl, table.basis, months[i]),
-      which: whichPeriod(hl, table.basis, months, i),
-      earlier: show(months[i - 1]),
-      later: show(months[i + 1]),
-    })}
-    ${
-      rows.length
-        ? html`<div class="border-t border-line">
-            ${rows.map((r) =>
-              row(categoryName(hl, r.label), exactEuros(hl, r.value), {
-                sub: r.against
-                  ? html`<span class="${againstTone(r.against)}"
-                      >${againstText(hl, r.against)}</span
-                    >`
-                  : "",
-              }),
-            )}
-          </div>`
-        : sectionNote(t(hl, "money.trend.none"))
-    }`;
-  }
-
-  private _category(c: CategoryMonth): TemplateResult {
-    const hl = this.hass;
-    const difference = usualDifference(hl, { ...c, usual: c.average });
-    const usual = c.flag ? t(hl, "money.diff.usual") : "";
-    return row(categoryName(hl, c.label), exactEuros(hl, c.value), {
-      sub: subLine(difference || usual, usualTone(c.flag)),
-    });
-  }
-
-  /** The month's total and what was saved. */
-  protected footer(): TemplateResult | null {
-    const { value } = this._table;
-    if (!value?.columns.length || this._wide.matches) return null;
-    const hl = this.hass;
-    const months = readMonths(value);
-    const { spent, saved } = months[this._index(months)];
-    return html`<div class="flex items-baseline justify-between gap-3">
-        <span class="text-body font-semibold text-ink"
-          >${t(hl, "money.table.total")}</span
-        >
-        <span class="text-[22px] font-bold tabular-nums text-ink"
-          >${exactEuros(hl, spent)}</span
-        >
-      </div>
-      <div class="flex items-baseline justify-between gap-3 text-[15px]">
-        <span class="text-muted">${t(hl, "money.table.saved")}</span>
-        <span
-          class="${cx(
-            "font-semibold tabular-nums",
-            TONE[saved < 0 ? "over" : "savings"].text,
-          )}"
-          >${exactEuros(hl, saved)}</span
-        >
+    const rows = trendRows(table, i, this._ofPeriod ? unpaidRent(hl) : []);
+    const over = rows.flatMap(({ over: is, against, label }) =>
+      is && against && "amount" in against
+        ? [{ label: categoryName(hl, label), amount: against.amount }]
+        : [],
+    );
+    const [earlier, later] = [show(months[i - 1]), show(months[i + 1])];
+    return html`${
+        this._ofPeriod
+          ? periodStepper(hl, {
+              dates: periodDates(hl, table.basis, m, months),
+              fullDates: fullPeriodDates(hl, table.basis, m),
+              which: whichPeriod(hl, table.basis, months, i),
+              earlier,
+              later,
+            })
+          : monthStepper(hl, columnName(hl, table.basis, m), earlier, later)
+      }
+      ${lead(spentSays(hl, m.spent, over, m.partial))}
+      ${
+        rows.length
+          ? html`<div>${rows.map((r) => this._category(r))}</div>`
+          : sectionNote(
+              t(
+                hl,
+                this._ofPeriod ? "money.trend.none" : "money.categories.none",
+              ),
+            )
+      }
+      <div class="rounded-box bg-card2 px-3">
+        ${row(t(hl, "money.table.saved"), euros(hl, m.saved), {
+          lead: mark({ glyph: "saved", tone: "saved" }),
+          sub: t(hl, "money.table.not_spent"),
+          tone: m.saved < 0 ? "text-orange" : undefined,
+        })}
       </div>`;
+  }
+
+  private _category({ label, icon, value, against }: TrendRow): TemplateResult {
+    const hl = this.hass;
+    const { share, over } = againstShares(value, against);
+    return row(categoryName(hl, label), exactEuros(hl, value), {
+      lead: mark({ icon, tone: "moved" }),
+      below: html`<span class="my-1.5 block"
+          >${bar(share, "bar", { over })}</span
+        >
+        ${
+          against
+            ? html`<span class="block text-small ${againstTone(against)}"
+                >${againstText(hl, against)}</span
+              >`
+            : ""
+        }`,
+    });
   }
 
   // ---- the table ----------------------------------------------------------
 
-  private _choices(): Chip<Columns>[] {
+  private _choices(): Tab<Columns>[] {
     const hl = this.hass;
     const count = this.config.count ?? 13;
     if (this._ofPeriod) {
-      const all: Chip<Columns>[] = [
+      const all: Tab<Columns>[] = [
         { value: "six", label: t(hl, "money.table.six_period") },
         { value: "all", label: t(hl, "money.table.all_period", { count }) },
         { value: "months", label: t(hl, "money.table.months") },
       ];
       return count > SIX ? all : all.slice(1);
     }
-    const choices: Chip<Columns>[] = [
+    const choices: Tab<Columns>[] = [
       { value: "six", label: t(hl, "money.table.six") },
       { value: "all", label: t(hl, "money.table.all", { count }) },
       { value: "periods", label: t(hl, "money.table.periods") },
@@ -264,7 +238,7 @@ export class FibbersFinanceMonthTable extends DialogBody<MonthTableConfig> {
       .slice(this._columns() === "six" ? -SIX : 0)
       .reverse();
     const columns = shown.map((m) => m.i);
-    return html`${chips(
+    return html`${tabs(
         this._choices(),
         this._columns(),
         (picked) => {

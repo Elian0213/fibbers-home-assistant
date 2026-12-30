@@ -7,6 +7,7 @@ import type { HomeAssistant } from "@/types/home-assistant";
 
 import {
   bankCall,
+  type PaydayPreview,
   type PreviewOutcome,
   type PreviewRequest,
   type PreviewResult,
@@ -17,14 +18,22 @@ export const TYPING_MS = 300;
 
 type Host = ReactiveControllerHost & { hass?: HomeAssistant };
 
-const joined = (o: PreviewOutcome): PreviewOutcome => ({
-  ...o,
-  parts: joinParts(o.parts, (p) => p.per_day),
-});
+/** About this pay period, or about one of the later paydays. */
+export type Answer = PreviewResult | PaydayPreview;
+
+const joined = <O extends object>(o: O): O =>
+  "parts" in o
+    ? {
+        ...o,
+        parts: joinParts(o.parts as PreviewOutcome["parts"], (p) => p.per_day),
+      }
+    : o;
 
 /** The bridge's answer to the last amount asked. */
-export class Preview implements ReactiveController {
-  value?: PreviewResult;
+export class Preview<
+  A extends Answer = PreviewResult,
+> implements ReactiveController {
+  value?: A;
 
   error?: Error;
 
@@ -68,7 +77,7 @@ export class Preview implements ReactiveController {
     this._asked += 1;
     const asked = this._asked;
     try {
-      const value = await bankCall(hass, "bank_preview", request);
+      const value = (await bankCall(hass, "bank_preview", request)) as A;
       if (asked !== this._asked) return;
       this.value = {
         ...value,

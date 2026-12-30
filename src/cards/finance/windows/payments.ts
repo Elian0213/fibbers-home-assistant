@@ -1,5 +1,5 @@
 /* A list of payments, newest first under a heading per day, each with what it was, the
- * account and the amount in cents; 25 at a time, with chips for money out, money in and
+ * account and the amount in cents; 25 at a time, with tabs for money out, money in and
  * transfers, and a search field for a longer list. Either one or more accounts' payments
  * (`transactions`, any user), or (`bank_transactions`, admin only) every payment between
  * two days, those in one line of the day budget's sum or those behind a question. With
@@ -8,6 +8,7 @@
 import { html, nothing, type TemplateResult } from "lit";
 import { state } from "lit/decorators.js";
 
+import { mark, type Mark } from "@/foundation/mark";
 import { registerElement } from "@core/register";
 import { t } from "@shared/i18n";
 
@@ -32,13 +33,13 @@ import {
   flowTone,
   flowWhere,
 } from "../lib/flows";
-import { day } from "../lib/format";
-import { chips } from "../lib/chips";
+import { day, euros, signedEuros } from "../lib/format";
 import {
   actionButton,
   iconSearch,
-  paymentList,
+  paymentWhat,
   row,
+  rowSection,
   searchField,
   sectionNote,
 } from "../lib/parts";
@@ -46,6 +47,8 @@ import {
   accountCall,
   byDay,
   byFilter,
+  incompleteUntil,
+  spentIn,
   canChange,
   changeCategory,
   newestFirst,
@@ -56,6 +59,7 @@ import {
 } from "../lib/payments";
 import { TYPING_MS } from "../lib/preview";
 import { BridgeQuery } from "../lib/store";
+import { tabs } from "../lib/tabs";
 
 interface PaymentsDialogConfig
   extends
@@ -72,7 +76,7 @@ interface PaymentsDialogConfig
   kind?: TxKind;
   /** Which pay period of the Past page this is: 0 the running one, -1 the one before. */
   period?: number;
-  /** The chip to start on. */
+  /** What to start on. */
   filter?: PaymentFilter;
   search?: string;
 }
@@ -84,9 +88,18 @@ const FLOW = {
   transfers: "moved",
 } as const satisfies Record<PaymentFilter, string>;
 
+const PAYMENT_TONE: Record<TxKind, string> = {
+  expense: "text-ink",
+  income: "text-mint",
+  reimbursement: "text-mint",
+  transfer: "text-muted",
+};
+
 @registerElement("fibbers-finance-payments")
 export class FibbersFinancePayments extends DialogBody<PaymentsDialogConfig> {
   @state() private _filter?: PaymentFilter;
+
+  private _categories = new BridgeQuery(this, () => ["categories", {}]);
 
   private _payments = new BridgeQuery(this, () =>
     this.config && !this._ofPeriod ? this._calls() : null,
@@ -102,7 +115,7 @@ export class FibbersFinancePayments extends DialogBody<PaymentsDialogConfig> {
     () =>
       this._ofPeriod
         ? {
-            flow: this.config.kind ? "out" : FLOW[this._chip],
+            flow: this.config.kind ? "out" : FLOW[this._tab],
             period: this.config.period,
             ...(this._asked ? { search: this._asked } : {}),
           }
@@ -171,13 +184,13 @@ export class FibbersFinancePayments extends DialogBody<PaymentsDialogConfig> {
     return newestFirst(pages.map((p) => p.transactions));
   }
 
-  private get _chip(): PaymentFilter {
+  private get _tab(): PaymentFilter {
     return this._filter ?? this.config.filter ?? "all";
   }
 
   private _page(): { shown: TxItem[]; more: boolean } {
     const found = this._search.matches(this._loaded());
-    return page(byFilter(found, this._chip), this.pages);
+    return page(byFilter(found, this._tab), this.pages);
   }
 
   protected content(): TemplateResult {
@@ -186,15 +199,9 @@ export class FibbersFinancePayments extends DialogBody<PaymentsDialogConfig> {
       const hl = this.hass;
       const { shown, more } = this._page();
       const older = this._payments.values?.some((p) => p.has_more);
-      return html`${this._searchField()}${this._chips()}${
+      return html`${this._tabs()}${this._searchField()}${
         shown.length
-          ? paymentList(hl, shown, (tx) =>
-              openFinanceDialog(
-                this,
-                "change-category",
-                changeCategory(hl, tx),
-              ),
-            )
+          ? this._days(shown, more, (tx) => this._payment(tx))
           : this.empty(t(hl, "money.payments.none"))
       }${
         older && !more
@@ -218,37 +225,116 @@ export class FibbersFinancePayments extends DialogBody<PaymentsDialogConfig> {
           : error.message,
         () => this._flow.retry(),
       );
-    return html`${iconSearch(hl, this._typed, (text) => {
+    return html`${this._tabs()}${iconSearch(hl, this._typed, (text) => {
       this._typed = text;
       clearTimeout(this._timer);
       this._timer = setTimeout(() => {
         this._asked = text.trim();
       }, TYPING_MS);
-    })}${this._chips()}${
+    })}${
       rows
-        ? this._days(rows)
+        ? this._flowDays(rows)
         : html`<div role="status" aria-busy="true">
             ${sectionNote(t(hl, "money.state.loading"))}
           </div>`
     }`;
   }
 
-  private _days(rows: FlowItem[]): TemplateResult {
+  private _flowDays(rows: FlowItem[]): TemplateResult {
+    return rows.length
+      ? this._days(rows, this._flow.more, (item) => this._item(item))
+      : this.empty(t(this.hass, "money.payments.none"));
+  }
+
+  // ---- the days -----------------------------------------------------------
+
+  /** A list per day with what it cost, and at the end the earlier days when there are `more`. */
+  private _days<T extends TxItem>(
+    rows: T[],
+    more: boolean,
+    draw: (row: T) => TemplateResult,
+  ): TemplateResult {
     const hl = this.hass;
-    if (!rows.length) return this.empty(t(hl, "money.payments.none"));
-    return html`<div>
-      ${byDay(rows).map(
-        ({ date, payments }) =>
-          html`<section class="pt-3 first:pt-0">
-            <h3
-              class="m-0 border-b border-line pb-1.5 text-[13px] font-semibold text-muted"
-            >
-              ${day(hl, date)}
-            </h3>
-            ${payments.map((item) => this._item(item))}
-          </section>`,
-      )}
-    </div>`;
+    const days = byDay(rows);
+    const cut = incompleteUntil(this._payments.values ?? []);
+    // Of what was found the sum isn't that of the day.
+    const spends =
+      !this._asked &&
+      !this._search.text.trim() &&
+      (this._tab === "all" || this._tab === "out");
+    return html`<div class="grid grid-cols-1 gap-5">
+        ${days.map(({ date, payments }, i) => {
+          const spent = spentIn(payments);
+          // The last day can go on after this page, or in an account that has more.
+          const whole = date > cut && (!more || i < days.length - 1);
+          return rowSection(
+            day(hl, date),
+            spends && whole && spent < 0
+              ? t(hl, "money.payments.spent", {
+                  amount: signedEuros(hl, spent, true),
+                })
+              : "",
+            payments.map(draw),
+          );
+        })}
+      </div>
+      ${
+        more
+          ? actionButton(
+              t(hl, "money.payments.earlier"),
+              () => {
+                if (this._ofPeriod) this._flow.loadMore();
+                else this.pages += 1;
+              },
+              "min-h-12! w-full",
+            )
+          : nothing
+      }`;
+  }
+
+  private _line(
+    tx: TxItem,
+    title: string,
+    amount: string,
+    {
+      sub,
+      tone,
+      look,
+      moved = false,
+    }: { sub: string; tone: string; look: Mark; moved?: boolean },
+  ): TemplateResult {
+    const hl = this.hass;
+    // What was moved has no category, whatever its kind.
+    const change = canChange(hl, tx) && !moved;
+    return row(title, amount, {
+      lead: mark(look),
+      sub,
+      tone,
+      end: change ? "open" : "none",
+      onTap: change
+        ? () =>
+            openFinanceDialog(this, "change-category", changeCategory(hl, tx))
+        : undefined,
+    });
+  }
+
+  private _payment(tx: TxItem): TemplateResult {
+    const hl = this.hass;
+    return this._line(tx, tx.title, signedEuros(hl, tx.amount, true), {
+      sub: [paymentWhat(hl, tx), tx.account].filter(Boolean).join(", "),
+      tone: PAYMENT_TONE[tx.kind],
+      look: this._look(tx),
+    });
+  }
+
+  /** The icon of its category, or for the rest what kind of payment it is. */
+  private _look(tx: TxItem): Mark {
+    if (tx.kind === "transfer") return { glyph: "moved", tone: "moved" };
+    if (tx.kind !== "expense") return { glyph: "in", tone: "in" };
+    const own = this._categories.value?.categories.find(
+      (c) => c.key === tx.category,
+    );
+    return own?.icon ? { icon: own.icon, tone: "moved" } : { glyph: "out" };
   }
 
   private _item(item: FlowItem): TemplateResult {
@@ -264,15 +350,15 @@ export class FibbersFinancePayments extends DialogBody<PaymentsDialogConfig> {
         : flowWhere({ ...item, time: null });
     const count = item.count ?? 1;
     const times = count > 1 ? t(hl, "money.flow_list.times", { count }) : "";
-    const change = item.flow === "out" && canChange(hl, item);
-    return row(flowTitle(hl, item), flowAmount(hl, item), {
+    const moved = item.flow === "moved";
+    const look: Mark = moved
+      ? { glyph: "moved", tone: "moved" }
+      : this._look(item);
+    return this._line(item, flowTitle(hl, item), flowAmount(hl, item), {
       sub: [what, where, times].filter(Boolean).join(", "),
-      tone: flowTone(item),
-      end: change ? "open" : "none",
-      onTap: change
-        ? () =>
-            openFinanceDialog(this, "change-category", changeCategory(hl, item))
-        : undefined,
+      tone: moved && !savings ? "text-muted" : flowTone(item),
+      look: savings ? { glyph: "saved", tone: "saved" } : look,
+      moved,
     });
   }
 
@@ -287,34 +373,32 @@ export class FibbersFinancePayments extends DialogBody<PaymentsDialogConfig> {
   }
 
   // One kind of payment, or those behind one amount, need no choice.
-  private _chips(): TemplateResult | typeof nothing {
+  private _tabs(): TemplateResult | typeof nothing {
     const hl = this.hass;
     const { kind, line, question } = this.config;
     if (kind || line || question) return nothing;
-    return chips<PaymentFilter>(
-      PAYMENT_FILTERS.map((f) => ({
-        value: f,
-        label: t(hl, `money.payments.filter.${f}`),
+    const totals = this._flow.value?.totals;
+    const amount: Partial<Record<PaymentFilter, string>> =
+      this._ofPeriod && totals
+        ? {
+            out: signedEuros(hl, totals.out),
+            in: signedEuros(hl, totals.in),
+            transfers: euros(hl, totals.moved),
+          }
+        : {};
+    return tabs<PaymentFilter>(
+      PAYMENT_FILTERS.map((value) => ({
+        value,
+        label: t(hl, `money.payments.filter.${value}`),
+        amount: amount[value],
+        tone: value === "in" ? "text-mint" : undefined,
       })),
-      this._chip,
-      (f) => {
-        this._filter = f;
+      this._tab,
+      (picked) => {
+        this._filter = picked;
         this.pages = 0;
       },
       t(hl, "money.payments.filter_label"),
-    );
-  }
-
-  /** The next 25, when there are more. */
-  protected footer(): TemplateResult | null {
-    if (this._ofPeriod ? !this._flow.more : !this._page().more) return null;
-    return actionButton(
-      t(this.hass, "money.dialog.more_n"),
-      () => {
-        if (this._ofPeriod) this._flow.loadMore();
-        else this.pages += 1;
-      },
-      "w-full",
     );
   }
 }

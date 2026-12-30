@@ -12,18 +12,16 @@ export default {
     docs: {
       description: {
         component:
-          "The window behind the home tile of fibbers-goal: the bar with the percentage and the goal date, what is still to go and what this pay period put in, then what comes next: the next payday, what goes to savings then, and what is left today. `plan_path` adds a button to the Plan page; `amounts: false` leaves only the percentage and the dates. Invented household.",
+          "The window behind the home tile of fibbers-goal: what is saved, whether we make it on the plan, on a usual day and at the pace so far, and the next two transfers. `plan_path` leads to the plan; `amounts: false` leaves only the percentage and the dates. Invented household.",
       },
     },
   },
 };
 
 const SAVINGS = "sensor.household_savings";
-const BUDGET = "sensor.household_day_budget";
 const HOUSE = {
   type: "custom:fibbers-finance-house",
   entity: SAVINGS,
-  budget: BUDGET,
   plan_path: "/finance/plan",
 };
 
@@ -49,38 +47,30 @@ const withSavings = (patch, state = states[SAVINGS].state) =>
 
 const body = (config, opts) => story(config, { sheet: true, ...opts });
 
-/** Filled: the bar, the two boxes, what comes next and the button. */
+/** Filled: what is saved, whether we make it, what to move next and the button. */
 export const Filled = body(HOUSE, {
   hass: homeHass(),
-  play: shows(
-    "62% €12,000 by 30 Sep",
-    "To go €4,550",
-    "This period +€1,000",
-    "What comes next",
-    "Next payday Fri 21 Mar",
-    "Then to savings After your bills and daily money €600",
-    "Left today 18 days to payday €57",
-    "Open the plan",
-  ),
-});
-
-/** The next payday has an amount of its own; the others share what is left. */
-export const OwnAmount = body(HOUSE, {
-  hass: withSavings({ next_payday_amount: 900, share_per_payday: 550 }),
   play: async (ctx) => {
-    await shows("Then to savings After your bills and daily money €900")(ctx);
-    await expect(deepText(ctx.canvasElement)).not.toContain("€600");
+    await shows(
+      "€7,450 saved. €4,550 to go, that is 62% done.",
+      "One block is €300",
+      "Keeping to the plan €12,000 €67 a day",
+      "With your usual day €7,079 €90 a day",
+      "At your pace since payday €6,488 €93 a day",
+      "What comes next 7 Mar To savings Friday €350 21 Mar To savings Friday €600",
+      "Open the plan",
+    )(ctx);
+    await expect(deepText(ctx.canvasElement)).not.toContain("Left today");
   },
 });
 
-/** Without `budget` nothing about today, without `plan_path` no button. */
-export const OnlySavings = body(
+/** Without `plan_path` no button. */
+export const NoPlanPath = body(
   { type: "custom:fibbers-finance-house" },
   {
     hass: homeHass(),
     play: async (ctx) => {
-      await shows("To go €4,550", "Then to savings")(ctx);
-      await expect(deepText(ctx.canvasElement)).not.toContain("Left today");
+      await shows("€7,450 saved.")(ctx);
       await expect(deepAll(ctx.canvasElement, "button")).toHaveLength(0);
     },
   },
@@ -93,53 +83,35 @@ export const NoAmounts = body(
     hass: homeHass(),
     play: async (ctx) => {
       await shows(
-        "62% On 30 Sep",
-        "Next payday Fri 21 Mar",
+        "62% of the goal is saved.",
+        "7 Mar To savings Friday",
         "Open the plan",
       )(ctx);
-      const text = deepText(ctx.canvasElement);
-      await expect(text).not.toContain("€");
-      await expect(text).not.toContain("To go");
-      await expect(text).not.toContain("Left today");
+      await expect(deepText(ctx.canvasElement)).not.toContain("€");
     },
   },
 );
 
-/** Money was taken out again this period, and no payday is left before the goal date. */
-export const TakenOut = body(HOUSE, {
-  hass: withSavings({
-    paydays_remaining: [],
-    plan: [
-      {
-        date: "2031-02-26",
-        amount: 1000,
-        taken_out: 1200,
-        done: true,
-        after: 7450,
-      },
-    ],
-  }),
+/** The goal is reached: nothing to move. */
+export const Reached = body(HOUSE, {
+  hass: withSavings({ plan: [], progress_pct: 100, outlook: null }, "12000"),
   play: async (ctx) => {
-    await shows("This period −€200", "Left today")(ctx);
+    await shows("€12,000 saved. The goal is reached.")(ctx);
     const text = deepText(ctx.canvasElement);
-    await expect(text).not.toContain("Next payday");
-    await expect(text).not.toContain("Then to savings");
+    await expect(text).not.toContain("Do we make it?");
+    await expect(text).not.toContain("What comes next");
   },
 });
 
 /** Large amounts at 320 px, in Dutch. */
 export const Narrow = {
   ...body(HOUSE, {
-    hass: withSavings(
-      { goal: 1234567, next_payday_amount: 123456 },
-      "-12345.67",
-    ),
+    hass: withSavings({ goal: 1234567, progress_pct: 0 }, "-12345.67"),
     width: 320,
     play: fits(
-      "€ 1.234.567 op 30 sep",
-      "Nog te gaan € 1.246.913",
-      "Daarna naar sparen",
-      "€ 123.456",
+      "−€ 12.346 gespaard. Nog € 1.246.913 te gaan, dat is 0% van het doel.",
+      "Halen we het?",
+      "Naar sparen",
     ),
   }),
   globals: { language: "nl" },

@@ -264,6 +264,58 @@
     }
   },
   "money": {
+    "says": {
+      "plan_over": "more spent than planned in {count} days.",
+      "plan_over_one": "more spent than planned in 1 day.",
+      "plan_under": "less spent than planned in {count} days.",
+      "plan_under_one": "less spent than planned in 1 day.",
+      "plan_on": "spent in {count} days, as planned.",
+      "plan_on_one": "spent in 1 day, as planned.",
+      "plan_why": "That is why {from} a day is now {now}.",
+      "house": "saved. {left} to go, that is {pct}% done.",
+      "house_reached": "saved. The goal is reached.",
+      "house_share": "of the goal is saved.",
+      "day": "to spend that day.",
+      "day_busy": "Everything below is already counted in it.",
+      "day_quiet": "No income or fixed costs are expected.",
+      "past_day": "spent.",
+      "past_day_open": "spent so far. More payments can still come in.",
+      "past_day_over": "spent, {over} more than the {budget} of that day.",
+      "past_day_within": "spent of the {budget} of that day.",
+      "coming_some": "in total. {amount} of it comes before payday.",
+      "coming_before": "in total, all before payday.",
+      "coming_after": "in total, all from payday on.",
+      "income": "came in.",
+      "income_so_far": "came in so far.",
+      "income_still": "{amount} still comes on {date}.",
+      "spent": "spent.",
+      "spent_so_far": "spent so far.",
+      "leaves": "That leaves {amount} of the usual {usual}.",
+      "more_to_go": "That is {amount} more than usual, with {count} days to go.",
+      "more_to_go_one": "That is {amount} more than usual, with 1 day to go.",
+      "usual": "That is as usual.",
+      "more": "That is {amount} more than usual.",
+      "less": "That is {amount} less than usual.",
+      "due": "{amount} still has to be paid, on {date}.",
+      "bills": "still to pay.",
+      "bills_none": "Everything of this period is paid.",
+      "bills_off": "It is already taken off your {amount} a day.",
+      "over_none": "Nothing is over usual.",
+      "over_one": "{a} is {amount} over usual.",
+      "over_two": "{a} and {b} are {amount} over usual together.",
+      "over_many": "{count} categories are {amount} over usual together.",
+      "over_many_one": "1 category is {amount} over usual.",
+      "why": "This is what is left, shared over the {count} days until payday.",
+      "why_one": "This is what is left for the last day before payday.",
+      "average": "a month on average.",
+      "average_one": "The plan needs {amount}, and only {month} made that.",
+      "average_none": "The plan needs {amount}, and no month made that yet.",
+      "average_some": "The plan needs {amount}, and {made} of {of} months made that.",
+      "saved": "went to savings.",
+      "saved_both": "went to savings: {in} in and {out} out.",
+      "coming_total": "in total.",
+      "income_still_some": "{amount} still comes before payday."
+    },
     "state": {
       "loading": "Loading…",
       "retry": "Try again",
@@ -294,8 +346,7 @@
     },
     "dialog": {
       "shown": "{shown} of {total}",
-      "more": "Load more",
-      "more_n": "Load 25 more"
+      "more": "Load more"
     },
     "today": {
       "title": "Left today",
@@ -320,8 +371,6 @@
       "salary_one": "{person}'s salary expected tomorrow"
     },
     "calc": {
-      "in": "Comes in",
-      "out": "Goes out",
       "remaining": "Left to spend",
       "per_day": "{amount} a day",
       "raise": "Less until {date}, because {person}'s income is not in yet.",
@@ -367,8 +416,6 @@
       },
       "usual": "Your usual: {amount} a day",
       "lasts": "At that pace it lasts through {date}",
-      "days_until": "Days until payday, {date}",
-      "per_day_label": "Per day",
       "range": "{from} to {to}, {count} days",
       "range_one": "{from}, 1 day",
       "set_aside": {
@@ -379,10 +426,16 @@
     "why": {
       "title": "Why {amount} a day?",
       "budget": "Budget for today",
-      "spent": "Spent today",
+      "spent": "Already spent",
       "left": "Left today",
-      "yesterday": "Yesterday",
-      "day_after": "Card payments show up the day after."
+      "day_after": "Card payments show up the day after.",
+      "in": "Came in or still comes",
+      "bills": "Rent and fixed costs",
+      "savings": "To savings",
+      "until_payday": "Left until payday",
+      "divided": "Divided by {count} days",
+      "divided_one": "For 1 day",
+      "spent_today": "Spent today"
     },
     "week": {
       "last": "Last 7 days",
@@ -397,19 +450,20 @@
       "spent_on": "{amount} spent on {day}",
       "so_far_on": "{amount} so far on {day}",
       "amount_so_far": "{amount} so far",
-      "budget": "Budget {amount}",
-      "no_budget": "No budget known for that day",
       "fixed_costs": "Fixed costs, not counted",
       "more": "More payments can still come in.",
       "nothing": "Nothing spent.",
       "day_so_far": "{day}, {amount} so far, not complete"
     },
     "day": {
-      "quiet": "No income or fixed costs expected on this day.",
       "unknown": "This day is no longer in the day budget.",
-      "note": "Already taken off your {amount}.",
       "title": "{amount} on {day}",
-      "savings": "Move to savings"
+      "savings": "Move to savings",
+      "in": "Money in",
+      "out": "Money out",
+      "not_spent": "not spent",
+      "parts": "in {count} parts",
+      "parts_one": "in 1 part"
     },
     "goal": {
       "title": "Savings goal",
@@ -424,18 +478,11 @@
       "on": "On {date}",
       "usual": "With your usual day",
       "plan": "Keeping to the plan",
-      "average": "Saved per pay period, on average",
-      "old_pace": "At that pace the goal is reached on {date}.",
       "no_goal": "No savings goal is set yet.",
-      "for": "{amount} for {name}",
       "by": "{amount} by {date}",
-      "to_go": "To go",
-      "this_period": "This period",
       "next": "What comes next",
-      "next_payday": "Next payday",
-      "then_savings": "Then to savings",
-      "then_savings_sub": "After your bills and daily money",
-      "open_plan": "Open the plan"
+      "open_plan": "Open the plan",
+      "makes": "Do we make it?"
     },
     "flow": {
       "title": "Until {date}",
@@ -451,38 +498,27 @@
       "free_hint_one": "Budget for today"
     },
     "bills": {
-      "dialog_title": "{amount} in fixed costs",
       "none": "No fixed costs this period.",
       "late": "{count} days late",
       "late_one": "1 day late",
       "filter": {
         "to_pay": "To pay",
-        "paid": "Paid",
-        "all": "All"
+        "paid": "Paid"
       },
       "filter_label": "Which fixed costs",
       "none_to_pay": "Nothing is left to pay this period.",
       "none_paid": "No fixed costs are paid yet this period.",
-      "none_all": "No fixed costs this period.",
       "not_seen": "due {date}, no payment seen yet",
-      "dialog_sub": "Still to pay until {date}",
-      "group": {
-        "late": "Late",
-        "this_week": "This week",
-        "range": "{from} to {to}",
-        "after": "After that",
-        "paid": "Paid since {date}"
-      },
-      "parts": "{day}, in {count} parts",
-      "parts_one": "{day}, in 1 part",
-      "payments": "{from} to {to}, {count} payments",
-      "payments_one": "{from} to {to}, 1 payment",
       "name": {
         "rent": "Rent",
         "bank_fees": "Bank fees"
       },
       "ready": "ready in {account}",
-      "ready_part": "{amount} ready in {account}"
+      "ready_part": "{amount} ready in {account}",
+      "title": "Rent and fixed costs",
+      "to_come": "Still to come",
+      "until": "{count} payments, until {date}",
+      "until_one": "1 payment, on {date}"
     },
     "advice": {
       "save_this_period": {
@@ -549,8 +585,9 @@
     "strip": {
       "note": "↑ more, ↓ less than usual",
       "last_six": "Last six months",
-      "usually": "usually {amount}",
-      "last_six_period": "Last six pay periods"
+      "last_six_period": "Last six pay periods",
+      "above": "above usual",
+      "usual": "usual, {amount}"
     },
     "summary": {
       "previous": "Previous month",
@@ -565,21 +602,21 @@
       "payments": "{count} payments",
       "payments_one": "1 payment",
       "unknown": "This category is not in the spending table.",
-      "title": "{amount} on {category}",
-      "all": "Show these payments",
-      "no_shops_period": "No payments in this pay period."
+      "all": "See these {count} payments",
+      "no_shops_period": "No payments in this pay period.",
+      "all_one": "See this payment"
     },
     "left": {
       "paid_back": "Paid back"
     },
     "came_in": {
-      "sources": "Who it came from",
+      "sources": "Where it came from",
       "payments": "Every payment",
       "none": "No income in this month.",
-      "title": "{amount} came in",
-      "all": "Show all {count} payments",
-      "all_one": "Show 1 payment",
-      "none_period": "Nothing came in during this pay period."
+      "all": "See these {count} payments",
+      "all_one": "See this payment",
+      "none_period": "Nothing came in during this pay period.",
+      "window": "Money in"
     },
     "standouts": {
       "above": "More than usual on {category}"
@@ -590,16 +627,18 @@
       "filter_label": "Show",
       "filter": {
         "all": "All",
-        "out": "Money out",
-        "in": "Money in",
-        "transfers": "Transfers"
+        "out": "Out",
+        "in": "In",
+        "transfers": "Moved"
       },
       "kind": {
         "income": "Income",
         "reimbursement": "Refund",
         "transfer": "Transfer"
       },
-      "no_category": "No category yet"
+      "no_category": "No category yet",
+      "earlier": "Show earlier days",
+      "spent": "{amount} spent"
     },
     "table": {
       "caption": "Spending per category per month, with the usual month",
@@ -619,7 +658,8 @@
       "all_period_one": "1 pay period",
       "months": "Months",
       "choice_period": "Which pay periods",
-      "caption_period": "Spending per category per pay period, with the usual one"
+      "caption_period": "Spending per category per pay period, with the usual one",
+      "not_spent": "Not counted as spent"
     },
     "categories": {
       "title": "Where it went",
@@ -666,10 +706,8 @@
     "moves": {
       "title": "In and out, month by month",
       "none": "No money has moved to or from savings yet.",
-      "dialog_title": "{amount} saved",
       "sub": "{day}, from {account}",
       "sub_back": "{day}, to {account}",
-      "kept": "Kept {amount}",
       "in_out": "{in} in, {out} out",
       "taken_out": "taken out {count} times",
       "taken_out_one": "taken out once",
@@ -747,20 +785,14 @@
       "options": "What you can do",
       "wait": "Wait until payday, {date}.",
       "days": "That is {count} days of your budget",
-      "days_one": "That is 1 day of your budget"
-    },
-    "diff": {
-      "more": "{amount} more than usual",
-      "less": "{amount} less than usual",
-      "usual": "As usual",
-      "short_usual": "as usual"
+      "days_one": "That is 1 day of your budget",
+      "savings_own": "Take {amount} from savings."
     },
     "save": {
       "title": "Move to savings",
       "sub": "Until payday on {date}",
-      "question": "How much do you still want to move?",
-      "plan": "Follow the plan: {amount}",
-      "most": "The most: {amount}",
+      "plan": "The plan, {amount}",
+      "most": "The most, {amount}",
       "means": "What that means",
       "total": "Saved this period",
       "total_sub": "Now {amount}",
@@ -773,15 +805,27 @@
       "less": "Move less",
       "more": "Move more",
       "type": "Amount to move",
-      "failed": "Couldn't save the amount: {message}"
+      "failed": "Couldn't save the amount: {message}",
+      "on_payday": "On payday, {date}",
+      "left": "{amount} a day left",
+      "per_day_from": "Left per day from {date}",
+      "others": "Each other payday",
+      "plan_end": "The plan ends on",
+      "payday_short": "{amount} more than is left after the fixed costs.",
+      "plan_short": "The plan ends {amount} short of the goal.",
+      "plan_ok": "The plan still reaches the goal.",
+      "slide": "Slide to an amount",
+      "ready": "Amounts that are ready",
+      "gone": "This payday is no longer in the plan."
     },
     "progress": {
-      "planned": "Plan, {count} days of {amount}",
-      "planned_one": "Plan, 1 day of {amount}",
-      "difference": "Difference",
-      "budget": "{amount} a day at the start, {now} a day now",
-      "days": "Last {count} days",
-      "days_one": "Yesterday"
+      "planned": "We planned",
+      "days": "Day by day",
+      "title": "Are we on plan?",
+      "spent": "We spent",
+      "over": "{over} of {count} days over",
+      "over_one": "{over} of 1 day over",
+      "line": "the plan, {amount} a day"
     },
     "circle": {
       "to_go": "{amount} to go",
@@ -790,7 +834,9 @@
       "past_halfway": "Past halfway!",
       "almost": "Almost there!",
       "reached": "We made it!",
-      "list": "Transfers to savings"
+      "list": "Transfers to savings",
+      "own": "own amount",
+      "own_high": "own, too high"
     },
     "on_pace": {
       "title": "Are we on pace?",
@@ -832,8 +878,13 @@
       "coming_in": "Coming in"
     },
     "savings_window": {
-      "exact": "To end exactly on the goal",
-      "exact_hint": "{amount} a day on average"
+      "title": "Saved per month",
+      "months": "Month by month",
+      "now": "now {amount}",
+      "moved": "Moved on {day}",
+      "late": "At {average} a month we reach {goal} on {on}, not {by}.",
+      "in_time": "At {average} a month we reach {goal} on {on}.",
+      "made": "enough for the plan"
     },
     "growth": {
       "title": "Savings",
@@ -876,6 +927,17 @@
       "empty": "Nothing yet in this pay period.",
       "more": "Show more",
       "older": "Older payments"
+    },
+    "coming_in": {
+      "title": "Still coming in",
+      "sub": "The next payment of each income",
+      "before": "Before payday",
+      "from": "From payday, {date}",
+      "salary": "Salary",
+      "late": "late"
+    },
+    "diff": {
+      "short_usual": "as usual"
     }
   },
   "automation": {

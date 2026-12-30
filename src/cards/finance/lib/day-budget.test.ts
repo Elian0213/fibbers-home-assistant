@@ -211,7 +211,6 @@ describe("days and bills", () => {
       billsFor(BILLS, f).map((b) => b.name);
     expect(names("to_pay")).toEqual(["Late", "Open sooner", "Open later"]);
     expect(names("paid")).toEqual(["Paid early"]);
-    expect(names("all")).toHaveLength(4);
   });
 
   test("an open bill past its day is not seen yet", () => {

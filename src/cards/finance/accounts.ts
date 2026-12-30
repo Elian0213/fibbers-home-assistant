@@ -25,6 +25,7 @@ import { FinanceCard, type FinanceCardConfig } from "./lib/finance-card";
 import { euros, exactEuros } from "./lib/format";
 import { textWidth } from "./lib/measure";
 import { TONE } from "./lib/parts";
+import { savingsDialog } from "./lib/savings";
 
 interface AccountsConfig extends FinanceCardConfig {
   accounts?: AccountRef[];
@@ -229,13 +230,7 @@ export class FibbersAccounts extends FinanceCard<AccountsConfig> {
         name: t(hl, "money.accounts.savings"),
         text: euros(hl, balance),
         tone: TONE.savings.text,
-        onTap: () =>
-          openFinanceDialog(this, "savings", {
-            title: t(hl, "money.moves.dialog_title", {
-              amount: exactEuros(hl, balance),
-            }),
-            params: { entity: id },
-          }),
+        onTap: () => openFinanceDialog(this, "savings", savingsDialog(hl, id)),
       },
     ];
   }

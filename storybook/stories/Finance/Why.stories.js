@@ -54,29 +54,38 @@ const withLines = (change, patch = {}) => {
   ]);
 };
 
-// What stays in view at the bottom of the window.
-const footer = (canvas) => deepText(deepAll(canvas, ".sticky")[0]);
+/** Unfold these groups, then see what is in them. */
+const unfolded =
+  (groups, ...texts) =>
+  async (ctx) => {
+    for (const group of groups) {
+      await press(ctx.canvasElement, group);
+    }
+    await shows(...texts)(ctx);
+  };
 
 /** The same amount every day: what is left, divided by the days. */
 export const Filled = story(WHY, {
   hass: householdHass(),
   play: async (ctx) => {
     await shows(
-      "Comes in €4,171.85",
-      "Sam, salary ✓ Received 21 Feb €1,710.00",
-      "Care allowance ✓ €87.00 received, €87.00 on 7 Mar €174.00",
+      "€42 This is what is left, shared over the 18 days until payday.",
+      "Came in or still comes +€4,171.85",
+      "Sam, salary Received 21 Feb €1,710.00",
+      "Care allowance €87.00 received, €87.00 on 7 Mar €174.00",
       "Other Income €36.50, on the accounts €291.35 €327.85",
-      "Goes out −€3,414.95",
-      "Rent To pay 7 Mar, in 2 parts −€845.00",
-      "Fixed costs ✓ €31.00 paid, €253.99 to pay",
-      "Yesterday of €44.22 €83.30",
-      "Card payments show up the day after.",
+      "Rent and fixed costs −€1,129.99",
+      "Left until payday €756.90",
+      "Divided by 18 days €42.05 a day",
       "Your usual: €90.00 a day At that pace it lasts through 10 Mar",
-      "Left to spend €756.90",
-      "Days until payday, 21 Mar ÷ 18",
-      "Per day €42.05",
+      "Card payments show up the day after.",
     )(ctx);
-    await expect(footer(ctx.canvasElement)).not.toContain("usual");
+    expect(deepText(ctx.canvasElement)).not.toContain("To pay 7 Mar");
+    await unfolded(
+      ["Rent and fixed costs"],
+      "Rent To pay 7 Mar, in 2 parts −€845.00",
+      "Fixed costs €31.00 paid, €253.99 to pay",
+    )(ctx);
   },
 });
 
@@ -121,7 +130,7 @@ const OPEN = (() => {
 export const NotBooked = story(WHY, {
   hass: OPEN,
   play: async (ctx) => {
-    await shows("Already spent", "Paid, not booked yet", "−€37.00")(ctx);
+    await unfolded(["Already spent"], "Paid, not booked yet", "−€37.00")(ctx);
     const buttons = deepAll(ctx.canvasElement, "button").map(deepText);
     await expect(buttons.join()).not.toContain("not booked");
   },
@@ -141,26 +150,21 @@ export const NotBookedDutch = {
   ...story(WHY, {
     hass: OPEN,
     width: 360,
-    play: fits("Al uitgegeven", "Betaald, nog niet geboekt"),
+    play: async (ctx) => {
+      await press(ctx.canvasElement, "Al uitgegeven");
+      await fits("Betaald, nog niet geboekt")(ctx);
+    },
   }),
   globals: { language: "nl" },
 };
 
-/** The budget of yesterday isn't known: only what was spent. */
-export const NoBudgetYesterday = story(WHY, {
-  hass: withAttrs({
-    yesterday: { date: "2031-03-02", spent: 83.3, budget: null },
-  }),
-  play: shows("Yesterday €83.30"),
-});
-
-/** A bank isn't loaded: nothing to say about yesterday. */
-export const WithoutYesterday = story(WHY, {
+/** A bank isn't loaded: nothing to say about when payments show up. */
+export const NotReported = story(WHY, {
   hass: withAttrs({ reported_until: null, yesterday: null }),
   play: async (ctx) => {
     await shows("Your usual")(ctx);
     const text = deepText(ctx.canvasElement);
-    await expect(text).not.toMatch(/Yesterday|Card payments/);
+    await expect(text).not.toContain("Card payments");
   },
 });
 
@@ -173,14 +177,11 @@ export const Spent = story(WHY, {
 /** An income to come raises the amount later in the period. */
 export const TwoParts = story(WHY, {
   hass: withDay(DAYS.parts),
-  play: async (ctx) => {
-    await shows(
-      "Less until 7 Mar, because Robin's income is not in yet.",
-      "3 Mar to 6 Mar, 4 days €32.25 a day",
-      "7 Mar to 20 Mar, 14 days €44.85 a day",
-    )(ctx);
-    await expect(footer(ctx.canvasElement)).not.toContain("because");
-  },
+  play: shows(
+    "Less until 7 Mar, because Robin's income is not in yet.",
+    "3 Mar to 6 Mar, 4 days €32.25 a day",
+    "7 Mar to 20 Mar, 14 days €44.85 a day",
+  ),
 });
 
 /** Two parts with the same amount a day are one. */
@@ -196,7 +197,7 @@ export const EqualParts = story(WHY, {
     }),
   ),
   play: async (ctx) => {
-    await shows("÷ 18", "Per day €42.05")(ctx);
+    await shows("Divided by 18 days €42.05 a day")(ctx);
     await expect(deepText(ctx.canvasElement)).not.toContain("because");
   },
 });
@@ -205,8 +206,8 @@ export const EqualParts = story(WHY, {
 export const NothingLeft = story(WHY, {
   hass: withDay(DAYS.none),
   play: shows(
-    "Left to spend −€84.20",
     "Nothing is free to spend until 21 Mar.",
+    "Left until payday −€84.20",
   ),
 });
 
@@ -220,10 +221,11 @@ export const ToCome = story(WHY, {
       return { ...l, amount: 200, done: 200, expected: 0 };
     return l.key === "fixed_costs" ? open : l;
   }),
-  play: shows(
+  play: unfolded(
+    ["Rent and fixed costs", "To savings"],
     "Sam, salary Expected 1 Mar, not in yet",
     "Fixed costs To pay, one is late",
-    "Savings ✓ Taken out 26 Feb +€200.00",
+    "Savings Taken out 26 Feb +€200.00",
   ),
 });
 
@@ -239,7 +241,7 @@ export const Narrow = {
       { total_in: -12345.67, total_out: -12345.67 },
     ),
     width: 320,
-    play: fits("Komt binnen", "−€ 12.345,67", "Alexandrina-Wilhelmina"),
+    play: fits("Binnen of komt nog", "−€ 12.345,67", "Alexandrina-Wilhelmina"),
   }),
   globals: { language: "nl" },
 };
@@ -252,7 +254,7 @@ export const NoIncomeKnown = story(WHY, {
   })(),
   play: async (ctx) => {
     await shows("Budget for today €42.05", "until the period ends")(ctx);
-    await expect(deepText(ctx.canvasElement)).not.toContain("Comes in");
+    await expect(deepText(ctx.canvasElement)).not.toContain("Came in");
   },
 });
 
@@ -276,10 +278,12 @@ export const OpensBills = story(
     play: async (ctx) => {
       const dialog = { canvasElement: document.body };
       await press(ctx.canvasElement, "Why this amount?");
-      await press(document.body, "Fixed costs");
-      await shows("Fixed costs: €284.99", "Gridline Energy")(dialog);
+      await press(document.body, "Rent and fixed costs");
+      await press(document.body, "To pay 7 Mar");
+      await shows("€1,099 still to pay.", "Gridline Energy")(dialog);
       arrowBack();
-      await shows("Why €42 a day?", "Goes out")(dialog);
+      // The group is still unfolded.
+      await shows("Why €42 a day?", "To pay 7 Mar")(dialog);
     },
   },
 );
@@ -292,11 +296,12 @@ export const SetAside = story(WHY, {
   width: 360,
   sheet: true,
   play: async (ctx) => {
+    await press(ctx.canvasElement, "Rent and fixed costs");
     await fits(
       "Rent To pay 7 Mar, in 2 parts −€845.00",
       "Set aside in Buffer €845 for the rent €0.00",
-      "Left to spend €756.90",
-      "Per day €42.05",
+      "Left until payday €756.90",
+      "€42.05 a day",
     )(ctx);
     await press(ctx.canvasElement, "Set aside in Buffer");
     await waitFor(() =>
@@ -310,7 +315,10 @@ export const SetAsidePart = story(WHY, {
   hass: householdHass(setAside("part")),
   width: 360,
   sheet: true,
-  play: fits("Set aside in Buffer €500 for the rent €0.00"),
+  play: async (ctx) => {
+    await press(ctx.canvasElement, "Rent and fixed costs");
+    await fits("Set aside in Buffer €500 for the rent €0.00")(ctx);
+  },
 });
 
 /** More than the rent: what is over isn't left to spend. */
@@ -318,11 +326,14 @@ export const SetAsideMore = story(WHY, {
   hass: householdHass(setAside("more")),
   width: 320,
   sheet: true,
-  play: fits(
-    "Set aside in Buffer €845 for the rent −€155.00",
-    "Left to spend €601.90",
-    "Per day €33.44",
-  ),
+  play: async (ctx) => {
+    await press(ctx.canvasElement, "Rent and fixed costs");
+    await fits(
+      "Set aside in Buffer €845 for the rent −€155.00",
+      "Left until payday €601.90",
+      "€33.44 a day",
+    )(ctx);
+  },
 });
 
 /** It moved there, and nothing is left to pay. */
@@ -340,6 +351,7 @@ export const SetAsideNothingToPay = story(WHY, {
   width: 360,
   sheet: true,
   play: async ({ canvasElement }) => {
+    await press(canvasElement, "Rent and fixed costs");
     await shows("Set aside in Buffer", "−€845.00")({ canvasElement });
     expect(deepText(canvasElement)).not.toContain("for the rent");
   },
@@ -350,8 +362,10 @@ export const SetAsideDutch = {
     hass: householdHass(setAside("all")),
     width: 320,
     sheet: true,
-    play: fits("Apart gezet op Buffer € 845 voor de huur € 0,00"),
+    play: async (ctx) => {
+      await press(ctx.canvasElement, "Huur en vaste lasten");
+      await fits("Apart gezet op Buffer € 845 voor de huur € 0,00")(ctx);
+    },
   }),
   globals: { language: "nl" },
 };
-

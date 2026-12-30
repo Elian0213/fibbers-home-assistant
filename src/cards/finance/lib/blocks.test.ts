@@ -10,6 +10,8 @@ const move = (after: number, over: Partial<PlannedMove> = {}): PlannedMove => ({
   amount: 600,
   takenOut: 0,
   done: false,
+  chosen: false,
+  short: 0,
   after,
   ...over,
 });
@@ -62,6 +64,24 @@ describe("the blocks of the goal", () => {
 
   test("without a plan it is only full once it's reached", () => {
     expect(count(goalBlocks(11999, 12000, []))).toEqual({ ink: 39, track: 1 });
+  });
+
+  test("a small last transfer has the last block", () => {
+    const parts = slices(954, 1000, [
+      move(962),
+      move(977),
+      move(993),
+      move(1005),
+    ]);
+    expect(goalBlocks(954, 1000, parts).at(-1)).toBe("mint");
+  });
+
+  test("a plan that stops just short leaves the last block empty", () => {
+    const parts = slices(11900, 12000, [move(11950)]);
+    expect(goalBlocks(11900, 12000, parts).slice(-2)).toEqual([
+      "mintsoft",
+      "track",
+    ]);
   });
 
   test("the first savings show", () => {

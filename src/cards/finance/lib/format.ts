@@ -3,7 +3,7 @@
  * card formats through here. */
 import { langOf } from "@shared/i18n";
 
-import { parseDay } from "../bank-format";
+import { daysBetween, parseDay } from "../bank-format";
 
 // A real minus sign lines up with the plus in tabular figures.
 const MINUS = "\u2212";
@@ -182,3 +182,18 @@ export function ago(hl: unknown, iso: string, now = Date.now()): string {
   if (minutes < 24 * 60) return rtf.format(-Math.round(minutes / 60), "hour");
   return rtf.format(-Math.round(minutes / (24 * 60)), "day");
 }
+
+/** "21 March": a day in a sentence or a heading. */
+export function longDate(hl: unknown, iso: string): string {
+  const p = dayParts(hl, iso, { day: "numeric", month: "long" });
+  return `${p.day} ${p.month}`;
+}
+
+/** "In 4 days", "Tomorrow", "Yesterday": a day as seen from `today`. */
+export const fromToday = (hl: unknown, iso: string, today: string): string =>
+  capital(
+    new Intl.RelativeTimeFormat(langOf(hl), { numeric: "auto" }).format(
+      daysBetween(today, iso),
+      "day",
+    ),
+  );

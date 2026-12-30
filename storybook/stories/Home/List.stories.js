@@ -353,7 +353,7 @@ export const FinanceWindows = finance(async (ctx) => {
 });
 
 export const FinanceSavings = finance(
-  opens("Savings, in and out", "With your usual day"),
+  opens("Savings, in and out", "Month by month"),
 );
 
 /** The focus goes into the window; Escape closes it and gives the focus back. */
@@ -362,7 +362,7 @@ export const FinanceComingIn = finance(async (ctx) => {
   const button = deepAll(ctx.canvasElement, "button").at(-1);
   button.focus();
   button.click();
-  await waitFor(() => expect(windowText()).toContain("Sam, salary"));
+  await waitFor(() => expect(windowText()).toContain("Salary Sam, in 18 days"));
   await waitFor(() =>
     expect(document.activeElement?.localName).toBe("fibbers-window"),
   );

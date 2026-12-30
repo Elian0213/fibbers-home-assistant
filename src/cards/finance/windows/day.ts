@@ -6,20 +6,22 @@ import { html, type TemplateResult } from "lit";
 
 import { registerElement } from "@core/register";
 import { t } from "@shared/i18n";
+import { mark } from "@/foundation/mark";
 
 import type { DaysResult, TxItem } from "../bank-api";
-import { billRowName } from "../lib/bill-groups";
+import { billRowName, type BillRow } from "../lib/bill-groups";
 import { readDayBudget, type Income } from "../lib/day-budget";
-import { dayEvents, type DayEvent } from "../lib/day-events";
+import { dayEvents } from "../lib/day-events";
 import {
   DialogBody,
   openFinanceDialog,
   type DialogBodyConfig,
 } from "../lib/dialog-body";
-import { euros, exactEuros, signedEuros } from "../lib/format";
-import { incomeName } from "../lib/labels";
-import { paymentWhat, row, rowSection, TONE } from "../lib/parts";
+import { exactEuros, signedEuros } from "../lib/format";
+import { allowanceName } from "../lib/labels";
+import { lead, paymentWhat, row, rowSection } from "../lib/parts";
 import { canChange, changeCategory } from "../lib/payments";
+import { daySays, pastDaySays } from "../lib/sentences";
 import { BridgeQuery } from "../lib/store";
 
 interface DayConfig extends DialogBodyConfig {
@@ -50,16 +52,17 @@ export class FibbersFinanceDay extends DialogBody<DayConfig> {
       const comesIn = events.flatMap((e) =>
         e.kind === "income" ? [this._income(e.income)] : [],
       );
-      const goesOut = events.flatMap((e) => this._out(e));
-      if (!comesIn.length && !goesOut.length)
-        return this._note(t(hl, "money.day.quiet"));
-      return html`${this._section("in", comesIn)}
-      ${this._section("out", goesOut)}
-      ${
-        d.budget > 0
-          ? this._note(t(hl, "money.day.note", { amount: euros(hl, d.budget) }))
-          : ""
-      }`;
+      const goesOut = events.flatMap((e) =>
+        e.kind === "bill" ? [this._bill(e.bill)] : [],
+      );
+      const saved = events.flatMap((e) =>
+        e.kind === "savings" ? [this._saved(e.amount)] : [],
+      );
+      const busy = [comesIn, goesOut, saved].some((rows) => rows.length);
+      return html`${lead(daySays(hl, d.budget, busy))}
+      ${this._section("money.day.in", comesIn)}
+      ${this._section("money.day.out", goesOut)}
+      ${this._section("money.flow.savings", saved, t(hl, "money.day.not_spent"))}`;
     });
   }
 
@@ -78,12 +81,12 @@ export class FibbersFinanceDay extends DialogBody<DayConfig> {
         )
       : "";
     const counted = payments.length || open;
-    return html`${
+    return html`${lead(pastDaySays(hl, d))}
+    ${
       counted
         ? html`<div>${open}${payments.map((tx) => this._payment(tx))}</div>`
         : this._note(t(hl, "money.week.nothing"))
     }
-    ${d.complete ? "" : this._note(t(hl, "money.week.more"))}
     ${
       fixed.length
         ? rowSection(
@@ -110,38 +113,43 @@ export class FibbersFinanceDay extends DialogBody<DayConfig> {
   }
 
   private _section(
-    key: "in" | "out",
+    title: string,
     rows: TemplateResult[],
-  ): TemplateResult | string {
-    return rows.length
-      ? rowSection(t(this.hass, `money.calc.${key}`), "", rows)
-      : "";
+    right = "",
+  ): TemplateResult | "" {
+    return rows.length ? rowSection(t(this.hass, title), right, rows) : "";
   }
 
-  private _income(income: Income): TemplateResult {
+  private _income({ kind, name, person, amount }: Income): TemplateResult {
     const hl = this.hass;
-    return row(incomeName(hl, income), exactEuros(hl, income.amount), {
-      tone: TONE.good.text,
+    const what =
+      kind === "salary"
+        ? t(hl, "money.coming_in.salary")
+        : allowanceName(hl, name);
+    return row(what, signedEuros(hl, amount, true), {
+      lead: mark({ glyph: "in", tone: "in" }),
+      sub: person,
+      tone: "text-mint",
     });
   }
 
-  private _out(e: DayEvent): TemplateResult[] {
+  private _bill(bill: BillRow): TemplateResult {
     const hl = this.hass;
-    if (e.kind === "bill") {
-      const owners = new Set(e.bill.parts.map((b) => b.owner).filter(Boolean));
-      return [
-        row(billRowName(hl, e.bill), signedEuros(hl, -e.bill.total, true), {
-          sub: [...owners].join(", "),
-        }),
-      ];
-    }
-    if (e.kind === "savings")
-      return [
-        row(t(hl, "money.day.savings"), signedEuros(hl, -e.amount, true), {
-          tone: TONE.savings.text,
-        }),
-      ];
-    return [];
+    const owners = [...new Set(bill.parts.map((b) => b.owner).filter(Boolean))];
+    const count = bill.parts.length;
+    return row(billRowName(hl, bill), signedEuros(hl, -bill.total, true), {
+      lead: mark({ glyph: "out" }),
+      sub: [...owners, count > 1 ? t(hl, "money.day.parts", { count }) : ""]
+        .filter(Boolean)
+        .join(", "),
+    });
+  }
+
+  private _saved(amount: number): TemplateResult {
+    const hl = this.hass;
+    return row(t(hl, "money.day.savings"), exactEuros(hl, amount), {
+      lead: mark({ glyph: "saved", tone: "saved" }),
+    });
   }
 
   private _note(text: string): TemplateResult {

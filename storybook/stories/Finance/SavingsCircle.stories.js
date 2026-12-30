@@ -265,7 +265,7 @@ export const OpensSavings = story(CIRCLE, {
     middle.focus();
     middle.click();
     await waitFor(() =>
-      expect(deepText(document.body)).toContain("With your usual day"),
+      expect(deepText(document.body)).toContain("Saved per month"),
     );
     await userEvent.keyboard("{Escape}");
     await waitFor(() =>
@@ -287,7 +287,7 @@ export const OpensTheAmount = story(CIRCLE, {
   },
 });
 
-/** A bridge that can't save an amount: the next transfer is a plain row. */
+/** A bridge that can't save an amount: that transfer is a plain row, the later paydays open. */
 export const NothingToChoose = story(CIRCLE, {
   hass: householdHass({
     [DAY_BUDGET]: [
@@ -298,7 +298,37 @@ export const NothingToChoose = story(CIRCLE, {
   width: 360,
   play: async ({ canvasElement }) => {
     await shows("7 Mar")({ canvasElement });
-    expect(deepAll(canvasElement, "li button")).toHaveLength(0);
+    expect(deepAll(canvasElement, "li button")).toHaveLength(7);
+  },
+});
+
+/** A payday with an amount of its own says so, in orange when it's more than there is. */
+export const OwnAmounts = story(CIRCLE, {
+  hass: saved(7450, {
+    plan: ATTRS.plan.map((m, i) => ({
+      ...m,
+      chosen: i === 2 || i === 3,
+      short: i === 3 ? 120 : 0,
+    })),
+  }),
+  width: 320,
+  play: async (ctx) => {
+    await fits("own amount", "own, too high")(ctx);
+    const [high] = deepAll(ctx.canvasElement, "li .text-orange");
+    expect(deepText(high)).toContain("own, too high");
+  },
+});
+
+/** A later payday opens its own amount. */
+export const OpensPayday = story(CIRCLE, {
+  hass: householdHass(),
+  play: async ({ canvasElement }) => {
+    await press(canvasElement, "21 Apr");
+    await shows(
+      "Move to savings On payday, 21 April 2031",
+      "The plan, €600",
+    )({ canvasElement: document.body });
+    await closeDialog();
   },
 });
 
